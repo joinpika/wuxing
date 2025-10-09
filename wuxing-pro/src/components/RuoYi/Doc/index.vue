@@ -9,7 +9,7 @@ export default {
   name: 'RuoYiDoc',
   data() {
     return {
-      url: 'https://www.yuque.com/u1024153/icipor/vh4wfl'
+      url: 'http://doc.ruoyi.vip/ruoyi-vue'
     }
   },
   methods: {
