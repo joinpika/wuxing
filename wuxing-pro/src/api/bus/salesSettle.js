@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询销售结算单主列表
+export function listSalesSettle(query) {
+  return request({
+    url: '/bus/salesSettle/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询销售结算单主详细
+export function getSalesSettle(id) {
+  return request({
+    url: '/bus/salesSettle/' + id,
+    method: 'get'
+  })
+}
+
+// 新增销售结算单主
+export function addSalesSettle(data) {
+  return request({
+    url: '/bus/salesSettle',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改销售结算单主
+export function updateSalesSettle(data) {
+  return request({
+    url: '/bus/salesSettle',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除销售结算单主
+export function delSalesSettle(id) {
+  return request({
+    url: '/bus/salesSettle/' + id,
+    method: 'delete'
+  })
+}

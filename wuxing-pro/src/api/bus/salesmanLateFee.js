@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询业务员滞纳金主列表
+export function listSalesmanLateFee(query) {
+  return request({
+    url: '/bus/salesmanLateFee/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询业务员滞纳金主详细
+export function getSalesmanLateFee(id) {
+  return request({
+    url: '/bus/salesmanLateFee/' + id,
+    method: 'get'
+  })
+}
+
+// 新增业务员滞纳金主
+export function addSalesmanLateFee(data) {
+  return request({
+    url: '/bus/salesmanLateFee',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改业务员滞纳金主
+export function updateSalesmanLateFee(data) {
+  return request({
+    url: '/bus/salesmanLateFee',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除业务员滞纳金主
+export function delSalesmanLateFee(id) {
+  return request({
+    url: '/bus/salesmanLateFee/' + id,
+    method: 'delete'
+  })
+}

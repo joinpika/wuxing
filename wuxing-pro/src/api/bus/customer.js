@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询客户基本信息列表
+export function listCustomer(query) {
+  return request({
+    url: '/bus/customer/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询客户基本信息详细
+export function getCustomer(id) {
+  return request({
+    url: '/bus/customer/' + id,
+    method: 'get'
+  })
+}
+
+// 新增客户基本信息
+export function addCustomer(data) {
+  return request({
+    url: '/bus/customer',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改客户基本信息
+export function updateCustomer(data) {
+  return request({
+    url: '/bus/customer',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除客户基本信息
+export function delCustomer(id) {
+  return request({
+    url: '/bus/customer/' + id,
+    method: 'delete'
+  })
+}
