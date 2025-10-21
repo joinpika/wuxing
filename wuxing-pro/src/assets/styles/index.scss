@@ -185,3 +185,53 @@ aside {
 .multiselect--active {
   z-index: 1000 !important;
 }
+
+// ==========业务模块公共样式
+
+.container {
+  padding: 10px 15px;
+  background-color: #F3F3F3;
+  min-height: 100vh;
+}
+
+.mb-10 {
+  margin-bottom: 10px;
+}
+
+.mr-10 {
+  margin-right: 10px;
+}
+
+.mt-10 {
+  margin-top: 10px;
+}
+
+// 查询条件模块
+.form-head {
+  padding-top: 30px;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+// 搜索框
+.form-input {
+  width: 220px;
+}
+
+.form-input-plus {
+  width: 300px;
+}
+
+.form-function {
+  margin: 10px 0;
+  border-radius: 10px;
+  background-color: #fff;
+  padding: 10px;
+}
+
+.form-table {
+  margin: 10px 0;
+  border-radius: 10px;
+  background-color: #fff;
+  padding: 10px;
+}

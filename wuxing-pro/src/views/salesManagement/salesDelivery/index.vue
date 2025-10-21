@@ -1,3 +1,4 @@
+<!-- 销售发货-列表 -->
 <template>
     <div class="container">
         <div class="form-head mb-10">
@@ -70,7 +71,6 @@
 </template>
 <script>
 export default {
-    name: "销售发货-列表",
     data() {
         return {
             searchForm: {
@@ -133,41 +133,5 @@ export default {
 }
 </script>
 <style scoped>
-.form-input {
-    width: 220px;
-}
 
-.container {
-    padding: 10px 15px;
-    background-color: #F3F3F3;
-    height: 100vh;
-}
-
-.form-head {
-    padding-top: 30px;
-    border-radius: 10px;
-    background-color: #fff;
-}
-
-.mb-10 {
-    margin-bottom: 10px;
-}
-
-.mt-10 {
-    margin-top: 10px;
-}
-
-.form-function {
-    margin: 10px 0;
-    border-radius: 10px;
-    background-color: #fff;
-    padding: 10px;
-}
-
-.form-table {
-    margin: 10px 0;
-    border-radius: 10px;
-    background-color: #fff;
-    padding: 10px;
-}
 </style>

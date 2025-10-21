@@ -83,7 +83,6 @@
             <div class="table-header">
                 <h3>产品明细</h3>
             </div>
-
             <el-table :data="productList">
                 <el-table-column prop="id" label="序号" width="60"></el-table-column>
                 <el-table-column prop="type" label="品种" width="80"></el-table-column>
