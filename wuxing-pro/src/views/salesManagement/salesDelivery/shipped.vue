@@ -40,17 +40,17 @@
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%">
                 <el-table-column type="index" align="center" label="序号" width="60" />
-                <el-table-column prop="" align="center" label="品种" />
-                <el-table-column prop="" align="center" label="库存材质" />
-                <el-table-column prop="" align="center" label="合同材质" width="100" />
-                <el-table-column prop="" align="center" label="规格" width="100" />
-                <el-table-column prop="" align="center" label="米数" width="100" />
-                <el-table-column prop="" align="center" label="钢厂" width="200" />
-                <el-table-column prop="" align="center" label="仓库" width="150" />
-                <el-table-column prop="" align="center" label="发货件数" width="100" />
-                <el-table-column prop="" align="center" label="发货重量/T" width="100" />
-                <el-table-column prop="" align="center" label="发货编号" width="200" />
-                <el-table-column prop="" align="center" label="发货时间" width="180" />
+                <el-table-column prop="productName" align="center" label="品种" />
+                <el-table-column prop="stockMaterial" align="center" label="库存材质" width="120" />
+                <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
+                <el-table-column prop="specification" align="center" label="规格" width="100" />
+                <el-table-column prop="deliveryMeters" align="center" label="米数" width="100" />
+                <el-table-column prop="factoryName" align="center" label="钢厂" width="200" />
+                <el-table-column prop="warehouseName" align="center" label="仓库" width="150" />
+                <el-table-column prop="deliveryCount" align="center" label="发货件数" width="100" />
+                <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="100" />
+                <el-table-column prop="num" align="center" label="发货编号" width="200" />
+                <el-table-column prop="deliveryTime" align="center" label="发货时间" width="180" />
             </el-table>
         </div>
     </div>
@@ -60,7 +60,94 @@ export default {
     data() {
         return {
             tableData: [
-
+                {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                },
+                {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                },
+                {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                },
+                {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                }, {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                }, {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                }, {
+                    productName: '品种1',
+                    stockMaterial: '库存材质1',
+                    contractMaterial: '合同材质1',
+                    specification: '规格1',
+                    deliveryMeters: '1000',
+                    factoryName: '钢厂1',
+                    warehouseName: '仓库1',
+                    deliveryCount: '100',
+                    deliveryWeight: '1000',
+                    num: '12345678901234567890123456789012',
+                    deliveryTime: '2024-05-20 10:30:00',
+                },
             ],
         }
     },
