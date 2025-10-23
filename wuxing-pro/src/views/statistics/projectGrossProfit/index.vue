@@ -47,7 +47,7 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
-      :data="inventoryList"
+      :data="grossList"
       border
       show-summary
       style="width: 100%"
@@ -88,34 +88,21 @@ export default {
       // 日期范围
       dateRange: [],
       // 收发存统计表格数据
-      inventoryList: [{
-
-        'customerName': '张三',
-
-        'settlementMonth': '2025-03',
-
-        'settlementQuantity': 150,
-
-        'settlementUnitPrice': 120.50,
-
-        'settlementTotalAmount': 18075.00,
-
-        'purchaseCost': 12500.00,
-
-        'totalLogisticsFee': 800.00,
-
-        'commissionFee': 300.00,
-
-        'designFee': 500.00,
-
-        'totalCommission': 900.00,
-
-        'totalOtherFees': 200.00,
-
-        'purchaseGrossProfit': 5575.00,
-
-        'grossProfit': 4075.00
-
+      grossList: [{
+        projectName: '合肥政务项目',
+        customerName: '张三',
+        settlementMonth: '2025-03',
+        settlementQuantity: 150,
+        settlementUnitPrice: 120.50,
+        settlementTotalAmount: 18075.00,
+        purchaseCost: 12500.00,
+        totalLogisticsFee: 800.00,
+        commissionFee: 300.00,
+        designFee: 500.00,
+        totalCommission: 900.00,
+        totalOtherFees: 200.00,
+        purchaseGrossProfit: 5575.00,
+        grossProfit: 4075.00
       }]
     }
   },
