@@ -1,0 +1,314 @@
+<!-- 订单结算-发起结算 -->
+<template>
+    <div class="container">
+        <h4>结算信息</h4>
+        <div class="form-head">
+            <el-form :model="searchForm" :inline="true" ref="searchFormRef" :label-width="labelWidth">
+                <el-form-item label="本方公司：" prop="ownCompany">
+                    <el-select v-model="searchForm.ownCompany" disabled placeholder="请选择" class="form-input">
+                        <el-option v-for="item in companyOptions" :key="item.value" :label="item.label"
+                            :value="item.value" />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="客户名称：" prop="customerName">
+                    <el-select v-model="searchForm.customerName" disabled placeholder="请选择" class="form-input">
+                        <el-option v-for="item in customerOptions" :key="item.value" :label="item.label"
+                            :value="item.value" />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="项目名称：" prop="projectName">
+                    <el-select v-model="searchForm.projectName" disabled placeholder="请选择" class="form-input">
+                        <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
+                            :value="item.value" />
+                    </el-select>
+                </el-form-item>
+                <transition name="collapse-fade">
+                    <div v-show="isCollapsed" key="collapse">
+                        <el-form-item label="销售订单编号：" prop="salesOrderNo">
+                            <el-input v-model="searchForm.salesOrderNo" disabled placeholder="请输入" class="form-input" />
+                        </el-form-item>
+                        <el-form-item label="发货时间：" prop="deliveryTime">
+                            <el-date-picker v-model="searchForm.deliveryTime" type="daterange" range-separator="-"
+                                value-format="yyyy-MM-dd" placeholder="请选择" start-placeholder="开始日期"
+                                end-placeholder="结束日期" class="form-input" />
+                        </el-form-item>
+                        <el-form-item label="发货单号：" prop="deliveryNo">
+                            <el-input v-model="searchForm.deliveryNo" placeholder="请输入" class="form-input" />
+                        </el-form-item>
+                        <el-form-item label="产品名称：" prop="productName">
+                            <el-select v-model="searchForm.productName" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in productOptions" :key="item.value" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="品牌：" prop="brandName">
+                            <el-select v-model="searchForm.brandName" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in brandOptions" :key="item.value" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="规格：" prop="specification">
+                            <el-select v-model="searchForm.specification" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="是否审核：" prop="isAudit">
+                            <el-radio-group v-model="searchForm.isAudit" class="form-input">
+                                <el-radio label="1">是</el-radio>
+                                <el-radio label="0">否</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                        <el-form-item label="上传回单：" prop="isUpload">
+                            <el-button type="primary" style="width:120px">上传</el-button>
+                        </el-form-item>
+                    </div>
+                </transition>
+                <el-form-item label=" ">
+                    <el-button @click="handleCollapse" :icon="isCollapsed ? 'el-icon-arrow-down' : 'el-icon-arrow-up'">
+                        {{ isCollapsed ? '收起' : '展开' }}
+                    </el-button>
+                    <el-button type="primary" @click="getList">查询</el-button>
+                    <el-button @click="handleReset">重置</el-button>
+                </el-form-item>
+            </el-form>
+        </div>
+        <div class="form-function">
+            <el-button type="primary" @click="handleExport">导出</el-button>
+            <el-button type="primary" @click="handleImport">导入</el-button>
+        </div>
+        <div class="form-table">
+            <el-table :data="tableData" show-summary style="width: 100%"
+                :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+                <el-table-column type="index" label="序号" width="55" align="center" />
+                <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
+                <el-table-column prop="productName" align="center" label="品种" width="120" />
+                <el-table-column prop="stockMaterial" align="center" label="库存材质" width="120" />
+                <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
+                <el-table-column prop="ownCompany" align="center" label="钢厂" width="120" />
+                <el-table-column prop="warehouseName" align="center" label="仓库" width="120" />
+                <el-table-column prop="specification" align="center" label="规格" width="100" />
+                <el-table-column prop="pickUpNum" align="center" label="发货件数" width="100" />
+                <el-table-column prop="pickUpWeight" align="center" label="发货重量/T" width="100" />
+                <el-table-column prop="settlementNum" align="center" label="本次结算件数" width="140">
+                    <template slot-scope="{ row }">
+                        <el-input v-model="row.settlementNum" placeholder="请输入" />
+                    </template>
+                </el-table-column>
+                <el-table-column prop="settlementWeight" align="center" label="本次结算重量/T" width="140">
+                    <template #default="{ row }">
+                        <el-input v-model="row.settlementWeight" placeholder="请输入" />
+                    </template>
+                </el-table-column>
+                <el-table-column prop="salesPrice" align="center" label="销售单价" width="100" />
+                <el-table-column prop="salesAmount" align="center" label="销售总金额" width="120" />
+                <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" width="120" />
+                <el-table-column prop="freightTotalPrice" align="center" label="结算运费总价" width="120" />
+                <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" width="200" />
+                <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
+            </el-table>
+        </div>
+        <div class="form-submit">
+            <el-button type="info" class="mb-10 mr-10" @click="goBack">返回</el-button>
+            <el-button type="primary" class="mb-10" @click="confirmSettlement">确认结算</el-button>
+        </div>
+    </div>
+</template>
+<script>
+export default {
+    data() {
+        return {
+            labelWidth: '120px',
+            searchForm: {
+                ownCompany: '',
+                customerName: '',
+                projectName: '',
+                salesOrderNo: '',
+                deliveryTime: '',
+                deliveryNo: '',
+                productName: '',
+                brandName: '',
+                specification: '',
+                isAudit: '',
+                isUpload: '',
+            },
+            companyOptions: [
+                { label: '本方公司A', value: 'companyA' },
+                { label: '本方公司B', value: 'companyB' },
+            ],
+            customerOptions: [
+                { label: '客户A', value: 'customerA' },
+                { label: '客户B', value: 'customerB' },
+            ],
+            projectOptions: [
+                { label: '项目A', value: 'projectA' },
+                { label: '项目B', value: 'projectB' },
+            ],
+            productOptions: [
+                { label: '产品A', value: 'productA' },
+                { label: '产品B', value: 'productB' },
+            ],
+            brandOptions: [
+                { label: '品牌A', value: 'brandA' },
+                { label: '品牌B', value: 'brandB' },
+            ],
+            specificationOptions: [
+                { label: '规格A', value: 'specificationA' },
+                { label: '规格B', value: 'specificationB' },
+            ],
+            isCollapsed: false,
+            tableData: [
+                {
+                    deliveryTime: '2023-08-01',
+                    productName: '品种A',
+                    stockMaterial: '库存材质A',
+                    contractMaterial: '合同材质A',
+                    ownCompany: '本方公司A',
+                    warehouseName: '仓库A',
+                    specification: '规格A',
+                    pickUpNum: 100,
+                    pickUpWeight: 1000,
+                    settlementNum: 80,
+                    settlementWeight: 800,
+                    salesPrice: 1000,
+                    salesAmount: 80000,
+                    freightUnitPrice: 50,
+                    freightTotalPrice: 4000,
+                    salesOrderNo: '销售订单A',
+                    deliveryNo: '发货编号A',
+                },
+                {
+                    deliveryTime: '2023-08-01',
+                    productName: '品种A',
+                    stockMaterial: '库存材质A',
+                    contractMaterial: '合同材质A',
+                    ownCompany: '本方公司A',
+                    warehouseName: '仓库A',
+                    specification: '规格A',
+                    pickUpNum: 100,
+                    pickUpWeight: 1000,
+                    settlementNum: 80,
+                    settlementWeight: 800,
+                    salesPrice: 1000,
+                    salesAmount: 80000,
+                    freightUnitPrice: 50,
+                    freightTotalPrice: 4000,
+                    salesOrderNo: '销售订单A',
+                    deliveryNo: '发货编号A',
+                },
+                {
+                    deliveryTime: '2023-08-01',
+                    productName: '品种A',
+                    stockMaterial: '库存材质A',
+                    contractMaterial: '合同材质A',
+                    ownCompany: '本方公司A',
+                    warehouseName: '仓库A',
+                    specification: '规格A',
+                    pickUpNum: 100,
+                    pickUpWeight: 1000,
+                    settlementNum: 80,
+                    settlementWeight: 800,
+                    salesPrice: 1000,
+                    salesAmount: 80000,
+                    freightUnitPrice: 50,
+                    freightTotalPrice: 4000,
+                    salesOrderNo: '销售订单A',
+                    deliveryNo: '发货编号A',
+                },
+                {
+                    deliveryTime: '2023-08-01',
+                    productName: '品种A',
+                    stockMaterial: '库存材质A',
+                    contractMaterial: '合同材质A',
+                    ownCompany: '本方公司A',
+                    warehouseName: '仓库A',
+                    specification: '规格A',
+                    pickUpNum: 100,
+                    pickUpWeight: 1000,
+                    settlementNum: 80,
+                    settlementWeight: 800,
+                    salesPrice: 1000,
+                    salesAmount: 80000,
+                    freightUnitPrice: 50,
+                    freightTotalPrice: 4000,
+                    salesOrderNo: '销售订单A',
+                    deliveryNo: '发货编号A',
+                },
+            ],
+            total: 0,
+        };
+    },
+    methods: {
+        getList() {
+            this.$message.success('查询成功！');
+        },
+        handleReset() {
+            this.searchForm = {
+                ownCompany: '',
+                customerName: '',
+                projectName: '',
+                salesOrderNo: '',
+                deliveryTime: '',
+                deliveryNo: '',
+                productName: '',
+                brandName: '',
+                specification: '',
+                isAudit: '',
+                isUpload: '',
+            };
+        },
+        goBack() {
+            this.$router.go(-1);
+        },
+        confirmSettlement() {
+            this.$message.success('结算已确认！');
+        },
+        handleCollapse() {
+            this.isCollapsed = !this.isCollapsed;
+        },
+        handleExport() {
+            this.$message.success('导出成功！');
+        },
+        handleImport() {
+            this.$message.success('导入成功！');
+        },
+    },
+};
+</script>
+<style scoped>
+.form-input {
+    width: 220px;
+}
+
+.form-submit {
+    padding: 10px;
+    background-color: #fff;
+    text-align: center;
+    position: fixed;
+    bottom: 0;
+    left: 5%;
+    width: 100%;
+    line-height: 50px;
+    border-top: 1px solid #e4e7ed;
+    z-index: 1000;
+}
+
+.collapse-fade-enter-active,
+.collapse-fade-leave-active {
+    transition: all 0.5s cubic-bezier(.55, 0, .1, 1);
+}
+
+.collapse-fade-enter,
+.collapse-fade-leave-to {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-10px);
+}
+
+.collapse-fade-enter-to,
+.collapse-fade-leave {
+    opacity: 1;
+    max-height: 1000px;
+    transform: translateY(0);
+}
+</style>

@@ -40,11 +40,11 @@
                     <el-table-column prop="productName" label="产品名称" width="180" align="center" />
                     <el-table-column prop="stockBrand" label="库存品牌" width="180" align="center" />
                     <el-table-column prop="contractBrand" label="合同品牌" width="180" align="center" />
-                    <el-table-column prop="specification" label="规格" width="120" align="center" />
-                    <el-table-column prop="factory" label="钢厂" width="120" align="center" />
+                    <el-table-column prop="specification" label="规格"  align="center" />
+                    <el-table-column prop="factory" label="钢厂" align="center" />
                     <el-table-column prop="warehouse" label="仓库" width="180" align="center" />
-                    <el-table-column prop="pickUpNum" label="提单件数" width="80" align="center" />
-                    <el-table-column prop="pickUpWeight" label="提单件重" width="80" align="center" />
+                    <el-table-column prop="pickUpNum" label="提单件数" width="100" align="center" />
+                    <el-table-column prop="pickUpWeight" label="提单件重" width="100" align="center" />
                     <el-table-column prop="totalWeight" label="订单总重量/T" width="120" fixed="right" align="center" />
                 </el-table>
             </div>

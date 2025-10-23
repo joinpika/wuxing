@@ -289,7 +289,7 @@ export default {
     text-align: center;
     position: fixed;
     bottom: 0;
-    left: 0;
+    left: 5%;
     width: 100%;
     line-height: 50px;
     border-top: 1px solid #e4e7ed;
