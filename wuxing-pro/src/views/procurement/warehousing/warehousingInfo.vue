@@ -1,0 +1,130 @@
+<template>
+  <div class="warehousing-info">
+    <el-card header="基本信息" style="margin-bottom: 20px">
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="采购入库单号">{{
+          info.warehousingNo || "-"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="本方公司">{{
+          info.deptName || "-"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="供应商">{{
+          info.supplierName || "-"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="入库件数">{{
+          info.warehousingPieces || "0"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="入库重量"
+          >{{ info.warehousingWeight || "0" }} 吨</el-descriptions-item
+        >
+        <el-descriptions-item label="入库总金额"
+          >{{ info.totalAmount || "0" }} 元</el-descriptions-item
+        >
+        <el-descriptions-item label="创建人">{{
+          info.createdBy || "-"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="入库时间">{{
+          info.warehousingTime || "-"
+        }}</el-descriptions-item>
+      </el-descriptions>
+    </el-card>
+
+    <el-card header="产品明细">
+      <el-table :data="info.productList || []" border stripe>
+        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column label="品种" prop="variety" align="center" />
+        <el-table-column label="规格" prop="specification" align="center" />
+        <el-table-column label="米数" prop="meterLength" align="center" />
+        <el-table-column label="钢厂" prop="steelMill" align="center" />
+        <el-table-column label="件重" prop="pieceWeight" align="center" />
+        <el-table-column
+          label="入库件数"
+          prop="warehousingPieces"
+          align="center"
+        />
+        <el-table-column
+          label="入库重量"
+          prop="warehousingWeight"
+          align="center"
+        />
+        <el-table-column label="入库总价" prop="totalAmount" align="center" />
+        <el-table-column
+          label="采购参考成本价"
+          prop="referenceCostPrice"
+          align="center"
+        />
+      </el-table>
+
+      <!-- 合计信息 -->
+      <div style="margin-top: 20px; padding: 20px; border-radius: 4px">
+        <el-descriptions :column="3">
+          <el-descriptions-item label="总件数"
+            >{{ totalPieces || 0 }} 件</el-descriptions-item
+          >
+          <el-descriptions-item label="总重量"
+            >{{ totalWeight || 0 }} 吨</el-descriptions-item
+          >
+          <el-descriptions-item label="入库总金额"
+            >{{ totalAmount || 0 }} 元</el-descriptions-item
+          >
+        </el-descriptions>
+      </div>
+    </el-card>
+
+    <div style="text-align: center; margin-top: 20px">
+      <el-button @click="handleClose">关闭</el-button>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "WarehousingInfo",
+  props: {
+    info: {
+      type: Object,
+      default: () => ({}),
+    },
+  },
+  computed: {
+    /** 计算总件数 */
+    totalPieces() {
+      if (!this.info.productList || this.info.productList.length === 0) {
+        return 0;
+      }
+      return this.info.productList.reduce((sum, item) => {
+        return sum + (parseInt(item.warehousingPieces) || 0);
+      }, 0);
+    },
+    /** 计算总重量 */
+    totalWeight() {
+      if (!this.info.productList || this.info.productList.length === 0) {
+        return 0;
+      }
+      return this.info.productList.reduce((sum, item) => {
+        return sum + (parseFloat(item.warehousingWeight) || 0);
+      }, 0);
+    },
+    /** 计算入库总金额 */
+    totalAmount() {
+      if (!this.info.productList || this.info.productList.length === 0) {
+        return 0;
+      }
+      return this.info.productList.reduce((sum, item) => {
+        return sum + (parseFloat(item.totalAmount) || 0);
+      }, 0);
+    },
+  },
+  methods: {
+    handleClose() {
+      this.$emit("close");
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+.warehousing-info {
+  padding: 20px;
+}
+</style>

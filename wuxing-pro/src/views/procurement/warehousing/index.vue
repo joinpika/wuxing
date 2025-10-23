@@ -1,0 +1,341 @@
+<template>
+  <div class="app-container">
+    <!-- 搜索区域 -->
+    <el-form
+      :model="queryParams"
+      ref="queryForm"
+      :inline="true"
+      label-width="100px"
+    >
+      <el-form-item label="采购入库编号" prop="warehousingNo">
+        <el-input
+          v-model="queryParams.warehousingNo"
+          placeholder="请输入采购入库编号"
+          clearable
+          size="small"
+          style="width: 200px"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="本方公司" prop="deptId">
+        <el-select
+          v-model="queryParams.deptId"
+          placeholder="请选择本方公司"
+          clearable
+          size="small"
+          style="width: 200px"
+        >
+          <el-option
+            v-for="item in deptOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="供应商名称" prop="supplierName">
+        <el-select
+          v-model="queryParams.supplierName"
+          placeholder="请选择供应商"
+          clearable
+          size="small"
+          style="width: 200px"
+        >
+          <el-option
+            v-for="item in supplierOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="入库时间" prop="warehousingTime">
+        <el-date-picker
+          v-model="dateRange"
+          size="small"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="small"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="small" @click="resetQuery"
+          >重置</el-button
+        >
+      </el-form-item>
+    </el-form>
+
+    <!-- 操作按钮 -->
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="handleAdd"
+          v-hasPermi="['procurement:warehousing:add']"
+          >新增入库</el-button
+        >
+      </el-col>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+    </el-row>
+
+    <!-- 数据表格 -->
+    <el-table
+      v-loading="loading"
+      :data="warehousingList"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="采购入库单" align="center" prop="warehousingNo" />
+      <el-table-column label="本方公司" align="center" prop="deptName" />
+      <el-table-column label="供应商" align="center" prop="supplierName" />
+      <el-table-column
+        label="入库件数"
+        align="center"
+        prop="warehousingPieces"
+      />
+      <el-table-column
+        label="入库重量"
+        align="center"
+        prop="warehousingWeight"
+      />
+      <el-table-column label="入库总金额" align="center" prop="totalAmount" />
+      <el-table-column label="创建人" align="center" prop="createdBy" />
+      <el-table-column label="入库时间" align="center" prop="warehousingTime">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.warehousingTime, "{y}-{m}-{d}") }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="操作"
+        align="center"
+        class-name="small-padding fixed-width"
+        fixed="right"
+      >
+        <template slot-scope="scope">
+          <el-button
+            v-hasPermi="['procurement:warehousing:query']"
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="handleView(scope.row)"
+            >查看明细</el-button
+          >
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
+
+    <!-- 新增入库抽屉 -->
+    <el-drawer
+      :title="addWarehousingDrawer.title"
+      :visible.sync="addWarehousingDrawer.visible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleAddWarehousingDrawerClose"
+    >
+      <div style="height: 100%; overflow-y: auto">
+        <add-warehousing
+          ref="addWarehousing"
+          @close="handleAddWarehousingDrawerClose"
+        />
+      </div>
+    </el-drawer>
+
+    <!-- 查看明细抽屉 -->
+    <el-drawer
+      :title="viewWarehousingDrawer.title"
+      :visible.sync="viewWarehousingDrawer.visible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleViewDrawerClose"
+    >
+      <div style="height: 100%; overflow-y: auto">
+        <warehousing-info
+          :info="viewWarehousingDrawer.info"
+          @close="handleViewDrawerClose"
+        />
+      </div>
+    </el-drawer>
+  </div>
+</template>
+
+<script>
+import AddWarehousing from "./addWarehousing.vue";
+import WarehousingInfo from "./warehousingInfo.vue";
+
+export default {
+  name: "ProcurementWarehousing",
+  components: {
+    AddWarehousing,
+    WarehousingInfo,
+  },
+  data() {
+    return {
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      // 日期范围
+      dateRange: [],
+      // 采购入库表格数据
+      warehousingList: [],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        warehousingNo: null,
+        deptId: null,
+        supplierName: null,
+      },
+      // 本方公司选项
+      deptOptions: [
+        { label: "本公司A", value: "1" },
+        { label: "本公司B", value: "2" },
+        { label: "本公司C", value: "3" },
+      ],
+      // 供应商选项
+      supplierOptions: [
+        { label: "供应商A", value: "supplierA" },
+        { label: "供应商B", value: "supplierB" },
+        { label: "供应商C", value: "supplierC" },
+      ],
+      // 新增入库抽屉数据
+      addWarehousingDrawer: {
+        visible: false,
+        title: "新增入库",
+      },
+      // 查看明细抽屉数据
+      viewWarehousingDrawer: {
+        visible: false,
+        title: "入库详情",
+        info: {}
+      },
+    };
+  },
+  created() {
+    this.getList();
+  },
+  methods: {
+    /** 查询采购入库列表 */
+    getList() {
+      this.loading = true;
+      // 模拟数据
+      this.warehousingList = [
+        {
+          id: 1,
+          warehousingNo: "WH2024001",
+          deptName: "本公司A",
+          supplierName: "供应商A",
+          warehousingPieces: 50,
+          warehousingWeight: 2500,
+          totalAmount: 25000,
+          createdBy: "张三",
+          warehousingTime: new Date(),
+        },
+        {
+          id: 2,
+          warehousingNo: "WH2024002",
+          deptName: "本公司B",
+          supplierName: "供应商B",
+          warehousingPieces: 80,
+          warehousingWeight: 4000,
+          totalAmount: 40000,
+          createdBy: "李四",
+          warehousingTime: new Date(),
+        },
+      ];
+      this.total = this.warehousingList.length;
+      this.loading = false;
+    },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map((item) => item.id);
+      this.single = selection.length != 1;
+      this.multiple = !selection.length;
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.dateRange = [];
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    /** 新增按钮操作 */
+    handleAdd() {
+      this.addWarehousingDrawer.visible = true;
+    },
+    /** 查看明细按钮操作 */
+    handleView(row) {
+      // 模拟产品明细数据
+      const productList = [
+        {
+          variety: "螺纹钢",
+          specification: "Φ16",
+          meterLength: "12米",
+          steelMill: "宝钢",
+          pieceWeight: "2.5",
+          warehousingPieces: 20,
+          warehousingWeight: 1000,
+          totalAmount: 4500000,
+          referenceCostPrice: "4500.00"
+        },
+        {
+          variety: "线材",
+          specification: "Φ12",
+          meterLength: "9米",
+          steelMill: "鞍钢",
+          pieceWeight: "1.8",
+          warehousingPieces: 30,
+          warehousingWeight: 1500,
+          totalAmount: 6750000,
+          referenceCostPrice: "4500.00"
+        }
+      ];
+      
+      this.viewWarehousingDrawer.info = {
+        ...row,
+        productList: productList
+      };
+      this.viewWarehousingDrawer.visible = true;
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+.mb8 {
+  margin-bottom: 8px;
+}
+</style>

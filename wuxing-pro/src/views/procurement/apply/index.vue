@@ -2,10 +2,10 @@
   <div class="app-container">
     <!-- Tab页签 -->
     <el-tabs v-model="activeTab" @tab-click="handleTabClick">
-      <el-tab-pane label="全部" name="all"></el-tab-pane>
-      <el-tab-pane label="待审核" name="pending"></el-tab-pane>
-      <el-tab-pane label="审核通过" name="approved"></el-tab-pane>
-      <el-tab-pane label="审核驳回" name="rejected"></el-tab-pane>
+      <el-tab-pane label="全部" name="all" />
+      <el-tab-pane label="待审核" name="pending" />
+      <el-tab-pane label="审核通过" name="approved" />
+      <el-tab-pane label="审核驳回" name="rejected" />
     </el-tabs>
 
     <!-- 查看明细抽屉 -->
@@ -21,10 +21,10 @@
 
     <!-- 搜索组件 -->
     <el-form
-      :model="queryParams"
-      ref="queryForm"
-      :inline="true"
       v-show="showSearch"
+      ref="queryForm"
+      :model="queryParams"
+      :inline="true"
     >
       <el-form-item
         label="采购申请编号"
@@ -116,10 +116,7 @@
 
     <!-- 操作按钮 -->
     <el-row :gutter="10" class="mb8">
-      <right-toolbar
-        :showSearch.sync="showSearch"
-        @queryTable="getList"
-      ></right-toolbar>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
     <!-- 数据表格 -->
@@ -200,21 +197,21 @@
       >
         <template slot-scope="scope">
           <el-button
+            v-hasPermi="['procurement:apply:query']"
             size="mini"
             type="text"
             icon="el-icon-view"
-            @click="handleView(scope.row)"
-            v-hasPermi="['procurement:apply:query']"
             style="margin-right: 5px"
+            @click="handleView(scope.row)"
             >查看明细</el-button
           >
           <el-button
+            v-hasPermi="['procurement:apply:push']"
             size="mini"
             type="text"
             icon="el-icon-sort"
-            @click="handlePushWarehouse(scope.row)"
-            v-hasPermi="['procurement:apply:push']"
             :disabled="scope.row.auditStatus !== '2'"
+            @click="handlePushWarehouse(scope.row)"
             >下推入库</el-button
           >
         </template>
