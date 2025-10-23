@@ -57,10 +57,23 @@
                     @size-change="handleSizeChange" @current-change="handleCurrentChange" />
             </div>
         </div>
+
+        <el-drawer title="结算明细" :visible.sync="drawer" :direction="direction" :before-close="handleClose" size="91%">
+            <account-detail ref="accountDetailRef" />
+        </el-drawer>
+
+        <!-- 登记红字结算单 -->
+        <red-sheet ref="redSheetRef" />
     </div>
 </template>
 <script>
+import accountDetail from './component/accountDetail.vue';
+import redSheet from './component/redSheet.vue';
 export default {
+    components: {
+        accountDetail,
+        redSheet,
+    },
     data() {
         return {
             labelWith: '100px',
@@ -85,9 +98,11 @@ export default {
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
-                
+
             ],
             total: 0,
+            drawer: false,
+            direction: 'rtl',  // 从右往左开
         };
     },
     created() {
@@ -118,13 +133,17 @@ export default {
         },
         // 发起结算逻辑
         handleSettlement() {
-
-
+            this.$router.push({
+                path: '/salesManagement/accountInfo',
+                query: { type: 'settlement' }
+            })
+        },
+        handleClose(done) {
+            this.drawer = false
         },
         // 登记红字结算单逻辑
         handleRedSettlement() {
-
-
+            this.$refs.redSheetRef.openDialog()
         },
         // 发起退货逻辑
         handleReturn() {
@@ -135,6 +154,7 @@ export default {
         // 查看详情逻辑 
         handleDetail(row) {
             console.log(row)
+            this.drawer = true
         },
         // 变更逻辑
         handleChange(row) {
