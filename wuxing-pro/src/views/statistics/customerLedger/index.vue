@@ -58,150 +58,34 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table
-      :data="tableData"
-      border
-      show-summary
-      style="width: 100%"
-    >
-      <el-table-column
-        prop="date"
-        label="日期"
-        width="180"
-      />
-      <el-table-column
-        prop="ourCompany"
-        label="本方公司"
-        width="180"
-      />
-      <el-table-column
-        prop="customerName"
-        label="客户名称"
-        width="180"
-      />
-      <el-table-column
-        prop="project"
-        label="项目"
-        width="180"
-      />
-      <el-table-column
-        prop="salesperson"
-        label="业务员"
-        width="180"
-      />
-      <el-table-column
-        prop="deliveryDate"
-        label="发货日期"
-        sortable
-        width="180"
-      />
-      <el-table-column
-        prop="logisticsCompany"
-        label="物流公司"
-        width="180"
-      />
-      <el-table-column
-        prop="orderDate"
-        label="下单日期"
-        sortable
-        width="180"
-      />
-      <el-table-column
-        prop="salesOrderNumber"
-        label="销售订单编号"
-        width="180"
-      />
-      <el-table-column
-        prop="settlementStatement"
-        label="结算单"
-        width="180"
-      />
-      <el-table-column
-        prop="variety"
-        label="品种"
-        width="180"
-      />
-      <el-table-column
-        prop="inventoryMaterial"
-        label="库存材质"
-        width="180"
-      />
-      <el-table-column
-        prop="contractMaterial"
-        label="合同材质"
-        width="180"
-      />
-      <el-table-column
-        prop="specification"
-        label="规格"
-        width="180"
-      />
-      <el-table-column
-        prop="meterCount"
-        label="米数"
-        width="180"
-      />
-      <el-table-column
-        prop="settlementPieceCount"
-        label="结算件数"
-        width="180"
-      />
-      <el-table-column
-        prop="settlementWeight"
-        label="结算重量"
-        width="180"
-      />
-      <el-table-column
-        prop="totalSettlementAmount"
-        sortable
-        label="结算总金额"
-      />
-      <el-table-column
-        prop="invoiceWeight"
-        label="开票重量"
-        width="180"
-      />
-      <el-table-column
-        prop="invoiceUnitPrice"
-        label="开票单价"
-        width="180"
-      />
-      <el-table-column
-        prop="totalInvoiceAmount"
-        sortable
-        label="开票总金额"
-      />
-      <el-table-column
-        prop="salesFreightUnitPrice"
-        label="销售运费单价"
-        width="180"
-      />
-      <el-table-column
-        prop="totalSalesFreight"
-        sortable
-        label="销售运费合计"
-      />
-      <el-table-column
-        prop="receipt"
-        sortable
-        label="收款"
-      />
-      <el-table-column
-        prop="lateFee"
-        sortable
-        label="滞纳金"
-      />
-      <el-table-column
-        prop="rebate"
-        sortable
-        label="返利"
-      />
-      <el-table-column
-        prop="acceptanceDiscount"
-        sortable
-        label="承兑贴息"
-      />
-
+    <el-table :data="ledgerList" border show-summary style="width: 100%">
+      <el-table-column prop="date" label="日期" width="180" />
+      <el-table-column prop="ourCompany" label="本方公司" width="180" />
+      <el-table-column prop="customerName" label="客户名称" width="180" />
+      <el-table-column prop="project" label="项目" width="180" />
+      <el-table-column prop="salesperson" label="业务员" width="180" />
+      <el-table-column prop="deliveryDate" label="发货日期" sortable width="180" />
+      <el-table-column prop="logisticsCompany" label="物流公司" width="180" />
+      <el-table-column prop="orderDate" label="下单日期" width="180" />
+      <el-table-column prop="salesOrderNumber" label="销售订单编号" width="180" />
+      <el-table-column prop="settlementStatement" label="结算单" width="180" />
+      <el-table-column prop="variety" label="品种" width="180" />
+      <el-table-column prop="inventoryMaterial" label="库存材质" width="180" />
+      <el-table-column prop="contractMaterial" label="合同材质" width="180" />
+      <el-table-column prop="specification" label="规格" width="180" />
+      <el-table-column prop="meterCount" label="米数" width="180" />
+      <el-table-column prop="settlementPieceCount" label="结算件数" width="180" />
+      <el-table-column prop="settlementWeight" label="结算重量" width="180" />
+      <el-table-column prop="totalSettlementAmount" label="结算总金额" width="180" />
+      <el-table-column prop="invoiceWeight" label="开票重量" width="180" />
+      <el-table-column prop="invoiceUnitPrice" label="开票单价" width="180" />
+      <el-table-column prop="totalInvoiceAmount" label="开票总金额" width="180" />
+      <el-table-column prop="salesFreightUnitPrice" label="销售运费单价" width="180" />
+      <el-table-column prop="totalSalesFreight" label="销售运费合计" width="180" />
+      <el-table-column prop="receipt" label="收款" width="180" />
+      <el-table-column prop="lateFee" label="滞纳金" width="180" />
+      <el-table-column prop="rebate" label="返利" width="180" />
+      <el-table-column prop="acceptanceDiscount" label="承兑贴息" width="180" />
     </el-table>
 
   </div>
@@ -228,7 +112,35 @@ export default {
       // 日期范围
       dateRange: [],
       // 台账表格数据
-      ledgerList: []
+      ledgerList: [{
+        date: '2024-10-23',
+        ourCompany: '华东钢铁贸易有限公司',
+        customerName: '鑫盛机械制造厂',
+        project: 'XM-2024Q4-001',
+        salesperson: '张明',
+        deliveryDate: '2024-10-25',
+        logisticsCompany: '德邦物流',
+        orderDate: '2024-10-20',
+        salesOrderNumber: 'SO-20241020-085',
+        settlementStatement: 'JS-20241023-015',
+        variety: '螺纹钢',
+        inventoryMaterial: 'HRB400E',
+        contractMaterial: 'HRB400E',
+        specification: 'Φ18-25mm',
+        meterCount: 1250.50,
+        settlementPieceCount: 150,
+        settlementWeight: 36.275,
+        totalSettlementAmount: 128560.00,
+        invoiceWeight: 36.275,
+        invoiceUnitPrice: 3540.00,
+        totalInvoiceAmount: 128560.00,
+        salesFreightUnitPrice: 120.00,
+        totalSalesFreight: 4353.00,
+        receipt: 120000.00,
+        lateFee: 0.00,
+        rebate: 2560.00,
+        acceptanceDiscount: 850.00
+      }]
     }
   },
   created() {

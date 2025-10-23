@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
     <!-- 搜索区域 -->
-    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="100px">
-      <el-form-item label="供应商名称" prop="productName" label-width="100px">
+    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
+      <el-form-item label="供应商名称" prop="productName" label-width="90px">
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入产品名称"
@@ -29,44 +29,13 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table
-      :data="tableData"
-      border
-      show-summary
-      style="width: 100%"
-    >
-      <el-table-column
-        prop="supplierName"
-        label="供应商名称"
-        width="200"
-      />
-      <el-table-column
-        prop="paidAmount"
-        label="已付金额"
-        width="180"
-      />
-      <el-table-column
-        prop="inboundAmount"
-        label="入库金额"
-        width="180"
-      />
-      <el-table-column
-        prop="payableAmount"
-        label="应付金额"
-        width="180"
-      />
-      <el-table-column
-        prop="receivedInvoice"
-        label="已收票"
-        width="180"
-      />
-      <el-table-column
-        prop="unreceivedInvoice"
-        label="未收票"
-        sortable
-        width="180"
-      />
-
+    <el-table :data="payList" border show-summary style="width: 100%">
+      <el-table-column prop="supplierName" label="供应商名称" width="200" />
+      <el-table-column prop="paidAmount" label="已付金额" width="180" />
+      <el-table-column prop="inboundAmount" label="入库金额" width="180" />
+      <el-table-column prop="payableAmount" label="应付金额" width="180" />
+      <el-table-column prop="receivedInvoice" label="已收票" width="180" />
+      <el-table-column prop="unreceivedInvoice" label="未收票" sortable width="180" />
     </el-table>
 
   </div>
@@ -75,7 +44,7 @@
 <script>
 // import { listSupplier } from '@/api/statistics/suppayment'
 export default {
-  // 客户台账
+  // 供应商付款收票统计
   name: 'SupplierPaymentStats',
   data() {
     return {
@@ -83,17 +52,19 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        productName: '',
-        brand: '',
-        productModel: '',
-        salesperson: '',
-        dateSearch: '',
-        timePeriod: ''
+        productName: ''
       },
       // 日期范围
       dateRange: [],
-      // 台账表格数据
-      ledgerList: []
+      // 付款表格数据
+      payList: [{
+        supplierName: '合肥贸易有限公司',
+        paidAmount: 185000.00,
+        inboundAmount: 250000.00,
+        payableAmount: 65000.00,
+        receivedInvoice: 120000.00,
+        unreceivedInvoice: 130000.00
+      }]
     }
   },
   created() {
