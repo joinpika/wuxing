@@ -41,10 +41,10 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="designListDetail" border style="width: 100%">
-      <el-table-column prop="projectName" label="项目名称" width="200" />
-      <el-table-column prop="designFee" label="其他费用付款金额" width="180" />
-      <el-table-column prop="subTime" label="申请时间" width="180" />
-      <el-table-column prop="subPerson" label="申请人" width="180" />
+      <el-table-column prop="projectName" label="项目名称" width="160" />
+      <el-table-column prop="designFee" label="其他费用付款金额" width="160" />
+      <el-table-column prop="subTime" label="申请时间" />
+      <el-table-column prop="subPerson" label="申请人" fixed="right" />
     </el-table>
 
   </div>

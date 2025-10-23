@@ -58,19 +58,19 @@
       show-summary
       style="width: 100%"
     >
-      <el-table-column prop="projectName" label="项目名称" width="180" />
-      <el-table-column prop="expenseApplyDate" label="费用申请日期" width="180" />
-      <el-table-column prop="publicRelationsFee" label="公关费" width="180" />
-      <el-table-column prop="expertFee" label="专家费" width="180" />
-      <el-table-column prop="drawingModificationFee" label="改图费" width="180" />
-      <el-table-column prop="meetingFee" label="会议费" width="180" />
-      <el-table-column prop="inspectionFee" label="检测费" width="180" />
-      <el-table-column prop="otherPayment" label="付款-其他" width="180" />
-      <el-table-column prop="paidBusinessFee" label="已付业务费" width="180" />
-      <el-table-column prop="paidDesignFee" label="已付设计费" width="180" />
-      <el-table-column prop="paidCommission" label="已付佣金" width="180" />
-      <el-table-column prop="paidOtherFees" label="已付其他费用" width="180" />
-      <el-table-column prop="totalProjectPayment" label="项目付款费用合计" width="180" />
+      <el-table-column prop="projectName" label="项目名称" width="130" />
+      <el-table-column prop="expenseApplyDate" label="费用申请日期" width="120" />
+      <el-table-column prop="publicRelationsFee" label="公关费" />
+      <el-table-column prop="expertFee" label="专家费" />
+      <el-table-column prop="drawingModificationFee" label="改图费" />
+      <el-table-column prop="meetingFee" label="会议费" />
+      <el-table-column prop="inspectionFee" label="检测费" />
+      <el-table-column prop="otherPayment" label="付款-其他" />
+      <el-table-column prop="paidBusinessFee" label="已付业务费" />
+      <el-table-column prop="paidDesignFee" label="已付设计费" />
+      <el-table-column prop="paidCommission" label="已付佣金" />
+      <el-table-column prop="paidOtherFees" label="已付其他费用" width="160" />
+      <el-table-column prop="totalProjectPayment" label="项目付款费用合计" fixed="right" width="160" />
     </el-table>
 
   </div>

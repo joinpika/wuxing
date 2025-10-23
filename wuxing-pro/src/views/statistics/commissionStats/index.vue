@@ -30,12 +30,12 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="commissionList" border show-summary style="width: 100%">
-      <el-table-column prop="projectName" label="项目名称" width="200" />
-      <el-table-column prop="settlementQuantity" label="结算数量" width="180" />
-      <el-table-column prop="totalSettlementAmount" label="结算总金额" width="180" />
-      <el-table-column prop="totalCommission" label="佣金总金额" width="180" />
-      <el-table-column prop="paidCommission" label="已付佣金金额" width="180" />
-      <el-table-column prop="unpaidCommission" label="未付佣金" sortable width="180" />
+      <el-table-column prop="projectName" label="项目名称" />
+      <el-table-column prop="settlementQuantity" label="结算数量" />
+      <el-table-column prop="totalSettlementAmount" label="结算总金额" width="130" />
+      <el-table-column prop="totalCommission" label="佣金总金额" width="130" />
+      <el-table-column prop="paidCommission" label="已付佣金金额" width="130" />
+      <el-table-column prop="unpaidCommission" label="未付佣金" />
     </el-table>
 
   </div>

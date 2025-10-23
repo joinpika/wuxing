@@ -53,23 +53,23 @@
     <!-- 表格区域 -->
     <el-table :data="settlementList" border show-summary style="width: 100%">
       <el-table-column type="index" label="序号" width="50" />
-      <el-table-column prop="ourCompany" label="本方公司" width="180" />
-      <el-table-column prop="customerName" label="客户" width="180" />
-      <el-table-column prop="project" label="结算单编号" width="180" />
-      <el-table-column prop="salesperson" label="结算时间" width="180" />
-      <el-table-column prop="deliveryDate" label="订单编号" width="180" />
-      <el-table-column prop="logisticsCompany" label="品种" width="180" />
-      <el-table-column prop="orderDate" label="库存材质" width="180" />
-      <el-table-column prop="salesOrderNumber" label="规格" width="180" />
-      <el-table-column prop="settlementStatement" label="米数" width="180" />
-      <el-table-column prop="variety" label="钢厂" width="180" />
-      <el-table-column prop="inventoryMaterial" label="仓库" width="180" />
-      <el-table-column prop="contractMaterial" label="结算件数" width="180" />
-      <el-table-column prop="specification" label="结算重量/T" width="180" />
-      <el-table-column prop="meterCount" label="结算总金额" width="180" />
-      <el-table-column prop="settlementPieceCount" label="已开票金额" width="180" />
-      <el-table-column prop="settlementWeight" label="未开票金额" width="180" />
-      <el-table-column prop="totalSettlementAmount" label="开票时间" width="180" />
+      <el-table-column prop="ourCompany" label="本方公司" />
+      <el-table-column prop="customerName" label="客户" />
+      <el-table-column prop="project" label="结算单编号" />
+      <el-table-column prop="salesperson" label="结算时间" />
+      <el-table-column prop="deliveryDate" label="订单编号" />
+      <el-table-column prop="logisticsCompany" label="品种" />
+      <el-table-column prop="orderDate" label="库存材质" />
+      <el-table-column prop="salesOrderNumber" label="规格" />
+      <el-table-column prop="settlementStatement" label="米数" />
+      <el-table-column prop="variety" label="钢厂" />
+      <el-table-column prop="inventoryMaterial" label="仓库" />
+      <el-table-column prop="contractMaterial" label="结算件数" />
+      <el-table-column prop="specification" label="结算重量/T" />
+      <el-table-column prop="meterCount" label="结算总金额" />
+      <el-table-column prop="settlementPieceCount" label="已开票金额" />
+      <el-table-column prop="settlementWeight" label="未开票金额" />
+      <el-table-column prop="totalSettlementAmount" label="开票时间" fixed="right" />
     </el-table>
 
   </div>

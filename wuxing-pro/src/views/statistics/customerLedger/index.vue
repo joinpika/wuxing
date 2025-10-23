@@ -59,33 +59,33 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="ledgerList" border show-summary style="width: 100%">
-      <el-table-column prop="date" label="日期" width="180" />
-      <el-table-column prop="ourCompany" label="本方公司" width="180" />
-      <el-table-column prop="customerName" label="客户名称" width="180" />
-      <el-table-column prop="project" label="项目" width="180" />
-      <el-table-column prop="salesperson" label="业务员" width="180" />
-      <el-table-column prop="deliveryDate" label="发货日期" sortable width="180" />
-      <el-table-column prop="logisticsCompany" label="物流公司" width="180" />
-      <el-table-column prop="orderDate" label="下单日期" width="180" />
-      <el-table-column prop="salesOrderNumber" label="销售订单编号" width="180" />
-      <el-table-column prop="settlementStatement" label="结算单" width="180" />
-      <el-table-column prop="variety" label="品种" width="180" />
-      <el-table-column prop="inventoryMaterial" label="库存材质" width="180" />
-      <el-table-column prop="contractMaterial" label="合同材质" width="180" />
-      <el-table-column prop="specification" label="规格" width="180" />
-      <el-table-column prop="meterCount" label="米数" width="180" />
-      <el-table-column prop="settlementPieceCount" label="结算件数" width="180" />
-      <el-table-column prop="settlementWeight" label="结算重量" width="180" />
-      <el-table-column prop="totalSettlementAmount" label="结算总金额" width="180" />
-      <el-table-column prop="invoiceWeight" label="开票重量" width="180" />
-      <el-table-column prop="invoiceUnitPrice" label="开票单价" width="180" />
-      <el-table-column prop="totalInvoiceAmount" label="开票总金额" width="180" />
-      <el-table-column prop="salesFreightUnitPrice" label="销售运费单价" width="180" />
-      <el-table-column prop="totalSalesFreight" label="销售运费合计" width="180" />
-      <el-table-column prop="receipt" label="收款" width="180" />
-      <el-table-column prop="lateFee" label="滞纳金" width="180" />
-      <el-table-column prop="rebate" label="返利" width="180" />
-      <el-table-column prop="acceptanceDiscount" label="承兑贴息" width="180" />
+      <el-table-column prop="date" label="日期" />
+      <el-table-column prop="ourCompany" label="本方公司" />
+      <el-table-column prop="customerName" label="客户名称" />
+      <el-table-column prop="project" label="项目" />
+      <el-table-column prop="salesperson" label="业务员" />
+      <el-table-column prop="deliveryDate" label="发货日期" />
+      <el-table-column prop="logisticsCompany" label="物流公司" />
+      <el-table-column prop="orderDate" label="下单日期" />
+      <el-table-column prop="salesOrderNumber" label="销售订单编号" />
+      <el-table-column prop="settlementStatement" label="结算单" />
+      <el-table-column prop="variety" label="品种" />
+      <el-table-column prop="inventoryMaterial" label="库存材质" />
+      <el-table-column prop="contractMaterial" label="合同材质" />
+      <el-table-column prop="specification" label="规格" />
+      <el-table-column prop="meterCount" label="米数" />
+      <el-table-column prop="settlementPieceCount" label="结算件数" />
+      <el-table-column prop="settlementWeight" label="结算重量" />
+      <el-table-column prop="totalSettlementAmount" label="结算总金额" width="130" />
+      <el-table-column prop="invoiceWeight" label="开票重量" />
+      <el-table-column prop="invoiceUnitPrice" label="开票单价" />
+      <el-table-column prop="totalInvoiceAmount" label="开票总金额" width="130" />
+      <el-table-column prop="salesFreightUnitPrice" label="销售运费单价" width="130" />
+      <el-table-column prop="totalSalesFreight" label="销售运费合计" width="130" />
+      <el-table-column prop="receipt" label="收款" />
+      <el-table-column prop="lateFee" label="滞纳金" />
+      <el-table-column prop="rebate" label="返利" />
+      <el-table-column prop="acceptanceDiscount" label="承兑贴息" fixed="right" />
     </el-table>
 
   </div>
