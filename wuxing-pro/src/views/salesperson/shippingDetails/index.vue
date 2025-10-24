@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <!-- 搜索表单 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="90px">
       <el-form-item label="业务员姓名:" prop="salespersonName">
         <el-select v-model="queryParams.salespersonName" placeholder="1" clearable style="width: 150px">
           <el-option label="1" value="1"></el-option>
@@ -33,9 +33,9 @@
       <el-form-item label="时间:" prop="timeRange">
         <el-date-picker v-model="dispatchTimeDown" style="width: 240px" value-format="timestamp" type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker>
       </el-form-item>
-      <el-form-item class="earchBox" label="结算状态:">
+      <el-form-item class="earchBox" label="登记状态:">
         <el-select v-model="queryParams.isServiceJiesuan" placeholder="请选择" clearable style="width: 240px">
-          <el-option v-for="item in settleOption" :key="item.value" :label="item.label" :value="item.value" />
+          <el-option v-for="item in statusOption" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -54,28 +54,28 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="shippingList" border style="width: 100%">
-      <el-table-column label="业务员姓名" align="center" prop="salespersonName" width="100" />
-      <el-table-column label="部门" align="center" prop="department" width="80" />
-      <el-table-column label="公司" align="center" prop="company" width="80" />
-      <el-table-column label="客户名称" align="center" prop="customerName" width="100" />
-      <el-table-column label="平台名称" align="center" prop="platformName" width="100" />
-      <el-table-column label="品牌" align="center" prop="brand" width="80" />
-      <el-table-column label="材质" align="center" prop="material" width="80" />
-      <el-table-column label="重量" align="center" prop="weight" width="80" />
-      <el-table-column label="类型" align="center" prop="type" width="80">
+      <el-table-column label="业务员姓名" align="center" prop="salespersonName"  />
+      <el-table-column label="部门" align="center" prop="department"  />
+      <el-table-column label="公司" align="center" prop="company"  />
+      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="项目名称" align="center" prop="platformName" />
+      <el-table-column label="品种" align="center" prop="brand" />
+      <el-table-column label="材质" align="center" prop="material"  />
+      <el-table-column label="重量" align="center" prop="weight" />
+      <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
           <el-tag v-if="scope.row.type === '实车'" type="success">实车</el-tag>
           <el-tag v-else-if="scope.row.type === '代车'" type="warning">代车</el-tag>
           <el-tag v-else type="info">{{ scope.row.type }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="经营单号" align="center" prop="businessNumber" width="100" />
-      <el-table-column label="经营日期" align="center" prop="businessDate" width="100">
+      <el-table-column label="经算单号" align="center" prop="businessNumber" width="100" />
+      <el-table-column label="经算日期" align="center" prop="businessDate" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.businessDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="经营状况" align="center" prop="businessStatus" width="100">
+      <el-table-column label="提成登记状态" align="center" prop="businessStatus" width="100">
         <template slot-scope="scope">
           <el-tag v-if="scope.row.businessStatus === '已结算'" type="success">已结算</el-tag>
           <el-tag v-else-if="scope.row.businessStatus === '未结算'" type="warning">未结算</el-tag>
@@ -83,7 +83,7 @@
           <el-tag v-else type="info">{{ scope.row.businessStatus }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="设计需求状况" align="center" prop="designStatus" width="120">
+      <el-table-column label="设计费登记状态" align="center" prop="designStatus" width="120">
         <template slot-scope="scope">
           <el-tag v-if="scope.row.designStatus === '已设计'" type="success">已设计</el-tag>
           <el-tag v-else-if="scope.row.designStatus === '未设计'" type="warning">未设计</el-tag>
@@ -91,7 +91,14 @@
           <el-tag v-else type="info">{{ scope.row.designStatus }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="其他需求状况" align="center" prop="otherRequirements" width="120">
+      <el-table-column label="佣金登记状态" align="center" prop="otherRequirements" width="120">
+        <template slot-scope="scope">
+          <el-tag v-if="scope.row.otherRequirements === '已确定'" type="success">已确定</el-tag>
+          <el-tag v-else-if="scope.row.otherRequirements === '未确定'" type="warning">未确定</el-tag>
+          <el-tag v-else type="info">{{ scope.row.otherRequirements }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="其他费用登记状态" align="center" prop="otherRequirements" width="120">
         <template slot-scope="scope">
           <el-tag v-if="scope.row.otherRequirements === '已确定'" type="success">已确定</el-tag>
           <el-tag v-else-if="scope.row.otherRequirements === '未确定'" type="warning">未确定</el-tag>
@@ -130,6 +137,11 @@ export default {
         timeStatus: null,
       },
       dispatchTimeDown: [],
+      statusOption: [
+        { value: '已结算', label: '已结算' },
+        { value: '未结算', label: '未结算' },
+        { value: '未确定', label: '未确定' },
+      ],
     };
   },
   created() {
