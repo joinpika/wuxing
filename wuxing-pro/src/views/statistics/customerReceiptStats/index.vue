@@ -53,17 +53,17 @@
       :span-method="objectSpanMethod"
       style="width: 100%"
     >
-      <el-table-column prop="ourCompany" label="本方公司" />
-      <el-table-column prop="customerName" label="客户名称" />
-      <el-table-column prop="receivedAmount" label="已收金额" />
-      <el-table-column prop="settlementAmount" label="结算金额" />
-      <el-table-column prop="acceptanceDiscount" label="承兑贴息" />
-      <el-table-column prop="rebate" label="返利" />
-      <el-table-column prop="lateFee" label="滞纳金" />
-      <el-table-column prop="receivableAmount" label="应收金额" />
-      <el-table-column prop="invoiced" label="已开票" />
-      <el-table-column prop="uninvoiced" label="未开票" />
-      <el-table-column prop="externalAccountBalance" label="外账核对余额" fixed="right" />
+      <el-table-column align="center" prop="ourCompany" label="本方公司" width="180" />
+      <el-table-column align="center" prop="customerName" label="客户名称" />
+      <el-table-column align="center" prop="receivedAmount" label="已收金额" />
+      <el-table-column align="center" prop="settlementAmount" label="结算金额" />
+      <el-table-column align="center" prop="acceptanceDiscount" label="承兑贴息" />
+      <el-table-column align="center" prop="rebate" label="返利" />
+      <el-table-column align="center" prop="lateFee" label="滞纳金" />
+      <el-table-column align="center" prop="receivableAmount" label="应收金额" />
+      <el-table-column align="center" prop="invoiced" label="已开票" />
+      <el-table-column align="center" prop="uninvoiced" label="未开票" />
+      <el-table-column align="center" prop="externalAccountBalance" label="外账核对余额" fixed="right" />
     </el-table>
 
   </div>

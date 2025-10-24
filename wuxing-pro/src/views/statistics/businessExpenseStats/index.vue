@@ -43,15 +43,15 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="businessList" border show-summary style="width: 100%">
-      <el-table-column prop="projectName" label="项目名称" />
-      <el-table-column prop="salesperson" label="业务员" />
-      <el-table-column prop="ourCompany" label="公司" />
-      <el-table-column prop="settlementWeight" label="结算重量" />
-      <el-table-column prop="preServiceFee" label="前期业务费" width="130" />
-      <el-table-column prop="preServiceFeePaid" label="前期业务费已付" width="160" />
-      <el-table-column prop="postServiceFee" label="后期业务费" width="130" />
-      <el-table-column prop="postServiceFeePaid" label="后期业务费已付" width="160" />
-      <el-table-column prop="postServiceFeeUnpaid" label="后期业务费未付" width="180" fixed="right" />
+      <el-table-column align="center" prop="projectName" label="项目名称" />
+      <el-table-column align="center" prop="salesperson" label="业务员" />
+      <el-table-column align="center" prop="ourCompany" label="公司" />
+      <el-table-column align="center" prop="settlementWeight" label="结算重量" />
+      <el-table-column align="center" prop="preServiceFee" label="前期业务费" width="130" />
+      <el-table-column align="center" prop="preServiceFeePaid" label="前期业务费已付" width="160" />
+      <el-table-column align="center" prop="postServiceFee" label="后期业务费" width="130" />
+      <el-table-column align="center" prop="postServiceFeePaid" label="后期业务费已付" width="160" />
+      <el-table-column align="center" prop="postServiceFeeUnpaid" label="后期业务费未付" width="180" fixed="right" />
     </el-table>
 
   </div>

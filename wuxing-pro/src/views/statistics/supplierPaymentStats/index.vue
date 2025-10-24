@@ -30,12 +30,12 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="payList" border show-summary style="width: 100%">
-      <el-table-column prop="supplierName" label="供应商名称" />
-      <el-table-column prop="paidAmount" label="已付金额" />
-      <el-table-column prop="inboundAmount" label="入库金额" />
-      <el-table-column prop="payableAmount" label="应付金额" />
-      <el-table-column prop="receivedInvoice" label="已收票" />
-      <el-table-column prop="unreceivedInvoice" label="未收票" fixed="right" />
+      <el-table-column prop="supplierName" align="center" label="供应商名称" />
+      <el-table-column prop="paidAmount" align="center" label="已付金额" />
+      <el-table-column prop="inboundAmount" align="center" label="入库金额" />
+      <el-table-column prop="payableAmount" align="center" label="应付金额" />
+      <el-table-column prop="receivedInvoice" align="center" label="已收票" />
+      <el-table-column prop="unreceivedInvoice" align="center" label="未收票" fixed="right" />
     </el-table>
 
   </div>

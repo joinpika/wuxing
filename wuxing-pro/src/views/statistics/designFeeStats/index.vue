@@ -30,12 +30,12 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="designList" border show-summary style="width: 100%">
-      <el-table-column prop="projectName" label="项目名称" />
-      <el-table-column prop="settlementWeight" label="结算重量" />
-      <el-table-column prop="totalSettlementAmount" label="结算总金额" />
-      <el-table-column prop="totalDesignFee" label="设计费总金额" />
-      <el-table-column prop="paidDesignFee" label="已付设计费金额" width="130" />
-      <el-table-column prop="unpaidDesignFee" label="未付设计费" fixed="right" />
+      <el-table-column align="center" prop="projectName" label="项目名称" />
+      <el-table-column align="center" prop="settlementWeight" label="结算重量" />
+      <el-table-column align="center" prop="totalSettlementAmount" label="结算总金额" />
+      <el-table-column align="center" prop="totalDesignFee" label="设计费总金额" />
+      <el-table-column align="center" prop="paidDesignFee" label="已付设计费金额" width="130" />
+      <el-table-column align="center" prop="unpaidDesignFee" label="未付设计费" fixed="right" />
     </el-table>
 
   </div>

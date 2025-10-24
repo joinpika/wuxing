@@ -30,12 +30,12 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="otherCommissionList" border show-summary style="width: 100%">
-      <el-table-column prop="projectName" label="项目名称" />
-      <el-table-column prop="settlementQuantity" label="结算数量" />
-      <el-table-column prop="totalSettlementAmount" label="结算总金额" width="180" />
-      <el-table-column prop="otherTotalCommission" label="其他费用总金额总金额" width="180" />
-      <el-table-column prop="paidOtherCommission" label="已付其他费用金额" width="180" />
-      <el-table-column prop="unpaidOtherCommission" label="未付其他费用金额" width="180" fixed="right" />
+      <el-table-column align="center" prop="projectName" label="项目名称" />
+      <el-table-column align="center" prop="settlementQuantity" label="结算数量" />
+      <el-table-column align="center" prop="totalSettlementAmount" label="结算总金额" />
+      <el-table-column align="center" prop="otherTotalCommission" label="其他费用总金额总金额" />
+      <el-table-column align="center" prop="paidOtherCommission" label="已付其他费用金额" />
+      <el-table-column align="center" prop="unpaidOtherCommission" label="未付其他费用金额" fixed="right" />
     </el-table>
 
   </div>
@@ -63,7 +63,7 @@ export default {
         totalSettlementAmount: 250000.00,
         otherTotalCommission: 65000.00,
         paidOtherCommission: 120000.00,
-        unpaidOtherCommissio: 130000.00
+        unpaidOtherCommission: 130000.00
       }]
     }
   },

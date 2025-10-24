@@ -52,20 +52,20 @@
       show-summary
       style="width: 100%"
     >
-      <el-table-column prop="projectName" label="项目名称" width="180" />
-      <el-table-column prop="customerName" label="客户名称" width="180" />
-      <el-table-column prop="settlementMonth" label="销售结算月份" width="180" />
-      <el-table-column prop="settlementQuantity" label="结算数量" width="180" />
-      <el-table-column prop="settlementUnitPrice" label="结算单价" width="180" />
-      <el-table-column prop="settlementTotalAmount" label="结算总金额" width="180" />
-      <el-table-column prop="purchaseCost" label="采购成本" width="180" />
-      <el-table-column prop="totalLogisticsFee" label="物流运费合计" width="180" />
-      <el-table-column prop="commissionFee" label="佣金费用" width="180" />
-      <el-table-column prop="designFee" label="设计费" width="180" />
-      <el-table-column prop="totalCommission" label="业务提成费合计" width="180" />
-      <el-table-column prop="totalOtherFees" label="其他费用合计" width="180" />
-      <el-table-column prop="purchaseGrossProfit" label="采购毛利" width="180" />
-      <el-table-column prop="grossProfit" label="毛利润" width="180" />
+      <el-table-column align="center" prop="projectName" label="项目名称" width="180" />
+      <el-table-column align="center" prop="customerName" label="客户名称" width="180" />
+      <el-table-column align="center" prop="settlementMonth" label="销售结算月份" width="160" />
+      <el-table-column align="center" prop="settlementQuantity" label="结算数量" width="130" />
+      <el-table-column align="center" prop="settlementUnitPrice" label="结算单价" />
+      <el-table-column align="center" prop="settlementTotalAmount" label="结算总金额" width="130" />
+      <el-table-column align="center" prop="purchaseCost" label="采购成本" />
+      <el-table-column align="center" prop="totalLogisticsFee" label="物流运费合计" width="130" />
+      <el-table-column align="center" prop="commissionFee" label="佣金费用" width="130" />
+      <el-table-column align="center" prop="designFee" label="设计费" />
+      <el-table-column align="center" prop="totalCommission" label="业务提成费合计" width="180" />
+      <el-table-column align="center" prop="totalOtherFees" label="其他费用合计" width="130" />
+      <el-table-column align="center" prop="purchaseGrossProfit" label="采购毛利" />
+      <el-table-column align="center" prop="grossProfit" label="毛利润" fixed="right" />
     </el-table>
 
   </div>

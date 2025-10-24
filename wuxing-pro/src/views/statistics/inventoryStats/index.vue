@@ -54,32 +54,32 @@
       style="width: 100%"
     >
       <el-table-column label="产品信息">
-        <el-table-column type="index" label="品种" />
-        <el-table-column prop="material" label="材质" />
-        <el-table-column prop="specification" label="规格" />
-        <el-table-column prop="meterCount" label="米数" />
-        <el-table-column prop="steelMill" label="钢厂" />
-        <el-table-column prop="warehouse" label="仓库" />
+        <el-table-column align="center" type="index" label="品种" width="100" />
+        <el-table-column align="center" prop="material" label="材质" width="160" />
+        <el-table-column align="center" prop="specification" label="规格" width="160" />
+        <el-table-column align="center" prop="meterCount" label="米数" width="160" />
+        <el-table-column align="center" prop="steelMill" label="钢厂" width="180" />
+        <el-table-column align="center" prop="warehouse" label="仓库" width="160" />
       </el-table-column>
       <el-table-column label="期初">
-        <el-table-column prop="openingQuantity" label="数量" />
-        <el-table-column prop="openingUnitPrice" label="单价" />
-        <el-table-column prop="openingAmount" label="金额" />
+        <el-table-column align="center" prop="openingQuantity" label="数量" />
+        <el-table-column align="center" prop="openingUnitPrice" label="单价" />
+        <el-table-column align="center" prop="openingAmount" label="金额" />
       </el-table-column>
       <el-table-column label="入库">
-        <el-table-column prop="inboundQuantity" label="数量" />
-        <el-table-column prop="inboundUnitPrice" label="单价" />
-        <el-table-column prop="inboundAmount" label="金额" />
+        <el-table-column align="center" prop="inboundQuantity" label="数量" />
+        <el-table-column align="center" prop="inboundUnitPrice" label="单价" />
+        <el-table-column align="center" prop="inboundAmount" label="金额" />
       </el-table-column>
       <el-table-column label="出库">
-        <el-table-column prop="outboundQuantity" label="数量" />
-        <el-table-column prop="outboundUnitPrice" label="单价" />
-        <el-table-column prop="outboundAmount" label="金额" />
+        <el-table-column align="center" prop="outboundQuantity" label="数量" />
+        <el-table-column align="center" prop="outboundUnitPrice" label="单价" />
+        <el-table-column align="center" prop="outboundAmount" label="金额" />
       </el-table-column>
       <el-table-column label="期末">
-        <el-table-column prop="closingQuantity" label="数量" />
-        <el-table-column prop="closingUnitPrice" label="单价" />
-        <el-table-column prop="closingAmount" label="金额" fixed="right" />
+        <el-table-column align="center" prop="closingQuantity" label="数量" />
+        <el-table-column align="center" prop="closingUnitPrice" label="单价" />
+        <el-table-column align="center" prop="closingAmount" label="金额" fixed="right" />
       </el-table-column>
     </el-table>
 
