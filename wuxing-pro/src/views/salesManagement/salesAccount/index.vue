@@ -62,16 +62,23 @@
             <account-detail ref="accountDetailRef" />
         </el-drawer>
 
+        <el-drawer title="结算编辑" :visible.sync="drawerEdit" :direction="direction" :before-close="handleCloseEdit"
+            size="91%">
+            <account-edit ref="accountEditRef" />
+        </el-drawer>
+
         <!-- 登记红字结算单 -->
         <red-sheet ref="redSheetRef" />
     </div>
 </template>
 <script>
 import accountDetail from './component/accountDetail.vue';
+import accountEdit from './component/accountEdit.vue';
 import redSheet from './component/redSheet.vue';
 export default {
     components: {
         accountDetail,
+        accountEdit,
         redSheet,
     },
     data() {
@@ -102,6 +109,7 @@ export default {
             ],
             total: 0,
             drawer: false,
+            drawerEdit: false,
             direction: 'rtl',  // 从右往左开
         };
     },
@@ -141,14 +149,15 @@ export default {
         handleClose(done) {
             this.drawer = false
         },
+        handleCloseEdit(done) {
+            this.drawerEdit = false
+        },
         // 登记红字结算单逻辑
         handleRedSettlement() {
             this.$refs.redSheetRef.openDialog()
         },
         // 发起退货逻辑
         handleReturn() {
-
-
 
         },
         // 查看详情逻辑 
@@ -159,6 +168,7 @@ export default {
         // 变更逻辑
         handleChange(row) {
             console.log(row)
+            this.drawerEdit = true
         },
         // 修改记录逻辑
         handleRecord(row) {
