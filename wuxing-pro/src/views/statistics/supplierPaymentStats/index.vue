@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -29,7 +30,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="payList" border show-summary style="width: 100%">
+    <el-table :data="payList"border show-summary style="width: 100%">
       <el-table-column prop="supplierName" align="center" label="供应商名称" />
       <el-table-column prop="paidAmount" align="center" label="已付金额" />
       <el-table-column prop="inboundAmount" align="center" label="入库金额" />
@@ -42,7 +43,7 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+// import { listSupperlier } from '@/api/statistics/supplier'
 export default {
   // 供应商付款收票统计
   name: 'SupplierPaymentStats',
@@ -68,7 +69,7 @@ export default {
     }
   },
   created() {
-    this.getList()
+    // this.getList()
   },
   mounted() {
 
@@ -77,7 +78,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
+    //   listSupperlier(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

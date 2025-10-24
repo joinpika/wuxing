@@ -17,12 +17,14 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入项目名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="客户名称" prop="waveName">
         <el-input
           v-model="queryParams.waveName"
           placeholder="请输入客户名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
 
@@ -47,6 +49,7 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
+
       :data="grossList"
       border
       show-summary
@@ -72,7 +75,7 @@
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listGross } from '@/api/statistics/gross'
 export default {
   // 项目毛利表
   name: 'ProjectGrossProfit',
@@ -116,7 +119,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listGross(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

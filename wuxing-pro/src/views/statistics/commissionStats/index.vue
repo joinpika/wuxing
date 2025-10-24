@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.projectName"
           placeholder="请输入项目名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -42,7 +43,7 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+// import { listCommission } from '@/api/statistics/commission'
 export default {
   // 佣金统计
   name: 'CommissionStats',
@@ -68,7 +69,7 @@ export default {
     }
   },
   created() {
-    this.getList()
+    // this.getList()
   },
   mounted() {
 
@@ -77,7 +78,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
+    //   listCommission(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

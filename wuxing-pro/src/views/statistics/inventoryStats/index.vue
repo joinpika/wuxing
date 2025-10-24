@@ -17,12 +17,14 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="仓库名称" prop="waveName">
         <el-input
           v-model="queryParams.waveName"
           placeholder="请输入仓库名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
 
@@ -87,7 +89,7 @@
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listInventory } from '@/api/statistics/inventory'
 export default {
   // 收发存统计
   name: 'InventoryStats',
@@ -134,7 +136,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listInventory(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

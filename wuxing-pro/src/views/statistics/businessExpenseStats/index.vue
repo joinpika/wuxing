@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入项目名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="业务员" prop="salesperson">
@@ -18,6 +19,7 @@
         <el-input
           v-model="queryParams.brand"
           placeholder="请输入公司"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
 
@@ -43,9 +45,9 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="businessList" border show-summary style="width: 100%">
-      <el-table-column align="center" prop="projectName" label="项目名称" />
+      <el-table-column align="center" prop="projectName" label="项目名称" width="180" />
       <el-table-column align="center" prop="salesperson" label="业务员" />
-      <el-table-column align="center" prop="ourCompany" label="公司" />
+      <el-table-column align="center" prop="ourCompany" label="公司" width="160" />
       <el-table-column align="center" prop="settlementWeight" label="结算重量" />
       <el-table-column align="center" prop="preServiceFee" label="前期业务费" width="130" />
       <el-table-column align="center" prop="preServiceFeePaid" label="前期业务费已付" width="160" />
@@ -58,7 +60,7 @@
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listBusinessExpen } from '@/api/statistics/businessExpen'
 export default {
   // 业务费统计
   name: 'BusinessExpenseStats',
@@ -100,7 +102,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listBusinessExpen(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

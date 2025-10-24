@@ -12,6 +12,7 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入项目"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
 
@@ -36,25 +37,25 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
-      :data="expenseList"
+      :data="paymentList"
       border
       show-summary
       style="width: 100%"
     >
-      <el-table-column align="center" prop="projectName" label="业务员" width="180" />
-      <el-table-column align="center" prop="expenseApplyDate" label="公司" width="120" />
-      <el-table-column align="center" prop="publicRelationsFee" label="项目" />
+      <el-table-column align="center" prop="salesman" label="业务员" />
+      <el-table-column align="center" prop="company" label="公司" width="160" />
+      <el-table-column align="center" prop="project" label="项目" />
       <el-table-column align="center" prop="expertFee" label="专家费" />
-      <el-table-column align="center" prop="drawingModificationFee" label="销售订单" />
-      <el-table-column align="center" prop="meetingFee" label="滞纳总金额" />
-      <el-table-column align="center" prop="inspectionFee" label="已结算滞纳金" fixed="right" />
+      <el-table-column align="center" prop="salesOrder" label="销售订单" />
+      <el-table-column align="center" prop="totalOverdueAmount" label="滞纳总金额" />
+      <el-table-column align="center" prop="settledLateFee" label="已结算滞纳金" fixed="right" />
     </el-table>
 
   </div>
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listPayment } from '@/api/statistics/payment'
 export default {
   // 业务员缴纳金
   name: 'PaymentSalesman',
@@ -70,20 +71,14 @@ export default {
       // 日期范围
       dateRange: [],
       // 收发存统计表格数据
-      expenseList: [{
-        projectName: '市场推广项目',
-        expenseApplyDate: '2025-10-23',
-        publicRelationsFee: 8500.00,
-        expertFee: 12000.00,
-        drawingModificationFee: 3000.00,
-        meetingFee: 6500.00,
-        inspectionFee: 4500.00,
-        otherPayment: 1200.00,
-        paidBusinessFee: 8500.00,
-        paidDesignFee: 3000.00,
-        paidCommission: 6000.00,
-        paidOtherFees: 1200.00,
-        totalProjectPayment: 50400.00
+      paymentList: [{
+        salesman: '张三',
+        company: '合肥贸易有限公司',
+        project: '2025年度项目',
+        expertFee: 5000.00,
+        salesOrder: 'SO202410240001',
+        totalOverdueAmount: 1250.50,
+        settledLateFee: 800.00
       }]
     }
   },
@@ -97,7 +92,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listPayment(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

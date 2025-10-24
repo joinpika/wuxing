@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.projectName"
           placeholder="请输入项目名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -29,7 +30,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="designList" border show-summary style="width: 100%">
+    <el-table v-loading="loading" :data="designList" border show-summary style="width: 100%">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column align="center" prop="settlementWeight" label="结算重量" />
       <el-table-column align="center" prop="totalSettlementAmount" label="结算总金额" />
@@ -42,7 +43,7 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+import { listDesign } from '@/api/statistics/design'
 export default {
   // 设计费统计
   name: 'DesignFeeStats',
@@ -75,14 +76,14 @@ export default {
   },
   methods: {
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
+    getList() {
+      this.loading = true
+      listDesign(this.queryParams).then(response => {
+        this.ledgerList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1

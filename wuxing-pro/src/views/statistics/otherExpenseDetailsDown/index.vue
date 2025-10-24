@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.projectName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="时间段">
@@ -40,7 +41,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="designListDetail" border style="width: 100%">
+    <el-table :data="designListDetail"border style="width: 100%">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column align="center" prop="designFee" label="其他费用付款金额" />
       <el-table-column align="center" prop="subTime" label="申请时间" />
@@ -51,7 +52,7 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+// import { listOtherDetailsDown } from '@/api/statistics/otherDetailsDown'
 export default {
   // 其他费用下钻
   name: 'OtherExpenseDetails',
@@ -75,7 +76,7 @@ export default {
     }
   },
   created() {
-    this.getList()
+    // this.getList()
   },
   mounted() {
 
@@ -84,7 +85,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
+    //   listOtherDetailsDown(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

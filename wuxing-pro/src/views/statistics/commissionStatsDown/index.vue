@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.projectName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="时间段">
@@ -51,7 +52,8 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+// import { listCommissionDown } from '@/api/statistics/commissionDown'
+
 export default {
   // 佣金统计下钻
   name: 'CommissionStatsDown',
@@ -75,7 +77,7 @@ export default {
     }
   },
   created() {
-    this.getList()
+    // this.getList()
   },
   mounted() {
 
@@ -84,7 +86,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
+    //   listCommissionDown(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

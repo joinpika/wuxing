@@ -17,18 +17,21 @@
         <el-input
           v-model="queryParams.company"
           placeholder="请输入本方公司"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="客户" prop="client">
         <el-input
           v-model="queryParams.client"
           placeholder="请输入客户"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="项目" prop="project">
         <el-input
           v-model="queryParams.project"
           placeholder="请输入项目"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -51,7 +54,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="settlementList" border show-summary style="width: 100%">
+    <el-table :data="settlementList"border show-summary style="width: 100%">
       <el-table-column align="center" type="index" label="序号" width="50" />
       <el-table-column align="center" prop="ourCompany" label="本方公司" width="160" />
       <el-table-column align="center" prop="customerName" label="客户" width="160" />
@@ -76,7 +79,7 @@
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listSettlement } from '@/api/statistics/settlement'
 export default {
   // 客户结算开票明细表
   name: 'SettlementDetails',
@@ -124,7 +127,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listSettlement(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

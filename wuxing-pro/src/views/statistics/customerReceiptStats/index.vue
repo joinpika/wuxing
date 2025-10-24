@@ -7,12 +7,14 @@
         <el-input
           v-model="queryParams.company"
           placeholder="请输入本方公司"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="客户名称" prop="client">
         <el-input
           v-model="queryParams.client"
           placeholder="请输入客户名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="时间段">
@@ -47,6 +49,7 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
+
       :data="receiptList"
       border
       show-summary
@@ -54,7 +57,7 @@
       style="width: 100%"
     >
       <el-table-column align="center" prop="ourCompany" label="本方公司" width="180" />
-      <el-table-column align="center" prop="customerName" label="客户名称" />
+      <el-table-column align="center" prop="customerName" label="客户名称" width="180" />
       <el-table-column align="center" prop="receivedAmount" label="已收金额" />
       <el-table-column align="center" prop="settlementAmount" label="结算金额" />
       <el-table-column align="center" prop="acceptanceDiscount" label="承兑贴息" />
@@ -63,14 +66,14 @@
       <el-table-column align="center" prop="receivableAmount" label="应收金额" />
       <el-table-column align="center" prop="invoiced" label="已开票" />
       <el-table-column align="center" prop="uninvoiced" label="未开票" />
-      <el-table-column align="center" prop="externalAccountBalance" label="外账核对余额" fixed="right" />
+      <el-table-column align="center" prop="externalAccountBalance" label="外账核对余额" fixed="right" width="180" />
     </el-table>
 
   </div>
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listReceipt } from '@/api/statistics/receipt'
 export default {
   // 客户收款开票统计表
   name: 'CustomerReceiptStats',
@@ -112,7 +115,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listReceipt(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.projectName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="时间段">
@@ -51,7 +52,7 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+// import { listDesignDown } from '@/api/statistics/designDown'
 export default {
   // 设计费统计下钻
   name: 'DesignFeeStatsDown',
@@ -75,7 +76,7 @@ export default {
     }
   },
   created() {
-    this.getList()
+    // this.getList()
   },
   mounted() {
 
@@ -84,7 +85,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
+    //   listDesignDown(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

@@ -6,18 +6,21 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="品牌" prop="brand">
         <el-input
           v-model="queryParams.brand"
           placeholder="请输入品牌"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="产品型号" prop="productModel">
         <el-input
           v-model="queryParams.productModel"
           placeholder="请输入产品型号"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="日期搜索">
@@ -155,6 +158,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
+    //   console.log('this.queryParams :>> ', this.queryParams)
     //   listLedger(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total

@@ -6,6 +6,7 @@
         <el-input
           v-model="queryParams.projectName"
           placeholder="请输入项目名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -29,7 +30,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="otherCommissionList" border show-summary style="width: 100%">
+    <el-table :data="otherCommissionList"border show-summary style="width: 100%">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column align="center" prop="settlementQuantity" label="结算数量" />
       <el-table-column align="center" prop="totalSettlementAmount" label="结算总金额" />
@@ -42,7 +43,7 @@
 </template>
 
 <script>
-// import { listSupplier } from '@/api/statistics/suppayment'
+// import { listOtherDetails } from '@/api/statistics/otherDetails'
 export default {
   // 其他费用统计
   name: 'OtherExpenseDetails',
@@ -68,7 +69,7 @@ export default {
     }
   },
   created() {
-    this.getList()
+    // this.getList()
   },
   mounted() {
 
@@ -77,7 +78,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listSupplier(this.queryParams).then(response => {
+    //   listOtherDetails(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false

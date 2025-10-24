@@ -17,18 +17,21 @@
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入项目名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="客户名称" prop="customerName">
         <el-input
           v-model="queryParams.customerName"
           placeholder="请输入客户名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="产品名称" prop="productName">
         <el-input
           v-model="queryParams.productName"
           placeholder="请输入产品名称"
+          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
 
@@ -53,6 +56,7 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
+
       :data="expenseList"
       border
       show-summary
@@ -66,9 +70,9 @@
       <el-table-column align="center" prop="meetingFee" label="会议费" />
       <el-table-column align="center" prop="inspectionFee" label="检测费" />
       <el-table-column align="center" prop="otherPayment" label="付款-其他" />
-      <el-table-column align="center" prop="paidBusinessFee" label="已付业务费" />
-      <el-table-column align="center" prop="paidDesignFee" label="已付设计费" />
-      <el-table-column align="center" prop="paidCommission" label="已付佣金" />
+      <el-table-column align="center" prop="paidBusinessFee" label="已付业务费" width="130" />
+      <el-table-column align="center" prop="paidDesignFee" label="已付设计费" width="130" />
+      <el-table-column align="center" prop="paidCommission" label="已付佣金" width="130" />
       <el-table-column align="center" prop="paidOtherFees" label="已付其他费用" width="130" />
       <el-table-column align="center" prop="totalProjectPayment" label="项目付款费用合计" fixed="right" width="130" />
     </el-table>
@@ -77,7 +81,7 @@
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
+// import { listExpense } from '@/api/statistics/expense'
 export default {
   // 项目费用统计
   name: 'ProjectExpenseStats',
@@ -121,7 +125,7 @@ export default {
     /** 查询列表 */
     // getList() {
     //   this.loading = true
-    //   listLedger(this.queryParams).then(response => {
+    //   listExpense(this.queryParams).then(response => {
     //     this.ledgerList = response.rows
     //     this.total = response.total
     //     this.loading = false
