@@ -82,33 +82,101 @@
     <!-- 分页 -->
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
 
-    <!-- 新增/编辑对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
+    <!-- 新增返利对话框 -->
+    <el-dialog title="新增返利" :visible.sync="open" width="800px" append-to-body class="rebate-dialog">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="客户名称:" prop="customerName">
-          <el-select v-model="form.customerName" placeholder="请选择客户" style="width: 100%">
+        <!-- 本方公司 -->
+        <el-form-item label="本方公司:" prop="ourCompany" required>
+          <el-select v-model="form.ourCompany" placeholder="1" style="width: 100%" @change="handleCompanyChange">
+            <el-option label="1" value="1"></el-option>
+            <el-option label="青兴" value="青兴"></el-option>
+            <el-option label="其他公司" value="其他公司"></el-option>
+          </el-select>
+        </el-form-item>
+
+        <!-- 客户 -->
+        <el-form-item label="客户:" prop="customerName" required>
+          <el-select v-model="form.customerName" placeholder="1" style="width: 100%" @change="handleCustomerChange">
+            <el-option label="1" value="1"></el-option>
             <el-option label="客户A" value="客户A"></el-option>
             <el-option label="客户B" value="客户B"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="本方公司:" prop="ourCompany">
-          <el-input v-model="form.ourCompany" placeholder="请输入本方公司" />
+
+        <!-- 金额信息显示区域 -->
+        <div class="amount-info-section">
+          <div class="amount-item">
+            <span class="amount-label">应收款:</span>
+            <span class="amount-value red">200,000.00</span>
+          </div>
+          <div class="amount-item">
+            <span class="amount-label">已收款:</span>
+            <span class="amount-value">49,000.00</span>
+          </div>
+          <div class="amount-item">
+            <span class="amount-label">已开票:</span>
+            <span class="amount-value">49,000.00</span>
+          </div>
+          <div class="amount-item">
+            <span class="amount-label">未开票:</span>
+            <span class="amount-value">49,000.00</span>
+          </div>
+        </div>
+
+        <!-- 返利金额 -->
+        <el-form-item label="返利金额:" prop="rebateAmount" required>
+          <div class="rebate-amount-container">
+            <el-input v-model="form.rebateAmount" placeholder="请输入" style="width: 70%;" />
+            <!-- <div class="rebate-tooltip">
+              <div class="tooltip-number">2</div>
+              <div class="tooltip-content">
+                <div class="tooltip-title">带出的内容包括计算保证金一致</div>
+                <div class="tooltip-detail">详情</div>
+              </div>
+            </div> -->
+          </div>
         </el-form-item>
-        <el-form-item label="项目名称:" prop="projectName">
-          <el-input v-model="form.projectName" placeholder="请输入项目名称" />
+
+        <!-- 月份 -->
+        <el-form-item label="月份:" prop="month" required>
+          <el-input v-model="form.month" placeholder="请输入" style="width: 100%" />
         </el-form-item>
+
+        <!-- 备注 -->
         <el-form-item label="备注:" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" :rows="3" />
+          <el-input 
+            v-model="form.remark" 
+            type="textarea" 
+            placeholder="请输入"
+            :rows="4"
+            style="width: 100%"
+          />
+        </el-form-item>
+
+        <!-- 附件 -->
+        <el-form-item label="附件:" prop="attachment">
+          <el-upload
+            class="upload-demo"
+            action="#"
+            :on-preview="handlePreview"
+            :on-remove="handleRemove"
+            :file-list="fileList"
+            :auto-upload="false"
+          >
+            <el-button size="small" type="primary">上传</el-button>
+            <div slot="tip" class="el-upload__tip">支持上传jpg,jpeg,png,pdf</div>
+          </el-upload>
         </el-form-item>
       </el-form>
+
       <div slot="footer" class="dialog-footer">
-        <el-button @click="cancel">取 消</el-button>
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button type="primary" @click="submitForm">提交</el-button>
+        <el-button @click="cancel">取消</el-button>
       </div>
     </el-dialog>
 
     <!-- 查看详情对话框 -->
-    <!-- <el-dialog title="返利详情" :visible.sync="detailVisible" width="800px" append-to-body>
+    <el-dialog title="返利详情" :visible.sync="detailVisible" width="800px" append-to-body>
       <el-descriptions :column="2" border>
         <el-descriptions-item label="客户名称">{{ detailData.customerName }}</el-descriptions-item>
         <el-descriptions-item label="本方公司">{{ detailData.ourCompany }}</el-descriptions-item>
@@ -133,7 +201,8 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="detailVisible = false">关 闭</el-button>
       </div>
-    </el-dialog> -->
+    </el-dialog>
+        
   </div>
 </template>
 
@@ -176,11 +245,14 @@ export default {
       },
       // 表单参数
       form: {},
+      // 文件列表
+      fileList: [],
       // 表单校验
       rules: {
         customerName: [{ required: true, message: '客户名称不能为空', trigger: 'change' }],
-        ourCompany: [{ required: true, message: '本方公司不能为空', trigger: 'blur' }],
-        projectName: [{ required: true, message: '项目名称不能为空', trigger: 'blur' }],
+        ourCompany: [{ required: true, message: '本方公司不能为空', trigger: 'change' }],
+        rebateAmount: [{ required: true, message: '返利金额不能为空', trigger: 'blur' }],
+        month: [{ required: true, message: '月份不能为空', trigger: 'blur' }],
       },
     };
   },
@@ -254,9 +326,11 @@ export default {
         id: null,
         customerName: null,
         ourCompany: null,
-        projectName: null,
+        rebateAmount: null,
+        month: null,
         remark: null,
       };
+      this.fileList = [];
       this.resetForm('form');
     },
     /** 搜索按钮操作 */
@@ -321,6 +395,25 @@ export default {
     handleExport() {
       this.$message.info('导出功能待开发');
     },
+    /** 公司变更处理 */
+    handleCompanyChange(value) {
+      console.log('公司变更:', value);
+      // 这里可以根据公司变更加载对应的客户列表
+    },
+    /** 客户变更处理 */
+    handleCustomerChange(value) {
+      console.log('客户变更:', value);
+      // 这里可以根据客户变更加载对应的金额信息
+    },
+    /** 文件预览 */
+    handlePreview(file) {
+      console.log('预览文件:', file);
+    },
+    /** 文件删除 */
+    handleRemove(file, fileList) {
+      console.log('删除文件:', file);
+      this.fileList = fileList;
+    },
   },
 };
 </script>
@@ -366,6 +459,97 @@ export default {
 
 .el-link {
   font-weight: normal;
+}
+
+/* 新增返利对话框样式 */
+.rebate-dialog .el-dialog__body {
+  padding: 20px 25px;
+}
+
+.amount-info-section {
+  display: flex;
+  justify-content: space-between;
+  background-color: #f5f5f5;
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 4px;
+  border: 1px solid #e4e7ed;
+}
+
+.amount-item {
+  text-align: center;
+}
+
+.amount-label {
+  font-weight: bold;
+  margin-right: 8px;
+  color: #606266;
+}
+
+.amount-value {
+  font-weight: bold;
+  font-size: 16px;
+  color: #606266;
+}
+
+.amount-value.red {
+  color: #f56c6c;
+}
+
+.rebate-amount-container {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+
+/* .rebate-tooltip {
+  margin-left: 10px;
+  position: relative;
+}
+
+.tooltip-number {
+  width: 20px;
+  height: 20px;
+  background-color: #ffd04b;
+  color: #333;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tooltip-content {
+  position: absolute;
+  top: 25px;
+  left: -100px;
+  width: 200px;
+  background-color: #ffd04b;
+  border: 1px solid #e6a23c;
+  border-radius: 4px;
+  padding: 10px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+}
+
+.tooltip-title {
+  font-size: 12px;
+  color: #333;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.tooltip-detail {
+  font-size: 11px;
+  color: #666;
+} */
+
+.el-upload__tip {
+  color: #999;
+  font-size: 12px;
+  margin-top: 5px;
 }
 .success {
   color: #67c23a;
