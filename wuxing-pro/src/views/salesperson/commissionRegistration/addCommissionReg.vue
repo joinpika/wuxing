@@ -1,0 +1,370 @@
+<template>
+  <el-dialog title="业务员提成登记明细" :visible.sync="dialogVisible" width="1200px" :before-close="handleClose" append-to-body class="commission-dialog">
+    <!-- 导出按钮 -->
+    <div class="dialog-header">
+      <el-button type="primary" size="small" @click="handleExport">导出</el-button>
+    </div>
+
+    <!-- 提成明细表格 -->
+    <el-table :data="commissionData" border style="width: 100%" :span-method="arraySpanMethod" show-summary :summary-method="getSummaries" class="commission-table">
+      <el-table-column label="业务员姓名" align="center" prop="salespersonName" />
+      <el-table-column label="扣款（滞纳金）" align="center" prop="deduction" width="120">
+        <template slot-scope="scope">
+          <div>
+            <span :style="{ color: scope.row.deduction === '1000' ? '#409EFF' : '#606266', fontSize: '14px', fontWeight: 'bold' }">
+              {{ scope.row.deduction }}
+            </span>
+            <!-- <div v-if="scope.row.isFirst && scope.row.deduction === '1000'" style="color: #f56c6c; font-size: 10px; margin-top: 2px;">
+              扣款可以点击查看明细表
+            </div> -->
+          </div>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="材质（钢筋类）" align="center" prop="material" /> -->
+      <el-table-column label="公司" align="center" prop="company" />
+      <el-table-column label="项目名称" align="center" prop="projectName" />
+      <el-table-column label="结算重量" align="center" prop="businessWeight" />
+      <el-table-column label="前期单价" align="center" prop="commissionPrice">
+        <template slot-scope="scope">
+          <el-input v-model="scope.row.commissionPrice" size="mini" placeholder="请输入" @input="calculateAmount(scope.row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="后期单价" align="center" prop="paidPrice" width="100">
+        <template slot-scope="scope">
+          <el-input v-model="scope.row.paidPrice" size="mini" placeholder="请输入" @input="calculateAmount(scope.row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="金额" align="center" prop="amount" width="120">
+        <template slot-scope="scope">
+          <span :style="{ color: scope.row.amount > 0 ? '#f56c6c' : '#606266' }">
+            {{ scope.row.amount || '0.00' }}
+          </span>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 提示信息 -->
+    <!-- <div class="notice-section">
+      <div class="notice-center">
+        <p class="notice-warning">业务登记确认之后，也允许修改更新</p>
+      </div>
+    </div> -->
+    <!-- 底部按钮 -->
+    <div slot="footer" class="dialog-footer">
+      <el-button type="primary"  @click="handleSave">暂存</el-button>
+      <el-button type="primary" @click="handleConfirm">确认</el-button>
+      <el-button @click="handleClose">返回</el-button>
+    </div>
+  </el-dialog>
+</template>
+
+<script>
+export default {
+  //   name: 'AddCommissionRegDialog',
+  props: {
+    visible: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  data() {
+    return {
+      dialogVisible: false,
+      commissionData: [],
+      spanArr: [],
+      pos: 0,
+    };
+  },
+  watch: {
+    dialogVisible(val) {
+      if (val) {
+        this.initData();
+      }
+    },
+    //     dialogVisible(val) {
+    //       this.$emit('update:visible', val);
+    //     },
+  },
+  methods: {
+    /** 初始化数据 */
+    initData() {
+      // 模拟数据
+      this.commissionData = [
+        {
+          id: 1,
+          salespersonName: '张三',
+          deduction: '1000',
+          material: '青兴',
+          company: '项目1',
+          projectName: '400',
+          businessWeight: '400',
+          commissionPrice: '计算的价',
+          paidPrice: '请输入',
+          amount: '10,000.00',
+          rowspan: 6,
+          isFirst: true,
+        },
+        {
+          id: 2,
+          salespersonName: '张三',
+          deduction: '1000',
+          material: '青兴',
+          company: '项目1',
+          projectName: '400',
+          businessWeight: '400',
+          commissionPrice: '请输入',
+          paidPrice: '请输入',
+          amount: '10,000.00',
+          rowspan: 0,
+          isFirst: false,
+        },
+        {
+          id: 3,
+          salespersonName: '张三',
+          deduction: '1000',
+          material: '青兴',
+          company: '项目2',
+          projectName: '400',
+          businessWeight: '400',
+          commissionPrice: '请输入',
+          paidPrice: '请输入',
+          amount: '10,000.00',
+          rowspan: 0,
+          isFirst: false,
+        },
+        {
+          id: 4,
+          salespersonName: '张三',
+          deduction: '1000',
+          material: '青兴',
+          company: '项目3',
+          projectName: '400',
+          businessWeight: '400',
+          commissionPrice: '请输入',
+          paidPrice: '请输入',
+          amount: '10,000.00',
+          rowspan: 0,
+          isFirst: false,
+        },
+        {
+          id: 5,
+          salespersonName: '张三',
+          deduction: '1000',
+          material: '青兴',
+          company: '项目4',
+          projectName: '400',
+          businessWeight: '400',
+          commissionPrice: '请输入',
+          paidPrice: '请输入',
+          amount: '10,000.00',
+          rowspan: 0,
+          isFirst: false,
+        },
+        {
+          id: 6,
+          salespersonName: '张三',
+          deduction: '1000',
+          material: '青兴',
+          company: '项目5',
+          projectName: '400',
+          businessWeight: '400',
+          commissionPrice: '请输入',
+          paidPrice: '请输入',
+          amount: '10,000.00',
+          rowspan: 0,
+          isFirst: false,
+        },
+        {
+          id: 7,
+          salespersonName: '李四',
+          deduction: '1',
+          material: '',
+          company: '',
+          projectName: '',
+          businessWeight: '',
+          commissionPrice: '请输入',
+          paidPrice: '请输入',
+          amount: '',
+          rowspan: 1,
+          isFirst: true,
+        },
+      ];
+      this.getSpanArr();
+    },
+
+    /** 计算合并单元格 */
+    getSpanArr() {
+      this.spanArr = [];
+      this.pos = 0;
+
+      for (let i = 0; i < this.commissionData.length; i++) {
+        if (i === 0) {
+          this.spanArr.push([1, 1]); // [业务员姓名合并行数, 扣款合并行数]
+          this.pos = 0;
+        } else {
+          // 判断当前元素与上一个元素是否相同
+          if (this.commissionData[i].salespersonName === this.commissionData[i - 1].salespersonName && this.commissionData[i].deduction === this.commissionData[i - 1].deduction) {
+            // 两个字段都相同，则增加合并行数
+            this.spanArr[this.pos][0] += 1;
+            this.spanArr[this.pos][1] += 1;
+            this.spanArr.push([0, 0]);
+          } else {
+            // 不相同，开始新的合并组
+            this.spanArr.push([1, 1]);
+            this.pos = i;
+          }
+        }
+      }
+    },
+
+    /** 合并单元格方法 */
+    arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+      // 确保 spanArr[rowIndex] 存在
+      if (!this.spanArr || !this.spanArr[rowIndex]) {
+        return {
+          rowspan: 1,
+          colspan: 1,
+        };
+      }
+      if (columnIndex === 0) {
+        // 业务员姓名列
+        const _row = this.spanArr[rowIndex][0];
+        const _col = _row > 0 ? 1 : 0;
+        return {
+          rowspan: _row,
+          colspan: _col,
+        };
+      } else if (columnIndex === 1) {
+        // 扣款（滞纳金）列
+        const _row = this.spanArr[rowIndex][1];
+        const _col = _row > 0 ? 1 : 0;
+        return {
+          rowspan: _row,
+          colspan: _col,
+        };
+      }
+    },
+
+    /** 计算金额 */
+    calculateAmount(row) {
+      const commissionPrice = parseFloat(row.commissionPrice) || 0;
+      const paidPrice = parseFloat(row.paidPrice) || 0;
+      const businessWeight = parseFloat(row.businessWeight) || 0;
+
+      if (commissionPrice && businessWeight) {
+        row.amount = (commissionPrice * businessWeight).toFixed(2);
+      }
+    },
+
+    /** 自定义合计行 */
+    getSummaries(param) {
+      const { columns, data } = param;
+      const sums = [];
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计';
+          return;
+        }
+        if (index === 4) {
+          // 经营重量列
+          const values = data.map(item => Number(item.businessWeight) || 0);
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0);
+          return;
+        }
+        if (index === 7) {
+          // 金额列
+          const values = data.map(item => Number(item.amount) || 0);
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2);
+          return;
+        }
+        sums[index] = '';
+      });
+      return sums;
+    },
+
+    /** 导出 */
+    handleExport() {
+      this.$message.info('导出功能待开发');
+    },
+
+    /** 暂存 */
+    handleSave() {
+      this.$message.success('暂存成功');
+    },
+
+    /** 确认 */
+    handleConfirm() {
+      this.$message.success('确认成功');
+      this.$emit('success');
+      this.handleClose();
+    },
+
+    /** 关闭 */
+    handleClose() {
+      this.dialogVisible = false;
+    },
+  },
+};
+</script>
+
+<style scoped>
+.commission-dialog .el-dialog__body {
+  padding: 10px 20px;
+}
+
+.dialog-header {
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+.commission-table {
+  font-size: 12px;
+}
+
+.commission-table .el-table__cell {
+  padding: 4px 0;
+}
+
+.commission-table .el-input--mini .el-input__inner {
+  height: 24px;
+  line-height: 24px;
+  font-size: 12px;
+}
+
+.notice-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0;
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+}
+
+.notice-center {
+  text-align: center;
+}
+
+.notice-warning {
+  margin: 0;
+  color: #f56c6c;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.dialog-footer {
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* 合计行样式 */
+::v-deep .el-table__footer-wrapper .el-table__footer .cell {
+  font-weight: bold;
+  color: #409eff !important;
+}
+
+/* 表格边框样式 */
+.el-table--border .el-table__cell {
+  border-right: 1px solid #ebeef5;
+}
+</style>

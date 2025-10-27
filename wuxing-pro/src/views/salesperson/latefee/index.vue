@@ -42,7 +42,7 @@
     </el-row>
 
     <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="latefeeList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="latefeeList" @selection-change="handleSelectionChange" border>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <el-table-column label="本方公司" align="center" prop="workCompany" />
