@@ -59,12 +59,12 @@
         </div>
 
         <el-drawer title="结算明细" :visible.sync="drawer" :direction="direction" :before-close="handleClose" size="91%">
-            <account-detail ref="accountDetailRef" />
+            <account-detail />
         </el-drawer>
 
         <el-drawer title="结算编辑" :visible.sync="drawerEdit" :direction="direction" :before-close="handleCloseEdit"
             size="91%">
-            <account-edit ref="accountEditRef" />
+            <account-edit />
         </el-drawer>
 
         <!-- 登记红字结算单 -->

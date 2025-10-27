@@ -41,12 +41,21 @@
                     :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum"
                     @size-change="handleSizeChange" @current-change="handleCurrentChange" />
             </div>
-
         </div>
+
+
+        <el-drawer title="开票记录" :visible.sync="drawerRecord" :direction="direction" :before-close="handleClose"
+            size="91%">
+            <invoice ref="invoiceRef" />
+        </el-drawer>
     </div>
 </template>
 <script>
+import invoice from './components/invoice.vue'
 export default {
+    components: {
+        invoice
+    },
     data() {
         return {
             labelWidth: '100px',
@@ -102,6 +111,8 @@ export default {
                     unInvoiceAmount: '50000'
                 },
             ],
+            direction: 'rtl',
+            drawerRecord: false
         };
     },
     methods: {
@@ -111,7 +122,9 @@ export default {
         handleReset() {
             this.searchForm = {
                 ownCompany: '',
-                customerName: ''
+                customerName: '',
+                pageNum: 1,
+                pageSize: 10
             };
             this.getList();
         },
@@ -127,7 +140,10 @@ export default {
 
         },
         handleRecord(row) {
-
+            this.drawerRecord = true
+        },
+        handleClose(done) {
+            this.drawerRecord = false
         }
     }
 }
