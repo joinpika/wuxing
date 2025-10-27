@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询台账列表
+// 查询其他费用明细-下钻列表
 export function listOtherDetailsDown(query) {
   return request({
     url: '/statistics/otherExpenseDetailsDown/list',
