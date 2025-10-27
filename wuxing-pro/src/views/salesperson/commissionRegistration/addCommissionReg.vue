@@ -51,9 +51,9 @@
     </div> -->
     <!-- 底部按钮 -->
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary"  @click="handleSave">暂存</el-button>
-      <el-button type="primary" @click="handleConfirm">确认</el-button>
-      <el-button @click="handleClose">返回</el-button>
+      <el-button type="primary" size="small" @click="handleSave">暂存</el-button>
+      <el-button type="primary" size="small" @click="handleConfirm">确认</el-button>
+      <el-button size="small" @click="handleClose">返回</el-button>
     </div>
   </el-dialog>
 </template>
@@ -313,7 +313,7 @@ export default {
 }
 
 .dialog-header {
-  text-align: right;
+  text-align: left;
   margin-bottom: 10px;
 }
 
