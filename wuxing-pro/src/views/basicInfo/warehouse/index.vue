@@ -17,8 +17,6 @@
                 </el-form-item>
                 <el-form-item>
                     <el-button type="primary" @click="getList">搜索</el-button>
-                </el-form-item>
-                <el-form-item>
                     <el-button @click="handleReset">重置</el-button>
                 </el-form-item>
             </el-form>
@@ -27,7 +25,7 @@
         <!-- 操作按钮区域 -->
         <div class="form-function">
             <el-button type="primary" @click="handleAdd">新增</el-button>
-            <el-button type="primary" @click="handleMark">导出</el-button>
+            <el-button type="primary" @click="handleExport">导出</el-button>
             <el-button type="primary" @click="handleImport">导入</el-button>
         </div>
 
@@ -49,7 +47,7 @@
                 </el-table-column>
                 <el-table-column prop="contactPerson" label="仓库联系人" align="center"></el-table-column>
                 <el-table-column prop="contactPhone" label="电话" align="center" width="160"></el-table-column>
-                <el-table-column prop="" label="备注" align="center"></el-table-column>
+                <el-table-column prop="remark" label="备注" align="center"></el-table-column>
                 <el-table-column prop="updatedBy" label="更新人" align="center"></el-table-column>
                 <el-table-column prop="updatedTime" label="更新时间" align="center"></el-table-column>
                 <el-table-column label="操作" width="200" fixed="right" align="center">
@@ -223,9 +221,10 @@ export default {
             this.currentProduct = null
             this.dialogVisible = true
         },
-        // 标记功能
-        handleMark() {
-            this.$message.info('标记功能待实现')
+        handleExport() {
+            this.download('bus/warehouse/export', {
+                ...this.queryParams
+            }, `warehouse_${new Date().getTime()}.xlsx`)
         },
         // 导入功能
         handleImport() {
@@ -286,12 +285,17 @@ export default {
         submitForm() {
             this.$refs.formRef.validate((valid) => {
                 if (valid) {
-                    console.log(this.formData, '======this.formData')
-                    let params = { ...this.formData };
-                    if (this.currentProduct && this.currentProduct.id) {
-                        params.id = this.currentProduct.id;
+                    let params = {
+                        warehouseName: this.formData.warehouseName,
+                        warehouseAddress: this.formData.warehouseAddress,
+                        warehouseType: this.formData.warehouseType,
+                        categoryType: this.formData.categoryType,
+                        warehouseCode: this.formData.warehouseCode,
+                        contactPerson: this.formData.contactPerson,
+                        contactPhone: this.formData.contactPhone,
                     }
                     if (this.currentProduct) {
+                        params.id = this.currentProduct.id;
                         updateWarehouse(params).then(res => {
                             if (res.code == 200) {
                                 this.$message.success('编辑成功')
