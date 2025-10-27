@@ -49,7 +49,7 @@
       <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-download" size="mini" @click="handleExport">导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <!-- <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <!-- 数据表格 -->
@@ -64,9 +64,9 @@
       <el-table-column label="重量" align="center" prop="weight" />
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.type === '实车'" type="success">实车</el-tag>
-          <el-tag v-else-if="scope.row.type === '代车'" type="warning">代车</el-tag>
-          <el-tag v-else type="info">{{ scope.row.type }}</el-tag>
+          <span v-if="scope.row.type === '实车'" class="success">实车</span>
+          <span v-else-if="scope.row.type === '代车'" class="danger">代车</span>
+          <span v-else >{{ scope.row.type }}</span>
         </template>
       </el-table-column>
       <el-table-column label="经算单号" align="center" prop="businessNumber" width="100" />
@@ -77,32 +77,32 @@
       </el-table-column>
       <el-table-column label="提成登记状态" align="center" prop="businessStatus" width="100">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.businessStatus === '已结算'" type="success">已结算</el-tag>
-          <el-tag v-else-if="scope.row.businessStatus === '未结算'" type="warning">未结算</el-tag>
-          <el-tag v-else-if="scope.row.businessStatus === '未确定'" type="info">未确定</el-tag>
-          <el-tag v-else type="info">{{ scope.row.businessStatus }}</el-tag>
+          <span v-if="scope.row.businessStatus === '已结算'" class="success">已结算</span>
+          <span v-else-if="scope.row.businessStatus === '未结算'" class="warning">未结算</span>
+          <div v-else-if="scope.row.businessStatus === '未确定'" class="danger">未确定</div>
+          <el-tag v-else >{{ scope.row.businessStatus }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="设计费登记状态" align="center" prop="designStatus" width="120">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.designStatus === '已设计'" type="success">已设计</el-tag>
-          <el-tag v-else-if="scope.row.designStatus === '未设计'" type="warning">未设计</el-tag>
-          <el-tag v-else-if="scope.row.designStatus === '未确定'" type="info">未确定</el-tag>
-          <el-tag v-else type="info">{{ scope.row.designStatus }}</el-tag>
+          <span v-if="scope.row.designStatus === '已设计'" class="success">已设计</span>
+          <span v-else-if="scope.row.designStatus === '未设计'" class="warning">未设计</span>
+          <span v-else-if="scope.row.designStatus === '未确定'" class="danger">未确定</span>
+          <span v-else >{{ scope.row.designStatus }}</span>
         </template>
       </el-table-column>
       <el-table-column label="佣金登记状态" align="center" prop="otherRequirements" width="120">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.otherRequirements === '已确定'" type="success">已确定</el-tag>
-          <el-tag v-else-if="scope.row.otherRequirements === '未确定'" type="warning">未确定</el-tag>
-          <el-tag v-else type="info">{{ scope.row.otherRequirements }}</el-tag>
+          <span v-if="scope.row.otherRequirements === '已确定'" class="success">已确定</span>
+          <span v-else-if="scope.row.otherRequirements === '未确定'" class="warning">未确定</span>
+          <span v-else class="warning">{{ scope.row.otherRequirements }}</span>
         </template>
       </el-table-column>
       <el-table-column label="其他费用登记状态" align="center" prop="otherRequirements" width="120">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.otherRequirements === '已确定'" type="success">已确定</el-tag>
-          <el-tag v-else-if="scope.row.otherRequirements === '未确定'" type="warning">未确定</el-tag>
-          <el-tag v-else type="info">{{ scope.row.otherRequirements }}</el-tag>
+          <span v-if="scope.row.otherRequirements === '已确定'" class="success">已确定</span>
+          <span v-else-if="scope.row.otherRequirements === '未确定'" class="warning">未确定</span>
+          <span v-else class="warning">{{ scope.row.otherRequirements }}</span>
         </template>
       </el-table-column>
     </el-table>
@@ -249,7 +249,14 @@ export default {
   margin-bottom: 10px;
 }
 
-.el-tag {
-  font-size: 12px;
+.success{
+  color: #67C23A
+}
+.warning{
+  color: #E6A23C
+
+}
+.danger{
+  color: #F56C6C
 }
 </style>
