@@ -52,54 +52,41 @@
 
     <!-- 分页 -->
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <!-- 新增提成登记对话框 -->
+    <AddCommissionRegDialog ref="openAddCommissionDialog" @success="getList" />
 
-    <!-- 批量登记对话框 -->
-    <el-dialog title="批量业务员提成登记" :visible.sync="batchDialogVisible" width="800px" append-to-body>
-      <el-form ref="batchForm" :model="batchForm" :rules="batchRules" label-width="120px">
-        <el-form-item label="登记日期:" prop="registrationDate">
-          <el-date-picker v-model="batchForm.registrationDate" type="date" placeholder="选择日期" value-format="yyyy-MM-dd" style="width: 100%"></el-date-picker>
-        </el-form-item>
-        <el-form-item label="业务员选择:" prop="selectedSalespeople">
-          <el-select v-model="batchForm.selectedSalespeople" multiple placeholder="请选择业务员" style="width: 100%">
-            <el-option label="张三" value="张三"></el-option>
-            <el-option label="李四" value="李四"></el-option>
-            <el-option label="王五" value="王五"></el-option>
+    <!-- 确认提成登记对话框 -->
+    <el-dialog 
+      title="请确认是否发起提成登记" 
+      :visible.sync="confirmDialogVisible" 
+      width="500px" 
+      append-to-body
+      class="confirm-dialog"
+    >
+      <el-form :model="confirmForm" label-width="80px" class="confirm-form" :rules="rules">
+        <el-form-item label="公司:" prop="company">
+          <el-select v-model="confirmForm.company" placeholder="默认全选" style="width: 100%">
+            <el-option label="默认全选" value="默认全选"></el-option>
+            <el-option label="青兴" value="青兴"></el-option>
+            <el-option label="其他公司" value="其他公司"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="时间范围:" prop="timeRange">
-          <el-date-picker v-model="batchForm.timeRange" type="monthrange" range-separator="至" start-placeholder="开始月份" end-placeholder="结束月份" value-format="yyyy-MM" style="width: 100%"></el-date-picker>
+        <el-form-item label="业务员:" prop="salesperson">
+          <el-select v-model="confirmForm.salesperson" placeholder="全部" style="width: 100%" multiple>
+            <el-option label="全部" value="全部"></el-option>
+            <el-option label="张三" value="张三"></el-option>
+            <el-option label="李四" value="李四"></el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item label="备注:" prop="remark">
-          <el-input v-model="batchForm.remark" type="textarea" placeholder="请输入备注信息" :rows="3" style="width: 100%"></el-input>
+        <el-form-item label="月份:" prop="month">
+               <el-date-picker v-model="confirmForm.month" type="month" placeholder="选择月" style="width: 100%"></el-date-picker>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="batchDialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="submitBatchForm">确 定</el-button>
+        <el-button @click="confirmDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleConfirmSubmit">提交</el-button>
       </div>
     </el-dialog>
-
-    <!-- 查看详情对话框 -->
-    <el-dialog title="提成登记详情" :visible.sync="detailDialogVisible" width="600px" append-to-body>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="登记日期">{{ detailData.registrationDate }}</el-descriptions-item>
-        <el-descriptions-item label="参照单号">{{ detailData.referenceNumber }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag v-if="detailData.status === '未确认'" type="warning">未确认</el-tag>
-          <el-tag v-else-if="detailData.status === '已确认'" type="success">已确认</el-tag>
-          <el-tag v-else type="info">{{ detailData.status }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="登记时间">{{ detailData.registrationTime }}</el-descriptions-item>
-        <el-descriptions-item label="登记人">{{ detailData.registrar }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ detailData.remark || '无' }}</el-descriptions-item>
-      </el-descriptions>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="detailDialogVisible = false">关 闭</el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 新增提成登记对话框 -->
-    <AddCommissionRegDialog ref="openAddCommissionDialog" @success="getList" />
   </div>
 </template>
 
@@ -128,29 +115,21 @@ export default {
         salesperson: null,
         timeRange: null,
       },
-      // 批量登记对话框显示状态
-      batchDialogVisible: false,
-      // 详情对话框显示状态
-      detailDialogVisible: false,
-      // 批量登记表单
-      batchForm: {
-        registrationDate: null,
-        selectedSalespeople: [],
-        timeRange: null,
-        remark: '',
-      },
       // 批量登记表单验证
-      batchRules: {
-        registrationDate: [{ required: true, message: '请选择登记日期', trigger: 'change' }],
-        selectedSalespeople: [{ required: true, message: '请选择业务员', trigger: 'change' }],
-        timeRange: [{ required: true, message: '请选择时间范围', trigger: 'change' }],
+      rules: {
+        company: [{ required: true, message: '请选择登记日期', trigger: 'change' }],
+        salesperson: [{ required: true, message: '请选择业务员', trigger: 'change' }],
+        month: [{ required: true, message: '请选择时间范围', trigger: 'change' }],
       },
-      // 详情数据
-      detailData: {},
-      // 新增提成登记对话框显示状态
-      //   openAddCommissionDialog: false,
-      // 时间范围选择器
       dateRangeTime: [],
+      // 确认对话框显示状态
+      confirmDialogVisible: false,
+      // 确认表单数据
+      confirmForm: {
+        company: '默认全选',
+        salesperson: '全部',
+        month: ''
+      },
     };
   },
   created() {
@@ -198,35 +177,30 @@ export default {
     },
     /** 发起业务员提成 */
     handleBatchRegister() {
-      this.$refs.openAddCommissionDialog.dialogVisible = true;
+      this.confirmDialogVisible = true;
     },
     /** 查看按钮操作 */
     handleView(row) {
-      this.detailData = { ...row };
-      this.detailDialogVisible = true;
+       this.$refs.openAddCommissionDialog.dialogVisible = true;
     },
-    /** 重置批量登记表单 */
-    resetBatchForm() {
-      this.batchForm = {
-        registrationDate: null,
-        selectedSalespeople: [],
-        timeRange: null,
-        remark: '',
+    /** 确认提交提成登记 */
+    handleConfirmSubmit() {
+      if (!this.confirmForm.company || !this.confirmForm.salesperson || !this.confirmForm.month) {
+        this.$message.error('请完善必填信息');
+        return;
+      }
+      
+      // 提交逻辑
+      this.$message.success('提成登记发起成功');
+      this.confirmDialogVisible = false;
+      this.getList();
+      
+      // 重置表单
+      this.confirmForm = {
+        company: '默认全选',
+        salesperson: '全部',
+        month: ''
       };
-      this.$refs.batchForm && this.$refs.batchForm.resetFields();
-    },
-    /** 提交批量登记表单 */
-    submitBatchForm() {
-      this.$refs.batchForm.validate(valid => {
-        if (valid) {
-          // 提交逻辑
-          this.$message.success('批量登记成功');
-          this.batchDialogVisible = false;
-          this.getList();
-        } else {
-          this.$message.error('请完善必填信息');
-        }
-      });
     },
   },
 };
@@ -264,5 +238,33 @@ export default {
 }
 .danger {
   color: #f56c6c;
+}
+
+/* 确认对话框样式 */
+.confirm-dialog .el-dialog__body {
+  padding: 20px 25px;
+  position: relative;
+}
+
+.confirm-form {
+  margin-bottom: 20px;
+}
+
+.confirm-form .el-form-item {
+  margin-bottom: 20px;
+}
+
+.dialog-footer {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.confirm-dialog .el-dialog__header {
+  padding: 20px 20px 10px;
+}
+
+.confirm-dialog .el-dialog__title {
+  font-size: 16px;
+  font-weight: bold;
 }
 </style>

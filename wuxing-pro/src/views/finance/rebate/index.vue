@@ -126,7 +126,7 @@
         <!-- 返利金额 -->
         <el-form-item label="返利金额:" prop="rebateAmount" required>
           <div class="rebate-amount-container">
-            <el-input v-model="form.rebateAmount" placeholder="请输入" style="width: 70%;" />
+            <el-input v-model="form.rebateAmount" placeholder="请输入" style="width: 100%" />
             <!-- <div class="rebate-tooltip">
               <div class="tooltip-number">2</div>
               <div class="tooltip-content">
@@ -144,18 +144,12 @@
 
         <!-- 备注 -->
         <el-form-item label="备注:" prop="remark">
-          <el-input 
-            v-model="form.remark" 
-            type="textarea" 
-            placeholder="请输入"
-            :rows="4"
-            style="width: 100%"
-          />
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入" :rows="4" style="width: 100%" />
         </el-form-item>
 
         <!-- 附件 -->
         <el-form-item label="附件:" prop="attachment">
-          <el-upload
+          <!-- <el-upload
             class="upload-demo"
             action="#"
             :on-preview="handlePreview"
@@ -165,7 +159,9 @@
           >
             <el-button size="small" type="primary">上传</el-button>
             <div slot="tip" class="el-upload__tip">支持上传jpg,jpeg,png,pdf</div>
-          </el-upload>
+          </el-upload> -->
+          <CustomUpload v-model="fileUrl" />
+          <!-- <span>支持上传jpeg,jpg,png,pdf格式文件</span> -->
         </el-form-item>
       </el-form>
 
@@ -202,13 +198,16 @@
         <el-button @click="detailVisible = false">关 闭</el-button>
       </div>
     </el-dialog>
-        
   </div>
 </template>
 
 <script>
+import CustomUpload from '@/components/upload/index.vue';
 export default {
   name: 'FinanceRebate',
+  components: {
+    CustomUpload,
+  },
   data() {
     return {
       // 遮罩层
@@ -254,6 +253,7 @@ export default {
         rebateAmount: [{ required: true, message: '返利金额不能为空', trigger: 'blur' }],
         month: [{ required: true, message: '月份不能为空', trigger: 'blur' }],
       },
+      fileUrl:[]
     };
   },
   created() {

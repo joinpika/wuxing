@@ -67,30 +67,29 @@
     <!-- 添加或修改提成规则对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="业务员:" prop="salespersonName">
+        <el-form-item label="业务姓名:" prop="salespersonName">
           <el-select v-model="form.salespersonName" placeholder="请选择业务员" style="width: 100%">
             <el-option label="张三" value="张三"></el-option>
             <el-option label="李四" value="李四"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称:" prop="projectName">
-          <el-input v-model="form.projectName" placeholder="请输入项目名称" />
+          <!-- <el-input v-model="form.projectName" placeholder="请输入项目名称" /> -->
+          <el-select v-model="form.salespersonName" placeholder="请选择项目" style="width: 100%">
+            <el-option v-for="item in projectOption" :key="item.value" :label="item.label" :value="item.value" clearable />
+          </el-select>
         </el-form-item>
         <el-form-item label="材质:" prop="material">
-          <el-input v-model="form.material" placeholder="请输入材质" />
-        </el-form-item>
-        <el-form-item label="提成元素数量:" prop="commissionElementQty">
-          <el-input v-model="form.commissionElementQty" placeholder="请输入提成元素数量" />
-        </el-form-item>
-        <el-form-item label="提成元素单价:" prop="commissionElementPrice">
-          <el-input v-model="form.commissionElementPrice" placeholder="请输入提成元素单价" />
-        </el-form-item>
-        <el-form-item label="月份:" prop="month">
-          <el-select v-model="form.month" placeholder="请选择月份" style="width: 100%">
-            <el-option label="2025年8月" value="2025-08"></el-option>
-            <el-option label="2025年9月" value="2025-09"></el-option>
-            <el-option label="2025年10月" value="2025-10"></el-option>
+          <!-- <el-input v-model="form.material" placeholder="请输入材质" /> -->
+          <el-select v-model="form.material" placeholder="请选择项目" style="width: 100%">
+            <el-option v-for="item in materialOption" :key="item.value" :label="item.label" :value="item.value" clearable />
           </el-select>
+        </el-form-item>
+        <el-form-item label="前期提成单价:" prop="commissionElementQty">
+          <el-input v-model="form.commissionElementQty" placeholder="请输入前期提成单价" />
+        </el-form-item>
+        <el-form-item label="后期提成单价:" prop="commissionElementPrice">
+          <el-input v-model="form.commissionElementPrice" placeholder="请输入后期提成单价" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -143,6 +142,18 @@ export default {
         commissionElementPrice: [{ required: true, message: '提成元素单价不能为空', trigger: 'blur' }],
       },
       value2: '',
+      // 项目选项
+      projectOption: [
+        { label: '项目1', value: '项目1' },
+        { label: '项目2', value: '项目2' },
+        { label: '项目3', value: '项目3' },
+      ],
+      // 材质选项
+      materialOption: [
+        { label: '60', value: '60' },
+        { label: '80', value: '80' },
+        { label: '100', value: '100' },
+      ],
     };
   },
   created() {
@@ -231,7 +242,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = '添加提成规则';
+      this.title = '新增';
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -240,7 +251,7 @@ export default {
       // 模拟获取详情
       this.form = { ...row };
       this.open = true;
-      this.title = '修改提成规则';
+      this.title = '修改';
     },
     /** 提交按钮 */
     submitForm() {
