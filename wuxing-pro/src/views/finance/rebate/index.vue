@@ -160,7 +160,8 @@
             <el-button size="small" type="primary">上传</el-button>
             <div slot="tip" class="el-upload__tip">支持上传jpg,jpeg,png,pdf</div>
           </el-upload> -->
-          <CustomUpload v-model="fileUrl" />
+          <!-- <CustomUpload v-model="form.attachment" /> -->
+          <custom-upload v-model="form.attachment" :max-size="10" accept=".jpg,.jpeg,.png,.pdf"  />
           <!-- <span>支持上传jpeg,jpg,png,pdf格式文件</span> -->
         </el-form-item>
       </el-form>
@@ -202,7 +203,7 @@
 </template>
 
 <script>
-import CustomUpload from '@/components/upload/index.vue';
+import CustomUpload from '@/components/upload/upload.vue';
 export default {
   name: 'FinanceRebate',
   components: {
@@ -253,7 +254,7 @@ export default {
         rebateAmount: [{ required: true, message: '返利金额不能为空', trigger: 'blur' }],
         month: [{ required: true, message: '月份不能为空', trigger: 'blur' }],
       },
-      fileUrl:[]
+      fileUrl: [],
     };
   },
   created() {

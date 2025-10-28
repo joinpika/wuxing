@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import CustomUpload from '@/components/upload/index.vue';
+import CustomUpload from '@/components/upload/upload.vue';
 
 export default {
   name: 'UploadDemo',
