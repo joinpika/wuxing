@@ -3,11 +3,11 @@
         <!-- 搜索区域 -->
         <div class="form-head mb-10">
             <el-form :inline="true" :model="searchForm" :label-width="labelWith">
-                <el-form-item label="产品名称：">
-                    <el-input v-model="searchForm.productName" placeholder="请输入" style="width: 150px;"></el-input>
-                </el-form-item>
-                <el-form-item label="品牌：">
+                <el-form-item label="品种：">
                     <el-input v-model="searchForm.brand" placeholder="请输入" style="width: 150px;"></el-input>
+                </el-form-item>
+                <el-form-item label="材质：">
+                    <el-input v-model="searchForm.material" placeholder="请输入" style="width: 150px;"></el-input>
                 </el-form-item>
                 <el-form-item label="规格：">
                     <el-input v-model="searchForm.spec" placeholder="请输入" style="width: 150px;"></el-input>
@@ -124,7 +124,6 @@ export default {
         return {
             labelWith: '100px',
             searchForm: {
-                productName: '',
                 brand: '',
                 spec: '',
                 steelMill: '',
@@ -199,7 +198,6 @@ export default {
         // 重置搜索条件
         handleReset() {
             this.searchForm = {
-                productName: '',
                 brand: '',
                 spec: '',
                 steelMill: ''
