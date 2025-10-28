@@ -42,3 +42,13 @@ export function delCustomer(id) {
     method: 'delete'
   })
 }
+
+// 客户财务信息
+// 查询客户财务信息详细
+export function getCustomerFinance(id) {
+  return request({
+    url: '/bus/customer/finance/' + id,
+    method: 'get'
+  })
+}
+

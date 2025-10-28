@@ -225,7 +225,6 @@ export default {
                                 this.getList()
                             }
                         })
-                        this.$message.success('编辑成功')
                     } else {
                         addContractTemplate(params).then(res => {
                             if (res.code == 200) {
@@ -233,7 +232,6 @@ export default {
                                 this.getList()
                             }
                         })
-                        this.$message.success('新增成功')
                     }
                     this.dialogVisible = false
                 } else {
