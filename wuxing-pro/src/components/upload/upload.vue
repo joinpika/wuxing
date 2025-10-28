@@ -413,6 +413,7 @@ export default {
 
 .upload-demo {
   display: inline-block;
+  /* position: relative; */
 }
 
 .upload-button {
@@ -441,9 +442,12 @@ export default {
 .el-upload__tip {
   color: #999;
   font-size: 12px;
-  margin-top: 5px;
-  margin-left: 0;
-  line-height: 1.4;
+  /* margin-top: 5px;
+  margin-left: 0; */
+  /* line-height: 1.4; */
+  position: absolute;
+  left: 100px;
+  top: 0px;
 }
 
 /* 隐藏默认的上传区域样式 */
@@ -491,4 +495,5 @@ export default {
 .upload-demo .el-upload-list__item:hover .el-upload-list__item-delete {
   opacity: 1;
 }
+
 </style>
