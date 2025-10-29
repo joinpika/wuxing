@@ -54,10 +54,10 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-
+<!-- 
     <div slot="footer" class="dialog-footer">
       <el-button @click="goBack">返回</el-button>
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -227,9 +227,9 @@ export default {
       return sums;
     },
     /** 返回按钮操作 */
-    goBack() {
-      this.$router.go(-1);
-    },
+    // goBack() {
+    //   this.$router.go(-1);
+    // },
   },
 };
 </script>
