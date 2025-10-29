@@ -90,49 +90,8 @@
       <el-button @click="handleBack">返回</el-button>
       <el-button type="primary" @click="handleUploadSubmit">提交</el-button>
     </div>
-
-    <!-- 上传对话框 -->
-    <el-dialog title="上传文件" :visible.sync="uploadDialogVisible" width="500px" append-to-body>
-      <el-form ref="uploadForm" :model="uploadForm" label-width="100px">
-        <el-form-item label="选择文件:">
-          <el-upload class="upload-demo" action="#" :on-preview="handlePreview" :on-remove="handleRemove" :file-list="fileList" :auto-upload="false" accept=".xlsx,.xls,.csv">
-            <el-button size="small" type="primary">选择文件</el-button>
-            <div slot="tip" class="el-upload__tip">支持上传Excel文件(.xlsx, .xls, .csv)</div>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="备注:">
-          <el-input v-model="uploadForm.remark" type="textarea" placeholder="请输入备注信息" :rows="3" />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="uploadDialogVisible = false">返回</el-button>
-        <el-button type="primary" @click="handleUploadSubmit">提交</el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 查看明细对话框 -->
-    <el-dialog title="结算明细" :visible.sync="detailVisible" width="800px" append-to-body>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="客户名称">{{ detailData.customerName }}</el-descriptions-item>
-        <el-descriptions-item label="本方公司">{{ detailData.ourCompany }}</el-descriptions-item>
-        <el-descriptions-item label="项目名称">{{ detailData.projectName }}</el-descriptions-item>
-        <el-descriptions-item label="物流费单价/吨">{{ detailData.logisticsPricePerTon }}</el-descriptions-item>
-        <el-descriptions-item label="经营单号">{{ detailData.businessNumber }}</el-descriptions-item>
-        <el-descriptions-item label="经营单号数量">{{ detailData.businessNumberQty }}</el-descriptions-item>
-        <el-descriptions-item label="运费单价">{{ detailData.freightUnitPrice }}</el-descriptions-item>
-        <el-descriptions-item label="运费总金额">{{ detailData.totalFreightAmount }}</el-descriptions-item>
-        <el-descriptions-item label="处理时间">{{ detailData.processTime }}</el-descriptions-item>
-        <el-descriptions-item label="处理单号">{{ detailData.processNumber }}</el-descriptions-item>
-        <el-descriptions-item label="科融物流费">{{ detailData.kerongLogisticsFee }}</el-descriptions-item>
-        <el-descriptions-item label="结算单号">{{ detailData.settlementNumber }}</el-descriptions-item>
-      </el-descriptions>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="detailVisible = false">关 闭</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
-
 <script>
 export default {
   name: 'SettlementLaunch',
@@ -153,12 +112,8 @@ export default {
       settlementDetailList: [],
       // 选中的数据
       selectedRows: [],
-      // 上传对话框显示状态
-      uploadDialogVisible: false,
-      // 详情对话框显示状态
-      detailVisible: false,
       // 详情数据
-      detailData: {},
+      // detailData: {},
       // 上传表单
       uploadForm: {
         remark: '',
@@ -291,14 +246,12 @@ export default {
     handleSelectionChange(selection) {
       this.selectedRows = selection;
     },
-    /** 上传按钮操作 - 发起FS */
-    handleFSInitiated() {
-      this.uploadDialogVisible = true;
-    },
+
     /** 查看明细按钮操作 */
     handleViewDetail(row) {
-      this.detailData = { ...row };
-      this.detailVisible = true;
+      // this.detailData = { ...row };
+      // this.detailVisible = true;
+       this.$router.push({ path: '/finance/finance/LSDetails/details' });
     },
     /** 文件预览 */
     handlePreview(file) {
@@ -308,20 +261,6 @@ export default {
     handleRemove(file, fileList) {
       console.log('删除文件:', file);
       this.fileList = fileList;
-    },
-    /** 上传提交 */
-    handleUploadSubmit() {
-      if (this.fileList.length === 0) {
-        this.$message.warning('请选择要上传的文件');
-        return;
-      }
-
-      // 上传逻辑
-      this.$message.success('文件上传成功');
-      this.uploadDialogVisible = false;
-      this.fileList = [];
-      this.uploadForm.remark = '';
-      this.getList();
     },
 
     handleBack() {
