@@ -350,8 +350,9 @@ export default {
     },
     /** 查看明细按钮操作 */
     handleViewDetail(row) {
-      this.detailData = { ...row };
-      this.detailVisible = true;
+      // this.detailData = { ...row };
+      // this.detailVisible = true;
+      this.$router.push({ path: '/finance/finance/settlementRegistration/details' });
     },
     /** 重置批量登记表单 */
     resetBatchForm() {

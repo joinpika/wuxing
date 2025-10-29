@@ -87,7 +87,7 @@
     </el-form>
     <!-- 底部操作区域 -->
     <div slot="footer" class="dialog-footer">
-      <el-button @click="uploadDialogVisible = false">返回</el-button>
+      <el-button @click="handleBack">返回</el-button>
       <el-button type="primary" @click="handleUploadSubmit">提交</el-button>
     </div>
 
@@ -324,6 +324,9 @@ export default {
       this.getList();
     },
 
+    handleBack() {
+      this.$router.go(-1);
+    },
     /** 自定义合计行 */
     getSummaries(param) {
       const { columns, data } = param;

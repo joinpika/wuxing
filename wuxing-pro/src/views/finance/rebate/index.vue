@@ -49,7 +49,7 @@
       <el-table-column label="返利金额" align="center" prop="projectName" />
       <el-table-column label="审核状态" align="center" prop="auditStatus">
         <template slot-scope="scope">
-          <span class="primary" @click="handleViewDetail(scope.row)">{{ scope.row.auditStatus }}</span>
+          <span class="primary">{{ scope.row.auditStatus }}</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
@@ -82,8 +82,8 @@
     <!-- 分页 -->
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
 
-    <!-- 新增返利对话框 -->
-    <el-dialog title="新增返利" :visible.sync="open" width="800px" append-to-body class="rebate-dialog">
+    <!-- 新增查看返利对话框 -->
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body class="rebate-dialog">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <!-- 本方公司 -->
         <el-form-item label="本方公司:" prop="ourCompany" required>
@@ -161,19 +161,19 @@
             <div slot="tip" class="el-upload__tip">支持上传jpg,jpeg,png,pdf</div>
           </el-upload> -->
           <!-- <CustomUpload v-model="form.attachment" /> -->
-          <custom-upload v-model="form.attachment" :max-size="10" accept=".jpg,.jpeg,.png,.pdf"  />
+          <custom-upload v-model="form.attachment" :max-size="10" accept=".jpg,.jpeg,.png,.pdf" />
           <!-- <span>支持上传jpeg,jpg,png,pdf格式文件</span> -->
         </el-form-item>
       </el-form>
 
-      <div slot="footer" class="dialog-footer">
+      <div slot="footer" class="dialog-footer" v-show="title=='新增返利'">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取消</el-button>
       </div>
     </el-dialog>
 
     <!-- 查看详情对话框 -->
-    <el-dialog title="返利详情" :visible.sync="detailVisible" width="800px" append-to-body>
+    <!-- <el-dialog title="返利详情" :visible.sync="detailVisible" width="800px" append-to-body>
       <el-descriptions :column="2" border>
         <el-descriptions-item label="客户名称">{{ detailData.customerName }}</el-descriptions-item>
         <el-descriptions-item label="本方公司">{{ detailData.ourCompany }}</el-descriptions-item>
@@ -198,7 +198,7 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="detailVisible = false">关 闭</el-button>
       </div>
-    </el-dialog>
+    </el-dialog> -->
   </div>
 </template>
 
@@ -230,7 +230,7 @@ export default {
       // 是否显示弹出层
       open: false,
       // 详情对话框显示状态
-      detailVisible: false,
+      // detailVisible: false,
       // 详情数据
       detailData: {},
       // 当前激活的标签页
@@ -255,6 +255,7 @@ export default {
         month: [{ required: true, message: '月份不能为空', trigger: 'blur' }],
       },
       fileUrl: [],
+      title: '',
     };
   },
   created() {
@@ -354,7 +355,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = '添加返利';
+      this.title = '新增返利';
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -385,12 +386,10 @@ export default {
     },
     /** 查看按钮操作 */
     handleView(row) {
-      this.detailData = { ...row };
-      this.detailVisible = true;
-    },
-    /** 查看详情链接操作 */
-    handleViewDetail(row) {
-      this.handleView(row);
+      // this.detailData = { ...row };
+      // this.detailVisible = true;
+      this.open = true;
+      this.title = '查看';
     },
     /** 导出按钮操作 */
     handleExport() {
