@@ -23,7 +23,7 @@
     </el-row>
 
     <!-- 搜索表单 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="90px">
       <el-form-item label="客户名称:" prop="customerName">
         <el-select v-model="queryParams.customerName" placeholder="XX建设工程有限公司" clearable >
           <el-option label="XX建设工程有限公司" value="XX建设工程有限公司"></el-option>
@@ -36,14 +36,14 @@
           <el-option label="其他项目" value="其他项目"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="结算日期:" prop="settlementDate">
-        <el-input v-model="queryParams.settlementDate" placeholder="请输入" clearable style="width: 120px" />
+      <el-form-item label="销售订单号:" prop="settlementDate">
+        <el-input v-model="queryParams.settlementDate" placeholder="请输入" clearable  />
       </el-form-item>
       <el-form-item label="结算单号:" prop="settlementNumber">
-        <el-input v-model="queryParams.settlementNumber" placeholder="请输入" clearable style="width: 120px" />
+        <el-input v-model="queryParams.settlementNumber" placeholder="请输入" clearable />
       </el-form-item>
       <el-form-item label="结算状态:" prop="settlementStatus">
-        <el-select v-model="queryParams.settlementStatus" placeholder="全部" clearable style="width: 100px">
+        <el-select v-model="queryParams.settlementStatus" placeholder="全部" clearable>
           <el-option label="全部" value=""></el-option>
           <el-option label="待结算" value="0"></el-option>
           <el-option label="已结算" value="1"></el-option>
@@ -61,10 +61,10 @@
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="销售订单编号" align="center" prop="salesOrderNumber" />
-      <el-table-column label="经营单号" align="center" prop="businessNumber" />
-      <el-table-column label="物流费单价/吨" align="center" prop="logisticsPricePerTon" />
-      <el-table-column label="经营重量" align="center" prop="businessWeight" />
-      <el-table-column label="经营费用总计" align="center" prop="totalBusinessFee" />
+      <el-table-column label="结算单号" align="center" prop="businessNumber" />
+      <el-table-column label="物流结算状态" align="center" prop="logisticsPricePerTon" />
+      <el-table-column label="结算件数" align="center" prop="businessWeight" />
+      <el-table-column label="结算重量/T" align="center" prop="totalBusinessFee" />
       <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
       <el-table-column label="结算日期" align="center" prop="settlementDate" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
