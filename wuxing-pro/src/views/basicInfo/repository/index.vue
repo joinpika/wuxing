@@ -100,7 +100,7 @@
 </template>
 
 <script>
-import { listProjectLibrary, getProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 
 export default {
   data() {
@@ -285,9 +285,11 @@ export default {
         this.$message.info('已取消删除')
       })
     },
-    // 标记功能
+    // 导出功能
     handleExport() {
-      this.$message.info('标记功能待实现')
+      this.download('bus/projectLibrary/export', {
+        ...this.searchForm
+      }, `repository_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

@@ -413,7 +413,9 @@ export default {
     },
     // 标记功能
     handleExport() {
-      this.$message.info('标记功能待实现')
+      this.download('bus/logisticsFreightRule/export', {
+        ...this.searchForm
+      }, `logistics_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

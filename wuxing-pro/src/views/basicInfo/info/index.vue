@@ -32,7 +32,7 @@
     <!-- 操作按钮区域 -->
     <div class="form-function">
       <el-button type="primary" @click="handleAdd">新增</el-button>
-      <el-button type="primary" @click="handleMark">导出</el-button>
+      <el-button type="primary" @click="handleExport">导出</el-button>
       <el-button type="primary" @click="handleImport">导入</el-button>
     </div>
 
@@ -315,8 +315,10 @@ export default {
       })
     },
     // 标记功能
-    handleMark() {
-      this.$message.info('标记功能待实现')
+    handleExport() {
+      this.download('bus/product/export', {
+        ...this.searchForm
+      }, `info_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {
