@@ -230,7 +230,6 @@ export default {
     }
   },
   created() {
-    console.log('this.searchForm :>> ', this.searchForm)
     this.getList()
     this.getSteel()
   },
@@ -244,18 +243,16 @@ export default {
     getSteel() {
       listSteelMill().then(res => {
         if (res.code === 200) {
-          console.log('res.rows :>> ', res.rows)
           this.steelMillOptions = res.rows
+          this.total = res.total
         }
       })
     },
     // 搜索功能
     getList() {
       listProduct(this.searchForm).then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           this.productData = res.rows
-          console.log('productData', this.productData)
           this.total = res.total
         }
       })
@@ -280,7 +277,6 @@ export default {
     },
     // 新增产品
     handleAdd() {
-      console.log('新增打开时', this.formData.steelMillId, this.steelMillOptions)
       this.dialogTitle = '新增产品'
       this.formData = {
         productCode: '',
@@ -296,8 +292,6 @@ export default {
     },
     // 编辑产品
     handleEdit(row) {
-      console.log('row :>> ', row)
-      console.log('steelMillId 类型:', typeof row.steelMillId, row.steelMillId)
       this.dialogTitle = '编辑产品'
       this.formData = { ...row }
       this.currentProduct = row
@@ -305,7 +299,6 @@ export default {
     },
     // 删除产品
     handleDelete(row) {
-      console.log('删除row :>> ', row)
       this.$confirm('确定要删除该产品吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -346,15 +339,10 @@ export default {
           steelMillId: this.formData.steelMillId, // 钢厂
           pieceWeight: this.formData.pieceWeight // 件重
         }
-        console.log('params :>> ', params)
         if (valid) {
           if (this.currentProduct) {
             params.id = this.currentProduct.id
             // 编辑模式
-            const index = this.productData.findIndex(item => item.productCode === this.currentProduct.productCode)
-            if (index > -1) {
-              this.productData[index] = { ...this.formData }
-            }
             updateProduct(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('编辑成功')
