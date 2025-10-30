@@ -19,11 +19,12 @@ export function listSalesPricingArea(query) {
 }
 
 // 导入
-export function importBusDayPricing(query) {
+export function importBusDayPricing(data) {
     return request({
         url: '/bus/dayPricing/import',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: data,
+        headers: { "Content-Type": "multipart/form-data;charset=utf-8" },
     })
 }
 
