@@ -14,23 +14,34 @@
           <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="labelWidth">
             <el-form-item label="本方公司" prop="ownCompany">
               <el-select v-model="queryParams.ownCompany" placeholder="请选择本方公司">
-                <el-option label="吾兴" value="1" />
-                <el-option label="吾兴2" value="2" />
+                <el-option
+                  v-for="item in companyData"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
 
             <el-form-item label="钢厂" prop="steel">
-              <el-input
-                v-model="queryParams.steel"
-                placeholder="请输入钢厂"
-                @keyup.enter.native="handleQueryOwn"
-              />
+              <el-select v-model="queryParams.steel" placeholder="请选择钢厂">
+                <el-option
+                  v-for="item in optionsSteelMill"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
             </el-form-item>
 
             <el-form-item label="仓库" prop="warehouse">
               <el-select v-model="queryParams.warehouse" placeholder="请选择仓库">
-                <el-option label="1号仓库" value="1" />
-                <el-option label="2号仓库" value="2" />
+                <el-option
+                  v-for="item in optionsWarehouse"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
 
@@ -108,7 +119,7 @@
 
             <el-form-item label="钢厂" prop="steel">
               <el-input
-                v-model="queryParamsSteel.steel"
+                v-model="queryParams.steel"
                 placeholder="请输入钢厂"
                 @keyup.enter.native="handleQuerySteel"
               />
@@ -116,8 +127,12 @@
 
             <el-form-item label="仓库" prop="warehouse">
               <el-select v-model="queryParamsSteel.warehouse" placeholder="请选择仓库">
-                <el-option label="1号仓库" value="1" />
-                <el-option label="2号仓库" value="2" />
+                <el-option
+                  v-for="item in optionsWarehouse"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
 
@@ -230,6 +245,8 @@
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
 import { getToken } from '@/utils/auth'
+import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listWarehouse } from '@/api/bus/warehouse.js'
 
 export default {
   // 库存查询
@@ -245,6 +262,14 @@ export default {
         { value: '100', label: '可用重量' },
         { value: '100', label: '总金额' }
       ],
+      // 本方公司
+      companyData: [
+        { value: '1', label: '公司1' },
+        { value: '2', label: '公司2' }
+      ],
+      // 仓库
+      // 钢厂
+      // 产品名称
       labelWidth: '100px',
       // 标签页
       activeName: 'first',
@@ -308,6 +333,16 @@ export default {
         productName: ''
       },
       totalSteel: 0,
+      // 钢厂
+      optionsSteelMill: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      // 仓库
+      optionsWarehouse: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
       steelWareHouseList: [{
         'steelMill': '宝山钢铁集团有限公司',
         'warehouse': '保税仓库A区',
@@ -328,7 +363,7 @@ export default {
   },
   created() {
     this.getListOwn()
-    this.getListSteel()
+    this.getListSteelMill()
   },
   mounted() {
 
@@ -344,6 +379,33 @@ export default {
     //     this.loading = false
     //   })
     // },
+    // 获取钢厂全部数据
+    getListSteelMill() {
+      listSteelMill().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.supplierCode
+          }))
+        }
+      })
+    },
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          console.log('仓库 :>> ', res.rows)
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取统计数据
+    getpanelList() {
+      console.log('暂未实现 :>> ', 暂未实现)
+    },
     getListOwn() {
       console.log(this.queryParams)
     },
@@ -355,6 +417,7 @@ export default {
       this.queryParams.pageNum = 1
       this.getListOwn()
     },
+
     handleQuerySteel() {
       this.queryParamsSteel.pageNum = 1
       this.getListSteel()
