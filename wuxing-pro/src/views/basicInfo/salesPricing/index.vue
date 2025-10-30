@@ -25,9 +25,16 @@
         </div>
 
         <!-- 操作按钮区域 -->
-        <div class="form-function">
-            <el-button type="primary" class="form-btn" @click="handleImport">导入</el-button>
-            <el-button type="primary" class="form-btn" @click="handleExport">导出</el-button>
+        <div class="form-function btn-group">
+            <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+                :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+                :headers="headersObj" accept=".xlsx,.xls">
+                <el-button icon="el-icon-upload" class="form-btn" type="warning" plain>
+                    导入
+                </el-button>
+            </el-upload>
+            <el-button type="primary" icon="el-icon-download" class="form-btn" plain
+                @click="handleExport">导出</el-button>
         </div>
 
         <!-- 产品信息表格 -->
@@ -89,7 +96,6 @@
         </div>
 
 
-
         <!-- 编辑/新增对话框 -->
         <el-dialog :title="dialogTitle" :visible.sync="dialogHistoryVisible" width="70%" :before-close="handleClose">
             <el-table :data="historyData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -111,11 +117,13 @@
                 <el-button @click="handleClose" style="width:110px">返回</el-button>
             </div>
         </el-dialog>
+
     </div>
 </template>
 
 <script>
-import { listSalesPricing, listSalesPricingArea, listBusDayPricingHistory } from '@/api/bus/salesPricing'
+import { getToken } from '@/utils/auth'
+import { listSalesPricing, listSalesPricingArea, listBusDayPricingHistory, importBusDayPricing } from '@/api/bus/salesPricing'
 import { listDayPricing, updateDayPricing, delDayPricing, } from '@/api/bus/dayPricing.js'
 export default {
     data() {
@@ -168,6 +176,11 @@ export default {
             total: 0,
             historyData: [],
             dialogHistoryVisible: false,
+            uploadLoading: false,
+            fileList: [],
+            headersObj: {
+                Authorization: 'Bearer ' + getToken()
+            },
         }
     },
     created() {
@@ -220,6 +233,62 @@ export default {
             }
             this.getList()
         },
+        beforeUpload(file) {
+            const that = this
+            this.$nextTick(function () {
+                that.uploadLoading = true
+            })
+
+            if (file.size >= 10971520) {
+                this.$message.warning('文件大小不超过10M')
+                this.$nextTick(function () {
+                    that.uploadLoading = false
+                })
+                return false
+            }
+            const typeList = ['xls', 'xlsx']
+
+            if (!typeList.includes(file.name.split('.').pop())) {
+                this.$message.warning('请检查上传的文件格式')
+                this.$nextTick(function () {
+                    that.uploadLoading = false
+                })
+                return false
+            }
+        },
+        upLoadExcel(file) {
+            const that = this
+            const formData = new FormData()
+            formData.append('file', file.file)
+            if (file.file) {
+                const uploadPromise = importBusDayPricing(formData)
+                const timeoutPromise = new Promise(
+                    (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+                )
+                Promise.race([uploadPromise, timeoutPromise])
+                    .then((res) => {
+                        if (res != undefined) {
+                            this.getInit()
+                            this.$message.success('导入数据成功！')
+                            that.$nextTick(function () {
+                                that.uploadLoading = false
+                            })
+                        }
+                    })
+                    .catch((error) => {
+                        that.$nextTick(function () {
+                            that.uploadLoading = false
+                        })
+                        if (error.message === '请求超时') {
+                            this.$message.error('导入数据超时，请稍后重试。')
+                        } else {
+                            this.$message.error('导入失败')
+                        }
+                    })
+            } else {
+                this.$message.error('导入失败')
+            }
+        },
         // 编辑模板
         handleEdit(row) {
             this.isEdit = true
@@ -250,12 +319,6 @@ export default {
                     this.getList()
                 }
             })
-        },
-        handlePreview(row) {
-            this.$message.info('预览功能待实现')
-        },
-        handleDownload(row) {
-            this.$message.info('下载模板功能待实现')
         },
         // 历史价格
         handleHistoryPrice(row) {
@@ -289,10 +352,6 @@ export default {
                 ...this.searchForm
             }, `dayPricing_${new Date().getTime()}.xlsx`)
         },
-        // 导入功能
-        handleImport() {
-            this.$message.info('导入功能待实现')
-        },
         handleClose() {
             this.dialogHistoryVisible = false
         },
@@ -311,6 +370,10 @@ export default {
 </script>
 
 <style scoped>
+.btn-group {
+    display: flex;
+}
+
 .form-input-all {
     width: 565px;
 }
