@@ -3,9 +3,9 @@
     <!-- 搜索表单 -->
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="60px">
       <el-form-item label="日期:" prop="dateRange">
-          <!-- <el-date-picker v-model="dateRange" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" ></el-date-picker> -->
-          <!-- <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker> -->
-          <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" ></el-date-picker>
+        <!-- <el-date-picker v-model="dateRange" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" ></el-date-picker> -->
+        <!-- <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker> -->
+        <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"></el-date-picker>
       </el-form-item>
       <el-form-item label="业务员:" prop="salesperson">
         <el-select v-model="queryParams.salesperson" placeholder="请选择" clearable style="width: 150px">
@@ -97,7 +97,7 @@ export default {
             id: 1,
             salespersonName: '张三',
             department: '业务1部',
-            company: '青兴',
+            company: '同力',
             projectName: '项目1',
             weight: 400,
             rowspan: 3,
@@ -106,8 +106,8 @@ export default {
           {
             id: 2,
             salespersonName: '张三',
-            department: '时装部',
-            company: '青兴',
+            department: '销售部',
+            company: '吾兴',
             projectName: '项目1',
             weight: 400,
             rowspan: 0,
@@ -115,9 +115,9 @@ export default {
           },
           {
             id: 3,
-            salespersonName: '张三',
-            department: '',
-            company: '',
+            salespersonName: '李四',
+            department: '业务1部',
+            company: '同力',
             projectName: '项目1',
             weight: 400,
             rowspan: 0,
@@ -127,7 +127,7 @@ export default {
             id: 4,
             salespersonName: '李四',
             department: '业务1部',
-            company: '青兴',
+            company: '同力',
             projectName: '项目2',
             weight: 600,
             rowspan: 1,
@@ -146,15 +146,28 @@ export default {
 
       for (let i = 0; i < this.statisticsList.length; i++) {
         if (i === 0) {
-          this.spanArr.push(1);
+          // 初始化第一个元素
+          this.spanArr.push([1, 1, 1]); // [salespersonName, department, company]
           this.pos = 0;
         } else {
           // 判断当前元素与上一个元素是否相同
-          if (this.statisticsList[i].salespersonName === this.statisticsList[i - 1].salespersonName) {
-            this.spanArr[this.pos] += 1;
-            this.spanArr.push(0);
+          const current = this.statisticsList[i];
+          const previous = this.statisticsList[i - 1];
+
+          // 检查三个字段是否都相同
+          const isSalespersonSame = current.salespersonName === previous.salespersonName;
+          const isDepartmentSame = current.department === previous.department;
+          const isCompanySame = current.company === previous.company;
+
+          if (isSalespersonSame && isDepartmentSame && isCompanySame) {
+            // 三个字段都相同，增加合并数
+            this.spanArr[this.pos][0] += 1;
+            this.spanArr[this.pos][1] += 1;
+            this.spanArr[this.pos][2] += 1;
+            this.spanArr.push([0, 0, 0]);
           } else {
-            this.spanArr.push(1);
+            // 不完全相同，重新开始计数
+            this.spanArr.push([1, 1, 1]);
             this.pos = i;
           }
         }
@@ -163,9 +176,33 @@ export default {
 
     /** 合并单元格方法 */
     arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+      // 确保 spanArr 存在且有对应索引的数据
+      if (!this.spanArr || !this.spanArr[rowIndex]) {
+        return {
+          rowspan: 1,
+          colspan: 1,
+        };
+      }
+
       if (columnIndex === 0) {
         // 业务员姓名列
-        const _row = this.spanArr[rowIndex];
+        const _row = this.spanArr[rowIndex][0];
+        const _col = _row > 0 ? 1 : 0;
+        return {
+          rowspan: _row,
+          colspan: _col,
+        };
+      } else if (columnIndex === 1) {
+        // 部门列
+        const _row = this.spanArr[rowIndex][1];
+        const _col = _row > 0 ? 1 : 0;
+        return {
+          rowspan: _row,
+          colspan: _col,
+        };
+      } else if (columnIndex === 2) {
+        // 公司列
+        const _row = this.spanArr[rowIndex][2];
         const _col = _row > 0 ? 1 : 0;
         return {
           rowspan: _row,
@@ -204,7 +241,6 @@ export default {
       });
       return sums;
     },
-
     /** 搜索按钮操作 */
     handleQuery() {
       this.getList();
