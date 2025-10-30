@@ -57,8 +57,10 @@
 
 
         <!-- 编辑/新增对话框 -->
-        <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
-            <el-form :inline="true" :model="dialogForm" :label-width="labelWith">
+        <el-drawer :title="dialogTitle" :visible.sync="drawer" :direction="direction" :before-close="handleClose"
+            size="60%">
+            <!-- <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose"> -->
+            <el-form :inline="true" :model="dialogForm" :label-width="labelWithDialog">
                 <el-row>
                     <el-col :span="12">
                         <el-form-item label="合同编号：" prop="productCode">
@@ -108,16 +110,20 @@
                 <el-row>
                     <el-col :span="24">
                         <el-form-item label="合同简介：" prop="material">
-                            <el-input type="textarea" :rows="4" v-model="dialogForm.introduction" placeholder="请输入" />
+                            <el-input type="textarea" :rows="4" style="width: 600px;" v-model="dialogForm.introduction"
+                                placeholder="请输入" />
                         </el-form-item>
                     </el-col>
                 </el-row>
             </el-form>
-            <div slot="footer" style="text-align: center;">
+            <div style="text-align: center;margin-top:50%;">
                 <el-button @click="handleClose" class="form-btn">返回</el-button>
                 <el-button type="primary" @click="handleSubmit" class="form-btn">保存</el-button>
             </div>
-        </el-dialog>
+            <!-- </el-dialog> -->
+        </el-drawer>
+
+
 
     </div>
 </template>
@@ -130,6 +136,7 @@ export default {
     data() {
         return {
             labelWith: '110px',
+            labelWithDialog: '130px',
             searchForm: {
                 material: null,
                 receiveRegion: null,
@@ -169,6 +176,8 @@ export default {
             dialogVisible: false,
             currentProduct: null,
             total: 0,
+            drawer: false,
+            direction: 'rtl',
         }
     },
     created() {
@@ -244,14 +253,14 @@ export default {
             })
         },
         handleAdd() {
-            this.dialogVisible = true
+            this.drawer = true
             this.dialogTitle = '新增'
-            this.dialogForm = {
-                productCode: null,
-            }
+            // this.dialogForm = {
+            //     productCode: null,
+            // }
         },
         handleClose() {
-            this.dialogVisible = false
+            this.drawer = false
         },
         handleUpload() {
             this.$message.info('上传功能待实现')
