@@ -8,8 +8,12 @@
         </el-form-item>
         <el-form-item label="仓库：">
           <el-select v-model="searchForm.warehouse" placeholder="请选择">
-            <el-option label="仓库1" value="仓库1"></el-option>
-            <el-option label="仓库2" value="仓库2"></el-option>
+            <el-option
+              v-for="item in optionsWarehouse"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="规格：">
@@ -17,12 +21,12 @@
         </el-form-item>
         <el-form-item label="区域：">
           <el-select v-model="searchForm.material" placeholder="请选择">
-            <el-option label="合同材质" value="合同材质"></el-option>
-            <el-option label="库存材质" value="库存材质"></el-option>
+            <el-option label="合同材质" value="合同材质" />
+            <el-option label="库存材质" value="库存材质" />
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button type="primary" @click="getList">搜索</el-button>
         </el-form-item>
         <el-form-item>
           <el-button @click="handleReset">重置</el-button>
@@ -32,150 +36,64 @@
 
     <!-- 操作按钮区域 -->
     <div class="action-section">
+      <el-button type="primary" @click="handleAdd">新增</el-button>
       <el-button type="primary" @click="handleImport">导入</el-button>
       <el-button type="primary" @click="handleExport">导出</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <el-table :data="pagedProductData" style="width: 100%">
-      <el-table-column prop="productCode" label="物流公司" align="center"></el-table-column>
-      <el-table-column prop="brand" label="仓库" width="170" align="center"></el-table-column>
-      <el-table-column prop="material" label="收货地址" width="150" align="center"></el-table-column>
-      <el-table-column prop="spec" label="运费价格" width="150" align="center"></el-table-column>
-      <el-table-column label="操作" width="350" fixed="right" align="center">
+      <el-table-column prop="productCode" label="物流公司" align="center" />
+      <el-table-column prop="brand" label="钢厂" align="center" />
+      <el-table-column prop="address" label="收货区域" align="center" />
+      <el-table-column prop="addre" label="运费价格" align="center" />
+      <el-table-column label="操作" width="200" fixed="right" align="center">
         <template slot-scope="scope">
           <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
     <div class="pagination-wrapper">
-      <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total" :page-size="pageSize"
-        :current-page="currentPage" :page-sizes="[5, 10, 20, 50]" @size-change="handleSizeChange"
-        @current-change="handleCurrentChange" style="margin-top: 20px; text-align: right;" />
+      <el-pagination
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        :page-size="pageSize"
+        :current-page="currentPage"
+        :page-sizes="[5, 10, 20, 50]"
+        style="margin-top: 20px; text-align: right;"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
     </div>
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
-      <el-form :model="formData" label-width="100px" :rules="formRules" ref="formRef">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="客户编码：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" class="form-input"></el-input>
+            <el-form-item label="物流公司：" prop="productCode">
+              <el-input v-model="formData.productCode" placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="客户名称：" prop="brand">
-              <el-input v-model="formData.brand" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="详细地址：" prop="address">
-              <el-input v-model="formData.address" placeholder="请输入" class="form-input-full"></el-input>
+            <el-form-item label="钢厂：" prop="brand">
+              <el-input v-model="formData.brand" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="发票抬头：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" class="form-input"></el-input>
+            <el-form-item label="收货区域：" prop="address">
+              <el-input v-model="formData.address" placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="税号" prop="brand">
-              <el-input v-model="formData.brand" placeholder="请输入" class="form-input"></el-input>
+            <el-form-item label="运费价格：" prop="addre">
+              <el-input v-model="formData.addre" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="开户行：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="开户账号：" prop="brand">
-              <el-input v-model="formData.brand" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="开户地址：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="账期：" prop="brand">
-              <el-input v-model="formData.brand" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="垫资额度：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="开票备注：" prop="brand">
-              <el-input v-model="formData.brand" placeholder="请输入" class="form-input"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <div class="form-font">客户计息规则</div>
-            <el-form-item label="利率规则：" prop="interestRule">
-              <el-select v-model="formData.interestRule" clearable placeholder="请选择" class="form-input">
-                <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <div class="form-font">业务员计息规则</div>
-            <el-form-item label="计息：" prop="interestRule">
-              <el-select v-model="formData.interestRule" clearable placeholder="请选择" class="form-input">
-                <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="利率：" prop="interestRule">
-              <el-input placeholder="请输入" v-model="formData.interest" disabled class="form-input">
-                <template slot="append">%</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="每日扣费：" prop="interestRule">
-              <el-input placeholder="请输入" v-model="formData.fee" disabled class="form-input">
-                <template slot="append">元</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <div class="form-font">发货要求</div>
-            <el-button type="primary" size="small">新增一项</el-button>
-          </el-col>
-        </el-row>
-        <el-table :data="tableData" style="width: 100%;margin-top:10px;">
-          <el-table-column prop="date" label="地址" />
-          <el-table-column prop="name" label="项目名称" />
-          <el-table-column prop="address" label="发货要求" />
-          <el-table-column prop="address" label="操作" width="100" fixed="right">
-            <template slot-scope="scope">
-              <el-button size="mini" type="text" @click="handleDeleteForm(scope.row)">删除</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer" style="text-align: center;">
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -186,6 +104,8 @@
 </template>
 
 <script>
+import { listWarehouse } from '@/api/bus/warehouse.js'
+
 export default {
   name: 'ProductBasicInfo',
   data() {
@@ -204,15 +124,15 @@ export default {
       ],
       optionsSteelMill: [
         { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' },
+        { value: '2', label: '江阴' }
       ],
       optionsWarehouse: [
         { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' },
+        { value: '2', label: '江阴' }
       ],
       optionsDestination: [
         { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' },
+        { value: '2', label: '江阴' }
       ],
       optionsType: [
         { value: 1, label: '通用' },
@@ -222,20 +142,9 @@ export default {
         {
           productCode: '01',
           brand: '江苏',
-          material: 'HUB/C',
-          spec: 'φ9',
-          meters: 9,
-          steelMill: '无锡',
-          unitWeight: 2.662
-        },
-        {
-          productCode: '02',
-          brand: '江苏',
-          material: 'H64E/215',
-          spec: 'φ12',
-          meters: 12,
-          steelMill: '无锡',
-          unitWeight: 1.742
+          address: 'HUB/C',
+          addre: 'φ9'
+
         }
       ],
       dialogVisible: false,
@@ -243,11 +152,8 @@ export default {
       formData: {
         productCode: '',
         brand: '',
-        material: '',
-        spec: '',
-        meters: '',
-        steelMill: '',
-        unitWeight: ''
+        address: '',
+        addre: ''
       },
       optionsInterest: [
         { value: '3', label: '按年' },
@@ -269,13 +175,13 @@ export default {
           { required: true, message: '请输入种类', trigger: 'blur' }
         ],
         meters: [
-          { required: true, message: '请输入仓库编码', trigger: 'blur' },
+          { required: true, message: '请输入仓库编码', trigger: 'blur' }
         ],
         steelMill: [
           { required: true, message: '请选择联系人', trigger: 'change' }
         ],
         unitWeight: [
-          { required: true, message: '请输入电话', trigger: 'blur' },
+          { required: true, message: '请输入电话', trigger: 'blur' }
         ]
       },
       currentProduct: null,
@@ -298,25 +204,46 @@ export default {
   },
   computed: {
     pagedProductData() {
-      const start = (this.currentPage - 1) * this.pageSize;
-      const end = start + this.pageSize;
-      return this.productData.slice(start, end);
+      const start = (this.currentPage - 1) * this.pageSize
+      const end = start + this.pageSize
+      return this.productData.slice(start, end)
     }
   },
   watch: {
     productData: {
       handler(val) {
-        this.total = val.length;
+        this.total = val.length
       },
       immediate: true
     }
   },
+  created() {
+    this.getList()
+    this.getWarehouse()
+  },
   methods: {
     // 搜索功能
-    handleSearch() {
+    getList() {
       // 这里可以添加搜索逻辑
-      console.log('搜索条件:', this.searchForm)
-      // 实际应用中，这里应该调用API获取数据
+      // listLogisticsFreightRule(this.searchForm).then(res => {
+      //   console.log('res :>> ', res)
+      //   if (res.code === 200) {
+      //   //   this.productData = res.rows
+      //     this.total = res.total
+      //   }
+      // })
+    },
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          console.log('仓库 :>> ', res.rows)
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
     },
     // 重置搜索条件
     handleReset() {
@@ -334,11 +261,8 @@ export default {
       this.formData = {
         productCode: '',
         brand: '',
-        material: '',
-        spec: '',
-        meters: '',
-        steelMill: '',
-        unitWeight: ''
+        address: '',
+        addre: ''
       }
       this.currentProduct = null
       this.dialogVisible = true
@@ -348,6 +272,7 @@ export default {
     },
     // 编辑客户
     handleEdit(row) {
+      console.log('row :>> ', row)
       this.dialogTitle = '编辑客户'
       this.formData = { ...row }
       this.currentProduct = row
@@ -378,7 +303,9 @@ export default {
     },
     // 标记功能
     handleExport() {
-      this.$message.info('标记功能待实现')
+      //  this.download('bus/logisticsFreightRule/export', {
+      //   ...this.searchForm
+      // }, `shippingRules_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {
@@ -395,18 +322,31 @@ export default {
     // 提交表单
     submitForm() {
       this.$refs.formRef.validate((valid) => {
+        const params = {
+          productCode: this.formData.productCode,
+          brand: this.formData.brand,
+          address: this.formData.address,
+          addre: this.formData.addre
+        }
         if (valid) {
           if (this.currentProduct) {
             // 编辑模式
-            const index = this.productData.findIndex(item => item.productCode === this.currentProduct.productCode)
-            if (index > -1) {
-              this.productData[index] = { ...this.formData }
-            }
-            this.$message.success('编辑成功')
+            params.id = this.currentProduct.id
+            // 编辑模式
+            // updateLogisticsFreightRule(params).then(res => {
+            //   if (res.code === 200) {
+            //     this.$message.success('编辑成功')
+            //     this.getList()
+            //   }
+            // })
           } else {
             // 新增模式
-            this.productData.push({ ...this.formData })
-            this.$message.success('新增成功')
+            // addLogisticsFreightRule(params).then(res => {
+            //   if (res.code === 200) {
+            //     this.$message.success('新增成功')
+            //     this.getList()
+            //   }
+            // })
           }
           this.dialogVisible = false
         } else {
@@ -416,11 +356,11 @@ export default {
       })
     },
     handleCurrentChange(page) {
-      this.currentPage = page;
+      this.currentPage = page
     },
     handleSizeChange(size) {
-      this.pageSize = size;
-      this.currentPage = 1;
+      this.pageSize = size
+      this.currentPage = 1
     }
   }
 }

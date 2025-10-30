@@ -292,9 +292,11 @@ export default {
     },
     // 编辑产品
     handleEdit(row) {
+      console.log('编辑row :>> ', row)
       this.dialogTitle = '编辑产品'
       this.formData = { ...row }
       this.currentProduct = row
+      console.log('this.currentProduct :>> ', this.currentProduct)
       this.dialogVisible = true
     },
     // 删除产品

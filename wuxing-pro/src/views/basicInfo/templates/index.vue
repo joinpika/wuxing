@@ -104,7 +104,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item v-show="false" label="创建人：" prop="createdBy">
+        <!-- <el-form-item v-show="false" label="创建人：" prop="createdBy">
           <el-input v-model="formData.createdBy" placeholder="请输入" />
         </el-form-item>
         <el-form-item v-show="false" label="创建时间：" prop="createdTime">
@@ -112,7 +112,7 @@
             v-model="formData.createdTime"
             type="date"
             placeholder="选择日期"
-          /></el-form-item>
+          /></el-form-item> -->
 
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -163,9 +163,9 @@ export default {
         templateName: '',
         category: 2,
         templateType: 2,
-        exclusiveSupplier: '',
-        createdBy: '',
-        createdTime: this.getCurrentTime()
+        exclusiveSupplier: ''
+        // createdBy: '',
+        // createdTime: this.getCurrentTime()
       },
       formRules: {
         templateName: [
@@ -245,9 +245,9 @@ export default {
         templateName: '',
         category: 2,
         templateType: 2,
-        exclusiveSupplier: '',
-        createdBy: '',
-        createdTime: this.getCurrentTime()
+        exclusiveSupplier: ''
+        // createdBy: '',
+        // createdTime: this.getCurrentTime()
       }
       this.currentProduct = null
       this.dialogVisible = true
@@ -304,9 +304,9 @@ export default {
         templateName: this.formData.templateName,
         category: this.formData.category,
         templateType: this.formData.templateType,
-        exclusiveSupplier: this.formData.exclusiveSupplier,
-        createdBy: this.formData.createdBy,
-        createdTime: this.formData.createdTime
+        exclusiveSupplier: this.formData.exclusiveSupplier
+        // createdBy: this.formData.createdBy,
+        // createdTime: this.formData.createdTime
       }
       console.log('params', params)
       this.$refs.formRef.validate((valid) => {

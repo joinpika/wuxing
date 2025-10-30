@@ -69,7 +69,7 @@
         <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column v-if="false" prop="destinationProvince" label="目的地省份" align="center" />
         <el-table-column v-if="false" prop="destinationCity" label="目的地城市" align="center" />
-        <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" />
+        <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -161,13 +161,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="创建人" prop="createdBy">
-              <el-input v-model="formData.createdBy" placeholder="请输入创建人" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -226,8 +220,8 @@ export default {
           freightUnitPrice: 350,
           remarks: '易碎品，轻拿轻放',
           destinationProvince: '11',
-          destinationCity: '11',
-          createdBy: '11'
+          destinationCity: '11'
+          // createdBy: '11'
         }
       ],
       dialogVisible: false,
@@ -240,8 +234,8 @@ export default {
         destinationFullAddress: '',
         freightUnitPrice: '',
         destinationProvince: '',
-        destinationCity: '',
-        createdBy: ''
+        destinationCity: ''
+        // createdBy: ''
       },
       formRules: {
         productCode: [
@@ -314,10 +308,10 @@ export default {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
-        //   this.optionsWarehouse = res.rows.map(item => ({
-        //     label: item.warehouseName,
-        //     value: item.warehouseCode
-        //   }))
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
         }
       })
     },
@@ -374,8 +368,8 @@ export default {
         destinationFullAddress: '',
         freightUnitPrice: '',
         destinationProvince: '',
-        destinationCity: '',
-        createdBy: ''
+        destinationCity: ''
+        // createdBy: ''
       }
       this.currentProduct = null
       this.dialogVisible = true
@@ -411,7 +405,7 @@ export default {
         this.$message.info('已取消删除')
       })
     },
-    // 标记功能
+    // 导出功能
     handleExport() {
       this.download('bus/logisticsFreightRule/export', {
         ...this.searchForm
@@ -440,8 +434,8 @@ export default {
           destinationFullAddress: this.formData.destinationFullAddress,
           freightUnitPrice: this.formData.freightUnitPrice,
           destinationProvince: this.formData.destinationProvince,
-          destinationCity: this.formData.destinationCity,
-          createdBy: this.formData.createdBy
+          destinationCity: this.formData.destinationCity
+          // createdBy: this.formData.createdBy
         }
         console.log('params', params)
         if (valid) {

@@ -8,27 +8,13 @@
           <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="项目编号：">
-          <el-select v-model="searchForm.projectCode" placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in optionsCompany"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+          <el-input v-model="searchForm.projectCode" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="项目名称：">
           <el-input v-model="searchForm.projectName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="项目地址：">
-          <el-select v-model="searchForm.projectAddress" placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in optionsDestination"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+          <el-input v-model="searchForm.projectAddress" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" @click="getList">搜索</el-button>
@@ -114,20 +100,12 @@ export default {
         pageNum: 1,
         pageSize: 10
       },
-      optionsCompany: [
-        { value: '1', label: '中铁快运' },
-        { value: '2', label: '中铁物流' },
-        { value: '3', label: '中铁货运' }
-      ],
+
       optionsSteelMill: [
         { value: '1', label: '无锡' },
         { value: '2', label: '江阴' }
       ],
       optionsWarehouse: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsDestination: [
         { value: '1', label: '无锡' },
         { value: '2', label: '江阴' }
       ],
@@ -194,23 +172,6 @@ export default {
     this.getProjectAddress()
   },
   methods: {
-    // 获取项目编号
-    getProjectCode() {
-      listProjectLibrary().then(res => {
-        console.log('项目编号', res)
-        if (res.code === 200) {
-          this.optionsCompany = res.rows.map(item => item.projectCode)
-        }
-      })
-    },
-    // 获取项目地址
-    getProjectAddress() {
-      listProjectLibrary().then(res => {
-        if (res.code === 200) {
-          this.optionsDestination = res.rows.map(item => item.projectAddress)
-        }
-      })
-    },
     // 搜索功能
     getList() {
       // 这里可以添加搜索逻辑
