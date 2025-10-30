@@ -263,7 +263,7 @@
 </template>
 
 <script>
-import { listSupplier, getSupplier, delSupplier, addSupplier, updateSupplier } from "@/api/bus/supplier";
+// import { listSupplier, getSupplier, delSupplier, addSupplier, updateSupplier } from "@/api/bus/supplier";
 
 export default {
   name: "Supplier",
@@ -325,7 +325,7 @@ export default {
     };
   },
   created() {
-    this.getList();
+    // this.getList();
   },
   methods: {
     /** 查询供应商基本信息列表 */
