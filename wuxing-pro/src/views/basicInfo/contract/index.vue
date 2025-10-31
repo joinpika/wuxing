@@ -4,10 +4,10 @@
         <div class="form-head mb-10">
             <el-form :inline="true" :model="searchForm" :label-width="labelWith">
                 <el-form-item label="模板名称：">
-                    <el-input v-model="searchForm.templateName" placeholder="请输入" style="width: 150px;"></el-input>
+                    <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" />
                 </el-form-item>
-                <el-form-item>
-                    <el-button type="primary" @click="getList">搜索</el-button>
+                <el-form-item label=" ">
+                    <el-button type="primary" @click="getList" v-preventReClick>搜索</el-button>
                     <el-button @click="handleReset">重置</el-button>
                 </el-form-item>
             </el-form>
@@ -15,7 +15,7 @@
 
         <!-- 操作按钮区域 -->
         <div class="form-function">
-            <el-button type="primary" @click="handleAdd">新增</el-button>
+            <el-button type="primary" @click="handleAdd" class="form-btn">新增</el-button>
         </div>
 
         <!-- 产品信息表格 -->
@@ -245,9 +245,9 @@ export default {
 </script>
 
 <style scoped>
-.form-input {
+/* .form-input {
     width: 300px;
-}
+} */
 
 .form-input-all {
     width: 565px;
