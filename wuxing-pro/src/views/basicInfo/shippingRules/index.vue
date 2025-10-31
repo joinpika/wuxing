@@ -248,12 +248,14 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        productName: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
-        steelMill: ''
+        companyName: '',
+        warehouse: '',
+        receivableAmount: '',
+        material: '',
+        pageSize: 10, // 每页条数
+        pageNum: 1 // 当前页码
       }
+      this.getList()
     },
     // 新增客户
     handleAdd() {

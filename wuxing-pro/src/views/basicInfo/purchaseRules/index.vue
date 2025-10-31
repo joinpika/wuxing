@@ -247,6 +247,7 @@ export default {
     // 搜索功能
     getList() {
       listSteelMillMarkup(this.searchForm).then(res => {
+        console.log('res :>> ', res)
         if (res.code === 200) {
           // this.productData = res.rows
           this.total = res.total

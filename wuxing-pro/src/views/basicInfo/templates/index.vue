@@ -34,8 +34,19 @@
     <div class="form-table">
       <el-table :data="productData" style="width: 100%">
         <el-table-column prop="templateName" label="模板名称" align="center" />
-        <el-table-column prop="category" label="分类" align="center" />
-        <el-table-column prop="templateType" label="模板类型" align="center" />
+        <el-table-column prop="category" label="分类" align="center">
+          <template slot-scope="scope">
+            <span v-if="scope.row.category === 1">合同模板</span>
+            <span v-else-if="scope.row.category === 2">报价单模板</span>
+            <span v-else-if="scope.row.category === 3">其他</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="templateType" label="模板类型" align="center">
+          <template slot-scope="scope">
+            <span v-if="scope.row.templateType === 1">通用</span>
+            <span v-else-if="scope.row.templateType === 2">专属</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="exclusiveSupplier" label="专属钢厂供应商" align="center" />
         <el-table-column prop="createdBy" label="创建人" align="center" />
         <el-table-column prop="createdTime" label="创建时间" align="center" />
@@ -104,16 +115,6 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <!-- <el-form-item v-show="false" label="创建人：" prop="createdBy">
-          <el-input v-model="formData.createdBy" placeholder="请输入" />
-        </el-form-item>
-        <el-form-item v-show="false" label="创建时间：" prop="createdTime">
-          <el-date-picker
-            v-model="formData.createdTime"
-            type="date"
-            placeholder="选择日期"
-          /></el-form-item> -->
-
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -138,6 +139,13 @@ export default {
         pageNum: 1
       },
       total: 0,
+      // 模板类型
+      optionsCategory: [
+        { value: 1, label: '发货单模板' },
+        { value: 2, label: '提货单模板' },
+        { value: 3, label: '其他' }
+      ],
+      // 分类
       optionsType: [
         { value: 1, label: '通用' },
         { value: 2, label: '专属' }
@@ -145,8 +153,8 @@ export default {
       productData: [
         {
           templateName: '01',
-          category: '发货单模板',
-          templateType: '通用',
+          category: 1,
+          templateType: 1,
           exclusiveSupplier: 'φ9',
           createdBy: 9,
           createdTime: '2024-10-29'
@@ -181,7 +189,7 @@ export default {
           { required: true, message: '请选择供应商', trigger: 'blur' }
         ],
         spec: [
-          { required: true, message: '请上传模板', trigger: 'blur' }
+          // { required: true, message: '请上传模板', trigger: 'blur' }
         ]
       },
       currentProduct: null
@@ -189,11 +197,13 @@ export default {
   },
   created() {
     this.getList()
+    this.getListSteelMill()
   },
   methods: {
     // 获取供应商全部数据
     getListSteelMill() {
       listSteelMill().then(res => {
+        console.log('res', res)
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsSteelMill = res.rows.map(item => ({
             label: item.supplierName,
@@ -254,6 +264,7 @@ export default {
     },
     // 编辑模板
     handleEdit(row) {
+      console.log('编辑 :>> ', row)
       this.dialogTitle = '编辑模板'
       this.formData = { ...row }
       this.currentProduct = row
@@ -272,7 +283,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delShippingTemplate(row).then(res => {
+        delShippingTemplate(row.id).then(res => {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
@@ -313,9 +324,7 @@ export default {
         if (valid) {
           if (this.currentProduct) {
             // 编辑模式
-            // 编辑模式
             params.id = this.currentProduct.id
-            // 编辑模式
             updateShippingTemplate(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('编辑成功')

@@ -279,6 +279,7 @@ export default {
         deliveryAddress: '',
         warehouse: ''
       }
+      this.getList()
     },
 
     handleCheck(row) {

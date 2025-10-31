@@ -62,15 +62,24 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%">
         <el-table-column prop="logisticsCompany" label="物流公司" align="center" />
-        <el-table-column prop="steelMillId" label="钢厂" align="center" />
-        <el-table-column prop="warehouseId" label="仓库" align="center" />
+        <el-table-column prop="steelMillId" label="钢厂" align="center">
+          <template slot-scope="scope">
+            {{ getSteelMillLabel(scope.row.steelMillId) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="warehouseId" label="仓库" align="center">
+          <template slot-scope="scope">
+            {{ getWareHouseLabel(scope.row.warehouseId) }}
+          </template>
+        </el-table-column>
         <el-table-column prop="destinationFullAddress" label="结算运费地址（目的地）" align="center" width="200" />
-        <el-table-column prop="freightUnitPrice" label="结算运费单价（元/吨）" align="center" width="200" />
+        <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
         <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column v-if="false" prop="destinationProvince" label="目的地省份" align="center" />
         <el-table-column v-if="false" prop="destinationCity" label="目的地城市" align="center" />
+        <el-table-column v-if="false" prop="destinationDistrict" label="目的地区县" align="center" />
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
-        <el-table-column label="操作" width="350" fixed="right" align="center">
+        <el-table-column label="操作" width="250" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
@@ -90,8 +99,8 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" :inline="true" label-width="120px" :rules="formRules">
         <el-row>
           <el-col :span="12">
             <el-form-item label="物流公司" prop="logisticsCompanyId">
@@ -133,35 +142,43 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="目的地省份" prop="destinationProvince">
-              <el-input v-model="formData.destinationProvince" placeholder="请输入结算运费地址（目的地）" />
+              <el-input v-model="formData.destinationProvince" placeholder="请输入目的地省份" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="目的地城市" prop="destinationCity">
-              <el-input v-model="formData.destinationCity" placeholder="请输入结算运费地址（目的地）" />
+              <el-input v-model="formData.destinationCity" placeholder="请输入目的地城市" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="结算运费地址" prop="destinationFullAddress">
-              <el-input v-model="formData.destinationFullAddress" placeholder="请输入结算运费地址（目的地）" />
+            <el-form-item label="目的地区县" prop="destinationDistrict">
+              <el-input v-model="formData.destinationDistrict" placeholder="请输入目的地区县" />
             </el-form-item>
           </el-col>
+
         </el-row>
         <el-row>
+          <el-col :span="12">
+            <el-form-item label="结算运费地址" prop="destinationFullAddress">
+              <el-input v-model="formData.destinationFullAddress" placeholder="请输入结算运费地址" />
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="结算运费单价" prop="freightUnitPrice">
               <el-input v-model="formData.freightUnitPrice" placeholder="请输入结算运费单价（元/吨）" />
             </el-form-item>
           </el-col>
+
+        </el-row>
+        <el-row>
           <el-col :span="12">
             <el-form-item label="备注" prop="remarks">
               <el-input v-model="formData.remarks" placeholder="请输入备注" />
             </el-form-item>
           </el-col>
         </el-row>
-
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -182,11 +199,10 @@ export default {
     return {
       labelWidth: '120px',
       searchForm: {
-        productName: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
+        logisticsCompany: '',
         steelMill: '',
+        warehouse: '',
+        destination: '',
         pageNum: 1,
         pageSize: 10
       },
@@ -196,8 +212,8 @@ export default {
         { value: '3', label: '中铁货运' }
       ],
       optionsSteelMill: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
+        { value: 1, label: '无锡' },
+        { value: 2, label: '江阴' }
       ],
       optionsWarehouse: [
         { value: '1', label: '无锡' },
@@ -217,6 +233,7 @@ export default {
           steelMillId: '宝钢集团',
           warehouseId: '上海一号仓',
           destinationFullAddress: '星海街168号',
+          destinationDistrict: '白水县',
           freightUnitPrice: 350,
           remarks: '易碎品，轻拿轻放',
           destinationProvince: '11',
@@ -232,32 +249,40 @@ export default {
         steelMillId: '',
         warehouseId: '',
         destinationFullAddress: '',
+        destinationDistrict: '',
         freightUnitPrice: '',
         destinationProvince: '',
-        destinationCity: ''
+        destinationCity: '',
+        remarks: ''
         // createdBy: ''
       },
       formRules: {
-        productCode: [
-          { required: true, message: '请输入仓库名称', trigger: 'blur' }
+        logisticsCompanyId: [
+          { required: true, message: '请选择物流公司', trigger: 'change' }
         ],
-        brand: [
-          { required: true, message: '请输入仓库地址', trigger: 'blur' }
+        steelMillId: [
+          { required: true, message: '请选择钢厂', trigger: 'change' }
         ],
-        material: [
-          { required: true, message: '请输入仓库类型', trigger: 'blur' }
+        warehouseId: [
+          { required: true, message: '请选择仓库', trigger: 'change' }
         ],
-        spec: [
-          { required: true, message: '请输入种类', trigger: 'blur' }
+        destinationProvince: [
+          { required: true, message: '请输入目的地省份', trigger: 'blur' }
         ],
-        meters: [
-          { required: true, message: '请输入仓库编码', trigger: 'blur' }
+        destinationCity: [
+          { required: true, message: '请输入目的地城市', trigger: 'blur' }
         ],
-        steelMill: [
-          { required: true, message: '请选择联系人', trigger: 'change' }
+        destinationDistrict: [
+          { message: '请输入目的地区县', trigger: 'blur' }
         ],
-        unitWeight: [
-          { required: true, message: '请输入电话', trigger: 'blur' }
+        destinationFullAddress: [
+          { required: true, message: '请输入完整目的地地址', trigger: 'blur' }
+        ],
+        freightUnitPrice: [
+          { required: true, message: '请输入运费单价', trigger: 'blur' }
+        ],
+        remarks: [
+          { max: 200, message: '备注最多 200 个字符', trigger: 'blur' }
         ]
       },
       currentProduct: null,
@@ -269,13 +294,12 @@ export default {
   created() {
     this.getList()
     this.getLogisticsCompany()
-    this.getListSteelMill()
+    this.getSteel()
     this.getWarehouse()
   },
   methods: {
     // id，value变化
     onCompanyChange(selectedValue) {
-      console.log('selectedValue :>> ', selectedValue)
       const selectedCompany = this.optionsCompany.find(item => item.value === selectedValue)
       if (selectedCompany) {
         this.formData.logisticsCompany = selectedCompany.label
@@ -292,14 +316,23 @@ export default {
         }
       })
     },
+    // 下拉单选数据转换
+    getSteelMillLabel(value) {
+      const item = this.optionsSteelMill.find(o => o.value === value)
+      return item ? item.label : ''
+    },
+    getWareHouseLabel(value) {
+      const item = this.optionsWarehouse.find(o => o.value === value)
+      return item ? item.label : ''
+    },
     // 获取钢厂全部数据
-    getListSteelMill() {
+    getSteel() {
       listSteelMill().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          this.optionsSteelMill = res.rows.map(item => ({
-            label: item.supplierName,
-            value: item.supplierCode
-          }))
+          // this.optionsSteelMill = res.rows.map(item => ({
+          //   label: item.supplierName,
+          //   value: item.supplierCode
+          // }))
         }
       })
     },
@@ -307,7 +340,6 @@ export default {
     getWarehouse() {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id
@@ -331,9 +363,8 @@ export default {
     getList() {
       // 这里可以添加搜索逻辑
       listLogisticsFreightRule(this.searchForm).then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
-        //   this.tableData = res.rows
+          this.tableData = res.rows
           this.total = res.total
         }
       })
@@ -342,12 +373,14 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        productName: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
-        steelMill: ''
+        logisticsCompany: '',
+        steelMill: '',
+        warehouse: '',
+        destination: '',
+        pageNum: 1,
+        pageSize: 10
       }
+      this.getList()
     },
     handleSizeChange(val) {
       this.searchForm.pageSize = val
@@ -360,15 +393,18 @@ export default {
     // 新增模板
     handleAdd() {
       this.dialogTitle = '新增模板'
+      this.$refs.formRef && this.$refs.formRef.resetFields()
       this.formData = {
         logisticsCompanyId: '',
         logisticsCompany: '',
         steelMillId: '',
         warehouseId: '',
         destinationFullAddress: '',
+        destinationDistrict: '',
         freightUnitPrice: '',
         destinationProvince: '',
-        destinationCity: ''
+        destinationCity: '',
+        remarks: ''
         // createdBy: ''
       }
       this.currentProduct = null
@@ -376,7 +412,6 @@ export default {
     },
     // 编辑模板
     handleEdit(row) {
-      console.log('编辑 :>> ', row)
       this.dialogTitle = '编辑模板'
       this.formData = { ...row }
       this.currentProduct = row
@@ -395,7 +430,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delLogisticsFreightRule(row).then(res => {
+        delLogisticsFreightRule(row.id).then(res => {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
@@ -407,6 +442,7 @@ export default {
     },
     // 导出功能
     handleExport() {
+      console.log('this.tableData :>> ', this.tableData)
       this.download('bus/logisticsFreightRule/export', {
         ...this.searchForm
       }, `logistics_${new Date().getTime()}.xlsx`)
@@ -432,12 +468,12 @@ export default {
           steelMillId: this.formData.steelMillId,
           warehouseId: this.formData.warehouseId,
           destinationFullAddress: this.formData.destinationFullAddress,
-          freightUnitPrice: this.formData.freightUnitPrice,
+          destinationDistrict: this.formData.destinationDistrict,
+          freightUnitPrice: Number(this.formData.freightUnitPrice) || null,
           destinationProvince: this.formData.destinationProvince,
-          destinationCity: this.formData.destinationCity
-          // createdBy: this.formData.createdBy
+          destinationCity: this.formData.destinationCity,
+          remarks: this.formData.remarks
         }
-        console.log('params', params)
         if (valid) {
           if (this.currentProduct) {
             // 编辑模式

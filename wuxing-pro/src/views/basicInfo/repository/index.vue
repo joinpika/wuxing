@@ -32,10 +32,10 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%">
         <el-table-column prop="companyName" label="公司名称" width="160" align="center" />
-        <el-table-column prop="projectCode" label="项目编号" align="center" />
+        <el-table-column prop="projectCode" label="项目编号" width="160" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="160" align="center" />
-        <el-table-column prop="productType" label="产品" align="center" />
-        <el-table-column prop="projectCategory" label="项目分类" align="center" />
+        <el-table-column prop="productType" label="产品" width="160" align="center" />
+        <el-table-column prop="projectCategory" label="项目分类" width="130" align="center" />
         <el-table-column prop="projectType" label="项目类型" align="center" />
         <el-table-column prop="projectStatus" label="项目状态" align="center" />
         <el-table-column prop="projectAddress" label="项目地址" width="160" align="center" />
@@ -168,8 +168,6 @@ export default {
   },
   created() {
     this.getList()
-    this.getProjectCode()
-    this.getProjectAddress()
   },
   methods: {
     // 搜索功能
