@@ -1,5 +1,15 @@
 <template>
   <div class="container">
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
@@ -30,11 +40,25 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="form-function">
+    <div class="form-function btn-group">
+
       <el-button type="primary" @click="handleAdd">新增</el-button>
-      <el-button type="primary" @click="handleExport">导出</el-button>
-      <el-button type="primary" @click="handleImport">导入</el-button>
-    </div>
+
+      <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
+        <el-button icon="el-icon-upload" type="primary">导入</el-button>
+      </el-upload></div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
@@ -147,8 +171,14 @@
 <script>
 import { listProduct, addProduct, updateProduct, delProduct } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import { upload } from '@/api/bus/index.js'
+import VueJsonExcel from 'vue-json-excel'
+import { getToken } from '@/utils/auth'
 
 export default {
+  components: {
+    VueJsonExcel
+  },
   data() {
     return {
       labelWidth: '100px',
@@ -212,7 +242,24 @@ export default {
           { required: true, message: '请输入件重', trigger: 'blur' }
         ]
       },
-      currentProduct: null
+      currentProduct: null,
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '材质': 'material',
+        '规格': 'specification',
+        '产品编码': 'productCode',
+        '品种': 'productType',
+        '米数': 'length',
+        '钢厂': 'steelMillId',
+        '件重(吨/件)': 'pieceWeight'
+      }
 
     }
   },
@@ -257,6 +304,167 @@ export default {
       }
       this.getList()
     },
+    beforeUpload(file) {
+      console.log('🔍 开始文件上传前验证...')
+      console.log('📁 验证文件信息:', {
+        name: file.name,
+        size: file.size,
+        type: file.type
+      })
+
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+        console.log('⏳ 显示加载状态')
+      })
+
+      // 文件大小验证（10MB限制）
+      if (file.size >= 10971520) {
+        console.log('❌ 文件大小超过限制:', file.size, '字节')
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+
+      // 文件类型验证（只允许Excel文件）
+      const typeList = ['xls', 'xlsx']
+      const fileExtension = file.name.split('.').pop()
+      console.log('📄 文件扩展名:', fileExtension)
+
+      if (!typeList.includes(fileExtension)) {
+        console.log('❌ 文件类型不支持:', fileExtension)
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+
+      console.log('✅ 文件验证通过')
+      return true
+    },
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+
+      console.log('🚀 开始导入流程 ====================')
+      console.log('📁 文件信息:', {
+        name: file.file.name,
+        size: file.file.size,
+        type: file.file.type
+      })
+
+      if (file.file) {
+        console.log('✅ 文件验证通过，开始上传...')
+
+        const uploadPromise = upload(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000)
+        )
+
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            console.log('📨 服务器响应:', res)
+
+            if (res !== undefined) {
+              console.log('✅ 导入API调用成功，状态码:', res.code)
+              console.log('📊 响应数据结构:', {
+                code: res.code,
+                data: res.data,
+                message: res.message
+              })
+
+              if (res.code === 200) {
+                console.log('🔄 开始刷新列表...')
+                this.getList()
+                this.$message.success('导入数据成功！')
+
+                // 导入成功后将返回的数据导出到Excel
+                if (res.data && Array.isArray(res.data)) {
+                  console.log('📈 准备导出结果数据，数据条数:', res.data.length)
+                  console.log('📋 导出数据样例:', res.data.slice(0, 2)) // 只打印前2条避免过多日志
+
+                  this.exportData = res.data
+                  this.showExcelExport = true
+
+                  this.$nextTick(() => {
+                    console.log('🔄 Vue更新完成，准备触发导出...')
+                    // 触发导出按钮的点击事件
+                    if (this.$refs.excelExport) {
+                      console.log('✅ 找到导出组件引用，开始导出')
+                      this.$refs.excelExport.$el.click()
+                    } else {
+                      console.log('❌ 未找到导出组件引用，$refs:', this.$refs)
+                    }
+                    // 重置导出状态
+                    setTimeout(() => {
+                      console.log('🔄 重置导出状态')
+                      this.showExcelExport = false
+                      this.exportData = []
+                    }, 1000)
+                  })
+                } else {
+                  console.log('⚠️ 响应数据格式不符合预期，res.data:', res.data)
+                }
+
+                that.$nextTick(function() {
+                  that.uploadLoading = false
+                  console.log('✅ 导入流程完成')
+                })
+              } else {
+                console.log('❌ 导入API返回非200状态码:', res.code)
+                console.log('📝 错误信息:', res.message || '无错误信息')
+                that.$nextTick(function() {
+                  that.uploadLoading = false
+                })
+              }
+            } else {
+              console.log('❌ 响应结果为undefined')
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            console.log('❌ 导入过程发生错误:')
+            console.error('错误详情:', error)
+            console.log('错误类型:', error.constructor.name)
+            console.log('错误消息:', error.message)
+            console.log('错误堆栈:', error.stack)
+
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+
+            if (error.message === '请求超时') {
+              console.log('⏰ 请求超时错误')
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else if (error.response) {
+              // 服务器响应错误
+              console.log('🌐 服务器错误响应:', {
+                status: error.response.status,
+                statusText: error.response.statusText,
+                data: error.response.data
+              })
+              this.$message.error(`服务器错误: ${error.response.status} ${error.response.statusText}`)
+            } else if (error.request) {
+              // 网络错误
+              console.log('📡 网络错误，请求未发出')
+              this.$message.error('网络错误，请检查网络连接')
+            } else {
+              console.log('⚡ 其他错误')
+              this.$message.error('导入失败: ' + error.message)
+            }
+          })
+      } else {
+        console.log('❌ 文件对象为空')
+        this.$message.error('导入失败：文件为空')
+      }
+    },
+
     handleSizeChange(val) {
       this.searchForm.pageSize = val
       this.getList()
@@ -363,6 +571,9 @@ export default {
 </script>
 
 <style scoped>
+.btn-group {
+    display: flex;
+}
 .form-input {
     width: 220px;
 }
