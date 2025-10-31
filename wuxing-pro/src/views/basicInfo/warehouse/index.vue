@@ -4,9 +4,12 @@
         <div class="form-head mb-10">
             <el-form :inline="true" :model="searchForm" :label-width="labelWith">
                 <el-form-item label="钢厂：">
-                    <el-input v-model="searchForm.steelMill" placeholder="请输入" class="form-input"></el-input>
+                    <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
+                        <el-option v-for="item in steelMillList" :key="item.id" :label="item.supplierName"
+                            :value="item.id"></el-option>
+                    </el-select>
                 </el-form-item>
-                <el-form-item label="仓库名称：">
+                <el-form-item label="仓库地址：">
                     <el-input v-model="searchForm.warehouseName" placeholder="请输入" class="form-input"></el-input>
                 </el-form-item>
                 <el-form-item label="仓库类型：">
@@ -15,7 +18,7 @@
                         <el-option label="钢厂库" value="2"></el-option>
                     </el-select>
                 </el-form-item>
-                <el-form-item>
+                <el-form-item label=" ">
                     <el-button type="primary" @click="getList">搜索</el-button>
                     <el-button @click="handleReset">重置</el-button>
                 </el-form-item>
@@ -24,9 +27,9 @@
 
         <!-- 操作按钮区域 -->
         <div class="form-function">
-            <el-button type="primary" @click="handleAdd">新增</el-button>
-            <el-button type="primary" @click="handleExport">导出</el-button>
-            <el-button type="primary" @click="handleImport">导入</el-button>
+            <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
+            <el-button type="primary" class="form-btn" @click="handleExport">导出</el-button>
+            <el-button type="primary" class="form-btn" @click="handleImport">导入</el-button>
         </div>
 
         <!-- 产品信息表格 -->
@@ -131,8 +134,8 @@
 
 <script>
 import { listWarehouse, addWarehouse, updateWarehouse, delWarehouse } from '@/api/bus/warehouse.js'
+import { listSteelMillAll } from '@/api/bus/index.js'
 export default {
-    name: 'ProductBasicInfo',
     data() {
         return {
             labelWith: '120px',
@@ -143,9 +146,10 @@ export default {
                 pageNum: 1,
                 pageSize: 10,
             },
+            steelMillList: [], // 钢厂
             productData: [],
             dialogVisible: false,
-            dialogTitle: '新增仓库',
+            dialogTitle: '',
             formData: {
                 warehouseName: '',
                 warehouseAddress: '',
@@ -183,12 +187,21 @@ export default {
         }
     },
     created() {
+        this.getMill()
         this.getList()
     },
     methods: {
+        getMill() {
+            listSteelMillAll().then(res => {
+                console.log(res, '======res钢厂')
+                if (res.code == 200) {
+                    this.steelMillList = res.rows.items
+                }
+            })
+        },
         getList() {
             listWarehouse(this.searchForm).then(res => {
-                console.log(res, '======res')
+                console.log(res, '======res主表')
                 if (res.code == 200) {
                     this.productData = res.rows
                     this.total = res.total
@@ -264,7 +277,6 @@ export default {
                         this.getList()
                     }
                 })
-                this.$message.success('删除成功')
             }).catch(() => {
                 this.$message.info('已取消删除')
             })
