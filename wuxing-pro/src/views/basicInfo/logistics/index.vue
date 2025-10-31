@@ -191,6 +191,7 @@
 
 <script>
 import { listLogisticsFreightRule, addLogisticsFreightRule, updateLogisticsFreightRule, delLogisticsFreightRule } from '@/api/bus/logisticsFreightRule.js'
+import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 
@@ -307,11 +308,12 @@ export default {
     },
     // 获取物流公司
     getLogisticsCompany() {
-      listLogisticsFreightRule().then(res => {
+      listBusLogisticsCompany().then(res => {
+        console.log('物流公司接口', res)
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsCompany = res.rows.map(item => ({
-            label: item.logisticsCompany,
-            value: item.logisticsCompanyId
+            label: item.companyName,
+            value: item.id
           }))
         }
       })
