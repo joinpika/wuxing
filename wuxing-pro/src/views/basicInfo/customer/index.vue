@@ -5,16 +5,11 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" placeholder="请输入" />
+          <el-input v-model="searchForm.customerName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="应收款金额：">
-          <el-select v-model="searchForm.receiveAmount" placeholder="请选择">
-            <el-option
-              v-for="item in receiveAmountType"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="searchForm.receiveAmount" placeholder="请选择" class="form-input">
+            <el-option v-for="item in receiveAmountType" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -38,7 +33,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%">
+      <el-table :data="tableData" style="width: 100%">
         <el-table-column prop="customerName" label="客户名称" align="center">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
@@ -62,20 +57,15 @@
         <el-table-column prop="createdTime" label="创建时间" width="200" align="center" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button size="small" type="text" @click="handleCheck(scope.row)">查看</el-button>
+            <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleAdd('edit', scope.row)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -106,7 +96,7 @@ export default {
         { value: 2, label: '小于0' },
         { value: 3, label: '等于0' }
       ],
-      pagedProductData: [
+      tableData: [
         {
           customerName: '客户1',
           ourCompany: '无锡',
@@ -132,26 +122,26 @@ export default {
     // 搜索功能
     getList() {
       listCustomer(this.searchForm).then(res => {
-        console.log(res, '=======resssss')
-        // this.pagedProductData = res.data
+        console.log(res, '============主表')
+        // if (res.code == 200) {
+        //   this.tableData = res.rows
+        //   this.total = res.total
+        // }
       })
     },
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        productName: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
-        steelMill: ''
+        customerName: '',
+        receiveAmount: null,
+        pageNum: 1,
+        pageSize: 10
       }
+      this.getList()
     },
     // 新增客户
     handleAdd(type, row) {
       this.$refs.addInfoRef.open(type, row)
-    },
-    handleCheck(row) {
-      this.$message.info('查看功能待实现')
     },
     handlePreview(row) {
       this.$message.info('预览功能待实现')
@@ -162,7 +152,7 @@ export default {
     // 导出
     handleExport() {
       this.download('bus/customer/export', {
-        ...this.queryParams
+        ...this.searchForm
       }, `customer_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
@@ -195,30 +185,30 @@ export default {
 
 <style scoped>
 .form-input {
-    width: 300px;
+  width: 220px;
 }
 
 .form-input-full {
-    width: 96%;
+  width: 96%;
 }
 
 .product-info-container {
-    padding: 20px;
-    background-color: #fff;
+  padding: 20px;
+  background-color: #fff;
 }
 
 .search-section {
-    padding: 25px 15px 0 15px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    background-color: #f8f8f9;
+  padding: 25px 15px 0 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background-color: #f8f8f9;
 }
 
 .el-button {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 
 .upload-button {
-    width: 100px;
+  width: 100px;
 }
 </style>

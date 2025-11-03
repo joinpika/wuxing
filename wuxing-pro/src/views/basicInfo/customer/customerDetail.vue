@@ -99,8 +99,8 @@
                             <el-row>
                                 <el-col :span="6">
                                     <el-form-item label="利率规则：" prop="interestRuleType">
-                                        <el-select v-model="formData.interestRuleType" clearable placeholder="请选择"
-                                            class="form-input">
+                                        <el-select v-model="formData.interestRuleType" :disabled="isCalculation"
+                                            clearable placeholder="请选择" class="form-input">
                                             <el-option v-for="item in optionsInterest" :key="item.value"
                                                 :label="item.label" :value="item.value">
                                             </el-option>
@@ -109,8 +109,8 @@
                                 </el-col>
                                 <el-col :span="6">
                                     <el-form-item label="利率：" prop="interestRule">
-                                        <el-input placeholder="请输入" v-model="formData.interestRate" disabled
-                                            class="form-input">
+                                        <el-input placeholder="请输入" v-model="formData.interestRate"
+                                            :disabled="isCalculation" class="form-input">
                                             <template slot="append">%</template>
                                         </el-input>
                                     </el-form-item>
@@ -120,8 +120,8 @@
                             <el-row>
                                 <el-col :span="6">
                                     <el-form-item label="计息：" prop="empInterestRuleType">
-                                        <el-select v-model="formData.empInterestRuleType" clearable placeholder="请选择"
-                                            class="form-input">
+                                        <el-select v-model="formData.empInterestRuleType" clearable
+                                            :disabled="isCalculation" placeholder="请选择" class="form-input">
                                             <el-option v-for="item in optionsSalesperson" :key="item.value"
                                                 :label="item.label" :value="item.value">
                                             </el-option>
@@ -130,8 +130,8 @@
                                 </el-col>
                                 <el-col :span="6">
                                     <el-form-item label="每日扣费：" prop="empInterestRate">
-                                        <el-input placeholder="请输入" v-model="formData.empInterestRate" disabled
-                                            class="form-input">
+                                        <el-input placeholder="请输入" v-model="formData.empInterestRate"
+                                            :disabled="isCalculation" class="form-input">
                                             <template slot="append">元</template>
                                         </el-input>
                                     </el-form-item>
@@ -140,81 +140,30 @@
                         </el-form>
                         <div class="mt-10 mb-10">
                             <el-button type="primary" @click="onEdit">编辑</el-button>
+                            <el-button type="primary" v-if="!isCalculation" @click="onSave">保存</el-button>
                         </div>
                     </el-tab-pane>
                     <el-tab-pane label="订单信息" name="second">
-                        <el-table :data="orderTableData" style="width: 100%">
-                            <el-table-column prop="name" label="销售单号" align="center" width="150" />
-                            <el-table-column prop="fzdy" label="本方单位" align="center" width="150" />
-                            <el-table-column prop="xmmc" label="项目名称" align="center" width="150" />
-                            <el-table-column prop="dztz" label="订单总重量/T" align="center" width="150" />
-                            <el-table-column prop="je" label="销售订单总金额" align="center" width="150" />
-                            <el-table-column prop="fzsl" label="发货重量/T" align="center" width="150" />
-                            <el-table-column prop="ztsl" label="结算总重量/T" align="center" width="150" />
-                            <el-table-column prop="je" label="结算总金额" align="center" width="150" />
-                            <el-table-column prop="kje" label="已开票金额" align="center" width="150" />
-                            <el-table-column prop="weikje" label="未开票金额" align="center" width="150" />
-                            <el-table-column prop="ywbm" label="业务部门" align="center" width="150" />
-                            <el-table-column prop="ywy" label="业务员" align="center" width="150" />
-                            <el-table-column prop="kdrq" label="开单日期" align="center" width="150" />
-                            <el-table-column prop="fzjh" label="是否关联框架合同" align="center" width="150" />
-                            <el-table-column prop="zt" label="订单状态" align="center" width="150" fixed="right" />
-                        </el-table>
+                        <order-table :queryId="queryId" />
                     </el-tab-pane>
                     <el-tab-pane label="结算信息（按产品）" name="third">
-                        <el-table :data="infoTableData" style="width: 100%">
-                            <el-table-column type="selection" align="center" width="50" />
-                            <el-table-column type="index" label="序号" align="center" width="50" />
-                            <el-table-column prop="name" label="结算单编号" align="center" width="200" />
-                            <el-table-column prop="fzdy" label="结算时间" align="center" width="170" />
-                            <el-table-column prop="xmmc" label="项目名称" align="center" width="150" />
-                            <el-table-column prop="dztz" label="订单编号" align="center" width="150" />
-                            <el-table-column prop="pz" label="品种" align="center" width="150" />
-                            <el-table-column prop="kccz" label="库存材质" align="center" width="150" />
-                            <el-table-column prop="htcz" label="合同材质" align="center" width="150" />
-                            <el-table-column prop="fgbh" label="钢厂" align="center" width="150" />
-                            <el-table-column prop="ckbh" label="仓库" align="center" width="150" />
-                            <el-table-column prop="gg" label="规格" align="center" width="150" />
-                            <el-table-column prop="ms" label="米数" align="center" width="150" />
-                            <el-table-column prop="jsl" label="结算件数" align="center" width="150" />
-                            <el-table-column prop="ztsl" label="结算重量/T" align="center" width="150" />
-                            <el-table-column prop="jsdj" label="结算单价" align="center" width="150" />
-                            <el-table-column prop="jszje" label="结算总金额" align="center" width="150" fixed="right" />
-                        </el-table>
+                        <settle-table :queryId="queryId" />
                     </el-tab-pane>
                     <el-tab-pane label="开票记录" name="fourth">
-                        <el-table :data="invoiceTableData" style="width: 100%">
-                            <el-table-column type="index" label="序号" align="center" width="50" />
-                            <el-table-column prop="name" label="结算单编号" align="center" width="200" />
-                            <el-table-column prop="fzdy" label="结算时间" align="center" width="170" />
-                            <el-table-column prop="xmmc" label="项目名称" align="center" width="150" />
-                            <el-table-column prop="dztz" label="订单编号" align="center" width="150" />
-                            <el-table-column prop="pz" label="品种" align="center" width="150" />
-                            <el-table-column prop="kccz" label="库存材质" align="center" width="150" />
-                            <el-table-column prop="htcz" label="合同材质" align="center" width="150" />
-                            <el-table-column prop="fgbh" label="钢厂" align="center" width="150" />
-                            <el-table-column prop="ckbh" label="仓库" align="center" width="150" />
-                            <el-table-column prop="gg" label="规格" align="center" width="150" />
-                            <el-table-column prop="ms" label="米数" align="center" width="150" />
-                            <el-table-column prop="jsl" label="结算件数" align="center" width="150" />
-                            <el-table-column prop="ztsl" label="结算重量/T" align="center" width="150" />
-                            <el-table-column prop="" label="开票数量" align="center" width="150" />
-                            <el-table-column prop="jsdj" label="开票单价" align="center" width="150" />
-                            <el-table-column prop="jszje" label="开票总金额" align="center" width="150" />
-                            <el-table-column prop="jszje" label="开票时间" align="center" width="150" />
-                            <el-table-column prop="jszje" label="本方公司" align="center" width="150" />
-                        </el-table>
+                        <invoice-table :queryId="queryId" />
                     </el-tab-pane>
                     <el-tab-pane label="收款记录" name="five">
-                        <el-table :data="recordsableData" style="width: 100%">
-                            <el-table-column prop="" label="本方公司" width="150" />
-                            <el-table-column prop="" label="收款金额" width="150" />
-                            <el-table-column prop="" label="收款时间" width="150" fixed="right" />
-                        </el-table>
+                        <pay-table :queryId="queryId" />
                     </el-tab-pane>
-                    <el-tab-pane label="退货信息" name="six">退货信息</el-tab-pane>
-                    <el-tab-pane label="滞纳金记录" name="seven">滞纳金记录</el-tab-pane>
-                    <el-tab-pane label="客户修改记录" name="eight">客户修改记录</el-tab-pane>
+                    <el-tab-pane label="退货信息" name="six">
+                        <back-table :queryId="queryId" />
+                    </el-tab-pane>
+                    <el-tab-pane label="滞纳金记录" name="seven">
+                        <late-table :queryId="queryId" />
+                    </el-tab-pane>
+                    <el-tab-pane label="客户修改记录" name="eight">
+                        <edit-table :queryId="queryId" />
+                    </el-tab-pane>
                 </el-tabs>
             </div>
         </div>
@@ -224,8 +173,23 @@
 <script>
 import { getCustomer, getCustomerFinance, getDeliveryRequirements } from '@/api/bus/customer.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
+import orderTable from '@/views/basicInfo/customer/components/orderTable.vue'
+import settleTable from '@/views/basicInfo/customer/components/settleTable.vue'
+import invoiceTable from '@/views/basicInfo/customer/components/invoiceTable.vue'
+import payTable from '@/views/basicInfo/customer/components/payTable.vue'
+import backTable from '@/views/basicInfo/customer/components/backTable.vue'
+import lateTable from '@/views/basicInfo/customer/components/lateTable.vue'
+import editTable from '@/views/basicInfo/customer/components/editTable.vue'
 export default {
-    name: '',
+    components: {
+        orderTable,
+        settleTable,
+        invoiceTable,
+        payTable,
+        backTable,
+        lateTable,
+        editTable
+    },
     data() {
         return {
             // feeGroup: [
@@ -252,12 +216,7 @@ export default {
                 empInterestRuleType: 1,
                 empInterestRate: null,
             },
-            invoiceTableData: [
-
-            ],
-            formRules: {
-            },
-            recordsableData: [],
+            formRules: {},
             optionsInterest: [
                 { value: 1, label: '按年' },
                 { value: 2, label: '按月' },
@@ -268,27 +227,20 @@ export default {
                 { value: 1, label: '按利率' },
                 { value: 2, label: '按日（单价）' },
             ],
-            orderTableData: [
-                { name: '销售单号1', khmc: '客户名称1', fzdy: '本方单位1', xmmc: '项目名称1', djsl: '10', dztz: '100', je: '1000', fzsl: '50', ztsl: '50', je: '500', kje: '500', weikje: '0', ywbm: '业务部门1', ywy: '业务员1', kdrq: '2023-01-01', fzjh: '是', zt: '已完成' },
-                { name: '销售单号2', khmc: '客户名称2', fzdy: '本方单位2', xmmc: '项目名称2', djsl: '20', dztz: '200', je: '2000', fzsl: '100', ztsl: '100', je: '1000', kje: '1000', weikje: '0', ywbm: '业务部门2', ywy: '业务员2', kdrq: '2023-02-01', fzjh: '是', zt: '已完成' },
-            ],
             activeName: 'first',
-            infoTableData: [
-                { name: '结算单编号1', fzdy: '2023-01-01', xmmc: '项目名称1', dztz: '订单编号1', pz: '品种1', kccz: '库存材质1', htcz: '合同材质1', fgbh: '钢厂1', ckbh: '仓库1', gg: '规格1', ms: '1000', jsl: '50', ztsl: '50', jsdj: '1000', jszje: '50000' },
-            ],
-
+            isCalculation: true,
             info: {},
-            queryId: this.$route.query.id ? Number(this.$route.query.id) : null,
+            queryId: this.$route.query.id ? Number(this.$route.query.id) : 1,
         }
     },
     created() {
-        // this.getDetail()
-        // this.getFinance()
-        // this.getRequire()
+        this.getDetail()
+        this.getFinance()
+        this.getRequire()
     },
     methods: {
         getDetail() {
-            getCustomer({ id: this.queryId }).then(res => {
+            getCustomer(this.queryId).then(res => {
                 console.log(res, '=======resssss客户详情')
                 if (res.code === 200) {
                     // this.info = res.data
@@ -296,7 +248,7 @@ export default {
             })
         },
         getFinance() {
-            getCustomerFinance({ id: this.queryId }).then(res => {
+            getCustomerFinance(this.queryId).then(res => {
                 console.log(res, '=======resssss客户财务详情')
                 if (res.code === 200) {
                     // this.feeList = res.data.total
@@ -305,7 +257,7 @@ export default {
             })
         },
         getRequire() {
-            listCustomerShippingRequirement({ id: this.queryId }).then(res => {
+            listCustomerShippingRequirement(this.queryId).then(res => {
                 console.log(res, '=======resssss客户发货要求')
                 if (res.code === 200) {
                     // this.yaoqiuTableData = res.data.ITEMS
@@ -313,7 +265,11 @@ export default {
             })
         },
         onEdit() {
+            this.isCalculation = false
+        },
+        onSave() {
 
+            this.isCalculation = true
         },
         handleClick(tab, event) {
             console.log(tab, event);
@@ -323,7 +279,6 @@ export default {
 </script>
 
 <style scoped>
-
 .font-gray {
     color: #909399;
 }
