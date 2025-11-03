@@ -123,9 +123,13 @@
                             <el-input v-model="scope.row.shippingAddress" placeholder="请输入"></el-input>
                         </template>
                     </el-table-column>
-                    <el-table-column prop="projectName" label="项目名称">
+                    <el-table-column prop="projectId" label="项目名称">
                         <template slot-scope="scope">
-                            <el-input v-model="scope.row.projectName" placeholder="请输入"></el-input>
+                            <el-select v-model="scope.row.projectId" clearable placeholder="请选择" class="form-input">
+                                <el-option v-for="item in projectList" :key="item.id" :label="item.projectName"
+                                    :value="item.id">
+                                </el-option>
+                            </el-select>
                         </template>
                     </el-table-column>
                     <el-table-column prop="shipRequirements" label="发货要求">
@@ -149,6 +153,7 @@
 </template>
 <script>
 import { addCustomer, updateCustomer, } from '@/api/bus/customer.js'
+import { listProjectAll } from '@/api/bus/index.js'
 export default {
     data() {
         return {
@@ -172,8 +177,9 @@ export default {
                 shipData: [
                     {
                         shippingAddress: '2023-01-01',
-                        projectName: '项目1',
-                        shipRequirements: '发货要求1'
+                        // projectName: '',
+                        shipRequirements: '发货要求1',
+                        projectId: null,
                     }
                 ],
             },
@@ -215,7 +221,17 @@ export default {
             },
         }
     },
+    created() {
+        this.getProject()
+    },
     methods: {
+        getProject() {
+            listProjectAll().then(res => {
+                if (res.code === 200) {
+                    this.projectList = res.rows
+                }
+            })
+        },
         open(type, row) {
             console.log(type, row, '======客户新增编辑')
             if (type === 'add') {
@@ -229,7 +245,7 @@ export default {
         onAdd() {
             this.formData.shipData.push({
                 shippingAddress: '',
-                projectName: '',
+                projectId: null,
                 shipRequirements: ''
             })
         },
@@ -261,7 +277,7 @@ export default {
                 shipData: [
                     {
                         shippingAddress: '',
-                        projectName: '',
+                        projectId: null,
                         shipRequirements: ''
                     }
                 ],

@@ -123,10 +123,10 @@ export default {
     getList() {
       listCustomer(this.searchForm).then(res => {
         console.log(res, '============主表')
-        // if (res.code == 200) {
-        //   this.tableData = res.rows
-        //   this.total = res.total
-        // }
+        if (res.code == 200) {
+          this.tableData = res.rows
+          this.total = res.total
+        }
       })
     },
     // 重置搜索条件

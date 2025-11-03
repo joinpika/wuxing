@@ -33,3 +33,11 @@ export function listOurCompanyAll() {
         method: 'get'
     })
 }
+
+// 查询所有项目
+export function listProjectAll() {
+    return request({
+        url: '/bus/projectLibrary/all',
+        method: 'get'
+    })
+}
