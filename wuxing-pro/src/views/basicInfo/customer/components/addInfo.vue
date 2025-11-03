@@ -118,9 +118,9 @@
                     </el-col>
                 </el-row>
                 <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;">
-                    <el-table-column prop="shipAdress" label="地址">
+                    <el-table-column prop="shippingAddress" label="地址">
                         <template slot-scope="scope">
-                            <el-input v-model="scope.row.shipAdress" placeholder="请输入"></el-input>
+                            <el-input v-model="scope.row.shippingAddress" placeholder="请输入"></el-input>
                         </template>
                     </el-table-column>
                     <el-table-column prop="projectName" label="项目名称">
@@ -171,7 +171,7 @@ export default {
                 empInterestRate: null,
                 shipData: [
                     {
-                        shipAdress: '2023-01-01',
+                        shippingAddress: '2023-01-01',
                         projectName: '项目1',
                         shipRequirements: '发货要求1'
                     }
@@ -228,7 +228,7 @@ export default {
         },
         onAdd() {
             this.formData.shipData.push({
-                shipAdress: '',
+                shippingAddress: '',
                 projectName: '',
                 shipRequirements: ''
             })
@@ -260,7 +260,7 @@ export default {
                 empInterestRate: null,
                 shipData: [
                     {
-                        shipAdress: '',
+                        shippingAddress: '',
                         projectName: '',
                         shipRequirements: ''
                     }
