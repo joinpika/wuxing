@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询销售订单明细列表
+// 查询销售订单明细列表（）
 export function listSalesOrderItem(query) {
   return request({
     url: '/bus/salesOrderItem/list',

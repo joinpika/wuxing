@@ -42,3 +42,12 @@ export function delSalesDelivery(id) {
     method: 'delete'
   })
 }
+
+// 
+export function listSalesDetails(query) {
+  return request({
+    url: '/bus/salesOrderItem/unDelivery',
+    method: 'get',
+    params: query
+  })
+}

@@ -25,3 +25,11 @@ export function listSteelMillAll() {
         method: 'get'
     })
 }
+
+// 查询所有本方公司
+export function listOurCompanyAll() {
+    return request({
+        url: '/system/dept/company',
+        method: 'get'
+    })
+}
