@@ -15,10 +15,10 @@
         <el-form-item label="收货地址：">
           <el-input v-model="searchForm.deliveryAddress" placeholder="请输入" />
         </el-form-item>
-        <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouse" placeholder="请选择">
+        <el-form-item label="钢厂：">
+          <el-select v-model="searchForm.steelMillId" placeholder="请选择">
             <el-option
-              v-for="item in optionsWarehouse"
+              v-for="item in optionsSteelMill"
               :key="item.value"
               :label="item.label"
               :value="item.value"
@@ -110,7 +110,7 @@
 
 <script>
 import { listSalesMarkup, updateSalesMarkup, delSalesMarkup } from '@/api/bus/salesMarkup.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
 
 export default {
   name: 'ProductBasicInfo',
@@ -120,7 +120,7 @@ export default {
         customerName: '',
         material: '',
         deliveryAddress: '',
-        warehouse: ''
+        steelMillId: ''
       },
       optionsCompany: [
         { value: '1', label: '中铁快运' },
@@ -220,17 +220,16 @@ export default {
   },
   created() {
     this.getList()
-    this.getWarehouse()
+    this.getSteel()
   },
   methods: {
-    // 获取仓库全部数据
-    getWarehouse() {
-      listWarehouse().then(res => {
+    // 获取钢厂全部数据
+    getSteel() {
+      listSteelMill().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          console.log('仓库 :>> ', res.rows)
-          this.optionsWarehouse = res.rows.map(item => ({
-            label: item.warehouseName,
-            value: item.id
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.supplierCode
           }))
         }
       })
