@@ -111,9 +111,7 @@
                 <el-row>
                     <el-col :span="24">
                         <el-form-item label="合同附件：" prop="fileContract">
-                            <!-- <el-button type="primary" icon="el-icon-upload" @click="handleUpload">上传</el-button> -->
-                            <custom-upload v-model="dialogForm.fileContract" :max-size="10"
-                                accept=".jpg,.jpeg,.png,.pdf" />
+                            <single-upload v-model="dialogForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -142,11 +140,11 @@
 
 import { listBusSalesOrderContract, addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
-import CustomUpload from '@/components/upload/index.vue';
+import SingleUpload from '@/components/upload/index.vue';
 
 export default {
     components: {
-        CustomUpload,
+        SingleUpload,
     },
     data() {
         return {
