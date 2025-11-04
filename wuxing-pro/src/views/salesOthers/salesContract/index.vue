@@ -49,7 +49,7 @@
                         {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
                     </template>
                 </el-table-column>
-                <el-table-column prop="createdByDate" label="创建日期" lign="center" />
+                <el-table-column prop="createTime" label="创建日期" lign="center" />
                 <el-table-column prop="createByName" label="创建人" align="center" />
                 <el-table-column label="操作" width="350" fixed="right" align="center">
                     <template slot-scope="scope">
@@ -98,14 +98,14 @@
                 </el-row>
                 <el-row>
                     <el-col :span="12">
-                        <el-form-item label="合同开始日期：" prop="createdByDate">
-                            <el-date-picker v-model="dialogForm.createdByDate" type="date" value-format="yyyy-MM-dd"
+                        <el-form-item label="合同开始日期：" prop="effectiveDate">
+                            <el-date-picker v-model="dialogForm.effectiveDate" type="date" value-format="yyyy-MM-dd"
                                 placeholder="请选择" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                        <el-form-item label="合同结束日期：" prop="timeEnd">
-                            <el-date-picker v-model="dialogForm.timeEnd" type="date" value-format="yyyy-MM-dd"
+                        <el-form-item label="合同结束日期：" prop="expirationDate">
+                            <el-date-picker v-model="dialogForm.expirationDate" type="date" value-format="yyyy-MM-dd"
                                 placeholder="请选择" />
                         </el-form-item>
                     </el-col>
@@ -142,8 +142,8 @@
 
 import { listBusSalesOrderContract, addBusSalesOrderContract, updateBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
-// import SingleUpload from '@/components/upload/index.vue';
-import SingleUpload from '@/components/upload/multipleUpload.vue';
+import SingleUpload from '@/components/upload/index.vue';
+// import SingleUpload from '@/components/upload/multipleUpload.vue';
 
 export default {
     components: {
@@ -163,47 +163,7 @@ export default {
             total: 0,
             companyOptions: [],
             customerOptions: [],
-            tableData: [
-                {
-                    contractNo: '123',
-                    deptName: '123',
-                    customerName: '123',
-                    frameContract: 1,
-                    effectiveStatus: 1,
-                    createdByDate: '2025-01-01',
-                    createByName: '测试员',
-                    timeEnd: '2025-01-02',
-                    deptId: 1,
-                    customerId: 1,
-                    introduction: '合同简介'
-                },
-                {
-                    contractNo: '456',
-                    deptName: '456',
-                    customerName: '456',
-                    frameContract: 1,
-                    effectiveStatus: 1,
-                    createdByDate: '2025-01-01',
-                    createByName: '测试员',
-                    timeEnd: '2025-01-02',
-                    deptId: 1,
-                    customerId: 1,
-                    introduction: '合同简介'
-                },
-                {
-                    contractNo: '789',
-                    deptName: '789',
-                    customerName: '789',
-                    frameContract: 1,
-                    effectiveStatus: 1,
-                    createdByDate: '2025-01-01',
-                    createByName: '测试员',
-                    timeEnd: '2025-01-02',
-                    deptId: 1,
-                    customerId: 1,
-                    introduction: '合同简介'
-                }
-            ],
+            tableData: [],
             formRules: {
                 productCode: [
                     { required: true, message: '请输入仓库名称', trigger: 'blur' }
@@ -232,8 +192,8 @@ export default {
                 fileContract: '',
                 deptId: null,
                 customerId: null,
-                createdByDate: '',
-                timeEnd: '',
+                effectiveDate: '',
+                expirationDate: '',
                 introduction: '',
             },
             dialogTitle: '',
@@ -247,7 +207,7 @@ export default {
         this.getCompanyList()   // 本方单位
         this.getCustomerList()   // 客户名称
 
-        // this.getList()
+        this.getList()
     },
     methods: {
         getCompanyList() {
@@ -294,26 +254,27 @@ export default {
                 fileContract: this.dialogForm.fileContract,
                 deptId: this.dialogForm.deptId,
                 customerId: this.dialogForm.customerId,
-                createdByDate: this.dialogForm.createdByDate,
-                timeEnd: this.dialogForm.timeEnd,
+                effectiveDate: this.dialogForm.effectiveDate,
+                expirationDate: this.dialogForm.expirationDate,
                 introduction: this.dialogForm.introduction,
             }
-            if (this.dialogTitle === '新增') {
-                addBusSalesOrderContract(params).then(res => {
-                    if (res.code === 200) {
-                        this.$message.success('新增成功')
-                        this.getList()
-                    }
-                })
-            } else {
-                params.id = this.dialogForm.id
-                updateBusSalesOrderContract(params).then(res => {
-                    if (res.code === 200) {
-                        this.$message.success('更新成功')
-                        this.getList()
-                    }
-                })
-            }
+
+            // if (this.dialogTitle === '新增') {
+            //     addBusSalesOrderContract(params).then(res => {
+            //         if (res.code === 200) {
+            //             this.$message.success('新增成功')
+            //             this.getList()
+            //         }
+            //     })
+            // } else {
+            //     params.id = this.dialogForm.id
+            //     updateBusSalesOrderContract(params).then(res => {
+            //         if (res.code === 200) {
+            //             this.$message.success('更新成功')
+            //             this.getList()
+            //         }
+            //     })
+            // }
         },
         handleEdit(type, row) {
             this.drawer = true
@@ -327,8 +288,8 @@ export default {
                 fileContract: '',
                 deptId: null,
                 customerId: null,
-                createdByDate: '',
-                timeEnd: '',
+                effectiveDate: '',
+                expirationDate: '',
                 introduction: '',
             }
         },
