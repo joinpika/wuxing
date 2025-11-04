@@ -69,14 +69,9 @@
             size="60%">
             <el-form :inline="true" :model="dialogForm" :label-width="labelWithDialog">
                 <el-row>
-                    <el-col :span="12">
+                    <el-col :span="24">
                         <el-form-item label="合同编号：" prop="contractNo">
-                            <el-input v-model="dialogForm.contractNo" placeholder="请输入" class="form-input" />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="合同附件：" prop="fileContract">
-                            <el-button type="primary" icon="el-icon-upload" @click="handleUpload">上传</el-button>
+                            <el-input v-model="dialogForm.contractNo" placeholder="请输入" class="form-input-plus" />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -115,6 +110,15 @@
                 </el-row>
                 <el-row>
                     <el-col :span="24">
+                        <el-form-item label="合同附件：" prop="fileContract">
+                            <!-- <el-button type="primary" icon="el-icon-upload" @click="handleUpload">上传</el-button> -->
+                            <custom-upload v-model="dialogForm.fileContract" :max-size="10"
+                                accept=".jpg,.jpeg,.png,.pdf" />
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+                <el-row>
+                    <el-col :span="24">
                         <el-form-item label="合同简介：" prop="introduction">
                             <el-input type="textarea" :rows="4" style="width: 600px;" v-model="dialogForm.introduction"
                                 placeholder="请输入" />
@@ -122,7 +126,7 @@
                     </el-col>
                 </el-row>
             </el-form>
-            <div style="text-align: center;margin-top:40%;">
+            <div style="text-align: center;margin-top:30%;">
                 <el-button @click="handleClose" class="form-btn">返回</el-button>
                 <el-button type="primary" @click="handleSubmit" class="form-btn">保存</el-button>
             </div>
@@ -138,8 +142,12 @@
 
 import { listBusSalesOrderContract, addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import CustomUpload from '@/components/upload/index.vue';
 
 export default {
+    components: {
+        CustomUpload,
+    },
     data() {
         return {
             labelWith: '110px',
@@ -239,22 +247,23 @@ export default {
             this.getList()
         },
         handleSubmit(row) {
-            let params = {
-                handleSubmit: this.dialogForm.handleSubmit,
-                fileContract: this.dialogForm.fileContract,
-                deptId: this.dialogForm.deptId,
-                customerId: this.dialogForm.customerId,
-                timeStart: this.dialogForm.timeStart,
-                timeEnd: this.dialogForm.timeEnd,
-                introduction: this.dialogForm.introduction,
-                // id: row.id ? Number(row.id) : null,
-            }
-            updateDayPricing(params).then(res => {
-                if (res.code === 200) {
-                    this.$message.success('更新成功')
-                    this.getList()
-                }
-            })
+            console.log(this.dialogForm.fileContract, '====')
+            // let params = {
+            //     handleSubmit: this.dialogForm.handleSubmit,
+            //     fileContract: this.dialogForm.fileContract,
+            //     deptId: this.dialogForm.deptId,
+            //     customerId: this.dialogForm.customerId,
+            //     timeStart: this.dialogForm.timeStart,
+            //     timeEnd: this.dialogForm.timeEnd,
+            //     introduction: this.dialogForm.introduction,
+            //     // id: row.id ? Number(row.id) : null,
+            // }
+            // updateDayPricing(params).then(res => {
+            //     if (res.code === 200) {
+            //         this.$message.success('更新成功')
+            //         this.getList()
+            //     }
+            // })
         },
         handleAdd() {
             this.drawer = true
@@ -299,8 +308,8 @@ export default {
     width: 220px;
 }
 
-.form-input-all {
-    width: 565px;
+.form-input-plus {
+    width: 600px;
 }
 
 .product-info-container {
