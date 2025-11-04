@@ -1,0 +1,98 @@
+<!-- 销售发货-发货单提货单详情 -->
+<template>
+    <div class="container">
+        <div class="form-function">
+            <h4>提货明细</h4>
+            <div class="ml-10">
+                <el-row class="mb-10">
+                    <el-col :span="6">
+                        <span class="font-gray">发货时间：</span>2025-07-19
+                    </el-col>
+                    <el-col :span="6">
+                        <span class="font-gray">预计到货时间：</span>2025-07-19
+                    </el-col>
+                    <el-col :span="6">
+                        <span class="font-gray">收货地址：</span>2025-07-19
+                    </el-col>
+                </el-row>
+                <el-row class="mb-10">
+                    <el-col :span="6">
+                        <span class="font-gray">联系人：</span>张三
+                    </el-col>
+                    <el-col :span="6">
+                        <span class="font-gray">联系电话：</span>13800000000
+                    </el-col>
+                    <el-col :span="6">
+                        <span class="font-gray">提货单位：</span>****公司
+                    </el-col>
+                </el-row>
+            </div>
+        </div>
+        <div class="form-function">
+            <div v-for="item in carList" :key="item.id" class="mb-10">
+                <h4>{{ item.carName }}</h4>
+                <el-input placeholder="请输入" v-model="item.carInfo" class="mb-10">
+                    <template slot="prepend">车辆信息</template>
+                </el-input>
+                <el-table :data="item.tableData" show-summary border style="width: 100%"
+                    :header-cell-style="{ backgroundColor: '#A2CED0' }">
+                    <el-table-column type="index" label="序号" width="50" align="center" />
+                    <el-table-column prop="productName" label="产品名称" width="180" align="center" />
+                    <el-table-column prop="stockBrand" label="库存品牌" width="180" align="center" />
+                    <el-table-column prop="contractBrand" label="合同品牌" width="180" align="center" />
+                    <el-table-column prop="specification" label="规格"  align="center" />
+                    <el-table-column prop="factory" label="钢厂" align="center" />
+                    <el-table-column prop="warehouse" label="仓库" width="180" align="center" />
+                    <el-table-column prop="pickUpNum" label="提单件数" width="100" align="center" />
+                    <el-table-column prop="pickUpWeight" label="提单件重" width="100" align="center" />
+                    <el-table-column prop="totalWeight" label="订单总重量/T" width="120" fixed="right" align="center" />
+                </el-table>
+            </div>
+        </div>
+        <div class="foot-btn">
+            <el-button type="primary" @click="onBack" style="width:120px">返回</el-button>
+        </div>
+    </div>
+</template>
+<script>
+export default {
+    data() {
+        return {
+            carList: [
+                {
+                    carName: '车牌号：京A12345', id: 1,
+                    carInfo: '皖A88888 张三 13800000000',
+                    carOwer: '张三',
+                    phone: '13800000000',
+                    tableData: [
+                        { productName: '产品1', stockBrand: '品牌1', contractBrand: '品牌1', specification: '规格1', factory: '钢厂1', warehouse: '仓库1', pickUpNum: 10, pickUpWeight: 100, totalWeight: 1000 },
+                        { productName: '产品2', stockBrand: '品牌2', contractBrand: '品牌2', specification: '规格2', factory: '钢厂2', warehouse: '仓库2', pickUpNum: 20, pickUpWeight: 200, totalWeight: 2000 },
+                        { productName: '产品3', stockBrand: '品牌3', contractBrand: '品牌3', specification: '规格3', factory: '钢厂3', warehouse: '仓库3', pickUpNum: 30, pickUpWeight: 300, totalWeight: 3000 },
+                    ]
+                },
+                {
+                    carName: '车牌号：京B67890', id: 2, carInfo: '皖A99999 李四 13900000000',
+                    carOwer: '李四',
+                    phone: '13900000000',
+                    tableData: [
+                        { productName: '产品4', stockBrand: '品牌4', contractBrand: '品牌4', specification: '规格4', factory: '钢厂4', warehouse: '仓库4', pickUpNum: 40, pickUpWeight: 400, totalWeight: 4000 },
+                        { productName: '产品5', stockBrand: '品牌5', contractBrand: '品牌5', specification: '规格5', factory: '钢厂5', warehouse: '仓库5', pickUpNum: 50, pickUpWeight: 500, totalWeight: 5000 },
+                        { productName: '产品6', stockBrand: '品牌6', contractBrand: '品牌6', specification: '规格6', factory: '钢厂6', warehouse: '仓库6', pickUpNum: 60, pickUpWeight: 600, totalWeight: 6000 },
+                    ]
+                },
+            ]
+
+        };
+    },
+    methods: {
+        onBack() {
+
+        },
+    },
+};
+</script>
+<style scoped>
+.foot-btn{
+    text-align: right;
+}
+</style>

@@ -42,3 +42,35 @@ export function delSteelMill(id) {
     method: 'delete'
   })
 }
+
+// 查询钢厂（供应商）财务信息详细
+export function getSteelMillFinance(id) {
+  return request({
+    url: '/bus/steelMill/finance' + id,
+    method: 'get'
+  })
+}
+
+// 入库记录
+export function getInboundRecord() {
+  return request({
+    url: '/bus/steelMill/inbound',
+    method: 'get'
+  })
+}
+
+// 入库明细
+export function getInboundDetail() {
+  return request({
+    url: '/bus/warehouseTransaction/inboundDetail',
+    method: 'get'
+  })
+}
+
+// 付款记录
+export function getPaymentRecord() {
+  return request({
+    url: '/bus/purchasePaymentRecord/list',
+    method: 'get'
+  })
+}

@@ -1,0 +1,448 @@
+<template>
+  <div class="product-info-container">
+    <!-- 搜索区域 -->
+    <div class="search-section">
+      <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
+        <el-form-item label="供应商名称：">
+          <el-input v-model="searchForm.steelMillId" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="仓库：">
+          <el-select v-model="searchForm.warehouse" placeholder="请选择">
+            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="规格：">
+          <el-input v-model="searchForm.specification" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="区域：">
+          <el-select v-model="searchForm.destination" placeholder="请选择">
+            <el-option v-for="item in optionsDestination" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="getList">搜索</el-button>
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <!-- 操作按钮区域 -->
+    <div class="action-section">
+      <el-button type="primary" @click="handleImport">导入</el-button>
+      <el-button type="primary" @click="handleExport">导出</el-button>
+    </div>
+
+    <!-- 产品信息表格 -->
+    <el-table :data="pagedProductData" style="width: 100%">
+      <el-table-column prop="steelMillId" label="供应商" align="center" width="140" />
+      <el-table-column prop="brand" label="材质" align="center" width="140" />
+      <el-table-column prop="material" label="规格" align="center" />
+      <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+          <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column prop="daily400EPrice" label="每日400E网价" align="center" width="160">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.daily400EPrice }}</span>
+          <el-input v-else v-model="scope.row.daily400EPrice" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column prop="discountRate" label="下浮" align="center" />
+      <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center" />
+      <el-table-column prop="priceGap" label="极差" align="center">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
+          <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column prop="shippingSubsidy" label="运补" align="center" />
+      <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
+      <el-table-column prop="monthlyRebate" label="月返" align="center" />
+      <el-table-column prop="quarterlyRebate" label="季度返" align="center" />
+      <el-table-column prop="yearlyRebate" label="年返" align="center" />
+      <el-table-column prop="otherAllowance1" label="其他" align="center" />
+      <el-table-column prop="otherAllowance2" label="其他1" align="center" />
+      <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" />
+      <el-table-column label="操作" width="350" fixed="right" align="center">
+        <template slot-scope="scope">
+          <el-button
+            v-if="isEdit"
+            size="small"
+            type="text"
+            @click="handleSubmit(scope.row)"
+          >保存</el-button>
+          <el-button
+            v-if="isEdit"
+            size="small"
+            type="text"
+            @click="handleCancel(scope.row)"
+          >取消</el-button>
+          <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+          <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="pagination-wrapper">
+      <el-pagination
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        :page-size="pageSize"
+        :current-page="currentPage"
+        :page-sizes="[5, 10, 20, 50]"
+        style="margin-top: 20px; text-align: right;"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
+
+    <!-- 编辑/新增对话框 -->
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="35%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+        <el-form-item label="模板名称：" prop="productCode">
+          <el-input v-model="formData.productCode" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="客户：" prop="brand">
+          <el-input v-model="formData.brand" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="模板类型：" prop="material">
+          <el-radio-group v-model="formData.material">
+            <el-radio :label="3">通用</el-radio>
+            <el-radio :label="6">专属</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="上传模板：" prop="spec">
+          <el-button type="primary" class="upload-button" @click="handleUpload">上 传</el-button>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup } from '@/api/bus/steelMillMarkup.js'
+
+export default {
+  name: 'ProductBasicInfo',
+  data() {
+    return {
+      searchForm: {
+        productName: '',
+        mubanType: '',
+        brand: '',
+        spec: '',
+        steelMill: ''
+      },
+      optionsCompany: [
+        { value: '1', label: '中铁快运' },
+        { value: '2', label: '中铁物流' },
+        { value: '3', label: '中铁货运' }
+      ],
+      optionsSteelMill: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsWarehouse: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsDestination: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsType: [
+        { value: 1, label: '通用' },
+        { value: 2, label: '专属' }
+      ],
+      productData: [
+        {
+          steelMillId: '1', // 供应商
+          brand: 'HRB400E', // 材质
+          material: 'Φ20*12m', // 规格
+          referenceRegionMill: '华东-江苏沙钢', // 区域+钢厂
+          daily400EPrice: 3850, // 每日400E网价（元/吨）
+          discountRate: '-30', // 下浮（元/吨）
+          purchaseMarkupAmount: 20, // 采购加价（元/吨）
+          priceGap: 10, // 极差（元/吨）
+          shippingSubsidy: 25, // 运补（元/吨）
+          tenDaySubsidy: 15, // 旬补差（元/吨）
+          monthlyRebate: 18, // 月返（元/吨）
+          quarterlyRebate: 12, // 季度返（元/吨）
+          yearlyRebate: 30, // 年返（元/吨）
+          otherAllowance1: 5, // 其他（元/吨）
+          otherAllowance2: 0, // 其他1（元/吨）
+          totalMarkup: 3925 // 采购参考价（元/吨）
+        }
+      ],
+      dialogVisible: false,
+      isEdit: false,
+      dialogTitle: '新增模板',
+      formData: {
+        productCode: '',
+        brand: '',
+        material: '',
+        spec: '',
+        meters: '',
+        steelMill: '',
+        unitWeight: ''
+      },
+      formRules: {
+        productCode: [
+          { required: true, message: '请输入仓库名称', trigger: 'blur' }
+        ],
+        brand: [
+          { required: true, message: '请输入仓库地址', trigger: 'blur' }
+        ],
+        material: [
+          { required: true, message: '请输入仓库类型', trigger: 'blur' }
+        ],
+        spec: [
+          { required: true, message: '请输入种类', trigger: 'blur' }
+        ],
+        meters: [
+          { required: true, message: '请输入仓库编码', trigger: 'blur' }
+        ],
+        steelMill: [
+          { required: true, message: '请选择联系人', trigger: 'change' }
+        ],
+        unitWeight: [
+          { required: true, message: '请输入电话', trigger: 'blur' }
+        ]
+      },
+      currentProduct: null,
+      currentPage: 1,
+      pageSize: 10,
+      total: 0
+    }
+  },
+  computed: {
+    pagedProductData() {
+      const start = (this.currentPage - 1) * this.pageSize
+      const end = start + this.pageSize
+      return this.productData.slice(start, end)
+    }
+  },
+  watch: {
+    productData: {
+      handler(val) {
+        this.total = val.length
+      },
+      immediate: true
+    }
+  },
+  created() {
+    this.getList()
+    this.getWarehouse()
+  },
+  methods: {
+    // 搜索功能
+    getList() {
+      listSteelMillMarkup(this.searchForm).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          // this.productData = res.rows
+          this.total = res.total
+        }
+      })
+    },
+    // 重置搜索条件
+    handleReset() {
+      this.searchForm = {
+        steelMillId: '',
+        mubanType: '',
+        brand: '',
+        spec: '',
+        steelMill: ''
+      }
+    },
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          console.log('仓库 :>> ', res.rows)
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 新增模板
+    handleAdd() {
+      this.dialogTitle = '新增模板'
+      this.formData = {
+        productCode: '',
+        brand: '',
+        material: '',
+        spec: '',
+        meters: '',
+        steelMill: '',
+        unitWeight: ''
+      }
+      this.currentProduct = null
+      this.dialogVisible = true
+    },
+    // 编辑模板
+    handleEdit(row) {
+      this.isEdit = true
+    },
+    // 保存
+    handleSubmit(row) {
+      console.log('row', row)
+      const params = {
+        steelMillId: row.steelMillId, // 供应商
+        brand: row.brand, // 材质
+        material: row.material, // 规格
+        referenceRegionMill: row.referenceRegionMill, // 区域+钢厂
+        daily400EPrice: row.daily400EPrice ? Number(row.daily400EPrice) : null, // 每日400E网价（元/吨）
+        discountRate: row.discountRate ? Number(row.discountRate) : null, // 下浮（元/吨）
+        purchaseMarkupAmount: row.purchaseMarkupAmount ? Number(row.purchaseMarkupAmount) : null, // 采购加价（元/吨）
+        priceGap: row.priceGap ? Number(row.priceGap) : null, // 极差（元/吨）
+        shippingSubsidy: row.shippingSubsidy ? Number(row.shippingSubsidy) : null, // 运补（元/吨）
+        tenDaySubsidy: row.tenDaySubsidy ? Number(row.tenDaySubsidy) : null, // 旬补差（元/吨）
+        monthlyRebate: row.monthlyRebate ? Number(row.monthlyRebate) : null, // 月返（元/吨）
+        quarterlyRebate: row.quarterlyRebate ? Number(row.quarterlyRebate) : null, // 季度返（元/吨）
+        yearlyRebate: row.yearlyRebate ? Number(row.yearlyRebate) : null, // 年返（元/吨）
+        otherAllowance1: row.otherAllowance1 ? Number(row.otherAllowance1) : null, // 其他（元/吨）
+        otherAllowance2: row.otherAllowance2 ? Number(row.otherAllowance2) : null, // 其他1（元/吨）
+        totalMarkup: row.totalMarkup ? Number(row.totalMarkup) : null, // 采购参考价（元/吨）
+        id: row.id
+      }
+      updateSteelMillMarkup(params).then(res => {
+        if (res.code === 200) {
+          this.isEdit = false
+          this.$message.success('更新成功')
+          this.getList()
+        }
+      })
+    },
+    handleCancel(row) {
+      this.getList()
+      this.isEdit = false
+    },
+    handlePreview(row) {
+      this.$message.info('预览功能待实现')
+    },
+    handleDownload(row) {
+      this.$message.info('下载模板功能待实现')
+    },
+    // 删除产品
+    handleDelete(row) {
+      this.$confirm('确定要删除该产品吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        delSteelMillMarkup(row.id).then(res => {
+          if (res.code === 200) {
+            this.$message.success('删除成功')
+            this.getList()
+          }
+        })
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
+    // 标记功能
+    handleExport() {
+      this.download('bus/steelMillMarkup/export', {
+        ...this.searchForm
+      }, `purchaseRules_${new Date().getTime()}.xlsx`)
+    },
+    // 导入功能
+    handleImport() {
+      this.$message.info('导入功能待实现')
+    },
+    // 关闭对话框
+    handleClose() {
+      this.dialogVisible = false
+      this.$refs.formRef && this.$refs.formRef.resetFields()
+    },
+    handleUpload() {
+      this.$message.info('上传功能待实现')
+    },
+    // 提交表单
+    submitForm() {
+      this.$refs.formRef.validate((valid) => {
+        if (valid) {
+          if (this.currentProduct) {
+            // 编辑模式
+            const index = this.productData.findIndex(item => item.productCode === this.currentProduct.productCode)
+            if (index > -1) {
+              this.productData[index] = { ...this.formData }
+            }
+            this.$message.success('编辑成功')
+          } else {
+            // 新增模式
+            this.productData.push({ ...this.formData })
+            this.$message.success('新增成功')
+          }
+          this.dialogVisible = false
+        } else {
+          console.log('表单验证失败')
+          return false
+        }
+      })
+    },
+    handleCurrentChange(page) {
+      this.currentPage = page
+    },
+    handleSizeChange(size) {
+      this.pageSize = size
+      this.currentPage = 1
+    }
+  }
+}
+</script>
+
+<style scoped>
+.form-input {
+  width: 300px;
+}
+
+.form-input-full {
+  width: 96%;
+}
+
+.product-info-container {
+  padding: 20px;
+  background-color: #fff;
+}
+
+.search-section {
+  padding: 25px 15px 0 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background-color: #f8f8f9;
+}
+
+.action-section {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f8f8f9;
+  border-radius: 10px;
+}
+
+.el-button {
+  margin-right: 10px;
+}
+
+.upload-button {
+  width: 100px;
+}
+
+.form-font {
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 10px;
+}
+</style>

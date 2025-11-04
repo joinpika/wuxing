@@ -1,0 +1,412 @@
+<template>
+  <div class="product-info-container">
+    <!-- 搜索区域 -->
+    <div class="search-section">
+      <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
+        <el-form-item label="客户名称：">
+          <el-input v-model="searchForm.customerName" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="材质：">
+          <el-select v-model="searchForm.material" placeholder="请选择">
+            <el-option label="合同材质" value="合同材质" />
+            <el-option label="库存材质" value="库存材质" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="收货地址：">
+          <el-input v-model="searchForm.deliveryAddress" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="钢厂：">
+          <el-select v-model="searchForm.steelMillId" placeholder="请选择">
+            <el-option
+              v-for="item in optionsSteelMill"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="getList">搜索</el-button>
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <!-- 操作按钮区域 -->
+    <div class="action-section">
+      <el-button type="primary" @click="handleImport">导入</el-button>
+      <el-button type="primary" @click="handleExport">导出</el-button>
+    </div>
+
+    <!-- 产品信息表格 -->
+    <el-table :data="pagedProductData" style="width: 100%">
+      <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
+      <el-table-column prop="customerName" label="客户" align="center" />
+      <el-table-column prop="material" label="材质" width="170" align="center" />
+      <el-table-column prop="deliveryAddress" label="收货地址" width="150" align="center" />
+      <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+          <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column prop="salesMarkupAmount" label="销售加价总和" width="150" align="center" />
+      <el-table-column prop="daily400EPrice" label="每日400E网价" align="center" width="160">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.daily400EPrice }}</span>
+          <el-input v-else v-model="scope.row.daily400EPrice" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="130" />
+      <el-table-column prop="salesShippingFee" label="销售发货运费" width="130" align="center">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+          <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column prop="steelMillName" label="钢厂" width="130" align="center">
+        <template slot-scope="scope">
+          <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
+          <el-input v-else v-model="scope.row.steelMillName" placeholder="请输入" />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="350" fixed="right" align="center">
+        <template slot-scope="scope">
+          <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+          <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+          <el-button
+            v-if="isEdit"
+            size="small"
+            type="text"
+            @click="handleSubmit(scope.row)"
+          >保存</el-button>
+          <el-button
+            v-if="isEdit"
+            size="small"
+            type="text"
+            @click="handleCancel(scope.row)"
+          >取消</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="pagination-wrapper">
+      <el-pagination
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        :page-size="pageSize"
+        :current-page="currentPage"
+        :page-sizes="[5, 10, 20, 50]"
+        style="margin-top: 20px; text-align: right;"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      />
+    </div>
+
+  </div>
+</template>
+
+<script>
+import { listSalesMarkup, updateSalesMarkup, delSalesMarkup } from '@/api/bus/salesMarkup.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
+
+export default {
+  name: 'ProductBasicInfo',
+  data() {
+    return {
+      searchForm: {
+        customerName: '',
+        material: '',
+        deliveryAddress: '',
+        steelMillId: ''
+      },
+      optionsCompany: [
+        { value: '1', label: '中铁快运' },
+        { value: '2', label: '中铁物流' },
+        { value: '3', label: '中铁货运' }
+      ],
+      optionsSteelMill: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsWarehouse: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsDestination: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsType: [
+        { value: 1, label: '通用' },
+        { value: 2, label: '专属' }
+      ],
+      productData: [
+        {
+          customerCode: 1,
+          customerName: '瑞欣公司',
+          material: 'Q235B',
+          deliveryAddress: 'A区168号',
+          referenceRegionMill: '宝武集团',
+          salesMarkupAmount: 150.00,
+          daily400EPrice: 3850.00,
+          salesShippingFee: 45.00,
+          steelMillName: '3号库'
+        }
+      ],
+      isEdit: false,
+      dialogVisible: false,
+      dialogTitle: '新增客户',
+
+      optionsInterest: [
+        { value: '3', label: '按年' },
+        { value: '6', label: '按月' },
+        { value: '9', label: '按日（利率）' },
+        { value: '10', label: '按日（单价）' }
+      ],
+      formRules: {
+        productCode: [
+          { required: true, message: '请输入仓库名称', trigger: 'blur' }
+        ],
+        brand: [
+          { required: true, message: '请输入仓库地址', trigger: 'blur' }
+        ],
+        material: [
+          { required: true, message: '请输入仓库类型', trigger: 'blur' }
+        ],
+        spec: [
+          { required: true, message: '请输入种类', trigger: 'blur' }
+        ],
+        meters: [
+          { required: true, message: '请输入仓库编码', trigger: 'blur' }
+        ],
+        steelMill: [
+          { required: true, message: '请选择联系人', trigger: 'change' }
+        ],
+        unitWeight: [
+          { required: true, message: '请输入电话', trigger: 'blur' }
+        ]
+      },
+      currentProduct: null,
+      currentPage: 1,
+      pageSize: 10,
+      total: 0,
+      tableData: [
+        {
+          shippingAddress: '北金所',
+          projectId: 1,
+          projectName: '项目1',
+          shippingRequirements: '发货要求1'
+        }
+      ]
+    }
+  },
+  computed: {
+    pagedProductData() {
+      const start = (this.currentPage - 1) * this.pageSize
+      const end = start + this.pageSize
+      return this.productData.slice(start, end)
+    }
+  },
+  watch: {
+    productData: {
+      handler(val) {
+        this.total = val.length
+      },
+      immediate: true
+    }
+  },
+  created() {
+    this.getList()
+    this.getSteel()
+  },
+  methods: {
+    // 获取钢厂全部数据
+    getSteel() {
+      listSteelMill().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.supplierCode
+          }))
+        }
+      })
+    },
+    handleSubmit(row) {
+      const params = {
+        id: row.id,
+        customerCode: row.customerCode,
+        customerName: row.customerName,
+        material: row.material,
+        deliveryAddress: row.deliveryAddress,
+        referenceRegionMill: row.referenceRegionMill,
+        salesMarkupAmount: row.salesMarkupAmount ? Number(row.salesMarkupAmount) : null,
+        daily400EPrice: row.daily400EPrice ? Number(row.daily400EPrice) : null,
+        salesShippingFee: row.salesShippingFee ? Number(row.salesShippingFee) : null,
+        steelMillName: row.steelMillName
+      }
+      updateSalesMarkup(params).then(res => {
+        if (res.code === 200) {
+          this.isEdit = false
+          this.$message.success('更新成功')
+          this.getList()
+        }
+      })
+    },
+    handleCancel(row) {
+      this.getList()
+      this.isEdit = false
+    },
+    // 搜索功能
+    getList() {
+      // 这里可以添加搜索逻辑
+      listSalesMarkup(this.searchForm).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          this.productData = res.rows
+          this.total = res.total
+        }
+      })
+    },
+    // 重置搜索条件
+    handleReset() {
+      this.searchForm = {
+        customerName: '',
+        material: '',
+        deliveryAddress: '',
+        warehouse: ''
+      }
+      this.getList()
+    },
+
+    handleCheck(row) {
+      this.$message.info('查看功能待实现')
+    },
+    // 编辑客户
+    handleEdit(row) {
+      this.isEdit = true
+    },
+
+    handlePreview(row) {
+      this.$message.info('预览功能待实现')
+    },
+    handleDownload(row) {
+      this.$message.info('下载模板功能待实现')
+    },
+    // 删除产品
+    handleDelete(row) {
+      this.$confirm('确定要删除该产品吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        delSalesMarkup(row).then(res => {
+          if (res.code === 200) {
+            this.$message.success('删除成功')
+            this.getList()
+          }
+        })
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
+    // 标记功能
+    handleExport() {
+      this.download('bus/salesMarkup/export', {
+        ...this.searchForm
+      }, `priceIncrease_${new Date().getTime()}.xlsx`)
+    },
+    // 导入功能
+    handleImport() {
+      this.$message.info('导入功能待实现')
+    },
+    // 关闭对话框
+    handleClose() {
+      this.dialogVisible = false
+      this.$refs.formRef && this.$refs.formRef.resetFields()
+    },
+    handleUpload() {
+      this.$message.info('上传功能待实现')
+    },
+    // 提交表单
+    submitForm() {
+      this.$refs.formRef.validate((valid) => {
+        if (valid) {
+          if (this.currentProduct) {
+            // // 编辑模式
+            // params.id = this.currentProduct.id
+            // // 编辑模式
+            // updateLogisticsFreightRule(params).then(res => {
+            //   if (res.code === 200) {
+            //     this.$message.success('编辑成功')
+            //     this.getList()
+            //   }
+            // })
+          } else {
+            // 新增模式
+            this.productData.push({ ...this.formData })
+            this.$message.success('新增成功')
+          }
+          this.dialogVisible = false
+        } else {
+          console.log('表单验证失败')
+          return false
+        }
+      })
+    },
+
+    handleCurrentChange(page) {
+      this.currentPage = page
+    },
+    handleSizeChange(size) {
+      this.pageSize = size
+      this.currentPage = 1
+    }
+  }
+}
+</script>
+
+<style scoped>
+.form-input {
+  width: 300px;
+}
+
+.form-input-full {
+  width: 96%;
+}
+
+.product-info-container {
+  padding: 20px;
+  background-color: #fff;
+}
+
+.search-section {
+  padding: 25px 15px 0 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background-color: #f8f8f9;
+}
+
+.action-section {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f8f8f9;
+  border-radius: 10px;
+}
+
+.el-button {
+  margin-right: 10px;
+}
+
+.upload-button {
+  width: 100px;
+}
+
+.form-font {
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 10px;
+}
+</style>

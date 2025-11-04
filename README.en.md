@@ -1,36 +1,52 @@
-# 亳州妇幼保健院学生体检小程序
+# Bozhou Maternal and Child Health Hospital Student Physical Examination Mini Program
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+## Project Introduction
 
-#### Software Architecture
-Software architecture description
+This project is the PC management end for the Student Physical Examination Mini Program of Bozhou Maternal and Child Health Hospital, developed based on RuoYi management system.
 
-#### Installation
+## Technology Stack
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- Vue 2.6.12
+- Element UI 2.15.14
+- Vue Router 3.4.9
+- Vuex 3.6.0
 
-#### Instructions
+## Development Environment Requirements
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- Node.js >= 8.9
+- npm >= 3.0.0
 
-#### Contribution
+## Development
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+```bash
+# Enter project directory
+cd wuxing-pro
 
+# Install dependencies
+npm install
 
-#### Gitee Feature
+# Recommended to use the following command to accelerate npm downloads
+npm install --registry=https://registry.npmmirror.com
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+# Start development server
+npm run dev
+```
+
+Visit http://localhost:80 in your browser
+
+## Build and Release
+
+```bash
+# Build test environment
+npm run build:test
+
+# Build staging environment
+npm run build:stage
+
+# Build production environment
+npm run build:prod
+```
+
+## License
+
+This project is open source under the MIT License.

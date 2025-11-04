@@ -1,0 +1,615 @@
+<template>
+  <div class="container">
+    <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tab-pane label="全部" name="first" />
+      <el-tab-pane label="草稿" name="second" />
+      <el-tab-pane label="待审核" name="third" />
+      <el-tab-pane label="执行中" name="fourth" />
+      <el-tab-pane label="已完结" name="five" />
+      <el-tab-pane label="审核驳回" name="six" />
+      <el-tab-pane label="作废" name="seven" />
+    </el-tabs>
+    <div class="mt-20 card-list">
+      <div v-for="item in feeGroup">
+        <el-card shadow="hover" class="card-font">
+          <div class="font-gray mb-10">{{ item.name }}</div>
+          <div class="font-blue">{{ item.num }}</div>
+        </el-card>
+      </div>
+    </div>
+    <div class="search-section">
+      <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
+        <el-form-item label="销售单号：">
+          <el-input v-model="searchForm.businessId" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="客户名称：">
+          <el-select v-model="searchForm.customerName" placeholder="请选择" class="form-input">
+            <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="本方单位：">
+          <el-select v-model="searchForm.deptName" placeholder="请选择" class="form-input">
+            <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="项目名称：">
+          <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
+            <el-option v-for="item in projectNameList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="开单日期：">
+          <el-date-picker
+            v-model="searchForm.createTime"
+            type="daterange"
+            value-format="yyyy-MM-dd"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            class="form-input"
+          />
+        </el-form-item>
+        <el-form-item label="业务员：">
+          <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
+            <el-option v-for="item in salesmanList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="getList">搜索</el-button>
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+    <div class="action-section">
+      <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
+      <el-button type="primary" @click="handleExport">导出</el-button>
+      <el-button @click="handleCancel">订单作废</el-button>
+      <el-button @click="handleFinish">订单完结</el-button>
+    </div>
+    <el-table :data="filteredData" style="width: 100%">
+      <el-table-column type="selection" width="55" />
+      <el-table-column prop="businessId" label="销售单号" width="180" align="center" />
+      <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
+      <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
+      <el-table-column prop="projectName" label="项目名称" width="180" align="center" />
+      <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
+      <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
+      <el-table-column prop="totalOrderAmount1" label="销售订单总金额" width="120" align="center" />
+      <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
+      <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
+      <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
+      <el-table-column prop="invoicedAmount" label="结算总金额" width="120" align="center" />
+      <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
+      <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
+      <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" />
+      <el-table-column prop="orderCreatorName" label="业务员" width="120" align="center" />
+      <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
+      <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center" />
+      <el-table-column prop="orderStatus" label="订单状态" width="120" align="center" />
+      <el-table-column prop="invoicedAmount" label="操作" width="220" fixed="right">
+        <template slot-scope="scope">
+          <el-button type="text" @click="handleView(scope.row)">查看</el-button>
+          <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
+          <el-button
+            v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
+            type="text"
+            @click="handleGenerateContract(scope.row)"
+          >生成合同</el-button>
+          <el-button type="text" @click="handlePurchase(scope.row)">转采购</el-button>
+          <el-button type="text" @click="handleDelivery(scope.row)">发货</el-button>
+          <el-button type="text" @click="handleSettlement(scope.row)">结算</el-button>
+          <el-button type="text" @click="handleInvoice(scope.row)">开票</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <!-- 编辑/新增对话框 -->
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="65%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" style="padding:0 20px">
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="销售单号" prop="businessId">
+              <el-input v-model="formData.businessId" placeholder="请输入销售单号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="客户名称" prop="customerName">
+              <el-select v-model="formData.customerName" placeholder="请选择客户">
+                <el-option
+                  v-for="item in customerNameList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="本方单位" prop="deptName">
+              <el-select v-model="formData.deptName" placeholder="请选择单位">
+                <el-option
+                  v-for="item in ownUnitList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="项目名称" prop="projectName">
+              <el-select v-model="formData.projectName" placeholder="请选择项目">
+                <el-option
+                  v-for="item in projectNameList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="订单件数" prop="totalOrderQuantity">
+              <el-input v-model="formData.totalOrderQuantity" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="订单总重量/T" prop="totalOrderWeight">
+              <el-input v-model="formData.totalOrderWeight" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="销售订单总金额" prop="totalOrderAmount1">
+              <el-input v-model="formData.totalOrderAmount1" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="发货重量/T" prop="deliveryWeight">
+              <el-input v-model="formData.deliveryWeight" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="未发货重量/T" prop="unDeliveryWeight">
+              <el-input v-model="formData.unDeliveryWeight" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="结算总重量/T" prop="totalSettledWeight">
+              <el-input v-model="formData.totalSettledWeight" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="结算总金额" prop="invoicedAmount">
+              <el-input v-model="formData.invoicedAmount" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="已开票金额" prop="totalSettledAmount">
+              <el-input v-model="formData.totalSettledAmount" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="未开票金额" prop="unInvoiceAmount">
+              <el-input v-model="formData.unInvoiceAmount" type="number" placeholder="请输入" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="开单日期" prop="orderDate">
+              <el-date-picker v-model="formData.orderDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择日期" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="是否关联框架合同" prop="isFrameworkContract">
+              <el-select v-model="formData.isFrameworkContract" placeholder="请选择">
+                <el-option label="是" :value="1" />
+                <el-option label="否" :value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="订单状态" prop="orderStatus">
+              <el-select v-model="formData.orderStatus" placeholder="请选择">
+                <el-option label="已下单" :value="1" />
+                <el-option label="发货中" :value="2" />
+                <el-option label="已完成" :value="3" />
+                <el-option label="作废" :value="4" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
+      </div>
+    </el-dialog>
+
+  </div>
+</template>
+<script>
+import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
+import { listCustomer } from '@/api/bus/customer.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+
+export default {
+  name: '',
+  data() {
+    return {
+      activeName: 'first',
+      feeGroup: [
+        { name: '重量合计（吨）', num: 20493.03 },
+        { name: '订单金额合计（元）', num: 20493.03 },
+        { name: '结算重量合计（吨）', num: 20493.03 },
+        { name: '结算金额合计（元）', num: 20493.03 },
+        { name: '已开票金额合计（元）', num: 20493.03 },
+        { name: '未开票金额合计（元）', num: 20493.03 },
+        { name: '逾期未收违约金合计（元）', num: 20493.03 }
+      ],
+      searchForm: {
+        businessId: '',
+        customerName: '',
+        deptName: '',
+        projectName: '',
+        createTime: [], // 日期区间清空为数组
+        salesman: ''
+      },
+      customerNameList: [
+        { label: '客户A', value: '客户A' },
+        { label: '客户B', value: '客户B' },
+        { label: '客户C', value: '客户C' }
+      ],
+      ownUnitList: [
+        { label: '单位A', value: '单位A' },
+        { label: '单位B', value: '单位B' },
+        { label: '单位C', value: '单位C' }
+      ],
+      projectNameList: [
+        { label: '项目A', value: '项目A' },
+        { label: '项目B', value: '项目B' },
+        { label: '项目C', value: '项目C' }
+      ],
+      salesmanList: [
+        { label: '业务员A', value: '业务员A' },
+        { label: '业务员B', value: '业务员B' },
+        { label: '业务员C', value: '业务员C' }
+      ],
+      tableData: [
+        {
+          businessId: 'XS20250612001',
+          customerName: '北京建工集团',
+          deptName: '本方单位A',
+          orderCreatorDeptName: '华东销售事业部',
+          orderCreatorName: '业务员A',
+          projectName: '上海虹桥枢纽扩建工程',
+          totalOrderQuantity: 1680,
+          totalOrderWeight: 42.5,
+          totalOrderAmount1: 3187500,
+          deliveryWeight: 38.2,
+          unDeliveryWeight: 4.3,
+          totalSettledWeight: 35.8,
+          invoicedAmount: 2864000,
+          totalSettledAmount: 2685000,
+          unInvoiceAmount: 179000,
+          orderDate: '2025-06-12',
+          isFrameworkContract: '是',
+          orderStatus: '部分发货'
+        }
+      ],
+      // 对话框及表单相关
+      dialogVisible: false,
+      dialogTitle: '新增销售订单',
+      currentProduct: null,
+      formData: {
+        businessId: '',
+        customerName: '',
+        // 使用新的字段名
+        orderCreatorDeptName: '',
+        orderCreatorName: '',
+        projectName: '',
+        totalOrderQuantity: undefined,
+        totalOrderWeight: undefined,
+        totalOrderAmount1: undefined,
+        deliveryWeight: undefined,
+        unDeliveryWeight: undefined,
+        totalSettledWeight: undefined,
+        invoicedAmount: undefined,
+        totalSettledAmount: undefined,
+        unInvoiceAmount: undefined,
+        orderDate: '',
+        isFrameworkContract: 0,
+        orderStatus: 1
+      },
+      formRules: {
+        businessId: [{ required: true, message: '请输入销售单号', trigger: 'blur' }],
+        customerName: [{ required: true, message: '请选择客户', trigger: 'change' }],
+        // deptName: [{ required: true, message: '请选择本方单位', trigger: 'change' }],
+        orderCreatorDeptName: [{ required: true, message: '请选择本方单位', trigger: 'change' }],
+        projectName: [{ required: true, message: '请选择项目', trigger: 'change' }],
+        totalOrderAmount1: [{ required: true, message: '请输入订单金额', trigger: 'blur' }],
+        orderDate: [{ required: true, message: '请选择开单日期', trigger: 'change' }]
+      }
+    }
+  },
+  computed: {
+    filteredData() {
+      switch (this.activeName) {
+        case 'third':// 待审核
+          return this.tableData.filter(order => order.orderStatus === 1)
+        case 'fourth':// 执行中
+          return this.tableData.filter(order => order.orderStatus === 2)
+        case 'five':// 已完结
+          return this.tableData.filter(order => order.orderStatus === 3)
+        case 'six':// 审核驳回
+          return this.tableData.filter(order => order.auditStatus === 3)
+        case 'seven':// 作废
+          return this.tableData.filter(order => order.orderStatus === 4)
+        default:
+          return this.tableData
+      }
+    }
+  },
+  watch: {
+
+  },
+  created() {
+    this.getList()
+    this.getCustomer()
+    this.getProject()
+  },
+  methods: {
+
+    // 搜索功能
+    getList() {
+      // 这里可以添加搜索逻辑
+      listSalesOrder(this.searchForm).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          this.tableData = res.rows
+          this.total = res.total
+        }
+      })
+    },
+    // 获取订单列表也库存统计
+    getTotal() {
+      // 这里可以添加搜索逻辑
+      finance(this.searchForm).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+        //  res里包含的各项统计数据
+          const data = res.data
+          const fix = v => Number((v || 0).toFixed(2))
+          this.feeGroup = [
+            { name: '重量合计（吨）', num: fix(data.totalWeight) },
+            { name: '订单金额合计（元）', num: fix(data.totalAmount) },
+            { name: '结算重量合计（吨）', num: fix(data.totalSettledWeight) },
+            { name: '结算金额合计（元）', num: fix(data.totalSettledAmount) },
+            { name: '已开票金额合计（元）', num: fix(data.totalInvoicedAmount) },
+            { name: '未开票金额合计（元）', num: fix(data.totalUnInvoicedAmount) },
+            { name: '逾期未收违约金合计（元）', num: fix(data.totalUnLateFeeAmount) }
+          ]
+        }
+      })
+    },
+    // 获取客户信息
+    getCustomer() {
+      // 这里可以添加搜索逻辑
+      listCustomer(this.searchForm).then(res => {
+        if (res.code === 200) {
+          this.customerNameList = res.rows.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取本方单位
+
+    // 获取项目名称
+    getProject() {
+      // 这里可以添加搜索逻辑
+      listProjectLibrary(this.searchForm).then(res => {
+        if (res.code === 200) {
+          this.projectNameList = res.rows.map(item => ({
+            label: item.projectName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取业务员
+    // 重置搜索条件
+    handleReset() {
+      this.searchForm = {
+        businessId: '',
+        customerName: '',
+        deptName: '',
+        projectName: '',
+        createTime: [], // 日期区间清空为数组
+        salesman: ''
+      }
+      this.getList()
+    },
+    // 标签页切换
+    handleClick() {
+      console.log('当前标签页:')
+    },
+    // 订单作废
+    handleCancel() {
+      this.$message.info('订单作废功能待实现')
+    },
+    // 订单完结
+    handleFinish() {
+      this.$message.info('订单完结功能待实现')
+    },
+    // 新增销售订单
+    handleAdd() {
+      this.$router.push({ path: '/salesManagement/orderInventory' })
+    },
+    // 编辑模板
+    handleEdit(row) {
+      this.dialogTitle = '编辑模板'
+      this.formData = { ...row }
+      this.currentProduct = row
+      this.dialogVisible = true
+    },
+    handlePreview(row) {
+      this.$message.info('预览功能待实现')
+    },
+    handleDownload(row) {
+      this.$message.info('下载模板功能待实现')
+    },
+    // 删除产品
+    handleDelete(row) {
+      this.$confirm('确定要删除该产品吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 在实际应用中，这里应该调用API删除数据
+        const index = this.productData.findIndex(item => item.productCode === row.productCode)
+        if (index > -1) {
+          this.productData.splice(index, 1)
+        }
+        this.$message.success('删除成功')
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
+    // 标记功能
+    handleExport() {
+      console.log('表格数据：', this.tableData)
+      this.download('bus/salesOrder/export', {
+        ...this.searchForm
+      }, `orderList_${new Date().getTime()}.xlsx`)
+    },
+    // 导入功能
+    handleImport() {
+      this.$message.info('导入功能待实现')
+    },
+    // 关闭对话框
+    handleClose() {
+      this.dialogVisible = false
+      this.$refs.formRef && this.$refs.formRef.resetFields()
+    },
+    handleUpload() {
+      this.$message.info('上传功能待实现')
+    },
+    // 提交表单
+    submitForm() {
+      this.$refs.formRef.validate((valid) => {
+        if (valid) {
+          const params = { ...this.formData }
+          if (this.currentProduct) {
+            // 编辑模式
+            const index = this.productData.findIndex(item => item.productCode === this.currentProduct.productCode)
+            if (index > -1) {
+              this.productData[index] = { ...this.formData }
+            }
+            this.$message.success('编辑成功')
+          } else {
+            // 新增模式
+            addSalesOrder(params).then(res => {
+              if (res.code === 200) {
+                this.$message.success('新增成功')
+                this.getList()
+              }
+            })
+          }
+          this.dialogVisible = false
+        } else {
+          console.log('表单验证失败')
+          return false
+        }
+      })
+    },
+    handleCurrentChange(page) {
+      this.currentPage = page
+    },
+    handleSizeChange(size) {
+      this.pageSize = size
+      this.currentPage = 1
+    }
+
+  }
+}
+</script>
+
+<style scoped>
+.container {
+  padding: 20px;
+}
+
+.font-gray {
+  color: #909399;
+}
+
+.font-blue {
+  color: #409eff;
+}
+
+.card-font {
+  text-align: center;
+  margin: 0 15px 15px 0;
+  width: 250px;
+}
+
+.card-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.font-bold {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.mt-20 {
+  margin-top: 20px;
+}
+
+.mb-10 {
+  margin-bottom: 10px;
+}
+
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+.search-section {
+  padding: 15px;
+  border-radius: 4px;
+}
+
+.action-section {
+  margin-bottom: 20px;
+}
+
+.form-input {
+  width: 220px;
+}
+</style>

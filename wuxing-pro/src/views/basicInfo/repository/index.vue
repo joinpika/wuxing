@@ -1,0 +1,310 @@
+<!-- 项目库 -->
+<template>
+  <div class="container">
+    <!-- 搜索区域 -->
+    <div class="form-head mb-10">
+      <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
+        <el-form-item label="公司名称：">
+          <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="项目编号：">
+          <el-input v-model="searchForm.projectCode" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="项目名称：">
+          <el-input v-model="searchForm.projectName" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="项目地址：">
+          <el-input v-model="searchForm.projectAddress" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" @click="getList">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <!-- 操作按钮区域 -->
+    <div class="form-function">
+      <el-button type="primary" @click="handleExport">导出</el-button>
+    </div>
+
+    <!-- 产品信息表格 -->
+    <div class="form-table">
+      <el-table :data="tableData" style="width: 100%">
+        <el-table-column prop="companyName" label="公司名称" width="160" align="center" />
+        <el-table-column prop="projectCode" label="项目编号" width="160" align="center" />
+        <el-table-column prop="projectName" label="项目名称" width="160" align="center" />
+        <el-table-column prop="productType" label="产品" width="160" align="center" />
+        <el-table-column prop="projectCategory" label="项目分类" width="130" align="center" />
+        <el-table-column prop="projectType" label="项目类型" align="center" />
+        <el-table-column prop="projectStatus" label="项目状态" align="center" />
+        <el-table-column prop="projectAddress" label="项目地址" width="160" align="center" />
+        <el-table-column prop="detailedAddress" label="详细地址" width="160" align="center" />
+        <el-table-column label="操作" width="200" fixed="right" align="center">
+          <template slot-scope="scope">
+            <el-button size="small" type="text" @click="handleEdit(scope.row)">查看</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </div>
+
+    <!-- 编辑/新增对话框 -->
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="35%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+        <el-form-item label="模板名称：" prop="productCode">
+          <el-input v-model="formData.productCode" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="客户：" prop="brand">
+          <el-input v-model="formData.brand" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="模板类型：" prop="material">
+          <el-radio-group v-model="formData.material">
+            <el-radio :label="3">通用</el-radio>
+            <el-radio :label="6">专属</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="上传模板：" prop="spec">
+          <el-button type="primary" class="upload-button" @click="handleUpload">上 传</el-button>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+
+export default {
+  data() {
+    return {
+      labelWidth: '120px',
+      searchForm: {
+        companyName: '',
+        projectCode: '',
+        projectName: '',
+        projectAddress: '',
+        pageNum: 1,
+        pageSize: 10
+      },
+
+      optionsSteelMill: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsWarehouse: [
+        { value: '1', label: '无锡' },
+        { value: '2', label: '江阴' }
+      ],
+      optionsType: [
+        { value: 1, label: '通用' },
+        { value: 2, label: '专属' }
+      ],
+      tableData: [
+        {
+          companyName: '云创科技',
+          projectCode: 'PRJ-2025',
+          projectName: '智慧园二期',
+          productType: '企业软件',
+          projectCategory: '数字化转型',
+          projectType: '研发类',
+          projectStatus: '实施中',
+          projectAddress: '浙江杭州',
+          detailedAddress: '物联网街2'
+        }
+      ],
+      dialogVisible: false,
+      dialogTitle: '新增模板',
+      formData: {
+        productCode: '',
+        brand: '',
+        material: '',
+        spec: '',
+        meters: '',
+        steelMill: '',
+        unitWeight: ''
+      },
+      formRules: {
+        productCode: [
+          { required: true, message: '请输入仓库名称', trigger: 'blur' }
+        ],
+        brand: [
+          { required: true, message: '请输入仓库地址', trigger: 'blur' }
+        ],
+        material: [
+          { required: true, message: '请输入仓库类型', trigger: 'blur' }
+        ],
+        spec: [
+          { required: true, message: '请输入种类', trigger: 'blur' }
+        ],
+        meters: [
+          { required: true, message: '请输入仓库编码', trigger: 'blur' }
+        ],
+        steelMill: [
+          { required: true, message: '请选择联系人', trigger: 'change' }
+        ],
+        unitWeight: [
+          { required: true, message: '请输入电话', trigger: 'blur' }
+        ]
+      },
+      currentProduct: null,
+      currentPage: 1,
+      pageSize: 10,
+      total: 0
+    }
+  },
+  created() {
+    this.getList()
+  },
+  methods: {
+    // 搜索功能
+    getList() {
+      // 这里可以添加搜索逻辑
+      listProjectLibrary(this.searchForm).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          // this.tableData = res.rows
+          this.total = res.total
+        }
+      })
+      // 实际应用中，这里应该调用API获取数据
+    },
+    // 重置搜索条件
+    handleReset() {
+      this.searchForm = {
+        companyName: '',
+        projectCode: '',
+        projectName: '',
+        projectAddress: ''
+      }
+    },
+    handleSizeChange(val) {
+      this.searchForm.pageSize = val
+      this.getList()
+    },
+    handleCurrentChange(val) {
+      this.searchForm.pageNum = val
+      this.getList()
+    },
+    // 新增模板
+    handleAdd() {
+      this.dialogTitle = '新增模板'
+      this.formData = {
+        productCode: '',
+        brand: '',
+        material: '',
+        spec: '',
+        meters: '',
+        steelMill: '',
+        unitWeight: ''
+      }
+      this.currentProduct = null
+      this.dialogVisible = true
+    },
+    // 编辑模板
+    handleEdit(row) {
+      this.dialogTitle = '编辑模板'
+      this.formData = { ...row }
+      this.currentProduct = row
+      this.dialogVisible = true
+    },
+    handlePreview(row) {
+      this.$message.info('预览功能待实现')
+    },
+    handleDownload(row) {
+      this.$message.info('下载模板功能待实现')
+    },
+    // 删除产品
+    handleDelete(row) {
+      this.$confirm('确定要删除该产品吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 在实际应用中，这里应该调用API删除数据
+        const index = this.tableData.findIndex(item => item.productCode === row.productCode)
+        if (index > -1) {
+          this.tableData.splice(index, 1)
+        }
+        this.$message.success('删除成功')
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
+    // 导出功能
+    handleExport() {
+      this.download('bus/projectLibrary/export', {
+        ...this.searchForm
+      }, `repository_${new Date().getTime()}.xlsx`)
+    },
+    // 导入功能
+    handleImport() {
+      this.$message.info('导入功能待实现')
+    },
+    // 关闭对话框
+    handleClose() {
+      this.dialogVisible = false
+      this.$refs.formRef && this.$refs.formRef.resetFields()
+    },
+    handleUpload() {
+      this.$message.info('上传功能待实现')
+    },
+    // 提交表单
+    submitForm() {
+      this.$refs.formRef.validate((valid) => {
+        if (valid) {
+          if (this.currentProduct) {
+            // 编辑模式
+
+            this.$message.success('编辑成功')
+          } else {
+            // 新增模式
+            this.$message.success('新增成功')
+          }
+          this.dialogVisible = false
+        } else {
+          console.log('表单验证失败')
+          return false
+        }
+      })
+    }
+
+  }
+}
+</script>
+
+<style scoped>
+.form-input {
+    width: 220px;
+}
+
+.form-input-all {
+    width: 565px;
+}
+
+.product-info-container {
+    padding: 20px;
+    background-color: #fff;
+}
+
+.el-button {
+    margin-right: 10px;
+}
+
+.upload-button {
+    width: 100px;
+}
+</style>
