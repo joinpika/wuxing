@@ -102,8 +102,8 @@
         <template slot-scope="scope">
           <el-button type="text" @click="handleView(scope.row)">查看</el-button>
           <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
+          <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
           <el-button
-            v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
             type="text"
             @click="handleGenerateContract(scope.row)"
           >生成合同</el-button>
@@ -286,6 +286,45 @@
         <el-button type="primary" @click="confirmProject">确定</el-button>
       </div>
     </el-dialog>
+
+    <!-- 生成合同对话框 -->
+    <el-dialog
+      title="生成合同"
+      :visible.sync="visible"
+      width="700px"
+    >
+      <!-- 基础合同模板 -->
+      <div class="section">
+        <div class="section-title">基础合同模板</div>
+        <el-table :data="baseList" size="mini" border>
+          <el-table-column prop="name" label="模板名称" />
+          <el-table-column label="操作" width="160" align="center">
+            <template slot-scope="scope">
+              <el-button size="mini" @click="onPreview(scope.row.id)">预览</el-button>
+              <el-button type="primary" size="mini" @click="onUse(scope.row.id)">使用</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+
+      <!-- 特定合同模板 -->
+      <div class="section">
+        <div class="section-title">特定合同模板</div>
+        <el-table :data="specialList" size="mini" border>
+          <el-table-column prop="name" label="模板名称" />
+          <el-table-column label="操作" width="160" align="center">
+            <template slot-scope="scope">
+              <el-button size="mini" @click="onPreview(scope.row.id)">预览</el-button>
+              <el-button type="primary" size="mini" @click="onUse(scope.row.id)">使用</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="visible = false">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -298,6 +337,7 @@ export default {
   data() {
     return {
       projectDialogVisible: false,
+      visible: false,
       activeName: 'first',
       projectForm: {
         projectSearch: '',
@@ -315,6 +355,15 @@ export default {
           projectMainEmp: '业务员B',
           createdTime: '2023-02-20'
         }
+      ],
+      baseList: [
+        { id: 1, name: '合同模板1' },
+        { id: 2, name: '合同模板2' },
+        { id: 3, name: '合同模板3' },
+        { id: 4, name: '合同模板4' }
+      ],
+      specialList: [
+        { id: 5, name: '合同模板5' }
       ],
       feeGroup: [
         { name: '重量合计（吨）', num: 20493.03 },
@@ -455,7 +504,7 @@ export default {
       listSalesOrder(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          this.tableData = res.rows
+          // this.tableData = res.rows
           this.total = res.total
         }
       })
@@ -508,6 +557,10 @@ export default {
           }))
         }
       })
+    },
+    // 打开生成合同弹框
+    handleGenerateContract(row) {
+      this.visible = true
     },
     // 打开项目选择弹窗
     openProjectDialog() {
