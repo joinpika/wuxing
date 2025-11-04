@@ -10,7 +10,7 @@
             </div>
 
             <!-- 已上传文件的显示区域 -->
-            <div v-if="imageUrl" class="file-display">
+            <div v-if="getFileUrl(imageUrl)" class="file-display">
                 <div class="file-info">
                     <span class="file-name">{{ fileName || getFileName(imageUrl) }}</span>
                     <el-button-group>
@@ -28,7 +28,7 @@
 
         <!-- 预览对话框 -->
         <el-dialog :visible.sync="dialogVisible" title="文件预览">
-            <img v-if="isImageFile(imageUrl)" width="100%" :src="dialogImageUrl" alt="">
+            <img v-if="isImageFile(imageUrl)" width="100%" :src="getFileUrl(dialogImageUrl)" alt="">
             <div v-else class="non-image-file">
                 <p>文件名：{{ fileName || getFileName(imageUrl) }}</p>
                 <p>类型：{{ getFileType(imageUrl) }}</p>
@@ -42,7 +42,7 @@ import { upload } from '@/api/tool/upload';
 export default {
     props: {
         value: {
-            type: String,
+            type: [String, Object],
         }
     },
     data() {
@@ -64,17 +64,26 @@ export default {
         }
     },
     methods: {
+        // 获取文件URL
+        getFileUrl(data) {
+            if (!data) return '';
+            // 如果是对象，返回fileUrl属性；如果是字符串，直接返回
+            return typeof data === 'object' ? data.fileUrl : data;
+        },
+
         // 获取文件名
         getFileName(url) {
-            if (!url) return '';
-            const parts = url.split('/');
+            const fileUrl = this.getFileUrl(url);
+            if (!fileUrl) return '';
+            const parts = fileUrl.split('/');
             return parts[parts.length - 1];
         },
 
         // 获取文件类型
         getFileType(url) {
-            if (!url) return '';
-            const parts = url.split('.');
+            const fileUrl = this.getFileUrl(url);
+            if (!fileUrl) return '';
+            const parts = fileUrl.split('.');
             if (parts.length > 1) {
                 return parts[parts.length - 1].toUpperCase();
             }
@@ -83,15 +92,16 @@ export default {
 
         // 判断是否为图片文件
         isImageFile(url) {
-            if (!url) return false;
+            const fileUrl = this.getFileUrl(url);
+            if (!fileUrl) return false;
             const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
-            const extension = url.split('.').pop().toLowerCase();
+            const extension = fileUrl.split('.').pop().toLowerCase();
             return imageExtensions.includes(extension);
         },
 
         // 预览文件
         handlePreview() {
-            this.dialogImageUrl = this.imageUrl;
+            this.dialogImageUrl = this.getFileUrl(this.imageUrl);
             this.dialogVisible = true;
         },
 
@@ -99,7 +109,7 @@ export default {
         downloadFile() {
             // 创建一个临时链接来下载文件
             const link = document.createElement('a');
-            link.href = this.imageUrl;
+            link.href = this.getFileUrl(this.imageUrl);
             link.download = this.getFileName(this.imageUrl);
             document.body.appendChild(link);
             link.click();
@@ -107,13 +117,13 @@ export default {
         },
         async httpRequest({ file }) {
             const result = await upload(file);
-            console.log('🚀565656 |', result);
-            if (result.code == 200 && result.data.fileUrl) {
+            console.log('上传响应结果:', result);
+            if (result.code == 200 && result.data) {
                 this.$message.success('上传成功！');
                 // 保存原始文件名
                 this.fileName = file.name;
-                this.imageUrl = result.data.fileUrl;
-                
+                // 将整个result.data对象传递给子组件绑定的值
+                this.imageUrl = result.data;
             } else {
                 this.$message.error('上传失败!');
                 this.fileName = '';
