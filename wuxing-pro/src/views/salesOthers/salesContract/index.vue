@@ -251,30 +251,30 @@ export default {
             console.log(this.dialogForm.fileContract, '====')
             let params = {
                 handleSubmit: this.dialogForm.handleSubmit,
-                fileContract: this.dialogForm.fileContract,
                 deptId: this.dialogForm.deptId,
                 customerId: this.dialogForm.customerId,
                 effectiveDate: this.dialogForm.effectiveDate,
                 expirationDate: this.dialogForm.expirationDate,
                 introduction: this.dialogForm.introduction,
+                fileId: this.dialogForm.fileContract.id,
+                fileName: this.dialogForm.fileContract.fileName,
             }
-
-            // if (this.dialogTitle === '新增') {
-            //     addBusSalesOrderContract(params).then(res => {
-            //         if (res.code === 200) {
-            //             this.$message.success('新增成功')
-            //             this.getList()
-            //         }
-            //     })
-            // } else {
-            //     params.id = this.dialogForm.id
-            //     updateBusSalesOrderContract(params).then(res => {
-            //         if (res.code === 200) {
-            //             this.$message.success('更新成功')
-            //             this.getList()
-            //         }
-            //     })
-            // }
+            if (this.dialogTitle === '新增') {
+                addBusSalesOrderContract(params).then(res => {
+                    if (res.code === 200) {
+                        this.$message.success('新增成功')
+                        this.getList()
+                    }
+                })
+            } else {
+                params.id = this.dialogForm.id
+                updateBusSalesOrderContract(params).then(res => {
+                    if (res.code === 200) {
+                        this.$message.success('更新成功')
+                        this.getList()
+                    }
+                })
+            }
         },
         handleEdit(type, row) {
             this.drawer = true

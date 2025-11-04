@@ -27,7 +27,7 @@
 
 
         <!-- 预览对话框 -->
-        <el-dialog :visible.sync="dialogVisible" title="文件预览">
+        <el-dialog :visible.sync="dialogVisible" title="文件预览" :modal="false" :close-on-click-modal="true" :close-on-press-escape="true" custom-class="preview-dialog">
             <img v-if="isImageFile(imageUrl)" width="100%" :src="getFileUrl(dialogImageUrl)" alt="">
             <div v-else class="non-image-file">
                 <p>文件名：{{ fileName || getFileName(imageUrl) }}</p>
@@ -208,5 +208,19 @@ export default {
 /* 确保按钮样式一致 */
 .el-upload {
     display: inline-block;
+}
+
+/* 预览对话框样式优化 */
+.preview-dialog .el-dialog__body {
+    padding: 0;
+    overflow: hidden;
+}
+
+/* 优化图片预览体验 */
+.preview-dialog img {
+    display: block;
+    max-height: 80vh;
+    margin: 0 auto;
+    object-fit: contain;
 }
 </style>
