@@ -41,7 +41,7 @@
     </div>
 
     <!-- 产品信息表格 -->
-    <el-table :data="pagedProductData" style="width: 100%">
+    <el-table :data="tableData" style="width: 100%">
       <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
       <el-table-column prop="customerName" label="客户" align="center" />
       <el-table-column prop="material" label="材质" width="170" align="center" />
@@ -203,21 +203,7 @@ export default {
       ]
     }
   },
-  computed: {
-    pagedProductData() {
-      const start = (this.currentPage - 1) * this.pageSize
-      const end = start + this.pageSize
-      return this.productData.slice(start, end)
-    }
-  },
-  watch: {
-    productData: {
-      handler(val) {
-        this.total = val.length
-      },
-      immediate: true
-    }
-  },
+ 
   created() {
     this.getList()
     this.getSteel()
@@ -265,7 +251,7 @@ export default {
       listSalesMarkup(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          this.productData = res.rows
+          this.tableData = res.rows
           this.total = res.total
         }
       })

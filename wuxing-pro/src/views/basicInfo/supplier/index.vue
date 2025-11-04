@@ -75,6 +75,22 @@ export default {
                     contactPhone: '13800000000',
                     id: 1,
                 },
+                {
+                    supplierCode: '02',
+                    supplierName: '中国',
+                    detailedAddress: '中国北京市海淀区',
+                    contactPerson: '李四',
+                    contactPhone: '13900000000',
+                    id: 2,
+                },
+                {
+                    supplierCode: '03',
+                    supplierName: '上海',
+                    detailedAddress: '上海市浦东新区',
+                    contactPerson: '王五',
+                    contactPhone: '13600000000',
+                    id: 3,
+                }
             ],
         }
     },

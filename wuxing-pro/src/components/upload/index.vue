@@ -42,19 +42,17 @@
 </template>
 <script>
 import { upload } from '@/api/tool/upload';
-// import { uploadSingle } from '@/api/bus/index.js';
 export default {
     props: {
         value: {
             type: String,
-            default: ''
         }
     },
     data() {
         return {
             dialogImageUrl: '',
             dialogVisible: false,
-            disabled: false
+            disabled: false,
         };
     },
     computed: {
@@ -101,6 +99,7 @@ export default {
         
         // 下载文件
         downloadFile() {
+            // 创建一个临时链接来下载文件
             const link = document.createElement('a');
             link.href = this.imageUrl;
             link.download = this.getFileName(this.imageUrl);
@@ -108,46 +107,32 @@ export default {
             link.click();
             document.body.removeChild(link);
         },
-        
-        // 处理文件上传
         async httpRequest({ file }) {
-            try {
-                const result = await upload(file);
-                // const result = await uploadSingle(file);
-                if (result.code === 200) {
-                    this.$message.success('上传成功！');
-                    this.imageUrl = result.fileUrl;
-                } else {
-                    this.$message.error('上传失败!');
-                }
-            } catch (error) {
-                // this.$message.error('上传出错');
-                // console.error('上传错误:', error);
+            const result = await upload(file);
+            console.log('🚀565656 |', result);
+            if (result.code == 200) {
+                this.$message.success('上传成功！');
+            } else {
+                this.$message.error('上传失败!');
             }
+            this.imageUrl = result.url;
         },
-        
-        // 上传前检查
         beforeAvatarUpload(file) {
             if (file.size >= 21943040) {
                 this.$message.warning('文件大小不超过20M');
                 return false;
             }
-            return true;
         },
-        
-        // 移除文件
         onRemove() {
-            this.imageUrl = '';
+            this.imageUrl = undefined;
         },
-        
-        // 移除前确认
         beforeRemove() {
             this.$confirm('此操作将移除文件, 是否继续?', '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
-                this.imageUrl = '';
+                this.imageUrl = undefined;
                 this.$message({
                     type: 'success',
                     message: '删除成功!'
@@ -160,7 +145,9 @@ export default {
             });
         }
     }
-};
+
+}
+
 </script>
 <style scoped>
 .upload-container {
@@ -204,6 +191,7 @@ export default {
     color: #606266;
 }
 
+/* 确保按钮样式一致 */
 .el-upload {
     display: inline-block;
 }

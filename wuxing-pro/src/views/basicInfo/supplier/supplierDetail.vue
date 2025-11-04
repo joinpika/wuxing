@@ -108,9 +108,17 @@ export default {
                 { name: '入库金额（元）', num: 20493.03 },
             ],
             recordTableData: [
-                // { name: '销售单号1', fzdy: '2023-01-01', xmmc: '项目名称1', djsl: '10', dztz: '100', je: '1000', fzsl: '50', ztsl: '50', je: '500', kje: '500', weikje: '0', ywbm: '业务部门1', ywy: '业务员1', kdrq: '2023-01-01', fzjh: '是', zt: '已完成' },
+                { name: '销售单号1', fzdy: '2023-01-01', xmmc: '项目名称1', djsl: '10', dztz: '100', je: '1000', fzsl: '50', ztsl: '50', je: '500', kje: '500', weikje: '0', ywbm: '业务部门1', ywy: '业务员1', kdrq: '2023-01-01', fzjh: '是', zt: '已完成' },
+                { name: '销售单号2', fzdy: '2023-01-02', xmmc: '项目名称2', djsl: '15', dztz: '150', je: '1500', fzsl: '75', ztsl: '75', je: '750', kje: '750', weikje: '0', ywbm: '业务部门2', ywy: '业务员2', kdrq: '2023-01-02', fzjh: '是', zt: '已完成' },
+                { name: '销售单号3', fzdy: '2023-01-03', xmmc: '项目名称3', djsl: '20', dztz: '200', je: '2000', fzsl: '100', ztsl: '100', je: '1000', kje: '1000', weikje: '0', ywbm: '业务部门3', ywy: '业务员3', kdrq: '2023-01-03', fzjh: '是', zt: '已完成' },
+                { name: '销售单号4', fzdy: '2023-01-04', xmmc: '项目名称4', djsl: '25', dztz: '250', je: '2500', fzsl: '125', ztsl: '125', je: '1250', kje: '1250', weikje: '0', ywbm: '业务部门4', ywy: '业务员4', kdrq: '2023-01-04', fzjh: '是', zt: '已完成' },
             ],
             feeTableData: [
+                { deptName: '销售单号1', accountBalance: 100, paidAmount: 100, receivedInvoiceAmount: '10', unReceivedInvoiceAmount: '100', receivedAmount: '1000', fzsl: '50', ztsl: '50', je: '500', kje: '500', weikje: '0', ywbm: '业务部门1', ywy: '业务员1', kdrq: '2023-01-01', fzjh: '是', zt: '已完成' },
+                { deptName: '销售单号2', accountBalance: 200, paidAmount: 200, receivedInvoiceAmount: '20', unReceivedInvoiceAmount: '200', receivedAmount: '2000', fzsl: '75', ztsl: '75', je: '750', kje: '750', weikje: '0', ywbm: '业务部门2', ywy: '业务员2', kdrq: '2023-01-02', fzjh: '是', zt: '已完成' },
+                { deptName: '销售单号3', accountBalance: 300, paidAmount: 300, receivedInvoiceAmount: '30', unReceivedInvoiceAmount: '300', receivedAmount: '3000', fzsl: '100', ztsl: '100', je: '1000', kje: '1000', weikje: '0', ywbm: '业务部门3', ywy: '业务员3', kdrq: '2023-01-03', fzjh: '是', zt: '已完成' },
+                { deptName: '销售单号4', accountBalance: 400, paidAmount: 400, receivedInvoiceAmount: '40', unReceivedInvoiceAmount: '400', receivedAmount: '4000', fzsl: '125', ztsl: '125', je: '1250', kje: '1250', weikje: '0', ywbm: '业务部门4', ywy: '业务员4', kdrq: '2023-01-04', fzjh: '是', zt: '已完成' },
+
             ],
             activeName: 'first',
             infoTableData: [

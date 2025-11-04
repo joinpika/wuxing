@@ -142,7 +142,8 @@
 
 import { listBusSalesOrderContract, addBusSalesOrderContract, updateBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
-import SingleUpload from '@/components/upload/index.vue';
+// import SingleUpload from '@/components/upload/index.vue';
+import SingleUpload from '@/components/upload/multipleUpload.vue';
 
 export default {
     components: {
@@ -176,6 +177,32 @@ export default {
                     customerId: 1,
                     introduction: '合同简介'
                 },
+                {
+                    contractNo: '456',
+                    deptName: '456',
+                    customerName: '456',
+                    frameContract: 1,
+                    effectiveStatus: 1,
+                    createdByDate: '2025-01-01',
+                    createByName: '测试员',
+                    timeEnd: '2025-01-02',
+                    deptId: 1,
+                    customerId: 1,
+                    introduction: '合同简介'
+                },
+                {
+                    contractNo: '789',
+                    deptName: '789',
+                    customerName: '789',
+                    frameContract: 1,
+                    effectiveStatus: 1,
+                    createdByDate: '2025-01-01',
+                    createByName: '测试员',
+                    timeEnd: '2025-01-02',
+                    deptId: 1,
+                    customerId: 1,
+                    introduction: '合同简介'
+                }
             ],
             formRules: {
                 productCode: [

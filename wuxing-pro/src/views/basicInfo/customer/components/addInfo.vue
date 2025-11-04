@@ -11,7 +11,12 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="客户名称：" prop="customerName">
-                            <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input>
+                            <el-select v-model="formData.customerName" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                                    :value="item.id">
+                                </el-option>
+                            </el-select>
+                            <!-- <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input> -->
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -19,7 +24,7 @@
                     <el-col :span="24">
                         <el-form-item label="详细地址：" prop="detailedAddress">
                             <el-input v-model="formData.detailedAddress" placeholder="请输入"
-                                class="form-input-full"></el-input>
+                                style="width:700px"></el-input>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -195,6 +200,7 @@ export default {
             ],
             currentProduct: {},
             dialogTitle: '',
+            customerOptions: [],
 
             formRules: {
                 //     productCode: [
@@ -222,6 +228,7 @@ export default {
         }
     },
     created() {
+        this.getCustomerList()
         this.getProject()
     },
     methods: {
@@ -229,6 +236,14 @@ export default {
             listProjectAll().then(res => {
                 if (res.code === 200) {
                     this.projectList = res.rows
+                }
+            })
+        },
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
                 }
             })
         },
@@ -311,7 +326,7 @@ export default {
                         updateCustomer(params).then(res => {
                             if (res.code == 200) {
                                 this.$message.success('编辑成功')
-                                this.$parentgetList()
+                                this.$parent.getList()
                             }
                         })
                     } else {
@@ -319,7 +334,7 @@ export default {
                         addCustomer(params).then(res => {
                             if (res.code == 200) {
                                 this.$message.success('新增成功')
-                                this.$parentgetList()
+                                this.$parent.getList()
                             }
                         })
                     }
@@ -334,6 +349,10 @@ export default {
 }
 </script>
 <style scoped>
+.form-input {
+    width: 250px;
+}
+
 .form-font {
     font-weight: bold;
     color: #000;
