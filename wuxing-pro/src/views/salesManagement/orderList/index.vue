@@ -9,8 +9,9 @@
       <el-tab-pane label="审核驳回" name="six" />
       <el-tab-pane label="作废" name="seven" />
     </el-tabs>
-    <div class="mt-20 card-list">
-      <div v-for="item in feeGroup">
+    <!-- 草稿页隐藏统计卡片 -->
+    <div v-if="activeName !== 'second'" class="mt-20 card-list">
+      <div v-for="(item, index) in feeGroup" :key="index">
         <el-card shadow="hover" class="card-font">
           <div class="font-gray mb-10">{{ item.name }}</div>
           <div class="font-blue">{{ item.num }}</div>
@@ -62,10 +63,16 @@
       </el-form>
     </div>
     <div class="action-section">
-      <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
-      <el-button type="primary" @click="handleExport">导出</el-button>
-      <el-button @click="handleCancel">订单作废</el-button>
-      <el-button @click="handleFinish">订单完结</el-button>
+      <!-- 草稿页仅显示导出按钮 -->
+      <template v-if="activeName === 'second'">
+        <el-button type="primary" @click="handleExport">导出</el-button>
+      </template>
+      <template v-else>
+        <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
+        <el-button type="primary" @click="handleExport">导出</el-button>
+        <el-button @click="handleCancel">订单作废</el-button>
+        <el-button @click="handleFinish">订单完结</el-button>
+      </template>
     </div>
     <el-table :data="filteredData" style="width: 100%">
       <el-table-column type="selection" width="55" />
@@ -252,8 +259,7 @@
 <script>
 import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
-import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-
+import { listOurCompanyAll, listProjectAll } from '@/api/bus/index'
 export default {
   name: '',
   data() {
@@ -282,9 +288,9 @@ export default {
         { label: '客户C', value: '客户C' }
       ],
       ownUnitList: [
-        { label: '单位A', value: '单位A' },
-        { label: '单位B', value: '单位B' },
-        { label: '单位C', value: '单位C' }
+        { label: '单位A', value: 1 },
+        { label: '单位B', value: 2 },
+        { label: '单位C', value: 3 }
       ],
       projectNameList: [
         { label: '项目A', value: '项目A' },
@@ -378,9 +384,20 @@ export default {
     this.getList()
     this.getCustomer()
     this.getProject()
+    this.getCompanyList()
   },
   methods: {
-
+    // 获取本方单位
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.ownUnitList = res.data.map(item => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
+        }
+      })
+    },
     // 搜索功能
     getList() {
       // 这里可以添加搜索逻辑
@@ -416,7 +433,7 @@ export default {
     // 获取客户信息
     getCustomer() {
       // 这里可以添加搜索逻辑
-      listCustomer(this.searchForm).then(res => {
+      listCustomer().then(res => {
         if (res.code === 200) {
           this.customerNameList = res.rows.map(item => ({
             label: item.customerName,
@@ -425,12 +442,12 @@ export default {
         }
       })
     },
-    // 获取本方单位
 
     // 获取项目名称
     getProject() {
       // 这里可以添加搜索逻辑
-      listProjectLibrary(this.searchForm).then(res => {
+      listProjectAll().then(res => {
+        console.log('获取项目名称 :>> ', res)
         if (res.code === 200) {
           this.projectNameList = res.rows.map(item => ({
             label: item.projectName,

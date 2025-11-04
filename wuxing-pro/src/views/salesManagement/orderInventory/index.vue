@@ -7,7 +7,7 @@
           <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="本方公司：">
-          <el-select v-model="searchForm.ownCompany" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input">
             <el-option v-for="item in companyOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -27,20 +27,20 @@
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerName" placeholder="请选择" class="form-input">
+          <el-select
+            v-model="searchForm.customerId"
+            placeholder="请选择"
+            class="form-input"
+            @change="onCustomerChange"
+          >
             <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <div class="form-line font-gray margin-form">
-          <div class="mr-20 mb-10">已下单未发货：2000元</div>
-          <div class="mr-20 mb-10">已发货未结算：1000元</div>
-          <div class="mr-20 mb-10">已结算：2000元</div>
-          <div class="mr-20 mb-10">已开票：2000元</div>
-          <div class="mr-20 mb-10">未开票：2000元</div>
-          <div class="mr-20 mb-10">已收款：2000元</div>
-          <div class="mr-20 mb-10" style="color: red;">应收款：2000元</div>
-          <div class="mr-20 mb-10">账期：30天</div>
-          <div class="mr-20 mb-10">额度：30000元</div>
+          <!-- 使用 financialSummary 渲染统计项 -->
+          <div v-for="(item, index) in financialSummary" :key="index" class="mr-20 mb-10" :style="item.color ? { color: item.color } : null">
+            {{ item.label }}：{{ item.value }}
+          </div>
         </div>
         <el-form-item label="开单人：">
           <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input">
@@ -93,7 +93,11 @@
           <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="是否框架合同：">
-          <el-radio-group v-model="searchForm.isFrameContract">
+          <el-radio-group
+            v-model="searchForm.isFrameContract"
+
+            @change="onFrameContractChange"
+          >
             <el-radio label="1">是</el-radio>
             <el-radio label="0">否</el-radio>
           </el-radio-group>
@@ -112,11 +116,18 @@
         <el-form-item label="附件：">
           <el-upload
             class="avatar-uploader"
-            :action="uploadUrl"
-            :show-file-list="false"
+            multiple
+            accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
+            :file-list="uploadedFiles"
+            :http-request="httpUpload"
             :on-success="handleAvatarSuccess"
+            :on-error="handleAvatarError"
+            :before-upload="beforeUpload"
           >
             <el-button size="small" type="primary">上传</el-button>
+            <div slot="tip" class="el-upload__tip">
+              可传多个，doc/docx/pdf/jpg/jpeg/png/xlsx，单文件不超过 5MB
+            </div>
           </el-upload>
         </el-form-item>
       </el-form>
@@ -276,7 +287,7 @@
     <div class="form-bottom">
       <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
       <el-button type="primary" @click="handleSubmitReview">保存并提交审核</el-button>
-      <el-button>返回</el-button>
+      <el-button @click="returnBack">返回</el-button>
     </div>
     <!-- 确认下单弹框 -->
     <el-dialog
@@ -302,7 +313,7 @@
       :before-close="handleNegativeStockClose"
     >
       <div class="dialog-content">
-        <p>以下产品出现负库存情况，请核实库存后下单</p>
+        <p style="text-align: left;" class="mb-20">以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单</p>
 
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
@@ -333,7 +344,8 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
-        <el-button type="primary" @click="handleForceOrder">强制下单</el-button>
+        <el-button type="primary">保存为草稿</el-button>
+        <el-button type="primary" @click="handleForceOrder">确认下单</el-button>
       </div>
     </el-dialog>
   </div>
@@ -342,73 +354,86 @@
 
 <script>
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
+import { listCustomer, getCustomerFinance } from '@/api/bus/customer.js'
+import { uploadMultiple, listOurCompanyAll, listProjectAll, listContractAll, listFrameContract } from '@/api/bus/index'
 export default {
   name: '',
   data() {
     return {
       searchForm: {
-        company: '',
-        projectName: '',
-        salesman: '',
-        department: '',
-        customerName: ''
+        companyName: '', // 流水号
+        ownCompanyId: '', // 本方公司
+        projectName: '', // 项目名称
+        salesman: '', // 业务员
+        department: '', // 部门
+        customerId: '', // 客户名称
+        invoicePerson: '', // 开单人
+        invoiceDate: '', // 开单日期（yyyy-MM-dd）
+        settlementRoute: '', // 运费结算路线
+        guarantor: '', // 担保人
+        receiveAddress: '', // 收货地址
+        deliveryRequirements: '', // 发货要求
+        orderRemark: '', // 订单备注
+        isFrameContract: '', // 是否框架合同 1-是 0-否
+        contractId: '', // 选择合同
+        isInvoice: '' // 是否需要开票 1-是 0-否
       },
       companyOptions: [
-        { value: '1', label: '本方单位1' },
-        { value: '2', label: '本方单位2' }
+        { value: 1, label: '本方单位1' },
+        { value: 2, label: '本方单位2' }
       ],
       projectOptions: [
-        { value: '1', label: '项目名称1' },
-        { value: '2', label: '项目名称2' }
+        { value: 1, label: '项目名称1' },
+        { value: 2, label: '项目名称2' }
       ],
       salesmanOptions: [
-        { value: '1', label: '业务员1' },
-        { value: '2', label: '业务员2' }
+        { value: 1, label: '业务员1' },
+        { value: 2, label: '业务员2' }
       ],
       departmentOptions: [
-        { value: '1', label: '业务部门1' },
-        { value: '2', label: '业务部门2' }
+        { value: 1, label: '业务部门1' },
+        { value: 2, label: '业务部门2' }
       ],
       customerNameOptions: [
-        { value: '1', label: '客户名称1' },
-        { value: '2', label: '客户名称2' }
+        { value: 1, label: '客户名称1' },
+        { value: 2, label: '客户名称2' }
       ],
       invoicePersonOptions: [
-        { value: '1', label: '开单人1' },
-        { value: '2', label: '开单人2' }
+        { value: 1, label: '开单人1' },
+        { value: 2, label: '开单人2' }
       ],
       settlementRouteOptions: [
-        { value: '1', label: '路线1' },
-        { value: '2', label: '路线2' }
+        { value: 1, label: '路线1' },
+        { value: 2, label: '路线2' }
       ],
       guarantorOptions: [
-        { value: '1', label: '担保人1' },
-        { value: '2', label: '担保人2' }
+        { value: 1, label: '担保人1' },
+        { value: 2, label: '担保人2' }
       ],
       contractOptions: [
-        { value: '1', label: '合同1' },
-        { value: '2', label: '合同2' }
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
       ],
       // 自有库查询
       productTypeList: [
-        { value: '1', label: '合同1' },
-        { value: '2', label: '合同2' }
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
       ],
       materialList: [
-        { value: '1', label: '合同1' },
-        { value: '2', label: '合同2' }
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
       ],
       guigeList: [
-        { value: '1', label: '合同1' },
-        { value: '2', label: '合同2' }
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
       ],
       steelMillIdList: [
-        { value: '1', label: '合同1' },
-        { value: '2', label: '合同2' }
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
       ],
       warehouseIdList: [
-        { value: '1', label: '合同1' },
-        { value: '2', label: '合同2' }
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
       ],
       uploadUrl: '/api/upload',
       activeName: 'first',
@@ -440,6 +465,42 @@ export default {
           mrcgcb: 2000,
           ckyfdj: 50,
           zpx: 1
+        },
+        {
+          id: 1,
+          name: '示例本方公司',
+          pz: '螺纹',
+          cz: 'HRB400E',
+          gg: 'Φ20',
+          ms: 9,
+          gc: '宝武集团',
+          ck: '仓库1',
+          jz: 2.2,
+          kyjs: -15, // 可用件数为负
+          kyzl: -33, // 可用重量为负
+          djjs: 0,
+          djzl: 0,
+          mrcgcb: 3850,
+          ckyfdj: 60,
+          zpx: 1
+        },
+        {
+          id: 2,
+          name: '示例本方公司',
+          pz: '盘螺',
+          cz: 'HRB400E',
+          gg: 'Φ8',
+          ms: 100,
+          gc: '沙钢',
+          ck: '仓库2',
+          jz: 1.5,
+          kyjs: -8, // 可用件数为负
+          kyzl: -12, // 可用重量为负
+          djjs: 0,
+          djzl: 0,
+          mrcgcb: 3950,
+          ckyfdj: 70,
+          zpx: 2
         }
       ],
       addedItems: [], // 加入订单后的目标表格数据
@@ -519,6 +580,19 @@ export default {
         }
       ],
 
+      // 财务/统计展示数据（模板中 v-for 使用）
+      financialSummary: [
+        { label: '已下单未发货', value: '2000元' },
+        { label: '已发货未结算', value: '1000元' },
+        { label: '已结算', value: '2000元' },
+        { label: '已开票', value: '2000元' },
+        { label: '未开票', value: '2000元' },
+        { label: '已收款', value: '2000元' },
+        { label: '应收款', value: '2000元', color: 'red' },
+        { label: '账期', value: '30天' },
+        { label: '额度', value: '30000元' }
+      ],
+
       // 页面总数/统计（getList 中使用）
       total: 0,
       // 用于控制“提交审核”确认对话框显示（在 methods 中被赋值）
@@ -531,7 +605,72 @@ export default {
   watch: {
 
   },
+  created() {
+    this.getCustomer()
+    this.getCompanyList()
+    this.getProject()
+  },
   methods: {
+    // 获取本方单位
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.companyOptions = res.data.map(item => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
+        }
+      })
+    },
+    // 获取客户信息
+    getCustomer() {
+      // 这里可以添加搜索逻辑
+      listCustomer().then(res => {
+        if (res.code === 200) {
+          // this.customerNameOptions = data.map(item => ({
+          //   label: item.customerName,
+          //   value: item.id
+          // }))
+        }
+      })
+    },
+    // 获取客户财务信息
+    getCustomerFinance(customerId) {
+      getCustomerFinance(customerId).then(res => {
+        if (res.code === 200) {
+          const data = res.data
+          console.log('客户财务信息 :>> ', data)
+          this.financialSummary = [
+            // { label: '已下单未发货', value: data.pendingDeliveryAmount + '元' },
+            // { label: '已发货未结算', value: data.deliveredUnsettledAmount + '元' },
+            { label: '已结算', value: data.settledRebateAmount + '元' },
+            { label: '已开票', value: data.invoiceAmount + '元' },
+            { label: '未开票', value: data.unInvoiceAmount + '元' },
+            { label: '已收款', value: data.receiveAmount + '元' },
+            { label: '应收款', value: data.dueAmount + '元', color: 'red' }
+            // { label: '账期', value: data.accountPeriod + '天' },
+            // { label: '额度', value: data.creditLimit + '元' }
+          ]
+        }
+      })
+    },
+    // 获取项目名称
+    getProject() {
+      // 这里可以添加搜索逻辑
+      listProjectAll(this.searchForm).then(res => {
+        console.log('获取项目名称 :>> ', res)
+        if (res.code === 200) {
+          this.projectOptions = res.rows.map(item => ({
+            label: item.projectName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 返回上一级
+    returnBack() {
+      this.$router.push({ path: '/salesManagement/orderList' })
+    },
     // 获取自有库数据
     getList() {
       // 接口返回异常，使用本地虚拟数据回退（填充到 ownInventory）
@@ -564,6 +703,16 @@ export default {
       // this.total = res.total
       // }
       // })
+    },
+    beforeUpload(file) {
+      const allow = ['doc', 'docx', 'pdf', 'jpg', 'jpeg', 'png', 'xlsx']
+      const ext = file.name.split('.').pop().toLowerCase()
+      const isAllow = allow.includes(ext)
+      const isLt5M = file.size / 1024 / 1024 < 5
+
+      if (!isAllow) this.$message.error('文件格式不允许')
+      if (!isLt5M) this.$message.error('文件大小不能超过 5MB')
+      return isAllow && isLt5M
     },
     // 自有库存选择变化回调
     handleOwnedSelectionChange(selection) {
@@ -598,8 +747,41 @@ export default {
     handleClick(tab, event) {
       console.log(tab, event)
     },
-    handleAvatarSuccess(res, file) {
-      this.avatarUrl = URL.createObjectURL(file.raw)
+    // 自定义上传实现：使用已导入的 upload API
+    httpUpload(option) {
+      const file = option.file
+      const form = new FormData()
+      form.append('file', file)
+
+      // 关键：return Promise，让 el-upload 等待结果
+      return uploadMultiple(form)
+        .then(res => {
+          if (res.code === 200) {
+            // 必须通知组件“成功”
+            option.onSuccess(res.data, file) // res.data 就是后端给的文件对象
+          } else {
+            // 业务码失败
+            option.onError(new Error(res.msg || '上传失败'))
+          }
+        })
+        .catch(err => {
+          // 网络/解析错误
+          option.onError(err)
+        })
+    },
+    // 上传成功回调（el-upload 会传回 response, file）
+    handleAvatarSuccess(res, file, fileList) {
+      // res 就是上面传的 res.data（单文件）
+      this.uploadedFiles = fileList.map(item => ({
+        name: item.name,
+        url: item.response?.fileUrl || item.url, // 后端给的 url
+        uid: item.uid,
+        response: item.response // 存起来备用
+      }))
+    },
+    handleAvatarError(err, file) {
+      console.error('上传错误：', err, file)
+      this.$message.error('上传失败')
     },
     handleClickNew(tab, event) {
       console.log(tab, event)
@@ -639,7 +821,58 @@ export default {
     openConfirmDialog() {
       this.confirmDialogVisible = true
     },
+    /* 1. 客户变化也要重新拉合同 */
+    onCustomerChange() {
+      this.searchForm.contractId = '' // 先清空已选合同
+      this.contractOptions = [] // 清空下拉
+      this.onFrameContractChange() // 重新拉合同
+      this.getCustomerFinance(this.searchForm.customerId)
+    },
+    /* 2. 框架合同切换回调 */
+    onFrameContractChange(value) {
+      console.log('是否框架合同:', value)
+      const customerId = this.searchForm.customerId
+      if (!customerId) {
+        this.$message.warning('请先选择客户')
+        this.contractOptions = []
+        return
+      }
 
+      if (value === '0') {
+      // 选择"否"
+        this.loadNormalContract(customerId)
+      } else if (value === '1') {
+      // 选择"是"
+        const params = {
+          customerId: this.searchForm.customerId,
+          deptId: this.searchForm.ownCompanyId
+        }
+        this.loadFrameContract(params)
+      }
+    },
+
+    // 根据客户、本方公司、 查询未绑定销售订单的 框架合同
+    loadFrameContract(params) {
+      listFrameContract(params).then(res => {
+        if (res.code === 200) {
+          this.contractOptions = res.data.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 根据客户id，查询通用合同 和 专属合同
+    loadNormalContract(customerId) {
+      listContractAll({ customerId }).then(res => {
+        if (res.code === 200) {
+          this.contractOptions = res.data.map(item => ({
+            label: item.templateName,
+            value: item.id
+          }))
+        }
+      })
+    },
     // 保存并提交审核
     // 保存并提交审核 → 直接弹出已有确认下单弹窗
     handleSubmitReview() {
