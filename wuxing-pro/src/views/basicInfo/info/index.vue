@@ -1,15 +1,8 @@
 <template>
   <div class="container">
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
@@ -24,12 +17,8 @@
         </el-form-item>
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" placeholder="请选择" style="width: 150px;">
-            <el-option
-              v-for="item in steelMillOptions"
-              :key="item.value"
-              :label="item.supplierName"
-              :value="item.supplierCode"
-            />
+            <el-option v-for="item in steelMillOptions" :key="item.value" :label="item.supplierName"
+              :value="item.supplierCode" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -41,24 +30,14 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-
-      <el-button type="primary" @click="handleAdd">新增</el-button>
-
-      <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
-        <el-button icon="el-icon-upload" type="primary">导入</el-button>
-      </el-upload></div>
+      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" class="form-btn" style="margin-right: 15px;" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
+        <el-button class="form-btn" icon="el-icon-upload" type="primary">导入</el-button>
+      </el-upload>
+    </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
@@ -82,67 +61,50 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules">
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码：" prop="productCode">
-              <el-input
-                v-model="formData.productCode"
-                placeholder="请输入产品编码"
-              />
+              <el-input v-model="formData.productCode" placeholder="请输入产品编码" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="品种：" prop="productType">
-              <el-input v-model="formData.productType" placeholder="请输入品种" />
+              <el-input v-model="formData.productType" placeholder="请输入品种" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="材质：" prop="material">
-              <el-input v-model="formData.material" placeholder="请输入材质" />
+              <el-input v-model="formData.material" placeholder="请输入材质" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="规格：" prop="specification">
-              <el-input v-model="formData.specification" placeholder="请输入规格" />
+              <el-input v-model="formData.specification" placeholder="请输入规格" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="米数：" prop="length">
-              <el-input
-                v-model="formData.length"
-                placeholder="请输入米数"
-                type="number"
-              />
+              <el-input v-model="formData.length" placeholder="请输入米数" type="number" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="钢厂：" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" placeholder="请选择钢厂">
-                <el-option
-                  v-for="item in steelMillOptions"
-                  :key="item.value"
-                  :label="item.supplierName"
-                  :value="item.supplierCode"
-                />
-
+              <el-select v-model="formData.steelMillId" placeholder="请选择钢厂" class="form-input">
+                <el-option v-for="item in steelMillOptions" :key="item.value" :label="item.supplierName"
+                  :value="item.supplierCode" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -150,12 +112,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="件重(吨/件)" prop="pieceWeight">
-              <el-input
-                v-model="formData.pieceWeight"
-                placeholder="请输入件重"
-                type="number"
-                step="0.001"
-              />
+              <el-input v-model="formData.pieceWeight" placeholder="请输入件重" type="number" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -313,7 +270,7 @@ export default {
       })
 
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
         console.log('⏳ 显示加载状态')
       })
@@ -322,7 +279,7 @@ export default {
       if (file.size >= 10971520) {
         console.log('❌ 文件大小超过限制:', file.size, '字节')
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -336,7 +293,7 @@ export default {
       if (!typeList.includes(fileExtension)) {
         console.log('❌ 文件类型不支持:', fileExtension)
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -410,20 +367,20 @@ export default {
                   console.log('⚠️ 响应数据格式不符合预期，res.data:', res.data)
                 }
 
-                that.$nextTick(function() {
+                that.$nextTick(function () {
                   that.uploadLoading = false
                   console.log('✅ 导入流程完成')
                 })
               } else {
                 console.log('❌ 导入API返回非200状态码:', res.code)
                 console.log('📝 错误信息:', res.message || '无错误信息')
-                that.$nextTick(function() {
+                that.$nextTick(function () {
                   that.uploadLoading = false
                 })
               }
             } else {
               console.log('❌ 响应结果为undefined')
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
@@ -435,7 +392,7 @@ export default {
             console.log('错误消息:', error.message)
             console.log('错误堆栈:', error.stack)
 
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
 
@@ -572,23 +529,24 @@ export default {
 
 <style scoped>
 .btn-group {
-    display: flex;
+  display: flex;
 }
+
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 
 .product-info-container {
-    padding: 20px;
-    background-color: #fff;
+  padding: 20px;
+  background-color: #fff;
 }
 
 .search-section {
-    padding: 15px;
-    border-radius: 4px;
+  padding: 15px;
+  border-radius: 4px;
 }
 
 .el-button {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 </style>

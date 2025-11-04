@@ -116,7 +116,7 @@ export default {
                 // const result = await uploadSingle(file);
                 if (result.code === 200) {
                     this.$message.success('上传成功！');
-                    this.imageUrl = result.url;
+                    this.imageUrl = result.fileUrl;
                 } else {
                     this.$message.error('上传失败!');
                 }
