@@ -3,9 +3,9 @@ import request from '@/utils/request'
 // 单文件上传
 export function uploadSingle(data) {
   return request({
-    url: '/file/uploads',
+    url: '/file/upload',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 

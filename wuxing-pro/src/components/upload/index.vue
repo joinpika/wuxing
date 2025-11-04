@@ -42,6 +42,7 @@
 </template>
 <script>
 import { upload } from '@/api/tool/upload';
+// import { uploadSingle } from '@/api/bus/index.js';
 export default {
     props: {
         value: {
@@ -112,6 +113,7 @@ export default {
         async httpRequest({ file }) {
             try {
                 const result = await upload(file);
+                // const result = await uploadSingle(file);
                 if (result.code === 200) {
                     this.$message.success('上传成功！');
                     this.imageUrl = result.url;
@@ -119,8 +121,8 @@ export default {
                     this.$message.error('上传失败!');
                 }
             } catch (error) {
-                this.$message.error('上传出错');
-                console.error('上传错误:', error);
+                // this.$message.error('上传出错');
+                // console.error('上传错误:', error);
             }
         },
         
