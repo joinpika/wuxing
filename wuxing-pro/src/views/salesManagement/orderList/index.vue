@@ -33,10 +33,14 @@
             <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称：">
-          <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
-            <el-option v-for="item in projectNameList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
+        <el-form-item label="项目名称" prop="projectName">
+          <!-- 只读输入框，点击触发弹窗 -->
+          <el-input
+            v-model="formData.projectName"
+            placeholder="请选择项目"
+            readonly
+            @focus="openProjectDialog"
+          />
         </el-form-item>
         <el-form-item label="开单日期：">
           <el-date-picker
@@ -254,8 +258,37 @@
       </div>
     </el-dialog>
 
+    <!-- 选择项目对话框 -->
+    <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%">
+      <el-form :model="projectForm" label-width="80px">
+        <el-form-item label="选择项目" prop="projectName">
+          <el-input v-model="projectForm.projectSearch" class="form-input" placeholder="请输入项目名称进行搜索" />
+        </el-form-item>
+      </el-form>
+      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+        <el-table-column type="selection" align="center" width="50" />
+        <el-table-column prop="projectName" label="项目名称" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" />
+        <el-table-column prop="createdTime" label="创建时间" />
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmProject">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
+
 <script>
 import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
@@ -264,7 +297,25 @@ export default {
   name: '',
   data() {
     return {
+      projectDialogVisible: false,
       activeName: 'first',
+      projectForm: {
+        projectSearch: '',
+        pageNum: 1,
+        pageSize: 10
+      }, // 弹窗内搜索条件
+      projectList: [
+        {
+          projectName: '项目A',
+          projectMainEmp: '业务员A',
+          createdTime: '2023-01-15'
+        },
+        {
+          projectName: '项目B',
+          projectMainEmp: '业务员B',
+          createdTime: '2023-02-20'
+        }
+      ],
       feeGroup: [
         { name: '重量合计（吨）', num: 20493.03 },
         { name: '订单金额合计（元）', num: 20493.03 },
@@ -449,12 +500,38 @@ export default {
       listProjectAll().then(res => {
         console.log('获取项目名称 :>> ', res)
         if (res.code === 200) {
-          this.projectNameList = res.rows.map(item => ({
-            label: item.projectName,
-            value: item.id
+          this.projectList = res.rows.map(item => ({
+            projectName: item.projectName,
+            projectMainEmp: item.projectMainEmp,
+            createdTime: item.createTime,
+            id: item.id
           }))
         }
       })
+    },
+    // 打开项目选择弹窗
+    openProjectDialog() {
+      this.projectDialogVisible = true
+      this.getProject() // 拉最新数据
+    },
+    // 点击“确定”把整条数据回填
+    confirmProject() {
+      const selected = this.$refs.projectTable.selection
+      if (!selected || selected.length === 0) {
+        this.$message.warning('请选择一条项目')
+        return
+      }
+      // 只取第一条（单选场景）
+      this.formData.projectName = selected[0].projectName
+      this.projectDialogVisible = false
+    },
+    handleSizeChange(val) {
+      this.searchForm.pageSize = val
+      this.getProject()
+    },
+    handleCurrentChange(val) {
+      this.searchForm.pageNum = val
+      this.getProject()
     },
     // 获取业务员
     // 重置搜索条件
