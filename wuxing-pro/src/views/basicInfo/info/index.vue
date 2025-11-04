@@ -14,16 +14,16 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="品种：">
-          <el-input v-model="searchForm.productType" placeholder="请输入" style="width: 150px;" />
+          <el-input v-model="searchForm.productType" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="材质：">
-          <el-input v-model="searchForm.material" placeholder="请输入" style="width: 150px;" />
+          <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="规格：">
-          <el-input v-model="searchForm.specification" placeholder="请输入" style="width: 150px;" />
+          <el-input v-model="searchForm.specification" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" placeholder="请选择" style="width: 150px;">
+          <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in steelMillOptions"
               :key="item.id"
@@ -33,7 +33,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item>
+        <el-form-item label=" ">
           <el-button type="primary" @click="getList">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
@@ -178,18 +178,7 @@ export default {
         pageNum: 1
       },
       total: 0,
-      productData: [
-        {
-          productCode: '01',
-          productType: '梅奴', // 品种
-          material: 'HUB/C', // 材质
-          specification: 'φ9', // 规格
-          length: 9, // 米数
-          steelMillId: '无锡', // 钢厂
-          pieceWeight: 2.662 // 件重
-
-        }
-      ],
+      productData: [],
       // 钢厂
       steelMillOptions: [],
       dialogVisible: false,
