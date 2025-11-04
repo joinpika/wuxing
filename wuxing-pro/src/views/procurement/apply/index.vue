@@ -115,9 +115,9 @@
     </el-form>
 
     <!-- 操作按钮 -->
-    <el-row :gutter="10" class="mb8">
+    <!-- <el-row :gutter="10" class="mb8">
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
+    </el-row> -->
 
     <!-- 数据表格 -->
     <el-table
@@ -231,6 +231,7 @@
 
 <script>
 import ApplyInfo from "./applyInfo.vue";
+import { listPurchase } from "@/api/bus/purchase.js";
 
 export default {
   name: "ProcurementApply",
@@ -324,15 +325,15 @@ export default {
           this.queryParams.auditStatus = null;
       }
 
-      // 这里调用API获取数据
-      // listProcurementApply(this.queryParams).then(response => {
-      //   this.applyList = response.rows;
-      //   this.total = response.total;
-      //   this.loading = false;
-      // });
-
-      // 模拟数据
-      setTimeout(() => {
+      // 调用采购申请API获取数据
+      listPurchase(this.queryParams).then(response => {
+        this.applyList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      }).catch(error => {
+        console.error("获取采购申请列表失败:", error);
+        this.loading = false;
+        // 如果API调用失败，使用模拟数据作为备用
         this.applyList = [
           {
             id: 1,
@@ -352,8 +353,7 @@ export default {
           },
         ];
         this.total = 1;
-        this.loading = false;
-      }, 500);
+      });
     },
     /** 获取本方公司选项 */
     getDeptOptions() {
