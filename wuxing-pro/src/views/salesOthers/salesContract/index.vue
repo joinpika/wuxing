@@ -29,7 +29,8 @@
 
         <!-- 操作按钮区域 -->
         <div class="form-function btn-group">
-            <el-button type="primary" icon="el-icon-plus" class="form-btn" plain @click="handleAdd">新增</el-button>
+            <el-button type="primary" icon="el-icon-plus" class="form-btn" plain
+                @click="handleEdit('add', '')">新增</el-button>
         </div>
 
         <!-- 产品信息表格 -->
@@ -53,6 +54,7 @@
                 <el-table-column label="操作" width="350" fixed="right" align="center">
                     <template slot-scope="scope">
                         <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
+                        <el-button size="small" type="text" @click="handleEdit('edit', scope.row)">编辑</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -96,8 +98,8 @@
                 </el-row>
                 <el-row>
                     <el-col :span="12">
-                        <el-form-item label="合同开始日期：" prop="timeStart">
-                            <el-date-picker v-model="dialogForm.timeStart" type="date" value-format="yyyy-MM-dd"
+                        <el-form-item label="合同开始日期：" prop="createdByDate">
+                            <el-date-picker v-model="dialogForm.createdByDate" type="date" value-format="yyyy-MM-dd"
                                 placeholder="请选择" />
                         </el-form-item>
                     </el-col>
@@ -138,7 +140,7 @@
 // import { listSalesPricing, listSalesPricingArea, listBusDayPricingHistory, importBusDayPricing } from '@/api/bus/salesPricing'
 // import { listDayPricing, updateDayPricing, delDayPricing, } from '@/api/bus/dayPricing.js'
 
-import { listBusSalesOrderContract, addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
+import { listBusSalesOrderContract, addBusSalesOrderContract, updateBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue';
 
@@ -160,7 +162,21 @@ export default {
             total: 0,
             companyOptions: [],
             customerOptions: [],
-            tableData: [],
+            tableData: [
+                {
+                    contractNo: '123',
+                    deptName: '123',
+                    customerName: '123',
+                    frameContract: 1,
+                    effectiveStatus: 1,
+                    createdByDate: '2025-01-01',
+                    createByName: '测试员',
+                    timeEnd: '2025-01-02',
+                    deptId: 1,
+                    customerId: 1,
+                    introduction: '合同简介'
+                },
+            ],
             formRules: {
                 productCode: [
                     { required: true, message: '请输入仓库名称', trigger: 'blur' }
@@ -189,7 +205,7 @@ export default {
                 fileContract: '',
                 deptId: null,
                 customerId: null,
-                timeStart: '',
+                createdByDate: '',
                 timeEnd: '',
                 introduction: '',
             },
@@ -244,31 +260,38 @@ export default {
             }
             this.getList()
         },
-        handleSubmit(row) {
+        handleSubmit() {
             console.log(this.dialogForm.fileContract, '====')
-            // let params = {
-            //     handleSubmit: this.dialogForm.handleSubmit,
-            //     fileContract: this.dialogForm.fileContract,
-            //     deptId: this.dialogForm.deptId,
-            //     customerId: this.dialogForm.customerId,
-            //     timeStart: this.dialogForm.timeStart,
-            //     timeEnd: this.dialogForm.timeEnd,
-            //     introduction: this.dialogForm.introduction,
-            //     // id: row.id ? Number(row.id) : null,
-            // }
-            // updateDayPricing(params).then(res => {
-            //     if (res.code === 200) {
-            //         this.$message.success('更新成功')
-            //         this.getList()
-            //     }
-            // })
+            let params = {
+                handleSubmit: this.dialogForm.handleSubmit,
+                fileContract: this.dialogForm.fileContract,
+                deptId: this.dialogForm.deptId,
+                customerId: this.dialogForm.customerId,
+                createdByDate: this.dialogForm.createdByDate,
+                timeEnd: this.dialogForm.timeEnd,
+                introduction: this.dialogForm.introduction,
+            }
+            if (this.dialogTitle === '新增') {
+                addBusSalesOrderContract(params).then(res => {
+                    if (res.code === 200) {
+                        this.$message.success('新增成功')
+                        this.getList()
+                    }
+                })
+            } else {
+                params.id = this.dialogForm.id
+                updateBusSalesOrderContract(params).then(res => {
+                    if (res.code === 200) {
+                        this.$message.success('更新成功')
+                        this.getList()
+                    }
+                })
+            }
         },
-        handleAdd() {
+        handleEdit(type, row) {
             this.drawer = true
-            this.dialogTitle = '新增'
-            // this.dialogForm = {
-            //     productCode: null,
-            // }
+            this.dialogTitle = type === 'add' ? '新增' : '编辑'
+            this.dialogForm = type === 'add' ? {} : row
         },
         handleClose() {
             this.drawer = false
@@ -277,7 +300,7 @@ export default {
                 fileContract: '',
                 deptId: null,
                 customerId: null,
-                timeStart: '',
+                createdByDate: '',
                 timeEnd: '',
                 introduction: '',
             }
