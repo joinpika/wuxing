@@ -97,20 +97,20 @@ export default {
         { value: 3, label: '等于0' }
       ],
       tableData: [
-        {
-          customerName: '客户1',
-          ourCompany: '无锡',
-          detailedAddress: '无锡',
-          receiveAmount: 1,
-          overdueReceiveAmount: 1,
-          accountAge: '1年',
-          totalLatFee: 1,
-          settledLatFee: 1,
-          unsettledLatFee: 1,
-          createdBy: 'admin',
-          createdTime: '2023-01-01',
-          id: 10
-        }
+        // {
+        //   customerName: '客户1',
+        //   ourCompany: '无锡',
+        //   detailedAddress: '无锡',
+        //   receiveAmount: 1,
+        //   overdueReceiveAmount: 1,
+        //   accountAge: '1年',
+        //   totalLatFee: 1,
+        //   settledLatFee: 1,
+        //   unsettledLatFee: 1,
+        //   createdBy: 'admin',
+        //   createdTime: '2023-01-01',
+        //   id: 10
+        // }
       ],
       dialogVisible: false
     }

@@ -1,7 +1,7 @@
 
 import request from '@/utils/request'
 // 单文件上传
-export function upload(data) {
+export function uploadSingle(data) {
     return request({
         url: '/file/uploads',
         method: 'post',
@@ -38,6 +38,14 @@ export function listOurCompanyAll() {
 export function listProjectAll() {
     return request({
         url: '/bus/projectLibrary/all',
+        method: 'get'
+    })
+}
+
+// 查询所有客户
+export function listCustomerAll() {
+    return request({
+        url: '/bus/customer/all',
         method: 'get'
     })
 }

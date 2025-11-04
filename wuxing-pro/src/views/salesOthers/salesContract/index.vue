@@ -1,3 +1,4 @@
+<!-- 销售合同 -->
 <template>
     <div class="container">
         <!-- 搜索区域 -->
@@ -7,16 +8,15 @@
                     <el-input v-model="searchForm.contractNo" placeholder="请输入" class="form-input" />
                 </el-form-item>
                 <el-form-item label="本方公司：">
-                    <el-select v-model="searchForm.material" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label"
-                            :value="item.value">
-                        </el-option>
+                    <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable>
+                        <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                            :value="item.deptId" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="客户名称：">
-                    <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label"
-                            :value="item.value">
+                    <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+                        <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                            :value="item.id">
                         </el-option>
                     </el-select>
                 </el-form-item>
@@ -29,19 +29,27 @@
 
         <!-- 操作按钮区域 -->
         <div class="form-function btn-group">
-            <el-button type="primary" icon="el-icon-download" class="form-btn" plain @click="handleAdd">新增</el-button>
+            <el-button type="primary" icon="el-icon-plus" class="form-btn" plain @click="handleAdd">新增</el-button>
         </div>
 
         <!-- 产品信息表格 -->
         <div class="form-table">
-            <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-                <el-table-column prop="material" label="合同编号" align="center"></el-table-column>
-                <el-table-column prop="receiveRegion" label="本方公司" align="center"></el-table-column>
-                <el-table-column prop="specification" label="客户名称" width="150" align="center"></el-table-column>
-                <el-table-column prop="dailyReferencePrice" label="是否框架合同" align="center" width="200"></el-table-column>
-                <el-table-column prop="referenceRegionMill" label="是否在有效期内" align="center" width="200" />
-                <el-table-column prop="updatedBy" label="创建日期" width="200" align="center"></el-table-column>
-                <el-table-column prop="updatedTime" label="创建人" width="200" align="center"></el-table-column>
+            <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+                <el-table-column prop="contractNo" label="合同编号" align="center" />
+                <el-table-column prop="deptName" label="本方公司" align="center" />
+                <el-table-column prop="customerName" label="客户名称" width="150" align="center" />
+                <el-table-column prop="frameContract" label="是否框架合同" align="center" width="150">
+                    <template slot-scope="scope">
+                        {{ scope.row.frameContract === 1 ? '是' : '否' }}
+                    </template>
+                </el-table-column>
+                <el-table-column prop="effectiveStatus" label="是否在有效期内" align="center" width="150">
+                    <template slot-scope="scope">
+                        {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
+                    </template>
+                </el-table-column>
+                <el-table-column prop="createdByDate" label="创建日期" lign="center" />
+                <el-table-column prop="createByName" label="创建人" align="center" />
                 <el-table-column label="操作" width="350" fixed="right" align="center">
                     <template slot-scope="scope">
                         <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
@@ -59,35 +67,33 @@
         <!-- 编辑/新增对话框 -->
         <el-drawer :title="dialogTitle" :visible.sync="drawer" :direction="direction" :before-close="handleClose"
             size="60%">
-            <!-- <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose"> -->
             <el-form :inline="true" :model="dialogForm" :label-width="labelWithDialog">
                 <el-row>
                     <el-col :span="12">
-                        <el-form-item label="合同编号：" prop="productCode">
-                            <el-input v-model="dialogForm.productCode" placeholder="请输入" class="form-input" />
+                        <el-form-item label="合同编号：" prop="contractNo">
+                            <el-input v-model="dialogForm.contractNo" placeholder="请输入" class="form-input" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                        <el-form-item label="合同附件：" prop="material">
+                        <el-form-item label="合同附件：" prop="fileContract">
                             <el-button type="primary" icon="el-icon-upload" @click="handleUpload">上传</el-button>
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row>
                     <el-col :span="12">
-                        <el-form-item label="本方公司：" prop="material">
-                            <el-select v-model="dialogForm.material" placeholder="请选择" class="form-input">
-                                <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label"
-                                    :value="item.value">
-                                </el-option>
+                        <el-form-item label="本方公司：" prop="deptId">
+                            <el-select v-model="dialogForm.deptId" placeholder="请选择" class="form-input" clearable>
+                                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                                    :value="item.deptId" />
                             </el-select>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                        <el-form-item label="客户名称：" prop="receiveRegion">
-                            <el-select v-model="dialogForm.receiveRegion" placeholder="请选择" class="form-input">
-                                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label"
-                                    :value="item.value">
+                        <el-form-item label="客户名称：" prop="customerId">
+                            <el-select v-model="dialogForm.customerId" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                                    :value="item.id">
                                 </el-option>
                             </el-select>
                         </el-form-item>
@@ -95,13 +101,13 @@
                 </el-row>
                 <el-row>
                     <el-col :span="12">
-                        <el-form-item label="合同开始日期：" prop="material">
+                        <el-form-item label="合同开始日期：" prop="timeStart">
                             <el-date-picker v-model="dialogForm.timeStart" type="date" value-format="yyyy-MM-dd"
                                 placeholder="请选择" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                        <el-form-item label="合同结束日期：" prop="receiveRegion">
+                        <el-form-item label="合同结束日期：" prop="timeEnd">
                             <el-date-picker v-model="dialogForm.timeEnd" type="date" value-format="yyyy-MM-dd"
                                 placeholder="请选择" />
                         </el-form-item>
@@ -109,21 +115,18 @@
                 </el-row>
                 <el-row>
                     <el-col :span="24">
-                        <el-form-item label="合同简介：" prop="material">
+                        <el-form-item label="合同简介：" prop="introduction">
                             <el-input type="textarea" :rows="4" style="width: 600px;" v-model="dialogForm.introduction"
                                 placeholder="请输入" />
                         </el-form-item>
                     </el-col>
                 </el-row>
             </el-form>
-            <div style="text-align: center;margin-top:50%;">
+            <div style="text-align: center;margin-top:40%;">
                 <el-button @click="handleClose" class="form-btn">返回</el-button>
                 <el-button type="primary" @click="handleSubmit" class="form-btn">保存</el-button>
             </div>
-            <!-- </el-dialog> -->
         </el-drawer>
-
-
 
     </div>
 </template>
@@ -132,20 +135,26 @@
 // import { getToken } from '@/utils/auth'
 // import { listSalesPricing, listSalesPricingArea, listBusDayPricingHistory, importBusDayPricing } from '@/api/bus/salesPricing'
 // import { listDayPricing, updateDayPricing, delDayPricing, } from '@/api/bus/dayPricing.js'
+
+import { listBusSalesOrderContract, addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
+import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+
 export default {
     data() {
         return {
             labelWith: '110px',
             labelWithDialog: '130px',
             searchForm: {
-                material: null,
-                receiveRegion: null,
+                contractNo: '',
+                deptId: null,
+                customerId: null,
                 pageNum: 1,
-                pageSize: 10, // 每页条数
+                pageSize: 10,
             },
-            optionsMaterial: [],
-            optionsSteelMill: [],
-            productData: [],
+            total: 0,
+            companyOptions: [],
+            customerOptions: [],
+            tableData: [],
             formRules: {
                 productCode: [
                     { required: true, message: '请输入仓库名称', trigger: 'blur' }
@@ -170,54 +179,53 @@ export default {
                 ]
             },
             dialogForm: {
-                productCode: null,
+                contractNo: '',
+                fileContract: '',
+                deptId: null,
+                customerId: null,
+                timeStart: '',
+                timeEnd: '',
+                introduction: '',
             },
             dialogTitle: '',
             dialogVisible: false,
             currentProduct: null,
-            total: 0,
             drawer: false,
             direction: 'rtl',
         }
     },
     created() {
-        // this.getMaterialList()
-        // this.getArea()
+        this.getCompanyList()   // 本方单位
+        this.getCustomerList()   // 客户名称
+
         // this.getList()
     },
     methods: {
-        // 获取材质
-        getMaterialList() {
-            listSalesPricing().then(res => {
-                if (res.code === 200) {
-                    this.optionsMaterial = res.data.map(item => ({
-                        value: item,
-                        label: item
-                    }))
-                    // console.log(this.optionsMaterial, '=====3131232')
+        getCompanyList() {
+            listOurCompanyAll().then(res => {
+                console.log(res, '========所有本方公司')
+                if (res.code == 200) {
+                    this.companyOptions = res.data
                 }
             })
         },
-        // 获取收货区域
-        getArea() {
-            listSalesPricingArea().then(res => {
-                if (res.code === 200) {
-                    this.optionsSteelMill = res.data.map((item, index) => ({
-                        label: item,
-                        value: item
-                    }));
-                    // console.log(this.optionsSteelMill, '=====3131232')
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
                 }
             })
         },
+
         // 搜索功能
         getList() {
-            listDayPricing(this.searchForm).then(res => {
-                // console.log(res, '=====777777')
-                if (res.code === 200) {
-                    this.productData = res.rows
-                    this.total = res.total
-                }
+            listBusSalesOrderContract(this.searchForm).then(res => {
+                console.log(res, '====主表')
+                // if (res.code === 200) {
+                //     this.tableData = res.rows
+                //     this.total = res.total
+                // }
             })
         },
         // 重置搜索条件
@@ -232,18 +240,14 @@ export default {
         },
         handleSubmit(row) {
             let params = {
-                material: row.material,
-                receiveRegion: row.receiveRegion,
-                specification: row.specification,
-                dailyReferencePrice: row.dailyReferencePrice ? Number(row.dailyReferencePrice) : null,
-                referenceRegionMill: row.referenceRegionMill,
-                dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
-                basePremium: row.basePremium ? Number(row.basePremium) : null,
-                freightCost: row.freightCost ? Number(row.freightCost) : null,
-                priceGap: row.priceGap ? Number(row.priceGap) : null,
-                updatedBy: row.updatedBy,
-                updatedTime: row.updatedTime,
-                id: row.id,
+                handleSubmit: this.dialogForm.handleSubmit,
+                fileContract: this.dialogForm.fileContract,
+                deptId: this.dialogForm.deptId,
+                customerId: this.dialogForm.customerId,
+                timeStart: this.dialogForm.timeStart,
+                timeEnd: this.dialogForm.timeEnd,
+                introduction: this.dialogForm.introduction,
+                // id: row.id ? Number(row.id) : null,
             }
             updateDayPricing(params).then(res => {
                 if (res.code === 200) {
@@ -261,17 +265,27 @@ export default {
         },
         handleClose() {
             this.drawer = false
+            this.dialogForm = {
+                contractNo: '',
+                fileContract: '',
+                deptId: null,
+                customerId: null,
+                timeStart: '',
+                timeEnd: '',
+                introduction: '',
+            }
         },
         handleUpload() {
             this.$message.info('上传功能待实现')
         },
-        handleCurrentChange(page) {
-            this.currentPage = page;
+        handleSizeChange(val) {
+            this.searchForm.pageSize = val
+            this.getList()
         },
-        handleSizeChange(size) {
-            this.pageSize = size;
-            this.currentPage = 1;
-        }
+        handleCurrentChange(val) {
+            this.searchForm.pageNum = Number(val);
+            this.getList()
+        },
     }
 }
 </script>

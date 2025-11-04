@@ -75,7 +75,7 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item label="上传模板：" prop="filePath">
-                    <!-- <upLoad v-model="formData.filePath" key="attachment"></upLoad> -->
+                    <upLoad v-model="formData.filePath" key="attachment"></upLoad>
                 </el-form-item>
             </el-form>
             <div slot="footer" class="dialog-footer">

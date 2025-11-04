@@ -318,7 +318,7 @@ export default {
                         console.log(params, '========客户新增')
                         addCustomer(params).then(res => {
                             if (res.code == 200) {
-                                this.$message.success('编辑成功')
+                                this.$message.success('新增成功')
                                 this.$parentgetList()
                             }
                         })
