@@ -2,50 +2,66 @@
 import request from '@/utils/request'
 // 单文件上传
 export function uploadSingle(data) {
-    return request({
-        url: '/file/uploads',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/file/uploads',
+    method: 'post',
+    data: data
+  })
 }
 
 // 多文件上传
 export function uploadMultiple(data) {
-    return request({
-        url: '/file/uploads',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/file/uploads',
+    method: 'post',
+    data: data
+  })
 }
 
 // 查询所有钢厂
 export function listSteelMillAll() {
-    return request({
-        url: '/bus/steelMill/all',
-        method: 'get'
-    })
+  return request({
+    url: '/bus/steelMill/all',
+    method: 'get'
+  })
 }
 
 // 查询所有本方公司
 export function listOurCompanyAll() {
-    return request({
-        url: '/system/dept/company',
-        method: 'get'
-    })
+  return request({
+    url: '/system/dept/company',
+    method: 'get'
+  })
 }
 
 // 查询所有项目
 export function listProjectAll() {
-    return request({
-        url: '/bus/projectLibrary/all',
-        method: 'get'
-    })
+  return request({
+    url: '/bus/projectLibrary/all',
+    method: 'get'
+  })
 }
 
 // 查询所有客户
 export function listCustomerAll() {
-    return request({
-        url: '/bus/customer/all',
-        method: 'get'
-    })
+  return request({
+    url: '/bus/customer/all',
+    method: 'get'
+  })
+}
+
+// 根据客户id，查询通用合同 和 专属合同
+export function listContractAll(customerId) {
+  return request({
+    url: '/bus/contractTemplate/query/' + customerId,
+    method: 'get'
+  })
+}
+
+// 根据客户、本方公司、 查询未绑定销售订单的 框架合同
+export function listFrameContract() {
+  return request({
+    url: '/bus/busSalesOrderContract/unboundList',
+    method: 'get'
+  })
 }
