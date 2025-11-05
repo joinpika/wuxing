@@ -7,12 +7,22 @@
           <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="本方公司：">
-          <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input">
+          <el-select
+            v-model="searchForm.ownCompanyId"
+            placeholder="请选择"
+            class="form-input"
+            @change="getDeptByCompanyId"
+          >
             <el-option v-for="item in companyOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
+          <el-select
+            v-model="searchForm.projectId"
+            placeholder="请选择"
+            class="form-input"
+            @change="getSalesmanOptions"
+          >
             <el-option v-for="item in projectOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -119,10 +129,7 @@
             multiple
             accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
             :file-list="uploadedFiles"
-            :http-request="httpUpload"
-            :on-success="handleAvatarSuccess"
-            :on-error="handleAvatarError"
-            :before-upload="beforeUpload"
+            action="/api/upload"
           >
             <el-button size="small" type="primary">上传</el-button>
             <div slot="tip" class="el-upload__tip">
@@ -144,9 +151,9 @@
           <el-table :data="addedItems" style="width: 100%">
             <el-table-column label="序号" align="center" type="index" />
             <el-table-column prop="pz" label="品种" align="center" />
-            <el-table-column prop="cz" label="库存材质" align="center" />
+            <el-table-column prop="cz" label="库存材质" align="center" width="130px" />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center">
+            <el-table-column label="合同材质" align="center" width="130px">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.zclb" placeholder="请输入合同材质" />
               </template>
@@ -159,7 +166,7 @@
             <el-table-column prop="kyzl" label="库存可用重量" width="120" align="center" />
             <el-table-column prop="jz" label="件重" align="center" />
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center">
+            <el-table-column label="件数" align="center" width="100px">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.kyjs" type="number" placeholder="请输入件数" />
               </template>
@@ -345,7 +352,7 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
         <el-button type="primary">保存为草稿</el-button>
-        <el-button type="primary" @click="handleForceOrder">确认下单</el-button>
+        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
   </div>
@@ -354,8 +361,11 @@
 
 <script>
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
-import { listCustomer, getCustomerFinance } from '@/api/bus/customer.js'
-import { uploadMultiple, listOurCompanyAll, listProjectAll, listContractAll, listFrameContract } from '@/api/bus/index'
+import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
+import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listOurCompanyAll, listProjectAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
+import { listWarehouse } from '@/api/bus/warehouse.js'
+
 export default {
   name: '',
   data() {
@@ -363,7 +373,7 @@ export default {
       searchForm: {
         companyName: '', // 流水号
         ownCompanyId: '', // 本方公司
-        projectName: '', // 项目名称
+        projectId: '', // 项目名称
         salesman: '', // 业务员
         department: '', // 部门
         customerId: '', // 客户名称
@@ -386,10 +396,7 @@ export default {
         { value: 1, label: '项目名称1' },
         { value: 2, label: '项目名称2' }
       ],
-      salesmanOptions: [
-        { value: 1, label: '业务员1' },
-        { value: 2, label: '业务员2' }
-      ],
+      salesmanOptions: [],
       departmentOptions: [
         { value: 1, label: '业务部门1' },
         { value: 2, label: '业务部门2' }
@@ -609,11 +616,38 @@ export default {
     this.getCustomer()
     this.getCompanyList()
     this.getProject()
+    this.getGuarantor()
+    this.getSteel()
+    this.getWarehouse()
   },
   methods: {
-    // 获取本方单位
+    // 获取钢厂全部数据
+    getSteel() {
+      listSteelMillAll().then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          this.steelMillIdList = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.warehouseIdList = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取本方公司
     getCompanyList() {
       listOurCompanyAll().then(res => {
+        console.log('获取本方公司 :>> ', res)
         if (res.code === 200) {
           this.companyOptions = res.data.map(item => ({
             label: item.deptName,
@@ -622,24 +656,39 @@ export default {
         }
       })
     },
+    // 根据本方公司获取部门信息
+    getDeptByCompanyId(companyId) {
+      console.log('companyId :>> ', companyId)
+      listDeptByCompanyId(companyId).then(res => {
+        console.log('获取本方公司部门信息 :>> ', res)
+        if (res.code === 200) {
+          // this.companyOptions = res.data.map(item => ({
+          //   label: item.deptName,
+          //   value: item.deptId
+          // }))
+        }
+      })
+    },
     // 获取客户信息
     getCustomer() {
       // 这里可以添加搜索逻辑
       listCustomer().then(res => {
+        console.log('获取客户名称res :>> ', res)
         if (res.code === 200) {
-          // this.customerNameOptions = data.map(item => ({
-          //   label: item.customerName,
-          //   value: item.id
-          // }))
+          this.customerNameOptions = res.rows.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
         }
       })
     },
     // 获取客户财务信息
     getCustomerFinance(customerId) {
-      getCustomerFinance(customerId).then(res => {
+      getCustomerFinanceStatus(customerId).then(res => {
+        console.log('财务信息 :>> ', res)
         if (res.code === 200) {
           const data = res.data
-          console.log('客户财务信息 :>> ', data)
+          console.log('客户财务信息 :>> ', res.data)
           this.financialSummary = [
             // { label: '已下单未发货', value: data.pendingDeliveryAmount + '元' },
             // { label: '已发货未结算', value: data.deliveredUnsettledAmount + '元' },
@@ -660,6 +709,7 @@ export default {
       listProjectAll(this.searchForm).then(res => {
         console.log('获取项目名称 :>> ', res)
         if (res.code === 200) {
+          // 项目名称
           this.projectOptions = res.rows.map(item => ({
             label: item.projectName,
             value: item.id
@@ -704,16 +754,6 @@ export default {
       // }
       // })
     },
-    beforeUpload(file) {
-      const allow = ['doc', 'docx', 'pdf', 'jpg', 'jpeg', 'png', 'xlsx']
-      const ext = file.name.split('.').pop().toLowerCase()
-      const isAllow = allow.includes(ext)
-      const isLt5M = file.size / 1024 / 1024 < 5
-
-      if (!isAllow) this.$message.error('文件格式不允许')
-      if (!isLt5M) this.$message.error('文件大小不能超过 5MB')
-      return isAllow && isLt5M
-    },
     // 自有库存选择变化回调
     handleOwnedSelectionChange(selection) {
       this.selectedOwnedRows = selection || []
@@ -728,8 +768,20 @@ export default {
       const toAdd = []
       this.selectedOwnedRows.forEach(row => {
         if (!existIds.has(row.id)) {
+          console.log('row to add :>> ', row)
+          const params = {
+            'customerId': 0, // 客户id
+            'material': row.cz, // 材质
+            'specification': row.gg, // 规格
+            'receiveRegion': 'string', // 收货区域
+            'steelMillId': row.gc// 钢厂id
+          }
+          console.log('params :>> ', params)
+          // this.getProductSales(params)
+          const newRow = JSON.parse(JSON.stringify(row))
           // 深拷贝一份，避免引用同一对象
-          toAdd.push(JSON.parse(JSON.stringify(row)))
+          newRow.zclb = newRow.cz // 关键代码：设置默认值
+          toAdd.push(newRow)
           existIds.add(row.id)
         }
       })
@@ -744,47 +796,83 @@ export default {
       this.$refs.ownTable && this.$refs.ownTable.clearSelection()
       this.selectedOwnedRows = []
     },
+
+    // 获取产品销售价格，根据客户id、材质、收获区域
+    getProductSales(params) {
+      getProductSalesPrice().then(res => {
+        console.log('获取产品销售价格 :>> ', res)
+        if (res.code === 200) {
+        // 处理返回的数据
+          const datas = {
+            'totalPrice': res.data.totalPrice,
+            'salesMarkup': res.data.salesMarkup,
+            'dailyFourEPrice': res.data.dailyFourEPrice,
+            'priceGap': res.data.priceGap,
+            'salesShippingFee': res.data.salesShippingFee
+          }
+        }
+      })
+    },
+
     handleClick(tab, event) {
       console.log(tab, event)
     },
-    // 自定义上传实现：使用已导入的 upload API
-    httpUpload(option) {
-      const file = option.file
-      const form = new FormData()
-      form.append('file', file)
 
-      // 关键：return Promise，让 el-upload 等待结果
-      return uploadMultiple(form)
-        .then(res => {
-          if (res.code === 200) {
-            // 必须通知组件“成功”
-            option.onSuccess(res.data, file) // res.data 就是后端给的文件对象
-          } else {
-            // 业务码失败
-            option.onError(new Error(res.msg || '上传失败'))
-          }
-        })
-        .catch(err => {
-          // 网络/解析错误
-          option.onError(err)
-        })
+    // 获取业务员
+    getSalesmanOptions(projectId) {
+      if (!projectId) {
+        this.$message.warning('请先选择项目')
+        this.salesmanOptions = []
+        return
+      }
+
+      getProjectLibrary(projectId).then(res => {
+        console.log('根据id获取项目库 :>> ', res)
+        // 获取业务员数组
+        if (res.code === 200) {
+          const salesArray = JSON.parse(res.data.projectEmps)
+          console.log('salesArray :>> ', salesArray)
+          // salesArray.forEach(item => {
+          this.getUserNamesByIds(salesArray)
+          // })
+        //   this.salesmanOptions = res.data.map(item => ({
+        //     label: item.salesman,
+        // value: item.salesman
+          // }))
+        }
+      })
     },
-    // 上传成功回调（el-upload 会传回 response, file）
-    handleAvatarSuccess(res, file, fileList) {
-      // res 就是上面传的 res.data（单文件）
-      this.uploadedFiles = fileList.map(item => ({
-        name: item.name,
-        url: item.response?.fileUrl || item.url, // 后端给的 url
-        uid: item.uid,
-        response: item.response // 存起来备用
-      }))
+
+    // 根据用户ids获取用户名
+    getUserNamesByIds(userIds) {
+      console.log('userIds :>> ', userIds)
+      if (!userIds || userIds.length === 0) {
+        return
+      }
+
+      listUserNameByIds({ userIds: userIds }).then(res => {
+        console.log('根据用户ids获取用户名 :>> ', res)
+        // 获取业务员数组
+        // if (res.code === 200) {
+        //   this.salesmanOptions = res.data.map(item => ({
+        //     label: item.userName,
+        //     value: item.userId
+        //   }))
+        // }
+      })
     },
-    handleAvatarError(err, file) {
-      console.error('上传错误：', err, file)
-      this.$message.error('上传失败')
-    },
-    handleClickNew(tab, event) {
-      console.log(tab, event)
+    // 获取担保人
+    getGuarantor() {
+      listAllEmployees().then(res => {
+        console.log('获取担保人 :>> ', res)
+        // 获取担保人数组
+        if (res.code === 200) {
+          this.guarantorOptions = res.rows.map(item => ({
+            label: item.userName,
+            value: item.userId
+          }))
+        }
+      })
     },
     // 保存为草稿：收集单位信息和新增库存物资信息并调用保存接口（接口代码为示例注释）
     handleSaveDraft() {
@@ -822,11 +910,12 @@ export default {
       this.confirmDialogVisible = true
     },
     /* 1. 客户变化也要重新拉合同 */
-    onCustomerChange() {
+    onCustomerChange(customerId) {
+      console.log('客户变化 :>> ', customerId)
       this.searchForm.contractId = '' // 先清空已选合同
       this.contractOptions = [] // 清空下拉
       this.onFrameContractChange() // 重新拉合同
-      this.getCustomerFinance(this.searchForm.customerId)
+      this.getCustomerFinance(customerId)
     },
     /* 2. 框架合同切换回调 */
     onFrameContractChange(value) {
@@ -917,16 +1006,14 @@ export default {
       this.confirmDialogVisible = false
       this.$message.info('已取消下单')
     },
-    // 强制下单
-    handleForceOrder() {
-      this.negativeStockDialogVisible = false
-      this.$message.warning('强制下单成功，请注意库存情况')
-    },
+
     // 确认下单
     handleConfirmOrder() {
       this.confirmDialogVisible = false
+      this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       this.$message.success('下单成功')
+      this.$router.push({ path: '/salesManagement/orderApproval' })
     }
   }
 }
