@@ -1,4 +1,3 @@
-
 import request from '@/utils/request'
 // 单文件上传
 export function uploadSingle(data) {
@@ -74,11 +73,28 @@ export function listFrameContract() {
   })
 }
 
-
 // 查询所有部门
 export function listDeptAll() {
   return request({
     url: '/system/user/all',
+    method: 'get'
+  })
+}
+
+// 根据用户id 查询id 名称
+export function listUserNameByIds(data) {
+  return request({
+    url: '/system/user/listByIds',
+    method: 'post',
+    data: data
+  })
+}
+
+// 根据本方公司id 查询下属部门
+
+export function listDeptByCompanyId(companyId) {
+  return request({
+    url: '/system/dept/company/child/' + companyId,
     method: 'get'
   })
 }
