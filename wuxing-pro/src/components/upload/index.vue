@@ -27,14 +27,15 @@
 
 
         <!-- 预览对话框 -->
-        <el-dialog :visible.sync="dialogVisible" title="文件预览" :modal="false" :close-on-click-modal="true" :close-on-press-escape="true" custom-class="preview-dialog">
+        <!-- <el-dialog :visible.sync="dialogVisible" title="文件预览" :modal="false" :close-on-click-modal="true"
+            :close-on-press-escape="true" custom-class="preview-dialog">
             <img v-if="isImageFile(imageUrl)" width="100%" :src="getFileUrl(dialogImageUrl)" alt="">
             <div v-else class="non-image-file">
                 <p>文件名：{{ fileName || getFileName(imageUrl) }}</p>
                 <p>类型：{{ getFileType(imageUrl) }}</p>
                 <el-button type="primary" @click="downloadFile">下载文件</el-button>
             </div>
-        </el-dialog>
+        </el-dialog> -->
     </div>
 </template>
 <script>
@@ -66,6 +67,7 @@ export default {
     methods: {
         // 获取文件URL
         getFileUrl(data) {
+            console.log(data, '=====upload-data')
             if (!data) return '';
             // 如果是对象，返回fileUrl属性；如果是字符串，直接返回
             return typeof data === 'object' ? data.fileUrl : data;
@@ -100,21 +102,21 @@ export default {
         },
 
         // 预览文件
-        handlePreview() {
-            this.dialogImageUrl = this.getFileUrl(this.imageUrl);
-            this.dialogVisible = true;
-        },
+        // handlePreview() {
+        //     this.dialogImageUrl = this.getFileUrl(this.imageUrl);
+        //     this.dialogVisible = true;
+        // },
 
         // 下载文件
-        downloadFile() {
-            // 创建一个临时链接来下载文件
-            const link = document.createElement('a');
-            link.href = this.getFileUrl(this.imageUrl);
-            link.download = this.getFileName(this.imageUrl);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        },
+        // downloadFile() {
+        //     // 创建一个临时链接来下载文件
+        //     const link = document.createElement('a');
+        //     link.href = this.getFileUrl(this.imageUrl);
+        //     link.download = this.getFileName(this.imageUrl);
+        //     document.body.appendChild(link);
+        //     link.click();
+        //     document.body.removeChild(link);
+        // },
         async httpRequest({ file }) {
             const result = await upload(file);
             console.log('上传响应结果:', result);
@@ -122,8 +124,7 @@ export default {
                 this.$message.success('上传成功！');
                 // 保存原始文件名
                 this.fileName = file.name;
-                // 将整个result.data对象传递给子组件绑定的值
-                this.imageUrl = result.data;
+                this.imageUrl = result.fileUrl;
             } else {
                 this.$message.error('上传失败!');
                 this.fileName = '';
@@ -139,7 +140,8 @@ export default {
             this.imageUrl = undefined;
         },
         beforeRemove() {
-            this.$confirm('此操作将移除文件, 是否继续?', '提示', {
+            console.log(this.imageUrl, '=====upload-imageUrl', this.fileName)
+            this.$confirm('此操作将移除文件, 是否继续?', '删除', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
@@ -178,7 +180,7 @@ export default {
     border: 1px solid #ebeef5;
     border-radius: 4px;
     background-color: #f8f9fa;*/
-} 
+}
 
 .file-info {
     display: flex;
@@ -192,7 +194,7 @@ export default {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: #606266;
-    margin-right:10px;
+    margin-right: 10px;
 }
 
 .non-image-file {

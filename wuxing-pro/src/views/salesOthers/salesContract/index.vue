@@ -257,7 +257,7 @@ export default {
             this.getList()
         },
         handleSubmit() {
-            console.log(this.dialogForm.fileContract, '====')
+            console.log(this.dialogForm.fileContract, '===2222=')
             let params = {
                 contractNo: this.dialogForm.contractNo,
                 deptId: this.dialogForm.deptId,
@@ -266,8 +266,7 @@ export default {
                 expirationDate: this.dialogForm.expirationDate,
                 introduction: this.dialogForm.introduction,
                 frameContract: Number(this.dialogForm.frameContract),
-                fileId: this.dialogForm.fileContract.id,
-                fileName: this.dialogForm.fileContract.fileName,
+                fileName: this.dialogForm.fileContract,
             }
             if (this.dialogTitle === '新增') {
                 addBusSalesOrderContract(params).then(res => {
@@ -288,10 +287,29 @@ export default {
                 })
             }
         },
+        handleView(){
+
+        },
         handleEdit(type, row) {
             this.drawer = true
             this.dialogTitle = type === 'add' ? '新增' : '编辑'
-            this.dialogForm = type === 'add' ? {} : row
+            // 新增时重置为默认表单，但保留默认值
+            if (type === 'add') {
+                this.dialogForm = {
+                    contractNo: '',
+                    fileContract: '',
+                    deptId: null,
+                    customerId: null,
+                    effectiveDate: '',
+                    expirationDate: '',
+                    introduction: '',
+                    frameContract: '1', // 默认选中"是"
+                }
+            } else {
+                this.dialogForm = { ...row }
+                this.dialogForm.frameContract = String(row.frameContract)
+                this.dialogForm.fileContract = row.fileUrl
+            }
         },
         handleClose() {
             this.drawer = false
