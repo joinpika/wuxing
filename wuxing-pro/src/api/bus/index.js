@@ -73,3 +73,12 @@ export function listFrameContract() {
     method: 'get'
   })
 }
+
+
+// 查询所有部门
+export function listDeptAll() {
+  return request({
+    url: '/system/user/all',
+    method: 'get'
+  })
+}
