@@ -194,10 +194,17 @@ aside {
   min-height: 100vh;
 }
 
-.padding-form{
-  padding:10px 20px;
+.padding-form {
+  padding: 10px 20px;
   background-color: #fff;
   border-radius: 10px;
+}
+
+.form-bg-gray {
+  margin: 10px 0;
+  border-radius: 10px;
+  background-color: #F3F3F3;
+  padding: 10px;
 }
 
 .w-100 {
@@ -274,11 +281,11 @@ aside {
   color: #409eff;
 }
 
-.font-danger{
-  color:red;
+.font-danger {
+  color: red;
 }
 
-.form-btn{
+.form-btn {
   width: 90px;
 }
 

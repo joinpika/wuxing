@@ -58,9 +58,9 @@
         </div>
         <div class="form-table">
             <h4 class="mb-10">发货明细</h4>
-            <el-table :data="shipData" style="width: 100%" show-summary  :header-cell-style="{ background: '#f5f7fa' }">
+            <el-table :data="shipData" style="width: 100%" show-summary :header-cell-style="{ background: '#f5f7fa' }">
                 <el-table-column label="序号" width="60" align="center" type="index" />
-                <el-table-column label="品种" align="center" prop="variety" />
+                <el-table-column label="品种" align="center" prop="productType" />
                 <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
                 <el-table-column label="合同材质" align="center" prop="contractMaterial" />
                 <el-table-column label="规格" align="center" prop="specifications" />
@@ -96,7 +96,7 @@
             <h4 class="mb-10">未发货明细</h4>
             <el-form :inline="true" :model="unshippedForm" label-width="150px">
                 <el-form-item label="品种：">
-                    <el-select v-model="unshippedForm.variety" placeholder="请选择" class="form-input">
+                    <el-select v-model="unshippedForm.productType" placeholder="请选择" class="form-input">
                         <el-option v-for="item in varietyOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -108,7 +108,7 @@
                     </el-select>
                 </el-form-item>
                 <el-form-item label="规格：">
-                    <el-select v-model="unshippedForm.specifications" placeholder="请选择" class="form-input">
+                    <el-select v-model="unshippedForm.specification" placeholder="请选择" class="form-input">
                         <el-option v-for="item in guigeOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -134,11 +134,11 @@
             <el-table :data="unshipData" style="width: 100%;margin:10px 0 80px;"
                 :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
                 <el-table-column width="60" align="center" type="selection" />
-                <el-table-column label="品种" align="center" prop="variety" />
+                <el-table-column label="品种" align="center" prop="productType" />
                 <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
                 <el-table-column label="合同材质" align="center" prop="contractMaterial" />
                 <el-table-column label="规格" align="center" prop="specifications" />
-                <el-table-column label="米数" align="center" prop="meterage" />
+                <el-table-column label="米数" align="center" prop="length" />
                 <el-table-column label="钢厂" align="center" prop="steelMill" />
                 <el-table-column label="仓库" align="center" prop="warehouse" />
                 <el-table-column label="订单件数" align="center" prop="quantity" />
@@ -161,7 +161,7 @@
 </template>
 <script>
 import { listSalesDetails, addSalesDelivery } from "@/api/bus/salesDelivery";  // 未发货明细
-import { listSteelMillAll, listCustomerAll, listProjectAll } from '@/api/bus/index.js' 
+import { listSteelMillAll, listCustomerAll, listProjectAll } from '@/api/bus/index.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 
 export default {
@@ -181,7 +181,7 @@ export default {
                 settlementFreightAddress: '',
             },
             unshippedForm: {
-                variety: null,
+                productType: null,
                 inventoryMaterial: null,
                 specifications: null,
                 steelMillId: null,
@@ -200,33 +200,33 @@ export default {
             ],
             logisticsOptions: [],
             varietyOptions: [
-                { value: '1', label: '品种1' },
-                { value: '2', label: '品种2' },
-                { value: '3', label: '品种3' }
+                // { value: '1', label: '品种1' },
+                // { value: '2', label: '品种2' },
+                // { value: '3', label: '品种3' }
             ],
             materialOptions: [
-                { value: '1', label: '材质1' },
-                { value: '2', label: '材质2' },
-                { value: '3', label: '材质3' }
+                // { value: '1', label: '材质1' },
+                // { value: '2', label: '材质2' },
+                // { value: '3', label: '材质3' }
             ],
             guigeOptions: [
-                { value: '1', label: '规格1' },
-                { value: '2', label: '规格2' },
-                { value: '3', label: '规格3' }
+                // { value: '1', label: '规格1' },
+                // { value: '2', label: '规格2' },
+                // { value: '3', label: '规格3' }
             ],
             steelMillList: [
-                { value: '1', label: '钢厂1' },
-                { value: '2', label: '钢厂2' },
-                { value: '3', label: '钢厂3' }
+                // { value: '1', label: '钢厂1' },
+                // { value: '2', label: '钢厂2' },
+                // { value: '3', label: '钢厂3' }
             ],
             warehouseOptions: [
-                { value: '1', label: '仓库1' },
-                { value: '2', label: '仓库2' },
-                { value: '3', label: '仓库3' }
+                // { value: '1', label: '仓库1' },
+                // { value: '2', label: '仓库2' },
+                // { value: '3', label: '仓库3' }
             ],
             shipData: [
                 {
-                    variety: '品种1',
+                    productType: '品种1',
                     inventoryMaterial: '材质1',
                     contractMaterial: '材质1',
                     specifications: '规格1',
@@ -247,7 +247,7 @@ export default {
             ],
             unshipData: [
                 {
-                    variety: '品种1',
+                    productType: '品种1',
                     inventoryMaterial: '材质1',
                     contractMaterial: '材质1',
                     specifications: '规格1',
@@ -261,7 +261,7 @@ export default {
                     unshippedWeight: '未发货重量1',
                 },
                 {
-                    variety: '品种1',
+                    productType: '品种1',
                     inventoryMaterial: '材质1',
                     contractMaterial: '材质1',
                     specifications: '规格1',
@@ -275,7 +275,7 @@ export default {
                     unshippedWeight: '未发货重量1',
                 },
                 {
-                    variety: '品种1',
+                    productType: '品种1',
                     inventoryMaterial: '材质1',
                     contractMaterial: '材质1',
                     specifications: '规格1',
@@ -289,7 +289,7 @@ export default {
                     unshippedWeight: '未发货重量1',
                 },
                 {
-                    variety: '品种1',
+                    productType: '品种1',
                     inventoryMaterial: '材质1',
                     contractMaterial: '材质1',
                     specifications: '规格1',
@@ -366,7 +366,7 @@ export default {
         // 未发货明细查询
         getUnshippedList() {
             let params = {
-                variety: this.unshippedForm.variety,
+                productType: this.unshippedForm.productType,
                 inventoryMaterial: this.unshippedForm.inventoryMaterial,
                 specifications: this.unshippedForm.specifications,
                 steelMillId: this.unshippedForm.steelMillId,
@@ -377,15 +377,15 @@ export default {
             }
             listSalesDetails(params).then(res => {
                 console.log(res, '========未发货明细')
-                // if (res.code == 200) {
-                //     this.unshipData = res.rows.items
-                //     this.total = res.rows.total
-                // }
+                if (res.code == 200) {
+                    this.unshipData = res.rows.items
+                    this.total = res.rows.total
+                }
             })
         },
         handleReset() {
             this.unshippedForm = {
-                variety: null,
+                productType: null,
                 inventoryMaterial: null,
                 specifications: null,
                 steelMillId: null,
@@ -411,9 +411,9 @@ export default {
             console.log(this.selectingList, '======选中的未发货明细')
             // 遍历选中的未发货明细
             // this.selectingList.forEach(item => {
-            //     // 判断 shipData 中是否已存在该条数据（可根据唯一字段判断，这里假设用 variety+inventoryMaterial+specifications+steelMill+warehouse 组合判断）
+            //     // 判断 shipData 中是否已存在该条数据（可根据唯一字段判断，这里假设用 productType+inventoryMaterial+specifications+steelMill+warehouse 组合判断）
             //     const exists = this.shipData.some(row =>
-            //         row.variety === item.variety &&
+            //         row.productType === item.productType &&
             //         row.inventoryMaterial === item.inventoryMaterial &&
             //         row.specifications === item.specifications &&
             //         row.steelMill === item.steelMill &&

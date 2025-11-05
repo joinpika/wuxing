@@ -33,8 +33,8 @@
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" @click="handleSubmit">新增发货</el-button>
-            <el-button type="primary" @click="handleExport">导出</el-button>
+            <el-button type="primary" icon="el-icon-plus" @click="handleSubmit" class="form-btn">新增发货</el-button>
+            <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%">
@@ -55,9 +55,9 @@
                 <el-table-column label="操作" fixed="right" align="center" width="250">
                     <template slot-scope="scope">
                         <el-button type="text">发货详情</el-button>
-                        <el-button type="text">编辑</el-button>
-                        <el-button type="text">打印</el-button>
+                        <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
                         <el-button type="text">订单详情</el-button>
+                        <el-button type="text">打印</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -89,22 +89,22 @@ export default {
             companyOptions: [],
             projectOptions: [],
             tableData: [
-                // {
-                //     deliveryDate: '2023-01-01',
-                //     deliveryNo: '202301010001',
-                //     totalQuantity: 10,
-                //     totalWeight: 100,
-                //     customerName: '客户1',
-                //     ourCompany: '本方单位1',
-                //     projectName: '项目1',
-                //     totalOrderQuantity: 20,
-                //     totalOrderWeight: 200,
-                //     totalOrderAmount: 1000,
-                //     salesOrderNo: '202301010001',
-                //     departmentName: '业务部门1',
-                //     salesman: '业务员1',
-                //     updatedBy: '操作人1'
-                // },
+                {
+                    deliveryDate: '2023-01-01',
+                    deliveryNo: '202301010001',
+                    totalQuantity: 10,
+                    totalWeight: 100,
+                    customerName: '客户1',
+                    ourCompany: '本方单位1',
+                    projectName: '项目1',
+                    totalOrderQuantity: 20,
+                    totalOrderWeight: 200,
+                    totalOrderAmount: 1000,
+                    salesOrderNo: '202301010001',
+                    departmentName: '业务部门1',
+                    salesman: '业务员1',
+                    updatedBy: '操作人1'
+                },
             ]
         };
     },
@@ -134,8 +134,8 @@ export default {
             listSalesDelivery(this.searchForm).then(res => {
                 console.log(res, '========销售发货主列表')
                 if (res.code == 200) {
-                    this.tableData = res.rows
-                    this.total = res.total
+                    // this.tableData = res.rows
+                    // this.total = res.total
                 }
             })
         },
@@ -183,6 +183,18 @@ export default {
                 //     ourCompany: this.searchForm.ourCompany,
                 //     projectName: this.searchForm.projectName,
                 //     deliveryDate: this.searchForm.deliveryDate,
+                // }
+            })
+        },
+        handleEdit(row) {
+            this.$router.push({
+                path: '/salesOthers/shipped',
+                // query: {
+                //     salesOrderNo: row.salesOrderNo,
+                //     customerName: row.customerName,
+                //     ourCompany: row.ourCompany,
+                //     projectName: row.projectName,
+                //     deliveryDate: row.deliveryDate,
                 // }
             })
         }
