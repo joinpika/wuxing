@@ -14,9 +14,9 @@
                 <div class="file-info">
                     <span class="file-name">{{ fileName || getFileName(imageUrl) }}</span>
                     <el-button-group>
-                        <el-button size="mini" type="text" @click="handlePreview">
+                        <!-- <el-button size="mini" type="text" @click="handlePreview">
                             <i class="el-icon-view"></i>
-                        </el-button>
+                        </el-button> -->
                         <el-button size="mini" type="text" @click="beforeRemove">
                             <i class="el-icon-delete"></i>
                         </el-button>

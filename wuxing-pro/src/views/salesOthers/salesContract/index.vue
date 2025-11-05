@@ -36,7 +36,7 @@
         <!-- 产品信息表格 -->
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-                <el-table-column prop="contractNo" label="合同编号" align="center" />
+                <el-table-column prop="contractNo" label="合同编号" align="center" width="180" />
                 <el-table-column prop="deptName" label="本方公司" align="center" />
                 <el-table-column prop="customerName" label="客户名称" width="150" align="center" />
                 <el-table-column prop="frameContract" label="是否框架合同" align="center" width="150">
@@ -49,7 +49,7 @@
                         {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
                     </template>
                 </el-table-column>
-                <el-table-column prop="createTime" label="创建日期" lign="center" />
+                <el-table-column prop="createTime" label="创建日期" lign="center" width="180" />
                 <el-table-column prop="createByName" label="创建人" align="center" />
                 <el-table-column label="操作" width="350" fixed="right" align="center">
                     <template slot-scope="scope">
@@ -111,9 +111,17 @@
                     </el-col>
                 </el-row>
                 <el-row>
-                    <el-col :span="24">
+                    <el-col :span="12">
                         <el-form-item label="合同附件：" prop="fileContract">
                             <single-upload v-model="dialogForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                        <el-form-item label="是否是框架合同：" prop="frameContract">
+                            <el-radio-group v-model="dialogForm.frameContract">
+                                <el-radio label="1">是</el-radio>
+                                <el-radio label="0">否</el-radio>
+                            </el-radio-group>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -195,6 +203,7 @@ export default {
                 effectiveDate: '',
                 expirationDate: '',
                 introduction: '',
+                frameContract: '1',
             },
             dialogTitle: '',
             dialogVisible: false,
@@ -231,10 +240,10 @@ export default {
         getList() {
             listBusSalesOrderContract(this.searchForm).then(res => {
                 console.log(res, '====主表')
-                // if (res.code === 200) {
-                //     this.tableData = res.rows
-                //     this.total = res.total
-                // }
+                if (res.code === 200) {
+                    this.tableData = res.rows
+                    this.total = res.total
+                }
             })
         },
         // 重置搜索条件
@@ -250,12 +259,13 @@ export default {
         handleSubmit() {
             console.log(this.dialogForm.fileContract, '====')
             let params = {
-                handleSubmit: this.dialogForm.handleSubmit,
+                contractNo: this.dialogForm.contractNo,
                 deptId: this.dialogForm.deptId,
                 customerId: this.dialogForm.customerId,
                 effectiveDate: this.dialogForm.effectiveDate,
                 expirationDate: this.dialogForm.expirationDate,
                 introduction: this.dialogForm.introduction,
+                frameContract: Number(this.dialogForm.frameContract),
                 fileId: this.dialogForm.fileContract.id,
                 fileName: this.dialogForm.fileContract.fileName,
             }
@@ -263,6 +273,7 @@ export default {
                 addBusSalesOrderContract(params).then(res => {
                     if (res.code === 200) {
                         this.$message.success('新增成功')
+                        this.handleClose()
                         this.getList()
                     }
                 })
@@ -271,6 +282,7 @@ export default {
                 updateBusSalesOrderContract(params).then(res => {
                     if (res.code === 200) {
                         this.$message.success('更新成功')
+                        this.handleClose()
                         this.getList()
                     }
                 })
@@ -291,6 +303,7 @@ export default {
                 effectiveDate: '',
                 expirationDate: '',
                 introduction: '',
+                frameContract: '1',
             }
         },
         handleUpload() {
