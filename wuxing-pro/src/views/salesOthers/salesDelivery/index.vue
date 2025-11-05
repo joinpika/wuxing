@@ -34,7 +34,7 @@
         </div>
         <div class="form-function">
             <el-button type="primary" @click="handleSubmit">新增发货</el-button>
-            <el-button type="primary">导出</el-button>
+            <el-button type="primary" @click="handleExport">导出</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%">
@@ -87,16 +87,7 @@ export default {
             },
             total: 0,
             companyOptions: [],
-            projectOptions: [
-                // {
-                //     value: '1',
-                //     label: '项目1'
-                // },
-                // {
-                //     value: '2',
-                //     label: '项目2'
-                // }
-            ],
+            projectOptions: [],
             tableData: [
                 // {
                 //     deliveryDate: '2023-01-01',
@@ -143,8 +134,8 @@ export default {
             listSalesDelivery(this.searchForm).then(res => {
                 console.log(res, '========销售发货主列表')
                 if (res.code == 200) {
-                    // this.tableData = res.rows
-                    // this.total = res.total
+                    this.tableData = res.rows
+                    this.total = res.total
                 }
             })
         },
@@ -170,6 +161,11 @@ export default {
         },
         handleSelectionChange(val) {
             this.multipleSelection = val;
+        },
+        handleExport() {
+            this.download('bus/salesDelivery/export', {
+                ...this.searchForm
+            }, `salesDelivery_${new Date().getTime()}.xlsx`)
         },
         handleSubmit() {
             // if (this.multipleSelection.length == 0) {

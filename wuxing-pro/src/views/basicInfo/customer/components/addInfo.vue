@@ -130,7 +130,7 @@
                     </el-table-column>
                     <el-table-column prop="projectId" label="项目名称">
                         <template slot-scope="scope">
-                            <el-select v-model="scope.row.projectId" clearable placeholder="请选择" class="form-input">
+                            <el-select v-model="scope.row.projectId" clearable placeholder="请选择">
                                 <el-option v-for="item in projectList" :key="item.id" :label="item.projectName"
                                     :value="item.id">
                                 </el-option>
@@ -150,15 +150,15 @@
                 </el-table>
             </el-form>
             <div slot="footer" class="dialog-footer" style="text-align: center;">
-                <el-button @click="handleClose">取消</el-button>
-                <el-button type="primary" @click="submitForm">确定</el-button>
+                <el-button @click="handleClose" class="form-btn">取消</el-button>
+                <el-button type="primary" @click="submitForm" class="form-btn">确定</el-button>
             </div>
         </el-dialog>
     </div>
 </template>
 <script>
 import { addCustomer, updateCustomer, } from '@/api/bus/customer.js'
-import { listProjectAll } from '@/api/bus/index.js'
+import { listProjectAll, listCustomerAll } from '@/api/bus/index.js'
 export default {
     data() {
         return {
@@ -179,14 +179,7 @@ export default {
                 empInterestRuleType: null,
                 interestRate: null,
                 empInterestRate: null,
-                shipData: [
-                    {
-                        shippingAddress: '2023-01-01',
-                        // projectName: '',
-                        shipRequirements: '发货要求1',
-                        projectId: null,
-                    }
-                ],
+                shipData: [],
             },
             optionsInterest: [
                 { value: 1, label: '按年' },
@@ -201,7 +194,6 @@ export default {
             currentProduct: {},
             dialogTitle: '',
             customerOptions: [],
-
             formRules: {
                 //     productCode: [
                 //         { required: true, message: '请输入仓库名称', trigger: 'blur' }

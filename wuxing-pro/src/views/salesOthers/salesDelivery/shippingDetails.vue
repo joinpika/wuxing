@@ -4,19 +4,23 @@
         <div class="form-head">
             <el-form :inline="true" :model="searchForm" label-width="150px">
                 <el-form-item label="客户名称：">
-                    <el-select v-model="searchForm.customerId" disabled placeholder="请选择" class="form-input">
-                        <el-option v-for="item in customerOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                    <!-- disabled -->
+                    <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+                        <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                            :value="item.id">
+                        </el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="项目名称：">
-                    <el-select v-model="searchForm.projectId" disabled placeholder="请选择" class="form-input">
-                        <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                    <!-- disabled -->
+                    <el-select v-model="searchForm.projectId" placeholder="请选择" class="form-input">
+                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                            :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="销售单号：">
-                    <el-select v-model="searchForm.salesOrderId" disabled placeholder="请选择" class="form-input">
+                    <!-- disabled -->
+                    <el-select v-model="searchForm.salesOrderId" placeholder="请选择" class="form-input">
                         <el-option v-for="item in salesOrderOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -31,7 +35,7 @@
                 </el-form-item>
                 <el-form-item label="物流公司：">
                     <el-select v-model="searchForm.logisticsCompany" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in companyOptions" :key="item.value" :label="item.label"
+                        <el-option v-for="item in logisticsOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
                 </el-form-item>
@@ -54,7 +58,7 @@
         </div>
         <div class="form-table">
             <h4 class="mb-10">发货明细</h4>
-            <el-table :data="shipData" style="width: 100%" :header-cell-style="{ background: '#f5f7fa' }">
+            <el-table :data="shipData" style="width: 100%" show-summary  :header-cell-style="{ background: '#f5f7fa' }">
                 <el-table-column label="序号" width="60" align="center" type="index" />
                 <el-table-column label="品种" align="center" prop="variety" />
                 <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
@@ -150,14 +154,16 @@
             </div>
         </div>
         <div class="form-submit">
-            <el-button type="info" class="mb-10 mr-10">返回</el-button>
+            <el-button class="mb-10 mr-10 form-btn">返回</el-button>
             <el-button type="primary" class="mb-10" @click="handleSubmit">确认发货</el-button>
         </div>
     </div>
 </template>
 <script>
 import { listSalesDetails, addSalesDelivery } from "@/api/bus/salesDelivery";  // 未发货明细
-import { listSteelMillAll } from '@/api/bus/index.js'        // 钢厂
+import { listSteelMillAll, listCustomerAll, listProjectAll } from '@/api/bus/index.js' 
+import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
+
 export default {
     data() {
         return {
@@ -185,26 +191,14 @@ export default {
                 pageSize: 10,
             },
             total: 0,
-            customerOptions: [
-                { value: '1', label: '客户1' },
-                { value: '2', label: '客户2' },
-                { value: '3', label: '客户3' }
-            ],
-            projectOptions: [
-                { value: '1', label: '项目1' },
-                { value: '2', label: '项目2' },
-                { value: '3', label: '项目3' }
-            ],
+            customerOptions: [],
+            projectOptions: [],
             salesOrderOptions: [
                 { value: '1', label: '销售单1' },
                 { value: '2', label: '销售单2' },
                 { value: '3', label: '销售单3' }
             ],
-            companyOptions: [
-                { value: '1', label: '物流公司1' },
-                { value: '2', label: '物流公司2' },
-                { value: '3', label: '物流公司3' }
-            ],
+            logisticsOptions: [],
             varietyOptions: [
                 { value: '1', label: '品种1' },
                 { value: '2', label: '品种2' },
@@ -314,6 +308,9 @@ export default {
     },
     created() {
         this.getMill()
+        this.getCustomerList()
+        this.getProject()
+        this.getLogistics()
     },
     methods: {
         getMill() {
@@ -321,6 +318,30 @@ export default {
                 console.log(res, '======res钢厂')
                 if (res.code == 200) {
                     this.steelMillList = res.rows.items
+                }
+            })
+        },
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
+                }
+            })
+        },
+        getProject() {
+            listProjectAll().then(res => {
+                console.log(res, '========项目名称')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows
+                }
+            })
+        },
+        getLogistics() {
+            listBusLogisticsCompany().then(res => {
+                console.log(res, '======res物流公司')
+                if (res.code == 200) {
+                    this.logisticsOptions = res.rows
                 }
             })
         },

@@ -91,7 +91,6 @@ export function listUserNameByIds(data) {
 }
 
 // 根据本方公司id 查询下属部门
-
 export function listDeptByCompanyId(companyId) {
   return request({
     url: '/system/dept/company/child/' + companyId,
