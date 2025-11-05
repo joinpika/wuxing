@@ -98,3 +98,12 @@ export function listDeptByCompanyId(companyId) {
     method: 'get'
   })
 }
+
+// 获取产品销售价格，根据客户id、材质、收获区域
+export function getProductSalesPrice(data) {
+  return request({
+    url: '/bus/salesMarkup/price',
+    method: 'post',
+    data: data
+  })
+}
