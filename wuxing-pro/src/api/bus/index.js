@@ -5,7 +5,7 @@ export function uploadSingle(data) {
   return request({
     url: '/file/upload',
     method: 'post',
-    data: data,
+    data: data
   })
 }
 
@@ -30,6 +30,14 @@ export function listSteelMillAll() {
 export function listOurCompanyAll() {
   return request({
     url: '/system/dept/company',
+    method: 'get'
+  })
+}
+
+// 查询所有员工
+export function listAllEmployees() {
+  return request({
+    url: '/system/user/all',
     method: 'get'
   })
 }
