@@ -85,12 +85,12 @@
            <el-col :span="12">
             <span class="form-gray">是否需要开票:</span>是
           </el-col>
-        </el-row> 
+        </el-row>
       </div>-->
       <!-- 单位信息模块 -->
       <p>单位信息</p>
       <div class="form-desc">
-        <div class="mr-20"><el-avatar :size="40" :src="circleUrl"></el-avatar></div>
+        <div class="mr-20"><el-avatar :size="40" :src="circleUrl" /></div>
         <div style="width:100%">
           <p class="form-bold p-title">销售订单流水：05295209452409854098409</p>
           <el-row>
@@ -175,7 +175,7 @@
         <el-col :span="6">
           <div class="form-shipment">
             <div class="ship-title">
-              <div class="title-line"></div>
+              <div class="title-line" />
               <div>发货情况</div>
             </div>
             <div class="mt-20">
@@ -186,7 +186,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">总订单重量</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="8">
@@ -195,7 +195,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">已发货重量</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="8">
@@ -204,7 +204,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">未发货重量</div>
                     </div>
-                    <div class="ship-line-write"></div>
+                    <div class="ship-line-write" />
                   </div>
                 </el-col>
               </el-row>
@@ -214,7 +214,7 @@
         <el-col :span="18">
           <div class="form-finance">
             <div class="ship-title">
-              <div class="title-line"></div>
+              <div class="title-line" />
               <div>财务情况</div>
             </div>
             <div class="mt-20">
@@ -225,7 +225,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">订单总金额</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -234,7 +234,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">总结算重量</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -243,7 +243,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">总结算金额</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -252,7 +252,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">已开票金额</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -261,7 +261,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">剩余开票金额</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -270,7 +270,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">物流运费金额</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -279,7 +279,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">客户违约金金额</div>
                     </div>
-                    <div class="ship-line"></div>
+                    <div class="ship-line" />
                   </div>
                 </el-col>
                 <el-col :span="3">
@@ -288,7 +288,7 @@
                       <div class="mb-10">800</div>
                       <div class="form-gray ship-font">业务员滞纳金额</div>
                     </div>
-                    <div class="ship-line-write"></div>
+                    <div class="ship-line-write" />
                   </div>
                 </el-col>
               </el-row>
@@ -301,53 +301,57 @@
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="基础信息" name="first">
           <div class="ship-title mt-10 mb-10">
-            <div class="title-line"></div>
+            <div class="title-line" />
             <div>产品明细</div>
           </div>
           <div class="detail-form mt-10 mb-10">
-            <el-button type="primary" class="mr-10">转采购</el-button>
+            <el-button
+              type="primary"
+              class="mr-10"
+              @click="handleToBuy"
+            >转采购</el-button>
             <el-button class="mr-10">生成产品清单</el-button>
             <el-button class="mr-10">解冻库存</el-button>
           </div>
-          <el-table :data="tableData" style="width: 100%">
+          <el-table :data="tableData" style="width: 100%" @selection-change="handleOwnedSelectionChange">
             <el-table-column type="selection" align="center" width="55" />
-            <el-table-column prop="date" align="center" label="品种" width="180" />
-            <el-table-column prop="name" align="center" label="库存材质" width="180" />
-            <el-table-column prop="address" align="center" label="合同材质" />
-            <el-table-column prop="address" align="center" label="规格" />
-            <el-table-column prop="address" align="center" label="米数" />
-            <el-table-column prop="address" align="center" label="钢厂" />
-            <el-table-column prop="address" align="center" label="仓库" />
-            <el-table-column prop="address" align="center" label="件重" />
-            <el-table-column prop="address" align="center" label="件数" />
-            <el-table-column prop="address" align="center" label="重量" />
-            <el-table-column prop="address" align="center" label="已发货重量" width="150" />
-            <el-table-column prop="address" align="center" label="剩余发货重量" width="150" />
-            <el-table-column prop="address" align="center" label="结算总重量" width="150" />
-            <el-table-column prop="address" align="center" label="结算总金额" width="150" />
-            <el-table-column prop="address" align="center" label="已开票重量" width="150" />
-            <el-table-column prop="address" align="center" label="已开票总金额" width="150" />
-            <el-table-column prop="address" align="center" label="剩余开票重量" width="150" />
-            <el-table-column prop="address" align="center" label="剩余开票总金额" width="150" />
-            <el-table-column prop="address" align="center" label="销售参考单价/元" width="150" />
-            <el-table-column prop="address" align="center" label="销售单价/元" width="150" />
-            <el-table-column prop="address" align="center" label="总价/元" width="150" />
-            <el-table-column prop="address" align="center" label="采购成本单价" width="150" />
-            <el-table-column prop="address" align="center" label="采购成本总价" width="150" />
-            <el-table-column prop="address" align="center" label="物流结算运价" width="150" />
-            <el-table-column prop="address" align="center" label="运价总金额" width="150" />
-            <el-table-column prop="address" align="center" label="销售参考利润单价" width="150" />
-            <el-table-column prop="address" align="center" label="销售参考利润" width="150" />
-            <el-table-column prop="address" align="center" label="参考区域+钢厂" width="150" />
-            <el-table-column prop="address" align="center" label="每日400E网价" width="150" />
-            <el-table-column prop="address" align="center" label="极差" width="150" />
-            <el-table-column prop="address" align="center" label="销售加价" width="150" />
-            <el-table-column prop="address" align="center" label="销售发货运费" fixed="right" width="150" />
+            <el-table-column prop="productType" align="center" label="品种" width="180" />
+            <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="180" />
+            <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+            <el-table-column prop="specification" align="center" label="规格" />
+            <el-table-column prop="lengthMeters" align="center" label="米数" />
+            <el-table-column prop="steelMill" align="center" label="钢厂" />
+            <el-table-column prop="warehouse" align="center" label="仓库" />
+            <el-table-column prop="pieceWeight" align="center" label="件重" />
+            <el-table-column prop="pieceCount" align="center" label="件数" />
+            <el-table-column prop="weight" align="center" label="重量" />
+            <el-table-column prop="shippedWeight" align="center" label="已发货重量" width="150" />
+            <el-table-column prop="remainingShippedWeight" align="center" label="剩余发货重量" width="150" />
+            <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" width="150" />
+            <el-table-column prop="settledTotalAmount" align="center" label="结算总金额" width="150" />
+            <el-table-column prop="invoicedWeight" align="center" label="已开票重量" width="150" />
+            <el-table-column prop="invoicedTotalAmount" align="center" label="已开票总金额" width="150" />
+            <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" width="150" />
+            <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" width="150" />
+            <el-table-column prop="salesRefPrice" align="center" label="销售参考单价/元" width="150" />
+            <el-table-column prop="salesPrice" align="center" label="销售单价/元" width="150" />
+            <el-table-column prop="totalPrice" align="center" label="总价/元" width="150" />
+            <el-table-column prop="purchaseCostUnit" align="center" label="采购成本单价" width="150" />
+            <el-table-column prop="purchaseCostTotal" align="center" label="采购成本总价" width="150" />
+            <el-table-column prop="logisticsUnitPrice" align="center" label="物流结算运价" width="150" />
+            <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" />
+            <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" />
+            <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
+            <el-table-column prop="refRegionSteelMill" align="center" label="参考区域+钢厂" width="150" />
+            <el-table-column prop="daily400EPrice" align="center" label="每日400E网价" width="150" />
+            <el-table-column prop="priceGap" align="center" label="极差" width="150" />
+            <el-table-column prop="salesMarkup" align="center" label="销售加价" width="150" />
+            <el-table-column prop="shippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="合同信息" name="second">
           <div class="ship-title mt-10 mb-10">
-            <div class="title-line"></div>
+            <div class="title-line" />
             <div>合同附件</div>
           </div>
           <div class="mt-10 mb-10 file-form">
@@ -399,44 +403,127 @@
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="结算记录" name="fourth">
-
-        </el-tab-pane>
-        <el-tab-pane label="开票记录" name="five">
-
-        </el-tab-pane>
-        <el-tab-pane label="订单变更记录" name="six">
-
-        </el-tab-pane>
-        <el-tab-pane label="客户滞纳金" name="seven">
-
-        </el-tab-pane>
-        <el-tab-pane label="业务员滞纳金" name="eight">
-
-        </el-tab-pane>
-        <el-tab-pane label="销售退货" name="nine">
-
-        </el-tab-pane>
+        <el-tab-pane label="结算记录" name="fourth" />
+        <el-tab-pane label="开票记录" name="five" />
+        <el-tab-pane label="订单变更记录" name="six" />
+        <el-tab-pane label="客户滞纳金" name="seven" />
+        <el-tab-pane label="业务员滞纳金" name="eight" />
+        <el-tab-pane label="销售退货" name="nine" />
       </el-tabs>
     </div>
+
+    <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
+      <el-table :data="addedItems" style="width: 100%">
+
+        <el-table-column prop="productType" label="品种" align="center" />
+        <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="lengthMeters" label="米数" align="center" />
+        <el-table-column prop="steelMill" label="钢厂" align="center" />
+        <el-table-column prop="warehouse" label="仓库" align="center" />
+        <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
+        <el-table-column prop="pieceCount" label="件数" width="120" align="center" />
+        <el-table-column prop="weight" label="重量" width="120" align="center" />
+        <!-- 件数（可编辑） -->
+        <el-table-column label="需采购件数" align="center" width="100px">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" />
+          </template>
+        </el-table-column>
+        <!-- 重量（可编辑） -->
+        <el-table-column label="需采购重量" align="center">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.lockWeight" type="number" placeholder="请输入重量" />
+          </template>
+        </el-table-column>
+
+      </el-table>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
+
 <script>
 export default {
   data() {
     return {
-      circleUrl: "https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png",
+      dialogVisible: false,
+      selectedOwnedRows: [], // 自有库存选中的行
+      circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
       activeName: 'first',
-      tableData: [{
-        date: '2016-05-02',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-04',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1517 弄'
-      }, {
-      }],
+      tableData: [
+        {
+          productType: '螺纹',
+          inventoryMaterial: 'HRB400E',
+          contractMaterial: '合同材质A',
+          specification: 'Φ20',
+          lengthMeters: 9,
+          steelMill: '宝武集团',
+          warehouse: '仓库1',
+          pieceWeight: 2.2,
+          pieceCount: 100,
+          weight: 220,
+          shippedWeight: 150,
+          remainingShippedWeight: 70,
+          settledTotalWeight: 200,
+          settledTotalAmount: '200000元',
+          invoicedWeight: 180,
+          invoicedTotalAmount: '180000元',
+          remainingInvoicedWeight: 20,
+          remainingInvoicedAmount: '20000元',
+          salesRefPrice: 1200,
+          salesPrice: 1250,
+          totalPrice: '125000元',
+          purchaseCostUnit: 950,
+          purchaseCostTotal: '95000元',
+          logisticsUnitPrice: 50,
+          logisticsTotalAmount: '5000元',
+          salesRefProfitUnit: 250,
+          salesRefProfit: '25000元',
+          refRegionSteelMill: '华东/宝武',
+          daily400EPrice: 860,
+          priceGap: 10,
+          salesMarkup: 700,
+          shippingFee: '3000元'
+        },
+        {
+          productType: '盘螺',
+          inventoryMaterial: 'HRB400',
+          contractMaterial: '合同材质B',
+          specification: 'Φ8',
+          lengthMeters: 100,
+          steelMill: '沙钢',
+          warehouse: '仓库2',
+          pieceWeight: 1.5,
+          pieceCount: 200,
+          weight: 300,
+          shippedWeight: 200,
+          remainingShippedWeight: 100,
+          settledTotalWeight: 280,
+          settledTotalAmount: '280000元',
+          invoicedWeight: 260,
+          invoicedTotalAmount: '260000元',
+          remainingInvoicedWeight: 20,
+          remainingInvoicedAmount: '20000元',
+          salesRefPrice: 1100,
+          salesPrice: 1150,
+          totalPrice: '230000元',
+          purchaseCostUnit: 900,
+          purchaseCostTotal: '180000元',
+          logisticsUnitPrice: 60,
+          logisticsTotalAmount: '12000元',
+          salesRefProfitUnit: 200,
+          salesRefProfit: '40000元',
+          refRegionSteelMill: '华南/沙钢',
+          daily400EPrice: 850,
+          priceGap: 8,
+          salesMarkup: 600,
+          shippingFee: '4000元'
+        }
+      ],
       tableContractData: [{
         date: '2016-05-02',
         name: '王小虎',
@@ -450,16 +537,42 @@ export default {
         weight: '1000kg',
         amount: '10000元'
       }, {
-      }],
+      }]
     }
   },
   methods: {
     handleClick(tab, event) {
-      console.log(tab, event);
+      console.log(tab, event)
+    },
+    // 选中自有库存行变化
+    handleOwnedSelectionChange(val) {
+      console.log('val :>> ', val)
+      this.selectedOwnedRows = val || []
+    },
+    // 转采购
+    handleToBuy() {
+      if (!this.selectedOwnedRows || this.selectedOwnedRows.length === 0) {
+        this.$message.warning('请先选择要加入的产品')
+        return
+      }
+      /* 1. 把这次选中的完整数据一次性赋给 addedItems */
+      this.addedItems = JSON.parse(JSON.stringify(this.selectedOwnedRows))
+      // 深拷贝 + 默认赋值
+      this.addedItems = this.selectedOwnedRows.map(row => ({
+        ...JSON.parse(JSON.stringify(row)), // 先完整复制
+        lockQuantity: row.pieceCount, // 需采购件数默认=件数
+        lockWeight: row.weight // 需采购重量默认=重量
+      }))
+      /* 2. 打开弹窗 */
+      this.dialogVisible = true
+    },
+    handleClose() {
+      this.dialogVisible = false
     }
   }
 }
 </script>
+
 <style scoped>
 .mb-10 {
   margin-bottom: 10px;
@@ -524,7 +637,6 @@ export default {
   border-radius: 10px;
   margin-bottom: 10px;
 }
-
 
 .form-desc {
   padding: 0 10px;

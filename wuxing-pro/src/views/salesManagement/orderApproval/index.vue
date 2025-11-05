@@ -191,7 +191,21 @@
       <el-button type="primary" @click="saveOrder">通过</el-button>
       <el-button @click="cancelEdit">返回</el-button>
     </div>
+
+    <el-dialog title="审批" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
+      <p>您已选择审批同意，是否确认</p>
+      <el-form :model="confirmData">
+        <el-form-item label="审批意见" prop="approvalComment">
+          <el-input v-model="confirmData.approvalComment" type="textarea" placeholder="请输入审批意见" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
+
 </template>
 
 <script>
@@ -199,7 +213,11 @@ export default {
   name: 'ApprovalDetail',
   data() {
     return {
+      dialogVisible: false,
       imageList: [],
+      confirmData: {
+        approvalComment: '11111'
+      },
       productList: [
         {
           index: 1,
@@ -241,11 +259,28 @@ export default {
     }
   },
   methods: {
+    handleClose() {
+      this.dialogVisible = false
+    },
+    cancelEdit() {
+      this.$router.push({ path: 'salesManagement/orderInventory' })
+    },
+    rejectOrder() {
+      this.$message.info('订单已拒绝')
+    },
     submitUpload() {
       // 这里可以添加图片上传的逻辑
       console.log('开始上传图片:', this.imageList)
       // 模拟上传成功
       this.$message.success('图片上传成功')
+    },
+    saveOrder() {
+      this.dialogVisible = true
+    },
+    submitForm() {
+      // 提交审批意见
+      this.dialogVisible = false
+      this.$message.success('审批已提交')
     }
   }
 }
