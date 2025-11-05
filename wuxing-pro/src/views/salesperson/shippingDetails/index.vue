@@ -1,120 +1,251 @@
 <template>
   <div class="app-container">
     <!-- 搜索表单 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="90px">
-      <el-form-item label="业务员姓名:" prop="salespersonName">
-        <el-select v-model="queryParams.salespersonName" placeholder="1" clearable style="width: 150px">
-          <el-option label="1" value="1"></el-option>
-          <el-option label="张三" value="张三"></el-option>
-          <el-option label="李四" value="李四"></el-option>
-        </el-select>
+    <el-form
+      v-show="showSearch"
+      ref="queryForm"
+      :model="queryParams"
+      size="small"
+      :inline="true"
+      label-width="90px"
+    >
+      <el-form-item label="业务员姓名:" prop="salesmanName">
+        <el-input
+          v-model="queryParams.salesmanName"
+          placeholder="请输入业务员姓名"
+          clearable
+          style="width: 150px"
+        />
       </el-form-item>
       <el-form-item label="客户名称:" prop="customerName">
-        <el-select v-model="queryParams.customerName" placeholder="1" clearable style="width: 150px">
-          <el-option label="1" value="1"></el-option>
-          <el-option label="客户A" value="客户A"></el-option>
-          <el-option label="客户B" value="客户B"></el-option>
+        <el-select
+          v-model="queryParams.customerName"
+          placeholder="请选择客户"
+          clearable
+          style="width: 150px"
+        >
+          <el-option
+            v-for="item in customerOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="项目名称:" prop="projectName">
-        <el-select v-model="queryParams.projectName" placeholder="1" clearable style="width: 150px">
-          <el-option label="1" value="1"></el-option>
-          <el-option label="项目A" value="项目A"></el-option>
-          <el-option label="项目B" value="项目B"></el-option>
+        <el-select
+          v-model="queryParams.projectName"
+          placeholder="请选择项目"
+          clearable
+          style="width: 150px"
+        >
+          <el-option
+            v-for="item in projectOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
         </el-select>
       </el-form-item>
-      <el-form-item label="产品名称:" prop="productName">
-        <el-select v-model="queryParams.productName" placeholder="1" clearable style="width: 150px">
-          <el-option label="1" value="1"></el-option>
-          <el-option label="产品A" value="产品A"></el-option>
-          <el-option label="产品B" value="产品B"></el-option>
+      <el-form-item label="品种:" prop="productId">
+        <el-select
+          v-model="queryParams.productId"
+          placeholder="请选择品种"
+          clearable
+          style="width: 150px"
+        >
+          <el-option
+            v-for="item in productOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
         </el-select>
       </el-form-item>
-      <el-form-item label="时间:" prop="timeRange">
-        <el-date-picker v-model="dispatchTimeDown" style="width: 240px" value-format="timestamp" type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker>
+      <el-form-item label="结算日期:" prop="settleDate">
+        <el-date-picker
+          v-model="settleDateRange"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        />
       </el-form-item>
-      <el-form-item class="earchBox" label="登记状态:">
-        <el-select v-model="queryParams.isServiceJiesuan" placeholder="请选择" clearable style="width: 240px">
-          <el-option v-for="item in statusOption" :key="item.value" :label="item.label" :value="item.value" />
+      <el-form-item label="提成登记:" prop="commissionStatus">
+        <el-select
+          v-model="queryParams.commissionStatus"
+          placeholder="请选择状态"
+          clearable
+          style="width: 150px"
+        >
+          <el-option label="未登记" :value="0" />
+          <el-option label="已登记" :value="1" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="设计费登记:" prop="designFeeStatus">
+        <el-select
+          v-model="queryParams.designFeeStatus"
+          placeholder="请选择状态"
+          clearable
+          style="width: 150px"
+        >
+          <el-option label="未登记" :value="0" />
+          <el-option label="已登记" :value="1" />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
     <!-- 操作按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-download" size="mini" @click="handleExport">导出</el-button>
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          >导出</el-button
+        >
       </el-col>
       <!-- <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="shippingList" border style="width: 100%">
-      <el-table-column label="业务员姓名" align="center" prop="salespersonName"  />
-      <el-table-column label="部门" align="center" prop="department"  />
-      <el-table-column label="公司" align="center" prop="company"  />
+    <el-table
+      v-loading="loading"
+      :data="shippingList"
+      border
+      style="width: 100%"
+    >
+      <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
+      <el-table-column label="部门" align="center" prop="departmentName" />
+      <el-table-column label="公司" align="center" prop="companyName" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="项目名称" align="center" prop="platformName" />
-      <el-table-column label="品种" align="center" prop="brand" />
-      <el-table-column label="材质" align="center" prop="material"  />
-      <el-table-column label="重量" align="center" prop="weight" />
-      <el-table-column label="类型" align="center" prop="type">
+      <el-table-column label="项目名称" align="center" prop="projectName" />
+      <el-table-column label="品种" align="center" prop="productId" />
+      <el-table-column label="结算重量" align="center" prop="settleWeight" />
+      <el-table-column label="类型" align="center" prop="settleType">
         <template slot-scope="scope">
-          <span v-if="scope.row.type === '实车'" class="success">实车</span>
-          <span v-else-if="scope.row.type === '代车'" class="danger">代车</span>
-          <span v-else >{{ scope.row.type }}</span>
+          <span v-if="scope.row.settleType === 1" class="success">蓝字</span>
+          <span v-else-if="scope.row.settleType === 2" class="danger"
+            >红字</span
+          >
+          <span v-else>{{ scope.row.settleType }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="经算单号" align="center" prop="businessNumber" width="100" />
-      <el-table-column label="经算日期" align="center" prop="businessDate" width="100">
+      <el-table-column
+        label="结算单号"
+        align="center"
+        prop="settleNo"
+        width="100"
+      />
+      <el-table-column
+        label="结算日期"
+        align="center"
+        prop="settleDate"
+        width="100"
+      >
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.businessDate, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="提成登记状态" align="center" prop="businessStatus" width="100">
+      <el-table-column
+        label="提成登记状态"
+        align="center"
+        prop="commissionStatus"
+        width="100"
+      >
         <template slot-scope="scope">
-          <span v-if="scope.row.businessStatus === '已结算'" class="success">已结算</span>
-          <span v-else-if="scope.row.businessStatus === '未结算'" class="warning">未结算</span>
-          <div v-else-if="scope.row.businessStatus === '未确定'" class="danger">未确定</div>
-          <el-tag v-else >{{ scope.row.businessStatus }}</el-tag>
+          <span v-if="scope.row.commissionStatus === 1" class="success"
+            >已登记</span
+          >
+          <span v-else-if="scope.row.commissionStatus === 0" class="warning"
+            >未登记</span
+          >
+          <el-tag v-else>{{ scope.row.commissionStatus }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="设计费登记状态" align="center" prop="designStatus" width="120">
+      <el-table-column
+        label="设计费登记状态"
+        align="center"
+        prop="designFeeStatus"
+        width="120"
+      >
         <template slot-scope="scope">
-          <span v-if="scope.row.designStatus === '已设计'" class="success">已设计</span>
-          <span v-else-if="scope.row.designStatus === '未设计'" class="warning">未设计</span>
-          <span v-else-if="scope.row.designStatus === '未确定'" class="danger">未确定</span>
-          <span v-else >{{ scope.row.designStatus }}</span>
+          <span v-if="scope.row.designFeeStatus === 1" class="success"
+            >已登记</span
+          >
+          <span v-else-if="scope.row.designFeeStatus === 0" class="warning"
+            >未登记</span
+          >
+          <span v-else>{{ scope.row.designFeeStatus }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="佣金登记状态" align="center" prop="otherRequirements" width="120">
+      <el-table-column
+        label="佣金登记状态"
+        align="center"
+        prop="bonusStatus"
+        width="120"
+      >
         <template slot-scope="scope">
-          <span v-if="scope.row.otherRequirements === '已确定'" class="success">已确定</span>
-          <span v-else-if="scope.row.otherRequirements === '未确定'" class="warning">未确定</span>
-          <span v-else class="warning">{{ scope.row.otherRequirements }}</span>
+          <span v-if="scope.row.bonusStatus === 1" class="success">已登记</span>
+          <span v-else-if="scope.row.bonusStatus === 0" class="warning"
+            >未登记</span
+          >
+          <span v-else class="warning">{{ scope.row.bonusStatus }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="其他费用登记状态" align="center" prop="otherRequirements" width="120">
+      <el-table-column
+        label="其他费用登记状态"
+        align="center"
+        prop="otherFeeStatus"
+        width="120"
+      >
         <template slot-scope="scope">
-          <span v-if="scope.row.otherRequirements === '已确定'" class="success">已确定</span>
-          <span v-else-if="scope.row.otherRequirements === '未确定'" class="warning">未确定</span>
-          <span v-else class="warning">{{ scope.row.otherRequirements }}</span>
+          <span v-if="scope.row.otherFeeStatus === 1" class="success"
+            >已登记</span
+          >
+          <span v-else-if="scope.row.otherFeeStatus === 0" class="warning"
+            >未登记</span
+          >
+          <span v-else class="warning">{{ scope.row.otherFeeStatus }}</span>
         </template>
       </el-table-column>
     </el-table>
 
     <!-- 分页 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
 <script>
+import { listSalesmanDelivery } from "@/api/bus/salesmanDelivery.js";
+import { listCustomer } from "@/api/bus/customer.js";
+import { listProjectAll } from "@/api/bus/index.js";
+import { listProduct } from "@/api/bus/product.js";
+
 export default {
-  name: 'ShippingDetails',
+  name: "ShippingDetails",
   data() {
     return {
       // 遮罩层
@@ -129,86 +260,49 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        salespersonName: null,
+        salesmanName: null,
         customerName: null,
         projectName: null,
-        productName: null,
-        timeType: null,
-        timeStatus: null,
+        productId: null,
+        settleDateStart: null,
+        settleDateEnd: null,
+        bonusStatus: null,
+        commissionStatus: null,
+        designFeeStatus: null,
+        otherFeeStatus: null,
       },
       dispatchTimeDown: [],
       statusOption: [
-        { value: '已结算', label: '已结算' },
-        { value: '未结算', label: '未结算' },
-        { value: '未确定', label: '未确定' },
+        { value: "已结算", label: "已结算" },
+        { value: "未结算", label: "未结算" },
+        { value: "未确定", label: "未确定" },
       ],
+      // 动态选项数据
+      customerOptions: [],
+      projectOptions: [],
+      productOptions: [],
     };
   },
   created() {
     this.getList();
+    this.getCustomerOptions();
+    this.getProjectOptions();
+    this.getProductOptions();
   },
   methods: {
     /** 查询发货明细列表 */
     getList() {
       this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.shippingList = [
-          {
-            id: 1,
-            salespersonName: '张三',
-            department: '业务部',
-            company: '青兴',
-            customerName: 'XXX',
-            platformName: 'XXX',
-            brand: '德龙',
-            material: 'HG567',
-            weight: '400',
-            type: '实车',
-            businessNumber: '2938929',
-            businessDate: '2025-08-19',
-            businessStatus: '已结算',
-            designStatus: '已设计',
-            otherRequirements: '已确定',
-          },
-          {
-            id: 2,
-            salespersonName: '张三',
-            department: '业务部',
-            company: '青兴',
-            customerName: 'XXX',
-            platformName: 'XXX',
-            brand: '德龙',
-            material: 'HG568',
-            weight: '400',
-            type: '代车',
-            businessNumber: '2938929',
-            businessDate: '2025-08-19',
-            businessStatus: '未结算',
-            designStatus: '未设计',
-            otherRequirements: '未确定',
-          },
-          {
-            id: 3,
-            salespersonName: '张三',
-            department: '业务部',
-            company: '青兴',
-            customerName: 'XXX',
-            platformName: 'XXX',
-            brand: '德龙',
-            material: 'HG567',
-            weight: '400',
-            type: '代车',
-            businessNumber: '2938929',
-            businessDate: '2025-08-19',
-            businessStatus: '未结算',
-            designStatus: '未确定',
-            otherRequirements: '未确定',
-          },
-        ];
-        this.total = this.shippingList.length;
-        this.loading = false;
-      }, 500);
+      listSalesmanDelivery(this.queryParams)
+        .then((response) => {
+          this.shippingList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取业务员发货明细列表失败:", error);
+          this.loading = false;
+        });
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -217,12 +311,57 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm');
+      this.resetForm("queryForm");
       this.handleQuery();
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.$message.info('导出功能待开发');
+      this.$message.info("导出功能待开发");
+    },
+    /** 获取客户选项 */
+    getCustomerOptions() {
+      listCustomer()
+        .then((response) => {
+          if (response.rows && response.rows.length > 0) {
+            this.customerOptions = response.rows.map((item) => ({
+              label: item.customerName,
+              value: item.customerName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取客户列表失败:", error);
+        });
+    },
+    /** 获取项目选项 */
+    getProjectOptions() {
+      listProjectAll()
+        .then((response) => {
+          if (response.rows && response.rows.length > 0) {
+            this.projectOptions = response.rows.map((item) => ({
+              label: item.projectName,
+              value: item.projectName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取项目列表失败:", error);
+        });
+    },
+    /** 获取品种选项 */
+    getProductOptions() {
+      listProduct()
+        .then((response) => {
+          if (response.rows && response.rows.length > 0) {
+            this.productOptions = response.rows.map((item) => ({
+              label: item.productType,
+              value: item.productType,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取产品列表失败:", error);
+        });
     },
   },
 };
@@ -249,14 +388,13 @@ export default {
   margin-bottom: 10px;
 }
 
-.success{
-  color: #67C23A
+.success {
+  color: #67c23a;
 }
-.warning{
-  color: #E6A23C
-
+.warning {
+  color: #e6a23c;
 }
-.danger{
-  color: #F56C6C
+.danger {
+  color: #f56c6c;
 }
 </style>

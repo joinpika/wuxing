@@ -54,222 +54,172 @@
           <el-button size="small" type="primary" @click="exportPending"
             >导出</el-button
           >
+          <el-button size="small" type="primary" @click="addCompletedItem"
+            >选择供应商</el-button
+          >
+        </div>
+      </div>
+      <el-table
+        ref="pendingTable"
+        :data="pendingList"
+        border
+        style="width: 100%; margin-top: 15px"
+        @selection-change="handlePendingSelectionChange"
+      >
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column prop="variety" label="品种" align="center" />
+        <el-table-column prop="material" label="材质" align="center" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="length" label="米数" align="center" />
+        <el-table-column
+          prop="requiredPieces"
+          label="需采购件数"
+          align="center"
+        />
+        <el-table-column
+          prop="requiredWeight"
+          label="需采购重量"
+          align="center"
+        />
+        <el-table-column prop="costPrice" label="采购成本单价" align="center" />
+        <el-table-column prop="totalPrice" label="采购总价" align="center" />
+      </el-table>
+    </div>
+
+    <!-- 第三部分：已采明细 -->
+    <div class="completed-section" style="margin-top: 30px">
+      <div class="section-header">
+        <h3>已采明细</h3>
+        <div class="header-actions" />
+      </div>
+
+      <!-- 动态生成的已采明细表格 -->
+      <div
+        v-for="(completedTable, index) in completedList"
+        :key="index"
+        class="completed-item"
+        style="margin-bottom: 30px"
+      >
+        <el-table
+          :data="completedTable.items"
+          border
+          style="width: 100%; margin-top: 15px"
+        >
+          <el-table-column
+            type="index"
+            label="序号"
+            width="60"
+            align="center"
+          />
+          <el-table-column prop="variety" label="品种" align="center" />
+          <el-table-column prop="material" label="材质" align="center" />
+          <el-table-column prop="specification" label="规格" align="center" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column
+            prop="requiredPieces"
+            label="已采购件数"
+            align="center"
+          />
+          <el-table-column
+            prop="requiredWeight"
+            label="已采购重量"
+            align="center"
+          />
+          <el-table-column prop="purchasePrice" label="采购价" align="center">
+            <template slot-scope="scope">
+              <el-input
+                v-model="scope.row.purchasePrice"
+                size="mini"
+                placeholder="请输入采购价"
+                @blur="handlePriceEdit(scope.row)"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column prop="totalPrice" label="采购总价" align="center" />
+          <el-table-column
+            prop="costPrice"
+            label="采购成本单价"
+            align="center"
+          />
+          <el-table-column
+            prop="areaSteelMill"
+            label="区域+钢厂"
+            align="center"
+          />
+          <el-table-column
+            prop="basePrice"
+            label="钢铁网400E基价"
+            align="center"
+          />
+          <el-table-column prop="difference" label="极差" align="center" />
+          <el-table-column
+            prop="purchaseMarkup"
+            label="采购加价"
+            align="center"
+          />
+          <el-table-column prop="tenDayRebate" label="旬补差" align="center" />
+          <el-table-column prop="monthRebate" label="月返" align="center" />
+          <el-table-column prop="quarterRebate" label="季度返" align="center" />
+          <el-table-column prop="yearRebate" label="年返" align="center" />
+          <el-table-column
+            prop="transportSubsidy"
+            label="运补"
+            align="center"
+          />
+          <el-table-column prop="other" label="其他" align="center" />
+        </el-table>
+
+        <!-- 每个已采明细表格后面的供应商选择 -->
+        <div
+          class="supplier-selection"
+          style="margin-top: 15px; display: flex; align-items: center"
+        >
+          <span style="margin-right: 10px">选择供应商：</span>
           <el-select
-            v-model="selectedSupplier"
+            v-model="completedTable.selectedSupplier"
             placeholder="选择供应商"
             size="small"
-            style="width: 200px; margin-left: 10px"
+            style="width: 200px"
           >
             <el-option
               v-for="item in supplierOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
-            >
-            </el-option>
+            />
           </el-select>
+          <el-button
+            size="small"
+            type="danger"
+            style="margin-left: 10px"
+            @click="removeCompletedItem(index)"
+          >
+            删除
+          </el-button>
         </div>
       </div>
-      <el-table
-        :data="pendingList"
-        border
-        style="width: 100%; margin-top: 15px"
-      >
-        <el-table-column
-          type="index"
-          label="序号"
-          width="60"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="variety"
-          label="品种"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="material"
-          label="材质"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="specification"
-          label="规格"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="length"
-          label="米数"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="requiredPieces"
-          label="需采购件数"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="requiredWeight"
-          label="需采购重量"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="costPrice"
-          label="采购成本单价"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="totalPrice"
-          label="采购总价"
-          align="center"
-        ></el-table-column>
-      </el-table>
-    </div>
-
-    <!-- 第三部分：已采明细 -->
-    <div class="completed-section" style="margin-top: 30px">
-      <h3>已采明细</h3>
-      <el-table
-        :data="completedList"
-        border
-        style="width: 100%; margin-top: 15px"
-      >
-        <el-table-column
-          type="index"
-          label="序号"
-          width="60"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="variety"
-          label="品种"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="material"
-          label="材质"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="specification"
-          label="规格"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="length"
-          label="米数"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="requiredWeight"
-          label="需采购重量"
-          align="center"
-        ></el-table-column>
-        <el-table-column prop="purchasePrice" label="采购价" align="center">
-          <template slot-scope="scope">
-            <el-input
-              v-model="scope.row.purchasePrice"
-              size="mini"
-              @blur="handlePriceEdit(scope.row)"
-              placeholder="请输入采购价"
-            >
-            </el-input>
-          </template>
-        </el-table-column>
-        <el-table-column
-          prop="totalPrice"
-          label="采购总价"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="costPrice"
-          label="采购成本单价"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="areaSteelMill"
-          label="区域+钢厂"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="basePrice"
-          label="钢铁网400E基价"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="difference"
-          label="极差"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="purchaseMarkup"
-          label="采购加价"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="tenDayRebate"
-          label="旬补差"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="monthRebate"
-          label="月返"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="quarterRebate"
-          label="季度返"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="yearRebate"
-          label="年返"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="transportSubsidy"
-          label="运补"
-          align="center"
-        ></el-table-column>
-        <el-table-column
-          prop="other"
-          label="其他"
-          align="center"
-        ></el-table-column>
-      </el-table>
     </div>
   </div>
 </template>
 
 <script>
 import { parseTime } from "@/utils/ruoyi";
+import { listSteelMill } from "@/api/bus/steelMill.js";
 
 export default {
   name: "ApplyInfo",
   props: {
     detailData: {
       type: Object,
-      default: () => ({
-        deptName: "",
-        customerName: "",
-        salesOrderNo: "",
-        projectName: "",
-        createdBy: "",
-        createdTime: "",
-      }),
+      default: () => ({}),
     },
   },
   data() {
     return {
-      // 文件上传列表
-      fileList: [],
-      // 选择的供应商
-      selectedSupplier: "",
-      // 供应商选项
-      supplierOptions: [
-        { label: "供应商A", value: "1" },
-        { label: "供应商B", value: "2" },
-        { label: "供应商C", value: "3" },
-      ],
-      // 待采明细数据
+      // 基本信息
+      basicInfo: {},
+      // 待采明细列表
       pendingList: [
         {
           variety: "螺纹钢",
@@ -292,30 +242,24 @@ export default {
           totalPrice: 57000,
         },
       ],
-      // 已采明细数据
-      completedList: [
-        {
-          variety: "螺纹钢",
-          material: "HRB400E",
-          specification: "Φ12",
-          length: "12",
-          requiredWeight: 12.5,
-          purchasePrice: 3850,
-          totalPrice: 48125,
-          costPrice: 3800,
-          areaSteelMill: "华东+沙钢",
-          basePrice: 3800,
-          difference: 50,
-          purchaseMarkup: 100,
-          tenDayRebate: 20,
-          monthRebate: 50,
-          quarterRebate: 100,
-          yearRebate: 200,
-          transportSubsidy: 30,
-          other: 10,
-        },
+      // 已采明细列表
+      completedList: [],
+      // 选中的供应商（全局）
+      selectedSupplier: null,
+      // 供应商选项
+      supplierOptions: [
+        { label: "供应商A", value: "1" },
+        { label: "供应商B", value: "2" },
+        { label: "供应商C", value: "3" },
       ],
+      // 上传文件列表
+      fileList: [],
+      // 选中的待采明细行
+      selectedPendingRows: [],
     };
+  },
+  created() {
+    this.getSupplierOptions();
   },
   methods: {
     parseTime(time) {
@@ -348,6 +292,77 @@ export default {
       console.log("编辑采购价:", row);
       // 这里可以添加保存逻辑
     },
+    // 添加已采明细表格
+    addCompletedItem() {
+      if (this.selectedPendingRows.length === 0) {
+        this.$message.warning("请先选择待采明细行");
+        return;
+      }
+      
+      // 将选中的多条待采明细数据作为一个已采明细表格的数据
+      const completedItems = this.selectedPendingRows.map(pendingItem => ({
+        variety: pendingItem.variety,
+        material: pendingItem.material,
+        specification: pendingItem.specification,
+        length: pendingItem.length,
+        requiredPieces: pendingItem.requiredPieces,
+        requiredWeight: pendingItem.requiredWeight,
+        costPrice: pendingItem.costPrice,
+        totalPrice: pendingItem.totalPrice,
+        purchasePrice: pendingItem.costPrice, // 默认采购价等于成本单价
+        areaSteelMill: "",
+        basePrice: 0,
+        difference: 0,
+        purchaseMarkup: 0,
+        tenDayRebate: 0,
+        monthRebate: 0,
+        quarterRebate: 0,
+        yearRebate: 0,
+        transportSubsidy: 0,
+        other: 0,
+      }));
+      
+      // 创建一个新的已采明细表格，包含多条数据
+      const newCompletedTable = {
+        items: completedItems,
+        selectedSupplier: "", // 整个表格共用一个供应商选择
+      };
+      
+      this.completedList.push(newCompletedTable);
+      
+      // 清空选中状态
+      this.$refs.pendingTable.clearSelection();
+      this.selectedPendingRows = [];
+      
+      this.$message.success(`成功添加 ${completedItems.length} 条已采明细到新表格`);
+    },
+    // 删除已采明细表格
+    removeCompletedItem(index) {
+      this.completedList.splice(index, 1);
+    },
+    // 处理待采明细选择变化
+    handlePendingSelectionChange(selection) {
+      this.selectedPendingRows = selection;
+    },
+    /** 获取供应商名称选项 */
+    getSupplierOptions() {
+      listSteelMill({ pageNum: 1, pageSize: 1000 })
+        .then((response) => {
+          this.supplierOptions = response.rows.map((item) => ({
+            label: item.supplierName,
+            value: item.id,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取供应商列表失败:", error);
+          // 备用模拟数据
+          this.supplierOptions = [
+            { label: "马钢", value: "1" },
+            { label: "宝钢", value: "2" },
+            { label: "鞍钢", value: "3" },
+          ];
+        });
+    },
   },
 };
 </script>
@@ -371,13 +386,14 @@ export default {
 
 .section-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: left;
   align-items: center;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
+  margin-left: 10px;
 }
 
 .upload-demo {

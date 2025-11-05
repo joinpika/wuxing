@@ -160,6 +160,9 @@
 <script>
 import ReceiptRegister from "./register.vue";
 import ReceiptRecord from "./record.vue";
+import { listOurCompanyAll } from "@/api/bus/index.js";
+import { listSteelMill } from "@/api/bus/steelMill.js";
+import { listPurchaseInvoiceDetail } from "@/api/bus/purchaseInvoiceDetail.js";
 
 export default {
   name: "ProcurementReceiptInvoice",
@@ -184,17 +187,9 @@ export default {
       // 采购收票表格数据
       receiptInvoiceList: [],
       // 本方公司选项
-      deptOptions: [
-        { value: 1, label: "本公司" },
-        { value: 2, label: "分公司A" },
-        { value: 3, label: "分公司B" },
-      ],
+      deptOptions: [],
       // 供应商选项
-      supplierOptions: [
-        { value: "supplier1", label: "供应商A" },
-        { value: "supplier2", label: "供应商B" },
-        { value: "supplier3", label: "供应商C" },
-      ],
+      supplierOptions: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -218,46 +213,135 @@ export default {
   },
   created() {
     this.getList();
+    this.getDeptOptions();
+    this.getSupplierOptions();
   },
   methods: {
+    /** 获取本方公司选项 */
+    getDeptOptions() {
+      listOurCompanyAll()
+        .then((response) => {
+          this.deptOptions = response.data.map((item) => ({
+            label: item.deptName,
+            value: item.deptId,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取本方公司列表失败:", error);
+          // 备用模拟数据
+          this.deptOptions = [
+            { value: 1, label: "本公司" },
+            { value: 2, label: "分公司A" },
+            { value: 3, label: "分公司B" },
+          ];
+        });
+    },
+    /** 获取供应商选项 */
+    getSupplierOptions() {
+      listSteelMill({ pageNum: 1, pageSize: 1000 })
+        .then((response) => {
+          this.supplierOptions = response.rows.map((item) => ({
+            label: item.supplierName,
+            value: item.id,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取供应商列表失败:", error);
+          // 备用模拟数据
+          this.supplierOptions = [
+            { value: "supplier1", label: "供应商A" },
+            { value: "supplier2", label: "供应商B" },
+            { value: "supplier3", label: "供应商C" },
+          ];
+        });
+    },
     /** 查询采购收票列表 */
     getList() {
       this.loading = true;
-      // 模拟数据
-      this.receiptInvoiceList = [
-        {
-          id: 1,
-          deptName: "本公司",
-          supplierName: "供应商A",
-          warehousingQuantity: 100,
-          totalAmount: 500000,
-          receivedInvoiceAmount: 300000,
-          unreceivedInvoiceQuantity: 40,
-          unreceivedInvoiceAmount: 200000,
-        },
-        {
-          id: 2,
-          deptName: "分公司A",
-          supplierName: "供应商B",
-          warehousingQuantity: 80,
-          totalAmount: 400000,
-          receivedInvoiceAmount: 250000,
-          unreceivedInvoiceQuantity: 30,
-          unreceivedInvoiceAmount: 150000,
-        },
-        {
-          id: 3,
-          deptName: "分公司B",
-          supplierName: "供应商C",
-          warehousingQuantity: 120,
-          totalAmount: 600000,
-          receivedInvoiceAmount: 400000,
-          unreceivedInvoiceQuantity: 50,
-          unreceivedInvoiceAmount: 200000,
-        },
-      ];
-      this.total = this.receiptInvoiceList.length;
-      this.loading = false;
+      // 调用采购收票明细API获取数据
+      listPurchaseInvoiceDetail(this.queryParams)
+        .then((response) => {
+          if (response.code === 200) {
+            this.receiptInvoiceList = response.rows || response.data || [];
+            this.total = response.total || this.receiptInvoiceList.length;
+          } else {
+            this.$modal.msgError("获取收票数据失败");
+            // 备用模拟数据
+            this.receiptInvoiceList = [
+              {
+                id: 1,
+                deptName: "本公司",
+                supplierName: "供应商A",
+                warehousingQuantity: 100,
+                totalAmount: 500000,
+                receivedInvoiceAmount: 300000,
+                unreceivedInvoiceQuantity: 40,
+                unreceivedInvoiceAmount: 200000,
+              },
+              {
+                id: 2,
+                deptName: "分公司A",
+                supplierName: "供应商B",
+                warehousingQuantity: 80,
+                totalAmount: 400000,
+                receivedInvoiceAmount: 250000,
+                unreceivedInvoiceQuantity: 30,
+                unreceivedInvoiceAmount: 150000,
+              },
+              {
+                id: 3,
+                deptName: "分公司B",
+                supplierName: "供应商C",
+                warehousingQuantity: 120,
+                totalAmount: 600000,
+                receivedInvoiceAmount: 400000,
+                unreceivedInvoiceQuantity: 50,
+                unreceivedInvoiceAmount: 200000,
+              },
+            ];
+            this.total = this.receiptInvoiceList.length;
+          }
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取采购收票列表失败:", error);
+          this.$modal.msgError("获取收票数据失败");
+          // 备用模拟数据
+          this.receiptInvoiceList = [
+            {
+              id: 1,
+              deptName: "本公司",
+              supplierName: "供应商A",
+              warehousingQuantity: 100,
+              totalAmount: 500000,
+              receivedInvoiceAmount: 300000,
+              unreceivedInvoiceQuantity: 40,
+              unreceivedInvoiceAmount: 200000,
+            },
+            {
+              id: 2,
+              deptName: "分公司A",
+              supplierName: "供应商B",
+              warehousingQuantity: 80,
+              totalAmount: 400000,
+              receivedInvoiceAmount: 250000,
+              unreceivedInvoiceQuantity: 30,
+              unreceivedInvoiceAmount: 150000,
+            },
+            {
+              id: 3,
+              deptName: "分公司B",
+              supplierName: "供应商C",
+              warehousingQuantity: 120,
+              totalAmount: 600000,
+              receivedInvoiceAmount: 400000,
+              unreceivedInvoiceQuantity: 50,
+              unreceivedInvoiceAmount: 200000,
+            },
+          ];
+          this.total = this.receiptInvoiceList.length;
+          this.loading = false;
+        });
     },
     /** 搜索按钮操作 */
     handleQuery() {

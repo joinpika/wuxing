@@ -86,9 +86,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="本次付款申请金额" prop="applyAmount">
+            <el-form-item label="本次付款申请金额" prop="actualPaymentAmount">
               <el-input-number
-                v-model="form.applyAmount"
+                v-model="form.actualPaymentAmount"
                 :min="0"
                 :precision="2"
                 controls-position="right"
@@ -107,10 +107,10 @@
     </el-card>
 
     <!-- 产品明细表格 -->
-    <el-card header="产品明细" v-if="form.selectProduct === 'yes'">
+    <el-card v-if="form.selectProduct === 'yes'" header="产品明细">
       <div style="margin-bottom: 15px">
         <el-button type="primary" size="small" @click="addProductItem">
-          <i class="el-icon-plus"></i> 新增一项
+          <i class="el-icon-plus" /> 新增一项
         </el-button>
       </div>
 
@@ -122,13 +122,13 @@
               v-model="scope.row.variety"
               placeholder="请选择品种"
               size="small"
-              @change="calculatePrice(scope.row)"
+              @change="handleVarietyChange(scope.row)"
             >
               <el-option
-                v-for="item in varietyOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
+                v-for="item in productDataList"
+                :key="item.id"
+                :label="item.productType"
+                :value="item.productType"
               />
             </el-select>
           </template>
@@ -139,6 +139,7 @@
               v-model="scope.row.material"
               placeholder="请选择材质"
               size="small"
+              disabled
               @change="calculatePrice(scope.row)"
             >
               <el-option
@@ -156,6 +157,7 @@
               v-model="scope.row.specification"
               placeholder="请选择规格"
               size="small"
+              disabled
               @change="calculatePrice(scope.row)"
             >
               <el-option
@@ -173,6 +175,7 @@
               v-model="scope.row.meterLength"
               placeholder="请选择米数"
               size="small"
+              disabled
               @change="calculatePrice(scope.row)"
             >
               <el-option
@@ -208,6 +211,7 @@
               :precision="2"
               controls-position="right"
               size="small"
+              disabled
               @change="calculatePrice(scope.row)"
             />
           </template>
@@ -226,19 +230,7 @@
         </el-table-column>
         <el-table-column label="采购重量" align="center">
           <template #default="scope">
-            <el-select
-              v-model="scope.row.purchaseWeight"
-              placeholder="请选择重量"
-              size="small"
-              @change="calculatePrice(scope.row)"
-            >
-              <el-option
-                v-for="item in weightOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
+            <el-input v-model="scope.row.purchaseWeight" size="small" />
           </template>
         </el-table-column>
         <el-table-column label="采购价" align="center">
@@ -269,8 +261,23 @@
 </template>
 
 <script>
+import { addPurchasePayment } from "@/api/bus/purchasePayment.js";
+import { listProduct } from "@/api/bus/product.js";
+
 export default {
   name: "AddPaymentInfo",
+  props: {
+    // 接收父组件传递的本方公司选项
+    ourCompanyOptions: {
+      type: Array,
+      default: () => [],
+    },
+    // 接收父组件传递的供应商选项
+    supplierOptions: {
+      type: Array,
+      default: () => [],
+    },
+  },
   data() {
     return {
       // 表单数据
@@ -282,7 +289,7 @@ export default {
         receivedInvoice: 0,
         unreceivedInvoice: 0,
         selectProduct: "no",
-        applyAmount: 0,
+        actualPaymentAmount: 0,
         remark: "",
       },
       // 表单验证规则
@@ -303,7 +310,7 @@ export default {
         selectProduct: [
           { required: true, message: "请选择是否选择产品", trigger: "change" },
         ],
-        applyAmount: [
+        actualPaymentAmount: [
           { required: true, message: "请输入付款金额", trigger: "blur" },
           {
             type: "number",
@@ -315,23 +322,11 @@ export default {
       },
       // 产品明细列表
       productList: [],
-      // 下拉选项数据
-      ourCompanyOptions: [
-        { label: "本公司A", value: "companyA" },
-        { label: "本公司B", value: "companyB" },
-        { label: "本公司C", value: "companyC" },
-      ],
-      supplierOptions: [
-        { label: "供应商A", value: "supplierA" },
-        { label: "供应商B", value: "supplierB" },
-        { label: "供应商C", value: "supplierC" },
-      ],
-      varietyOptions: [
-        { label: "螺纹钢", value: "rebar" },
-        { label: "线材", value: "wire" },
-        { label: "板材", value: "plate" },
-        { label: "型材", value: "section" },
-      ],
+      // 产品数据列表（从API获取）
+      productDataList: [],
+      // 下拉选项数据（从父组件传递）
+      // ourCompanyOptions 和 supplierOptions 现在通过props接收
+      varietyOptions: [],
       materialOptions: [
         { label: "Q235", value: "q235" },
         { label: "Q345", value: "q345" },
@@ -363,9 +358,42 @@ export default {
       ],
     };
   },
+  created() {
+    // 组件创建时获取产品数据
+    this.getProductData();
+  },
   methods: {
-    // 新增产品项
+    // 获取产品数据
+    getProductData() {
+      listProduct()
+        .then((response) => {
+          if (response.code === 200) {
+            this.productDataList = response.rows || response.data || [];
+            // 根据产品数据生成品种选项
+            this.generateVarietyOptions();
+          }
+        })
+        .catch((error) => {
+          console.error("获取产品数据失败:", error);
+          this.$modal.msgError("获取产品数据失败");
+        });
+    },
+    // 根据产品数据生成品种选项
+    generateVarietyOptions() {
+      const varietySet = new Set();
+      this.productDataList.forEach((product) => {
+        if (product.productType) {
+          varietySet.add(product.productType);
+        }
+      });
+
+      this.varietyOptions = Array.from(varietySet).map((variety) => ({
+        label: variety,
+        value: variety,
+      }));
+    },
     addProductItem() {
+      // 新增产品项
       this.productList.push({
         variety: "",
         material: "",
@@ -381,6 +409,29 @@ export default {
     // 删除产品项
     deleteProductItem(index) {
       this.productList.splice(index, 1);
+    },
+    // 处理品种选择变化
+    handleVarietyChange(row) {
+      if (!row.variety) return;
+
+      // 根据品种筛选产品数据
+      const filteredProducts = this.productDataList.filter(
+        (product) => product.productType === row.variety
+      );
+
+      if (filteredProducts.length > 0) {
+        // 取第一个匹配的产品作为默认值
+        const product = filteredProducts[0];
+
+        // 自动填充相关字段
+        row.material = product.material || "";
+        row.specification = product.specification || "";
+        row.meterLength = product.length ? product.length.toString() : "";
+        row.pieceWeight = product.pieceWeight || 0;
+
+        // 重新计算价格
+        this.calculatePrice(row);
+      }
     },
     // 计算采购价
     calculatePrice(row) {
@@ -411,8 +462,28 @@ export default {
           this.$modal
             .confirm("确认提交付款申请？")
             .then(() => {
-              this.$modal.msgSuccess("提交成功");
-              // 这里可以添加实际的提交逻辑
+              // 准备提交数据
+              const submitData = {
+                paymentApplicationNo: this.form.paymentNo,
+                deptId: this.form.ourCompany,
+                supplierName: this.form.supplierName,
+                actualPaymentAmount: this.form.actualPaymentAmount,
+                remark: this.form.remark,
+                items:
+                  this.form.selectProduct === "yes" ? this.productList : [],
+              };
+
+              // 调用API提交数据
+              addPurchasePayment(submitData)
+                .then((response) => {
+                  this.$modal.msgSuccess("提交成功");
+                  // 成功后关闭抽屉并刷新父组件列表
+                  this.$emit("submit-success");
+                })
+                .catch((error) => {
+                  console.error("提交付款申请失败:", error);
+                  this.$modal.msgError("提交失败，请重试");
+                });
             })
             .catch(() => {});
         }
