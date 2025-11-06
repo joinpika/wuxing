@@ -4,15 +4,17 @@
         <div class="form-head mb-10">
             <el-form :inline="true" :model="searchForm" :label-width="labelWith">
                 <el-form-item label="客户名称：">
-                    <el-select v-model="searchForm.customerName" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in customerOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                    <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+                        <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                            :value="item.id">
+                        </el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="项目名称：">
-                    <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                    <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable
+                        filterable @blur="handleProjectFocus($event)" :remote-method="remoteMethod">
+                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                            :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="结算时间：">
@@ -75,6 +77,8 @@
 import accountDetail from './component/accountDetail.vue';
 import accountEdit from './component/accountEdit.vue';
 import redSheet from './component/redSheet.vue';
+import { listCustomerAll } from '@/api/bus/index.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 export default {
     components: {
         accountDetail,
@@ -91,21 +95,14 @@ export default {
                 pageNum: 1,
                 pageSize: 10,
             },
-            customerOptions: [
-                { value: 'customer1', label: '客户名称1' },
-                { value: 'customer2', label: '客户名称2' },
-            ],
-            projectOptions: [
-                { value: 'project1', label: '项目名称1' },
-                { value: 'project2', label: '项目名称2' },
-            ],
+            customerOptions: [],
+            projectOptions: [],
             tableData: [
                 { settlementNo: 'JS20230701001', customerName: '客户名称1', projectName: '项目名称1', settlementDate: '2023-07-01', settlementWeight: 1000, settlementAmount: 50000, settlementType: '正常结算', relatedDocument: '单据001', initiator: '张三', salesNo: 'SO20230630001' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
-
             ],
             total: 0,
             drawer: false,
@@ -115,11 +112,34 @@ export default {
     },
     created() {
         // this.getList()
+        this.getCustomerList()
+        // this.getProjectList()
     },
     methods: {
         getList() {
 
-
+        },
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
+                }
+            })
+        },
+        handleProjectFocus($event) {
+            console.log('项目聚焦', $event)
+        },
+        remoteMethod(query) {
+            console.log(query, '======query')
+        },
+        getProjectList() {
+            listProjectLibrary({ pageNum: 1, pageSize: 50 }).then(res => {
+                console.log(res, '========所有项目')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows
+                }
+            })
         },
         handleReset() {
             this.searchForm = {
