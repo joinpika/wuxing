@@ -262,19 +262,19 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%">
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input v-model="projectForm.projectSearch" class="form-input" placeholder="请输入项目名称进行搜索" />
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索" @keyup.enter.native="projectList" />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
         <el-table-column prop="projectName" label="项目名称" />
         <el-table-column prop="projectMainEmp" label="项目主负责人" />
-        <el-table-column prop="createdTime" label="创建时间" />
+        <el-table-column prop="createTime" label="创建时间" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination
           layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
+          :total="projectTotal"
           :page-size.sync="projectForm.pageSize"
           :current-page.sync="projectForm.pageNum"
           @size-change="handleSizeChange"
@@ -332,6 +332,7 @@
 import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listOurCompanyAll, listProjectAll } from '@/api/bus/index'
+import { listProjectLibrary } from '@/api/bus/projectLibrary'
 export default {
   name: '',
   data() {
@@ -339,23 +340,13 @@ export default {
       projectDialogVisible: false,
       visible: false,
       activeName: 'first',
+      projectTotal: 0,
       projectForm: {
-        projectSearch: '',
+        projectName: '',
         pageNum: 1,
         pageSize: 10
       }, // 弹窗内搜索条件
-      projectList: [
-        {
-          projectName: '项目A',
-          projectMainEmp: '业务员A',
-          createdTime: '2023-01-15'
-        },
-        {
-          projectName: '项目B',
-          projectMainEmp: '业务员B',
-          createdTime: '2023-02-20'
-        }
-      ],
+      projectList: [],
       baseList: [
         { id: 1, name: '合同模板1' },
         { id: 2, name: '合同模板2' },
@@ -462,6 +453,8 @@ export default {
   computed: {
     filteredData() {
       switch (this.activeName) {
+        case 'second':// 草稿
+          return this.tableData.filter(order => order.orderStatus === 0)
         case 'third':// 待审核
           return this.tableData.filter(order => order.orderStatus === 1)
         case 'fourth':// 执行中
@@ -546,15 +539,13 @@ export default {
     // 获取项目名称
     getProject() {
       // 这里可以添加搜索逻辑
-      listProjectAll().then(res => {
-        console.log('获取项目名称 :>> ', res)
+      listProjectLibrary(this.projectForm).then(res => {
         if (res.code === 200) {
           this.projectList = res.rows.map(item => ({
-            projectName: item.projectName,
-            projectMainEmp: item.projectMainEmp,
-            createdTime: item.createTime,
-            id: item.id
+            ...item,
+            projectMainEmp: item.projectMainEmp.replace(/[\[\]]/g, '') // 去掉中括号
           }))
+          this.projectTotal = res.total
         }
       })
     },
@@ -579,11 +570,11 @@ export default {
       this.projectDialogVisible = false
     },
     handleSizeChange(val) {
-      this.searchForm.pageSize = val
+      this.projectForm.pageSize = val
       this.getProject()
     },
     handleCurrentChange(val) {
-      this.searchForm.pageNum = val
+      this.projectForm.pageNum = val
       this.getProject()
     },
     // 获取业务员
@@ -691,13 +682,6 @@ export default {
           return false
         }
       })
-    },
-    handleCurrentChange(page) {
-      this.currentPage = page
-    },
-    handleSizeChange(size) {
-      this.pageSize = size
-      this.currentPage = 1
     }
 
   }

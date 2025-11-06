@@ -75,10 +75,17 @@
               :value="item.value"
             />
           </el-select> -->
-             <el-cascader class="form-input" :options="options" filterable
-            :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true"
-            v-model="areaData" @change="handleChange($event)" placeholder="请选择省市区"
-            ref="cascader"></el-cascader>
+          <el-cascader
+            v-model="areaData"
+            class="form-input"
+            ref="cascader"
+            :options="options"
+            filterable
+            :props="{ multiple: false, checkStrictly: true }"
+            :show-all-levels="true"
+            placeholder="请选择省市区"
+            @change="handleChange($event)"
+          />
         </el-form-item>
         <el-form-item label="选择担保人：">
           <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input">
@@ -357,7 +364,7 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
-        <el-button type="primary">保存为草稿</el-button>
+        <el-button type="primary" @click="saveDraft">保存为草稿</el-button>
         <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
@@ -371,7 +378,9 @@ import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listOurCompanyAll, listProjectAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
-import { regionData } from 'element-china-area-data';
+import { regionData } from 'element-china-area-data'
+import { addSalesOrder } from '@/api/bus/salesOrder.js'
+import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 
 export default {
   name: '',
@@ -611,7 +620,9 @@ export default {
       submitReviewDialogVisible: false,
       options: regionData,
       uploadedFiles: [],
-      areaData: []
+      areaData: [], // 地区数据
+      // 财务信息
+      financialData: []
     }
   },
   computed: {
@@ -636,12 +647,53 @@ export default {
     this.getGuarantor()
     this.getSteel()
     this.getWarehouse()
+    this.getlistProductSpec()
+    this.getlistProductMaterial()
+    this.getlistProductType()
+  },
+  mounted() {
   },
   methods: {
-  handleChange() {
+    handleChange() {
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
-      });
+      })
+    },
+    // 获取产品规格
+    getlistProductSpec() {
+      listProductSpec().then(res => {
+        console.log('产品规格res :>> ', res)
+        if (res.code === 200) {
+          // this.guigeList = res.rows.map(item => ({
+          //   label: item.specification,
+          //   value: item.id
+          // }))
+        }
+      })
+    },
+    // 获取产品材质
+    getlistProductMaterial() {
+      listProductMaterial().then(res => {
+        console.log('产品材质 res :>> ', res)
+        if (res.code === 200) {
+          // this.materialList = res.rows.map(item => ({
+          //   label: item.material,
+          //   value: item.id
+          // }))
+        }
+      })
+    },
+    // 获取产品品种
+    getlistProductType() {
+      listProductType().then(res => {
+        console.log('产品品种res :>> ', res)
+        if (res.code === 200) {
+          // this.productTypeList = res.rows.map(item => ({
+          //   label: item.productType,
+          //   value: item.id
+          // }))
+        }
+      })
     },
     // 获取钢厂全部数据
     getSteel() {
@@ -723,6 +775,7 @@ export default {
         if (res.code === 200) {
           const data = res.data
           console.log('客户财务信息 :>> ', res.data)
+          this.financialData = data
           this.financialSummary = [
             { label: '已下单未发货', value: data.orderNoDeliveryAmount + '元' },
             { label: '已发货未结算', value: data.deliveredUnsettledAmount + '元' },
@@ -752,6 +805,13 @@ export default {
     // 返回上一级
     returnBack() {
       this.$router.push({ path: '/salesManagement/orderList' })
+    },
+    // 保存到草稿
+    saveDraft() {
+      const params = {
+        ...this.searchForm,
+        items: this.addedItems
+      }
     },
     // 获取自有库数据
     getList() {
