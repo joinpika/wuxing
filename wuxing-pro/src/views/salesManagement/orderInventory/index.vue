@@ -19,7 +19,7 @@
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
           <el-input
-            v-model="searchForm.projectId"
+            v-model="searchForm.projectName"
             placeholder="请选择项目"
             readonly
             @focus="openProjectDialog"
@@ -168,7 +168,7 @@
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" width="130px">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.zclb" placeholder="请输入合同材质" />
+                <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" />
               </template>
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" />
@@ -192,7 +192,7 @@
             </el-table-column>
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <!-- 销售单价（可编辑） -->
-            <el-table-column label="销售单价/元" width="120" align="center">
+            <el-table-column label="销售总价/元" width="120" align="center">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
               </template>
@@ -278,7 +278,7 @@
             <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
-            <el-table-column prop="unitPriceAfter" label="每日采购成本（单价）" align="center" width="200" />
+            <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
             <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" />
             <el-table-column v-show="false" prop="ckyfdj" label="参考运费单价" align="center" width="200" />
             <el-table-column v-show="false" prop="totalPrice" label="总单价" align="center" width="200" />
@@ -375,7 +375,7 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%">
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索" @keyup.enter.native="projectList" />
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索" @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
@@ -421,7 +421,8 @@ export default {
       searchForm: {
         companyName: '', // 流水号
         ownCompanyId: '', // 本方公司
-        projectId: '', // 项目名称
+        projectName: '', // 项目名称
+        projectId: '', // 项目id
         salesman: '', // 业务员
         department: '', // 部门
         customerId: '', // 客户名称
@@ -437,10 +438,7 @@ export default {
         contractId: '', // 选择合同
         isInvoice: '' // 是否需要开票 1-是 0-否
       },
-      companyOptions: [
-        { value: 1, label: '本方单位1' },
-        { value: 2, label: '本方单位2' }
-      ],
+      companyOptions: [],
       projectOptions: [
         { value: 1, label: '项目名称1' },
         { value: 2, label: '项目名称2' }
@@ -607,7 +605,7 @@ export default {
       ],
       // 确认下单弹框
       confirmDialogVisible: false,
-
+      loading: false,
       // 负库存提示弹框
       negativeStockDialogVisible: false,
       negativeStockData: [
@@ -639,15 +637,15 @@ export default {
 
       // 财务/统计展示数据（模板中 v-for 使用）
       financialSummary: [
-        { label: '已下单未发货', value: '2000元' },
-        { label: '已发货未结算', value: '1000元' },
-        { label: '已结算', value: '2000元' },
-        { label: '已开票', value: '2000元' },
-        { label: '未开票', value: '2000元' },
-        { label: '已收款', value: '2000元' },
-        { label: '应收款', value: '2000元', color: 'red' },
-        { label: '账期', value: '30天' },
-        { label: '额度', value: '30000元' }
+        { label: '已下单未发货', value: '0元' },
+        { label: '已发货未结算', value: '0元' },
+        { label: '已结算', value: '0元' },
+        { label: '已开票', value: '0元' },
+        { label: '未开票', value: '0元' },
+        { label: '已收款', value: '0元' },
+        { label: '应收款', value: '0元', color: 'red' },
+        { label: '账期', value: '0天' },
+        { label: '额度', value: '0元' }
       ],
 
       // 页面总数/统计（getList 中使用）
@@ -657,18 +655,9 @@ export default {
       options: regionData,
       uploadedFiles: [],
       areaData: [], // 地区数据
-      // 财务信息
-      financialData: {
-        totalAmount: 0,
-        paidAmount: 0,
-        unpaidAmount: 0,
-        invoiceAmount: 0,
-        uninvoiceAmount: 0,
-        receivedAmount: 0,
-        receivableAmount: 0,
-        billingCycle: '30天',
-        creditLimit: '30000元'
-      }
+      // 1. 接口返回的原始财务对象（键值对，提交时用）
+      financialRaw: {}
+
     }
   },
   computed: {
@@ -684,18 +673,28 @@ export default {
     }
   },
   watch: {
-
+    addedItems: {
+      deep: true,
+      handler(list) {
+        list.forEach(item => {
+        // 只要锁重或单价变，总价自动重算
+          item.totalPriceChange = (item.lockWeight ?? 0) * (item.unitPrice ?? 0)
+          item.zj = item.totalPriceChange // 如果还要存总价
+        })
+      }
+    }
   },
   created() {
     this.getCustomer()
     this.getCompanyList()
-    this.getProject()
+    // this.getProject()
     this.getGuarantor()
     this.getSteel()
     this.getWarehouse()
     this.getlistProductSpec()
     this.getlistProductMaterial()
     this.getlistProductType()
+    this.getList()
   },
   mounted() {
   },
@@ -778,10 +777,10 @@ export default {
       listDeptByCompanyId(companyId).then(res => {
         console.log('获取本方公司部门信息 :>> ', res)
         if (res.code === 200) {
-          // this.companyOptions = res.data.map(item => ({
-          //   label: item.deptName,
-          //   value: item.deptId
-          // }))
+          this.departmentOptions = res.data.map(item => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
         }
       })
     },
@@ -798,43 +797,50 @@ export default {
         }
       })
     },
-    // 获取客户账期
     getCustomerTerms(customerId) {
       getCustomer(customerId).then(res => {
         if (res.code === 200) {
-          const data = res.data
-          this.financialSummary = [
-            { label: '账期', value: data.accountPeriod + '天' },
-            { label: '额度', value: data.financingLimit + '元' }
-          ]
+          const { accountPeriod, financingLimit } = res.data
+          // ① 写进原始对象
+          this.financialRaw.accountPeriod = accountPeriod
+          this.financialRaw.financingLimit = financingLimit
+          // ② 重新生成展示数组（保持顺序）
+          this.buildFinancialSummary()
         }
       })
     },
-    // 获取客户财务信息
+
     getCustomerFinance(customerId) {
       getCustomerFinanceStatus(customerId).then(res => {
-        console.log('财务信息 :>> ', res)
         if (res.code === 200) {
-          const data = res.data
-          console.log('客户财务信息 :>> ', res.data)
-          this.financialData = data
-          console.log('financialData :>> ', this.financialData)
-          this.financialSummary = [
-            { label: '已下单未发货', value: data.orderNoDeliveryAmount + '元' },
-            { label: '已发货未结算', value: data.deliveredUnsettledAmount + '元' },
-            { label: '已结算', value: data.settledAmount + '元' },
-            { label: '已开票', value: data.invoicedAmount + '元' },
-            { label: '未开票', value: data.unInvoicedAmount + '元' },
-            { label: '已收款', value: data.receivedAmount + '元' },
-            { label: '应收款', value: data.shouldReceiveAmount + '元', color: 'red' }
-          ]
+          // 1. 先保存财务主数据
+          this.financialRaw = { ...this.financialRaw, ...res.data }
+          // 2. 再统一生成展示
+          this.buildFinancialSummary()
         }
       })
+    },
+
+    /* 统一生成展示数据 */
+    buildFinancialSummary() {
+      const r = this.financialRaw
+      this.financialSummary = [
+        { label: '已下单未发货', value: (r.orderNoDeliveryAmount || 0) + '元' },
+        { label: '已发货未结算', value: (r.deliveredUnsettledAmount || 0) + '元' },
+        { label: '已结算', value: (r.settledAmount || 0) + '元' },
+        { label: '已开票', value: (r.invoicedAmount || 0) + '元' },
+        { label: '未开票', value: (r.unInvoicedAmount || 0) + '元' },
+        { label: '已收款', value: (r.receivedAmount || 0) + '元' },
+        { label: '应收款', value: (r.shouldReceiveAmount || 0) + '元', color: 'red' },
+        { label: '账期', value: (r.accountPeriod || 0) + '天' },
+        { label: '额度', value: (r.financingLimit || 0) + '元' }
+      ]
     },
     // 获取项目名称
     getProject() {
       // 这里可以添加搜索逻辑
       listProjectLibrary(this.projectForm).then(res => {
+        console.log('项目名称 :>> ', this.projectForm)
         if (res.code === 200) {
           this.projectList = res.rows.map(item => ({
             ...item,
@@ -842,7 +848,13 @@ export default {
           }))
           this.projectTotal = res.total
         }
+      }).catch(error => {
+        console.error('获取项目列表失败:', error)
       })
+    },
+    handleSearch() {
+      this.projectForm.pageNum = 1
+      this.getProject()
     },
     // 点击“确定”把整条数据回填
     confirmProject() {
@@ -852,8 +864,12 @@ export default {
         return
       }
       // 只取第一条（单选场景）
-      this.searchForm.projectId = selected[0].projectName
+      this.searchForm.projectName = selected[0].projectName
+      this.searchForm.projectId = selected[0].id
       this.projectDialogVisible = false
+      // 获取业务员列表
+      console.log('selected[0].projectId :>> ', selected)
+      this.getSalesmanOptions(selected[0].id)
     },
     handleSizeChange(val) {
       this.projectForm.pageSize = val
@@ -887,35 +903,36 @@ export default {
       this.selectedOwnedRows = selection || []
     },
     // 将已选自有库存加入新增库存物资信息表格
-    handleAddToOrder() {
+    async handleAddToOrder() {
       if (!this.selectedOwnedRows || this.selectedOwnedRows.length === 0) {
         this.$message.warning('请先选择要加入的库存项')
         return
       }
       const existIds = new Set(this.addedItems.map(i => i.id))
       const toAdd = []
-      this.selectedOwnedRows.forEach(row => {
+      for (const row of this.selectedOwnedRows) {
         if (!existIds.has(row.id)) {
-          console.log('row to add :>> ', row)
           const params = {
-            'customerId': 0, // 客户id
+            'customerId': this.searchForm.customerId, // 客户id
             'material': row.material, // 材质
             'specification': row.specification, // 规格
-            'receiveRegion': 'string', // 收货区域
+            'receiveRegion': this.searchForm.receiveRegion, // 收货区域
             'steelMillId': row.steelMillId// 钢厂id
           }
-          console.log('params :>> ', params)
-          // this.getProductSales(params)
+          const salesData = await this.getProductSales(params)
           const newRow = JSON.parse(JSON.stringify(row))
           // 深拷贝一份，避免引用同一对象
-          newRow.zclb = newRow.material // 关键代码：设置默认值
-          newRow.totalPriceChange = newRow.totalPrice // 关键代码：设置默认值
-          newRow.zj = newRow.lockWeight * newRow.totalPriceChange// 关键代码：设置默认值
+          newRow.contractMaterial = newRow.material // 关键代码：设置默认值
+          newRow.totalPriceChange = (newRow.lockWeight ?? 0) * newRow.unitPrice// 关键代码：设置默认值
+          // 将获取到的销售价格数据合并到新行中
+          if (salesData) {
+            Object.assign(newRow, salesData)
+          }
 
           toAdd.push(newRow)
           existIds.add(row.id)
         }
-      })
+      }
       if (toAdd.length > 0) {
         // 将新项追加到表格顶部（可改为 push）
         this.addedItems = toAdd.concat(this.addedItems)
@@ -930,8 +947,8 @@ export default {
 
     // 获取产品销售价格，根据客户id、材质、收获区域
     getProductSales(params) {
-      getProductSalesPrice().then(res => {
-        console.log('获取产品销售价格 :>> ', res)
+      return getProductSalesPrice(params).then(res => {
+        console.log('产品销售价格 :>> ', res)
         if (res.code === 200) {
         // 处理返回的数据
           const datas = {
@@ -941,6 +958,7 @@ export default {
             'priceGap': res.data.priceGap,
             'salesShippingFee': res.data.salesShippingFee
           }
+          return datas
         }
       })
     },
@@ -1018,6 +1036,7 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
         return
       }
+      console.log('新增库存物资信息 :>> ', this.addedItems)
 
       // 构造新增/草稿 参数
       const params = {
@@ -1031,7 +1050,6 @@ export default {
           orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
           orderDate: this.searchForm.invoiceDate, // 开单日期  yyyy-MM-dd
           receiveRegion: this.searchForm.receiveRegion, // 收货区域
-          firstInvoiceDate: new Date(), // 首次开票日期（暂无，传 null）
           freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
           shippingAddress: this.searchForm.receiveAddress, // 收货地址
           deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
@@ -1050,12 +1068,12 @@ export default {
         /* ========== 2. 订单产品明细 ========== */
         details: this.addedItems.map(item => ({
           productId: item.id, // 产品ID
-          deptId: item.deptId || this.searchForm.ownCompanyId, // 产品库存所在公司ID
+          deptId: item.deptName, // 本方公司id
           steelMillId: item.steelMillId || null, // 钢厂ID
           warehouseId: item.warehouseId || null, // 仓库ID
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
-          contractMaterial: item.zclb || item.material, // 合同材质（可编辑）
+          contractMaterial: item.contractMaterial, // 合同材质（可编辑）
           availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
           availableWeight: item.weightAfter ?? 0, // 库存可用重量
           quantity: item.lockQuantity ?? 0, // 订单件数
@@ -1105,6 +1123,7 @@ export default {
     onFrameContractChange(value) {
       console.log('是否框架合同:', value)
       const customerId = this.searchForm.customerId
+      console.log('customerId :>> ', customerId)
       if (!customerId) {
         this.$message.warning('请先选择客户')
         this.contractOptions = []
@@ -1197,7 +1216,7 @@ export default {
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       this.$message.success('下单成功')
-      this.$router.push({ path: '/salesManagement/orderApproval' })
+      this.$router.push({ path: '/salesManagement/orderList' })
     }
   }
 }

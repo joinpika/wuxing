@@ -33,14 +33,24 @@
             <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称" prop="projectName">
-          <!-- 只读输入框，点击触发弹窗 -->
-          <el-input
-            v-model="formData.projectName"
-            placeholder="请选择项目"
-            readonly
-            @focus="openProjectDialog"
-          />
+        <el-form-item label="项目名称">
+          <el-select
+            v-model="searchForm.projectName"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+          >
+            <el-option
+              v-for="item in projectOptions"
+              :key="item.id"
+              :label="item.projectName"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="开单日期：">
           <el-date-picker
@@ -447,7 +457,9 @@ export default {
         projectName: [{ required: true, message: '请选择项目', trigger: 'change' }],
         totalOrderAmount1: [{ required: true, message: '请输入订单金额', trigger: 'blur' }],
         orderDate: [{ required: true, message: '请选择开单日期', trigger: 'change' }]
-      }
+      },
+      projectOptions: [],
+      loading: false
     }
   },
   computed: {
@@ -480,6 +492,34 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    // 获取项目
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = []
+        return
+      }
+      // 设置加载状态
+      this.loading = true
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code === 200) {
+          this.projectOptions = res.rows || []
+          console.log('projectOptions :>> ', this.projectOptions)
+        } else {
+          this.projectOptions = []
+        }
+      }).catch(() => {
+        this.projectOptions = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
     // 获取本方单位
     getCompanyList() {
       listOurCompanyAll().then(res => {
