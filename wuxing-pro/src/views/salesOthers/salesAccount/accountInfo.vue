@@ -5,19 +5,22 @@
         <div class="form-head">
             <el-form :model="searchForm" :inline="true" ref="searchFormRef" :label-width="labelWidth">
                 <el-form-item label="本方公司：" prop="ownCompany">
-                    <el-select v-model="searchForm.ownCompany" disabled placeholder="请选择" class="form-input">
+                    <el-select v-model="searchForm.ownCompany" :disabled="isDisabled" placeholder="请选择"
+                        class="form-input">
                         <el-option v-for="item in companyOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="客户名称：" prop="customerName">
-                    <el-select v-model="searchForm.customerName" disabled placeholder="请选择" class="form-input">
+                    <el-select v-model="searchForm.customerName" :disabled="isDisabled" placeholder="请选择"
+                        class="form-input">
                         <el-option v-for="item in customerOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="项目名称：" prop="projectName">
-                    <el-select v-model="searchForm.projectName" disabled placeholder="请选择" class="form-input">
+                    <el-select v-model="searchForm.projectName" :disabled="isDisabled" placeholder="请选择"
+                        class="form-input">
                         <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
                     </el-select>
@@ -25,7 +28,8 @@
                 <transition name="collapse-fade">
                     <div v-show="isCollapsed" key="collapse">
                         <el-form-item label="销售订单编号：" prop="salesOrderNo">
-                            <el-input v-model="searchForm.salesOrderNo" disabled placeholder="请输入" class="form-input" />
+                            <el-input v-model="searchForm.salesOrderNo" :disabled="isDisabled" placeholder="请输入"
+                                class="form-input" />
                         </el-form-item>
                         <el-form-item label="发货时间：" prop="deliveryTime">
                             <el-date-picker v-model="searchForm.deliveryTime" type="daterange" range-separator="-"
@@ -60,7 +64,7 @@
                             </el-radio-group>
                         </el-form-item>
                         <el-form-item label="上传回单：" prop="isUpload">
-                            <el-button type="primary" style="width:120px">上传</el-button>
+                            <single-upload v-model="searchForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
                         </el-form-item>
                     </div>
                 </transition>
@@ -74,8 +78,8 @@
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" @click="handleExport">导出</el-button>
-            <el-button type="primary" @click="handleImport">导入</el-button>
+            <el-button type="primary" @click="handleExport" class="form-btn" icon="el-icon-download">导出</el-button>
+            <el-button type="primary" @click="handleImport" class="form-btn" icon="el-icon-upload">导入</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" show-summary style="width: 100%"
@@ -109,13 +113,17 @@
             </el-table>
         </div>
         <div class="form-submit">
-            <el-button type="info" class="mb-10 mr-10" @click="goBack">返回</el-button>
-            <el-button type="primary" class="mb-10" @click="confirmSettlement">确认结算</el-button>
+            <el-button class="mb-10 mr-10 form-btn" @click="goBack">返回</el-button>
+            <el-button type="primary" class="mb-10 form-btn" @click="confirmSettlement">确认结算</el-button>
         </div>
     </div>
 </template>
 <script>
+import SingleUpload from '@/components/upload/index.vue';
 export default {
+    components: {
+        SingleUpload,
+    },
     data() {
         return {
             labelWidth: '120px',
@@ -236,7 +244,14 @@ export default {
                 },
             ],
             total: 0,
+            isDisabled: false,
+            queryType: '',
         };
+    },
+    created() {
+        this.queryType = this.$route.query.type || '';
+        console.log(this.queryType, '====opopop');
+        this.isDisabled = this.queryType !== 'add';
     },
     methods: {
         getList() {
@@ -278,19 +293,6 @@ export default {
 <style scoped>
 .form-input {
     width: 220px;
-}
-
-.form-submit {
-    padding: 10px;
-    background-color: #fff;
-    text-align: center;
-    position: fixed;
-    bottom: 0;
-    left: 5%;
-    width: 100%;
-    line-height: 50px;
-    border-top: 1px solid #e4e7ed;
-    z-index: 1000;
 }
 
 .collapse-fade-enter-active,

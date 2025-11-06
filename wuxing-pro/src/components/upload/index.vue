@@ -12,11 +12,8 @@
             <!-- 已上传文件的显示区域 -->
             <div v-if="getFileUrl(imageUrl)" class="file-display">
                 <div class="file-info">
-                    <span class="file-name">{{ fileName || getFileName(imageUrl) }}</span>
+                    <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
                     <el-button-group>
-                        <!-- <el-button size="mini" type="text" @click="handlePreview">
-                            <i class="el-icon-view"></i>
-                        </el-button> -->
                         <el-button size="mini" type="text" @click="beforeRemove">
                             <i class="el-icon-delete"></i>
                         </el-button>
@@ -67,10 +64,9 @@ export default {
     methods: {
         // 获取文件URL
         getFileUrl(data) {
-            console.log(data, '=====upload-data')
             if (!data) return '';
             // 如果是对象，返回fileUrl属性；如果是字符串，直接返回
-            return typeof data === 'object' ? data.fileUrl : data;
+            return typeof data === 'object' && data.fileUrl ? data.fileUrl : data;
         },
 
         // 获取文件名
@@ -118,15 +114,20 @@ export default {
         //     document.body.removeChild(link);
         // },
         async httpRequest({ file }) {
-            const result = await upload(file);
-            console.log('上传响应结果:', result);
-            if (result.code == 200 && result.data) {
-                this.$message.success('上传成功！');
-                // 保存原始文件名
-                this.fileName = file.name;
-                this.imageUrl = result.fileUrl;
-            } else {
-                this.$message.error('上传失败!');
+            try {
+                const result = await upload(file);
+                if (result.code === 200 && result.data) {
+                    this.$message.success('上传成功！');
+                    // 保存原始文件名
+                    this.fileName = file.name;
+                    // 将完整的result.data对象赋值给imageUrl
+                    this.imageUrl = result.data;
+                } else {
+                    this.$message.error('上传失败: ' + (result.msg || '未知错误'));
+                    this.fileName = '';
+                }
+            } catch (error) {
+                this.$message.error('上传失败: ' + error.message);
                 this.fileName = '';
             }
         },

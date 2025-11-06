@@ -174,8 +174,8 @@ export default {
         // 发起结算逻辑
         handleSettlement() {
             this.$router.push({
-                path: '/salesManagement/accountInfo',
-                query: { type: 'settlement' }
+                path: '/salesOthers/accountInfo',
+                query: { type: 'add' }
             })
         },
         handleClose(done) {

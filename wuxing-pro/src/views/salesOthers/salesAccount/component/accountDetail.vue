@@ -26,12 +26,12 @@
                     <el-input v-model="searchForm.salesOrderNo" disabled placeholder="请输入" class="form-input" />
                 </el-form-item>
                 <el-form-item label="回单信息：">
-                    <div class="text-line mainColor">HT3627637236273.pdf</div>
+                    <div class="text-line mainColor pointer">HT3627637236273.pdf</div>
                 </el-form-item>
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" @click="handleExport">导出</el-button>
+            <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" show-summary style="width: 100%"

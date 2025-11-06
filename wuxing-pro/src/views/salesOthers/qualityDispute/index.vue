@@ -281,9 +281,7 @@ export default {
 </script>
 
 <style scoped>
-.form-btn-plus {
-    width: 140px;
-}
+
 
 .btn-group {
     display: flex;

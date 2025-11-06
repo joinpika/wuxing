@@ -1,7 +1,8 @@
 <!-- 订单结算-结算明细修改 -->
 <template>
     <div class="container">
-        <div class="form-head">
+        <div class="form-content-wrapper">
+            <div class="form-head">
             <el-form :model="searchForm" :inline="true" ref="searchFormRef" :label-width="labelWidth">
                 <el-form-item label="本方公司：" prop="ownCompany">
                     <el-select v-model="searchForm.ownCompany" disabled placeholder="请选择" class="form-input">
@@ -36,7 +37,7 @@
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" @click="handleExport">导出</el-button>
+            <el-button type="primary" @click="handleExport" icon="el-icon-download" class="form-btn">导出</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" show-summary style="width: 100%"
@@ -60,6 +61,11 @@
                 <el-table-column prop="deliveryNo" align="center" label="销售订单编号" width="200" />
                 <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
             </el-table>
+            </div>
+        </div>
+        <div class="form-foot">
+            <el-button @click="handleBack" class="form-btn">返回</el-button>
+            <el-button type="primary" @click="handleSubmit"  class="form-btn-plus">确认修改项目</el-button>
         </div>
     </div>
 </template>
@@ -205,11 +211,14 @@ export default {
                 isUpload: '',
             };
         },
-        confirmSettlement() {
-            this.$message.success('结算已确认！');
-        },
         handleExport() {
             this.$message.success('导出成功！');
+        },
+        handleBack() {
+            this.$message.success('返回成功！');
+        },
+        handleSubmit() {
+            this.$message.success('确认修改项目成功！');
         },
     },
 };
