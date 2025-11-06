@@ -42,10 +42,11 @@ export function listAllEmployees() {
 }
 
 // 查询所有项目
-export function listProjectAll() {
+export function listProjectAll(query) {
   return request({
     url: '/bus/projectLibrary/all',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 
