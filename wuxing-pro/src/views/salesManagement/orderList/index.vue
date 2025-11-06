@@ -495,9 +495,9 @@ export default {
     getList() {
       // 这里可以添加搜索逻辑
       listSalesOrder(this.searchForm).then(res => {
-        console.log('res :>> ', res)
+        console.log('所有项目订单res :>> ', res)
         if (res.code === 200) {
-          // this.tableData = res.rows
+          this.tableData = res.rows
           this.total = res.total
         }
       })

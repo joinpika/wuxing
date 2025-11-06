@@ -46,7 +46,7 @@ export function delProduct(id) {
 // 查询产品品种
 export function listProductType() {
   return request({
-    url: '/bus/product/productType',
+    url: '/bus/product/productType/all',
     method: 'get'
   })
 }
@@ -54,7 +54,7 @@ export function listProductType() {
 // 查询产品规格
 export function listProductSpec() {
   return request({
-    url: '/bus/product/specification',
+    url: '/bus/product/specification/all',
     method: 'get'
   })
 }
@@ -62,7 +62,7 @@ export function listProductSpec() {
 // 查询产品材质
 export function listProductMaterial() {
   return request({
-    url: '/bus/product/material',
+    url: '/bus/product/material/all',
     method: 'get'
   })
 }

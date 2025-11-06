@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询库存快照--记录每次出入库后，当前库存列表
 export function listWarehouseSnapshot(query) {
   return request({
-    url: '/bus/warehouseSnapshot/list',
+    url: '/bus/BusWarehouseSnapshot/list',
     method: 'get',
     params: query
   })

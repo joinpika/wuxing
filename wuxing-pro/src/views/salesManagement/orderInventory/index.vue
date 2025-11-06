@@ -16,15 +16,14 @@
             <el-option v-for="item in companyOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称：">
-          <el-select
+        <el-form-item label="项目名称" prop="projectName">
+          <!-- 只读输入框，点击触发弹窗 -->
+          <el-input
             v-model="searchForm.projectId"
-            placeholder="请选择"
-            class="form-input"
-            @change="getSalesmanOptions"
-          >
-            <el-option v-for="item in projectOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
+            placeholder="请选择项目"
+            readonly
+            @focus="openProjectDialog"
+          />
         </el-form-item>
         <el-form-item label="业务员：">
           <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
@@ -76,9 +75,9 @@
             />
           </el-select> -->
           <el-cascader
+            ref="cascader"
             v-model="areaData"
             class="form-input"
-            ref="cascader"
             :options="options"
             filterable
             :props="{ multiple: false, checkStrictly: true }"
@@ -100,6 +99,9 @@
             placeholder="请输入"
             class="form-input"
           />
+        </el-form-item>
+        <el-form-item label="收货区域：">
+          <el-input v-model="searchForm.receiveRegion" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="发货要求：">
           <el-input
@@ -368,6 +370,35 @@
         <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
+
+    <!-- 选择项目对话框 -->
+    <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%">
+      <el-form :model="projectForm" label-width="80px">
+        <el-form-item label="选择项目" prop="projectName">
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索" @keyup.enter.native="projectList" />
+        </el-form-item>
+      </el-form>
+      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+        <el-table-column type="selection" align="center" width="50" />
+        <el-table-column prop="projectName" label="项目名称" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" />
+        <el-table-column prop="createTime" label="创建时间" />
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="projectTotal"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmProject">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 
 </template>
@@ -376,16 +407,17 @@
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listOurCompanyAll, listProjectAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
+import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
-
+import { listProjectLibrary } from '@/api/bus/projectLibrary'
 export default {
   name: '',
   data() {
     return {
+      projectDialogVisible: false,
       searchForm: {
         companyName: '', // 流水号
         ownCompanyId: '', // 本方公司
@@ -398,6 +430,7 @@ export default {
         settlementRoute: '', // 运费结算路线
         guarantor: '', // 担保人
         receiveAddress: '', // 收货地址
+        receiveRegion: '', // 收货区域
         deliveryRequirements: '', // 发货要求
         orderRemark: '', // 订单备注
         isFrameContract: '', // 是否框架合同 1-是 0-否
@@ -439,10 +472,7 @@ export default {
         { value: 1, label: '合同1' },
         { value: 2, label: '合同2' }
       ],
-      materialList: [
-        { value: 1, label: '合同1' },
-        { value: 2, label: '合同2' }
-      ],
+      materialList: [],
       guigeList: [
         { value: 1, label: '合同1' },
         { value: 2, label: '合同2' }
@@ -457,7 +487,13 @@ export default {
       ],
       uploadUrl: '/api/upload',
       activeName: 'first',
-
+      projectTotal: 0,
+      projectForm: {
+        projectName: '',
+        pageNum: 1,
+        pageSize: 10
+      }, // 弹窗内搜索条件
+      projectList: [],
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
       searchFormData: {
         productType: '', // 品种（对应模板 productType）
@@ -622,7 +658,17 @@ export default {
       uploadedFiles: [],
       areaData: [], // 地区数据
       // 财务信息
-      financialData: []
+      financialData: {
+        totalAmount: 0,
+        paidAmount: 0,
+        unpaidAmount: 0,
+        invoiceAmount: 0,
+        uninvoiceAmount: 0,
+        receivedAmount: 0,
+        receivableAmount: 0,
+        billingCycle: '30天',
+        creditLimit: '30000元'
+      }
     }
   },
   computed: {
@@ -654,6 +700,11 @@ export default {
   mounted() {
   },
   methods: {
+    // 打开项目选择弹窗
+    openProjectDialog() {
+      this.projectDialogVisible = true
+      this.getProject() // 拉最新数据
+    },
     handleChange() {
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
@@ -664,10 +715,7 @@ export default {
       listProductSpec().then(res => {
         console.log('产品规格res :>> ', res)
         if (res.code === 200) {
-          // this.guigeList = res.rows.map(item => ({
-          //   label: item.specification,
-          //   value: item.id
-          // }))
+          this.guigeList = res.data
         }
       })
     },
@@ -676,10 +724,7 @@ export default {
       listProductMaterial().then(res => {
         console.log('产品材质 res :>> ', res)
         if (res.code === 200) {
-          // this.materialList = res.rows.map(item => ({
-          //   label: item.material,
-          //   value: item.id
-          // }))
+          this.materialList = res.data
         }
       })
     },
@@ -688,10 +733,7 @@ export default {
       listProductType().then(res => {
         console.log('产品品种res :>> ', res)
         if (res.code === 200) {
-          // this.productTypeList = res.rows.map(item => ({
-          //   label: item.productType,
-          //   value: item.id
-          // }))
+          this.productTypeList = res.data
         }
       })
     },
@@ -776,6 +818,7 @@ export default {
           const data = res.data
           console.log('客户财务信息 :>> ', res.data)
           this.financialData = data
+          console.log('financialData :>> ', this.financialData)
           this.financialSummary = [
             { label: '已下单未发货', value: data.orderNoDeliveryAmount + '元' },
             { label: '已发货未结算', value: data.deliveredUnsettledAmount + '元' },
@@ -791,16 +834,34 @@ export default {
     // 获取项目名称
     getProject() {
       // 这里可以添加搜索逻辑
-      listProjectAll(this.searchForm).then(res => {
-        console.log('获取项目名称 :>> ', res)
+      listProjectLibrary(this.projectForm).then(res => {
         if (res.code === 200) {
-          // 项目名称
-          this.projectOptions = res.rows.map(item => ({
-            label: item.projectName,
-            value: item.id
+          this.projectList = res.rows.map(item => ({
+            ...item,
+            projectMainEmp: item.projectMainEmp.replace(/[\[\]]/g, '') // 去掉中括号
           }))
+          this.projectTotal = res.total
         }
       })
+    },
+    // 点击“确定”把整条数据回填
+    confirmProject() {
+      const selected = this.$refs.projectTable.selection
+      if (!selected || selected.length === 0) {
+        this.$message.warning('请选择一条项目')
+        return
+      }
+      // 只取第一条（单选场景）
+      this.searchForm.projectId = selected[0].projectName
+      this.projectDialogVisible = false
+    },
+    handleSizeChange(val) {
+      this.projectForm.pageSize = val
+      this.getProject()
+    },
+    handleCurrentChange(val) {
+      this.projectForm.pageNum = val
+      this.getProject()
     },
     // 返回上一级
     returnBack() {
@@ -808,43 +869,18 @@ export default {
     },
     // 保存到草稿
     saveDraft() {
-      const params = {
-        ...this.searchForm,
-        items: this.addedItems
-      }
+
     },
+
     // 获取自有库数据
     getList() {
-      // 接口返回异常，使用本地虚拟数据回退（填充到 ownInventory）
-      this.ownInventory = [
-        {
-          id: 1,
-          deptName: '示例本方公司', // 原 name
-          productType: '品种-A', // 原 pz
-          material: 'Q235B', // 原 cz
-          specification: '20×3', // 原 gg
-          length: 100, // 原 ms
-          steelMillName: '宝武集团', // 原 gc
-          warehouseName: '仓库1', // 原 ck
-          pieceWeight: 0.5, // 原 jz
-          quantityAfter: 10, // 原 kyjs
-          weightAfter: 5, // 原 kyzl
-          lockQuantity: 0, // 原 djjs
-          lockWeight: 0, // 原 djzl
-          unitPriceAfter: 2000, // 原 mrcgcb
-          receiveRegion: '参考运费:50', // 映射自 ckyfdj（简化为字符串）
-          zpx: 1
+      listWarehouseSnapshot(this.searchFormData).then(res => {
+        console.log('库存res :>> ', res)
+        if (res.code === 200) {
+          this.ownInventory = res.rows
+          this.total = res.total
         }
-      ]
-      this.total = this.ownInventory.length
-      // 这里可以添加搜索逻辑
-      // listWarehouseSnapshot(this.searchFormData).then(res => {
-      // console.log('res :>> ', res)
-      // if (res.code === 200) {
-      // this.recordTableData =res.rows
-      // this.total = res.total
-      // }
-      // })
+      })
     },
     // 自有库存选择变化回调
     handleOwnedSelectionChange(selection) {
@@ -983,21 +1019,73 @@ export default {
         return
       }
 
-      // 调用保存接口（示例，替换为真实接口）
-      // saveOrderDraft(payload).then(res => {
-      //   if (res.code === 200) {
-      //     this.$message.success('保存草稿成功')
-      //     this.$router.push({ path: '/salesManagement/orderList页面' })
-      //   } else {
-      //     this.$message.error('保存失败：' + (res.message || '未知错误'))
-      //   }
-      // }).catch(err => {
-      //   this.$message.error('保存失败：' + err.message)
-      // })
+      // 构造新增/草稿 参数
+      const params = {
+        /* ========== 1. 订单主表 ========== */
+        order: {
+          orderSerialNo: this.serialNo, // 流水号
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          projectId: this.searchForm.projectId || null, // 项目ID
+          departmentId: this.searchForm.department || null, // 部门ID
+          customerId: this.searchForm.customerId, // 客户ID
+          orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
+          orderDate: this.searchForm.invoiceDate, // 开单日期  yyyy-MM-dd
+          receiveRegion: this.searchForm.receiveRegion, // 收货区域
+          firstInvoiceDate: new Date(), // 首次开票日期（暂无，传 null）
+          freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+          shippingAddress: this.searchForm.receiveAddress, // 收货地址
+          deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
+          orderNotes: this.searchForm.orderRemark, // 订单备注
+          isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
+          contractId: this.searchForm.contractId || null, // 合同ID
+          needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
+          guarantorId: this.searchForm.guarantor || null, // 担保人ID
+          guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
+          guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
+          orderStatus: 0, // 订单状态 0草稿 1已下单...
+          auditStatus: 0, // 审核状态 0未提交 1待审核...
+          delFlag: 0 // 删除标记 0正常 1删除
+        },
 
-      // 若无真实接口，直接提示并跳转（模拟成功）
-      this.$message.success('保存草稿成功（已模拟）')
-      this.$router.push({ path: '/salesManagement/orderList' })
+        /* ========== 2. 订单产品明细 ========== */
+        details: this.addedItems.map(item => ({
+          productId: item.id, // 产品ID
+          deptId: item.deptId || this.searchForm.ownCompanyId, // 产品库存所在公司ID
+          steelMillId: item.steelMillId || null, // 钢厂ID
+          warehouseId: item.warehouseId || null, // 仓库ID
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          contractMaterial: item.zclb || item.material, // 合同材质（可编辑）
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantity ?? 0, // 订单件数
+          weight: item.lockWeight ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? item.totalPrice ?? 0, // 销售单价
+          amount: (item.lockWeight ?? 0) * (item.totalPriceChange ?? item.totalPrice ?? 0), // 金额 = 重量 * 单价
+          inventorySource: 1 // 1自有库存 2钢厂库存
+        })),
+
+        /* ========== 3. 附件 ========== */
+        files: this.uploadedFiles.map(file => ({
+          fileId: file.uid || file.id, // 文件ID
+          fileName: file.name, // 文件名称
+          filePath: file.url || file.response?.url || '', // 文件路径（以你们上传返回字段为准）
+          fileSize: file.size || 0, // 文件大小 byte
+          attachmentType: file.attachmentType || 'other', // 附件类型
+          effectiveDate: new Date(), // 生效日期
+          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
+        }))
+      }
+
+      console.log('params :>> ', params)
+      addSalesOrder(params).then(res => {
+        console.log('保存草稿res :>> ', res)
+        if (res.code === 200) {
+          this.$message.success('销售订单草稿保存成功')
+          // this.$router.push({ path: '/salesManagement/orderList' })
+        }
+      })
     },
 
     // 打开确认下单弹框
@@ -1113,6 +1201,7 @@ export default {
     }
   }
 }
+
 </script>
 
 <style scoped>
