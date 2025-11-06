@@ -20,7 +20,7 @@
 
         <!-- 产品信息表格 -->
         <div class="form-table">
-            <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column prop="templateName" label="模板名称" align="center"></el-table-column>
                 <el-table-column prop="category" label="分类" align="center">
                     <template slot-scope="scope">
@@ -55,12 +55,16 @@
 
         <!-- 编辑/新增对话框 -->
         <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="35%" :before-close="handleClose">
-            <el-form :model="formData" label-width="100px" :rules="formRules" ref="formRef">
+            <el-form :inline="true" :model="formData" label-width="140px" :rules="formRules" ref="formRef">
                 <el-form-item label="模板名称：" prop="templateName">
                     <el-input v-model="formData.templateName" placeholder="请输入" class="form-input"></el-input>
                 </el-form-item>
                 <el-form-item label="客户：" prop="exclusiveClientId">
-                    <el-input v-model="formData.exclusiveClientId" placeholder="请输入" class="form-input"></el-input>
+                    <el-select v-model="formData.exclusiveClientId" placeholder="请选择" class="form-input">
+                        <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                            :value="item.id">
+                        </el-option>
+                    </el-select>
                 </el-form-item>
                 <el-form-item label="分类：" prop="category">
                     <el-radio-group v-model="formData.category">
@@ -75,23 +79,25 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item label="上传模板：" prop="filePath">
-                    <!-- <upLoad v-model="formData.filePath" key="attachment"></upLoad> -->
+                    <single-upload v-model="formData.filePath" accept=".jpg,.jpeg,.png,.pdf" />
                 </el-form-item>
             </el-form>
             <div slot="footer" class="dialog-footer">
                 <el-button @click="handleClose">取消</el-button>
-                <el-button type="primary" @click="submitForm">确定</el-button>
+                <el-button type="primary" @click="submitForm" v-preventReClick>确定</el-button>
             </div>
         </el-dialog>
     </div>
 </template>
 
 <script>
-import upLoad from '@/components/upload/index.vue';
+// import upLoad from '@/components/upload/index.vue';
+import SingleUpload from '@/components/upload/index.vue';
+import { listCustomerAll } from '@/api/bus/index.js'
 import { listContractTemplate, addContractTemplate, updateContractTemplate, delContractTemplate } from '@/api/bus/contractTemplate.js'
 export default {
     components: {
-        upLoad,
+        SingleUpload,
     },
     data() {
         return {
@@ -102,7 +108,8 @@ export default {
                 pageNum: 1, // 当前页码
             },
             total: 0, // 总条数
-            productData: [],
+            customerOptions: [],
+            tableData: [],
             dialogVisible: false,
             dialogTitle: '新增模板',
             formData: {
@@ -118,14 +125,23 @@ export default {
         }
     },
     created() {
+        this.getCustomerList()
         this.getList()
     },
     methods: {
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
+                }
+            })
+        },
         getList() {
             listContractTemplate(this.searchForm).then(res => {
                 console.log(res, '======res')
                 if (res.code == 200) {
-                    this.productData = res.rows
+                    this.tableData = res.rows
                     this.total = res.total
                 }
             })
@@ -245,9 +261,9 @@ export default {
 </script>
 
 <style scoped>
-/* .form-input {
-    width: 300px;
-} */
+.form-input {
+    width: 220px;
+}
 
 .form-input-all {
     width: 565px;

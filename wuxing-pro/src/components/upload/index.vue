@@ -1,24 +1,41 @@
 <template>
-    <div class="freePic">
-        <el-upload v-model="imageUrl" ref="uploadImage" action="#" list-type="picture-card" :file-list="fileList" :limit="1"
-            :http-request="httpRequest" :on-remove="onRemove" :before-upload="beforeAvatarUpload"
-            :before-remove="beforeRemove" :on-change="handleUpload" :class="{ hide: imageUrl&&imageUrl.length }">
-            <i slot="default" class="el-icon-plus"></i>
-            <div slot="file" slot-scope="{file}">
-                <img class="el-upload-list__item-thumbnail" :src="imageUrl" alt="">
-                <span class="el-upload-list__item-actions">
-                    <span class="el-upload-list__item-preview" @click="handlePictureCardPreview(file)">
-                        <i class="el-icon-zoom-in"></i>
-                    </span>
-                    <span class="el-upload-list__item-delete" @click="beforeRemove(file)">
-                        <i class="el-icon-delete"></i>
-                    </span>
-                </span>
+    <div class="upload-container">
+        <div style="text-align: left;">
+            <!-- 点击按钮上传样式 -->
+            <div class="upload-button-wrapper">
+                <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
+                    :show-file-list="false" accept="*">
+                    <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
+                </el-upload>
             </div>
-        </el-upload>
-        <el-dialog :visible.sync="dialogVisible">
-            <img width="100%" :src="dialogImageUrl" alt="">
-        </el-dialog>
+
+            <!-- 已上传文件的显示区域 -->
+            <div v-if="getFileUrl(imageUrl)" class="file-display">
+                <div class="file-info">
+                    <span class="file-name">{{ fileName || getFileName(imageUrl) }}</span>
+                    <el-button-group>
+                        <!-- <el-button size="mini" type="text" @click="handlePreview">
+                            <i class="el-icon-view"></i>
+                        </el-button> -->
+                        <el-button size="mini" type="text" @click="beforeRemove">
+                            <i class="el-icon-delete"></i>
+                        </el-button>
+                    </el-button-group>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 预览对话框 -->
+        <!-- <el-dialog :visible.sync="dialogVisible" title="文件预览" :modal="false" :close-on-click-modal="true"
+            :close-on-press-escape="true" custom-class="preview-dialog">
+            <img v-if="isImageFile(imageUrl)" width="100%" :src="getFileUrl(dialogImageUrl)" alt="">
+            <div v-else class="non-image-file">
+                <p>文件名：{{ fileName || getFileName(imageUrl) }}</p>
+                <p>类型：{{ getFileType(imageUrl) }}</p>
+                <el-button type="primary" @click="downloadFile">下载文件</el-button>
+            </div>
+        </el-dialog> -->
     </div>
 </template>
 <script>
@@ -26,7 +43,7 @@ import { upload } from '@/api/tool/upload';
 export default {
     props: {
         value: {
-            type: String,
+            type: [String, Object],
         }
     },
     data() {
@@ -34,43 +51,84 @@ export default {
             dialogImageUrl: '',
             dialogVisible: false,
             disabled: false,
+            fileName: '', // 保存原始文件名
         };
     },
     computed: {
-        fileList() {
-            if (!this.imageUrl) {
-                return [];
-            }
-            return [{
-                name: this.imageUrl.split('/').pop(),
-                url: this.imageUrl
-            }];
-        },
         imageUrl: {
             get() {
                 return this.value;
             },
-            set(v) {
-                this.$emit('input', v);
+            set(val) {
+                this.$emit('input', val);
             }
         }
     },
     methods: {
-        handleUpload(data) {
+        // 获取文件URL
+        getFileUrl(data) {
+            console.log(data, '=====upload-data')
+            if (!data) return '';
+            // 如果是对象，返回fileUrl属性；如果是字符串，直接返回
+            return typeof data === 'object' ? data.fileUrl : data;
         },
-        handlePictureCardPreview(file) {
-            this.dialogImageUrl = file.url;
-            this.dialogVisible = true;
+
+        // 获取文件名
+        getFileName(url) {
+            const fileUrl = this.getFileUrl(url);
+            if (!fileUrl) return '';
+            const parts = fileUrl.split('/');
+            return parts[parts.length - 1];
         },
+
+        // 获取文件类型
+        getFileType(url) {
+            const fileUrl = this.getFileUrl(url);
+            if (!fileUrl) return '';
+            const parts = fileUrl.split('.');
+            if (parts.length > 1) {
+                return parts[parts.length - 1].toUpperCase();
+            }
+            return '未知类型';
+        },
+
+        // 判断是否为图片文件
+        isImageFile(url) {
+            const fileUrl = this.getFileUrl(url);
+            if (!fileUrl) return false;
+            const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+            const extension = fileUrl.split('.').pop().toLowerCase();
+            return imageExtensions.includes(extension);
+        },
+
+        // 预览文件
+        // handlePreview() {
+        //     this.dialogImageUrl = this.getFileUrl(this.imageUrl);
+        //     this.dialogVisible = true;
+        // },
+
+        // 下载文件
+        // downloadFile() {
+        //     // 创建一个临时链接来下载文件
+        //     const link = document.createElement('a');
+        //     link.href = this.getFileUrl(this.imageUrl);
+        //     link.download = this.getFileName(this.imageUrl);
+        //     document.body.appendChild(link);
+        //     link.click();
+        //     document.body.removeChild(link);
+        // },
         async httpRequest({ file }) {
             const result = await upload(file);
-            console.log('🚀565656 |', result);
-            if (result.code == 200) {
+            console.log('上传响应结果:', result);
+            if (result.code == 200 && result.data) {
                 this.$message.success('上传成功！');
+                // 保存原始文件名
+                this.fileName = file.name;
+                this.imageUrl = result.fileUrl;
             } else {
                 this.$message.error('上传失败!');
+                this.fileName = '';
             }
-            this.imageUrl = result.url;
         },
         beforeAvatarUpload(file) {
             if (file.size >= 21943040) {
@@ -81,13 +139,15 @@ export default {
         onRemove() {
             this.imageUrl = undefined;
         },
-        beforeRemove(file, fileList) {
-            this.$confirm('此操作将移除图片, 是否继续?', '提示', {
+        beforeRemove() {
+            console.log(this.imageUrl, '=====upload-imageUrl', this.fileName)
+            this.$confirm('此操作将移除文件, 是否继续?', '删除', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
                 this.imageUrl = undefined;
+                this.fileName = ''; // 清除文件名
                 this.$message({
                     type: 'success',
                     message: '删除成功!'
@@ -104,8 +164,65 @@ export default {
 }
 
 </script>
-<style>
-.hide .el-upload--picture-card {
-    display: none !important;
+<style scoped>
+.upload-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.upload-button-wrapper {
+    display: inline-block;
+}
+
+.file-display {
+    /* padding: 10px;
+    border: 1px solid #ebeef5;
+    border-radius: 4px;
+    background-color: #f8f9fa;*/
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.file-name {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #606266;
+    margin-right: 10px;
+}
+
+.non-image-file {
+    text-align: center;
+    padding: 20px;
+}
+
+.non-image-file p {
+    margin: 10px 0;
+    color: #606266;
+}
+
+/* 确保按钮样式一致 */
+.el-upload {
+    display: inline-block;
+}
+
+/* 预览对话框样式优化 */
+.preview-dialog .el-dialog__body {
+    padding: 0;
+    overflow: hidden;
+}
+
+/* 优化图片预览体验 */
+.preview-dialog img {
+    display: block;
+    max-height: 80vh;
+    margin: 0 auto;
+    object-fit: contain;
 }
 </style>

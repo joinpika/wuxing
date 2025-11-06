@@ -1,43 +1,108 @@
-
 import request from '@/utils/request'
 // 单文件上传
-export function upload(data) {
-    return request({
-        url: '/file/uploads',
-        method: 'post',
-        data: data
-    })
+export function uploadSingle(data) {
+  return request({
+    url: '/file/upload',
+    method: 'post',
+    data: data
+  })
 }
 
 // 多文件上传
 export function uploadMultiple(data) {
-    return request({
-        url: '/file/uploads',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/file/uploads',
+    method: 'post',
+    data: data
+  })
 }
 
 // 查询所有钢厂
 export function listSteelMillAll() {
-    return request({
-        url: '/bus/steelMill/all',
-        method: 'get'
-    })
+  return request({
+    url: '/bus/steelMill/all',
+    method: 'get'
+  })
 }
 
 // 查询所有本方公司
 export function listOurCompanyAll() {
-    return request({
-        url: '/system/dept/company',
-        method: 'get'
-    })
+  return request({
+    url: '/system/dept/company',
+    method: 'get'
+  })
+}
+
+// 查询所有员工
+export function listAllEmployees() {
+  return request({
+    url: '/system/user/all',
+    method: 'get'
+  })
 }
 
 // 查询所有项目
 export function listProjectAll() {
-    return request({
-        url: '/bus/projectLibrary/all',
-        method: 'get'
-    })
+  return request({
+    url: '/bus/projectLibrary/all',
+    method: 'get'
+  })
+}
+
+// 查询所有客户
+export function listCustomerAll() {
+  return request({
+    url: '/bus/customer/all',
+    method: 'get'
+  })
+}
+
+// 根据客户id，查询通用合同 和 专属合同
+export function listContractAll(customerId) {
+  return request({
+    url: '/bus/contractTemplate/query/' + customerId,
+    method: 'get'
+  })
+}
+
+// 根据客户、本方公司、 查询未绑定销售订单的 框架合同
+export function listFrameContract() {
+  return request({
+    url: '/bus/busSalesOrderContract/unboundList',
+    method: 'get'
+  })
+}
+
+// 查询所有部门
+export function listDeptAll() {
+  return request({
+    url: '/system/user/all',
+    method: 'get'
+  })
+}
+
+// 根据用户id 查询id 名称
+export function listUserNameByIds(data) {
+  return request({
+    url: '/system/user/listByIds',
+    method: 'post',
+    data: data
+  })
+}
+
+// 根据本方公司id 查询下属部门
+export function listDeptByCompanyId(companyId) {
+  return request({
+    url: '/system/dept/company/child/' + companyId,
+    method: 'get'
+  })
+}
+
+// 获取产品销售价格，根据客户id、材质、收获区域
+export function getProductSalesPrice(data) {
+  return request({
+    url: '/bus/salesMarkup/price',
+    method: 'post',
+    data: data
+  })
 }

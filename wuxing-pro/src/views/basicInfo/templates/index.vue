@@ -4,22 +4,15 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="模板名称：">
-          <el-input v-model="searchForm.templateName" placeholder="请输入" style="width: 150px;" />
+          <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="模板类型：">
-          <el-select v-model="searchForm.templateType" placeholder="请选择">
-            <el-option
-              v-for="item in optionsType"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="searchForm.templateType" placeholder="请选择" class="form-input">
+            <el-option v-for="item in optionsType" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item>
+        <el-form-item label=" ">
           <el-button type="primary" @click="getList">搜索</el-button>
-        </el-form-item>
-        <el-form-item>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -27,12 +20,12 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleAdd">新增</el-button>
+      <el-button type="primary" @click="handleAdd" class="form-btn">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%">
+      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="templateName" label="模板名称" align="center" />
         <el-table-column prop="category" label="分类" align="center">
           <template slot-scope="scope">
@@ -60,14 +53,9 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -81,11 +69,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="12"><el-form-item label="分类：" prop="category">
-            <el-radio-group v-model="formData.category">
-              <el-radio :label="1">发货单</el-radio>
-              <el-radio :label="2">提货单</el-radio>
-            </el-radio-group>
-          </el-form-item></el-col>
+              <el-radio-group v-model="formData.category">
+                <el-radio :label="1">发货单</el-radio>
+                <el-radio :label="2">提货单</el-radio>
+              </el-radio-group>
+            </el-form-item></el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
@@ -98,12 +86,7 @@
           <el-col :span="12">
             <el-form-item label="供应商：" prop="exclusiveSupplier">
               <el-select v-model="formData.exclusiveSupplier" placeholder="请选择">
-                <el-option
-                  v-for="item in optionsSteelMill"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -158,6 +141,25 @@ export default {
           exclusiveSupplier: 'φ9',
           createdBy: 9,
           createdTime: '2024-10-29'
+        }, {
+          templateName: '02',
+          category: 2,
+          templateType: 2,
+          exclusiveSupplier: 'φ9',
+          createdBy: 9,
+          createdTime: '2024-10-29'
+        }, {
+          templateName: '03',
+          category: 1,
+          templateType: 1,
+          exclusiveSupplier: 'φ9',
+          createdBy: 9,
+          createdTime: '2024-10-29'
+        }, {
+          templateName: '04',
+          category: 2,
+          templateType: 2,
+          exclusiveSupplier: 'φ9',
         }
       ],
       optionsSteelMill: [
@@ -353,32 +355,32 @@ export default {
 
 <style scoped>
 .form-input {
-    width: 300px;
+  width: 220px;
 }
 
 .form-input-all {
-    width: 565px;
+  width: 565px;
 }
 
 .product-info-container {
-    padding: 20px;
-    background-color: #fff;
+  padding: 20px;
+  background-color: #fff;
 }
 
 .search-section {
-    padding: 15px;
-    border-radius: 4px;
+  padding: 15px;
+  border-radius: 4px;
 }
 
 .action-section {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .el-button {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 
 .upload-button {
-    width: 100px;
+  width: 100px;
 }
 </style>

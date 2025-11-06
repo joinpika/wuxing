@@ -17,8 +17,8 @@
                 </el-form-item>
                 <el-form-item label="项目名称：">
                     <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                            :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="发货日期：">
@@ -33,8 +33,8 @@
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" @click="handleSubmit">新增发货</el-button>
-            <el-button type="primary">导出</el-button>
+            <el-button type="primary" icon="el-icon-plus" @click="handleSubmit" class="form-btn">新增发货</el-button>
+            <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%">
@@ -45,19 +45,19 @@
                 <el-table-column prop="customerName" align="center" label="客户名称" width="150" />
                 <el-table-column prop="ourCompany" align="center" label="本方单位" width="150" />
                 <el-table-column prop="projectName" align="center" label="项目名称" width="150" />
-                <el-table-column prop="totalOrder" align="center" label="订单件数" width="100" />
-                <el-table-column prop="salesWeight" align="center" label="销售订单重量" width="100" />
-                <el-table-column prop="salesAmount" align="center" label="订单销售总金额" width="120" />
+                <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
+                <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
+                <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
                 <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="100" />
                 <el-table-column prop="departmentName" align="center" label="业务部门" width="100" />
                 <el-table-column prop="salesman" align="center" label="业务员" width="100" />
-                <el-table-column prop="updatedBy" align="center" label="操作人" width="100" />
+                <el-table-column prop="orderCreatorName" align="center" label="操作人" width="100" />
                 <el-table-column label="操作" fixed="right" align="center" width="250">
                     <template slot-scope="scope">
                         <el-button type="text">发货详情</el-button>
-                        <el-button type="text">编辑</el-button>
-                        <el-button type="text">打印</el-button>
+                        <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
                         <el-button type="text">订单详情</el-button>
+                        <el-button type="text">打印</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -72,7 +72,7 @@
 </template>
 <script>
 import { listSalesDelivery } from "@/api/bus/salesDelivery";
-import { listOurCompanyAll } from "@/api/bus/index";
+import { listOurCompanyAll, listProjectAll } from "@/api/bus/index";
 export default {
     data() {
         return {
@@ -87,16 +87,7 @@ export default {
             },
             total: 0,
             companyOptions: [],
-            projectOptions: [
-                {
-                    value: '1',
-                    label: '项目1'
-                },
-                {
-                    value: '2',
-                    label: '项目2'
-                }
-            ],
+            projectOptions: [],
             tableData: [
                 {
                     deliveryDate: '2023-01-01',
@@ -106,9 +97,9 @@ export default {
                     customerName: '客户1',
                     ourCompany: '本方单位1',
                     projectName: '项目1',
-                    totalOrder: 20,
-                    salesWeight: 200,
-                    salesAmount: 1000,
+                    totalOrderQuantity: 20,
+                    totalOrderWeight: 200,
+                    totalOrderAmount: 1000,
                     salesOrderNo: '202301010001',
                     departmentName: '业务部门1',
                     salesman: '业务员1',
@@ -118,7 +109,8 @@ export default {
         };
     },
     created() {
-        this.getCompanyList()
+        this.getCompanyList()   // 本方单位
+        this.getProject()       // 项目名称
         this.getList()
     },
     methods: {
@@ -127,6 +119,14 @@ export default {
                 console.log(res, '========所有本方公司')
                 if (res.code == 200) {
                     this.companyOptions = res.data
+                }
+            })
+        },
+        getProject() {
+            listProjectAll().then(res => {
+                console.log(res, '========项目名称')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows
                 }
             })
         },
@@ -162,6 +162,11 @@ export default {
         handleSelectionChange(val) {
             this.multipleSelection = val;
         },
+        handleExport() {
+            this.download('bus/salesDelivery/export', {
+                ...this.searchForm
+            }, `salesDelivery_${new Date().getTime()}.xlsx`)
+        },
         handleSubmit() {
             // if (this.multipleSelection.length == 0) {
             //     this.$message({
@@ -178,6 +183,18 @@ export default {
                 //     ourCompany: this.searchForm.ourCompany,
                 //     projectName: this.searchForm.projectName,
                 //     deliveryDate: this.searchForm.deliveryDate,
+                // }
+            })
+        },
+        handleEdit(row) {
+            this.$router.push({
+                path: '/salesOthers/shipped',
+                // query: {
+                //     salesOrderNo: row.salesOrderNo,
+                //     customerName: row.customerName,
+                //     ourCompany: row.ourCompany,
+                //     projectName: row.projectName,
+                //     deliveryDate: row.deliveryDate,
                 // }
             })
         }

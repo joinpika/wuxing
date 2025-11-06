@@ -11,7 +11,12 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="客户名称：" prop="customerName">
-                            <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input>
+                            <el-select v-model="formData.customerName" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                                    :value="item.id">
+                                </el-option>
+                            </el-select>
+                            <!-- <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input> -->
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -19,7 +24,7 @@
                     <el-col :span="24">
                         <el-form-item label="详细地址：" prop="detailedAddress">
                             <el-input v-model="formData.detailedAddress" placeholder="请输入"
-                                class="form-input-full"></el-input>
+                                style="width:700px"></el-input>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -125,7 +130,7 @@
                     </el-table-column>
                     <el-table-column prop="projectId" label="项目名称">
                         <template slot-scope="scope">
-                            <el-select v-model="scope.row.projectId" clearable placeholder="请选择" class="form-input">
+                            <el-select v-model="scope.row.projectId" clearable placeholder="请选择">
                                 <el-option v-for="item in projectList" :key="item.id" :label="item.projectName"
                                     :value="item.id">
                                 </el-option>
@@ -145,15 +150,15 @@
                 </el-table>
             </el-form>
             <div slot="footer" class="dialog-footer" style="text-align: center;">
-                <el-button @click="handleClose">取消</el-button>
-                <el-button type="primary" @click="submitForm">确定</el-button>
+                <el-button @click="handleClose" class="form-btn">取消</el-button>
+                <el-button type="primary" @click="submitForm" class="form-btn">确定</el-button>
             </div>
         </el-dialog>
     </div>
 </template>
 <script>
 import { addCustomer, updateCustomer, } from '@/api/bus/customer.js'
-import { listProjectAll } from '@/api/bus/index.js'
+import { listProjectAll, listCustomerAll } from '@/api/bus/index.js'
 export default {
     data() {
         return {
@@ -174,14 +179,7 @@ export default {
                 empInterestRuleType: null,
                 interestRate: null,
                 empInterestRate: null,
-                shipData: [
-                    {
-                        shippingAddress: '2023-01-01',
-                        // projectName: '',
-                        shipRequirements: '发货要求1',
-                        projectId: null,
-                    }
-                ],
+                shipData: [],
             },
             optionsInterest: [
                 { value: 1, label: '按年' },
@@ -195,7 +193,7 @@ export default {
             ],
             currentProduct: {},
             dialogTitle: '',
-
+            customerOptions: [],
             formRules: {
                 //     productCode: [
                 //         { required: true, message: '请输入仓库名称', trigger: 'blur' }
@@ -222,6 +220,7 @@ export default {
         }
     },
     created() {
+        this.getCustomerList()
         this.getProject()
     },
     methods: {
@@ -229,6 +228,14 @@ export default {
             listProjectAll().then(res => {
                 if (res.code === 200) {
                     this.projectList = res.rows
+                }
+            })
+        },
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
                 }
             })
         },
@@ -311,15 +318,15 @@ export default {
                         updateCustomer(params).then(res => {
                             if (res.code == 200) {
                                 this.$message.success('编辑成功')
-                                this.$parentgetList()
+                                this.$parent.getList()
                             }
                         })
                     } else {
                         console.log(params, '========客户新增')
                         addCustomer(params).then(res => {
                             if (res.code == 200) {
-                                this.$message.success('编辑成功')
-                                this.$parentgetList()
+                                this.$message.success('新增成功')
+                                this.$parent.getList()
                             }
                         })
                     }
@@ -334,6 +341,10 @@ export default {
 }
 </script>
 <style scoped>
+.form-input {
+    width: 250px;
+}
+
 .form-font {
     font-weight: bold;
     color: #000;

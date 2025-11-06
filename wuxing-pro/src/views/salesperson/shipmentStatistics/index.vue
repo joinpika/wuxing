@@ -107,7 +107,7 @@ export default {
             id: 2,
             salespersonName: '张三',
             department: '销售部',
-            company: '吾兴',
+            company: '吾兴运营管理',
             projectName: '项目1',
             weight: 400,
             rowspan: 0,

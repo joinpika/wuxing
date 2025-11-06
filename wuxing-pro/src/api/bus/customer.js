@@ -52,3 +52,10 @@ export function getCustomerFinance(id) {
   })
 }
 
+// 查询销售订单页面客户的财务统计
+export function getCustomerFinanceStatus(customerId) {
+  return request({
+    url: '/bus/salesOrder/customer/finance/' + customerId,
+    method: 'get'
+  })
+}

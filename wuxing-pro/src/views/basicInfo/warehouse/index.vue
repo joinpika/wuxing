@@ -5,7 +5,7 @@
             <el-form :inline="true" :model="searchForm" :label-width="labelWith">
                 <el-form-item label="钢厂：">
                     <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in steelMillList" :key="item.id" :label="item.supplierName"
+                        <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName"
                             :value="item.id"></el-option>
                     </el-select>
                 </el-form-item>
@@ -146,7 +146,7 @@ export default {
                 pageNum: 1,
                 pageSize: 10,
             },
-            steelMillList: [], // 钢厂
+            steelMillOptions: [], // 钢厂
             productData: [],
             dialogVisible: false,
             dialogTitle: '',
@@ -195,7 +195,7 @@ export default {
             listSteelMillAll().then(res => {
                 console.log(res, '======res钢厂')
                 if (res.code == 200) {
-                    this.steelMillList = res.rows.items
+                    this.steelMillOptions = res.rows
                 }
             })
         },

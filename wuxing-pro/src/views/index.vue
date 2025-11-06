@@ -1,169 +1,188 @@
 <template>
-  <div class="app-container home">
-    <el-row :gutter="20">
-      <el-col :xs="24" :sm="24" :md="12" :lg="14">
-        <el-card class="update-log">
-          <div slot="header" class="clearfix">
-            <span>联系信息</span>
+  <div class="dashboard">
+    <div class="dashboard-top">
+      <!-- 待办/消息提醒 -->
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <span>待办办件</span>
+          <el-badge :value="2" class="badge" type="danger"></el-badge>
+          <span class="dashboard-card-more" @click="handleMore('todo')">更多</span>
+        </div>
+        <el-divider></el-divider>
+        <div class="dashboard-card-content">
+          <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx">
+            <a href="#" class="dashboard-link">{{ item.title }}</a>
+            <span class="dashboard-card-date">{{ item.date }}</span>
           </div>
-          <div class="body">
-            <p>
-              <i class="el-icon-user-solid"></i> QQ群：
-              <a href="https://jq.qq.com/?_wv=1027&k=2zE87c2G" target="_blank"
-              > 782924350</a
-              >
-            </p>
-            <p>
-              <i class="el-icon-chat-dot-round"></i> 微信：<a
-            >Almost-2y</a
-            >
-            </p>
-            <p style="color: #f54a4a;font-size:16px">
-              <i class="el-icon-bell"></i> 说明：<a
-            >技术咨询、业务定制等其它支持可添加 微信: Almost-2y / QQ: 846249920 进行沟通交流</a
-            >
-            </p>
-            <p>
-              <i class="el-icon-shopping-bag-2"></i> 腾讯云秒杀：<a style="color: #365be4" href="https://curl.qcloud.com/W5KFkBG4" target="_blank"
-            >点我进入</a>
-            </p>
-            <p>
-              <i class="el-icon-shopping-bag-2"></i> 腾讯云服务器：<a style="color: #365be4" href="https://curl.qcloud.com/AacfyRxq" target="_blank"
-            >点我进入</a>
-            </p>
-            <p>
-              <i class="el-icon-shopping-bag-2"></i> 阿里云优惠：<a style="color: #365be4" href="https://www.aliyun.com/activity/daily/bestoffer?userCode=q2b8atsa" target="_blank"
-            >点我进入</a>
-            </p>
-            <p>
-              <i class="el-icon-shopping-bag-2"></i> 阿里云服务器：<a style="color: #365be4" href="https://www.aliyun.com/daily-act/ecs/activity_selection?userCode=q2b8atsa" target="_blank"
-            >点我进入</a>
-            </p>
+        </div>
+      </div>
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <span>消息提醒</span>
+          <el-badge :value="2" class="badge" type="danger"></el-badge>
+          <span class="dashboard-card-more" @click="handleMore('msg')">更多</span>
+          <el-button size="mini" class="dashboard-card-btn" plain>标记已读</el-button>
+        </div>
+        <el-divider></el-divider>
+        <div class="dashboard-card-content">
+          <div class="dashboard-card-item" v-for="(item, idx) in msgList" :key="idx">
+            <span class="dashboard-link">{{ item.title }}</span>
+            <span class="dashboard-card-date">{{ item.date }}</span>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="24" :md="12" :lg="10">
-        <el-card class="update-log">
-          <div slot="header" class="clearfix">
-            <span>捐赠支持</span>
+        </div>
+      </div>
+    </div>
+    <!-- 常用菜单 -->
+    <div class="dashboard-menu">
+      <div class="dashboard-menu-title">常用菜单</div>
+      <div class="dashboard-menu-list">
+        <div
+          v-for="(menu, idx) in menuList"
+          :key="idx"
+          :class="['dashboard-menu-item', { active: menu.active }]"
+        >
+          <div class="dashboard-menu-icon">
+            <i v-if="menu.icon" :class="menu.icon"></i>
+            <span v-else>+</span>
           </div>
-          <div class="body">
-            <img
-              src="https://foruda.gitee.com/images/1672215449995765124/596b46c3_2042292.png"
-              alt="donate"
-              width="100%"
-            />
-            <span style="display: inline-block; height: 30px; line-height: 30px"
-            >可以请作者喝杯咖啡以示鼓励！</span
-            >
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    <el-divider />
-    <el-row :gutter="20">
-      <el-col :xs="24" :sm="24" :md="12" :lg="8">
-        <el-card class="update-log">
-          <div slot="header" class="clearfix">
-            <span>流程功能列表</span>
-          </div>
-          <p>1.单节点配置表单</p>
-          <p>2.多实例会签任务</p>
-          <p>3.节点任务/执行监听器</p>
-          <p>4.动态配置任务候选人</p>
-          <p>5.其它模块优化</p>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="24" :md="12" :lg="16">
-        <el-card class="update-log">
-          <div slot="header" class="clearfix">
-            <span>流程演示</span>
-          </div>
-          <img style="width: 850px" src="https://p3-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/f248dea817f74341b70f4087f425975b~tplv-k3u1fbpfcp-watermark.image?"/>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="dashboard-menu-label">{{ menu.label }}</div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
 export default {
-  name: "index",
+  name: "Index",
   data() {
     return {
-      // 版本号
-      version: "3.4.0",
+      todoList: [
+        { title: "您有一条【政务申请】需批", date: "2025-08-12 14:00:00" },
+        { title: "您有一条【政务申请】需批", date: "2025-08-12 14:00:00" },
+        { title: "您有一条费用打款的补办处理", date: "2025-08-12 14:00:00" }
+      ],
+      msgList: [
+        { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
+        { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
+        { title: "您有一条禁用数据待审", date: "2025-08-12 14:00:00" }
+      ],
+      menuList: [
+        { label: "采购申请", icon: "", active: false },
+        { label: "采购入库", icon: "", active: true },
+        { label: "采购入库凭票", icon: "", active: false },
+        { label: "新增", icon: "", active: false }
+      ]
     };
   },
   methods: {
-    goTarget(href) {
-      window.open(href, "_blank");
-    },
-  },
+    handleMore(type) {
+      // 跳转更多
+    }
+  }
 };
 </script>
 
 <style scoped lang="scss">
-.home {
-  blockquote {
-    padding: 10px 20px;
-    margin: 0 0 20px;
-    font-size: 17.5px;
-    border-left: 5px solid #eee;
-  }
-  hr {
-    margin-top: 20px;
-    margin-bottom: 20px;
-    border: 0;
-    border-top: 1px solid #eee;
-  }
-  .col-item {
-    margin-bottom: 20px;
-  }
-
-  ul {
-    padding: 0;
-    margin: 0;
-  }
-
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 13px;
-  color: #676a6c;
-  overflow-x: hidden;
-
-  ul {
-    list-style-type: none;
-  }
-
-  h4 {
-    margin-top: 0px;
-  }
-
-  h2 {
-    margin-top: 10px;
-    font-size: 26px;
-    font-weight: 100;
-  }
-
-  p {
-    margin-top: 10px;
-
-    b {
-      font-weight: 700;
+.dashboard {
+  padding: 24px;
+  background: #f6f6f6;
+  min-height: 100vh;
+  box-sizing: border-box;
+  .dashboard-top {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    .dashboard-card {
+      background: #fff;
+      border-radius: 6px;
+      flex: 1;
+      padding: 20px 24px 16px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      min-width: 380px;
+      .dashboard-card-header {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        font-weight: 500;
+        .badge {
+          margin-left: 6px;
+        }
+        .dashboard-card-more {
+          margin-left: auto;
+          color: #409EFF;
+          font-size: 14px;
+          cursor: pointer;
+        }
+        .dashboard-card-btn {
+          margin-left: 12px;
+        }
+      }
+      .dashboard-card-content {
+        margin-top: 12px;
+        .dashboard-card-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 6px 0;
+          .dashboard-link {
+            color: #409EFF;
+            text-decoration: none;
+            font-size: 14px;
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+          .dashboard-card-date {
+            color: #999;
+            font-size: 12px;
+            margin-left: 16px;
+            white-space: nowrap;
+          }
+        }
+      }
     }
   }
-
-  .update-log {
-    ol {
-      display: block;
-      list-style-type: decimal;
-      margin-block-start: 1em;
-      margin-block-end: 1em;
-      margin-inline-start: 0;
-      margin-inline-end: 0;
-      padding-inline-start: 40px;
+  .dashboard-menu {
+    background: #fff;
+    border-radius: 6px;
+    padding: 24px;
+    .dashboard-menu-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .dashboard-menu-list {
+      display: flex;
+      gap: 48px;
+      .dashboard-menu-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        .dashboard-menu-icon {
+          width: 48px;
+          height: 48px;
+          background: #f2f2f2;
+          border-radius: 4px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 28px;
+          color: #bbb;
+          margin-bottom: 8px;
+          border: 2px solid transparent;
+        }
+        &.active .dashboard-menu-icon {
+          border-color: #409EFF;
+          background: #fff;
+        }
+        .dashboard-menu-label {
+          font-size: 14px;
+          color: #333;
+        }
+      }
     }
   }
 }
 </style>
-

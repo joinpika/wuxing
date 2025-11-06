@@ -9,8 +9,9 @@
       <el-tab-pane label="审核驳回" name="six" />
       <el-tab-pane label="作废" name="seven" />
     </el-tabs>
-    <div class="mt-20 card-list">
-      <div v-for="item in feeGroup">
+    <!-- 草稿页隐藏统计卡片 -->
+    <div v-if="activeName !== 'second'" class="mt-20 card-list">
+      <div v-for="(item, index) in feeGroup" :key="index">
         <el-card shadow="hover" class="card-font">
           <div class="font-gray mb-10">{{ item.name }}</div>
           <div class="font-blue">{{ item.num }}</div>
@@ -32,10 +33,14 @@
             <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称：">
-          <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
-            <el-option v-for="item in projectNameList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
+        <el-form-item label="项目名称" prop="projectName">
+          <!-- 只读输入框，点击触发弹窗 -->
+          <el-input
+            v-model="formData.projectName"
+            placeholder="请选择项目"
+            readonly
+            @focus="openProjectDialog"
+          />
         </el-form-item>
         <el-form-item label="开单日期：">
           <el-date-picker
@@ -62,10 +67,16 @@
       </el-form>
     </div>
     <div class="action-section">
-      <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
-      <el-button type="primary" @click="handleExport">导出</el-button>
-      <el-button @click="handleCancel">订单作废</el-button>
-      <el-button @click="handleFinish">订单完结</el-button>
+      <!-- 草稿页仅显示导出按钮 -->
+      <template v-if="activeName === 'second'">
+        <el-button type="primary" @click="handleExport">导出</el-button>
+      </template>
+      <template v-else>
+        <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
+        <el-button type="primary" @click="handleExport">导出</el-button>
+        <el-button @click="handleCancel">订单作废</el-button>
+        <el-button @click="handleFinish">订单完结</el-button>
+      </template>
     </div>
     <el-table :data="filteredData" style="width: 100%">
       <el-table-column type="selection" width="55" />
@@ -91,8 +102,8 @@
         <template slot-scope="scope">
           <el-button type="text" @click="handleView(scope.row)">查看</el-button>
           <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
+          <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
           <el-button
-            v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
             type="text"
             @click="handleGenerateContract(scope.row)"
           >生成合同</el-button>
@@ -247,18 +258,113 @@
       </div>
     </el-dialog>
 
+    <!-- 选择项目对话框 -->
+    <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%">
+      <el-form :model="projectForm" label-width="80px">
+        <el-form-item label="选择项目" prop="projectName">
+          <el-input v-model="projectForm.projectSearch" class="form-input" placeholder="请输入项目名称进行搜索" />
+        </el-form-item>
+      </el-form>
+      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+        <el-table-column type="selection" align="center" width="50" />
+        <el-table-column prop="projectName" label="项目名称" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" />
+        <el-table-column prop="createdTime" label="创建时间" />
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmProject">确定</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 生成合同对话框 -->
+    <el-dialog
+      title="生成合同"
+      :visible.sync="visible"
+      width="700px"
+    >
+      <!-- 基础合同模板 -->
+      <div class="section">
+        <div class="section-title">基础合同模板</div>
+        <el-table :data="baseList" size="mini" border>
+          <el-table-column prop="name" label="模板名称" />
+          <el-table-column label="操作" width="160" align="center">
+            <template slot-scope="scope">
+              <el-button size="mini" @click="onPreview(scope.row.id)">预览</el-button>
+              <el-button type="primary" size="mini" @click="onUse(scope.row.id)">使用</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+
+      <!-- 特定合同模板 -->
+      <div class="section">
+        <div class="section-title">特定合同模板</div>
+        <el-table :data="specialList" size="mini" border>
+          <el-table-column prop="name" label="模板名称" />
+          <el-table-column label="操作" width="160" align="center">
+            <template slot-scope="scope">
+              <el-button size="mini" @click="onPreview(scope.row.id)">预览</el-button>
+              <el-button type="primary" size="mini" @click="onUse(scope.row.id)">使用</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="visible = false">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
+
 <script>
 import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
-import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-
+import { listOurCompanyAll, listProjectAll } from '@/api/bus/index'
 export default {
   name: '',
   data() {
     return {
+      projectDialogVisible: false,
+      visible: false,
       activeName: 'first',
+      projectForm: {
+        projectSearch: '',
+        pageNum: 1,
+        pageSize: 10
+      }, // 弹窗内搜索条件
+      projectList: [
+        {
+          projectName: '项目A',
+          projectMainEmp: '业务员A',
+          createdTime: '2023-01-15'
+        },
+        {
+          projectName: '项目B',
+          projectMainEmp: '业务员B',
+          createdTime: '2023-02-20'
+        }
+      ],
+      baseList: [
+        { id: 1, name: '合同模板1' },
+        { id: 2, name: '合同模板2' },
+        { id: 3, name: '合同模板3' },
+        { id: 4, name: '合同模板4' }
+      ],
+      specialList: [
+        { id: 5, name: '合同模板5' }
+      ],
       feeGroup: [
         { name: '重量合计（吨）', num: 20493.03 },
         { name: '订单金额合计（元）', num: 20493.03 },
@@ -282,9 +388,9 @@ export default {
         { label: '客户C', value: '客户C' }
       ],
       ownUnitList: [
-        { label: '单位A', value: '单位A' },
-        { label: '单位B', value: '单位B' },
-        { label: '单位C', value: '单位C' }
+        { label: '单位A', value: 1 },
+        { label: '单位B', value: 2 },
+        { label: '单位C', value: 3 }
       ],
       projectNameList: [
         { label: '项目A', value: '项目A' },
@@ -378,16 +484,27 @@ export default {
     this.getList()
     this.getCustomer()
     this.getProject()
+    this.getCompanyList()
   },
   methods: {
-
+    // 获取本方单位
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.ownUnitList = res.data.map(item => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
+        }
+      })
+    },
     // 搜索功能
     getList() {
       // 这里可以添加搜索逻辑
       listSalesOrder(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          this.tableData = res.rows
+          // this.tableData = res.rows
           this.total = res.total
         }
       })
@@ -416,7 +533,7 @@ export default {
     // 获取客户信息
     getCustomer() {
       // 这里可以添加搜索逻辑
-      listCustomer(this.searchForm).then(res => {
+      listCustomer().then(res => {
         if (res.code === 200) {
           this.customerNameList = res.rows.map(item => ({
             label: item.customerName,
@@ -425,19 +542,49 @@ export default {
         }
       })
     },
-    // 获取本方单位
 
     // 获取项目名称
     getProject() {
       // 这里可以添加搜索逻辑
-      listProjectLibrary(this.searchForm).then(res => {
+      listProjectAll().then(res => {
+        console.log('获取项目名称 :>> ', res)
         if (res.code === 200) {
-          this.projectNameList = res.rows.map(item => ({
-            label: item.projectName,
-            value: item.id
+          this.projectList = res.rows.map(item => ({
+            projectName: item.projectName,
+            projectMainEmp: item.projectMainEmp,
+            createdTime: item.createTime,
+            id: item.id
           }))
         }
       })
+    },
+    // 打开生成合同弹框
+    handleGenerateContract(row) {
+      this.visible = true
+    },
+    // 打开项目选择弹窗
+    openProjectDialog() {
+      this.projectDialogVisible = true
+      this.getProject() // 拉最新数据
+    },
+    // 点击“确定”把整条数据回填
+    confirmProject() {
+      const selected = this.$refs.projectTable.selection
+      if (!selected || selected.length === 0) {
+        this.$message.warning('请选择一条项目')
+        return
+      }
+      // 只取第一条（单选场景）
+      this.formData.projectName = selected[0].projectName
+      this.projectDialogVisible = false
+    },
+    handleSizeChange(val) {
+      this.searchForm.pageSize = val
+      this.getProject()
+    },
+    handleCurrentChange(val) {
+      this.searchForm.pageNum = val
+      this.getProject()
     },
     // 获取业务员
     // 重置搜索条件

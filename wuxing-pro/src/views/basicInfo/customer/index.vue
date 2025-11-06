@@ -26,15 +26,15 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" @click="handleExport">导出</el-button>
-      <el-button type="primary" @click="handleImport">导入</el-button>
+      <el-button type="primary" icon="el-icon-plus" @click="handleAdd('add', '')" class="form-btn">新增</el-button>
+      <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
+      <el-button type="primary" icon="el-icon-upload" @click="handleImport" class="form-btn">导入</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%">
-        <el-table-column prop="customerName" label="客户名称" align="center">
+        <el-table-column prop="customerName" label="客户名称" width="120" align="center">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
@@ -97,20 +97,20 @@ export default {
         { value: 3, label: '等于0' }
       ],
       tableData: [
-        {
-          customerName: '客户1',
-          ourCompany: '无锡',
-          detailedAddress: '无锡',
-          receiveAmount: 1,
-          overdueReceiveAmount: 1,
-          accountAge: '1年',
-          totalLatFee: 1,
-          settledLatFee: 1,
-          unsettledLatFee: 1,
-          createdBy: 'admin',
-          createdTime: '2023-01-01',
-          id: 10
-        }
+        // {
+        //   customerName: '客户1',
+        //   ourCompany: '无锡',
+        //   detailedAddress: '无锡',
+        //   receiveAmount: 1,
+        //   overdueReceiveAmount: 1,
+        //   accountAge: '1年',
+        //   totalLatFee: 1,
+        //   settledLatFee: 1,
+        //   unsettledLatFee: 1,
+        //   createdBy: 'admin',
+        //   createdTime: '2023-01-01',
+        //   id: 10
+        // }
       ],
       dialogVisible: false
     }
