@@ -12,7 +12,7 @@
                 </el-form-item>
                 <el-form-item label="项目名称：">
                     <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable
-                        filterable @blur="handleProjectFocus($event)" :remote-method="remoteMethod">
+                        filterable :remote="true" :remote-method="remoteMethod" :loading="loading">
                         <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
                             :value="item.id" />
                     </el-select>
@@ -97,6 +97,7 @@ export default {
             },
             customerOptions: [],
             projectOptions: [],
+            loading: false,
             tableData: [
                 { settlementNo: 'JS20230701001', customerName: '客户名称1', projectName: '项目名称1', settlementDate: '2023-07-01', settlementWeight: 1000, settlementAmount: 50000, settlementType: '正常结算', relatedDocument: '单据001', initiator: '张三', salesNo: 'SO20230630001' },
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
@@ -113,7 +114,6 @@ export default {
     created() {
         // this.getList()
         this.getCustomerList()
-        // this.getProjectList()
     },
     methods: {
         getList() {
@@ -127,19 +127,31 @@ export default {
                 }
             })
         },
-        handleProjectFocus($event) {
-            console.log('项目聚焦', $event)
-        },
         remoteMethod(query) {
-            console.log(query, '======query')
-        },
-        getProjectList() {
-            listProjectLibrary({ pageNum: 1, pageSize: 50 }).then(res => {
-                console.log(res, '========所有项目')
+            // 如果查询条件为空，清空选项
+            if (!query) {
+                this.projectOptions = [];
+                return;
+            }
+            // 设置加载状态
+            this.loading = true;
+            // 调用项目库接口查询数据
+            listProjectLibrary({
+                pageNum: 1,
+                pageSize: 100,
+                projectName: query
+            }).then(res => {
+                console.log(res, '========查询项目结果')
                 if (res.code == 200) {
-                    this.projectOptions = res.rows
+                    this.projectOptions = res.rows || [];
+                } else {
+                    this.projectOptions = [];
                 }
-            })
+            }).catch(error => {
+                this.projectOptions = [];
+            }).finally(() => {
+                this.loading = false;
+            });
         },
         handleReset() {
             this.searchForm = {
