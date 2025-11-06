@@ -4,25 +4,27 @@
         <h4>结算信息</h4>
         <div class="form-head">
             <el-form :model="searchForm" :inline="true" ref="searchFormRef" :label-width="labelWidth">
-                <el-form-item label="本方公司：" prop="ownCompany">
-                    <el-select v-model="searchForm.ownCompany" :disabled="isDisabled" placeholder="请选择"
-                        class="form-input">
-                        <el-option v-for="item in companyOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                <el-form-item label="本方公司：" prop="deptId">
+                    <el-select v-model="searchForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input"
+                        clearable>
+                        <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                            :value="item.deptId" />
                     </el-select>
                 </el-form-item>
-                <el-form-item label="客户名称：" prop="customerName">
-                    <el-select v-model="searchForm.customerName" :disabled="isDisabled" placeholder="请选择"
+                <el-form-item label="客户名称：" prop="customerId">
+                    <el-select v-model="searchForm.customerId" :disabled="isDisabled" placeholder="请选择"
                         class="form-input">
-                        <el-option v-for="item in customerOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                        <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                            :value="item.id">
+                        </el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="项目名称：" prop="projectName">
-                    <el-select v-model="searchForm.projectName" :disabled="isDisabled" placeholder="请选择"
-                        class="form-input">
-                        <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                    <el-select v-model="searchForm.projectName" :disabled="isDisabled" placeholder="请输入查询"
+                        class="form-input" clearable filterable :remote="true" :remote-method="remoteMethod"
+                        :loading="loading">
+                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                            :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <transition name="collapse-fade">
@@ -120,6 +122,8 @@
 </template>
 <script>
 import SingleUpload from '@/components/upload/index.vue';
+import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 export default {
     components: {
         SingleUpload,
@@ -128,8 +132,8 @@ export default {
         return {
             labelWidth: '120px',
             searchForm: {
-                ownCompany: '',
-                customerName: '',
+                deptId: null,
+                customerId: null,
                 projectName: '',
                 salesOrderNo: '',
                 deliveryTime: '',
@@ -137,21 +141,12 @@ export default {
                 productName: '',
                 brandName: '',
                 specification: '',
-                isAudit: '',
+                isAudit: '1',
                 isUpload: '',
             },
-            companyOptions: [
-                { label: '本方公司A', value: 'companyA' },
-                { label: '本方公司B', value: 'companyB' },
-            ],
-            customerOptions: [
-                { label: '客户A', value: 'customerA' },
-                { label: '客户B', value: 'customerB' },
-            ],
-            projectOptions: [
-                { label: '项目A', value: 'projectA' },
-                { label: '项目B', value: 'projectB' },
-            ],
+            companyOptions: [],
+            customerOptions: [],
+            projectOptions: [],
             productOptions: [
                 { label: '产品A', value: 'productA' },
                 { label: '产品B', value: 'productB' },
@@ -244,11 +239,14 @@ export default {
                 },
             ],
             total: 0,
+            loading: false,
             isDisabled: false,
             queryType: '',
         };
     },
     created() {
+        this.getCompanyList()
+        this.getCustomerList()
         this.queryType = this.$route.query.type || '';
         console.log(this.queryType, '====opopop');
         this.isDisabled = this.queryType !== 'add';
@@ -257,10 +255,52 @@ export default {
         getList() {
             this.$message.success('查询成功！');
         },
+        getCompanyList() {
+            listOurCompanyAll().then(res => {
+                console.log(res, '========所有本方公司')
+                if (res.code == 200) {
+                    this.companyOptions = res.data
+                }
+            })
+        },
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
+                }
+            })
+        },
+        remoteMethod(query) {
+            // 如果查询条件为空，清空选项
+            if (!query) {
+                this.projectOptions = [];
+                return;
+            }
+            // 设置加载状态
+            this.loading = true;
+            // 调用项目库接口查询数据
+            listProjectLibrary({
+                pageNum: 1,
+                pageSize: 100,
+                projectName: query
+            }).then(res => {
+                console.log(res, '========查询项目结果')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows || [];
+                } else {
+                    this.projectOptions = [];
+                }
+            }).catch(error => {
+                this.projectOptions = [];
+            }).finally(() => {
+                this.loading = false;
+            });
+        },
         handleReset() {
             this.searchForm = {
-                ownCompany: '',
-                customerName: '',
+                deptId: null,
+                customerId: null,
                 projectName: '',
                 salesOrderNo: '',
                 deliveryTime: '',
