@@ -42,3 +42,27 @@ export function delProduct(id) {
     method: 'delete'
   })
 }
+
+// 查询产品品种
+export function listProductType() {
+  return request({
+    url: '/bus/product/productType',
+    method: 'get'
+  })
+}
+
+// 查询产品规格
+export function listProductSpec() {
+  return request({
+    url: '/bus/product/specification',
+    method: 'get'
+  })
+}
+
+// 查询产品材质
+export function listProductMaterial() {
+  return request({
+    url: '/bus/product/material',
+    method: 'get'
+  })
+}
