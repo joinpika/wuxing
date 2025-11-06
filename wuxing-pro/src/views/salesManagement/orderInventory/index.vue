@@ -67,14 +67,18 @@
           />
         </el-form-item>
         <el-form-item label="运费结算路线：">
-          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" class="form-input">
+          <!-- <el-select v-model="searchForm.settlementRoute" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in settlementRouteOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
+          </el-select> -->
+             <el-cascader class="form-input" :options="options" filterable
+            :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true"
+            v-model="areaData" @change="handleChange($event)" placeholder="请选择省市区"
+            ref="cascader"></el-cascader>
         </el-form-item>
         <el-form-item label="选择担保人：">
           <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input">
@@ -367,6 +371,7 @@ import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listOurCompanyAll, listProjectAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
+import { regionData } from 'element-china-area-data';
 
 export default {
   name: '',
@@ -603,7 +608,10 @@ export default {
       // 页面总数/统计（getList 中使用）
       total: 0,
       // 用于控制“提交审核”确认对话框显示（在 methods 中被赋值）
-      submitReviewDialogVisible: false
+      submitReviewDialogVisible: false,
+      options: regionData,
+      uploadedFiles: [],
+      areaData: []
     }
   },
   computed: {
@@ -630,6 +638,11 @@ export default {
     this.getWarehouse()
   },
   methods: {
+  handleChange() {
+      this.$nextTick(() => {
+        this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+      });
+    },
     // 获取钢厂全部数据
     getSteel() {
       listSteelMillAll().then(res => {
