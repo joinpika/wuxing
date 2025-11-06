@@ -55,6 +55,7 @@
           v-model="queryParams.deptId"
           placeholder="请选择本方公司"
           clearable
+          filterable
         >
           <el-option
             v-for="item in deptOptions"
@@ -71,6 +72,7 @@
       >
         <el-select
           v-model="queryParams.supplierName"
+          filterable
           placeholder="请选择供应商名称"
           clearable
         >
@@ -91,10 +93,12 @@
           v-model="queryParams.projectName"
           placeholder="请选择项目名称"
           clearable
+          filterable
         >
           <el-option
             v-for="item in projectOptions"
             :key="item.value"
+            style="max-width: 250px"
             :label="item.label"
             :value="item.value"
           />

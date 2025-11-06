@@ -316,7 +316,13 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.$message.info("导出功能待开发");
+      this.download(
+        "bus/salesmanDelivery/export",
+        {
+          ...this.queryParams,
+        },
+        `shippingDetails_${new Date().getTime()}.xlsx`
+      );
     },
     /** 获取客户选项 */
     getCustomerOptions() {

@@ -10,12 +10,20 @@
       label-width="60px"
     >
       <el-form-item label="业务员:" prop="salesmanName">
-        <el-input
+        <el-select
           v-model="queryParams.salesmanName"
-          placeholder="请输入业务员姓名"
+          placeholder="请选择业务员"
           clearable
           style="width: 150px"
-        />
+          filterable
+        >
+          <el-option
+            v-for="item in userOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="项目:" prop="projectName">
         <el-input
@@ -66,8 +74,7 @@
           plain
           icon="el-icon-edit"
           size="mini"
-          :disabled="single"
-          @click="handleUpdate"
+          @click="handleExport"
           >导出</el-button
         >
       </el-col>
@@ -150,23 +157,35 @@
     <!-- 添加或修改提成规则对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="业务员姓名:" prop="salesmanName">
-          <el-input
-            v-model="form.salesmanName"
-            placeholder="请输入业务员姓名"
-          />
-        </el-form-item>
-        <el-form-item label="项目名称:" prop="projectName">
+        <el-form-item label="业务员:" prop="salesmanId">
           <el-select
-            v-model="form.projectName"
+            v-model="form.salesmanId"
+            placeholder="请选择业务员"
+            style="width: 100%"
+            @change="handleSalesmanChange"
+          >
+            <el-option
+              v-for="item in userOptions"
+              :key="item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="项目:" prop="projectId">
+          <el-select
+            v-model="form.projectId"
             placeholder="请选择项目"
             style="width: 100%"
+            filterable
+            @change="handleProjectChange"
           >
             <el-option
               v-for="item in projectOptions"
-              :key="item.value"
+              :key="item.projectId"
+              style="max-width: 400px"
               :label="item.label"
-              :value="item.value"
+              :value="item.projectId"
             />
           </el-select>
         </el-form-item>
@@ -206,9 +225,14 @@
 </template>
 
 <script>
-import { listSalesmanCommissionRule, addSalesmanCommissionRule, updateSalesmanCommissionRule } from "@/api/bus/salesmanCommissionRule.js";
+import {
+  listSalesmanCommissionRule,
+  addSalesmanCommissionRule,
+  updateSalesmanCommissionRule,
+} from "@/api/bus/salesmanCommissionRule.js";
 import { listProjectAll } from "@/api/bus/index.js";
 import { listProduct } from "@/api/bus/product.js";
+import { listUser } from "@/api/system/user.js";
 
 export default {
   name: "CommissionRules",
@@ -241,14 +265,19 @@ export default {
         ownDate: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        salesmanId: null, // 业务员ID
+        salesmanName: null, // 业务员姓名
+        projectId: null, // 项目ID
+        projectName: null, // 项目名称
+      },
       // 表单校验
       rules: {
-        salesmanName: [
-          { required: true, message: "业务员姓名不能为空", trigger: "blur" },
+        salesmanId: [
+          { required: true, message: "业务员不能为空", trigger: "change" },
         ],
-        projectName: [
-          { required: true, message: "项目名称不能为空", trigger: "change" },
+        projectId: [
+          { required: true, message: "项目不能为空", trigger: "change" },
         ],
         materialCategory: [
           { required: true, message: "材质类别不能为空", trigger: "change" },
@@ -262,12 +291,15 @@ export default {
       projectOptions: [],
       // 材质选项
       materialOptions: [],
+      // 用户选项
+      userOptions: [],
     };
   },
   created() {
     this.getList();
     this.getProjectOptions();
     this.getMaterialOptions();
+    this.getUserOptions();
   },
   methods: {
     /** 查询提成规则列表 */
@@ -287,12 +319,23 @@ export default {
           this.$message.error("获取提成规则列表失败");
         });
     },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download(
+        "bus/salesmanCommissionRule/export",
+        {
+          ...this.queryParams,
+        },
+        `commissionRules_${new Date().getTime()}.xlsx`
+      );
+    },
     /** 获取项目选项 */
     getProjectOptions() {
       listProjectAll()
         .then((response) => {
           if (response.code === 200) {
             this.projectOptions = response.rows.map((item) => ({
+              projectId: item.id, // 项目ID
               label: item.projectName,
               value: item.projectName,
             }));
@@ -321,6 +364,41 @@ export default {
           this.$message.error("获取材质列表失败");
         });
     },
+    /** 获取用户选项 */
+    getUserOptions() {
+      listUser({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            this.userOptions = response.rows.map((user) => ({
+              userId: user.userId,
+              nickName: user.nickName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取用户列表失败:", error);
+          this.$message.error("获取用户列表失败");
+        });
+    },
+    /** 处理业务员选择变化 */
+    handleSalesmanChange(value) {
+      // 根据选择的业务员ID找到对应的业务员姓名
+      const selectedUser = this.userOptions.find(user => user.userId === value);
+      if (selectedUser) {
+        this.form.salesmanName = selectedUser.nickName;
+      }
+    },
+    /** 处理项目选择变化 */
+    handleProjectChange(value) {
+      // 根据选择的项目ID找到对应的项目名称
+      const selectedProject = this.projectOptions.find(project => project.projectId === value);
+      if (selectedProject) {
+        this.form.projectName = selectedProject.label;
+      }
+    },
     // 取消按钮
     cancel() {
       this.open = false;
@@ -330,8 +408,10 @@ export default {
     reset() {
       this.form = {
         id: null,
-        salespersonName: null,
-        projectName: null,
+        salesmanId: null, // 业务员ID
+        salesmanName: null, // 业务员姓名
+        projectId: null, // 项目ID
+        projectName: null, // 项目名称
         material: null,
         commissionElementQty: null,
         commissionElementPrice: null,
@@ -368,44 +448,48 @@ export default {
       // 直接使用当前行的数据
       this.form = { ...row };
       this.open = true;
-      this.title = '修改';
+      this.title = "修改";
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs['form'].validate(valid => {
+      this.$refs["form"].validate((valid) => {
         if (valid) {
           if (this.form.id != null) {
             // 修改逻辑
-            updateSalesmanCommissionRule(this.form).then(response => {
-              if (response.code === 200) {
-                this.$modal.msgSuccess('修改成功');
-                this.open = false;
-                this.getList();
-              } else {
-                this.$modal.msgError(response.msg || '修改失败');
-              }
-            }).catch(error => {
-              console.error('修改提成规则失败:', error);
-              this.$modal.msgError('修改失败');
-            });
+            updateSalesmanCommissionRule(this.form)
+              .then((response) => {
+                if (response.code === 200) {
+                  this.$modal.msgSuccess("修改成功");
+                  this.open = false;
+                  this.getList();
+                } else {
+                  this.$modal.msgError(response.msg || "修改失败");
+                }
+              })
+              .catch((error) => {
+                console.error("修改提成规则失败:", error);
+                this.$modal.msgError("修改失败");
+              });
           } else {
             // 新增逻辑
             const formData = {
               ...this.form,
-              ownDate: new Date() // 设置所属日期为当前日期
+              ownDate: new Date(), // 设置所属日期为当前日期
             };
-            addSalesmanCommissionRule(formData).then(response => {
-              if (response.code === 200) {
-                this.$modal.msgSuccess('新增成功');
-                this.open = false;
-                this.getList();
-              } else {
-                this.$modal.msgError(response.msg || '新增失败');
-              }
-            }).catch(error => {
-              console.error('新增提成规则失败:', error);
-              this.$modal.msgError('新增失败');
-            });
+            addSalesmanCommissionRule(formData)
+              .then((response) => {
+                if (response.code === 200) {
+                  this.$modal.msgSuccess("新增成功");
+                  this.open = false;
+                  this.getList();
+                } else {
+                  this.$modal.msgError(response.msg || "新增失败");
+                }
+              })
+              .catch((error) => {
+                console.error("新增提成规则失败:", error);
+                this.$modal.msgError("新增失败");
+              });
           }
         }
       });
