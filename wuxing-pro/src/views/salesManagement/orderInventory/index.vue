@@ -5,6 +5,7 @@
       <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
         <el-form-item label="流水号：">
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
+          <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
         </el-form-item>
         <el-form-item label="本方公司：">
           <el-select
@@ -436,6 +437,7 @@ export default {
     return {
       projectDialogVisible: false,
       searchForm: {
+        serialNo: '', //
         companyName: '', // 流水号
         ownCompanyId: '', // 本方公司
         projectName: '', // 项目名称
@@ -565,15 +567,12 @@ export default {
       // 1. 接口返回的原始财务对象（键值对，提交时用）
       financialRaw: {},
       chooseCompanyName: '',
-      userName: JSON.parse(localStorage.getItem('userInfo')).nickName || '', // 创建人
+      userName: '管理员',
+      // userName: JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', // 创建人
       currentTime: Date.now() // 当前时间
     }
   },
   computed: {
-    serialNo() {
-      // 如果后台稍后返回真实流水号，优先用后台的
-      return this.searchForm.companyName || `LXH${Date.now()}`
-    },
     // 实时计算总价
     getTotalAmount(row) {
       const w = Number(row.lockWeight) || 0
@@ -593,10 +592,8 @@ export default {
     this.getlistProductMaterial()
     this.getlistProductType()
     this.getList()
-    this.getSerialNumber()
-    console.log(JSON.parse(localStorage.getItem('userInfo')).nickName, '===88888')
-    console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
-    // console.log('uuidv4() :>> ', uuidv4())
+    console.log(JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', '===88888')
+    // console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
   },
   mounted() {
   },
@@ -606,7 +603,7 @@ export default {
       return {
         /* ---------- 1. 订单主表（公共部分） ---------- */
         order: {
-          orderSerialNo: this.serialNo, // 流水号
+          orderSerialNo: this.searchForm.serialNo, // 流水号
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           projectId: this.searchForm.projectId || null, // 项目ID（可选）
           departmentId: this.searchForm.department || null, // 部门ID（可选）
@@ -1093,29 +1090,25 @@ export default {
     // 保存并提交审核
     // 保存并提交审核 → 直接弹出已有确认下单弹窗
     handleSubmitReview() {
-      // if (!this.addedItems || this.addedItems.length === 0) {
-      //   this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
-      //   return
-      // }
-      // /* 1. 找出负库存行（用 addedItems 里的字段） */
-      // const negativeRows = this.addedItems.filter(
-      //   item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
-      // )
-      // if (negativeRows.length) {
-      //   this.negativeStockData = negativeRows // 关键赋值
-      //   this.negativeStockDialogVisible = true
-      // } else {
-      //   this.confirmDialogVisible = true
-      // }
+      if (!this.addedItems || this.addedItems.length === 0) {
+        this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
+        return
+      }
+      /* 1. 找出负库存行（用 addedItems 里的字段） */
+      const negativeRows = this.addedItems.filter(
+        item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
+      )
+      if (negativeRows.length) {
+        this.negativeStockData = negativeRows // 关键赋值
+        this.negativeStockDialogVisible = true
+      } else {
+        this.confirmDialogVisible = true
+      }
 
-      // const { v4: uuidv4 } = require('uuid')
-
-      // console.log(uuidv4().replace(/-/g, '').substring(0, 8), '===88888') // uuid前八位
       const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
       const seriaUserName = pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase()
-      // const seriaUuid = uuidv4().replace(/-/g, '').substring(0, 8)
       console.log('pinyin :>> ', pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase())
-      // this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + seriaUuid
+      this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime
       console.log('this.searchForm.serialNo :>> ', this.searchForm.serialNo)
     },
 

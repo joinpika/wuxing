@@ -258,6 +258,11 @@ export default {
       ]
     }
   },
+  mounted() {
+    console.log(this.$route.query.id)
+
+    // 初始化数据或执行其他操作
+  },
   methods: {
     handleClose() {
       this.dialogVisible = false

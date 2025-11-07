@@ -10,7 +10,7 @@
       <el-tab-pane label="作废" name="seven" />
     </el-tabs>
     <!-- 草稿页隐藏统计卡片 -->
-    <div v-if="activeName !== 'second'" class="mt-20 card-list">
+    <div v-if="activeName !== 'second' && activeName !== 'third'" class="mt-20 card-list">
       <div v-for="(item, index) in feeGroup" :key="index">
         <el-card shadow="hover" class="card-font">
           <div class="font-gray mb-10">{{ item.name }}</div>
@@ -78,7 +78,7 @@
     </div>
     <div class="action-section">
       <!-- 草稿页仅显示导出按钮 -->
-      <template v-if="activeName === 'second'">
+      <template v-if="activeName === 'second'|| activeName === 'third'">
         <el-button type="primary" @click="handleExport">导出</el-button>
       </template>
       <template v-else>
@@ -90,13 +90,13 @@
     </div>
     <el-table :data="filteredData" style="width: 100%">
       <el-table-column type="selection" width="55" />
-      <el-table-column prop="businessId" label="销售单号" width="180" align="center" />
+      <el-table-column prop="orderSerialNo" label="销售单号" width="180" align="center" />
       <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
       <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
       <el-table-column prop="projectName" label="项目名称" width="180" align="center" />
       <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
       <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
-      <el-table-column prop="totalOrderAmount1" label="销售订单总金额" width="120" align="center" />
+      <el-table-column prop="totalOrderAmount" label="销售订单总金额" width="120" align="center" />
       <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
       <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
       <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
@@ -492,6 +492,12 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    // 审核跳转到查看详情页
+    handleView(row) {
+      if (this.activeName === 'third') {
+        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.orderSerialNo, row: row }})
+      }
+    },
     // 获取项目
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
