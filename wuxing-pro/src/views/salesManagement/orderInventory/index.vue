@@ -419,6 +419,7 @@
 </template>
 
 <script>
+// import { v4 as uuidv4 } from 'uuid'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
@@ -592,8 +593,10 @@ export default {
     this.getlistProductMaterial()
     this.getlistProductType()
     this.getList()
+    this.getSerialNumber()
     console.log(JSON.parse(localStorage.getItem('userInfo')).nickName, '===88888')
     console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
+    // console.log('uuidv4() :>> ', uuidv4())
   },
   mounted() {
   },
@@ -1086,6 +1089,7 @@ export default {
         }
       })
     },
+    // 获取流水号
     // 保存并提交审核
     // 保存并提交审核 → 直接弹出已有确认下单弹窗
     handleSubmitReview() {
@@ -1104,13 +1108,14 @@ export default {
       //   this.confirmDialogVisible = true
       // }
 
-      const { v4: uuidv4 } = require('uuid')
-      console.log(uuidv4().replace(/-/g, '').substring(0, 8), '===88888') // uuid前八位
+      // const { v4: uuidv4 } = require('uuid')
+
+      // console.log(uuidv4().replace(/-/g, '').substring(0, 8), '===88888') // uuid前八位
       const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
       const seriaUserName = pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase()
-      const seriaUuid = uuidv4().replace(/-/g, '').substring(0, 8)
+      // const seriaUuid = uuidv4().replace(/-/g, '').substring(0, 8)
       console.log('pinyin :>> ', pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase())
-      this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + seriaUuid
+      // this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + seriaUuid
       console.log('this.searchForm.serialNo :>> ', this.searchForm.serialNo)
     },
 
