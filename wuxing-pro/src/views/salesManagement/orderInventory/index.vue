@@ -4,26 +4,17 @@
       <div class="font-bold mb-20">单位信息</div>
       <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
         <el-form-item label="流水号：">
-          <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="本方公司：">
-          <el-select
-            v-model="searchForm.ownCompanyId"
-            placeholder="请选择"
-            class="form-input"
-            @change="getDeptByCompanyId"
-          >
-            <el-option v-for="item in companyOptions" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input"
+            @change="getDeptByCompanyId">
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
-          <el-input
-            v-model="searchForm.projectName"
-            placeholder="请选择项目"
-            readonly
-            @focus="openProjectDialog"
-          />
+          <el-input v-model="searchForm.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
         </el-form-item>
         <el-form-item label="业务员：">
           <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
@@ -32,22 +23,19 @@
         </el-form-item>
         <el-form-item label="部门：">
           <el-select v-model="searchForm.department" placeholder="请选择" class="form-input">
-            <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in departmentOptions" :key="item.deptId" :label="item.deptName"
+              :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select
-            v-model="searchForm.customerId"
-            placeholder="请选择"
-            class="form-input"
-            @change="onCustomerChange"
-          >
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" @change="onCustomerChange">
             <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <div class="form-line font-gray margin-form">
           <!-- 使用 financialSummary 渲染统计项 -->
-          <div v-for="(item, index) in financialSummary" :key="index" class="mr-20 mb-10" :style="item.color ? { color: item.color } : null">
+          <div v-for="(item, index) in financialSummary" :key="index" class="mr-20 mb-10"
+            :style="item.color ? { color: item.color } : null">
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
@@ -57,13 +45,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="开单人日期：">
-          <el-date-picker
-            v-model="searchForm.invoiceDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择"
-            class="form-input"
-          />
+          <el-date-picker v-model="searchForm.invoiceDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择"
+            class="form-input" />
         </el-form-item>
         <el-form-item label="运费结算路线：">
           <el-cascader
@@ -84,25 +67,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：">
-          <el-input
-            v-model="searchForm.receiveAddress"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-          />
+          <el-input v-model="searchForm.receiveAddress" type="textarea" :rows="2" placeholder="请输入"
+            class="form-input" />
         </el-form-item>
         <el-form-item label="收货区域：">
           <el-input v-model="searchForm.receiveRegion" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="发货要求：">
-          <el-input
-            v-model="searchForm.deliveryRequirements"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-          />
+          <el-input v-model="searchForm.deliveryRequirements" type="textarea" :rows="2" placeholder="请输入"
+            class="form-input" />
         </el-form-item>
         <el-form-item label="订单备注：">
           <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
@@ -128,13 +101,8 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="附件：">
-          <el-upload
-            class="avatar-uploader"
-            multiple
-            accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
-            :file-list="uploadedFiles"
-            action="/api/upload"
-          >
+          <el-upload class="avatar-uploader" multiple accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
+            :file-list="uploadedFiles" action="/api/upload">
             <el-button size="small" type="primary">上传</el-button>
             <div slot="tip" class="el-upload__tip">
               可传多个，doc/docx/pdf/jpg/jpeg/png/xlsx，单文件不超过 5MB
@@ -223,7 +191,8 @@
               <el-form :inline="true" :model="searchFormData" label-width="60px">
                 <el-form-item label="品种：">
                   <el-select v-model="searchFormData.productType" placeholder="请选择" class="form-input">
-                    <el-option v-for="item in productTypeList" :key="item.value" :label="item.label" :value="item.value" />
+                    <el-option v-for="item in productTypeList" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label="材质：">
@@ -238,12 +207,14 @@
                 </el-form-item>
                 <el-form-item label="钢厂：">
                   <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input">
-                    <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label" :value="item.value" />
+                    <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label="仓库：">
                   <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input">
-                    <el-option v-for="item in warehouseIdList" :key="item.value" :label="item.label" :value="item.value" />
+                    <el-option v-for="item in warehouseIdList" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label=" ">
@@ -254,13 +225,8 @@
             </el-col>
           </el-row>
           <!-- 目标表格001 -->
-          <el-table
-            ref="ownTable"
-            :data="ownInventory"
-            style="width: 100%"
-            class="mt-10"
-            @selection-change="handleOwnedSelectionChange"
-          >
+          <el-table ref="ownTable" :data="ownInventory" style="width: 100%" class="mt-10"
+            @selection-change="handleOwnedSelectionChange">
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
@@ -308,12 +274,7 @@
       <el-button @click="returnBack">返回</el-button>
     </div>
     <!-- 确认下单弹框 -->
-    <el-dialog
-      title="销售下单"
-      :visible.sync="confirmDialogVisible"
-      width="500px"
-      :before-close="handleConfirmClose"
-    >
+    <el-dialog title="销售下单" :visible.sync="confirmDialogVisible" width="500px" :before-close="handleConfirmClose">
       <div class="dialog-content">
         <p>您即将提交下单申请，请确认是否下单？</p>
       </div>
@@ -324,12 +285,8 @@
     </el-dialog>
 
     <!-- 负库存提示弹框 -->
-    <el-dialog
-      title="销售下单"
-      :visible.sync="negativeStockDialogVisible"
-      width="900px"
-      :before-close="handleNegativeStockClose"
-    >
+    <el-dialog title="销售下单" :visible.sync="negativeStockDialogVisible" width="900px"
+      :before-close="handleNegativeStockClose">
       <div class="dialog-content">
         <p style="text-align: left;" class="mb-20">
           以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
@@ -375,7 +332,8 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%">
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索" @keyup.enter.native="handleSearch" />
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
@@ -385,14 +343,9 @@
         <el-table-column prop="createTime" label="创建时间" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="projectTotal"
-          :page-size.sync="projectForm.pageSize"
-          :current-page.sync="projectForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
+          :page-size.sync="projectForm.pageSize" :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
@@ -413,6 +366,7 @@ import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import { pinyin } from 'pinyin-pro'
 export default {
   name: '',
   data() {
@@ -440,10 +394,7 @@ export default {
       },
       companyOptions: [],
       salesmanOptions: [],
-      departmentOptions: [
-        { value: 1, label: '业务部门1' },
-        { value: 2, label: '业务部门2' }
-      ],
+      departmentOptions: [],
       customerNameOptions: [
         { value: 1, label: '客户名称1' },
         { value: 2, label: '客户名称2' }
@@ -549,13 +500,15 @@ export default {
       uploadedFiles: [],
       areaData: [], // 地区数据
       // 1. 接口返回的原始财务对象（键值对，提交时用）
-      financialRaw: {}
-
+      financialRaw: {},
+      chooseCompanyName: '',
+      userName: JSON.parse(localStorage.getItem('userInfo')).nickName || '',  // 创建人
+      currentTime: Date.now(),  // 当前时间
     }
   },
   computed: {
     serialNo() {
-    // 如果后台稍后返回真实流水号，优先用后台的
+      // 如果后台稍后返回真实流水号，优先用后台的
       return this.searchForm.companyName || `LXH${Date.now()}`
     },
     // 实时计算总价
@@ -565,9 +518,7 @@ export default {
       return (w * p).toFixed(2) // 保留两位小数
     }
   },
-  watch: {
 
-  },
   created() {
     this.getCustomer()
     this.getCompanyList()
@@ -579,6 +530,8 @@ export default {
     this.getlistProductMaterial()
     this.getlistProductType()
     this.getList()
+    console.log(JSON.parse(localStorage.getItem('userInfo')).nickName, '===88888')
+    console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
   },
   mounted() {
   },
@@ -708,21 +661,18 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         if (res.code === 200) {
-          this.companyOptions = res.data.map(item => ({
-            label: item.deptName,
-            value: item.deptId
-          }))
+          this.companyOptions = res.data
         }
       })
     },
     // 根据本方公司获取部门信息
     getDeptByCompanyId(companyId) {
+      console.log('companyId :>> ', companyId)
+      this.chooseCompanyName = this.companyOptions.find(item => item.deptId === companyId)?.deptName || ''
+      console.log('this.chooseCompanyName :>> ', this.chooseCompanyName)
       listDeptByCompanyId(companyId).then(res => {
         if (res.code === 200) {
-          this.departmentOptions = res.data.map(item => ({
-            label: item.deptName,
-            value: item.deptId
-          }))
+          this.departmentOptions = res.data
         }
       })
     },
@@ -891,7 +841,7 @@ export default {
       return getProductSalesPrice(params).then(res => {
         console.log('产品销售价格 :>> ', res)
         if (res.code === 200) {
-        // 处理返回的数据
+          // 处理返回的数据
           const datas = {
             'totalPrice': res.data.totalPrice,
             'totalPriceChange': res.data.totalPrice,
@@ -1036,10 +986,10 @@ export default {
       }
 
       if (value === '0') {
-      // 选择"否"
+        // 选择"否"
         this.loadNormalContract(customerId)
       } else if (value === '1') {
-      // 选择"是"
+        // 选择"是"
         const params = {
           customerId: this.searchForm.customerId,
           deptId: this.searchForm.ownCompanyId
@@ -1073,20 +1023,33 @@ export default {
     // 保存并提交审核
     // 保存并提交审核 → 直接弹出已有确认下单弹窗
     handleSubmitReview() {
-      if (!this.addedItems || this.addedItems.length === 0) {
-        this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
-        return
-      }
-      /* 1. 找出负库存行（用 addedItems 里的字段） */
-      const negativeRows = this.addedItems.filter(
-        item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
-      )
-      if (negativeRows.length) {
-        this.negativeStockData = negativeRows // 关键赋值
-        this.negativeStockDialogVisible = true
-      } else {
-        this.confirmDialogVisible = true
-      }
+      // if (!this.addedItems || this.addedItems.length === 0) {
+      //   this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
+      //   return
+      // }
+      // /* 1. 找出负库存行（用 addedItems 里的字段） */
+      // const negativeRows = this.addedItems.filter(
+      //   item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
+      // )
+      // if (negativeRows.length) {
+      //   this.negativeStockData = negativeRows // 关键赋值
+      //   this.negativeStockDialogVisible = true
+      // } else {
+      //   this.confirmDialogVisible = true
+      // }
+
+      
+   
+      const { v4: uuidv4 } = require('uuid');
+      console.log(uuidv4().replace(/-/g, '').substring(0, 8), '===88888')   // uuid前八位
+      let seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
+      let seriaUserName = pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase()
+      let seriaUuid = uuidv4().replace(/-/g, '').substring(0, 8)
+      console.log('pinyin :>> ', pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase())
+      this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + seriaUuid
+      console.log('this.searchForm.serialNo :>> ', this.searchForm.serialNo)
+
+     
     },
 
     // 检查负库存
@@ -1139,7 +1102,7 @@ export default {
 
 <style scoped>
 .form-input {
-  width: 100px;
+  width: 220px;
 }
 
 .container {
@@ -1211,10 +1174,10 @@ export default {
   margin: 0 5% 20px 2%;
 }
 
-.form-bottom{
-  margin:10px 40%;
+.form-bottom {
+  margin: 10px 40%;
   display: flex;
-  justify-content:space-around;
+  justify-content: space-around;
 }
 
 .dialog-content {
