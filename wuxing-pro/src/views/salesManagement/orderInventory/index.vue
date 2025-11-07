@@ -192,12 +192,17 @@
             </el-table-column>
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <!-- 销售单价（可编辑） -->
-            <el-table-column label="销售总价/元" width="120" align="center">
+            <el-table-column label="销售单价/元" width="120" align="center">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
               </template>
             </el-table-column>
-            <el-table-column prop="zj" label="总价/元" width="120" align="center" />
+            <el-table-column prop="amount" label="总价/元" width="120" align="center">
+              <template slot-scope="scope">
+                <!-- 随着 lockWeight 变化实时计算 -->
+                <span>{{ (scope.row.totalPriceChange * scope.row.lockWeight).toFixed(2) }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="unitPriceAfter" label="采购成本单价" width="120" align="center" />
             <el-table-column prop="cgcbzj" label="采购成本总价" width="120" align="center" />
             <el-table-column prop="kcjcdj" label="库存成本单价" width="120" align="center" />
@@ -501,63 +506,7 @@ export default {
         warehouseId: '' // 仓库（对应模板 warehouseId）
       },
       // 自有库存（用于“自有库存”表格）和已加入订单的数据（用于“新增库存物资信息”表格）
-      ownInventory: [
-        {
-          id: 1,
-          deptName: '示例本方公司', // 原 name
-          productType: '品种-A', // 原 pz
-          material: 'Q235B', // 原 cz
-          specification: '20×3', // 原 gg
-          totalPrice: '100', // 原 gg
-          length: 100, // 原 ms
-          steelMillName: '宝武集团', // 原 gc
-          warehouseName: '仓库1', // 原 ck
-          pieceWeight: 0.5, // 原 jz
-          quantityAfter: 10, // 原 kyjs
-          weightAfter: 5, // 原 kyzl
-          lockQuantity: 0, // 原 djjs
-          lockWeight: 0, // 原 djzl
-          unitPriceAfter: 2000, // 原 mrcgcb
-          receiveRegion: '参考运费:50', // 映射自 ckyfdj（简化为字符串）
-          zpx: 1
-        },
-        {
-          id: 11,
-          deptName: '示例本方公司',
-          productType: '螺纹',
-          material: 'HRB400E',
-          specification: 'Φ20',
-          length: 9,
-          steelMillName: '宝武集团',
-          warehouseName: '仓库1',
-          pieceWeight: 2.2,
-          quantityAfter: -15, // 可用件数为负
-          weightAfter: -33, // 可用重量为负
-          lockQuantity: 0,
-          lockWeight: 0,
-          unitPriceAfter: 3850,
-          receiveRegion: '参考运费:60',
-          zpx: 1
-        },
-        {
-          id: 2,
-          deptName: '示例本方公司',
-          productType: '盘螺',
-          material: 'HRB400E',
-          specification: 'Φ8',
-          length: 100,
-          steelMillName: '沙钢',
-          warehouseName: '仓库2',
-          pieceWeight: 1.5,
-          quantityAfter: -8,
-          weightAfter: -12,
-          lockQuantity: 0,
-          lockWeight: 0,
-          unitPriceAfter: 3950,
-          receiveRegion: '参考运费:70',
-          zpx: 2
-        }
-      ],
+      ownInventory: [],
       addedItems: [], // 加入订单后的目标表格数据
       selectedOwnedRows: [], // 自有库存选中的行
       feeGroup: [
@@ -673,16 +622,7 @@ export default {
     }
   },
   watch: {
-    addedItems: {
-      deep: true,
-      handler(list) {
-        list.forEach(item => {
-        // 只要锁重或单价变，总价自动重算
-          item.totalPriceChange = (item.lockWeight ?? 0) * (item.unitPrice ?? 0)
-          item.zj = item.totalPriceChange // 如果还要存总价
-        })
-      }
-    }
+
   },
   created() {
     this.getCustomer()
@@ -712,34 +652,40 @@ export default {
     // 获取产品规格
     getlistProductSpec() {
       listProductSpec().then(res => {
-        console.log('产品规格res :>> ', res)
         if (res.code === 200) {
-          this.guigeList = res.data
+          this.guigeList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
         }
       })
     },
     // 获取产品材质
     getlistProductMaterial() {
       listProductMaterial().then(res => {
-        console.log('产品材质 res :>> ', res)
         if (res.code === 200) {
-          this.materialList = res.data
+          this.materialList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
         }
       })
     },
     // 获取产品品种
     getlistProductType() {
       listProductType().then(res => {
-        console.log('产品品种res :>> ', res)
+        console.log('res :>> ', res)
         if (res.code === 200) {
-          this.productTypeList = res.data
+          this.productTypeList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
         }
       })
     },
     // 获取钢厂全部数据
     getSteel() {
       listSteelMillAll().then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           this.steelMillIdList = res.rows.map(item => ({
             label: item.supplierName,
@@ -762,7 +708,6 @@ export default {
     // 获取本方公司
     getCompanyList() {
       listOurCompanyAll().then(res => {
-        console.log('获取本方公司 :>> ', res)
         if (res.code === 200) {
           this.companyOptions = res.data.map(item => ({
             label: item.deptName,
@@ -773,9 +718,7 @@ export default {
     },
     // 根据本方公司获取部门信息
     getDeptByCompanyId(companyId) {
-      console.log('companyId :>> ', companyId)
       listDeptByCompanyId(companyId).then(res => {
-        console.log('获取本方公司部门信息 :>> ', res)
         if (res.code === 200) {
           this.departmentOptions = res.data.map(item => ({
             label: item.deptName,
@@ -788,7 +731,6 @@ export default {
     getCustomer() {
       // 这里可以添加搜索逻辑
       listCustomer().then(res => {
-        console.log('获取客户名称res :>> ', res)
         if (res.code === 200) {
           this.customerNameOptions = res.rows.map(item => ({
             label: item.customerName,
@@ -840,7 +782,6 @@ export default {
     getProject() {
       // 这里可以添加搜索逻辑
       listProjectLibrary(this.projectForm).then(res => {
-        console.log('项目名称 :>> ', this.projectForm)
         if (res.code === 200) {
           this.projectList = res.rows.map(item => ({
             ...item,
@@ -868,7 +809,6 @@ export default {
       this.searchForm.projectId = selected[0].id
       this.projectDialogVisible = false
       // 获取业务员列表
-      console.log('selected[0].projectId :>> ', selected)
       this.getSalesmanOptions(selected[0].id)
     },
     handleSizeChange(val) {
@@ -891,7 +831,7 @@ export default {
     // 获取自有库数据
     getList() {
       listWarehouseSnapshot(this.searchFormData).then(res => {
-        console.log('库存res :>> ', res)
+        console.log('自有库存数据 :>> ', res)
         if (res.code === 200) {
           this.ownInventory = res.rows
           this.total = res.total
@@ -900,6 +840,7 @@ export default {
     },
     // 自有库存选择变化回调
     handleOwnedSelectionChange(selection) {
+      console.log('selection :>> ', selection)
       this.selectedOwnedRows = selection || []
     },
     // 将已选自有库存加入新增库存物资信息表格
@@ -922,8 +863,8 @@ export default {
           const salesData = await this.getProductSales(params)
           const newRow = JSON.parse(JSON.stringify(row))
           // 深拷贝一份，避免引用同一对象
-          newRow.contractMaterial = newRow.material // 关键代码：设置默认值
-          newRow.totalPriceChange = (newRow.lockWeight ?? 0) * newRow.unitPrice// 关键代码：设置默认值
+          newRow.contractMaterial = newRow.material // 合同材质
+
           // 将获取到的销售价格数据合并到新行中
           if (salesData) {
             Object.assign(newRow, salesData)
@@ -953,6 +894,7 @@ export default {
         // 处理返回的数据
           const datas = {
             'totalPrice': res.data.totalPrice,
+            'totalPriceChange': res.data.totalPrice,
             'salesMarkup': res.data.salesMarkup,
             'dailyFourEPrice': res.data.dailyFourEPrice,
             'priceGap': res.data.priceGap,
@@ -966,6 +908,15 @@ export default {
     handleClick(tab, event) {
       console.log(tab, event)
     },
+    handleClickNew(tab, event) {
+      console.log(tab, event)
+    },
+    handleNegativeStockClose(tab, event) {
+      console.log(tab, event)
+    },
+    handleReset(tab, event) {
+      console.log(tab, event)
+    },
 
     // 获取业务员
     getSalesmanOptions(projectId) {
@@ -974,28 +925,37 @@ export default {
         this.salesmanOptions = []
         return
       }
+      console.log('项目id :>> ', projectId)
 
       getProjectLibrary(projectId).then(res => {
-        console.log('根据id获取项目库 :>> ', res)
+        console.log('业务员 :>> ', res)
         // 获取业务员数组
         if (res.code === 200) {
-          const salesArray = JSON.parse(res.data.projectEmps)
-          console.log('salesArray :>> ', salesArray)
-          this.getUserNamesByIds(salesArray)
+          console.log('业务员数组 :>> ', res.data.projectMainEmp)
+          // const salesArray = JSON.parse(res.data.projectEmps)
+          // this.getUserNamesByIds(salesArray)
+
+          // 获取业务员数组
+          this.salesmanOptions = [{
+            label: res.data.projectMainEmp,
+            value: res.data.projectMainEmpId
+          }]
+          // 获取开单人数组
+          this.invoicePersonOptions = [{
+            label: res.data.projectMainEmp,
+            value: res.data.projectMainEmpId
+          }]
         }
       })
     },
 
     // 根据用户ids获取用户名
     getUserNamesByIds(userIds) {
-      console.log('userIds :>> ', userIds)
       if (!userIds || userIds.length === 0) {
         return
       }
 
       listUserNameByIds({ userIds: userIds }).then(res => {
-        console.log('根据用户ids获取用户名 :>> ', res)
-
         if (res.code === 200) {
           // 获取业务员数组
           this.salesmanOptions = res.data.map(item => ({
@@ -1013,7 +973,6 @@ export default {
     // 获取担保人
     getGuarantor() {
       listAllEmployees().then(res => {
-        console.log('获取担保人 :>> ', res)
         // 获取担保人数组
         if (res.code === 200) {
           this.guarantorOptions = res.rows.map(item => ({
@@ -1036,7 +995,6 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
         return
       }
-      console.log('新增库存物资信息 :>> ', this.addedItems)
 
       // 构造新增/草稿 参数
       const params = {
@@ -1067,8 +1025,8 @@ export default {
 
         /* ========== 2. 订单产品明细 ========== */
         details: this.addedItems.map(item => ({
-          productId: item.id, // 产品ID
-          deptId: item.deptName, // 本方公司id
+          productId: item.productId, // 产品ID
+          deptId: item.deptId, // 本方公司id
           steelMillId: item.steelMillId || null, // 钢厂ID
           warehouseId: item.warehouseId || null, // 仓库ID
           warehouse: item.warehouseName || '', // 仓库名称
@@ -1079,8 +1037,8 @@ export default {
           quantity: item.lockQuantity ?? 0, // 订单件数
           weight: item.lockWeight ?? 0, // 订单重量
           salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
-          salesUnitPrice: item.totalPriceChange ?? item.totalPrice ?? 0, // 销售单价
-          amount: (item.lockWeight ?? 0) * (item.totalPriceChange ?? item.totalPrice ?? 0), // 金额 = 重量 * 单价
+          salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价
+          amount: item.amount ?? 0, // 总价，金额 = 重量 * 单价
           inventorySource: 1 // 1自有库存 2钢厂库存
         })),
 
@@ -1112,7 +1070,6 @@ export default {
     },
     /* 1. 客户变化也要重新拉合同 */
     onCustomerChange(customerId) {
-      console.log('客户变化 :>> ', customerId)
       this.searchForm.contractId = '' // 先清空已选合同
       this.contractOptions = [] // 清空下拉
       this.onFrameContractChange() // 重新拉合同
@@ -1121,9 +1078,7 @@ export default {
     },
     /* 2. 框架合同切换回调 */
     onFrameContractChange(value) {
-      console.log('是否框架合同:', value)
       const customerId = this.searchForm.customerId
-      console.log('customerId :>> ', customerId)
       if (!customerId) {
         this.$message.warning('请先选择客户')
         this.contractOptions = []
