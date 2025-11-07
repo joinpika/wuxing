@@ -66,14 +66,6 @@
           />
         </el-form-item>
         <el-form-item label="运费结算路线：">
-          <!-- <el-select v-model="searchForm.settlementRoute" placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in settlementRouteOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select> -->
           <el-cascader
             ref="cascader"
             v-model="areaData"
@@ -118,7 +110,6 @@
         <el-form-item label="是否框架合同：">
           <el-radio-group
             v-model="searchForm.isFrameContract"
-
             @change="onFrameContractChange"
           >
             <el-radio label="1">是</el-radio>
@@ -159,7 +150,7 @@
       </div>
     </div>
     <div class="form-head mb-10">
-      <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-table :data="addedItems" style="width: 100%">
             <el-table-column label="序号" align="center" type="index" />
@@ -340,38 +331,42 @@
       :before-close="handleNegativeStockClose"
     >
       <div class="dialog-content">
-        <p style="text-align: left;" class="mb-20">以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单</p>
+        <p style="text-align: left;" class="mb-20">
+          以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
+        </p>
 
+        <!-- 负库存表格 -->
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column prop="pz" label="品种" align="center" />
-          <el-table-column prop="kccz" label="库存材质" align="center" />
-          <el-table-column prop="htcz" label="合同材质" align="center" />
-          <el-table-column prop="gg" label="规格" align="center" />
-          <el-table-column prop="ms" label="米数" align="center" />
-          <el-table-column prop="gc" label="钢厂" align="center" />
-          <el-table-column prop="ck" label="仓库" align="center" />
-          <el-table-column prop="kyjs" label="库存可用件数" align="center" width="120">
+          <el-table-column prop="productType" label="品种" align="center" />
+          <el-table-column prop="material" label="库存材质" align="center" />
+          <el-table-column prop="contractMaterial" label="合同材质" align="center" />
+          <el-table-column prop="specification" label="规格" align="center" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column prop="steelMillName" label="钢厂" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" align="center" />
+          <el-table-column prop="quantityAfter" label="库存可用件数" align="center" width="120">
             <template slot-scope="scope">
-              <span :class="{ 'negative-number': scope.row.kyjs < 0 }">
-                {{ scope.row.kyjs }}
+              <span :class="{ 'negative-number': scope.row.quantityAfter < 0 }">
+                {{ scope.row.quantityAfter }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="kyzl" label="库存可用重量" align="center" width="120">
+          <el-table-column prop="weightAfter" label="库存可用重量" align="center" width="120">
             <template slot-scope="scope">
-              <span :class="{ 'negative-number': scope.row.kyzl < 0 }">
-                {{ scope.row.kyzl }}
+              <span :class="{ 'negative-number': scope.row.weightAfter < 0 }">
+                {{ scope.row.weightAfter }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="jz" label="件重" align="center" />
-          <el-table-column prop="js" label="件数" align="center" />
+          <el-table-column prop="pieceWeight" label="件重" align="center" />
+          <el-table-column prop="lockQuantity" label="件数" align="center" />
         </el-table>
       </div>
+
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
-        <el-button type="primary" @click="saveDraft">保存为草稿</el-button>
+        <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
         <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
@@ -444,10 +439,6 @@ export default {
         isInvoice: '' // 是否需要开票 1-是 0-否
       },
       companyOptions: [],
-      projectOptions: [
-        { value: 1, label: '项目名称1' },
-        { value: 2, label: '项目名称2' }
-      ],
       salesmanOptions: [],
       departmentOptions: [
         { value: 1, label: '业务部门1' },
@@ -516,38 +507,16 @@ export default {
         { name: '未收票金额合计（元）', num: 20493.03 },
         { name: '入库金额（元）', num: 20493.03 }
       ],
-      recordTableData: [
-        {
-          name: '示例本方公司',
-          pz: '品种-A',
-          cz: 'Q235B',
-          gg: '20×3',
-          ms: 100,
-          gc: '宝武集团',
-          ck: '仓库1',
-          jz: 0.5,
-          kyjs: 10,
-          kyzl: 5,
-          djjs: 0,
-          djzl: 0,
-          mrcgcb: 2000,
-          ckyfdj: 50,
-          zpx: 1
-        }
-      ],
+
       feeTableData: [
         { name: '本方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
         { name: '对方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 }
       ],
-      yaoqiuTableData: [
-        { adress: '地址1', xmmc: '项目名称1', fhrq: '2023-01-01' },
-        { adress: '地址2', xmmc: '项目名称2', fhrq: '2023-02-01' }
-      ],
+
       orderTableData: [
         { name: '销售单号1', khmc: '客户名称1', fzdy: '本方单位1', xmmc: '项目名称1', djsl: '10', dztz: '100', je: '1000', fzsl: '50', ztsl: '50', je: '500', kje: '500', weikje: '0', ywbm: '业务部门1', ywy: '业务员1', kdrq: '2023-01-01', fzjh: '是', zt: '已完成' },
         { name: '销售单号2', khmc: '客户名称2', fzdy: '本方单位2', xmmc: '项目名称2', djsl: '20', dztz: '200', je: '2000', fzsl: '100', ztsl: '100', je: '1000', kje: '1000', weikje: '0', ywbm: '业务部门2', ywy: '业务员2', kdrq: '2023-02-01', fzjh: '是', zt: '已完成' }
       ],
-      activeName: 'first',
       activeNameNew: 'first',
       infoTableData: [
         { name: '结算单编号1', fzdy: '2023-01-01', xmmc: '项目名称1', dztz: '订单编号1', pz: '品种1', kccz: '库存材质1', htcz: '合同材质1', fgbh: '钢厂1', ckbh: '仓库1', gg: '规格1', ms: '1000', jsl: '50', ztsl: '50', jsdj: '1000', jszje: '50000' }
@@ -557,32 +526,7 @@ export default {
       loading: false,
       // 负库存提示弹框
       negativeStockDialogVisible: false,
-      negativeStockData: [
-        {
-          pz: '螺纹',
-          kccz: 'HG6E/C',
-          htcz: 'φ22',
-          gg: '9',
-          ms: '马钢',
-          gc: '总仓',
-          kyjs: -1000,
-          kyzl: -1500,
-          jz: 2.1,
-          js: ''
-        },
-        {
-          pz: '螺纹',
-          kccz: 'HG6E/C',
-          htcz: 'φ22',
-          gg: '9',
-          ms: '马钢',
-          gc: '总仓',
-          kyjs: 2000,
-          kyzl: 4000,
-          jz: 1.76,
-          js: ''
-        }
-      ],
+      negativeStockData: [],
 
       // 财务/统计展示数据（模板中 v-for 使用）
       financialSummary: [
@@ -639,6 +583,61 @@ export default {
   mounted() {
   },
   methods: {
+    // 公共参数工厂
+    buildOrderBase() {
+      return {
+        /* ========== 1. 订单主表 ========== */
+        order: {
+          orderSerialNo: this.serialNo,
+          deptId: this.searchForm.ownCompanyId,
+          projectId: this.searchForm.projectId || null,
+          departmentId: this.searchForm.department || null,
+          customerId: this.searchForm.customerId,
+          orderCreatorId: this.searchForm.invoicePerson,
+          orderDate: this.searchForm.invoiceDate,
+          receiveRegion: this.searchForm.receiveRegion,
+          freightSettlementRoute: this.searchForm.settlementRoute,
+          shippingAddress: this.searchForm.receiveAddress,
+          deliveryRequirements: this.searchForm.deliveryRequirements,
+          orderNotes: this.searchForm.orderRemark,
+          isFrameworkContract: Number(this.searchForm.isFrameContract),
+          contractId: this.searchForm.contractId || null,
+          needInvoice: Number(this.searchForm.isInvoice),
+          guarantorId: this.searchForm.guarantor || null,
+          guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '',
+          guaranteeStatus: this.searchForm.guarantor ? 1 : 0,
+          delFlag: 0
+        },
+        /* ========== 2. 订单产品明细 ========== */
+        details: this.addedItems.map(item => ({
+          productId: item.productId,
+          deptId: item.deptId,
+          steelMillId: item.steelMillId || null,
+          warehouseId: item.warehouseId || null,
+          warehouse: item.warehouseName || '',
+          inventoryMaterial: item.material,
+          contractMaterial: item.contractMaterial,
+          availableQuantity: item.quantityAfter ?? 0,
+          availableWeight: item.weightAfter ?? 0,
+          quantity: item.lockQuantity ?? 0,
+          weight: item.lockWeight ?? 0,
+          salesReferencePrice: item.totalPrice ?? 0,
+          salesUnitPrice: item.totalPriceChange ?? 0,
+          amount: item.amount ?? 0,
+          inventorySource: 1
+        })),
+        /* ========== 3. 附件 ========== */
+        files: this.uploadedFiles.map(file => ({
+          fileId: file.uid || file.id,
+          fileName: file.name,
+          filePath: file.url || file.response?.url || '',
+          fileSize: file.size || 0,
+          attachmentType: file.attachmentType || 'other',
+          effectiveDate: new Date(),
+          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000)
+        }))
+      }
+    },
     // 打开项目选择弹窗
     openProjectDialog() {
       this.projectDialogVisible = true
@@ -860,6 +859,7 @@ export default {
             'receiveRegion': this.searchForm.receiveRegion, // 收货区域
             'steelMillId': row.steelMillId// 钢厂id
           }
+          console.log('获取产品销售价格参数 :>> ', params)
           const salesData = await this.getProductSales(params)
           const newRow = JSON.parse(JSON.stringify(row))
           // 深拷贝一份，避免引用同一对象
@@ -905,17 +905,21 @@ export default {
       })
     },
 
-    handleClick(tab, event) {
-      console.log(tab, event)
-    },
     handleClickNew(tab, event) {
       console.log(tab, event)
     },
     handleNegativeStockClose(tab, event) {
-      console.log(tab, event)
+      this.negativeStockDialogVisible = false
     },
-    handleReset(tab, event) {
-      console.log(tab, event)
+    handleReset() {
+      this.searchFormData = {
+        productType: '', // 品种（对应模板 productType）
+        material: '', // 材质（对应模板 material）
+        guige: '', // 规格（对应模板 guige）
+        steelMillId: '', // 钢厂（对应模板 steelMillId）
+        warehouseId: '' // 仓库（对应模板 warehouseId）
+      }
+      this.getList()
     },
 
     // 获取业务员
@@ -997,69 +1001,15 @@ export default {
       }
 
       // 构造新增/草稿 参数
-      const params = {
-        /* ========== 1. 订单主表 ========== */
-        order: {
-          orderSerialNo: this.serialNo, // 流水号
-          deptId: this.searchForm.ownCompanyId, // 本方公司ID
-          projectId: this.searchForm.projectId || null, // 项目ID
-          departmentId: this.searchForm.department || null, // 部门ID
-          customerId: this.searchForm.customerId, // 客户ID
-          orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
-          orderDate: this.searchForm.invoiceDate, // 开单日期  yyyy-MM-dd
-          receiveRegion: this.searchForm.receiveRegion, // 收货区域
-          freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
-          shippingAddress: this.searchForm.receiveAddress, // 收货地址
-          deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
-          orderNotes: this.searchForm.orderRemark, // 订单备注
-          isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
-          contractId: this.searchForm.contractId || null, // 合同ID
-          needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
-          guarantorId: this.searchForm.guarantor || null, // 担保人ID
-          guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
-          guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
-          orderStatus: 0, // 订单状态 0草稿 1已下单...
-          auditStatus: 0, // 审核状态 0未提交 1待审核...
-          delFlag: 0 // 删除标记 0正常 1删除
-        },
-
-        /* ========== 2. 订单产品明细 ========== */
-        details: this.addedItems.map(item => ({
-          productId: item.productId, // 产品ID
-          deptId: item.deptId, // 本方公司id
-          steelMillId: item.steelMillId || null, // 钢厂ID
-          warehouseId: item.warehouseId || null, // 仓库ID
-          warehouse: item.warehouseName || '', // 仓库名称
-          inventoryMaterial: item.material, // 库存材质
-          contractMaterial: item.contractMaterial, // 合同材质（可编辑）
-          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
-          availableWeight: item.weightAfter ?? 0, // 库存可用重量
-          quantity: item.lockQuantity ?? 0, // 订单件数
-          weight: item.lockWeight ?? 0, // 订单重量
-          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
-          salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价
-          amount: item.amount ?? 0, // 总价，金额 = 重量 * 单价
-          inventorySource: 1 // 1自有库存 2钢厂库存
-        })),
-
-        /* ========== 3. 附件 ========== */
-        files: this.uploadedFiles.map(file => ({
-          fileId: file.uid || file.id, // 文件ID
-          fileName: file.name, // 文件名称
-          filePath: file.url || file.response?.url || '', // 文件路径（以你们上传返回字段为准）
-          fileSize: file.size || 0, // 文件大小 byte
-          attachmentType: file.attachmentType || 'other', // 附件类型
-          effectiveDate: new Date(), // 生效日期
-          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
-        }))
-      }
-
+      const params = this.buildOrderBase()
+      params.order.orderStatus = 0
+      params.order.auditStatus = 0
       console.log('params :>> ', params)
       addSalesOrder(params).then(res => {
         console.log('保存草稿res :>> ', res)
         if (res.code === 200) {
           this.$message.success('销售订单草稿保存成功')
-          // this.$router.push({ path: '/salesManagement/orderList' })
+          this.$router.push({ path: '/salesManagement/orderList' })
         }
       })
     },
@@ -1127,11 +1077,12 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
         return
       }
-      // 如有负库存，先提示负库存；否则直接弹出确认下单框
-      if (this.checkNegativeStock()) {
-        this.negativeStockData = this.addedItems.filter(
-          item => (item.kyjs && item.kyjs < 0) || (item.kyzl && item.kyzl < 0)
-        )
+      /* 1. 找出负库存行（用 addedItems 里的字段） */
+      const negativeRows = this.addedItems.filter(
+        item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
+      )
+      if (negativeRows.length) {
+        this.negativeStockData = negativeRows // 关键赋值
         this.negativeStockDialogVisible = true
       } else {
         this.confirmDialogVisible = true
@@ -1170,8 +1121,16 @@ export default {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
-      this.$message.success('下单成功')
-      this.$router.push({ path: '/salesManagement/orderList' })
+      const params = this.buildOrderBase()
+      params.order.orderStatus = 1
+      params.order.auditStatus = 1
+      addSalesOrder(params).then(res => {
+        console.log('保存草稿res :>> ', res)
+        if (res.code === 200) {
+          this.$message.success('销售订单已下单成功')
+          this.$router.push({ path: '/salesManagement/orderList' })
+        }
+      })
     }
   }
 }
