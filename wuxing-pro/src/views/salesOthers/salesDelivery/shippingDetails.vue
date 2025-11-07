@@ -1,7 +1,8 @@
 <!-- 销售发货-发货 -->
 <template>
     <div class="container">
-        <div class="form-head">
+        <div class="form-table">
+            <h4 class="mb-10">发货明细</h4>
             <el-form :inline="true" :model="searchForm" label-width="150px">
                 <el-form-item label="客户名称：">
                     <!-- disabled -->

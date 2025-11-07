@@ -107,3 +107,12 @@ export function getProductSalesPrice(data) {
     data: data
   })
 }
+
+// 获取所有产品
+export function getProductAll(query) {
+  return request({
+    url: '/product/list',
+    method: 'get',
+    params:query
+  })
+}

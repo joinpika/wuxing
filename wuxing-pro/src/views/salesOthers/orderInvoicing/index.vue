@@ -3,19 +3,22 @@
     <div class="container">
         <div class="form-head">
             <el-form :model="searchForm" :inline="true" ref="searchFormRef" :label-width="labelWidth">
-                <el-form-item label="客户名称：" prop="customerName">
-                    <el-select v-model="searchForm.customerName" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in customerOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                <el-form-item label="客户名称：" prop="customerId">
+                    <el-select v-model="searchForm.customerId" :disabled="isDisabled" placeholder="请选择"
+                        class="form-input">
+                        <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
+                            :value="item.id">
+                        </el-option>
                     </el-select>
                 </el-form-item>
-                <el-form-item label="本方公司：" prop="ownCompany">
-                    <el-select v-model="searchForm.ownCompany" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in companyOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
+                <el-form-item label="本方公司：" prop="deptId">
+                    <el-select v-model="searchForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input"
+                        clearable>
+                        <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                            :value="item.deptId" />
                     </el-select>
                 </el-form-item>
-                <el-form-item>
+                <el-form-item label=" ">
                     <el-button type="primary" @click="getList">查询</el-button>
                     <el-button @click="handleReset">重置</el-button>
                 </el-form-item>
@@ -52,6 +55,7 @@
 </template>
 <script>
 import invoice from './components/invoice.vue'
+import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 export default {
     components: {
         invoice
@@ -61,19 +65,13 @@ export default {
             labelWidth: '100px',
             searchForm: {
                 ownCompany: '',
-                customerName: '',
+                customerId: null,
                 pageNum: 1,
                 pageSize: 10
             },
             total: 0,
-            customerOptions: [
-                { value: 'customerA', label: '客户A' },
-                { value: 'customerB', label: '客户B' }
-            ],
-            companyOptions: [
-                { value: 'companyA', label: '公司A' },
-                { value: 'companyB', label: '公司B' }
-            ],
+            customerOptions: [],
+            companyOptions: [],
             tableData: [
                 {
                     companyName: '公司A',
@@ -115,14 +113,34 @@ export default {
             drawerRecord: false
         };
     },
+    created() {
+        this.getCompanyList()
+        this.getCustomerList()
+    },
     methods: {
+        getCompanyList() {
+            listOurCompanyAll().then(res => {
+                console.log(res, '========所有本方公司')
+                if (res.code == 200) {
+                    this.companyOptions = res.data
+                }
+            })
+        },
+        getCustomerList() {
+            listCustomerAll().then(res => {
+                console.log(res, '========所有客户')
+                if (res.code == 200) {
+                    this.customerOptions = res.rows
+                }
+            })
+        },
         getList() {
             console.log(this.searchForm);
         },
         handleReset() {
             this.searchForm = {
                 ownCompany: '',
-                customerName: '',
+                customerId: null,
                 pageNum: 1,
                 pageSize: 10
             };
@@ -137,7 +155,12 @@ export default {
             this.getList()
         },
         handleDetail(row) {
-
+            this.$router.push({
+                path: '/salesOthers/registration',
+                query: {
+                    // id: row.id
+                }
+            })
         },
         handleRecord(row) {
             this.drawerRecord = true

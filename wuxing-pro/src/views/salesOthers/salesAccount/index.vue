@@ -33,7 +33,8 @@
             <el-button type="primary" @click="handleReturn">发起退货</el-button>
         </div>
         <div class="form-table">
-            <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange"
+                :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column prop="settlementNo" align="center" label="结算单编号" width="190" />
                 <el-table-column prop="customerName" align="center" label="客户名称" width="100" />
@@ -106,6 +107,7 @@ export default {
                 { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
             ],
             total: 0,
+            selectList: [],
             drawer: false,
             drawerEdit: false,
             direction: 'rtl',  // 从右往左开
@@ -171,6 +173,9 @@ export default {
             this.searchForm.pageNum = val
             this.getList()
         },
+        handleSelectionChange(selection) {
+            this.selectList = selection
+        },
         // 发起结算逻辑
         handleSettlement() {
             this.$router.push({
@@ -186,6 +191,13 @@ export default {
         },
         // 登记红字结算单逻辑
         handleRedSettlement() {
+            if (this.selectList.length == 0) {
+                this.$message({
+                    message: '请先选择结算单',
+                    type: 'warning'
+                })
+                return
+            }
             this.$refs.redSheetRef.openDialog()
         },
         // 发起退货逻辑
