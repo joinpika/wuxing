@@ -16,7 +16,8 @@
                     </el-select>
                 </el-form-item>
                 <el-form-item label="项目名称：">
-                    <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
+                    <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable
+                        filterable :remote="true" :remote-method="remoteMethod" :loading="loading">
                         <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
                             :value="item.id" />
                     </el-select>
@@ -43,7 +44,7 @@
                 <el-table-column prop="totalQuantity" align="center" label="发货件数" />
                 <el-table-column prop="totalWeight" align="center" label="发货重量/T" width="100" />
                 <el-table-column prop="customerName" align="center" label="客户名称" width="150" />
-                <el-table-column prop="ourCompany" align="center" label="本方单位" width="150" />
+                <el-table-column prop="departmentName" align="center" label="本方单位" width="150" />
                 <el-table-column prop="projectName" align="center" label="项目名称" width="150" />
                 <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
                 <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
@@ -51,10 +52,10 @@
                 <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="100" />
                 <el-table-column prop="departmentName" align="center" label="业务部门" width="100" />
                 <el-table-column prop="salesman" align="center" label="业务员" width="100" />
-                <el-table-column prop="orderCreatorName" align="center" label="操作人" width="100" />
+                <el-table-column prop="createByName" align="center" label="操作人" width="100" />
                 <el-table-column label="操作" fixed="right" align="center" width="250">
                     <template slot-scope="scope">
-                        <el-button type="text">发货详情</el-button>
+                        <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
                         <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
                         <el-button type="text">订单详情</el-button>
                         <el-button type="text">打印</el-button>
@@ -72,7 +73,8 @@
 </template>
 <script>
 import { listSalesDelivery } from "@/api/bus/salesDelivery";
-import { listOurCompanyAll, listProjectAll } from "@/api/bus/index";
+import { listOurCompanyAll } from "@/api/bus/index";
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 export default {
     data() {
         return {
@@ -85,32 +87,15 @@ export default {
                 pageSize: 10,
                 pageNum: 1,
             },
+            loading: false,
             total: 0,
             companyOptions: [],
             projectOptions: [],
-            tableData: [
-                {
-                    deliveryDate: '2023-01-01',
-                    deliveryNo: '202301010001',
-                    totalQuantity: 10,
-                    totalWeight: 100,
-                    customerName: '客户1',
-                    ourCompany: '本方单位1',
-                    projectName: '项目1',
-                    totalOrderQuantity: 20,
-                    totalOrderWeight: 200,
-                    totalOrderAmount: 1000,
-                    salesOrderNo: '202301010001',
-                    departmentName: '业务部门1',
-                    salesman: '业务员1',
-                    updatedBy: '操作人1'
-                },
-            ]
+            tableData: []
         };
     },
     created() {
         this.getCompanyList()   // 本方单位
-        this.getProject()       // 项目名称
         this.getList()
     },
     methods: {
@@ -122,22 +107,17 @@ export default {
                 }
             })
         },
-        getProject() {
-            listProjectAll().then(res => {
-                console.log(res, '========项目名称')
-                if (res.code == 200) {
-                    this.projectOptions = res.rows
-                }
-            })
-        },
         getList() {
             listSalesDelivery(this.searchForm).then(res => {
                 console.log(res, '========销售发货主列表')
                 if (res.code == 200) {
-                    // this.tableData = res.rows
-                    // this.total = res.total
+                    this.tableData = res.rows
+                    this.total = res.total
                 }
             })
+        },
+        handleDetail(row) {
+            console.log(row, '========发货详情')
         },
         handleReset() {
             this.searchForm = {
@@ -166,6 +146,32 @@ export default {
             this.download('bus/salesDelivery/export', {
                 ...this.searchForm
             }, `salesDelivery_${new Date().getTime()}.xlsx`)
+        },
+        remoteMethod(query) {
+            // 如果查询条件为空，清空选项
+            if (!query) {
+                this.projectOptions = [];
+                return;
+            }
+            // 设置加载状态
+            this.loading = true;
+            // 调用项目库接口查询数据
+            listProjectLibrary({
+                pageNum: 1,
+                pageSize: 100,
+                projectName: query
+            }).then(res => {
+                console.log(res, '========查询项目结果')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows || [];
+                } else {
+                    this.projectOptions = [];
+                }
+            }).catch(error => {
+                this.projectOptions = [];
+            }).finally(() => {
+                this.loading = false;
+            });
         },
         handleSubmit() {
             // if (this.multipleSelection.length == 0) {

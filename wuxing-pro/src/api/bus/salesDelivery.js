@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询销售发货主列表
+// 查询销售发货主列表  
 export function listSalesDelivery(query) {
   return request({
     url: '/bus/salesDelivery/list',
@@ -9,7 +9,7 @@ export function listSalesDelivery(query) {
   })
 }
 
-// 查询销售发货主详细
+// 查询销售发货主详细     top
 export function getSalesDelivery(id) {
   return request({
     url: '/bus/salesDelivery/' + id,
@@ -47,6 +47,24 @@ export function delSalesDelivery(id) {
 export function listSalesDetails(query) {
   return request({
     url: '/bus/salesOrderItem/unDelivery',
+    method: 'get',
+    params: query
+  })
+}
+
+// 未发货明细
+export function listUnDeliveredSalesOrder(query) {
+  return request({
+    url: '/bus/salesOrderItem/unDeliveredList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 结算运费单价
+export function settleUnitPrice(query) {
+  return request({
+    url: '/bus/logisticsFreightRule/settle/unitPrice',
     method: 'get',
     params: query
   })

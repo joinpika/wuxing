@@ -76,33 +76,25 @@
         </div>
         <div class="form-table">
             <h4>发票票据</h4>
+            <div class="mt-10 mb-10">
+                <el-button @click="onAdd">新增一项</el-button>
+            </div>
             <el-table :data="shipData" style="width: 100%" show-summary :header-cell-style="{ background: '#f5f7fa' }">
-                <el-table-column label="序号" width="60" align="center" type="index" />
-                <el-table-column label="品种" align="center" prop="productType" />
-                <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
-                <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-                <el-table-column label="规格" align="center" prop="specifications" />
-                <el-table-column label="米数" align="center" prop="meterage" />
-                <el-table-column label="钢厂" align="center" prop="steelMill" />
-                <el-table-column label="仓库" align="center" prop="warehouse" />
-                <el-table-column label="订单件数" align="center" prop="quantity" />
-                <el-table-column label="订单重量" align="center" prop="weight" width="150" />
-                <el-table-column label="库存重量" align="center" prop="availableWeight" width="150" />
-                <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
-                <el-table-column label="未发货重量" align="center" prop="unshippedWeight" width="150" />
-                <el-table-column label="发货件数" align="center" prop="deliveryedQuantity" width="150">
+                <el-table-column label="发票号" align="center" prop="">
                     <template slot-scope="scope">
-                        <el-input v-model="scope.row.deliveryedQuantity" placeholder="请输入" />
+                        <el-input v-model="scope.row.invoiceNo" placeholder="请输入" class="form-input" />
                     </template>
                 </el-table-column>
-                <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
+                <el-table-column label="发票金额" align="center" prop="">
                     <template slot-scope="scope">
-                        <el-input v-model="scope.row.deliveryWeight" placeholder="请输入" />
+                        <el-input v-model="scope.row.invoiceNo" placeholder="请输入" class="form-input" />
                     </template>
                 </el-table-column>
-                <el-table-column label="订单总重量/T" align="center" prop="totalWeight" width="150" />
-                <el-table-column label="结算运费单价" align="center" prop="settlementPrice" width="150" />
-                <el-table-column label="结算运费总价" align="center" prop="settlementTotalPrice" width="150" />
+                <el-table-column label="附件" align="center" width="130" prop="">
+                    <template slot-scope="scope">
+                        <single-upload v-model="scope.row.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+                    </template>
+                </el-table-column>
                 <el-table-column label="操作" align="center" fixed="right">
                     <template slot-scope="scope">
                         <el-button type="text" icon="el-icon-delete" @click="handleDelete(scope.row)">删除</el-button>
@@ -110,44 +102,11 @@
                 </el-table-column>
             </el-table>
         </div>
+        <div class="form-function">
+
+
+        </div>
         <div class="form-table">
-            <h4>未发货明细</h4>
-            <el-form :inline="true" :model="unshippedForm" label-width="150px">
-                <el-form-item label="品种：">
-                    <el-select v-model="unshippedForm.productType" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in varietyOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="材质：">
-                    <el-select v-model="unshippedForm.inventoryMaterial" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in materialOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="规格：">
-                    <el-select v-model="unshippedForm.specification" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in guigeOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="钢厂：">
-                    <el-select v-model="unshippedForm.steelMillId" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in steelMillList" :key="item.id" :label="item.supplierName"
-                            :value="item.id" />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="仓库：">
-                    <el-select v-model="unshippedForm.warehouseId" placeholder="请选择" class="form-input">
-                        <el-option v-for="item in warehouseOptions" :key="item.value" :label="item.label"
-                            :value="item.value" />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label=" ">
-                    <el-button type="primary" @click="getUnshippedList">查询</el-button>
-                    <el-button type="primary" @click="handleReset">重置</el-button>
-                </el-form-item>
-            </el-form>
             <el-button type="primary" @click="handleAdd">加入发货</el-button>
             <el-table :data="unshipData" style="width: 100%;margin:10px 0 80px;"
                 :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
@@ -181,8 +140,12 @@
 import { listSalesDetails, addSalesDelivery } from "@/api/bus/salesDelivery";  // 未发货明细
 import { listSteelMillAll, listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
+import SingleUpload from '@/components/upload/index.vue';
 
 export default {
+    components: {
+        SingleUpload,
+    },
     data() {
         return {
             labelWidth: '120px',
@@ -380,6 +343,9 @@ export default {
                     message: '已取消删除'
                 });
             });
+        },
+        onAdd() {
+
         },
         // 未发货明细查询
         getUnshippedList() {

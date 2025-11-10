@@ -113,6 +113,15 @@ export function getProductAll(query) {
   return request({
     url: '/product/list',
     method: 'get',
-    params:query
+    params: query
+  })
+}
+
+// 查询所有订单号
+export function listOrderNoAll(query) {
+  return request({
+    url: '/bus/salesOrder/no/all',
+    method: 'get',
+    params: query
   })
 }

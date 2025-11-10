@@ -110,7 +110,8 @@ export default {
                 },
             ],
             direction: 'rtl',
-            drawerRecord: false
+            drawerRecord: false,
+            isDisabled: false,
         };
     },
     created() {
