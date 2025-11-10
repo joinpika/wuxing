@@ -17,6 +17,9 @@ import directive from './directive' // directive
 import plugins from './plugins' // plugins
 import { download } from '@/utils/request'
 import { preventReClick } from '@/utils/preventReClick'
+import moment from 'moment'
+import { generateRandomString5 } from '@/utils/random'
+
 
 import './assets/icons' // icon
 import './permission' // permission control
@@ -61,7 +64,8 @@ Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.handleTree = handleTree
 Vue.prototype.preventReClick = preventReClick
-
+Vue.prototype.$moment = moment;
+Vue.prototype.generateRandomString5 = generateRandomString5
 // 全局组件挂载
 Vue.component('DictTag', DictTag)
 Vue.component('Pagination', Pagination)

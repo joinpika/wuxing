@@ -569,7 +569,7 @@ export default {
       chooseCompanyName: '',
       userName: '管理员',
       // userName: JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', // 创建人
-      currentTime: Date.now() // 当前时间
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
     }
   },
   computed: {
@@ -593,6 +593,8 @@ export default {
     this.getlistProductType()
     this.getList()
     console.log(JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', '===88888')
+    console.log(this.$moment().format('YYYYMMDDHHmmss'),'======当前日期',this.currentTime)
+    console.log(this.generateRandomString5(),'======随机字符串')
     // console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
   },
   mounted() {
@@ -1108,7 +1110,7 @@ export default {
       const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
       const seriaUserName = pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase()
       console.log('pinyin :>> ', pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase())
-      this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime
+      this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
       console.log('this.searchForm.serialNo :>> ', this.searchForm.serialNo)
     },
 
