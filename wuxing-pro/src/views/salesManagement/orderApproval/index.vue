@@ -5,21 +5,21 @@
       <div class="order-basic-info">
         <div class="order-number">
           <span class="label">销售订单编号：</span>
-          <span class="value">2023051202222394884</span>
+          <span class="value">{{ id }}</span>
         </div>
         <!-- 基础信息 -->
         <div class="order-headerInfo">
           <div class="project-info">
             <span class="label">本方公司：</span>
-            <span class="value">XXXX公司</span>
+            <span class="value">{{ headerInfo.deptName }}</span>
           </div>
           <div class="project-info">
             <span class="label">客户名称：</span>
-            <span class="value">XXXX客户</span>
+            <span class="value">{{ headerInfo.customerName }}</span>
           </div>
           <div class="project-info">
             <span class="label">项目名称：</span>
-            <span class="value">XXXX项目</span>
+            <span class="value">{{ headerInfo.projectName }}</span>
           </div>
         </div>
 
@@ -28,32 +28,40 @@
       <!-- 金额信息 -->
       <div class="amount-info">
         <div class="amount-item">
-          <span class="label">合同金额：</span>
-          <span class="value">2,000,000.00元</span>
+          <span class="label">已下单未发货：</span>
+          <span class="value">{{ financialSummary.orderNoDeliveryAmount }}元</span>
         </div>
         <div class="amount-item">
-          <span class="label">已开发票：</span>
-          <span class="value">100,000.00元</span>
+          <span class="label">已发货未结算：</span>
+          <span class="value">{{ financialSummary.deliveryNoSettledAmount }}元</span>
+        </div>
+        <div class="amount-item">
+          <span class="label">已结算：</span>
+          <span class="value">{{ financialSummary.settledAmount }}元</span>
+        </div>
+        <div class="amount-item">
+          <span class="label">已开票：</span>
+          <span class="value">{{ financialSummary.invoicedAmount }}元</span>
         </div>
         <div class="amount-item">
           <span class="label">未开票：</span>
-          <span class="value">1,500,000.00元</span>
+          <span class="value">{{ financialSummary.unInvoicedAmount }}元</span>
         </div>
         <div class="amount-item">
           <span class="label">已收款：</span>
-          <span class="value">3,020,900.00元</span>
+          <span class="value">{{ financialSummary.receivedAmount }}元</span>
         </div>
         <div class="amount-item">
-          <span class="label">欠款数：</span>
-          <span class="value highlight-negative">838,100.00元</span>
+          <span class="label">应收款：</span>
+          <span class="value highlight-negative">{{ financialSummary.shouldReceiveAmount }}元</span>
         </div>
         <div class="amount-item">
           <span class="label">账期：</span>
-          <span class="value">30天</span>
+          <span class="value">{{ financialSummary.accountPeriod }}天</span>
         </div>
         <div class="amount-item">
           <span class="label">额度：</span>
-          <span class="value">38,000.00元</span>
+          <span class="value">{{ financialSummary.financingLimit }}元</span>
         </div>
       </div>
     </div>
@@ -63,7 +71,7 @@
       <div class="detail-row">
         <div class="detail-item">
           <span class="label">销售流水号：</span>
-          <span class="value">2020050409823</span>
+          <span class="value">{{ detailData.orderSerialNo }}</span>
         </div>
         <div class="detail-item">
           <span class="label">业务员：</span>
@@ -71,83 +79,75 @@
         </div>
         <div class="detail-item">
           <span class="label">部门：</span>
-          <span class="value">销售业务部</span>
+          <span class="value">{{ detailData.departmentName }}</span>
         </div>
         <div class="detail-item">
-          <span class="label">开单率：</span>
-          <span class="value">张三</span>
+          <span class="label">开单人：</span>
+          <span class="value">{{ detailData.orderCreatorName }}</span>
         </div>
-      </div>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">开单日期：</span>
+            <span class="value">{{ detailData.orderDate }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">运费结算路线：</span>
+            <span class="value">{{ detailData.freightSettlementRoute }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">是否有框架合同：</span>
+            <span class="value">{{ detailData.isFrameworkContract }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">框架合同：</span>
+            <span class="value">{{ detailData.contractId }}</span>
+          </div>
+        </div>
 
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">开单日期：</span>
-          <span class="value">2025-05-01</span>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">收货地址：</span>
+            <span class="value">{{ detailData.shippingAddress }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">发货要求：</span>
+            <span class="value">{{ detailData.deliveryRequirements }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">备注：</span>
+            <span class="value">{{ detailData.orderNotes }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">是否需要开票：</span>
+            <span class="value">{{ detailData.needInvoice }}</span>
+          </div>
         </div>
-        <div class="detail-item">
-          <span class="label">运营管理要求：</span>
-          <span class="value">广州客户经理</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">是否有待审批：</span>
-          <span class="value">是</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">框架合同：</span>
-          <span class="value">JTD949823</span>
-        </div>
-      </div>
 
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">收货地址：</span>
-          <span class="value">广东省广州市黄埔区XXXX路详细地址。</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">发货地址：</span>
-          <span class="value">广东省广州市黄埔区XXXX路详细地址。</span>
-        </div>
-      </div>
-
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">客户：</span>
-          <span class="value">客户四(1384889833333)</span>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">担保人：</span>
+            <span class="value">{{ detailData.needInvoice }}</span>
+          </div>
         </div>
         <div class="detail-item">
           <span class="label">附件：</span>
           <a href="#" class="file-link">补充协议补充协议补充.pdf</a>
         </div>
-        <div class="detail-item">
-          <span class="label">备注：</span>
-          <span class="value">这是备注这是备注</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">是否需要发票：</span>
-          <span class="value">是</span>
-        </div>
       </div>
-
       <div class="detail-row">
         <div class="detail-item">
           <span class="label">销售加价规则：</span>
-          <span class="value">钢管市场价格+0.86元/吨，现款（具体根据有关关，加价70%，返息（主要按照销售发货合同）</span>
+          <span class="value">济南石桃400E,60元，极差《跟具体规格有关)，加价700，运费（运费要根据具体发货仓库）</span>
         </div>
       </div>
 
       <div class="detail-row">
         <div class="detail-item">
           <span class="label">采购成本结算规则：</span>
-          <span class="value">钢管XX，加价金额XX，运费金额XX</span>
+          <span class="value">网价X,加价金额X,运费金额X</span>
         </div>
       </div>
 
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">返附件：</span>
-          <a href="#" class="file-link">返附件.pdf</a>
-        </div>
-      </div>
     </div>
 
     <!-- 产品明细表格 -->
@@ -157,17 +157,17 @@
         <el-table :data="productList" stripe border>
           <el-table-column prop="index" label="序号" width="60" />
           <el-table-column prop="type" label="品种" width="80" />
-          <el-table-column prop="stockMaterial" label="库存材质" width="100" />
+          <el-table-column prop="inventoryMaterial" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" label="合同材质" width="100" />
           <el-table-column prop="spec" label="规格" width="80" />
           <el-table-column prop="length" label="米数" width="60" />
           <el-table-column prop="steelMill" label="钢厂" width="80" />
           <el-table-column prop="warehouse" label="仓库" width="80" />
           <el-table-column prop="pieceWeight" label="件重" width="80" />
-          <el-table-column prop="pieceCount" label="件数" width="80" />
-          <el-table-column prop="weight" label="重量" width="80" />
-          <el-table-column prop="referencePrice" label="销售参考单价(元)" width="120" />
-          <el-table-column prop="salePrice" label="销售单价" width="80" />
+          <el-table-column prop="availableQuantity" label="件数" width="80" />
+          <el-table-column prop="availableWeight" label="重量" width="80" />
+          <el-table-column prop="salesReferencePrice" label="销售参考单价(元)" width="120" />
+          <el-table-column prop="salesUnitPrice" label="销售单价" width="80" />
           <el-table-column prop="totalPrice" label="总价(元)" width="100" />
           <el-table-column prop="purchasePrice" label="采购成本单价" width="100" />
           <el-table-column prop="purchaseCost" label="采购成本" width="100" />
@@ -205,8 +205,8 @@
     </div>
 
     <el-dialog title="审批" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
-      <p>您已选择审批同意，是否确认</p>
-      <el-form :model="confirmData">
+      <p>{{ dialogMessage }}</p>
+      <el-form ref="approvalFormRef" :model="confirmData">
         <el-form-item label="审批意见" prop="approvalComment">
           <el-input v-model="confirmData.approvalComment" type="textarea" placeholder="请输入审批意见" />
         </el-form-item>
@@ -221,17 +221,29 @@
 </template>
 
 <script>
-import { listSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrderItem } from '@/api/bus/salesOrderItem.js'
+import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
+import { getCustomer } from '@/api/bus/customer.js'
 
 export default {
   name: 'ApprovalDetail',
   data() {
     return {
+      dialogMessage: '您已选择审批同意，是否确认',
+      detailData: {},
+      headerInfo: {},
+      financialSummary: {},
+      id: '',
+      projectId: '',
       dialogVisible: false,
+      dialogRejectVisible: false,
+      currentAction: 'approve',
       imageList: [],
       confirmData: {
-        approvalComment: '11111'
+        approvalComment: ''
       },
+      financialRaw: {}, // 财务对象
       productList: [
         {
           index: 1,
@@ -275,37 +287,128 @@ export default {
 
   created() {
     // 在组件创建时执行的逻辑
+    this.id = this.$route.query.id
     this.getOrderDetail(this.$route.query.id)
   },
   methods: {
-    // 获取传入id查询详情
-    getOrderDetail(salesOrderId) {
+    // 获取客户财务信息
+    getCustomerFinance(customerId) {
+      return getCustomerFinanceStatus(customerId).then(res => {
+        if (res.code === 200) {
+          return res.data
+        }
+      })
+    },
+    // 获取客户账期财务信息
+    getCustomerTerms(customerId) {
+      return getCustomer(customerId).then(res => {
+        if (res.code === 200) {
+          return res.data
+        }
+      })
+    },
+    // 获取销售订单明细
+    getOrderItems(salesOrderId) {
+      const params = { orderSerialNo: salesOrderId }
+      // 处理返回的数据
+      return listSalesOrderItem(params).then(res => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
+    // 获取销售订单明细
+    async getOrderDetail(salesOrderId) {
       console.log('获取订单详情')
       const params = { orderSerialNo: salesOrderId }
-      listSalesOrder(params).then(res => {
-        // 处理返回的数据
-        const data = res.rows
-        console.log('data :>> ', data)
-        // 订单主表
-        // const object = {
+      const res = await listSalesOrder(params)
+      // 处理返回的数据
+      const data = res.rows[0]
+      console.log('订单详情data :>> ', data)
+      this.projectId = data.id
+      // 获取客户财务信息
+      const finance = await this.getCustomerFinance(data.customerId)
+      const financeTerm = await this.getCustomerTerms(data.customerId)
+      console.log('客户财务信息', finance)
+      console.log('客户财务信息2', financeTerm)
 
-        // }
-        // 产品明细
-        // const details = {
+      const datas = await this.getOrderItems(salesOrderId)
+      console.log('订单明细 :>> ', datas)
+      // 订单主表
+      this.headerInfo = {
+        deptName: data.deptName, // 本方公司
+        customerName: data.customerName, // 客户名称
+        projectName: data.projectName// 项目名称
 
-        // }
-      }).catch(error => {
-        console.error('获取未发货销售订单明细列表失败:', error)
+      }
+      this.financialSummary = {
+        orderNoDeliveryAmount: finance.orderNoDeliveryAmount, // 已下单未发货
+        deliveryNoSettledAmount: finance.deliveryNoSettledAmount, // 已发货未结算
+        settledAmount: finance.settledAmount, // 已结算
+        invoicedAmount: finance.invoicedAmount, // 已开发票
+        unInvoicedAmount: finance.unInvoicedAmount, // 未开票
+        receivedAmount: finance.receivedAmount, // 已收款
+        shouldReceiveAmount: finance.shouldReceiveAmount, // 应收款
+        accountPeriod: financeTerm.accountPeriod, // 账期
+        financingLimit: financeTerm.financingLimit// 额度
+      }
+      this.detailData = {
+        orderSerialNo: data.orderSerialNo, // 销售流水号
+        // 业务员
+        departmentName: data.departmentName, // 部门
+        orderCreatorName: data.orderCreatorName, // 开单人
+        orderDate: data.orderDate, // 开单日期
+        freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
+        isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
+        contractId: data.contractId, // 框架合同
+        shippingAddress: data.shippingAddress, // 收货地址
+        deliveryRequirements: data.deliveryRequirements, // 发货要求
+        orderNotes: data.orderNotes, // 备注
+        needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
+        customerName: data.customerName // 担保人
+        // 附件
+
+      }
+      const result = []
+      datas.forEach((item, index) => {
+        const object = {
+          index: index + 1, // 序号
+          productType: item.inventoryMaterial, // 品种
+          inventoryMaterial: item.inventoryMaterial, // 库存材质
+          contractMaterial: item.contractMaterial, // 合同材质
+          specification: item.specification, // 规格
+          length: item.length, // 米数
+          steelMill: item.steelMill, // 钢厂
+          warehouse: item.warehouse, // 仓库
+          pieceWeight: item.pieceWeight, // 件重1111
+          availableQuantity: item.availableQuantity, // 件数
+          availableWeight: item.availableWeight, // 重量
+          salesReferencePrice: item.salesReferencePrice, // 销售参考单价(元)
+          salesUnitPrice: item.salesUnitPrice, // 销售单价
+          amount: item.amount, // 总价(元)
+          unitPriceAfter: item.unitPriceAfter// 采购成本单价
+        // 采购成本
+        }
+        result.push(object)
       })
+      this.productList = result
     },
     handleClose() {
       this.dialogVisible = false
+      if (this.$refs.approvalFormRef) {
+        this.$refs.approvalFormRef.resetFields()
+      }
     },
     cancelEdit() {
       this.$router.push({ path: 'salesManagement/orderInventory' })
     },
     rejectOrder() {
-      this.$message.info('订单已拒绝')
+      this.currentAction = 'reject'
+      this.dialogMessage = '您已选择审批拒绝，是否确认'
+      this.dialogVisible = true
+      if (this.$refs.approvalFormRef) {
+        this.$refs.approvalFormRef.resetFields()
+      }
     },
     submitUpload() {
       // 这里可以添加图片上传的逻辑
@@ -315,11 +418,47 @@ export default {
     },
     saveOrder() {
       this.dialogVisible = true
+      this.dialogMessage = '您已选择审批同意，是否确认'
+      this.currentAction = 'approve'
+      if (this.$refs.approvalFormRef) {
+        this.$refs.approvalFormRef.resetFields()
+      }
     },
     submitForm() {
       // 提交审批意见
       this.dialogVisible = false
-      this.$message.success('审批已提交')
+      let auditStatus, orderStatus
+
+      if (this.currentAction === 'approve') {
+        // 审批通过
+        auditStatus = 2
+        orderStatus = 2
+      } else {
+        // 审批拒绝
+        orderStatus = 2
+        auditStatus = 3
+      }
+      // 修改订单状态执行中
+      const params = {
+        id: this.projectId,
+        auditStatus: auditStatus,
+        orderStatus: orderStatus
+      }
+      console.log('params :>> ', params)
+      debugger
+      updateSalesOrder(params).then(res => {
+        console.log('API响应:', res)
+        if (res.code === 200) {
+          const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
+          this.$message.success(message)
+        } else {
+          this.$message.error('订单状态更新失败')
+          console.error('API返回错误:', res)
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+        this.$message.error('网络错误，请稍后重试')
+      })
     }
   }
 }

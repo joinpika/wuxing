@@ -155,6 +155,7 @@
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-table :data="addedItems" style="width: 100%">
             <el-table-column label="序号" align="center" type="index" />
+            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />
             <!-- 合同材质（可编辑） -->
@@ -349,6 +350,7 @@
         <!-- 负库存表格 -->
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
+          <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
           <el-table-column prop="productType" label="品种" align="center" />
           <el-table-column prop="material" label="库存材质" align="center" />
           <el-table-column prop="contractMaterial" label="合同材质" align="center" />
@@ -569,7 +571,7 @@ export default {
       chooseCompanyName: '',
       userName: '管理员',
       // userName: JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', // 创建人
-      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
+      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
   computed: {
@@ -593,8 +595,8 @@ export default {
     this.getlistProductType()
     this.getList()
     console.log(JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', '===88888')
-    console.log(this.$moment().format('YYYYMMDDHHmmss'),'======当前日期',this.currentTime)
-    console.log(this.generateRandomString5(),'======随机字符串')
+    console.log(this.$moment().format('YYYYMMDDHHmmss'), '======当前日期', this.currentTime)
+    console.log(this.generateRandomString5(), '======随机字符串')
     // console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
   },
   mounted() {
@@ -895,6 +897,7 @@ export default {
       if (toAdd.length > 0) {
         // 将新项追加到表格顶部（可改为 push）
         this.addedItems = toAdd.concat(this.addedItems)
+        console.log('addedItems :>> ', this.addedItems)
         this.$message.success(`${toAdd.length} 项已加入订单`)
       } else {
         this.$message.info('所选项已存在于新增列表中')
@@ -1069,6 +1072,7 @@ export default {
     // 根据客户、本方公司、 查询未绑定销售订单的 框架合同
     loadFrameContract(params) {
       listFrameContract(params).then(res => {
+        console.log('框架合同object :>> ', res)
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
             label: item.customerName,
