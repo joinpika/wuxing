@@ -864,33 +864,33 @@ export default {
         this.$message.warning('请先选择要加入的库存项')
         return
       }
-      const existIds = new Set(this.addedItems.map(i => i.id))
+      // const existIds = new Set(this.addedItems.map(i => i.id))
       const toAdd = []
       for (const row of this.selectedOwnedRows) {
-        if (!existIds.has(row.id)) {
-          const params = {
-            'customerId': this.searchForm.customerId, // 客户id
-            'material': row.material, // 材质
-            'specification': row.specification, // 规格
-            'receiveRegion': this.searchForm.receiveRegion, // 收货区域
-            'steelMillId': row.steelMillId// 钢厂id
-          }
-          console.log('获取产品销售价格参数 :>> ', params)
-          const salesData = await this.getProductSales(params)
-          const newRow = JSON.parse(JSON.stringify(row))
-          // 深拷贝一份，避免引用同一对象
-          newRow.contractMaterial = newRow.material // 合同材质
-          newRow.lockQuantityOn = 0 // 件数
-          newRow.pieceWeightOn = 0 // 重量
-
-          // 将获取到的销售价格数据合并到新行中
-          if (salesData) {
-            Object.assign(newRow, salesData)
-          }
-
-          toAdd.push(newRow)
-          existIds.add(row.id)
+        // if (!existIds.has(row.id)) {
+        const params = {
+          'customerId': this.searchForm.customerId, // 客户id
+          'material': row.material, // 材质
+          'specification': row.specification, // 规格
+          'receiveRegion': this.searchForm.receiveRegion, // 收货区域
+          'steelMillId': row.steelMillId// 钢厂id
         }
+        console.log('获取产品销售价格参数 :>> ', params)
+        const salesData = await this.getProductSales(params)
+        const newRow = JSON.parse(JSON.stringify(row))
+        // 深拷贝一份，避免引用同一对象
+        newRow.contractMaterial = newRow.material // 合同材质
+        newRow.lockQuantityOn = 0 // 件数
+        newRow.pieceWeightOn = 0 // 重量
+
+        // 将获取到的销售价格数据合并到新行中
+        if (salesData) {
+          Object.assign(newRow, salesData)
+        }
+
+        toAdd.push(newRow)
+        // existIds.add(row.id)
+        // }
       }
       if (toAdd.length > 0) {
         // 将新项追加到表格顶部（可改为 push）
@@ -1147,6 +1147,7 @@ export default {
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       const params = this.buildOrderBase()
+      console.log('新增params :>> ', params)
       params.order.orderStatus = 1
       params.order.auditStatus = 1
       addSalesOrder(params).then(res => {

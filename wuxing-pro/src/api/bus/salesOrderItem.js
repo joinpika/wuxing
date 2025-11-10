@@ -42,3 +42,4 @@ export function delSalesOrderItem(id) {
     method: 'delete'
   })
 }
+

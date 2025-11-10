@@ -7,10 +7,22 @@
           <span class="label">销售订单编号：</span>
           <span class="value">2023051202222394884</span>
         </div>
-        <div class="project-info">
-          <span class="label">项目名称：</span>
-          <span class="value">XXXX项目</span>
+        <!-- 基础信息 -->
+        <div class="order-headerInfo">
+          <div class="project-info">
+            <span class="label">本方公司：</span>
+            <span class="value">XXXX公司</span>
+          </div>
+          <div class="project-info">
+            <span class="label">客户名称：</span>
+            <span class="value">XXXX客户</span>
+          </div>
+          <div class="project-info">
+            <span class="label">项目名称：</span>
+            <span class="value">XXXX项目</span>
+          </div>
         </div>
+
       </div>
 
       <!-- 金额信息 -->
@@ -209,6 +221,8 @@
 </template>
 
 <script>
+import { listSalesOrder } from '@/api/bus/salesOrder.js'
+
 export default {
   name: 'ApprovalDetail',
   data() {
@@ -258,12 +272,32 @@ export default {
       ]
     }
   },
-  mounted() {
-    console.log(this.$route.query.id)
 
-    // 初始化数据或执行其他操作
+  created() {
+    // 在组件创建时执行的逻辑
+    this.getOrderDetail(this.$route.query.id)
   },
   methods: {
+    // 获取传入id查询详情
+    getOrderDetail(salesOrderId) {
+      console.log('获取订单详情')
+      const params = { orderSerialNo: salesOrderId }
+      listSalesOrder(params).then(res => {
+        // 处理返回的数据
+        const data = res.rows
+        console.log('data :>> ', data)
+        // 订单主表
+        // const object = {
+
+        // }
+        // 产品明细
+        // const details = {
+
+        // }
+      }).catch(error => {
+        console.error('获取未发货销售订单明细列表失败:', error)
+      })
+    },
     handleClose() {
       this.dialogVisible = false
     },
@@ -306,7 +340,10 @@ export default {
     margin-bottom: 20px;
     box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
-
+.order-headerInfo{
+  display: flex;
+  gap:20px;
+}
 .order-basic-info {
     margin-bottom: 20px;
 }

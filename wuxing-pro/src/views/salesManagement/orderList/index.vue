@@ -495,7 +495,7 @@ export default {
     // 审核跳转到查看详情页
     handleView(row) {
       if (this.activeName === 'third') {
-        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.orderSerialNo, row: row }})
+        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.orderSerialNo }})
       }
     },
     // 获取项目
