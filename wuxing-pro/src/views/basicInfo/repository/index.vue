@@ -42,7 +42,7 @@
         <el-table-column prop="detailedAddress" label="详细地址" width="160" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button size="small" type="text" @click="handleEdit(scope.row)">查看</el-button>
+            <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -176,7 +176,7 @@ export default {
       listProjectLibrary(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          // this.tableData = res.rows
+          this.tableData = res.rows
           this.total = res.total
         }
       })
@@ -198,6 +198,10 @@ export default {
     handleCurrentChange(val) {
       this.searchForm.pageNum = val
       this.getList()
+    },
+    handleView(row) {
+      console.log('row :>> ', row)
+      this.$router.push({ path: '/basicInfo/repositoryDetails', query: { id: row.id }})
     },
     // 新增模板
     handleAdd() {

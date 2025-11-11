@@ -455,9 +455,15 @@
 </template>
 
 <script>
+import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
+import { getCustomer } from '@/api/bus/customer.js'
+import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
+
 export default {
   data() {
     return {
+      id: '',
       dialogVisible: false,
       selectedOwnedRows: [], // 自有库存选中的行
       circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
@@ -548,7 +554,128 @@ export default {
       }]
     }
   },
+  created() {
+    // 在组件创建时执行的逻辑
+    this.id = this.$route.query.id
+    this.getOrderDetail(this.id)
+  },
   methods: {
+    // 获取客户财务信息
+    getCustomerFinance(customerId) {
+      return getCustomerFinanceStatus(customerId).then(res => {
+        if (res.code === 200) {
+          return res.data
+        }
+      })
+    },
+    // 获取客户账期财务信息
+    getCustomerTerms(customerId) {
+      return getCustomer(customerId).then(res => {
+        if (res.code === 200) {
+          return res.data
+        }
+      })
+    },
+    // 获取销售订单子表明细
+    getOrderItems(params) {
+      // 处理返回的数据
+      return listSalesOrderPrice(params).then(res => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
+    // 获取销售订单明细
+    async getOrderDetail(id) {
+      console.log('获取订单详情')
+      const params = { orderSerialNo: id }
+      const res = await listSalesOrder(params)
+      console.log('销售订单明细 :>> ', res)
+      // 处理返回的数据
+      const data = res.rows[0]
+      console.log('订单详情data :>> ', data)
+      this.projectId = data.id
+      // 获取客户财务信息
+      const finance = await this.getCustomerFinance(data.customerId)
+      const financeTerm = await this.getCustomerTerms(data.customerId)
+      console.log('客户财务信息', finance)
+      console.log('客户财务信息2', financeTerm)
+
+      const paramsOrder = {
+        orderId: data.id, // id
+        customerId: data.customerId, // 客户id
+        receiveRegion: data.receiveRegion// 收货区域
+      }
+      const datas = await this.getOrderItems(paramsOrder)
+      console.log('订单明细 :>> ', datas)
+      // 订单主表
+      this.headerInfo = {
+        deptName: data.deptName, // 本方公司
+        customerName: data.customerName, // 客户名称
+        projectName: data.projectName// 项目名称
+
+      }
+      this.financialSummary = {
+        orderNoDeliveryAmount: finance.orderNoDeliveryAmount, // 已下单未发货
+        deliveryNoSettledAmount: finance.deliveryNoSettledAmount, // 已发货未结算
+        settledAmount: finance.settledAmount, // 已结算
+        invoicedAmount: finance.invoicedAmount, // 已开发票
+        unInvoicedAmount: finance.unInvoicedAmount, // 未开票
+        receivedAmount: finance.receivedAmount, // 已收款
+        shouldReceiveAmount: finance.shouldReceiveAmount, // 应收款
+        accountPeriod: financeTerm.accountPeriod, // 账期
+        financingLimit: financeTerm.financingLimit// 额度
+      }
+      this.detailData = {
+        orderSerialNo: data.orderSerialNo, // 销售流水号
+        // 业务员
+        departmentName: data.departmentName, // 部门
+        orderCreatorName: data.orderCreatorName, // 开单人
+        orderDate: data.orderDate, // 开单日期
+        freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
+        isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
+        contractId: data.contractId, // 框架合同
+        shippingAddress: data.shippingAddress, // 收货地址
+        deliveryRequirements: data.deliveryRequirements, // 发货要求
+        orderNotes: data.orderNotes, // 备注
+        needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
+        customerName: data.customerName // 担保人
+        // 附件
+
+      }
+      const result = []
+      datas.forEach((item, index) => {
+        const object = {
+          index: index + 1, // 序号
+          productType: item.productType, // 品种
+          inventoryMaterial: item.inventoryMaterial, // 库存材质
+          contractMaterial: item.contractMaterial, // 合同材质
+          specification: item.specification, // 规格
+          length: item.length, // 米数
+          steelMill: item.steelMill, // 钢厂名称
+          warehouse: item.warehouse, // 仓库
+          pieceWeight: item.pieceWeight, // 件重
+          quantity: item.quantity, // 件数
+          weight: item.weight, // 重量
+          salesReferencePrice: item.salesReferencePrice, // 销售参考单价(元)
+          salesUnitPrice: item.salesUnitPrice, // 销售单价
+          amount: item.amount, // 总价(元)
+          purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
+          purchaseAmount: item.purchaseAmount, // 采购成本(采购总价)
+          // 物流结算运价1
+          // 运价总金额1
+          // 销售参考利润单价1
+          // 销售参考利润1
+          referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
+          dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
+          priceGap: item.priceGap, // 极差
+          salesMarkup: item.salesMarkup, // 销售加价
+          salesShippingFee: item.salesShippingFee// 销售发货运费
+        }
+        result.push(object)
+      })
+      this.productList = result
+    },
     handleClick(tab, event) {
       console.log(tab, event)
     },

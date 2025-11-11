@@ -515,10 +515,8 @@ export default {
         pageSize: 100,
         projectName: query
       }).then(res => {
-        console.log(res, '========查询项目结果')
         if (res.code === 200) {
           this.projectOptions = res.rows || []
-          console.log('projectOptions :>> ', this.projectOptions)
         } else {
           this.projectOptions = []
         }
@@ -543,7 +541,6 @@ export default {
     getList() {
       // 这里可以添加搜索逻辑
       listSalesOrder(this.searchForm).then(res => {
-        console.log('所有项目订单res :>> ', res)
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
@@ -554,7 +551,6 @@ export default {
     getTotal() {
       // 这里可以添加搜索逻辑
       finance(this.searchForm).then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
         //  res里包含的各项统计数据
           const data = res.data
@@ -686,7 +682,6 @@ export default {
     },
     // 标记功能
     handleExport() {
-      console.log('表格数据：', this.tableData)
       this.download('bus/salesOrder/export', {
         ...this.searchForm
       }, `orderList_${new Date().getTime()}.xlsx`)
