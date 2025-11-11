@@ -34,7 +34,7 @@
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" icon="el-icon-plus" @click="handleSubmit" class="form-btn">新增发货</el-button>
+            <el-button type="primary" icon="el-icon-plus" @click="handleSubmit" class="form-btn-function">新增发货</el-button>
             <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
         </div>
         <div class="form-table">
@@ -195,13 +195,9 @@ export default {
         handleEdit(row) {
             this.$router.push({
                 path: '/salesOthers/shipped',
-                // query: {
-                //     salesOrderNo: row.salesOrderNo,
-                //     customerName: row.customerName,
-                //     ourCompany: row.ourCompany,
-                //     projectName: row.projectName,
-                //     deliveryDate: row.deliveryDate,
-                // }
+                query: {
+                    id: row.id,
+                }
             })
         }
     }

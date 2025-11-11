@@ -23,7 +23,7 @@
                 </el-form-item>
                 <el-form-item label="销售单号：">
                     <!-- disabled -->
-                    <el-select v-model="searchForm.salesOrderNo" placeholder="请选择" class="form-input">
+                    <el-select v-model="searchForm.salesOrderNo" placeholder="请选择" class="form-input" @change="changeOrder($event)">
                         <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
                             :value="item.id" />
                     </el-select>
@@ -220,7 +220,7 @@ export default {
         this.getMill()
         this.getCustomerList()
         this.getLogistics()
-        this.getUnshippedList()  // 未发货明细
+        // this.getUnshippedList()  // 未发货明细
         // this.getSalenum()
         this.getlistProductType()
         this.getlistProductMaterial()
@@ -359,23 +359,29 @@ export default {
                 });
             });
         },
+
+        // 先选择销售单号再查询未发货明细
+        changeOrder($event){
+            console.log($event, '======$event')
+            this.getUnshippedList($event)
+        },
         // 未发货明细查询
-        getUnshippedList() {
+        getUnshippedList(val) {
             let params = {
                 productType: this.unshippedForm.productType,
                 inventoryMaterial: this.unshippedForm.inventoryMaterial,
                 specifications: this.unshippedForm.specifications,
                 steelMillId: this.unshippedForm.steelMillId,
                 warehouseId: this.unshippedForm.warehouseId,
-                // pageNum: this.unshippedForm.pageNum,
-                // pageSize: this.unshippedForm.pageSize,
-                salesOrderId: 6, // 假设这是订单ID
+                pageNum: this.unshippedForm.pageNum,
+                pageSize: this.unshippedForm.pageSize,
+                salesOrderId: val, // 假设这是订单ID
             }
             listUnDeliveredSalesOrder(params).then(res => {
                 console.log(res, '========未发货明细')
                 if (res.code == 200) {
-                    this.unshipData = res.data
-                    // this.total = res.data.total
+                    this.unshipData = res.rows
+                    this.total = res.total
                 }
             })
         },

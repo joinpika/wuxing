@@ -141,7 +141,7 @@ export default {
             listContractTemplate(this.searchForm).then(res => {
                 console.log(res, '======res')
                 if (res.code == 200) {
-                    this.tableData = res.rows
+                    // this.tableData = res.rows
                     this.total = res.total
                 }
             })
@@ -183,11 +183,53 @@ export default {
             this.currentProduct = row
             this.dialogVisible = true
         },
+        // 预览模板
         handlePreview(row) {
-            this.$message.info('预览功能待实现')
+            const filePath = row.filePath;
+            if (!filePath) {
+                this.$message.warning('该模板没有文件路径');
+                return;
+            }
+            // 判断文件类型并选择不同的预览方式
+            const fileExtension = filePath.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png'].includes(fileExtension)) {
+                // 图片预览
+                const imageUrl = filePath.startsWith('http') ? filePath : window.location.origin + filePath;
+                // 创建预览窗口
+                const previewWindow = window.open('', '_blank');
+                previewWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>图片预览</title>
+                            <style>
+                                body { margin: 0; padding: 20px; text-align: center; }
+                                img { max-width: 100%; max-height: 90vh; }
+                            </style>
+                        </head>
+                        <body>
+                            <img src="${imageUrl}" alt="预览图片" />
+                        </body>
+                    </html>
+                `);
+                previewWindow.document.close();
+            } else if (fileExtension === 'pdf') {
+                // PDF预览
+                const pdfUrl = filePath.startsWith('http') ? filePath : window.location.origin + filePath;
+                window.open(pdfUrl, '_blank');
+            } else {
+                this.$message.warning('不支持的文件格式预览');
+            }
         },
+
+        // 下载模板
         handleDownload(row) {
-            this.$message.info('下载模板功能待实现')
+            const a = document.createElement('a');
+            a.href = row.filePath;
+            a.download = row.templateName;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         },
         // 删除产品
         handleDelete(row) {

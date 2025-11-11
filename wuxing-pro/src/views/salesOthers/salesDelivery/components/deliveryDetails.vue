@@ -2,32 +2,33 @@
     <div>
         <el-row class="mb-10">
             <el-col :span="8">
-                <span class="font-gray font-label">发货时间：</span>2024-05-20 10:30:00
+                <span class="font-gray font-label">发货时间：</span>{{ infoData.deliveryDate || '--' }}
             </el-col>
             <el-col :span="8">
-                <span class="font-gray font-label">预计到货时间：</span>2024-05-25 10:30:00
+                <span class="font-gray font-label">预计到货时间：</span>{{ infoData.estimatedArrivalDate || '--' }}
             </el-col>
             <el-col :span="8">
-                <span class="font-gray font-label">收货地址：</span>北京市海淀区
-            </el-col>
-        </el-row>
-        <el-row class="mb-10">
-            <el-col :span="8">
-                <span class="font-gray font-label">收货单位：</span>2024-05-20 10:30:00
-            </el-col>
-            <el-col :span="8">
-                <span class="font-gray font-label">收货联系人/电话：</span>2024-05-25 10:30:00
-            </el-col>
-            <el-col :span="8">
-                <span class="font-gray font-label">发货要求：</span>北京市海淀区
+                <span class="font-gray font-label">收货地址：</span>{{ infoData.receiverAddress || '--' }}
             </el-col>
         </el-row>
         <el-row class="mb-10">
             <el-col :span="8">
-                <span class="font-gray font-label">物流公司：</span>2024-05-20 10:30:00
+                <span class="font-gray font-label">收货单位：</span>{{ infoData.receiverName || '--' }}
             </el-col>
             <el-col :span="8">
-                <span class="font-gray font-label">结算运费地址：</span>2024-05-25 10:30:00
+                <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact || '--' }}/{{
+                    infoData.receiverPhone || '--' }}
+            </el-col>
+            <el-col :span="8">
+                <span class="font-gray font-label">发货要求：</span>{{ infoData.shippingRequirement || '--' }}
+            </el-col>
+        </el-row>
+        <el-row class="mb-10">
+            <el-col :span="8">
+                <span class="font-gray font-label">物流公司：</span>{{ infoData.logisticsCompany || '--' }}
+            </el-col>
+            <el-col :span="8">
+                <span class="font-gray font-label">结算运费地址：</span>{{ infoData.settlementFreightAddress || '--' }}
             </el-col>
         </el-row>
         <div class="form-bg-gray">
@@ -46,10 +47,10 @@
                 </el-table-column>
                 <el-table-column prop="deliveryMeters" align="center" label="米数" width="100" />
                 <el-table-column prop="factoryName" align="center" label="钢厂" width="120" />
-                <el-table-column prop="warehouseName" align="center" label="仓库" width="120" />
-                <el-table-column prop="deliveryCount" align="center" label="发货件数" width="150">
+                <el-table-column prop="warehouse" align="center" label="仓库" width="120" />
+                <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="150">
                     <template slot-scope="scope">
-                        <el-input v-model="scope.row.deliveryCount" placeholder="请输入" />
+                        <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="150">
@@ -66,102 +67,43 @@
     </div>
 </template>
 <script>
+import { listSalesDeliveryDetail } from "@/api/bus/salesDeliveryDetail.js"
+import { getSalesDelivery } from "@/api/bus/salesDelivery.js"
 export default {
-    data() {
-        return {
-            tableData: [
-                {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                },
-                {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                },
-                {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                },
-                {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                }, {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                }, {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                }, {
-                    productName: '品种1',
-                    stockMaterial: '库存材质1',
-                    contractMaterial: '合同材质1',
-                    specification: '规格1',
-                    deliveryMeters: '1000',
-                    factoryName: '钢厂1',
-                    warehouseName: '仓库1',
-                    deliveryCount: '100',
-                    deliveryWeight: '1000',
-                    num: '12345678901234567890123456789012',
-                    deliveryTime: '2024-05-20 10:30:00',
-                },
-            ],
+    props: {
+        id: {
+            type: Number,
+            default: null
         }
     },
+    data() {
+        return {
+            tableData: [],
+            infoData: {},
+        }
+    },
+    created() {
+        console.log(this.id, '========pppppppid')
+        this.getDetaiMain()
+        this.getDetailSub()
+    },
     methods: {
+        getDetaiMain() {
+            getSalesDelivery(this.id).then(res => {
+                console.log(res, '========销售发货主详细')
+                if (res.code == 200) {
+                    this.infoData = res.data
+                }
+            })
+        },
+        getDetailSub() {
+            listSalesDeliveryDetail({ id: this.id }).then(res => {
+                console.log(res, '========销售发货详情')
+                if (res.code == 200) {
+                    this.tableData = res.rows || []
+                }
+            })
+        },
         handleExport() {
         }
     }

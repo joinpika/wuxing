@@ -4,10 +4,10 @@
         <div class="con-form-detail">
             <el-tabs v-model="activeName" @tab-click="handleClick">
                 <el-tab-pane label="发货明细" name="first">
-                    <delivery-details />
+                    <delivery-details :id="queryId" />
                 </el-tab-pane>
                 <el-tab-pane label="提货记录" name="second">
-                    <delivery-records />
+                    <delivery-records :id="queryId" />
                 </el-tab-pane>
             </el-tabs>
         </div>
@@ -24,12 +24,10 @@ export default {
     data() {
         return {
             activeName: 'first',
+            queryId: this.$route.query.id ? Number(this.$route.query.id) : null
         }
     },
     methods: {
-        handleExport() {
-
-        },
         handleClick(tab, event) {
             console.log(tab, event);
         },

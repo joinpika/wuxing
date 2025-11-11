@@ -2,7 +2,7 @@
 <template>
     <div class="form-con">
         <div class="form-bg-gray">
-            <el-button type="primary" icon="el-icon-plus" class="form-btn"
+            <el-button type="primary" icon="el-icon-plus" class="form-btn-plus"
                 @click="handleEdit('add', '')">新增提货</el-button>
         </div>
         <div class="mt-10 mb-10">
@@ -42,6 +42,12 @@
 </template>
 <script>
 export default {
+    props: {
+        id: {
+            type: Number,
+            default: null
+        }
+    },
     data() {
         return {
             tableData: [
@@ -145,6 +151,9 @@ export default {
 
         }
     },
+    created() {
+        console.log(this.id, '========ppppppplllllllllllid')
+    },
     methods: {
         handleSizeChange(val) {
             this.searchForm.pageSize = val;
@@ -157,7 +166,7 @@ export default {
         handleEdit(type, row) {
             this.$router.push({
                 path: '/salesOthers/pickuplist',
-                // query: { id: row.deliveryNo }
+                query: { id: this.id, type: type }
             });
         },
         handleBack() {
@@ -195,4 +204,6 @@ export default {
     position: relative;
     min-height: 80vh;
 }
+
+
 </style>
