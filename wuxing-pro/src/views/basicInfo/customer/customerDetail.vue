@@ -108,7 +108,7 @@
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="6">
-                                    <el-form-item label="利率：" prop="interestRule">
+                                    <el-form-item label="利率：" prop="interestRate">
                                         <el-input placeholder="请输入" v-model="formData.interestRate"
                                             :disabled="isCalculation" class="form-input">
                                             <template slot="append">%</template>
@@ -180,6 +180,7 @@ import payTable from '@/views/basicInfo/customer/components/payTable.vue'
 import backTable from '@/views/basicInfo/customer/components/backTable.vue'
 import lateTable from '@/views/basicInfo/customer/components/lateTable.vue'
 import editTable from '@/views/basicInfo/customer/components/editTable.vue'
+import { updateCustomer } from '@/api/bus/customer.js'
 export default {
     components: {
         orderTable,
@@ -203,16 +204,16 @@ export default {
             // ],
             feeList: {},
             feeTableData: [
-                { name: '本方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
-                { name: '对方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
+                // { name: '本方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
+                // { name: '对方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
             ],
             yaoqiuTableData: [
-                { adress: '地址1', xmmc: '项目名称1', fhrq: '2023-01-01' },
-                { adress: '地址2', xmmc: '项目名称2', fhrq: '2023-02-01' },
+                // { adress: '地址1', xmmc: '项目名称1', fhrq: '2023-01-01' },
+                // { adress: '地址2', xmmc: '项目名称2', fhrq: '2023-02-01' },
             ],
             formData: {
                 interestRuleType: 1,
-                interestRule: null,
+                interestRate: null,
                 empInterestRuleType: 1,
                 empInterestRate: null,
             },
@@ -243,7 +244,13 @@ export default {
             getCustomer(this.queryId).then(res => {
                 console.log(res, '=======resssss客户详情')
                 if (res.code === 200) {
-                    // this.info = res.data
+                    this.info = res.data
+                    this.formData = {
+                        interestRuleType: res.data.interestRuleType,
+                        interestRate: res.data.interestRate,
+                        empInterestRuleType: res.data.empInterestRuleType,
+                        empInterestRate: res.data.empInterestRate,
+                    }
                 }
             })
         },
@@ -251,16 +258,19 @@ export default {
             getCustomerFinance(this.queryId).then(res => {
                 console.log(res, '=======resssss客户财务详情')
                 if (res.code === 200) {
-                    // this.feeList = res.data.total
-                    // this.feeTableData = res.data.list.ITEMS
+                    this.feeList = res.data.total
+                    this.feeTableData = res.data.list
                 }
             })
         },
         getRequire() {
-            listCustomerShippingRequirement(this.queryId).then(res => {
+            let params = {
+                customerId: this.queryId
+            }
+            listCustomerShippingRequirement(params).then(res => {
                 console.log(res, '=======resssss客户发货要求')
                 if (res.code === 200) {
-                    // this.yaoqiuTableData = res.data.ITEMS
+                    this.yaoqiuTableData = res.rows
                 }
             })
         },
@@ -268,7 +278,22 @@ export default {
             this.isCalculation = false
         },
         onSave() {
-
+            let params = {
+                id: this.queryId,
+                interestRuleType: this.formData.interestRuleType,
+                interestRate: Number(this.formData.interestRate),
+                empInterestRuleType: this.formData.empInterestRuleType,
+                empInterestRate: Number(this.formData.empInterestRate),
+            }
+            updateCustomer(params).then(res => {
+                console.log(res, '=======resssss客户详情')
+                if (res.code === 200) {
+                    this.$message({
+                        message: '编辑成功',
+                        type: 'success'
+                    })
+                }
+            })
             this.isCalculation = true
         },
         handleClick(tab, event) {

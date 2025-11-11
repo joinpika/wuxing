@@ -34,9 +34,9 @@
                         <span v-else-if="scope.row.templateType === 2">专属</span>
                     </template>
                 </el-table-column>
-                <el-table-column prop="exclusiveClientId" label="专属客户" align="center"></el-table-column>
-                <el-table-column prop="createdBy" label="创建人" align="center"></el-table-column>
-                <el-table-column prop="createdTime" label="创建时间" align="center"></el-table-column>
+                <el-table-column prop="exclusiveClientName" label="专属客户" align="center"></el-table-column>
+                <el-table-column prop="createByName" label="创建人" align="center"></el-table-column>
+                <el-table-column prop="createTime" label="创建时间" align="center"></el-table-column>
                 <el-table-column label="操作" width="350" fixed="right" align="center">
                     <template slot-scope="scope">
                         <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -153,6 +153,7 @@ export default {
                 pageSize: 10, // 每页条数
                 pageNum: 1, // 当前页码
             }
+            this.getList()
         },
         // 新增模板
         handleAdd() {

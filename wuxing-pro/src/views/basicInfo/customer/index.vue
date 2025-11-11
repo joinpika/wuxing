@@ -53,8 +53,8 @@
         <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="200" />
         <el-table-column prop="settledLatFee" label="客户违约金已结算" width="200" align="center" />
         <el-table-column prop="unsettledLatFee" label="客户违约金未结算" width="200" align="center" />
-        <el-table-column prop="createdBy" label="创建人" width="200" align="center" />
-        <el-table-column prop="createdTime" label="创建时间" width="200" align="center" />
+        <el-table-column prop="createByName" label="创建人" width="200" align="center" />
+        <el-table-column prop="createTime" label="创建时间" width="200" align="center" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>

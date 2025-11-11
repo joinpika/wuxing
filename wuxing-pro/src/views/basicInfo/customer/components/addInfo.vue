@@ -6,7 +6,8 @@
                 <el-row>
                     <el-col :span="12">
                         <el-form-item label="客户编码：" prop="customerCode">
-                            <el-input v-model="formData.customerCode" placeholder="请输入" class="form-input"></el-input>
+                            <el-input v-model="formData.customerCode" :disabled="isType === 'edit'" placeholder="请输入"
+                                class="form-input"></el-input>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -60,7 +61,10 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="账期：" prop="accountPeriod">
-                            <el-input v-model="formData.accountPeriod" placeholder="请输入" class="form-input"></el-input>
+                            <el-input v-model="formData.accountPeriod" placeholder="请输入" type="number"
+                                class="form-input">
+                                <template slot="append">天</template>
+                            </el-input>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -102,15 +106,19 @@
                 </el-row>
                 <el-row>
                     <el-col :span="12">
-                        <el-form-item label="利率：" prop="interestRule">
-                            <el-input placeholder="请输入" v-model="formData.interestRate" disabled class="form-input">
+                        <el-form-item label="利率：" prop="interestRate">
+                            <!-- disabled -->
+                            <el-input placeholder="请输入" v-model="formData.interestRate" :disabled="isType === 'edit'"
+                                class="form-input">
                                 <template slot="append">%</template>
                             </el-input>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="每日扣费：" prop="empInterestRate">
-                            <el-input placeholder="请输入" v-model="formData.empInterestRate" disabled class="form-input">
+                            <!-- disabled -->
+                            <el-input placeholder="请输入" v-model="formData.empInterestRate" :disabled="isType === 'edit'"
+                                class="form-input">
                                 <template slot="append">元</template>
                             </el-input>
                         </el-form-item>
@@ -130,16 +138,16 @@
                     </el-table-column>
                     <el-table-column prop="projectId" label="项目名称">
                         <template slot-scope="scope">
-                            <el-select v-model="scope.row.projectId" clearable placeholder="请选择">
-                                <el-option v-for="item in projectList" :key="item.id" :label="item.projectName"
-                                    :value="item.id">
-                                </el-option>
+                            <el-select v-model="scope.row.projectId" placeholder="请输入查询" clearable filterable
+                                :remote="true" :remote-method="remoteMethod" :loading="loading">
+                                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                                    :value="item.id" />
                             </el-select>
                         </template>
                     </el-table-column>
-                    <el-table-column prop="shipRequirements" label="发货要求">
+                    <el-table-column prop="shippingRequirements" label="发货要求">
                         <template slot-scope="scope">
-                            <el-input v-model="scope.row.shipRequirements" placeholder="请输入"></el-input>
+                            <el-input v-model="scope.row.shippingRequirements" placeholder="请输入"></el-input>
                         </template>
                     </el-table-column>
                     <el-table-column label="操作" width="100" fixed="right">
@@ -157,8 +165,10 @@
     </div>
 </template>
 <script>
-import { addCustomer, updateCustomer, } from '@/api/bus/customer.js'
-import { listProjectAll, listCustomerAll } from '@/api/bus/index.js'
+import { addCustomer, } from '@/api/bus/customer.js'
+import { listCustomerAll } from '@/api/bus/index.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listCustomerShippingRequirement, updateCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 export default {
     data() {
         return {
@@ -191,7 +201,7 @@ export default {
                 { value: 1, label: '按利率' },
                 { value: 2, label: '按日（单价）' },
             ],
-            currentProduct: {},
+            isType: false,
             dialogTitle: '',
             customerOptions: [],
             formRules: {
@@ -217,19 +227,39 @@ export default {
                 //         { required: true, message: '请输入电话', trigger: 'blur' },
                 //     ]
             },
+            projectOptions: [],
+            loading: false
         }
     },
     created() {
         this.getCustomerList()
-        this.getProject()
     },
     methods: {
-        getProject() {
-            listProjectAll().then(res => {
-                if (res.code === 200) {
-                    this.projectList = res.rows
+        remoteMethod(query) {
+            // 如果查询条件为空，清空选项
+            if (!query) {
+                this.projectOptions = [];
+                return;
+            }
+            // 设置加载状态
+            this.loading = true;
+            // 调用项目库接口查询数据
+            listProjectLibrary({
+                pageNum: 1,
+                pageSize: 100,
+                projectName: query
+            }).then(res => {
+                console.log(res, '========查询项目结果')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows || [];
+                } else {
+                    this.projectOptions = [];
                 }
-            })
+            }).catch(error => {
+                this.projectOptions = [];
+            }).finally(() => {
+                this.loading = false;
+            });
         },
         getCustomerList() {
             listCustomerAll().then(res => {
@@ -241,19 +271,36 @@ export default {
         },
         open(type, row) {
             console.log(type, row, '======客户新增编辑')
+            this.isType = type
             if (type === 'add') {
                 this.dialogTitle = '新增客户'
             } else if (type === 'edit') {
+                this.getRequire(row.id)
                 this.dialogTitle = '编辑客户'
                 this.formData = row
             }
             this.dialogVisible = true
         },
+        getRequire(val) {
+            let params = {
+                customerId: val
+            }
+            listCustomerShippingRequirement(params).then(res => {
+                console.log(res, '=======resssss客户发货要求')
+                if (res.code === 200) {
+                    this.formData.shipData = res.rows.map(item => ({
+                        shippingAddress: item.shippingAddress,
+                        projectId: item.projectId ? Number(item.projectId) : null,
+                        shippingRequirements: item.shippingRequirements
+                    }))
+                }
+            })
+        },
         onAdd() {
             this.formData.shipData.push({
                 shippingAddress: '',
                 projectId: null,
-                shipRequirements: ''
+                shippingRequirements: ''
             })
         },
         handleDeleteForm(row) {
@@ -265,6 +312,7 @@ export default {
         // 关闭对话框
         handleClose() {
             this.dialogVisible = false
+            this.isType = false
             this.formData = {
                 customerCode: '',
                 customerName: '',
@@ -285,7 +333,7 @@ export default {
                     {
                         shippingAddress: '',
                         projectId: null,
-                        shipRequirements: ''
+                        shippingRequirements: ''
                     }
                 ],
             }
@@ -308,14 +356,14 @@ export default {
                         invoiceNotes: this.formData.invoiceNotes,
                         interestRuleType: this.formData.interestRuleType,
                         empInterestRuleType: this.formData.empInterestRuleType,
-                        interestRate: this.formData.interestRate,
-                        empInterestRate: this.formData.empInterestRate,
+                        interestRate: this.formData.interestRate ? Number(this.formData.interestRate) : null,
+                        empInterestRate: this.formData.empInterestRate ? Number(this.formData.empInterestRate) : null,
                         shipData: this.formData.shipData,
                     }
-                    if (Object.keys(this.currentProduct).length !== 0) {
-                        params.id = this.currentProduct.id;
+                    if (this.isType === 'edit') {
+                        params.id = this.formData.id;
                         console.log(params, '========客户编辑')
-                        updateCustomer(params).then(res => {
+                        updateCustomerShippingRequirement(params).then(res => {
                             if (res.code == 200) {
                                 this.$message.success('编辑成功')
                                 this.$parent.getList()

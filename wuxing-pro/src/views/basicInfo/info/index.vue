@@ -99,7 +99,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入产品编码" class="form-input" />
+              <el-input v-model="formData.productCode" :disabled="dialogTitle === '编辑产品'" placeholder="请输入产品编码" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

@@ -13,7 +13,7 @@ export function listCustomerShippingRequirement(query) {
 export function getCustomerShippingRequirement(id) {
   return request({
     url: '/bus/customerShippingRequirement/' + id,
-    method: 'get'
+    method: 'get',
   })
 }
 
