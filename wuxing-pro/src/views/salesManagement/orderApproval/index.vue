@@ -156,21 +156,30 @@
       <div class="table-container">
         <el-table :data="productList" stripe border>
           <el-table-column prop="index" label="序号" width="60" />
-          <el-table-column prop="type" label="品种" width="80" />
+          <el-table-column prop="productType" label="品种" width="80" />
           <el-table-column prop="inventoryMaterial" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" label="合同材质" width="100" />
-          <el-table-column prop="spec" label="规格" width="80" />
+          <el-table-column prop="specification" label="规格" width="80" />
           <el-table-column prop="length" label="米数" width="60" />
           <el-table-column prop="steelMill" label="钢厂" width="80" />
           <el-table-column prop="warehouse" label="仓库" width="80" />
           <el-table-column prop="pieceWeight" label="件重" width="80" />
-          <el-table-column prop="availableQuantity" label="件数" width="80" />
-          <el-table-column prop="availableWeight" label="重量" width="80" />
-          <el-table-column prop="salesReferencePrice" label="销售参考单价(元)" width="120" />
+          <el-table-column prop="quantity" label="件数" width="80" />
+          <el-table-column prop="weight" label="重量" width="80" />
+          <el-table-column prop="salesReferencePrice" label="销售参考单价(元)" width="140" />
           <el-table-column prop="salesUnitPrice" label="销售单价" width="80" />
-          <el-table-column prop="totalPrice" label="总价(元)" width="100" />
-          <el-table-column prop="purchasePrice" label="采购成本单价" width="100" />
+          <el-table-column prop="amount" label="总价(元)" width="100" />
+          <el-table-column prop="purchaseUnitPrice" label="采购成本单价" width="100" />
           <el-table-column prop="purchaseCost" label="采购成本" width="100" />
+          <el-table-column prop="wlsjfjdj" label="物流结算运价" width="150" align="center" />
+          <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
+          <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
+          <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
+          <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
+          <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
+          <el-table-column prop="priceGap" label="极差" align="center" />
+          <el-table-column prop="salesMarkup" label="销售加价" align="center" />
+          <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" fixed="right" />
         </el-table>
       </div>
     </div>
@@ -222,7 +231,7 @@
 
 <script>
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 
@@ -308,10 +317,9 @@ export default {
       })
     },
     // 获取销售订单明细
-    getOrderItems(salesOrderId) {
-      const params = { orderSerialNo: salesOrderId }
+    getOrderItems(params) {
       // 处理返回的数据
-      return listSalesOrderItem(params).then(res => {
+      return listSalesOrderPrice(params).then(res => {
         if (res.code === 200) {
           return res.rows
         }
@@ -332,7 +340,12 @@ export default {
       console.log('客户财务信息', finance)
       console.log('客户财务信息2', financeTerm)
 
-      const datas = await this.getOrderItems(salesOrderId)
+      const paramsOrder = {
+        orderId: data.id, // id
+        customerId: data.customerId, // 客户id
+        receiveRegion: data.receiveRegion// 收货区域
+      }
+      const datas = await this.getOrderItems(paramsOrder)
       console.log('订单明细 :>> ', datas)
       // 订单主表
       this.headerInfo = {
@@ -373,21 +386,30 @@ export default {
       datas.forEach((item, index) => {
         const object = {
           index: index + 1, // 序号
-          productType: item.inventoryMaterial, // 品种
+          productType: item.productType, // 品种
           inventoryMaterial: item.inventoryMaterial, // 库存材质
           contractMaterial: item.contractMaterial, // 合同材质
           specification: item.specification, // 规格
           length: item.length, // 米数
-          steelMill: item.steelMill, // 钢厂
+          steelMill: item.steelMill, // 钢厂名称
           warehouse: item.warehouse, // 仓库
-          pieceWeight: item.pieceWeight, // 件重1111
-          availableQuantity: item.availableQuantity, // 件数
-          availableWeight: item.availableWeight, // 重量
+          pieceWeight: item.pieceWeight, // 件重
+          quantity: item.quantity, // 件数
+          weight: item.weight, // 重量
           salesReferencePrice: item.salesReferencePrice, // 销售参考单价(元)
           salesUnitPrice: item.salesUnitPrice, // 销售单价
           amount: item.amount, // 总价(元)
-          unitPriceAfter: item.unitPriceAfter// 采购成本单价
-        // 采购成本
+          purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
+          purchaseAmount: item.purchaseAmount, // 采购成本(采购总价)
+          // 物流结算运价1
+          // 运价总金额1
+          // 销售参考利润单价1
+          // 销售参考利润1
+          referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
+          dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
+          priceGap: item.priceGap, // 极差
+          salesMarkup: item.salesMarkup, // 销售加价
+          salesShippingFee: item.salesShippingFee// 销售发货运费
         }
         result.push(object)
       })
@@ -400,7 +422,7 @@ export default {
       }
     },
     cancelEdit() {
-      this.$router.push({ path: 'salesManagement/orderInventory' })
+      this.$router.push({ path: '/salesManagement/orderInventory' })
     },
     rejectOrder() {
       this.currentAction = 'reject'

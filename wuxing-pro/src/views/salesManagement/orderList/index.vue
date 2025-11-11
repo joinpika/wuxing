@@ -341,7 +341,7 @@
 <script>
 import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
-import { listOurCompanyAll, listProjectAll } from '@/api/bus/index'
+import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 export default {
   name: '',
@@ -496,6 +496,8 @@ export default {
     handleView(row) {
       if (this.activeName === 'third') {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.orderSerialNo }})
+      } else {
+        this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.orderSerialNo }})
       }
     },
     // 获取项目
@@ -572,7 +574,7 @@ export default {
     // 获取客户信息
     getCustomer() {
       // 这里可以添加搜索逻辑
-      listCustomer().then(res => {
+      listCustomerAll().then(res => {
         if (res.code === 200) {
           this.customerNameList = res.rows.map(item => ({
             label: item.customerName,

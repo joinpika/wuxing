@@ -54,7 +54,8 @@
         </div>
         <el-form-item label="开单人：">
           <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input">
-            <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <!-- <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" /> -->
+            <el-option :label="name" :value="id" />
           </el-select>
         </el-form-item>
         <el-form-item label="开单人日期：">
@@ -425,14 +426,16 @@
 // import { v4 as uuidv4 } from 'uuid'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listCustomerAll } from '@/api/bus/index.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
+import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
+import { mapState } from 'vuex'
 export default {
   name: '',
   data() {
@@ -462,10 +465,7 @@ export default {
       companyOptions: [],
       salesmanOptions: [],
       departmentOptions: [],
-      customerNameOptions: [
-        { value: 1, label: '客户名称1' },
-        { value: 2, label: '客户名称2' }
-      ],
+      customerNameOptions: [],
       invoicePersonOptions: [],
       settlementRouteOptions: [
         { value: 1, label: '路线1' },
@@ -475,10 +475,7 @@ export default {
         { value: 1, label: '担保人1' },
         { value: 2, label: '担保人2' }
       ],
-      contractOptions: [
-        { value: 1, label: '合同1' },
-        { value: 2, label: '合同2' }
-      ],
+      contractOptions: [],
       // 自有库查询
       productTypeList: [
         { value: 1, label: '合同1' },
@@ -569,8 +566,6 @@ export default {
       // 1. 接口返回的原始财务对象（键值对，提交时用）
       financialRaw: {},
       chooseCompanyName: '',
-      userName: '管理员',
-      // userName: JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', // 创建人
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
@@ -580,10 +575,24 @@ export default {
       const w = Number(row.lockWeight) || 0
       const p = Number(row.totalPriceChange) || 0
       return (w * p).toFixed(2) // 保留两位小数
-    }
+    },
+    ...mapState({
+      id: state => state.user.id, // 从 user 模块里拿
+      name: state => state.user.name
+    })
   },
 
   created() {
+    /* ===== 打印开始 ===== */
+    console.log('【Vuex 原始 user 模块】', this.$store.state.user)
+    console.log('【映射后计算属性】loginUserId:', this.id)
+    console.log('【映射后计算属性】loginUserName:', this.name)
+    /* ===== 打印结束 ===== */
+
+    // 回显
+    this.searchForm.invoicePerson = this.loginUserId
+    console.log('【回显后 searchForm.invoicePerson】', this.searchForm.invoicePerson)
+
     this.getCustomer()
     this.getCompanyList()
     // this.getProject()
@@ -594,14 +603,14 @@ export default {
     this.getlistProductMaterial()
     this.getlistProductType()
     this.getList()
-    console.log(JSON.parse(localStorage.getItem('userInfo')).nickName || '管理员', '===88888')
-    console.log(this.$moment().format('YYYYMMDDHHmmss'), '======当前日期', this.currentTime)
     console.log(this.generateRandomString5(), '======随机字符串')
     // console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
   },
   mounted() {
+    console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+
     // 公共参数工厂：把 90% 重复的字段抽到一处，减少维护量
     buildOrderBase() {
       return {
@@ -631,7 +640,8 @@ export default {
         /* ---------- 2. 订单产品明细 ---------- */
         details: this.addedItems.map(item => ({
           productId: item.productId, // 产品ID
-          deptId: item.deptId, // 本方公司ID
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
           steelMillId: item.steelMillId || null, // 钢厂ID（可选）
           warehouseId: item.warehouseId || null, // 仓库ID（可选）
           warehouse: item.warehouseName || '', // 仓库名称
@@ -747,7 +757,8 @@ export default {
     // 获取客户信息
     getCustomer() {
       // 这里可以添加搜索逻辑
-      listCustomer().then(res => {
+      listCustomerAll().then(res => {
+        console.log('获取客户信息 :>> ', res)
         if (res.code === 200) {
           this.customerNameOptions = res.rows.map(item => ({
             label: item.customerName,
@@ -956,39 +967,33 @@ export default {
         console.log('业务员 :>> ', res)
         // 获取业务员数组
         if (res.code === 200) {
-          console.log('业务员数组 :>> ', res.data.projectMainEmp)
-          // const salesArray = JSON.parse(res.data.projectEmps)
-          // this.getUserNamesByIds(salesArray)
-
-          // 获取业务员数组
-          this.salesmanOptions = [{
-            label: res.data.projectMainEmp,
-            value: res.data.projectMainEmpId
-          }]
-          // 获取开单人数组
-          this.invoicePersonOptions = [{
-            label: res.data.projectMainEmp,
-            value: res.data.projectMainEmpId
-          }]
+          // const ddUserIds = [
+          //   {
+          //     deputyEmp1Id: res.data.deputyEmp1Id,
+          //     deputyEmp2Id: res.data.deputyEmp2Id,
+          //     deputyEmp3Id: res.data.deputyEmp3Id,
+          //     projectMainEmpId: res.data.projectMainEmpId
+          //   }
+          // ]
+          const ddUserIds = [
+            res.data.deputyEmp1Id,
+            res.data.deputyEmp2Id,
+            res.data.deputyEmp3Id,
+            res.data.projectMainEmpId
+          ].filter(Boolean) // 去掉 null / undefined / 空字符串
+          console.log('ddUserIds :>> ', ddUserIds)
+          this.getUserNamesByIds(ddUserIds)
         }
       })
     },
 
     // 根据用户ids获取用户名
-    getUserNamesByIds(userIds) {
-      if (!userIds || userIds.length === 0) {
-        return
-      }
-
-      listUserNameByIds({ userIds: userIds }).then(res => {
+    getUserNamesByIds(ddUserIds) {
+      listUserNameByIds({ ddUserIds: ddUserIds }).then(res => {
+        console.log('获取业务员数组res :>> ', res)
         if (res.code === 200) {
           // 获取业务员数组
           this.salesmanOptions = res.data.map(item => ({
-            label: item.userName,
-            value: item.userId
-          }))
-          // 获取开单人数组
-          this.invoicePersonOptions = res.data.map(item => ({
             label: item.userName,
             value: item.userId
           }))
@@ -1112,7 +1117,8 @@ export default {
       }
 
       const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
-      const seriaUserName = pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase()
+      const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
+      console.log('seriaUserName :>> ', seriaUserName)
       console.log('pinyin :>> ', pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase())
       this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
       console.log('this.searchForm.serialNo :>> ', this.searchForm.serialNo)

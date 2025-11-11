@@ -91,6 +91,13 @@ export function listUserNameByIds(data) {
   })
 }
 
+// 根据dduserId 查询用户名称
+export function listUserNameByDduserId(dduserId) {
+  return request({
+    url: '/system/user/ddUser/' + dduserId,
+    method: 'get'
+  })
+}
 // 根据本方公司id 查询下属部门
 export function listDeptByCompanyId(companyId) {
   return request({

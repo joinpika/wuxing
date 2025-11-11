@@ -168,6 +168,14 @@
             <span class="form-gray">采购成本结算规则:</span>2025-05-08
           </el-col>
         </el-row>
+        <el-row class="mb-10">
+          <el-col :span="12">
+            <span class="form-gray">担保人:</span>李四
+          </el-col>
+          <el-col :span="12">
+            <span class="form-gray">是否需要开票:</span>是
+          </el-col>
+        </el-row>
       </div>
     </div>
     <div>

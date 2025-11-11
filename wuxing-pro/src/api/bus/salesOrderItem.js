@@ -43,3 +43,11 @@ export function delSalesOrderItem(id) {
   })
 }
 
+// 审核页面查询订单明细  加价信息
+export function listSalesOrderPrice(query) {
+  return request({
+    url: '/bus/salesOrderItem/list/price',
+    method: 'get',
+    params: query
+  })
+}
