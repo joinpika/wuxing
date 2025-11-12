@@ -133,4 +133,20 @@ export function listOrderNoAll(query) {
   })
 }
 
+// 订单列表页的财务统计
+export function listOrderFinance(query) {
+  return request({
+    url: '/bus/salesOrder/finance',
+    method: 'get',
+    params: query
+  })
+}
+
+// 销售订单详情 --财务统计
+export function getSalesOrderFinance(orderId) {
+  return request({
+    url: '/bus/salesOrder/finance/' + orderId,
+    method: 'get'
+  })
+}
 

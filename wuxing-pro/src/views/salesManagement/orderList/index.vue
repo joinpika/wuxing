@@ -21,15 +21,15 @@
     <div class="search-section">
       <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
         <el-form-item label="销售单号：">
-          <el-input v-model="searchForm.businessId" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.orderSerialNo" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerName" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
             <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="本方单位：">
-          <el-select v-model="searchForm.deptName" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input">
             <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -54,7 +54,7 @@
         </el-form-item>
         <el-form-item label="开单日期：">
           <el-date-picker
-            v-model="searchForm.createTime"
+            v-model="searchForm.orderDate"
             type="daterange"
             value-format="yyyy-MM-dd"
             range-separator="至"
@@ -376,11 +376,11 @@ export default {
         { name: '逾期未收违约金合计（元）', num: 20493.03 }
       ],
       searchForm: {
-        businessId: '',
-        customerName: '',
-        deptName: '',
+        orderSerialNo: '',
+        customerId: '',
+        deptId: '',
         projectName: '',
-        createTime: [], // 日期区间清空为数组
+        orderDate: [], // 日期区间清空为数组
         salesman: ''
       },
       customerNameList: [
@@ -539,8 +539,10 @@ export default {
     },
     // 搜索功能
     getList() {
+      console.log('this.searchForm', this.searchForm)
       // 这里可以添加搜索逻辑
       listSalesOrder(this.searchForm).then(res => {
+        console.log('res', res)
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
@@ -625,11 +627,11 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        businessId: '',
-        customerName: '',
-        deptName: '',
+        orderSerialNo: '',
+        customerId: '',
+        deptId: '',
         projectName: '',
-        createTime: [], // 日期区间清空为数组
+        orderDate: [], // 日期区间清空为数组
         salesman: ''
       }
       this.getList()

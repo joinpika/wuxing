@@ -407,7 +407,7 @@ export default {
           // 销售参考利润1
           referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
           dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
-          priceGap: item.priceGap, // 极差
+          priceGap: item.priceGap, // uu极差
           salesMarkup: item.salesMarkup, // 销售加价
           salesShippingFee: item.salesShippingFee// 销售发货运费
         }

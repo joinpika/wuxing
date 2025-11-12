@@ -84,7 +84,7 @@
           结构负责人所在单位：{{ projectBaseInfo.structureUnit }}
         </el-col>
         <el-col :span="12">
-          是否备案：{{ projectBaseInfo.structureFiling ? '是' : '否' }}
+          是否备案：是
         </el-col>
       </el-row>
       <!-- 第四行 -->

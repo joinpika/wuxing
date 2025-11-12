@@ -92,88 +92,91 @@
       <div class="form-desc">
         <div class="mr-20"><el-avatar :size="40" :src="circleUrl" /></div>
         <div style="width:100%">
-          <p class="form-bold p-title">销售订单流水：05295209452409854098409</p>
+          <p class="form-bold p-title">销售订单流水：{{ id }}</p>
           <el-row>
             <el-col :span="8">
-              <span class="form-gray">本方公司：</span>江苏同力
+              <span class="form-gray">本方公司：</span>{{ headerInfo.deptName }}
             </el-col>
             <el-col :span="8">
-              <span class="form-gray">客户名称：</span>中铁四局
+              <span class="form-gray">客户名称：</span>{{ headerInfo.customerName }}
             </el-col>
             <el-col :span="8">
-              <span class="form-gray">项目名称：</span>***项目
+              <span class="form-gray">项目名称：</span>{{ headerInfo.projectName }}
             </el-col>
           </el-row>
           <div class="form-line mt-10">
-            <div class="mb-10 mr-10">已下单未发货 ：2000000元</div>
-            <div class="mb-10 mr-10">已发货未结算 ：2000000元</div>
-            <div class="mb-10 mr-10">已结算 ：2000000元</div>
-            <div class="mb-10 mr-10">已开票 ：2000000元</div>
-            <div class="mr-10">未开票 ：2000000元</div>
-            <div class="mr-10">已收款 ：2000000元</div>
-            <div class="mr-10">应收款 ：2000000元</div>
-            <div class="mr-10">账期 ：2000000元</div>
-            <div class="mr-10">额度 ：2000000元</div>
+            <div class="mb-10 mr-10">已下单未发货 ：{{ financialSummary.orderNoDeliveryAmount }}元</div>
+            <div class="mb-10 mr-10">已发货未结算 ：{{ financialSummary.deliveryNoSettledAmount }}元</div>
+            <div class="mb-10 mr-10">已结算 ：{{ financialSummary.settledAmount }}元</div>
+            <div class="mb-10 mr-10">已开票 ：{{ financialSummary.invoicedAmount }}元</div>
+            <div class="mr-10">未开票 ：{{ financialSummary.unInvoicedAmount }}元</div>
+            <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
+            <div class="mr-10">应收款 ：{{ financialSummary.shouldReceiveAmount }}元</div>
+            <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
+            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}元</div>
           </div>
         </div>
       </div>
       <div class="form-info mt-10">
         <el-row class="mb-10">
           <el-col :span="6">
-            <span class="form-gray">销售流水号:</span><span class="font-high">424023434324</span>
+            <span class="form-gray">销售流水号:</span><span class="font-high">{{ detailData.orderSerialNo }}</span>
           </el-col>
           <el-col :span="6">
             <span class="form-gray">业务员:</span>张三
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">部门:</span>销售业务1部
+            <span class="form-gray">部门:</span>{{ detailData.departmentName }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">发货要求:</span>销售业务1部
+            <span class="form-gray">发货要求:</span>{{ detailData.deliveryRequirements }}
           </el-col>
         </el-row>
         <el-row class="mb-10">
           <el-col :span="6">
-            <span class="form-gray">运费结算路线:</span>广东省广东市高新区
+            <span class="form-gray">运费结算路线:</span>{{ detailData.freightSettlementRoute }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">是否有框架合同:</span> 是
+            <span class="form-gray">是否有框架合同:</span> {{ detailData.isFrameworkContract }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">HT9490489</span>
+            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractId }}</span>
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">备注:</span>这就是备注
+            <span class="form-gray">备注:</span>{{ detailData.orderNotes }}
           </el-col>
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12">
-            <span class="form-gray">收货地址:</span>广东省广东市高新区
+            <span class="form-gray">收货地址:</span>{{ detailData.shippingAddress }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">开单人:</span>广东省广东市高新区
+            <span class="form-gray">开单人:</span>{{ detailData.orderCreatorName }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">开单日期:</span>2025-05-08
+            <span class="form-gray">开单日期:</span>{{ detailData.orderDate }}
           </el-col>
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12">
             <span class="form-gray">附件:</span><span class="font-high">广东省广东市高新区</span>
           </el-col>
-          <el-col :span="6">
-            <span class="form-gray">销售加价规则:</span>广东省广东市高新区
+          <el-col :span="12">
+            <span class="form-gray">销售加价规则:</span>济南石横400E，860元，极差（跟具体规格有关），加价700，运费（运费要根据具体发货仓库）
           </el-col>
-          <el-col :span="6">
-            <span class="form-gray">采购成本结算规则:</span>2025-05-08
+        </el-row>
+        <el-row class="mb-10" type="flex" justify="end">
+          <el-col :span="12" />
+          <el-col :span="12">
+            <span class="form-gray">采购成本结算规则:</span>网价XX，加价金额XX，运费金额XX
           </el-col>
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12">
-            <span class="form-gray">担保人:</span>李四
+            <span class="form-gray">担保人:</span>{{ detailData.needInvoice }}
           </el-col>
           <el-col :span="12">
-            <span class="form-gray">是否需要开票:</span>是
+            <span class="form-gray">是否需要开票:</span>{{ detailData.needInvoice }}
           </el-col>
         </el-row>
       </div>
@@ -191,7 +194,7 @@
                 <el-col :span="8">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalWeight }}</div>
                       <div class="form-gray ship-font">总订单重量</div>
                     </div>
                     <div class="ship-line" />
@@ -200,7 +203,7 @@
                 <el-col :span="8">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.deliveryWeight }}</div>
                       <div class="form-gray ship-font">已发货重量</div>
                     </div>
                     <div class="ship-line" />
@@ -209,7 +212,7 @@
                 <el-col :span="8">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.unDeliveryWeight }}</div>
                       <div class="form-gray ship-font">未发货重量</div>
                     </div>
                     <div class="ship-line-write" />
@@ -230,7 +233,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalAmount }}</div>
                       <div class="form-gray ship-font">订单总金额</div>
                     </div>
                     <div class="ship-line" />
@@ -239,7 +242,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalSettledWeight }}</div>
                       <div class="form-gray ship-font">总结算重量</div>
                     </div>
                     <div class="ship-line" />
@@ -248,7 +251,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalSettledAmount }}</div>
                       <div class="form-gray ship-font">总结算金额</div>
                     </div>
                     <div class="ship-line" />
@@ -257,7 +260,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalInvoicedAmount }}</div>
                       <div class="form-gray ship-font">已开票金额</div>
                     </div>
                     <div class="ship-line" />
@@ -266,7 +269,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalUnInvoicedAmount }}</div>
                       <div class="form-gray ship-font">剩余开票金额</div>
                     </div>
                     <div class="ship-line" />
@@ -275,7 +278,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalLogisticsFeeAmount }}</div>
                       <div class="form-gray ship-font">物流运费金额</div>
                     </div>
                     <div class="ship-line" />
@@ -284,7 +287,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalCustomerLateFeeAmount }}</div>
                       <div class="form-gray ship-font">客户违约金金额</div>
                     </div>
                     <div class="ship-line" />
@@ -293,7 +296,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">800</div>
+                      <div class="mb-10">{{ financialOrder.totalEmpLateFeeAmount }}</div>
                       <div class="form-gray ship-font">业务员滞纳金额</div>
                     </div>
                     <div class="ship-line-write" />
@@ -327,34 +330,34 @@
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="180" />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
-            <el-table-column prop="lengthMeters" align="center" label="米数" />
+            <el-table-column prop="length" align="center" label="米数" />
             <el-table-column prop="steelMill" align="center" label="钢厂" />
             <el-table-column prop="warehouse" align="center" label="仓库" />
             <el-table-column prop="pieceWeight" align="center" label="件重" />
             <el-table-column prop="pieceCount" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
-            <el-table-column prop="shippedWeight" align="center" label="已发货重量" width="150" />
-            <el-table-column prop="remainingShippedWeight" align="center" label="剩余发货重量" width="150" />
+            <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
+            <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" width="150" />
             <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" width="150" />
             <el-table-column prop="settledTotalAmount" align="center" label="结算总金额" width="150" />
             <el-table-column prop="invoicedWeight" align="center" label="已开票重量" width="150" />
             <el-table-column prop="invoicedTotalAmount" align="center" label="已开票总金额" width="150" />
             <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" width="150" />
             <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" width="150" />
-            <el-table-column prop="salesRefPrice" align="center" label="销售参考单价/元" width="150" />
-            <el-table-column prop="salesPrice" align="center" label="销售单价/元" width="150" />
-            <el-table-column prop="totalPrice" align="center" label="总价/元" width="150" />
-            <el-table-column prop="purchaseCostUnit" align="center" label="采购成本单价" width="150" />
-            <el-table-column prop="purchaseCostTotal" align="center" label="采购成本总价" width="150" />
+            <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
+            <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
+            <el-table-column prop="amount" align="center" label="总价/元" width="150" />
+            <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="150" />
+            <el-table-column prop="purchaseCost" align="center" label="采购成本总价" width="150" />
             <el-table-column prop="logisticsUnitPrice" align="center" label="物流结算运价" width="150" />
             <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" />
             <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" />
             <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
-            <el-table-column prop="refRegionSteelMill" align="center" label="参考区域+钢厂" width="150" />
-            <el-table-column prop="daily400EPrice" align="center" label="每日400E网价" width="150" />
+            <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
+            <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
             <el-table-column prop="priceGap" align="center" label="极差" width="150" />
             <el-table-column prop="salesMarkup" align="center" label="销售加价" width="150" />
-            <el-table-column prop="shippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
+            <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="合同信息" name="second">
@@ -421,25 +424,25 @@
     </div>
 
     <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
-      <el-table :data="addedItems" style="width: 100%">
+      <el-table :data="addedItems" style="width: 100%" border>
 
         <el-table-column prop="productType" label="品种" align="center" />
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />
         <el-table-column prop="specification" label="规格" align="center" />
-        <el-table-column prop="lengthMeters" label="米数" align="center" />
+        <el-table-column prop="length" label="米数" align="center" />
         <el-table-column prop="steelMill" label="钢厂" align="center" />
         <el-table-column prop="warehouse" label="仓库" align="center" />
         <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
-        <el-table-column prop="pieceCount" label="件数" width="120" align="center" />
+        <el-table-column prop="quantity" label="件数" width="120" align="center" />
         <el-table-column prop="weight" label="重量" width="120" align="center" />
         <!-- 件数（可编辑） -->
-        <el-table-column label="需采购件数" align="center" width="100px">
+        <el-table-column label="需采购件数" align="center" width="140px">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" />
           </template>
         </el-table-column>
         <!-- 重量（可编辑） -->
-        <el-table-column label="需采购重量" align="center">
+        <el-table-column label="需采购重量" align="center" width="140px">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.lockWeight" type="number" placeholder="请输入重量" />
           </template>
@@ -457,12 +460,18 @@
 <script>
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
+import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 
 export default {
   data() {
     return {
+      addedItems: [],
+      detailData: {},
+      headerInfo: {},
+      financialSummary: {},
+      financialOrder: {},
       id: '',
       dialogVisible: false,
       selectedOwnedRows: [], // 自有库存选中的行
@@ -576,12 +585,29 @@ export default {
         }
       })
     },
+    // 订单列表页的财务统计
+    getOrderFinance(getOrderFinance) {
+      return listOrderFinance(getOrderFinance).then(res => {
+        if (res.code === 200) {
+          return res.data
+        }
+      })
+    },
     // 获取销售订单子表明细
     getOrderItems(params) {
       // 处理返回的数据
       return listSalesOrderPrice(params).then(res => {
         if (res.code === 200) {
           return res.rows
+        }
+      })
+    },
+    // 获取销售订单财务信息
+    getSalesOrder(orderId) {
+      return getSalesOrderFinance(orderId).then(res => {
+        console.log('销售订单财务信息 :>> ', res)
+        if (res.code === 200) {
+          return res.data
         }
       })
     },
@@ -601,6 +627,17 @@ export default {
       console.log('客户财务信息', finance)
       console.log('客户财务信息2', financeTerm)
 
+      const paramDetail = {
+        orderSerialNo: id, // 销售单号
+        customerName: data.customerId, // 客户名称
+        deptName: data.deptName, // 本方单位
+        projectName: data.projectName, // 项目名称
+        orderDate: data.orderDate// 开单日期
+        // 业务员
+      }
+      const financeOrder = await this.getOrderFinance(paramDetail)
+      console.log('financeOrder :>> ', financeOrder)
+
       const paramsOrder = {
         orderId: data.id, // id
         customerId: data.customerId, // 客户id
@@ -608,6 +645,12 @@ export default {
       }
       const datas = await this.getOrderItems(paramsOrder)
       console.log('订单明细 :>> ', datas)
+
+      console.log('data.id', data.id)
+      console.log('data.id:', data.id, typeof data.id)
+      const saleData = await this.getSalesOrder(data.id)
+      console.log('saleData :>> ', saleData)
+
       // 订单主表
       this.headerInfo = {
         deptName: data.deptName, // 本方公司
@@ -625,6 +668,21 @@ export default {
         shouldReceiveAmount: finance.shouldReceiveAmount, // 应收款
         accountPeriod: financeTerm.accountPeriod, // 账期
         financingLimit: financeTerm.financingLimit// 额度
+      }
+      this.financialOrder = {
+        totalAmount: financeOrder.totalAmount, // 订单总金额
+        totalInvoicedAmount: financeOrder.totalInvoicedAmount, // 已开票金额
+        totalPaidAmount: financeOrder.totalPaidAmount, // 已支付金额
+        totalSettledAmount: financeOrder.totalSettledAmount, // 结算金额
+        totalSettledWeight: financeOrder.totalSettledWeight, // 结算重量
+        totalUnInvoicedAmount: financeOrder.totalUnInvoicedAmount, // 未开票金额
+        totalUnLateFeeAmount: financeOrder.totalUnLateFeeAmount, // 未逾期费用金额
+        totalWeight: financeOrder.totalWeight, // 订单总重量
+        totalLogisticsFeeAmount: saleData.totalLogisticsFeeAmount, // 物流运费金额
+        totalCustomerLateFeeAmount: saleData.totalCustomerLateFeeAmount, // 客户违约金金额
+        totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金金额
+        deliveryWeight: data.deliveryWeight, // 已发货重量
+        unDeliveryWeight: data.unDeliveryWeight // 未发货重量
       }
       this.detailData = {
         orderSerialNo: data.orderSerialNo, // 销售流水号
@@ -674,7 +732,7 @@ export default {
         }
         result.push(object)
       })
-      this.productList = result
+      this.tableData = result
     },
     handleClick(tab, event) {
       console.log(tab, event)
@@ -703,6 +761,9 @@ export default {
     },
     handleClose() {
       this.dialogVisible = false
+    },
+    submitForm() {
+      console.log('first')
     }
   }
 }
