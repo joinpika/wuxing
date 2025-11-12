@@ -77,11 +77,6 @@
                 <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
                 <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
                 <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
-                <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
-                    <template slot-scope="scope">
-                        <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
-                    </template>
-                </el-table-column>
                 <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
                     <template slot-scope="scope">
                         <el-input v-model="scope.row.deliveryWeight" placeholder="请输入"
@@ -89,7 +84,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="订单总重量/T" align="center" prop="totalWeight" width="150" />
-                <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
+                <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150"/>
                 <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
                 <el-table-column label="操作" align="center" fixed="right">
                     <template slot-scope="scope">
@@ -492,9 +487,13 @@ export default {
         // 编辑发货重量
         onChangeWeight($event, row) {
             console.log($event, '======编辑发货重量', row)
-            // 总价 = 单价 * 重量
-            row.freightTotal = Number(row.freightUnitPrice) * Number($event)
+            // 实时计算结算运费总价 = 结算运费单价 * 发货重量
+            const unitPrice = Number(row.freightUnitPrice || 0);
+            const weight = Number($event || 0);
+            // 使用Vue的$set确保响应式更新
+            this.$set(row, 'freightTotal', unitPrice * weight);
         },
+      
         // 确认发货
         handleSubmit() {
             console.log(this.shipData, '======发货明细', this.unshipData)
