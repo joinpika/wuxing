@@ -44,14 +44,14 @@
           <el-input class="mb-10" v-model="vehicleInfo" placeholder="请输入" style="width: 500px;">
             <template slot="prepend">车辆信息</template>
           </el-input>
-          <el-table :data="vehicle.productsData" stripe border>
+          <el-table :data="vehicles.productsData" stripe border>
             <el-table-column type="index" label="序号" width="60" />
             <el-table-column type="selection" width="55" />
             <el-table-column prop="productType" label="品种" width="100" />
             <el-table-column prop="material" label="库存材质" width="120" />
             <el-table-column prop="contractMaterial" label="合同材质" width="120" />
             <el-table-column prop="specification" label="规格" width="100" />
-            <el-table-column prop="" label="米数" width="100" />
+            <el-table-column prop="length" label="米数" width="100" />
             <el-table-column prop="steelMillName" label="钢厂" width="80" />
             <el-table-column prop="warehouse" label="仓库" width="80" />
             <el-table-column prop="deliveryWeight" label="发货重量/T" width="100" />
@@ -114,7 +114,7 @@
         <el-table-column prop="material" label="库存材质" width="120"></el-table-column>
         <el-table-column prop="contractMaterial" label="合同材质" width="120"></el-table-column>
         <el-table-column prop="specification" label="规格" width="100"></el-table-column>
-        <el-table-column prop="" label="米数" width="100"></el-table-column>
+        <el-table-column prop="length" label="米数" width="100"></el-table-column>
         <el-table-column prop="steelMillName" label="钢厂" width="80"></el-table-column>
         <el-table-column prop="warehouse" label="仓库" width="80"></el-table-column>
         <el-table-column prop="deliveryWeight" label="发货重量/T" width="100"></el-table-column>
@@ -186,7 +186,9 @@ export default {
         // receiverPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
         // pickupUnit: [{ required: true, message: '请输入提货单位', trigger: 'blur' }],
       },
-      vehicles: [],
+      vehicles: [
+
+      ],
       vehicleInfo: '',
       filterForm: {
         productName: '',
@@ -312,22 +314,30 @@ export default {
         })
         return
       }
+      this.vehicles.push({
+        carInfo: this.vehicleInfo,
+        productsData: this.selectingList.map(item => ({
+          ...item,
+        })) // 深拷贝选中的产品数据
+      })
 
-      // 创建新的车辆对象
-      const newVehicle = {
-        id: Date.now(), // 生成临时ID
-        vehicleInfo: this.vehicleInfo,
-        productsData: JSON.parse(JSON.stringify(this.selectingList)) // 深拷贝选中的产品数据
-      }
 
-      // 添加到车辆列表
-      this.vehicles.push(newVehicle)
 
-      // 清空选择状态和车辆信息输入框
-      this.selectingList = []
-      this.vehicleInfo = ''
 
-      this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
+
+
+      // // 创建新的车辆对象
+      // const newVehicle = {
+      //   id: Date.now(), // 生成临时ID
+      //   vehicleInfo: this.vehicleInfo,
+      //   productsData: JSON.parse(JSON.stringify(this.selectingList[0])) // 深拷贝选中的产品数据
+      // }
+      // // 添加到车辆列表
+      // this.vehicles.push(newVehicle)
+      // // 清空选择状态和车辆信息输入框
+      // this.selectingList = []
+      // this.vehicleInfo = ''
+      // this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
     },
 
     // 处理产品选择
@@ -368,19 +378,16 @@ export default {
       }
       this.vehicles.productsData.map(item => {
         params.details.push({
-          pickupId: item.id,
-          deliveryDetailId: this.queryPickId,
-          productType: item.productType,
-          material: item.material,
+          deliveryDetailId: item.id,
+          carInfo: vehicleInfo,
+          productId: item.productId,
+          inventoryMaterial: item.material,
           contractMaterial: item.contractMaterial,
           specification: item.specification,
-          steelMillName: item.steelMillName,
-          warehouse: item.warehouse,
-          deliveryWeight: item.deliveryWeight,
-          pickedWeight: item.pickedWeight,
-          unPickupWeight: item.unPickupWeight,
-          pickQuantity: item.pickQuantity,
-          pieceWeight: item.pieceWeight,
+          steelMillId: item.steelMillId,
+          warehouseId: item.warehouseId,
+          warehouseDeptId: item.warehouseDeptId,
+          pickupQuantity: item.pickQuantity,
           pickupWeight: item.pickupWeight,
         })
       })
