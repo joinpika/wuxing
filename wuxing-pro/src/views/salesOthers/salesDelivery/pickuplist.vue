@@ -34,17 +34,17 @@
 
     <!-- 车辆信息部分 -->
     <div class="vehicle-section">
-      <div v-for="(vehicle, index) in vehicles" :key="vehicle.id" class="vehicle-card">
+      <div v-for="(item, index) in vehicles" :key="item.id" class="vehicle-card">
         <el-card>
           <div class="vehicle-header">
             <div class="vehicle-title">车辆信息{{ index + 1 }}</div>
-            <el-button type="text" size="small" @click="removeVehicle(vehicle.id)"
+            <el-button type="text" size="small" @click="removeVehicle(item.id)"
               class="remove-vehicle-btn">删除</el-button>
           </div>
-          <el-input class="mb-10" v-model="vehicleInfo" placeholder="请输入" style="width: 500px;">
+          <el-input class="mb-10" v-model="item.carInfo" placeholder="请输入" style="width: 500px;">
             <template slot="prepend">车辆信息</template>
           </el-input>
-          <el-table :data="vehicles.productsData" stripe border>
+          <el-table :data="item.productsData" stripe border>
             <el-table-column type="index" label="序号" width="60" />
             <el-table-column type="selection" width="55" />
             <el-table-column prop="productType" label="品种" width="100" />
@@ -58,9 +58,9 @@
             <el-table-column prop="pickedWeight" label="已提单重量/T" width="120" />
             <el-table-column prop="unPickupWeight" label="未提单重量/T" width="120" />
             <el-table-column prop="pickQuantity" label="提单件数" width="100" />
-            <el-table-column label="件重吨/件" pro="pieceWeight" width="100" />
-            <el-table-column prop="pickupWeight" label="提单重量" width="100" fixed="right" />
-            <el-table-column label="操作" width="80">
+            <el-table-column pro="pieceWeight" label="件重吨/件" width="100" />
+            <el-table-column prop="pickupWeight" label="提单重量" width="100" />
+            <el-table-column label="操作" width="80" fixed="right">
               <template slot-scope="scope">
                 <el-button type="danger" size="small"
                   @click="removeVehicleProduct(vehicle.id, scope.row.id)">删除</el-button>
@@ -187,9 +187,11 @@ export default {
         // pickupUnit: [{ required: true, message: '请输入提货单位', trigger: 'blur' }],
       },
       vehicles: [
-
+        // {
+        //   carInfo: '',
+        //   productsData: []
+        // }
       ],
-      vehicleInfo: '',
       filterForm: {
         productName: '',
         brand: '',
@@ -314,30 +316,45 @@ export default {
         })
         return
       }
+      console.log(this.selectingList, '=======this.selectingList')
       this.vehicles.push({
-        carInfo: this.vehicleInfo,
+        carInfo: '',
         productsData: this.selectingList.map(item => ({
-          ...item,
+          ...item
+          // productType: item.productType,
+          // material: item.material,
+          // contractMaterial: item.contractMaterial,
+          // specification: item.specification,
+          // length: item.length,
+          // steelMillName: item.steelMillName,
+          // warehouse: item.warehouse,
+          // deliveryWeight: item.deliveryWeight,
+          // pickedWeight: item.pickedWeight,
+          // unPickupWeight: item.unPickupWeight,
+          // pickQuantity: item.pickQuantity,
+          // pieceWeight: item.pieceWeight,
+          // pickupWeight: item.pickupWeight,
+          // id: item.id,
+          // productId: item.productId,
+          // steelMillId: item.steelMillId,
+          // warehouseId: item.warehouseId,
+          // warehouseDeptId: item.warehouseDeptId,
         })) // 深拷贝选中的产品数据
       })
-
-
-
-
 
 
       // // 创建新的车辆对象
       // const newVehicle = {
       //   id: Date.now(), // 生成临时ID
-      //   vehicleInfo: this.vehicleInfo,
+      //   carInfo: this.carInfo,
       //   productsData: JSON.parse(JSON.stringify(this.selectingList[0])) // 深拷贝选中的产品数据
       // }
       // // 添加到车辆列表
       // this.vehicles.push(newVehicle)
       // // 清空选择状态和车辆信息输入框
       // this.selectingList = []
-      // this.vehicleInfo = ''
-      // this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
+      // this.carInfo = ''
+      this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
     },
 
     // 处理产品选择
@@ -376,28 +393,38 @@ export default {
         },
         details: []
       }
-      this.vehicles.productsData.map(item => {
-        params.details.push({
-          deliveryDetailId: item.id,
-          carInfo: vehicleInfo,
-          productId: item.productId,
-          inventoryMaterial: item.material,
-          contractMaterial: item.contractMaterial,
-          specification: item.specification,
-          steelMillId: item.steelMillId,
-          warehouseId: item.warehouseId,
-          warehouseDeptId: item.warehouseDeptId,
-          pickupQuantity: item.pickQuantity,
-          pickupWeight: item.pickupWeight,
+      this.vehicles.map(item => {
+        item.productsData.map(i => {
+          i.carInfo = item.carInfo || ''
         })
       })
+      console.log(this.vehicles, '===== this.vehicles this.vehicles')
+
+      this.vehicles.map(item => {
+        item.productsData.map(item => {
+          params.details.push({
+            deliveryDetailId: item.id,
+            carInfo: item.carInfo,
+            productId: item.productId,
+            inventoryMaterial: item.material,
+            contractMaterial: item.contractMaterial,
+            specification: item.specification,
+            steelMillId: item.steelMillId,
+            warehouseId: item.warehouseId,
+            warehouseDeptId: item.warehouseDeptId,
+            pickupQuantity: item.pickQuantity,
+            pickupWeight: item.pickupWeight,
+          })
+        })
+      })
+
       console.log(params, '======确认提货参数')
       addSalesPickup(params).then(res => {
         console.log(res, '======确认提货')
         if (res.code == 200) {
           this.$message({
             type: 'success',
-            message: '发货成功！'
+            message: '提货成功！'
           })
           // this.$router.push('/salesOthers/salesDelivery')
         }
