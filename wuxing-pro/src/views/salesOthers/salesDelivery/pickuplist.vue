@@ -5,25 +5,28 @@
       <div class="form-section-title">提货说明</div>
       <div class="form-row">
         <el-form :model="deliveryInfo" :inline="true" ref="deliveryForm" :rules="rules" :label-width="labelWidth">
-          <el-form-item label="发货时间" label-width="100px" required>
-            <el-date-picker v-model="deliveryInfo.deliveryDate" type="date" placeholder="请选择日期"
+          <el-form-item label="提货时间">
+            <el-date-picker v-model="deliveryInfo.pickupDate" type="date" placeholder="请选择日期"
               class="form-input"></el-date-picker>
           </el-form-item>
-          <el-form-item label="预计到货时间" label-width="120px">
-            <el-date-picker v-model="deliveryInfo.expectedArrivalDate" type="date" placeholder="请选择日期"
+          <el-form-item label="预计到货时间">
+            <el-date-picker v-model="deliveryInfo.estimatedArrivalDate" type="date" placeholder="请选择日期"
               class="form-input"></el-date-picker>
           </el-form-item>
-          <el-form-item label="收货地址" label-width="100px" required>
+          <el-form-item label="收货地址">
             <el-input v-model="deliveryInfo.receiverAddress" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
-          <el-form-item label="联系人" label-width="100px" required>
-            <el-input v-model="deliveryInfo.contactPerson" placeholder="请输入" class="form-input"></el-input>
+          <el-form-item label="联系人">
+            <el-input v-model="deliveryInfo.receiverContact" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
-          <el-form-item label="联系电话" label-width="100px" required>
-            <el-input v-model="deliveryInfo.contactPhone" placeholder="请输入" class="form-input"></el-input>
+          <el-form-item label="联系电话">
+            <el-input v-model="deliveryInfo.receiverPhone" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
-          <el-form-item label="提货单位" label-width="100px" required>
-            <el-input v-model="deliveryInfo.pickupUnit" placeholder="请输入" class="form-input"></el-input>
+          <el-form-item label="提货单位">
+            <el-select v-model="deliveryInfo.pickupCompanyId" placeholder="请选择" class="form-input">
+              <el-option v-for="item in pickupCompanyOptions" :key="item.id" :label="item.steelMillName"
+                :value="item.id" />
+            </el-select>
           </el-form-item>
         </el-form>
       </div>
@@ -73,12 +76,12 @@
       <div class="filter-section">
         <el-form :inline="true" :model="filterForm" class="filter-form" :label-width="labelWidth">
           <el-form-item label="品种">
-            <el-select v-model="filterForm.productType" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.productId" placeholder="请选择" class="form-input">
               <el-option v-for="item in productTypeList" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
           <el-form-item label="材质">
-            <el-select v-model="filterForm.material" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.inventoryMaterial" placeholder="请选择" class="form-input">
               <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
@@ -150,6 +153,7 @@ import { listUnPickupDetail } from '@/api/bus/salesPick'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listSteelMillAll } from '@/api/bus/index.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
+import { addSalesPickup } from '@/api/bus/salesPickup.js'
 export default {
   data() {
     return {
@@ -161,21 +165,25 @@ export default {
       materialList: [],
       warehouseIdList: [],
       selectingList: [],
-
       deliveryInfo: {
-        deliveryDate: '2025-07-28',
-        expectedArrivalDate: '',
+        pickupDate: '',
+        estimatedArrivalDate: '',
         receiverAddress: '',
-        contactPerson: '',
-        contactPhone: '',
-        pickupUnit: ''
+        receiverContact: '',
+        receiverPhone: '',
+        pickupCompanyId: null,
       },
+      pickupCompanyOptions: [
+        { id: 1, supplierName: '钢厂1' },
+        { id: 2, supplierName: '钢厂2' },
+        { id: 3, supplierName: '钢厂3' },
+      ],
       rules: {
-        // deliveryDate: [{ required: true, message: '请选择发货时间', trigger: 'blur' }],
-        // expectedArrivalDate: [{ required: true, message: '请选择预期到车时间', trigger: 'blur' }],
+        // pickupDate: [{ required: true, message: '请选择发货时间', trigger: 'blur' }],
+        // estimatedArrivalDate: [{ required: true, message: '请选择预期到车时间', trigger: 'blur' }],
         // receiverAddress: [{ required: true, message: '请输入接收地址', trigger: 'blur' }],
-        // contactPerson: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
-        // contactPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
+        // receiverContact: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
+        // receiverPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
         // pickupUnit: [{ required: true, message: '请输入提货单位', trigger: 'blur' }],
       },
       vehicles: [],
@@ -305,6 +313,21 @@ export default {
         return
       }
 
+      // 创建新的车辆对象
+      const newVehicle = {
+        id: Date.now(), // 生成临时ID
+        vehicleInfo: this.vehicleInfo,
+        productsData: JSON.parse(JSON.stringify(this.selectingList)) // 深拷贝选中的产品数据
+      }
+
+      // 添加到车辆列表
+      this.vehicles.push(newVehicle)
+
+      // 清空选择状态和车辆信息输入框
+      this.selectingList = []
+      this.vehicleInfo = ''
+
+      this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
     },
 
     // 处理产品选择
@@ -332,17 +355,46 @@ export default {
 
     // 确认生成提货单
     confirmGenerate() {
-      this.$confirm('确定要生成提货单吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'success'
-      }).then(() => {
-        // 这里可以添加生成提货单的逻辑
-        console.log('生成提货单');
-        this.$message.success('提货单生成成功');
-      }).catch(() => {
-        this.$message.info('已取消生成');
-      });
+      const params = {
+        pickup: {
+          pickupDate: this.deliveryInfo.pickupDate,
+          estimatedArrivalDate: this.deliveryInfo.estimatedArrivalDate,
+          receiverAddress: this.deliveryInfo.receiverAddress,
+          receiverContact: this.deliveryInfo.receiverContact,
+          receiverPhone: this.deliveryInfo.receiverPhone,
+          pickupCompanyId: this.deliveryInfo.pickupCompanyId,
+        },
+        details: []
+      }
+      this.vehicles.productsData.map(item => {
+        params.details.push({
+          pickupId: item.id,
+          deliveryDetailId: this.queryPickId,
+          productType: item.productType,
+          material: item.material,
+          contractMaterial: item.contractMaterial,
+          specification: item.specification,
+          steelMillName: item.steelMillName,
+          warehouse: item.warehouse,
+          deliveryWeight: item.deliveryWeight,
+          pickedWeight: item.pickedWeight,
+          unPickupWeight: item.unPickupWeight,
+          pickQuantity: item.pickQuantity,
+          pieceWeight: item.pieceWeight,
+          pickupWeight: item.pickupWeight,
+        })
+      })
+      console.log(params, '======确认提货参数')
+      addSalesPickup(params).then(res => {
+        console.log(res, '======确认提货')
+        if (res.code == 200) {
+          this.$message({
+            type: 'success',
+            message: '发货成功！'
+          })
+          // this.$router.push('/salesOthers/salesDelivery')
+        }
+      })
     },
 
     // 返回
@@ -364,6 +416,10 @@ export default {
 </script>
 
 <style scoped>
+.form-input {
+  width: 220px;
+}
+
 .page-header {
   margin-bottom: 20px;
 }
@@ -408,6 +464,8 @@ export default {
 
 .remove-vehicle-btn {
   margin-right: 10px;
+  color: red;
+  cursor: pointer;
 }
 
 .filter-section {

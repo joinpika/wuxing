@@ -23,7 +23,8 @@
                 </el-form-item>
                 <el-form-item label="销售单号：">
                     <!-- disabled -->
-                    <el-select v-model="searchForm.salesOrderNo" placeholder="请选择" class="form-input" @change="changeOrder($event)">
+                    <el-select v-model="searchForm.salesOrderNo" placeholder="请选择" class="form-input"
+                        @change="changeOrder($event)">
                         <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
                             :value="item.id" />
                     </el-select>
@@ -361,7 +362,7 @@ export default {
         },
 
         // 先选择销售单号再查询未发货明细
-        changeOrder($event){
+        changeOrder($event) {
             console.log($event, '======$event')
             this.getUnshippedList($event)
         },
@@ -486,8 +487,8 @@ export default {
                     totalWeight: 1,   // 总重量
                     totalQuantity: 1,  // 总件数
                 },
+                details: [],
             }
-            params.details = []
             this.shipData.map(item => {
                 params.details.push({
                     // id:1,
