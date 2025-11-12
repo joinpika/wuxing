@@ -123,7 +123,7 @@
             <span class="form-gray">销售流水号:</span><span class="font-high">{{ detailData.orderSerialNo }}</span>
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">业务员:</span>张三
+            <span class="form-gray">业务员:</span>{{ detailData.orderCreatorName }}
           </el-col>
           <el-col :span="6">
             <span class="form-gray">部门:</span>{{ detailData.departmentName }}
@@ -151,7 +151,7 @@
             <span class="form-gray">收货地址:</span>{{ detailData.shippingAddress }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">开单人:</span>{{ detailData.orderCreatorName }}
+            <span class="form-gray">开单人:</span>{{ detailData.guarantorName }}
           </el-col>
           <el-col :span="6">
             <span class="form-gray">开单日期:</span>{{ detailData.orderDate }}
@@ -372,13 +372,13 @@
           <div class="mt-10 mb-10">
             <el-row>
               <el-col :span="6">
-                <span class="form-gray">是否框架合同：</span>否
+                <span class="form-gray">是否框架合同：</span>{{ contractTop.frameContract }}
               </el-col>
               <el-col :span="6">
-                <span class="form-gray">合同编号：</span>898789
+                <span class="form-gray">合同编号：</span>{{ contractTop.contractNo }}
               </el-col>
               <el-col :span="6">
-                <span class="form-gray">合同附件：</span><span class="font-high">合同附件.pdf</span>
+                <span class="form-gray">合同附件：</span><span class="font-high">{{ contractTop.fileName }}</span>
               </el-col>
             </el-row>
           </div>
@@ -460,6 +460,7 @@
 <script>
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
+import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
@@ -467,12 +468,14 @@ import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 export default {
   data() {
     return {
+      contractTop: {},
       addedItems: [],
       detailData: {},
       headerInfo: {},
       financialSummary: {},
       financialOrder: {},
       id: '',
+      projectId: '',
       dialogVisible: false,
       selectedOwnedRows: [], // 自有库存选中的行
       circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
@@ -567,8 +570,28 @@ export default {
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.id)
+    this.getOrderContract({ id: this.projectId })
   },
   methods: {
+    // 获取合同信息
+    getOrderContract(params) {
+      console.log('params :>> ', params)
+      return listBusSalesOrderContract(params).then(res => {
+        console.log('合同res :>> ', res)
+        if (res.code === 200) {
+          console.log('合同信息 :>> ', res.rows)
+          if (res.rows.length > 0) {
+            this.contractTop = res.rows[0]
+          } else if (res.rows.length > 1) {
+            [this.contractTop, ...this.restContracts] = res.rows
+            console.log('合同头', this.contractTop)
+            console.log('其余合同', this.restContracts)
+          } else {
+            this.restContracts = [] // 只有一条就置空
+          }
+        }
+      })
+    },
     // 获取客户财务信息
     getCustomerFinance(customerId) {
       return getCustomerFinanceStatus(customerId).then(res => {
@@ -632,8 +655,8 @@ export default {
         customerName: data.customerId, // 客户名称
         deptName: data.deptName, // 本方单位
         projectName: data.projectName, // 项目名称
-        orderDate: data.orderDate// 开单日期
-        // 业务员
+        orderDate: data.orderDate, // 开单日期
+        orderCreatorName: data.orderCreatorName// 业务员
       }
       const financeOrder = await this.getOrderFinance(paramDetail)
       console.log('financeOrder :>> ', financeOrder)
@@ -686,9 +709,9 @@ export default {
       }
       this.detailData = {
         orderSerialNo: data.orderSerialNo, // 销售流水号
-        // 业务员
+        orderCreatorName: data.orderCreatorName, // 业务员
         departmentName: data.departmentName, // 部门
-        orderCreatorName: data.orderCreatorName, // 开单人
+        guarantorName: data.guarantorName, // 开单人
         orderDate: data.orderDate, // 开单日期
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同

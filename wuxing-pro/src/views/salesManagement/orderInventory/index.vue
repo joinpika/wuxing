@@ -555,7 +555,7 @@ export default {
         { label: '账期', value: '0天' },
         { label: '额度', value: '0元' }
       ],
-
+      salesmanNames: '', // 业务员名称
       // 页面总数/统计（getList 中使用）
       total: 0,
       // 用于控制“提交审核”确认对话框显示（在 methods 中被赋值）
@@ -618,6 +618,7 @@ export default {
         order: {
           orderSerialNo: this.searchForm.serialNo, // 流水号
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          empName: this.salesmanNames, // 业务员
           projectId: this.searchForm.projectId || null, // 项目ID（可选）
           departmentId: this.searchForm.department || null, // 部门ID（可选）
           customerId: this.searchForm.customerId, // 客户ID
@@ -967,14 +968,6 @@ export default {
         console.log('业务员 :>> ', res)
         // 获取业务员数组
         if (res.code === 200) {
-          // const ddUserIds = [
-          //   {
-          //     deputyEmp1Id: res.data.deputyEmp1Id,
-          //     deputyEmp2Id: res.data.deputyEmp2Id,
-          //     deputyEmp3Id: res.data.deputyEmp3Id,
-          //     projectMainEmpId: res.data.projectMainEmpId
-          //   }
-          // ]
           const ddUserIds = [
             res.data.deputyEmp1Id,
             res.data.deputyEmp2Id,
@@ -997,6 +990,9 @@ export default {
             label: item.userName,
             value: item.userId
           }))
+
+          this.salesmanNames = res.data.map(item => item.userName).join(',')
+          console.log('业务员名称拼接结果:', this.salesmanNames)
         }
       })
     },

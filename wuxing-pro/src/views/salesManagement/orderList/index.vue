@@ -103,7 +103,8 @@
       <el-table-column prop="invoicedAmount" label="结算总金额" width="120" align="center" />
       <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
       <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
-      <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" />
+      <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
+      <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />
       <el-table-column prop="orderCreatorName" label="业务员" width="120" align="center" />
       <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
       <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center" />
@@ -490,6 +491,10 @@ export default {
     this.getCustomer()
     this.getProject()
     this.getCompanyList()
+  },
+  mounted() {
+    console.log('filteredData :>> ', this.filteredData)
+    console.log('11111 :>> ', this.tableData)
   },
   methods: {
     // 审核跳转到查看详情页
