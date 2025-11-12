@@ -165,10 +165,10 @@
     </div>
 </template>
 <script>
-import { addCustomer, } from '@/api/bus/customer.js'
+import { addCustomer, updateCustomer} from '@/api/bus/customer.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-import { listCustomerShippingRequirement, updateCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
+import { listCustomerShippingRequirement, updateCustomerShippingRequirement,delCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 export default {
     data() {
         return {
@@ -291,7 +291,8 @@ export default {
                     this.formData.shipData = res.rows.map(item => ({
                         shippingAddress: item.shippingAddress,
                         projectId: item.projectId ? Number(item.projectId) : null,
-                        shippingRequirements: item.shippingRequirements
+                        shippingRequirements: item.shippingRequirements,
+                        id: item.id
                     }))
                 }
             })
@@ -304,10 +305,12 @@ export default {
             })
         },
         handleDeleteForm(row) {
-            const index = this.formData.shipData.indexOf(row)
-            if (index > -1) {
-                this.formData.shipData.splice(index, 1)
-            }
+            delCustomerShippingRequirement(row.id).then(res => {
+                if (res.code == 200) {
+                    this.$message.success('删除成功')
+                    this.getRequire(this.formData.id)
+                }
+            })
         },
         // 关闭对话框
         handleClose() {
@@ -358,12 +361,19 @@ export default {
                         empInterestRuleType: this.formData.empInterestRuleType,
                         interestRate: this.formData.interestRate ? Number(this.formData.interestRate) : null,
                         empInterestRate: this.formData.empInterestRate ? Number(this.formData.empInterestRate) : null,
-                        shipData: this.formData.shipData,
+                        // shipData: this.formData.shipData,
                     }
+                    params.shipData = this.formData.shipData.map(item => ({
+                        shippingAddress: item.shippingAddress,
+                        projectId: item.projectId,
+                        shippingRequirements: item.shippingRequirements,
+                        id: item.id,
+                        customerId: this.formData.id
+                    }))
                     if (this.isType === 'edit') {
                         params.id = this.formData.id;
                         console.log(params, '========客户编辑')
-                        updateCustomerShippingRequirement(params).then(res => {
+                        updateCustomer(params).then(res => {
                             if (res.code == 200) {
                                 this.$message.success('编辑成功')
                                 this.$parent.getList()

@@ -23,7 +23,8 @@
                 </el-form-item>
                 <el-form-item label="销售单号：">
                     <!-- disabled -->
-                    <el-select v-model="searchForm.salesOrderNo" placeholder="请选择" class="form-input"
+                    <el-select v-model="searchForm.salesOrderNo"
+                        :disabled="!searchForm.customerId || !searchForm.projectId" placeholder="请选择" class="form-input"
                         @change="changeOrder($event)">
                         <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
                             :value="item.id" />
@@ -412,6 +413,34 @@ export default {
                 return
             }
             console.log(this.selectingList, '======选中的未发货明细')
+            if (!this.searchForm.logisticsCompany) {
+                this.$message({
+                    type: 'warning',
+                    message: '请选择物流公司！'
+                })
+                return
+            }
+            if (!this.unshippedForm.steelMillId) {
+                this.$message({
+                    type: 'warning',
+                    message: '请选择钢厂！'
+                })
+                return
+            }
+            if (!this.unshippedForm.warehouseId) {
+                this.$message({
+                    type: 'warning',
+                    message: '请选择仓库！'
+                })
+                return
+            }
+             if (!this.searchForm.settlementFreightAddress) {
+                this.$message({
+                    type: 'warning',
+                    message: '请输入结算运费地址！'
+                })
+                return
+            }
 
             // 计算结算明细单价并赋值
             let params = {
@@ -459,6 +488,7 @@ export default {
 
             this.shipData.push(this.selectingList[0]);
             console.log(this.shipData, '======加入发货', this.unshipData)
+            // this.selectingList = []
         },
         // 编辑发货重量
         onChangeWeight($event, row) {
@@ -512,16 +542,16 @@ export default {
                 })
             })
             console.log(params, '======确认发货参数')
-            addSalesDelivery(params).then(res => {
-                console.log(res, '======确认发货')
-                if (res.code == 200) {
-                    this.$message({
-                        type: 'success',
-                        message: '发货成功！'
-                    })
-                    this.$router.push('/salesOthers/salesDelivery')
-                }
-            })
+            // addSalesDelivery(params).then(res => {
+            //     console.log(res, '======确认发货')
+            //     if (res.code == 200) {
+            //         this.$message({
+            //             type: 'success',
+            //             message: '发货成功！'
+            //         })
+            //         this.$router.push('/salesOthers/salesDelivery')
+            //     }
+            // })
         },
         handleSizeChange(val) {
             this.unshippedForm.pageSize = val
