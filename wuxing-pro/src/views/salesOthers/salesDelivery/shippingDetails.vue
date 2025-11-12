@@ -74,7 +74,6 @@
                 <el-table-column label="仓库" align="center" prop="warehouse" />
                 <el-table-column label="订单件数" align="center" prop="quantity" />
                 <el-table-column label="订单重量" align="center" prop="weight" width="150" />
-
                 <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
                 <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
                 <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
@@ -499,6 +498,16 @@ export default {
         // 确认发货
         handleSubmit() {
             console.log(this.shipData, '======发货明细', this.unshipData)
+            
+            // 计算订单总重量和订单件数的总和
+            const totalWeight = this.shipData.reduce((sum, item) => {
+                return sum + Number(item.weight || 0);
+            }, 0);
+            
+            const totalQuantity = this.shipData.reduce((sum, item) => {
+                return sum + Number(item.quantity || 0);
+            }, 0);
+            
             let params = {
                 delivery: {
                     salesOrderId: this.searchForm.salesOrderNo,  // 销售单号id
@@ -514,8 +523,8 @@ export default {
                     shippingRequirement: this.searchForm.shippingRequirement,
                     logisticsCompany: this.searchForm.logisticsCompany,
                     settlementFreightAddress: this.searchForm.settlementFreightAddress,
-                    totalWeight: 1,   // 总重量
-                    totalQuantity: 1,  // 总件数
+                    totalWeight: totalWeight,   // 计算的总重量
+                    totalQuantity: totalQuantity,  // 计算的总件数
                 },
                 details: [],
             }
