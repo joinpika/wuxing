@@ -44,7 +44,7 @@
           <el-input class="mb-10" v-model="item.carInfo" placeholder="请输入" style="width: 500px;">
             <template slot="prepend">车辆信息</template>
           </el-input>
-          <el-table :data="item.productsData" stripe border>
+          <el-table :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="60" />
             <el-table-column type="selection" width="55" />
             <el-table-column prop="productType" label="品种" width="100" />
@@ -428,7 +428,7 @@ export default {
             warehouseId: item.warehouseId,
             warehouseDeptId: item.warehouseDeptId,
             pickupQuantity: item.pickQuantity || 2,
-            pickupWeight: item.pickupWeight||2,
+            pickupWeight: item.pickupWeight || 2,
           })
         })
       })
