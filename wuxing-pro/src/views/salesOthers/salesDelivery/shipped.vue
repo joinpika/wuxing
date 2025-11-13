@@ -7,7 +7,7 @@
                     <delivery-details :id="queryId" />
                 </el-tab-pane>
                 <el-tab-pane label="提货记录" name="second">
-                    <delivery-records :id="queryId" />
+                    <delivery-records :id="queryId" :deliveryNo="queryPickNo" :customerId="queryCustomerId" />
                 </el-tab-pane>
             </el-tabs>
         </div>
@@ -24,7 +24,9 @@ export default {
     data() {
         return {
             activeName: 'first',
-            queryId: this.$route.query.id ? Number(this.$route.query.id) : null
+            queryId: this.$route.query.id ? Number(this.$route.query.id) : null,
+            queryPickNo: this.$route.query.deliveryNo || '',
+            queryCustomerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : null,
         }
     },
     methods: {

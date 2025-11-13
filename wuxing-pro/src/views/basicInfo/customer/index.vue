@@ -20,7 +20,7 @@
     </div>
 
     <el-card shadow="hover" style="width:200px;text-align: center;">
-      <div style="font-weight: bold;font-size: 18px;margin-bottom: 10px;"> {{ 1000 }} </div>
+      <div style="font-weight: bold;font-size: 18px;margin-bottom: 10px;"> {{ receivableNum }} </div>
       <div style="font-size: 14px;">应收款</div>
     </el-card>
 
@@ -75,7 +75,7 @@
 </template>
 
 <script>
-import { listCustomer } from '@/api/bus/customer.js'
+import { listCustomer, getCustomerReceivable } from '@/api/bus/customer.js'
 import AddInfo from './components/addInfo.vue'
 export default {
   components: {
@@ -91,6 +91,7 @@ export default {
         pageSize: 10
       },
       total: 0,
+      receivableNum:null,
       receiveAmountType: [
         { value: 1, label: '大于0' },
         { value: 2, label: '小于0' },
@@ -117,6 +118,7 @@ export default {
   },
   created() {
     this.getList()
+    this.getPay()
   },
   methods: {
     // 搜索功能
@@ -126,6 +128,15 @@ export default {
         if (res.code == 200) {
           this.tableData = res.rows
           this.total = res.total
+        }
+      })
+    },
+    getPay() {
+      let params = { id: null }
+      getCustomerReceivable(params).then(res => {
+        console.log(res, '============应收款')
+        if (res.code == 200) {
+          this.receivableNum = res.data || 0
         }
       })
     },

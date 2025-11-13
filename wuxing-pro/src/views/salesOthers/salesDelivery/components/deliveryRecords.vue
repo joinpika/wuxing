@@ -8,17 +8,17 @@
         <div class="mt-10 mb-10">
             <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="index" align="center" label="序号" width="60" />
-                <el-table-column prop="deliveryNo" align="center" label="提货单号" width="200" />
-                <el-table-column prop="pickUpUnit" align="center" label="提货单位" width="150" />
-                <el-table-column prop="receiveUnit" align="center" label="收货单位" width="150" />
-                <el-table-column prop="address" align="center" label="地址" width="170" />
-                <el-table-column prop="contact" align="center" label="联系人" width="150" />
-                <el-table-column prop="contactPhone" align="center" label="联系电话" width="150" />
-                <el-table-column prop="pickUpNum" align="center" label="提货件数" width="100" />
-                <el-table-column prop="pickUpWeight" align="center" label="提货重量/T" width="100" />
-                <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
-                <el-table-column prop="expectedArrivalTime" align="center" label="预计到货时间" width="170" />
-                <el-table-column prop="pickUpPerson" align="center" label="提货人" width="120" />
+                <el-table-column prop="pickupOrderNo" align="center" label="提货单号" width="200" />
+                <el-table-column prop="pickupCompanyName" align="center" label="提货单位" width="150" />
+                <el-table-column prop="receiverAddress" align="center" label="收货单位" width="150" />
+                <el-table-column prop="receiverAddress" align="center" label="地址" width="170" />
+                <el-table-column prop="receiverContact" align="center" label="联系人" width="150" />
+                <el-table-column prop="receiverPhone" align="center" label="联系电话" width="150" />
+                <el-table-column prop="pickQuantity" align="center" label="提货件数" width="100" />
+                <el-table-column prop="pickupWeight" align="center" label="提货重量/T" width="100" />
+                <el-table-column prop="pickupDate" align="center" label="提货时间" width="170" />
+                <el-table-column prop="estimatedArrivalDate" align="center" label="预计到货时间" width="170" />
+                <el-table-column prop="createByName" align="center" label="提货人" width="120" />
                 <el-table-column align="center" fixed="right" label="操作" width="200">
                     <template slot-scope="scope">
                         <el-button type="text" size="mini" @click="handleEdit('edit', scope.row)">编辑</el-button>
@@ -41,132 +41,49 @@
     </div>
 </template>
 <script>
+import { listSalesPickup } from '@/api/bus/salesPickup.js'
 export default {
     props: {
         id: {
             type: Number,
             default: null
-        }
+        },
+        deliveryNo: {
+            type: String,
+            default: ''
+        },
+        customerId: {
+            type: Number,
+            default: null
+        },
     },
     data() {
         return {
-            tableData: [
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-                {
-                    deliveryNo: '20230824001',
-                    pickUpUnit: '提货单位1',
-                    receiveUnit: '收货单位1',
-                    address: '地址1',
-                    contact: '联系人1',
-                    contactPhone: '13800000000',
-                    pickUpNum: 100,
-                    pickUpWeight: 1000,
-                    deliveryTime: '2023-08-24 10:00:00',
-                    expectedArrivalTime: '2023-08-24 15:00:00',
-                    pickUpPerson: '提货人1',
-                },
-            ],
+            tableData: [],
             searchForm: {
                 pageNum: 1,
                 pageSize: 10
             },
             total: 0,
-
         }
     },
     created() {
+        this.getThList()
         console.log(this.id, '========ppppppplllllllllllid')
     },
     methods: {
         handleSizeChange(val) {
             this.searchForm.pageSize = val;
-            this.getList();
+            this.getThList();
         },
         handleCurrentChange(val) {
             this.searchForm.pageNum = val;
-            this.getList();
+            this.getThList();
         },
         handleEdit(type, row) {
             this.$router.push({
                 path: '/salesOthers/pickuplist',
-                query: { id: this.id, type: type }
+                query: { id: this.id, type: type, deliveryNo: this.deliveryNo, customerId: this.customerId }
             });
         },
         handleBack() {
@@ -175,14 +92,17 @@ export default {
         handleCheck(row) {
             this.$router.push({
                 path: '/salesOthers/pickupDetail',
-                // query: { id: row.deliveryNo }
+                query: { id: row.id }
             });
         },
-        getList() {
-            // this.$api.delivery.getDeliveryList(this.searchForm).then(res => {
-            //     this.tableData = res.data.data;
-            //     this.total = res.data.total;
-            // })   
+        getThList() {
+            listSalesPickup({ deliveryId: this.id }).then(res => {
+                console.log(res, '========提货记录表')
+                if (res.code == 200) {
+                    this.tableData = res.rows
+                    this.total = res.total
+                }
+            })
         }
     }
 }
@@ -204,6 +124,4 @@ export default {
     position: relative;
     min-height: 80vh;
 }
-
-
 </style>

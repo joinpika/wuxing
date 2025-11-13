@@ -59,3 +59,12 @@ export function getCustomerFinanceStatus(customerId) {
     method: 'get'
   })
 }
+
+// 客户列表查询应收款
+export function getCustomerReceivable(query) {
+  return request({
+    url: '/bus/customer/receive/unpaid',
+    method: 'get',
+    params: query
+  })
+}

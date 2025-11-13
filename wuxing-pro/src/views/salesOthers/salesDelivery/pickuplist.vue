@@ -23,9 +23,9 @@
             <el-input v-model="deliveryInfo.receiverPhone" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
           <el-form-item label="提货单位">
-            <el-select v-model="deliveryInfo.pickupCompanyId" placeholder="请选择" class="form-input">
-              <el-option v-for="item in pickupCompanyOptions" :key="item.id" :label="item.steelMillName"
-                :value="item.id" />
+            <el-select v-model="deliveryInfo.pickupCompanyId" placeholder="请选择" class="form-input" clearable>
+              <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                :value="item.deptId" />
             </el-select>
           </el-form-item>
         </el-form>
@@ -107,7 +107,7 @@
         </el-form>
         <el-button type="primary" icon="el-icon-plus" @click="addVehicle">加入提货</el-button>
       </div>
-      <el-table :data="unloadedProducts" @selection-change="handleSelectionChange"
+      <el-table style="margin-bottom:100px" :data="unloadedProducts" @selection-change="handleSelectionChange"
         :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column type="selection" width="55"></el-table-column>
         <el-table-column prop="productType" label="品种" width="100"></el-table-column>
@@ -151,14 +151,16 @@
 <script>
 import { listUnPickupDetail } from '@/api/bus/salesPick'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
-import { listSteelMillAll } from '@/api/bus/index.js'
+import { listSteelMillAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addSalesPickup } from '@/api/bus/salesPickup.js'
 export default {
   data() {
     return {
       labelWidth: '120px',
+      queryPickNo: this.$route.query.deliveryNo || '',
       queryPickId: this.$route.query.id ? Number(this.$route.query.id) : null,
+      queryCustomerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : null,
       productTypeList: [],
       guigeList: [],
       steelMillOptions: [],
@@ -173,6 +175,7 @@ export default {
         receiverPhone: '',
         pickupCompanyId: null,
       },
+      companyOptions: [],
       pickupCompanyOptions: [
         { id: 1, supplierName: '钢厂1' },
         { id: 2, supplierName: '钢厂2' },
@@ -209,9 +212,18 @@ export default {
     this.getMill()
     this.getWarehouse()
     this.getQuality()
+    this.getCompanyList()
 
   },
   methods: {
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        console.log(res, '========所有本方公司')
+        if (res.code == 200) {
+          this.companyOptions = res.data
+        }
+      })
+    },
     getUnloaded() {
       listUnPickupDetail({ deliveryId: this.queryPickId }).then(res => {
         console.log(res, '=======查询未提货明细结果')
@@ -384,6 +396,9 @@ export default {
     confirmGenerate() {
       const params = {
         pickup: {
+          deliveryId: this.queryPickId,
+          deliveryNo: this.queryPickNo,
+          customerId: this.queryCustomerId,
           pickupDate: this.deliveryInfo.pickupDate,
           estimatedArrivalDate: this.deliveryInfo.estimatedArrivalDate,
           receiverAddress: this.deliveryInfo.receiverAddress,
@@ -412,8 +427,8 @@ export default {
             steelMillId: item.steelMillId,
             warehouseId: item.warehouseId,
             warehouseDeptId: item.warehouseDeptId,
-            pickupQuantity: item.pickQuantity,
-            pickupWeight: item.pickupWeight,
+            pickupQuantity: item.pickQuantity || 2,
+            pickupWeight: item.pickupWeight||2,
           })
         })
       })

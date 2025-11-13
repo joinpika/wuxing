@@ -197,6 +197,8 @@ export default {
                 path: '/salesOthers/shipped',
                 query: {
                     id: row.id,
+                    deliveryNo: row.deliveryNo,
+                    customerId: row.customerId,
                 }
             })
         }
