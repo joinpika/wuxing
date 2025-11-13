@@ -129,7 +129,11 @@
             <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="附件：">
+        <el-form-item label="附件：" prop="fileContract">
+          <single-upload v-model="searchForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+        </el-form-item>
+        <el-button size="small" @click="logFileContract">打印 fileContract</el-button>
+        <!-- <el-form-item label="附件：">
           <el-upload
             class="avatar-uploader"
             multiple
@@ -142,7 +146,7 @@
               可传多个，doc/docx/pdf/jpg/jpeg/png/xlsx，单文件不超过 5MB
             </div>
           </el-upload>
-        </el-form-item>
+        </el-form-item> -->
       </el-form>
       <div class="mb-10 mt-10">
         销售加价规则：济南石横400E,860元，极差（跟具体规格有关），加价700，运费（运费要根据具体发货仓库）
@@ -436,8 +440,13 @@ import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
+import SingleUpload from '@/components/upload/index.vue'
+
 export default {
   name: '',
+  components: {
+    SingleUpload
+  },
   data() {
     return {
       projectDialogVisible: false,
@@ -460,7 +469,8 @@ export default {
         orderRemark: '', // 订单备注
         isFrameContract: '', // 是否框架合同 1-是 0-否
         contractId: '', // 选择合同
-        isInvoice: '' // 是否需要开票 1-是 0-否
+        isInvoice: '', // 是否需要开票 1-是 0-否
+        fileContract: '' // 合同附件
       },
       companyOptions: [],
       salesmanOptions: [],
@@ -583,12 +593,6 @@ export default {
   },
 
   created() {
-    /* ===== 打印开始 ===== */
-    console.log('【Vuex 原始 user 模块】', this.$store.state.user)
-    console.log('【映射后计算属性】loginUserId:', this.id)
-    console.log('【映射后计算属性】loginUserName:', this.name)
-    /* ===== 打印结束 ===== */
-
     // 回显
     this.searchForm.invoicePerson = this.loginUserId
     console.log('【回显后 searchForm.invoicePerson】', this.searchForm.invoicePerson)
@@ -610,7 +614,9 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
-
+    logFileContract() {
+      console.log('this.searchForm.fileContract :>> ', this.searchForm.fileContract)
+    },
     // 公共参数工厂：把 90% 重复的字段抽到一处，减少维护量
     buildOrderBase() {
       return {
@@ -657,7 +663,6 @@ export default {
           amount: item.amount ?? 0, // 总价 = 重量 * 单价
           inventorySource: 1 // 1自有库存 2钢厂库存
         })),
-
         /* ---------- 3. 附件 ---------- */
         files: this.uploadedFiles.map(file => ({
           fileId: file.uid || file.id, // 文件ID
@@ -863,6 +868,7 @@ export default {
         console.log('自有库存数据 :>> ', res)
         if (res.code === 200) {
           this.ownInventory = res.rows
+          console.log('this.ownInventory :>> ', this.ownInventory)
           this.total = res.total
         }
       })
@@ -1066,6 +1072,7 @@ export default {
           customerId: this.searchForm.customerId,
           deptId: this.searchForm.ownCompanyId
         }
+        console.log('框架合同params :>> ', params)
         this.loadFrameContract(params)
       }
     },
@@ -1073,12 +1080,18 @@ export default {
     // 根据客户、本方公司、 查询未绑定销售订单的 框架合同
     loadFrameContract(params) {
       listFrameContract(params).then(res => {
+      // listFrameContract().then(res => {
         console.log('框架合同object :>> ', res)
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
-            label: item.customerName,
+            label: item.contractNo,
             value: item.id
           }))
+
+          // const contractOptions2 = res.data.filter(item => item.frameContract === 1).map(item => ({
+          //   label: item.contractNo,
+          //   value: item.id
+          // }))
         }
       })
     },

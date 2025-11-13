@@ -64,9 +64,11 @@
           />
         </el-form-item>
         <el-form-item label="业务员：">
-          <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
+          <!-- <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
             <el-option v-for="item in salesmanList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
+          </el-select> -->
+          <el-input v-model="searchForm.empName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="getList">搜索</el-button>
@@ -100,12 +102,12 @@
       <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
       <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
       <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
-      <el-table-column prop="invoicedAmount" label="结算总金额" width="120" align="center" />
+      <el-table-column prop="totalSettledAmount" label="结算总金额" width="120" align="center" />
       <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
       <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
       <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
       <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />
-      <el-table-column prop="orderCreatorName" label="业务员" width="120" align="center" />
+      <el-table-column prop="empName" label="业务员" width="120" align="center" />
       <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
       <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center" />
       <el-table-column prop="orderStatus" label="订单状态" width="120" align="center" />
@@ -114,18 +116,30 @@
           <el-button type="text" @click="handleView(scope.row)">查看</el-button>
           <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
           <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
+
           <el-button
+            v-if="scope.row.orderStatus === 2"
             type="text"
             @click="handleGenerateContract(scope.row)"
           >生成合同</el-button>
-          <el-button type="text" @click="handlePurchase(scope.row)">转采购</el-button>
-          <el-button type="text" @click="handleDelivery(scope.row)">发货</el-button>
-          <el-button type="text" @click="handleSettlement(scope.row)">结算</el-button>
-          <el-button type="text" @click="handleInvoice(scope.row)">开票</el-button>
+          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handlePurchase(scope.row)">转采购</el-button>
+          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleDelivery(scope.row)">发货</el-button>
+          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleSettlement(scope.row)">结算</el-button>
+          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleInvoice(scope.row)">开票</el-button>
+
         </template>
       </el-table-column>
     </el-table>
-
+    <div class="text-right mt-10">
+      <el-pagination
+        layout="total, sizes, prev, pager, next, jumper"
+        :total="total"
+        :page-size.sync="searchForm.pageSize"
+        :current-page.sync="searchForm.pageNum"
+        @size-change="handleSizeChangeAll"
+        @current-change="handleCurrentChangeAll"
+      />
+    </div>
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="65%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" label-width="130px" :rules="formRules" style="padding:0 20px">
@@ -352,6 +366,7 @@ export default {
       visible: false,
       activeName: 'first',
       projectTotal: 0,
+      total: 0,
       projectForm: {
         projectName: '',
         pageNum: 1,
@@ -382,7 +397,9 @@ export default {
         deptId: '',
         projectName: '',
         orderDate: [], // 日期区间清空为数组
-        salesman: ''
+        empName: '',
+        pageSize: 10,
+        pageNum: 1
       },
       customerNameList: [
         { label: '客户A', value: '客户A' },
@@ -637,7 +654,9 @@ export default {
         deptId: '',
         projectName: '',
         orderDate: [], // 日期区间清空为数组
-        salesman: ''
+        empName: '',
+        pageSize: 10, // 每页条数
+        pageNum: 1 // 当前页码
       }
       this.getList()
     },
@@ -686,6 +705,14 @@ export default {
       }).catch(() => {
         this.$message.info('已取消删除')
       })
+    },
+    handleSizeChangeAll(val) {
+      this.searchForm.pageSize = val
+      this.getList()
+    },
+    handleCurrentChangeAll(val) {
+      this.searchForm.pageNum = val
+      this.getList()
     },
     // 标记功能
     handleExport() {

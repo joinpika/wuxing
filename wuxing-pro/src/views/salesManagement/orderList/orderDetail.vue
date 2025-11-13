@@ -123,7 +123,7 @@
             <span class="form-gray">销售流水号:</span><span class="font-high">{{ detailData.orderSerialNo }}</span>
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">业务员:</span>{{ detailData.orderCreatorName }}
+            <span class="form-gray">业务员:</span>{{ detailData.empName }}
           </el-col>
           <el-col :span="6">
             <span class="form-gray">部门:</span>{{ detailData.departmentName }}
@@ -151,7 +151,7 @@
             <span class="form-gray">收货地址:</span>{{ detailData.shippingAddress }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">开单人:</span>{{ detailData.guarantorName }}
+            <span class="form-gray">开单人:</span>{{ detailData.orderCreatorName }}
           </el-col>
           <el-col :span="6">
             <span class="form-gray">开单日期:</span>{{ detailData.orderDate }}
@@ -173,7 +173,7 @@
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12">
-            <span class="form-gray">担保人:</span>{{ detailData.needInvoice }}
+            <span class="form-gray">担保人:</span>{{ detailData.guarantorName }}
           </el-col>
           <el-col :span="12">
             <span class="form-gray">是否需要开票:</span>{{ detailData.needInvoice }}
@@ -365,28 +365,85 @@
             <div class="title-line" />
             <div>合同附件</div>
           </div>
-          <div class="mt-10 mb-10 file-form">
-            <el-button>生成合同模板</el-button>
-            <el-button>上传合同</el-button>
+
+          <el-row class="mt-10 mb-10 file-form">
+            <el-col :span="3">
+              <el-button>生成合同模板</el-button>
+            </el-col>
+            <el-col :span="6">
+              <div class="upload-container">
+                <div class="upload-label">上传合同：</div>
+                <el-upload
+                  ref="uploadPic"
+                  action="#"
+                  list-type="text"
+                  :limit="1"
+                  :http-request="filezhengImgs"
+                  :file-list="fileListzhengImgs"
+                  :on-change="handleChangezhengImgs"
+                  accept="image/jpg,image/jpeg,image/png,.doc,.pdf"
+                  :before-upload="handleBeforeUpload"
+                  :on-remove="removeImg"
+                >
+                  <el-button type="primary">
+                    上传文件
+                    <i class="el-icon-upload el-icon--right" />
+                  </el-button>
+                </el-upload>
+              </div>
+            </el-col>
+          </el-row>
+
+          <div class="contratTop">
+
+            <!-- style="flex: 1 1 0;   -->
+            <div
+              class="mt-10 mb-10"
+              style="width: 50%;
+              min-width: 0;"
+            >
+              <p>最新合同</p>
+              <el-row>
+                <el-col :span="12">
+                  <span class="form-gray">是否框架合同：</span>{{ contractTop.frameContract }}
+                </el-col>
+                <el-col :span="12">
+                  <span class="form-gray">合同编号：</span>{{ contractTop.contractNo }}
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="24">
+                  <span class="form-gray">合同附件：</span><span class="font-high">{{ contractTop.fileName }}</span>
+                </el-col>
+              </el-row>
+            </div>
+            <div
+              class="mt-10 mb-10"
+              style="width: 50%;         /* 占满剩余空间，允许压缩到 0 */
+              min-width: 0;"
+            >
+              <p>框架合同</p>
+              <el-row>
+                <el-col :span="12">
+                  <span class="form-gray">是否框架合同：</span>{{ contractTop.frameContract }}
+                </el-col>
+                <el-col :span="12">
+                  <span class="form-gray">合同编号：</span>{{ contractTop.contractNo }}
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="24">
+                  <span class="form-gray">合同附件：</span><span class="font-high">{{ contractTop.fileName }}</span>
+                </el-col>
+              </el-row>
+            </div>
           </div>
-          <div class="mt-10 mb-10">
-            <el-row>
-              <el-col :span="6">
-                <span class="form-gray">是否框架合同：</span>{{ contractTop.frameContract }}
-              </el-col>
-              <el-col :span="6">
-                <span class="form-gray">合同编号：</span>{{ contractTop.contractNo }}
-              </el-col>
-              <el-col :span="6">
-                <span class="form-gray">合同附件：</span><span class="font-high">{{ contractTop.fileName }}</span>
-              </el-col>
-            </el-row>
-          </div>
+
           <p>历史合同</p>
-          <el-table :data="tableContractData" style="width: 100%">
-            <el-table-column prop="date" align="center" label="合同" width="180" />
-            <el-table-column prop="name" align="center" label="创建时间" width="180" />
-            <el-table-column prop="address" align="center" label="创建人" />
+          <el-table :data="contractList" style="width: 100%">
+            <el-table-column prop="fileName" align="center" label="合同" />
+            <el-table-column prop="createTime" align="center" label="创建时间" />
+            <el-table-column prop="createByName" align="center" label="创建人" />
             <el-table-column prop="address" align="center" label="操作">
               <el-button type="text">下载</el-button>
               <el-button type="text">打印</el-button>
@@ -399,14 +456,14 @@
           </div>
           <el-table :data="tableContractData" style="width: 100%">
             <el-table-column type="index" align="center" label="序号" width="55" />
-            <el-table-column prop="date" align="center" label="发货单编号" width="180" />
-            <el-table-column prop="name" align="center" label="项目名称" width="180" />
-            <el-table-column prop="address" align="center" label="发货总重量/T" />
-            <el-table-column prop="address" align="center" label="已提货数量" />
-            <el-table-column prop="address" align="center" label="未提货数量" />
-            <el-table-column prop="address" align="center" label="提货状态" />
-            <el-table-column prop="address" align="center" label="发货时间" />
-            <el-table-column prop="address" align="center" label="发货人" />
+            <el-table-column prop="deliveryNo" align="center" label="发货单编号" width="180" />
+            <el-table-column prop="projectName" align="center" label="项目名称" width="180" />
+            <el-table-column prop="totalWeight" align="center" label="发货总重量/T" />
+            <el-table-column prop="pickupWeight" align="center" label="已提货重量" />
+            <el-table-column prop="unPickupWeight" align="center" label="未提货重量" />
+            <el-table-column prop="pickStatus" align="center" label="提货状态" />
+            <el-table-column prop="deliveryDate" align="center" label="发货时间" />
+            <el-table-column prop="createdBy" align="center" label="发货人" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
               <el-button type="text">发货明细</el-button>
               <el-button type="text">提货记录</el-button>
@@ -414,12 +471,67 @@
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="结算记录" name="fourth" />
-        <el-tab-pane label="开票记录" name="five" />
+        <el-tab-pane label="结算记录" name="fourth">
+          <el-table :data="settlementData" style="width: 100%">
+            <el-table-column type="index" align="center" label="序号" width="55" />
+            <el-table-column prop="settleId" align="center" label="结算单编号" width="180" />
+            <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
+            <el-table-column prop="productType" align="center" label="品种" />
+            <el-table-column prop="material" align="center" label="库存材质" />
+            <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+            <el-table-column prop="specification" align="center" label="规格" />
+            <el-table-column prop="length" align="center" label="米数" />
+            <el-table-column prop="steelMill" align="center" label="钢厂" />
+            <el-table-column prop="warehouse" align="center" label="仓库" />
+            <el-table-column prop="settleQuantity" align="center" label="结算件数" />
+            <el-table-column prop="settleWeight" align="center" label="结算重量/T" />
+            <el-table-column prop="saleUnitPrice" align="center" label="销售单价" />
+            <el-table-column prop="deliveryDetailId" align="center" label="发货编号" />
+            <el-table-column prop="deliveryTime" align="center" label="发货时间" />
+          </el-table>
+        </el-tab-pane>
+        <el-tab-pane label="开票记录" name="five">
+          <el-table :data="recordData" style="width: 100%">
+            <el-table-column type="index" align="center" label="序号" width="55" />
+            <el-table-column prop="settleId" align="center" label="结算单编号" width="180" />
+            <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
+            <el-table-column prop="productCategory" align="center" label="品种" />
+            <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
+            <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+            <el-table-column prop="specification" align="center" label="规格" />
+            <el-table-column prop="length" align="center" label="米数" />
+            <el-table-column prop="steelMill" align="center" label="钢厂" />
+            <el-table-column prop="warehouseName" align="center" label="仓库" />
+            <el-table-column prop="settleQuantity" align="center" label="结算件数" />
+            <el-table-column prop="settleWeight" align="center" label="结算重量/T" />
+            <el-table-column prop="settlementAmount" align="center" label="结算总金额" />
+            <el-table-column prop="invoiceUnitPrice" align="center" label="本次开票单价" />
+            <el-table-column prop="invoiceTotalAmount" align="center" label="开票总金额" />
+            <el-table-column prop="settleUnitPrice" align="center" label="销售单价" />
+            <el-table-column prop="settlementAmount" align="center" label="运价单价" />
+            <el-table-column prop="createdTime" align="center" label="开票时间" />
+          </el-table>
+        </el-tab-pane>
         <el-tab-pane label="订单变更记录" name="six" />
         <el-tab-pane label="客户滞纳金" name="seven" />
         <el-tab-pane label="业务员滞纳金" name="eight" />
-        <el-tab-pane label="销售退货" name="nine" />
+        <el-tab-pane label="销售退货" name="nine">
+          <el-table :data="rejectData" style="width: 100%">
+            <el-table-column prop="returnNo" align="center" label="退货申请单号" width="180" />
+            <el-table-column prop="settleId" align="center" label="关联结算单号" width="180" />
+            <el-table-column prop="customerName" align="center" label="客户名称" />
+            <el-table-column prop="projectName" align="center" label="项目名称" />
+            <el-table-column prop="contractMaterial" align="center" label="状态" />
+            <el-table-column prop="totalReturnAmount" align="center" label="退货总金额" />
+            <el-table-column prop="totalFreightAmount" align="center" label="运费金额" />
+            <el-table-column prop="returnReason" align="center" label="原因备注" />
+            <el-table-column prop="createdBy" align="center" label="发起人" />
+            <el-table-column prop="createdTime" align="center" label="发起时间" />
+            <el-table-column label="操作" align="center" width="200" fixed="right">
+              <el-button type="text">查看</el-button>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
       </el-tabs>
     </div>
 
@@ -458,8 +570,15 @@
 </template>
 
 <script>
+import { uploadFile } from '@/api/upload.js'
+
+import { addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
+import { listSalesReturn } from '@/api/bus/salesReturn.js'
+import { listSalesSettleDetail } from '@/api/bus/salesSettleDetail.js'
+import { listSalesDelivery } from '@/api/bus/salesDelivery.js'
+import { listSalesInvoiceProduct } from '@/api/bus/salesInvoiceProduct.js'
 import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
@@ -468,7 +587,14 @@ import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 export default {
   data() {
     return {
+      dialogForm: {
+        fileContract: ''
+      },
+      settlementData: [],
+      fileListzhengImgs: [],
+      recordData: [],
       contractTop: {},
+      contractList: [],
       addedItems: [],
       detailData: {},
       headerInfo: {},
@@ -563,29 +689,141 @@ export default {
         weight: '1000kg',
         amount: '10000元'
       }, {
-      }]
+      }],
+      // 历史合同
+      restContracts: []
     }
   },
   created() {
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.id)
-    this.getOrderContract({ id: this.projectId })
   },
   methods: {
-    // 获取合同信息
+    // 获取销售退货
+    getSaleReject(params) {
+      listSalesReturn(params).then(res => {
+        console.log('获取销售退货res :>> ', res)
+        if (res.code === 200) {
+          this.rejectData = res.rows
+          console.log('111 :>> ')
+        }
+      })
+    },
+    // 获取开票记录
+    getDeliveryRecord(params) {
+      listSalesInvoiceProduct(params).then(res => {
+        console.log('获取开票记录res :>> ', res)
+        if (res.code === 200) {
+          this.recordData = res.rows
+          console.log('111 :>> ')
+        }
+      })
+    },
+    // 获取发货记录
+    getDeliveryRecord(params) {
+      listSalesDelivery(params).then(res => {
+        console.log('获取发货记录res :>> ', res)
+        if (res.code === 200) {
+          this.tableContractData = res.rows
+          console.log('111 :>> ')
+        }
+      })
+    },
+    // 获取结算单记录
+    getSettlementData(params) {
+      listSalesSettleDetail(params).then(res => {
+        console.log('获取结算单记录res :>> ', res)
+        if (res.code === 200) {
+          this.settlementData = res.rows
+          console.log('111 :>> ')
+        }
+      })
+    },
+    // 添加合同
+    addContract() {
+      const params = {
+        deptId: this.headerInfo.deptId,
+        customerId: this.headerInfo.customerId, // 客户id
+        orderId: this.projectId, // 销售订单id
+        frameContract: 0, // 是否框架合同
+        fileName: this.dialogForm.fileContract // 文件id
+        // effectiveDate: this.dialogForm.effectiveDate,
+        // expirationDate: this.dialogForm.expirationDate,
+        // introduction: this.dialogForm.introduction,
+        // contractNo: this.dialogForm.contractNo
+
+      }
+      console.log('1111', params)
+      addBusSalesOrderContract(params).then(res => {
+        console.log('新增合同res :>> ', res)
+        if (res.code === 200) {
+          this.$message.success('新增成功')
+          this.getOrderContract({ orderId: this.id })
+        }
+      })
+    },
+    // 提交合同
+    submitForm() {
+      this.dialogVisible = false
+      const params = {
+        orderId: this.id,
+        fileContract: this.dialogForm.fileContract
+      }
+      addBusSalesOrderContract(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('添加合同成功')
+          this.getOrderContract({ orderId: this.id })
+        }
+      })
+    },
+    // 上传打款凭证
+    filezhengImgs() {
+      const formdata = new FormData()
+      if (this.fileListzhengImgs.length !== 0) {
+        formdata.append('file', this.fileListzhengImgs[0].raw)
+        uploadFile(formdata).then(res => {
+          if (res.code === 200) {
+            this.$message({
+              type: 'success',
+              message: '上传成功'
+            })
+            this.dialogForm.fileContract = res.data
+            this.addContract()
+          } else {
+            this.$message({
+              type: 'error',
+              message: '上传失败'
+            })
+          }
+        })
+      }
+    },
+    // 判断上传的是否为图片
+    handleBeforeUpload(file) {
+      console.log('上传文件:', file)
+    },
+    removeImg() {
+      this.dialogForm.fileContract = ''
+    },
+    handleChangezhengImgs(file, fileList) {
+      const newFileList = fileList.slice(-1)
+      this.fileListzhengImgs = newFileList
+    },
+    // 获取全部合同信息
     getOrderContract(params) {
-      console.log('params :>> ', params)
       return listBusSalesOrderContract(params).then(res => {
         console.log('合同res :>> ', res)
         if (res.code === 200) {
           console.log('合同信息 :>> ', res.rows)
           if (res.rows.length > 0) {
+            this.contractList = res.rows
             this.contractTop = res.rows[0]
-          } else if (res.rows.length > 1) {
-            [this.contractTop, ...this.restContracts] = res.rows
-            console.log('合同头', this.contractTop)
-            console.log('其余合同', this.restContracts)
+
+          // } else if (res.rows.length > 1) {
+          //   [this.contractTop, ...this.restContracts] = res.rows
+          //   console.log('合同头', this.contractTop)
+          //   console.log('其余合同', this.restContracts)
           } else {
             this.restContracts = [] // 只有一条就置空
           }
@@ -643,6 +881,16 @@ export default {
       // 处理返回的数据
       const data = res.rows[0]
       console.log('订单详情data :>> ', data)
+
+      // 订单主表
+      this.headerInfo = {
+        deptId: data.deptId, // 本方单位id
+        deptName: data.deptName, // 本方公司
+        customerName: data.customerName, // 客户名称
+        customerId: data.customerId, // 客户id
+        projectName: data.projectName// 项目名称
+
+      }
       this.projectId = data.id
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
@@ -656,7 +904,7 @@ export default {
         deptName: data.deptName, // 本方单位
         projectName: data.projectName, // 项目名称
         orderDate: data.orderDate, // 开单日期
-        orderCreatorName: data.orderCreatorName// 业务员
+        empName: data.empName// 业务员
       }
       const financeOrder = await this.getOrderFinance(paramDetail)
       console.log('financeOrder :>> ', financeOrder)
@@ -674,13 +922,6 @@ export default {
       const saleData = await this.getSalesOrder(data.id)
       console.log('saleData :>> ', saleData)
 
-      // 订单主表
-      this.headerInfo = {
-        deptName: data.deptName, // 本方公司
-        customerName: data.customerName, // 客户名称
-        projectName: data.projectName// 项目名称
-
-      }
       this.financialSummary = {
         orderNoDeliveryAmount: finance.orderNoDeliveryAmount, // 已下单未发货
         deliveryNoSettledAmount: finance.deliveryNoSettledAmount, // 已发货未结算
@@ -709,9 +950,9 @@ export default {
       }
       this.detailData = {
         orderSerialNo: data.orderSerialNo, // 销售流水号
-        orderCreatorName: data.orderCreatorName, // 业务员
+        empName: data.empName, // 业务员
         departmentName: data.departmentName, // 部门
-        guarantorName: data.guarantorName, // 开单人
+        orderCreatorName: data.orderCreatorName, // 开单人
         orderDate: data.orderDate, // 开单日期
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
@@ -720,7 +961,7 @@ export default {
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
-        customerName: data.customerName // 担保人
+        guarantorName: data.guarantorName // 担保人
         // 附件
 
       }
@@ -759,6 +1000,18 @@ export default {
     },
     handleClick(tab, event) {
       console.log(tab, event)
+      // 当切换到合同信息标签页时，加载合同数据
+      if (tab.name === 'second' && this.projectId) {
+        this.getOrderContract({ id: this.projectId })
+      } else if (tab.name === 'third' && this.projectId) {
+        this.getDeliveryRecord({ id: this.projectId })
+      } else if (tab.name === 'fourth') {
+        const param = {
+          customerId: this.headerInfo.customerId, // 客户id
+          salesOrderId: this.projectId// 订单id
+        }
+        this.getSettlementData(param)
+      }
     },
     // 选中自有库存行变化
     handleOwnedSelectionChange(val) {
@@ -784,10 +1037,8 @@ export default {
     },
     handleClose() {
       this.dialogVisible = false
-    },
-    submitForm() {
-      console.log('first')
     }
+
   }
 }
 </script>
@@ -896,6 +1147,11 @@ export default {
   align-items: center;
   margin-top: 20px;
 }
+.contratTop{
+  display: flex;
+  gap:20px;
+  width: 100%;
+}
 
 .ship-item {
   margin: 10px 0;
@@ -921,7 +1177,11 @@ export default {
   display: flex;
 }
 
-.file-form {
-  display: flex;
+.file-form .el-button {
+  white-space: normal;
 }
+
+ .upload-container {
+   display: flex;
+ }
 </style>

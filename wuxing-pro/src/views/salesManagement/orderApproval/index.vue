@@ -75,7 +75,7 @@
         </div>
         <div class="detail-item">
           <span class="label">业务员：</span>
-          <span class="value">{{ detailData.orderCreatorName }}</span>
+          <span class="value">{{ detailData.empName }}</span>
         </div>
         <div class="detail-item">
           <span class="label">部门：</span>
@@ -83,7 +83,7 @@
         </div>
         <div class="detail-item">
           <span class="label">开单人：</span>
-          <span class="value">{{ detailData.guarantorName }}</span>
+          <span class="value">{{ detailData.orderCreatorName }}</span>
         </div>
         <div class="detail-row">
           <div class="detail-item">
@@ -126,7 +126,7 @@
         <div class="detail-row">
           <div class="detail-item">
             <span class="label">担保人：</span>
-            <span class="value">{{ detailData.needInvoice }}</span>
+            <span class="value">{{ detailData.guarantorName }}</span>
           </div>
         </div>
         <div class="detail-item">
@@ -367,9 +367,9 @@ export default {
       }
       this.detailData = {
         orderSerialNo: data.orderSerialNo, // 销售流水号
-        orderCreatorName: data.orderCreatorName, // 业务员
+        empName: data.empName, // 业务员
         departmentName: data.departmentName, // 部门
-        guarantorName: data.guarantorName, // 开单人
+        orderCreatorName: data.orderCreatorName, // 开单人
         orderDate: data.orderDate, // 开单日期
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
@@ -378,7 +378,7 @@ export default {
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
-        customerName: data.customerName // 担保人
+        guarantorName: data.guarantorName // 担保人
         // 附件
 
       }
