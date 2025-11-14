@@ -50,28 +50,27 @@
                 :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="index" label="序号" width="55" align="center" />
                 <el-table-column prop="deliveryNo" align="center" label="发货编号" width="170" />
-                <el-table-column prop="deliveryDate" align="center" label="发货时间" width="170" />
+                <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
                 <el-table-column prop="productType" align="center" label="品种" width="120" />
-                <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
+                <el-table-column prop="material" align="center" label="库存材质" width="120" />
                 <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
                 <el-table-column prop="specification" align="center" label="规格" width="100" />
                 <el-table-column prop="length" align="center" label="米数" width="100" />
-                <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
-                <el-table-column prop="warehouseName" align="center" label="仓库" width="120" />
+                <el-table-column prop="steelMill" align="center" label="钢厂" width="120" />
+                <el-table-column prop="warehouse" align="center" label="仓库" width="120" />
                 <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="100" />
                 <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="100" />
-                <el-table-column prop="settledQuantity" align="center" label="本次结算件数" width="140" />
-                <el-table-column prop="settledWeight" align="center" label="本次结算重量/T" width="140" />
+                <el-table-column prop="settleQuantity" align="center" label="本次结算件数" width="140" />
+                <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" width="140" />
                 <el-table-column prop="settleUnitPrice" align="center" label="结算单价" width="100" />
-                <el-table-column prop="" align="center" label="结算总价" width="120" />
-                <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="120" />
-                <el-table-column prop="salesAmount" align="center" label="销售总价" fixed="right" width="120" />
+                <el-table-column prop="settlementAmount" align="center" label="结算总价" width="120" />
+                <el-table-column prop="salesUnitPrice" align="center" fixed="right" label="销售单价" width="120" />
             </el-table>
         </div>
     </div>
 </template>
 <script>
-import { listSalesSettleDetail } from '@/api/bus/salesSettleDetail.js'
+import { listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesSettle } from '@/api/bus/salesSettle.js'
 import { listOurCompanyAll, listCustomerAll, listProjectAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue';
@@ -144,9 +143,9 @@ export default {
         },
         getSubJs() {
             let params = {
-                settleId: this.id
+                id: this.id
             }
-            listSalesSettleDetail(params).then(res => {
+            listDetailBySettleId(params).then(res => {
                 console.log(res, '========结算明细副详情')
                 if (res.code == 200) {
                     this.tableData = res.rows

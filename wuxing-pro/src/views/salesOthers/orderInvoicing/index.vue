@@ -28,7 +28,7 @@
             <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column prop="companyName" align="center" label="本方公司" />
-                <el-table-column prop="customerName" align="center" label="客户名称" />
+                <el-table-column prop="companyName" align="center" label="客户名称" />
                 <el-table-column prop="settlementAmount" align="center" label="已结算金额" />
                 <el-table-column prop="invoiceAmount" align="center" label="已开票金额" />
                 <el-table-column prop="unInvoiceAmount" align="center" label="未开票金额" />

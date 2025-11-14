@@ -9,6 +9,15 @@ export function listSalesSettleDetail(query) {
   })
 }
 
+// 根据结算单id 查询结算明细列表
+export function listDetailBySettleId(query) {
+  return request({
+    url: '/bus/salesSettleDetail/listBySettle',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询结算明细详细
 export function getSalesSettleDetail(id) {
   return request({
