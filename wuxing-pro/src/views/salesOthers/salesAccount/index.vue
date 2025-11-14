@@ -11,14 +11,14 @@
                     </el-select>
                 </el-form-item>
                 <el-form-item label="项目名称：">
-                    <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable
+                    <el-select v-model="searchForm.projectId" placeholder="请输入查询" class="form-input" clearable
                         filterable :remote="true" :remote-method="remoteMethod" :loading="loading">
                         <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
                             :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="结算时间：">
-                    <el-date-picker v-model="searchForm.settlementDate" type="date" value-format="yyyy-MM-dd"
+                    <el-date-picker v-model="searchForm.settleDate" type="date" value-format="yyyy-MM-dd"
                         placeholder="请选择" class="form-input" />
                 </el-form-item>
                 <el-form-item>
@@ -28,7 +28,7 @@
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" @click="handleSettlement">发起结算</el-button>
+            <el-button type="primary" icon="el-icon-plus" @click="handleSettlement">发起结算</el-button>
             <el-button type="primary" @click="handleRedSettlement">登记红字结算单</el-button>
             <el-button type="primary" @click="handleReturn">发起退货</el-button>
         </div>
@@ -36,16 +36,20 @@
             <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange"
                 :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column prop="settlementNo" align="center" label="结算单编号" width="190" />
+                <el-table-column prop="settlNo" align="center" label="结算单编号" width="190" />
                 <el-table-column prop="customerName" align="center" label="客户名称" width="100" />
                 <el-table-column prop="projectName" align="center" label="项目名称" width="150" />
-                <el-table-column prop="settlementDate" align="center" label="结算时间" width="170" />
-                <el-table-column prop="settlementWeight" align="center" label="结算重量" width="120" />
-                <el-table-column prop="settlementAmount" align="center" label="结算总金额" width="100" />
-                <el-table-column prop="settlementType" align="center" label="类型" />
-                <el-table-column prop="relatedDocument" align="center" label="关联单据" width="150" />
-                <el-table-column prop="initiator" align="center" label="结算发起人" width="100" />
-                <el-table-column prop="salesNo" align="center" label="订单编号" width="190" />
+                <el-table-column prop="settleDate" align="center" label="结算时间" width="170" />
+                <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" />
+                <el-table-column prop="settleAmount" align="center" label="结算总金额" width="100" />
+                <el-table-column prop="settleType" align="center" label="类型">
+                    <template slot-scope="scope">
+                        {{ scope.row.settleType === 1 ? '蓝字结算' : '红字结算' }}
+                    </template>
+                </el-table-column>
+                <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="150" />
+                <el-table-column prop="initiatorName" align="center" label="结算发起人" width="100" />
+                <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="190" />
                 <el-table-column label="操作" fixed="right" align="center" width="200">
                     <template slot-scope="scope">
                         <el-button @click="handleDetail(scope.row)" type="text">查看</el-button>
@@ -62,7 +66,7 @@
         </div>
 
         <el-drawer title="结算明细" :visible.sync="drawer" :direction="direction" :before-close="handleClose" size="91%">
-            <account-detail />
+            <account-detail :id="detailId" />
         </el-drawer>
 
         <el-drawer title="结算编辑" :visible.sync="drawerEdit" :direction="direction" :before-close="handleCloseEdit"
@@ -80,6 +84,7 @@ import accountEdit from './component/accountEdit.vue';
 import redSheet from './component/redSheet.vue';
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listSalesSettle } from '@/api/bus/salesSettle.js'
 export default {
     components: {
         accountDetail,
@@ -90,22 +95,17 @@ export default {
         return {
             labelWith: '100px',
             searchForm: {
-                customerName: '',
-                projectName: '',
-                settlementDate: '',
+                customerId: null,
+                projectId: null,
+                settleDate: '',
                 pageNum: 1,
                 pageSize: 10,
             },
+            detailId: null,
             customerOptions: [],
             projectOptions: [],
             loading: false,
-            tableData: [
-                { settlementNo: 'JS20230701001', customerName: '客户名称1', projectName: '项目名称1', settlementDate: '2023-07-01', settlementWeight: 1000, settlementAmount: 50000, settlementType: '正常结算', relatedDocument: '单据001', initiator: '张三', salesNo: 'SO20230630001' },
-                { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
-                { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
-                { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
-                { settlementNo: 'JS20230701002', customerName: '客户名称2', projectName: '项目名称2', settlementDate: '2023-07-02', settlementWeight: 2000, settlementAmount: 100000, settlementType: '红字结算', relatedDocument: '单据002', initiator: '李四', salesNo: 'SO20230630002' },
-            ],
+            tableData: [],
             total: 0,
             selectList: [],
             drawer: false,
@@ -114,12 +114,18 @@ export default {
         };
     },
     created() {
-        // this.getList()
+        this.getList()
         this.getCustomerList()
     },
     methods: {
         getList() {
-
+            listSalesSettle(this.searchForm).then(res => {
+                console.log(res, '========订单结算单主列表')
+                if (res.code == 200) {
+                    this.tableData = res.rows || []
+                    this.total = res.total || 0
+                }
+            })
         },
         getCustomerList() {
             listCustomerAll().then(res => {
@@ -157,11 +163,11 @@ export default {
         },
         handleReset() {
             this.searchForm = {
-                customerName: '',
-                projectName: '',
-                settlementDate: '',
+                customerId: null,
+                projectId: null,
+                settleDate: '',
                 pageNum: 1,
-                pageSize: 10
+                pageSize: 10,
             };
             this.getList()
         },
@@ -202,11 +208,15 @@ export default {
         },
         // 发起退货逻辑
         handleReturn() {
-
+            this.$message({
+                message: '功能开发中',
+                type: 'warning'
+            })
         },
         // 查看详情逻辑 
         handleDetail(row) {
             console.log(row)
+            this.detailId = row.id
             this.drawer = true
         },
         // 变更逻辑

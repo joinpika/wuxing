@@ -20,7 +20,7 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleAdd" class="form-btn">新增</el-button>
+      <el-button type="primary" @click="handleAdd" icon="el-icon-plus" class="form-btn">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->

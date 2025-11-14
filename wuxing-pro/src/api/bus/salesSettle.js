@@ -51,3 +51,12 @@ export function delSalesSettle(id) {
     method: 'delete'
   })
 }
+
+// 新增结算-未发货待结算单
+export function unSettleList(query) {
+  return request({
+    url: '/bus/salesDeliveryDetail/unSettleList',
+    method: 'get',
+    params: query
+  })
+}
