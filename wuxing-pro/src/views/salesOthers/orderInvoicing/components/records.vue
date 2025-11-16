@@ -14,8 +14,7 @@
     </div>
 </template>
 <script>
-import { listSalesInvoice } from '@/api/bus/salesInvoice.js'
-
+import { listSalesInvoice,listSalesInvoiceDetail } from '@/api/bus/salesInvoice.js'
 export default {
     props: {
         rowData: {
@@ -30,8 +29,8 @@ export default {
     },
     created() {
         console.log(this.rowData, '========开票记录3333')
-        listSalesInvoice({ companyId: this.rowData.companyId, deptId: this.rowData.deptId }).then(res => {
-            console.log(res, '========开票记录')
+        listSalesInvoice({ companyId: this.rowData.customerId, deptId: this.rowData.deptId }).then(res => {
+            console.log(res, '========开票记录777')
             if (res.code === 200) {
                 this.tableData = res.rows || []
             }
@@ -39,15 +38,19 @@ export default {
     },
     methods: {
         handleEdit(row){
-            // this.$router.push({
-            //     path: '/salesOthers/orderInvoicing/recordsDetail',
-            //     query: {
-            //         id: row.id
-            //     }
-            // })
-            console.log(this.$parent, '========99099099009')
-            // this.$parent.paneName = "second"
-
+            // // 通过父组件切换到同级的recordsDetail组件
+            // if (this.$parent) {
+            //     // 存储当前选中行的数据，供详情页使用
+            //     this.$parent.selectedInvoiceRecord = row;
+            //     // 切换到"开票产品明细"标签页
+            //     this.$parent.activeName = 'second';
+            // }
+            listSalesInvoiceDetail({ invoiceId: row.id }).then(res => {
+                console.log(res, '========开票产品明细')
+                if (res.code == 200) {
+                    this.$parent.selectedInvoiceRecord.products = res.rows || []
+                }
+            })
         },
     },
 };

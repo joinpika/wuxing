@@ -42,3 +42,12 @@ export function delSalesInvoice(id) {
     method: 'delete'
   })
 }
+
+// 开票产品明细
+export function listSalesInvoiceDetail(query) {
+  return request({
+    url: '/bus/salesInvoiceProduct/listByParam',
+    method: 'get',
+    params: query
+  })
+}
