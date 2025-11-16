@@ -27,9 +27,9 @@
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column prop="companyName" align="center" label="本方公司" />
-                <el-table-column prop="companyName" align="center" label="客户名称" />
-                <el-table-column prop="settlementAmount" align="center" label="已结算金额" />
+                <el-table-column prop="deptName" align="center" label="本方公司" />
+                <el-table-column prop="customerName" align="center" label="客户名称" />
+                <el-table-column prop="settleAmount" align="center" label="已结算金额" />
                 <el-table-column prop="invoiceAmount" align="center" label="已开票金额" />
                 <el-table-column prop="unInvoiceAmount" align="center" label="未开票金额" />
                 <el-table-column align="center" label="操作" width="190">
@@ -49,12 +49,13 @@
 
         <el-drawer title="开票记录" :visible.sync="drawerRecord" :direction="direction" :before-close="handleClose"
             size="91%">
-            <invoice ref="invoiceRef" />
+            <invoice ref="invoiceRef" :rowData="rowData" />
         </el-drawer>
     </div>
 </template>
 <script>
 import invoice from './components/invoice.vue'
+import { salesBillList } from '@/api/bus/salesInvoiceBill.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 export default {
     components: {
@@ -72,51 +73,17 @@ export default {
             total: 0,
             customerOptions: [],
             companyOptions: [],
-            tableData: [
-                {
-                    companyName: '公司A',
-                    customerName: '客户A',
-                    settlementAmount: '100000',
-                    invoiceAmount: '60000',
-                    unInvoiceAmount: '40000'
-                },
-                {
-                    companyName: '公司B',
-                    customerName: '客户B',
-                    settlementAmount: '200000',
-                    invoiceAmount: '150000',
-                    unInvoiceAmount: '50000'
-                },
-                {
-                    companyName: '公司B',
-                    customerName: '客户B',
-                    settlementAmount: '200000',
-                    invoiceAmount: '150000',
-                    unInvoiceAmount: '50000'
-                },
-                {
-                    companyName: '公司B',
-                    customerName: '客户B',
-                    settlementAmount: '200000',
-                    invoiceAmount: '150000',
-                    unInvoiceAmount: '50000'
-                },
-                {
-                    companyName: '公司B',
-                    customerName: '客户B',
-                    settlementAmount: '200000',
-                    invoiceAmount: '150000',
-                    unInvoiceAmount: '50000'
-                },
-            ],
+            tableData: [],
             direction: 'rtl',
             drawerRecord: false,
             isDisabled: false,
+            rowData: {}
         };
     },
     created() {
         this.getCompanyList()
         this.getCustomerList()
+        this.getList()
     },
     methods: {
         getCompanyList() {
@@ -136,6 +103,13 @@ export default {
             })
         },
         getList() {
+            salesBillList(this.searchForm).then(res => {
+                console.log(res, '========销售开票列表')
+                if (res.code == 200) {
+                    this.tableData = res.rows
+                    this.total = res.total
+                }
+            })
             console.log(this.searchForm);
         },
         handleReset() {
@@ -159,11 +133,12 @@ export default {
             this.$router.push({
                 path: '/salesOthers/registration',
                 query: {
-                    // id: row.id
+                    row: JSON.stringify(row)
                 }
             })
         },
         handleRecord(row) {
+            this.rowData = row
             this.drawerRecord = true
         },
         handleClose(done) {

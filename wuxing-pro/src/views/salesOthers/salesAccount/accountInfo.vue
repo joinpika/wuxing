@@ -350,6 +350,7 @@ export default {
                     deliveryReceipt: this.settleForm.deliveryReceipt,
                     salesDeliveryId: 2,    // 发货单号（对接发货单主表）
                     settleType:1,   // 默认蓝字结算
+
                 },
                 details: []
             }
@@ -371,6 +372,7 @@ export default {
                     settlementWeight: Number(item.settledWeight),
                     settlementAmount: Number(item.freightTotal),
                     salesOrderItemId: Number(item.salesOrderItemId),
+                    salesOrderId:item.salesOrderId
                 })
             })
             console.log(params, '======params')

@@ -4,7 +4,7 @@
         <div class="form-function">
             <el-tabs v-model="activeName" @tab-click="handleClick">
                 <el-tab-pane label="开票记录" name="first">
-                    <records />
+                    <records :rowData="rowData" />
                 </el-tab-pane>
                 <el-tab-pane label="开票产品明细" name="second">
                     <records-detail />
@@ -18,7 +18,14 @@
 <script>
 import records from './records.vue'
 import recordsDetail from './recordsDetail.vue'
+
 export default {
+    props: {
+        rowData: {
+            type: Object,
+            default: () => { }
+        }
+    },
     components: {
         records,
         recordsDetail
@@ -28,10 +35,15 @@ export default {
             activeName: 'first'
         };
     },
+    created() {
+        console.log(this.rowData, '========开票记录')
+      
+    },
     methods: {
         handleClick(tab, event) {
             console.log(tab, event);
-        }
+        },
+
     },
 }
 

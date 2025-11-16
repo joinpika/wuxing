@@ -52,6 +52,7 @@
     </div>
 </template>
 <script>
+import { listSalesInvoiceProduct } from '@/api/bus/salesInvoice.js'
 export default {
     data() {
         return {
@@ -61,6 +62,7 @@ export default {
                 projectName: '',
                 salesOrderNo: ''
             },
+            labelWidth: '120px',
             tableData: [
                 {
                     salesOrderNo: '结算单A',
@@ -114,6 +116,14 @@ export default {
 
 
         }
+    },
+    created(){
+        // listSalesInvoiceProduct({ invoiceId: this.rowData.id }).then(res => {
+        //     console.log(res, '========销售开票商品列表')
+        //     if (res.code == 200) {
+        //         this.tableData = res.rows
+        //     }
+        // })
     },
     methods: {
         getList() {

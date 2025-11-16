@@ -3,33 +3,33 @@
     <div class="container">
         <div class="form-table">
             <h4 class="mb-10">开票信息</h4>
-            <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
+            <el-form :inline="true" :model="billsForm" :label-width="labelWidth">
                 <el-form-item label="本方单位：">
                     <!-- disabled -->
-                    <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable>
+                    <el-select v-model="billsForm.deptId" placeholder="请选择" class="form-input" clearable>
                         <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                             :value="item.deptId" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="客户名称：">
                     <!-- disabled -->
-                    <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+                    <el-select v-model="billsForm.companyId" placeholder="请选择" class="form-input">
                         <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
                             :value="item.id">
                         </el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="发票抬头：">
-                    <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input" />
+                    <el-input v-model="billsForm.invoiceTitle" placeholder="请输入" class="form-input" />
                 </el-form-item>
                 <el-form-item label="税号：">
-                    <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input" />
+                    <el-input v-model="billsForm.taxNumber" placeholder="请输入" class="form-input" />
                 </el-form-item>
                 <el-form-item label="开户行：">
-                    <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input" />
+                    <el-input v-model="billsForm.bankName" placeholder="请输入" class="form-input" />
                 </el-form-item>
                 <el-form-item label="银行账户：">
-                    <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input" />
+                    <el-input v-model="billsForm.bankAccount" placeholder="请输入" class="form-input" />
                 </el-form-item>
             </el-form>
             <div class="form-desc">
@@ -79,20 +79,20 @@
             <div class="mt-10 mb-10">
                 <el-button @click="onAdd">新增一项</el-button>
             </div>
-            <el-table :data="shipData" style="width: 100%" show-summary :header-cell-style="{ background: '#f5f7fa' }">
+            <el-table :data="billsData" style="width: 100%" :header-cell-style="{ background: '#f5f7fa' }">
                 <el-table-column label="发票号" align="center" prop="">
                     <template slot-scope="scope">
-                        <el-input v-model="scope.row.invoiceNo" placeholder="请输入" class="form-input" />
+                        <el-input v-model="scope.row.invoiceNumber" placeholder="请输入" class="form-input" />
                     </template>
                 </el-table-column>
                 <el-table-column label="发票金额" align="center" prop="">
                     <template slot-scope="scope">
-                        <el-input v-model="scope.row.invoiceNo" placeholder="请输入" class="form-input" />
+                        <el-input v-model="scope.row.invoiceAmount" placeholder="请输入" class="form-input" />
                     </template>
                 </el-table-column>
                 <el-table-column label="附件" align="center" width="130" prop="">
                     <template slot-scope="scope">
-                        <single-upload v-model="scope.row.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+                        <single-upload v-model="scope.row.attachmentId" accept=".jpg,.jpeg,.png,.pdf" />
                     </template>
                 </el-table-column>
                 <el-table-column label="操作" align="center" fixed="right">
@@ -103,44 +103,182 @@
             </el-table>
         </div>
         <div class="form-function">
+            <el-tabs v-model="activeName" @tab-click="handleClick">
+                <el-tab-pane label="产品明细" name="first">
+                    <el-form :inline="true" :model="productsForm" class="demo-form-inline" :label-width="labelWidth">
+                        <!-- <el-form-item label="销售订单：">
+                            <el-input v-model="productsForm.orderNo" placeholder="请输入" class="form-input" />
+                        </el-form-item> -->
+                        <el-form-item label="销售订单编号：" prop="salesOrderId">
+                            <!-- :disabled="isDisabled" -->
+                            <el-select v-model="productsForm.salesOrderId" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
+                                    :value="item.id" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="结算时间：">
+                            <el-date-picker v-model="productsForm.settleDate" type="daterange" range-separator="-"
+                                value-format="yyyy-MM-dd" placeholder="请选择" start-placeholder="开始日期"
+                                end-placeholder="结束日期" class="form-input" />
+                        </el-form-item>
+                        <el-form-item label="结算单号：">
+                            <el-input v-model="productsForm.settleNo" placeholder="请输入" class="form-input" />
+                        </el-form-item>
+                        <el-form-item label="品种：">
+                            <el-select v-model="productsForm.productCategory" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in productTypeList" :key="item.value" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="材质：">
+                            <el-select v-model="productsForm.inventoryMaterial" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in materialList" :key="item.value" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="规格：">
+                            <el-select v-model="productsForm.specification" placeholder="请选择" class="form-input">
+                                <el-option v-for="item in guigeList" :key="item.value" :label="item.label"
+                                    :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                    </el-form>
+                    <div class="mt-10 mb-10">
+                        <el-button type="primary" @click="handleExport">导出</el-button>
+                        <el-button type="primary" @click="handleImport">导入开票</el-button>
+                    </div>
+                    <div class="form-table">
+                        <!-- 不开票状态不让选择，不让编辑 -->
+                        <el-table :data="productsData" show-summary style="width: 100%;margin:10px 0 80px;"
+                            :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
+                            <el-table-column width="60" align="center" type="selection" />
+                            <el-table-column label="品种" align="center" prop="productType" />
+                            <el-table-column label="库存材质" align="center" prop="material" />
+                            <el-table-column label="合同材质" align="center" prop="contractMaterial" />
+                            <el-table-column label="规格" align="center" prop="specification" />
+                            <el-table-column label="米数" align="center" prop="length" />
+                            <el-table-column label="钢厂" align="center" prop="steelMill" />
+                            <el-table-column label="仓库" align="center" prop="warehouse" />
+                            <el-table-column label="结算件数" align="center" prop="settleQuantity" />
+                            <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
+                            <el-table-column label="本次开票单价" align="center" prop="invoiceUnitPrice" width="150">
+                                <template slot-scope="scope">
+                                    <el-input v-model="scope.row.invoiceUnitPrice" placeholder="请输入"
+                                        @input="handleInvoiceUnitPriceChange(scope.row)" />
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="开票总金额" align="center" prop="invoiceAmount" width="150">
+                                <template slot-scope="scope">
+                                    {{ scope.row.invoiceAmount || 0 }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="销售单价" align="center" prop="saleUnitPrice" />
+                            <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
+                            <el-table-column label="运价单价" align="center" prop="freightUnitPrice" />
+                            <el-table-column label="运价总价" align="center" prop="freightTotal" />
+                            <el-table-column label="是否开票" align="center" prop="needInvoice" fixed="right" width="150">
+                                <template slot-scope="scope">
+                                    <span>{{ scope.row.isInvoice == 1 ? '是' : '否' }}</span>
+                                </template>
+                            </el-table-column>
 
-
-        </div>
-        <div class="form-table">
-            <el-button type="primary" @click="handleAdd">加入发货</el-button>
-            <el-table :data="unshipData" style="width: 100%;margin:10px 0 80px;"
-                :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
-                <el-table-column width="60" align="center" type="selection" />
-                <el-table-column label="品种" align="center" prop="productType" />
-                <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
-                <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-                <el-table-column label="规格" align="center" prop="specifications" />
-                <el-table-column label="米数" align="center" prop="length" />
-                <el-table-column label="钢厂" align="center" prop="steelMill" />
-                <el-table-column label="仓库" align="center" prop="warehouse" />
-                <el-table-column label="订单件数" align="center" prop="quantity" />
-                <el-table-column label="订单总重量/T" align="center" prop="totalWeight" width="150" />
-                <el-table-column label="库存重量" align="center" prop="availableWeight" width="150" />
-                <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
-                <el-table-column label="未发货重量" align="center" prop="unshippedWeight" width="150" />
-            </el-table>
-            <div class="text-right mt-10">
-                <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-                    :page-size.sync="unshippedForm.pageSize" :current-page.sync="unshippedForm.pageNum"
-                    @size-change="handleSizeChange" @current-change="handleCurrentChange" />
-            </div>
+                        </el-table>
+                        <div class="text-right mt-10">
+                            <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+                                :page-size.sync="unshippedForm.pageSize" :current-page.sync="unshippedForm.pageNum"
+                                @size-change="handleSizeChange" @current-change="handleCurrentChange" />
+                        </div>
+                    </div>
+                </el-tab-pane>
+                <el-tab-pane label="其他单据" name="second">
+                    <h4>返利单据</h4>
+                    <el-table :data="rebateData" style="width: 100%;margin:10px 0 80px;"
+                        :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleFlChange">
+                        <el-table-column width="60" align="center" type="selection" />
+                        <el-table-column label="返利单据编号" align="center" prop="rebateNo" />
+                        <el-table-column label="客户名称" align="center" prop="companyName" />
+                        <el-table-column label="开票状态" align="center" prop="invoiceStatus">
+                            <template slot-scope="scope">
+                                {{ scope.row.invoiceStatus == 1 ? '已开票' : '未开票' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="返利总金额" align="center" prop="rebateAmount" />
+                        <el-table-column label="已开票金额" align="center" prop="invoicedAmount" />
+                        <el-table-column label="未开票金额" align="center" prop="uninvoicedAmount">
+                            <template slot-scope="scope">
+                                {{ scope.row.rebateAmount - scope.row.invoicedAmount }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="本次开票金额" align="center" prop="invoiceNowAmount">
+                            <template slot-scope="scope">
+                                <el-input v-model="scope.row.invoiceNowAmount" placeholder="请输入" />
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <h4>承兑贴息单据</h4>
+                    <el-table :data="acceptData" style="width: 100%;margin:10px 0 80px;"
+                        :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleCtxChange">
+                        <el-table-column width="60" align="center" type="selection" />
+                        <el-table-column label="承兑贴息单据编号" align="center" prop="discountNo" />
+                        <el-table-column label="客户名称" align="center" prop="companyName" />
+                        <el-table-column label="开票状态" align="center" prop="invoiceStatus">
+                            <template slot-scope="scope">
+                                {{ scope.row.invoiceStatus == 1 ? '已开票' : '未开票' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="承兑贴息总金额" align="center" prop="discountAmount" />
+                        <el-table-column label="已开票金额" align="center" prop="invoicedAmount" />
+                        <el-table-column label="未开票金额" align="center" prop="uninvoicedAmount">
+                            <template slot-scope="scope">
+                                {{ scope.row.discountAmount - scope.row.invoicedAmount }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="本次开票金额" align="center" prop="invoiceNowAmount">
+                            <template slot-scope="scope">
+                                <el-input v-model="scope.row.invoiceNowAmount" placeholder="请输入" />
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <h4>违约金单据</h4>
+                    <el-table :data="breakData" style="width: 100%;margin:10px 0 80px;"
+                        :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleBreakChange">
+                        <el-table-column width="60" align="center" type="selection" />
+                        <el-table-column label="违约金单据编号" align="center" prop="lateFeeNo" />
+                        <el-table-column label="客户名称" align="center" prop="companyName" />
+                        <el-table-column label="开票状态" align="center" prop="invoiceStatus">
+                            <template slot-scope="scope">
+                                {{ scope.row.invoiceStatus == 1 ? '已开票' : '未开票' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="违约金总金额" align="center" prop="totalAmount" />
+                        <el-table-column label="已开票金额" align="center" prop="invoicedAmount" />
+                        <el-table-column label="未开票金额" align="center" prop="uninvoicedAmount">
+                            <template slot-scope="scope">
+                                {{ scope.row.totalAmount - scope.row.invoicedAmount }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="本次开票金额" align="center" prop="invoiceNowAmount">
+                            <template slot-scope="scope">
+                                <el-input v-model="scope.row.invoiceNowAmount" placeholder="请输入" />
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                </el-tab-pane>
+            </el-tabs>
         </div>
         <div class="form-submit">
             <el-button class="mb-10 mr-10 form-btn">返回</el-button>
-            <el-button type="primary" class="mb-10" @click="handleSubmit">确认发货</el-button>
+            <el-button type="primary" class="mb-10" @click="handleSubmit">确认开票</el-button>
         </div>
     </div>
 </template>
 <script>
 import { listSalesDetails, addSalesDelivery } from "@/api/bus/salesDelivery";  // 未发货明细
-import { listSteelMillAll, listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
+import { listSteelMillAll, listCustomerAll, listOurCompanyAll, listOrderNoAll } from '@/api/bus/index.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import SingleUpload from '@/components/upload/index.vue';
+import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import { unInvoiceList, addSalesInvoice, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList } from '@/api/bus/salesInvoiceBill.js'
 
 export default {
     components: {
@@ -149,154 +287,63 @@ export default {
     data() {
         return {
             labelWidth: '120px',
-            searchForm: {
-                customerId: null,
-                projectId: null,
-                salesOrderId: null,
-                deliveryDate: '',
-                estimatedArrivalDate: '',
-                logisticsCompany: null,
-                receiverAddress: '',
-                receiverName: '',
-                receiverContact: '',
-                shippingRequirement: '',
-                settlementFreightAddress: '',
+            billsForm: {
+                deptId: null,
+                companyId: null,
+                invoiceTitle: '',
+                taxNumber: '',
+                bankName: '',
+                bankAccount: '',
+            },
+            productsForm: {
+                settleDate: [],
             },
             unshippedForm: {
-                productType: null,
-                inventoryMaterial: null,
-                specifications: null,
-                steelMillId: null,
-                warehouseId: null,
-                deliveryStatus: 0,  // 默认查询未发货
                 pageNum: 1,
                 pageSize: 10,
             },
+            activeName: 'first',
             total: 0,
             customerOptions: [],
             companyOptions: [],
-            salesOrderOptions: [
-                { value: '1', label: '销售单1' },
-                { value: '2', label: '销售单2' },
-                { value: '3', label: '销售单3' }
-            ],
             logisticsOptions: [],
-            varietyOptions: [
-                // { value: '1', label: '品种1' },
-                // { value: '2', label: '品种2' },
-                // { value: '3', label: '品种3' }
-            ],
-            materialOptions: [
-                // { value: '1', label: '材质1' },
-                // { value: '2', label: '材质2' },
-                // { value: '3', label: '材质3' }
-            ],
-            guigeOptions: [
-                // { value: '1', label: '规格1' },
-                // { value: '2', label: '规格2' },
-                // { value: '3', label: '规格3' }
-            ],
-            steelMillList: [
-                // { value: '1', label: '钢厂1' },
-                // { value: '2', label: '钢厂2' },
-                // { value: '3', label: '钢厂3' }
-            ],
-            warehouseOptions: [
-                // { value: '1', label: '仓库1' },
-                // { value: '2', label: '仓库2' },
-                // { value: '3', label: '仓库3' }
-            ],
-            shipData: [
-                {
-                    productType: '品种1',
-                    inventoryMaterial: '材质1',
-                    contractMaterial: '材质1',
-                    specifications: '规格1',
-                    meterage: '米数1',
-                    steelMill: '钢厂1',
-                    warehouse: '仓库1',
-                    quantity: '件数1',
-                    weight: '重量1',
-                    availableWeight: '可用重量1',
-                    deliveryedWeight: '已发货重量1',
-                    unshippedWeight: '未发货重量1',
-                    deliveryedQuantity: 10,
-                    deliveryWeight: 100,
-                    totalWeight: 100,
-                    settlementPrice: 100,
-                    settlementTotalPrice: 1000,
-                },
-            ],
-            unshipData: [
-                {
-                    productType: '品种1',
-                    inventoryMaterial: '材质1',
-                    contractMaterial: '材质1',
-                    specifications: '规格1',
-                    meterage: '米数1',
-                    steelMill: '钢厂1',
-                    warehouse: '仓库1',
-                    quantity: '件数1',
-                    weight: '重量1',
-                    availableWeight: '可用重量1',
-                    deliveryedWeight: '已发货重量1',
-                    unshippedWeight: '未发货重量1',
-                },
-                {
-                    productType: '品种1',
-                    inventoryMaterial: '材质1',
-                    contractMaterial: '材质1',
-                    specifications: '规格1',
-                    meterage: '米数1',
-                    steelMill: '钢厂1',
-                    warehouse: '仓库1',
-                    quantity: '件数1',
-                    weight: '重量1',
-                    availableWeight: '可用重量1',
-                    deliveryedWeight: '已发货重量1',
-                    unshippedWeight: '未发货重量1',
-                },
-                {
-                    productType: '品种1',
-                    inventoryMaterial: '材质1',
-                    contractMaterial: '材质1',
-                    specifications: '规格1',
-                    meterage: '米数1',
-                    steelMill: '钢厂1',
-                    warehouse: '仓库1',
-                    quantity: '件数1',
-                    weight: '重量1',
-                    availableWeight: '可用重量1',
-                    deliveryedWeight: '已发货重量1',
-                    unshippedWeight: '未发货重量1',
-                },
-                {
-                    productType: '品种1',
-                    inventoryMaterial: '材质1',
-                    contractMaterial: '材质1',
-                    specifications: '规格1',
-                    meterage: '米数1',
-                    steelMill: '钢厂1',
-                    warehouse: '仓库1',
-                    quantity: '件数1',
-                    weight: '重量1',
-                    availableWeight: '可用重量1',
-                    deliveryedWeight: '已发货重量1',
-                    unshippedWeight: '未发货重量1',
-                },
-            ],
+            steelMillList: [],
+            billsData: [],
+            productsData: [],
+            rebateData: [],
+            acceptData: [],
+            breakData: [],
             selectingList: [],
+            selectFlList: [],
+            selectCtxList: [],
+            selectBreakList: [],
+            guigeList: [],
+            materialList: [],
+            productTypeList: [],
+            queryData: JSON.parse(this.$route.query.row) || {},
+            salesOrderOptions: [],
         }
     },
     created() {
         this.getMill()
         this.getCustomerList()
         this.getLogistics()
+        this.getCompanyList()
+        this.getlistProductSpec()
+        this.getlistProductType()
+        this.getlistProductMaterial()
+        this.getSalenum()
+        console.log(this.queryData, '======this.queryData')
+        this.billsForm.deptId = this.queryData.deptId
+        this.billsForm.companyId = this.queryData.customerId
+
+        this.getBillsDataList()
+        this.getUninvoicedList()
     },
     methods: {
         getMill() {
             listSteelMillAll().then(res => {
-                console.log(res, '======res钢厂')
+                // console.log(res, '======res钢厂')
                 if (res.code == 200) {
                     this.steelMillList = res.rows.items
                 }
@@ -307,12 +354,16 @@ export default {
                 console.log(res, '========所有客户')
                 if (res.code == 200) {
                     this.customerOptions = res.rows
+                    this.billsForm.invoiceTitle = this.customerOptions.find(item => item.id == this.queryData.customerId).invoiceTitle
+                    this.billsForm.taxNumber = this.customerOptions.find(item => item.id == this.queryData.customerId).taxNumber
+                    this.billsForm.bankName = this.customerOptions.find(item => item.id == this.queryData.customerId).openingBank
+                    this.billsForm.bankAccount = this.customerOptions.find(item => item.id == this.queryData.customerId).bankAccount
                 }
             })
         },
         getCompanyList() {
             listOurCompanyAll().then(res => {
-                console.log(res, '========所有本方公司')
+                // console.log(res, '========所有本方公司')
                 if (res.code == 200) {
                     this.companyOptions = res.data
                 }
@@ -320,23 +371,124 @@ export default {
         },
         getLogistics() {
             listBusLogisticsCompany().then(res => {
-                console.log(res, '======res物流公司')
+                // console.log(res, '======res物流公司')
                 if (res.code == 200) {
                     this.logisticsOptions = res.rows
                 }
             })
         },
-        handleDelete() {
-            this.$confirm('确定删除该条数据吗?', '删除', {
+        getlistProductType() {
+            listProductType().then(res => {
+                console.log('res :>> =====品种', res)
+                if (res.code === 200) {
+                    this.productTypeList = res.data.map(item => ({
+                        label: item,
+                        value: item
+                    }))
+                }
+            })
+        },
+        getlistProductMaterial() {
+            listProductMaterial().then(res => {
+                console.log(res, '======res材质')
+                if (res.code === 200) {
+                    this.materialList = res.data.map(item => ({
+                        label: item,
+                        value: item
+                    }))
+                }
+            })
+        },
+        // 获取产品规格
+        getlistProductSpec() {
+            listProductSpec().then(res => {
+                console.log(res, '======res规格')
+                if (res.code === 200) {
+                    this.guigeList = res.data.map(item => ({
+                        label: item,
+                        value: item
+                    }))
+                }
+            })
+        },
+        getBillsDataList() {
+            let params = {
+                deptId: this.billsForm.deptId,
+                customerId: this.billsForm.companyId,
+                salesOrderId: this.billsForm.salesOrderId,
+                // beginTime
+                // endTime
+            }
+            unInvoiceList(params).then(res => {
+                console.log(res, '======未开票列表')
+                if (res.code == 200) {
+                    this.productsData = res.data
+                    // 初始化计算所有行的开票总金额
+                    this.productsData.forEach(row => {
+                        this.handleInvoiceUnitPriceChange(row)
+                    })
+                }
+            })
+        },
+        getSalenum() {
+            let params = {
+                deptId: this.billsForm.deptId,
+                customerId: this.billsForm.customerId,
+            }
+            listOrderNoAll(params).then(res => {
+                console.log(res, '======res销售单号')
+                if (res.code == 200) {
+                    this.salesOrderOptions = res.data
+                }
+            })
+        },
+        getUninvoicedList() {
+            let params = {
+                companyId: this.queryData.customerId,
+                deptId: this.queryData.deptId,
+            }
+            uninvoicedList(params).then(res => {
+                console.log(res, '======返利返利列表')
+                if (res.code == 200) {
+                    this.rebateData = res.data
+                }
+            })
+            discountUninvoicedList(params).then(res => {
+                console.log(res, '======贴息未开票列表')
+                if (res.code == 200) {
+                    this.acceptData = res.data
+                }
+            })
+            penaltyUninvoicedList(params).then(res => {
+                console.log(res, '======违约金未开票列表')
+                if (res.code == 200) {
+                    this.breakData = res.data
+                }
+            })
+        },
+        handleExport() {
+
+        },
+        handleImport() {
+
+        },
+        handleClick(tab, event) {
+            console.log(tab, event);
+        },
+        handleDelete(row) {
+            this.$confirm('确定删除该条发票信息吗?', '删除', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
             }).then(() => {
-
-                this.$message({
-                    type: 'success',
-                    message: '删除成功!'
-                });
+                const index = this.billsData.findIndex(item => item === row);
+                if (index > -1) {
+                    this.billsData.splice(index, 1);
+                    this.$message({
+                        type: 'success',
+                        message: '删除成功!'
+                    });
+                }
             }).catch(() => {
                 this.$message({
                     type: 'info',
@@ -345,107 +497,123 @@ export default {
             });
         },
         onAdd() {
-
+            // 添加新的发票行
+            const newBill = {
+                invoiceNumber: '', // 发票号
+                invoiceAmount: '', // 发票金额
+                attachmentId: ''   // 附件ID
+            };
+            this.billsData.push(newBill);
         },
-        // 未发货明细查询
-        getUnshippedList() {
-            let params = {
-                productType: this.unshippedForm.productType,
-                inventoryMaterial: this.unshippedForm.inventoryMaterial,
-                specifications: this.unshippedForm.specifications,
-                steelMillId: this.unshippedForm.steelMillId,
-                warehouseId: this.unshippedForm.warehouseId,
-                deliveryStatus: Number(this.unshippedForm.deliveryStatus),
-                pageNum: this.unshippedForm.pageNum,
-                pageSize: this.unshippedForm.pageSize,
-            }
-            listSalesDetails(params).then(res => {
-                console.log(res, '========未发货明细')
-                if (res.code == 200) {
-                    this.unshipData = res.rows.items
-                    this.total = res.rows.total
-                }
-            })
-        },
-        handleReset() {
-            this.unshippedForm = {
-                productType: null,
-                inventoryMaterial: null,
-                specifications: null,
-                steelMillId: null,
-                warehouseId: null,
-                deliveryStatus: 0,  // 默认查询未发货
-                pageNum: 1,
-                pageSize: 10,
-            }
-            this.getUnshippedList()
-        },
+        // handleReset() {
+        //     this.unshippedForm = {
+        //         productType: null,
+        //         inventoryMaterial: null,
+        //         specifications: null,
+        //         steelMillId: null,
+        //         warehouseId: null,
+        //         deliveryStatus: 0,  // 默认查询未发货
+        //         pageNum: 1,
+        //         pageSize: 10,
+        //     }
+        //     this.getUnshippedList()
+        // },
         handleSelectionChange(val) {
             this.selectingList = val
         },
-        // 加入发货
-        handleAdd() {
-            if (!this.selectingList.length) {
-                this.$message({
-                    type: 'warning',
-                    message: '请选择未发货明细数据！'
-                })
-                return
-            }
-            console.log(this.selectingList, '======选中的未发货明细')
-            // 遍历选中的未发货明细
-            // this.selectingList.forEach(item => {
-            //     // 判断 shipData 中是否已存在该条数据（可根据唯一字段判断，这里假设用 productType+inventoryMaterial+specifications+steelMill+warehouse 组合判断）
-            //     const exists = this.shipData.some(row =>
-            //         row.productType === item.productType &&
-            //         row.inventoryMaterial === item.inventoryMaterial &&
-            //         row.specifications === item.specifications &&
-            //         row.steelMill === item.steelMill &&
-            //         row.warehouse === item.warehouse
-            //     );
-            //     if (exists) {
-            //         this.$message({
-            //             type: 'error',
-            //             message: '该条数据已存在！'
-            //         })
-            //         return
-            //     }
-            //     // 深拷贝，避免引用问题
-            //     const newRow = JSON.parse(JSON.stringify(item));
-            //     // 可初始化发货件数、发货重量等字段
-            //     newRow.deliveryedQuantity = 0;
-            //     newRow.deliveryWeight = 0;
-            //     newRow.settlementPrice = 0;
-            //     newRow.settlementTotalPrice = 0;
-            //     this.shipData.push(newRow);
-            // });
-            this.shipData.push(this.selectingList[0]);
+        handleFlChange(val) {
+            this.selectFlList = val
         },
+        handleCtxChange(val) {
+            this.selectCtxList = val
+        },
+        handleBreakChange(val) {
+            this.selectBreakList = val
+        },
+        // 实时计算开票总金额
+        handleInvoiceUnitPriceChange(row) {
+            // 转换为数字进行计算
+            const unitPrice = parseFloat(row.invoiceUnitPrice) || 0;
+            const quantity = parseFloat(row.settleQuantity) || 0;
+            // 计算开票总金额：开票单价 * 结算件数
+            row.invoiceAmount = (unitPrice * quantity).toFixed(2);
+
+        },
+
         // 确认发货
         handleSubmit() {
             let params = {
-                customerId: this.searchForm.customerId,
-                projectId: this.searchForm.projectId,
-                salesOrderId: this.searchForm.salesOrderId,
-                deliveryDate: this.searchForm.deliveryDate,
-                estimatedArrivalDate: this.searchForm.estimatedArrivalDate,
-                logisticsCompany: this.searchForm.logisticsCompany,
-                receiverAddress: this.searchForm.receiverAddress,
-                receiverName: this.searchForm.receiverName,
-                receiverContact: this.searchForm.receiverContact,
-                shippingRequirement: this.searchForm.shippingRequirement,
-                settlementFreightAddress: this.searchForm.settlementFreightAddress,
-                details: this.shipData,
+                invoice: {
+                    deptId: this.billsForm.deptId,
+                    companyId: this.billsForm.companyId,
+                    invoiceTitle: this.billsForm.invoiceTitle,
+                    taxNumber: this.billsForm.taxNumber,
+                    bankName: this.billsForm.bankName,
+                    bankAccount: this.billsForm.bankAccount,
+                },
+                bills: this.billsData,
+                products: this.productsData,
             }
-            addSalesDelivery(params).then(res => {
-                console.log(res, '======确认发货')
-                if (res.code == 200) {
-                    this.$message({
-                        type: 'success',
-                        message: '发货成功！'
-                    })
-                    this.$router.push('/salesOthers/salesDelivery')
+            params.products.forEach(item => {
+                item.settleDetailId = item.id
+                item.invoiceWeight = item.settleWeight || 0;
+                item.productType = item.productType;
+                item.material = item.material;
+                item.contractMaterial = item.contractMaterial;
+                item.specification = item.specification;
+                item.length = item.length;
+                item.steelMill = item.steelMill;
+                item.warehouse = item.warehouse;
+                item.settleQuantity = item.settleQuantity;
+                item.settleWeight = item.settleWeight;
+                item.invoiceUnitPrice = item.invoiceUnitPrice;
+                item.invoiceAmount = item.invoiceAmount;
+                item.saleUnitPrice = item.saleUnitPrice;
+                item.settlementAmount = item.settlementAmount;
+                item.freightUnitPrice = item.freightUnitPrice;
+                item.freightTotal = item.freightTotal;
+                item.needInvoice = item.needInvoice;
+                item.orderId = item.salesOrderId;
+                item.orderItemId = item.salesOrderItemId
+            })
+
+            params.rebates = this.selectFlList.map(item => {
+                return {
+                    documentId: item.id,
+                    documentNo: item.rebateNo,
+                    companyId: item.companyId,
+                    companyName: item.companyName,
+                    invoiceAmount: item.invoiceNowAmount
                 }
+            })
+            params.discounts = this.selectBreakList.map(item => {
+                return {
+                    documentId: item.id,
+                    documentNo: item.discountNo,
+                    companyId: item.companyId,
+                    companyName: item.companyName,
+                    invoiceAmount: item.invoiceNowAmount
+                }
+            })
+            params.lateFees = this.selectCtxList.map(item => {
+                return {
+                    documentId: item.id,
+                    documentNo: item.lateFeeNo,
+                    companyId: item.companyId,
+                    companyName: item.companyName,
+                    invoiceAmount: item.invoiceNowAmount
+                }
+            })
+            console.log(params, '=====prascsf');
+            addSalesInvoice(params).then(res => {
+                console.log(res, '======确认开票新增')
+                // if (res.code == 200) {
+                //     this.$message({
+                //         type: 'success',
+                //         message: '发货成功！'
+                //     })
+                //     // this.$router.push('/salesOthers/salesDelivery')
+                // }
             })
         },
         handleSizeChange(val) {
