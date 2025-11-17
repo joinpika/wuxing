@@ -20,7 +20,7 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleAdd" icon="el-icon-plus" class="form-btn">新增</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -41,8 +41,8 @@
           </template>
         </el-table-column>
         <el-table-column prop="exclusiveSupplier" label="专属钢厂供应商" align="center" />
-        <el-table-column prop="createdBy" label="创建人" align="center" />
-        <el-table-column prop="createdTime" label="创建时间" align="center" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -53,9 +53,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -69,11 +74,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="12"><el-form-item label="分类：" prop="category">
-              <el-radio-group v-model="formData.category">
-                <el-radio :label="1">发货单</el-radio>
-                <el-radio :label="2">提货单</el-radio>
-              </el-radio-group>
-            </el-form-item></el-col>
+            <el-radio-group v-model="formData.category">
+              <el-radio :label="1">发货单</el-radio>
+              <el-radio :label="2">提货单</el-radio>
+            </el-radio-group>
+          </el-form-item></el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
@@ -159,7 +164,7 @@ export default {
           templateName: '04',
           category: 2,
           templateType: 2,
-          exclusiveSupplier: 'φ9',
+          exclusiveSupplier: 'φ9'
         }
       ],
       optionsSteelMill: [
@@ -220,7 +225,7 @@ export default {
       listShippingTemplate(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          // this.productData = res.rows
+          this.productData = res.rows
           this.total = res.total
         }
       })
