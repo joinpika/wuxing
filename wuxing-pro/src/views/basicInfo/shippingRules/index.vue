@@ -3,28 +3,38 @@
     <!-- 搜索区域 -->
     <div class="search-section">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
-        <el-form-item label="品牌：">
-          <el-input v-model="searchForm.companyName" placeholder="请输入" />
-        </el-form-item>
-        <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouse" placeholder="请选择">
+        <el-form-item label="物流公司" prop="logisticsCompanyId">
+          <el-select v-model="searchForm.logisticsCompanyId" placeholder="请选择物流公司" @change="onCompanyChange">
             <el-option
-              v-for="item in optionsWarehouse"
+              v-for="item in optionsCompany"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="规格：">
-          <el-input v-model="searchForm.receivableAmount" placeholder="请输入" />
-        </el-form-item>
-        <el-form-item label="区域：">
-          <el-select v-model="searchForm.material" placeholder="请选择">
-            <el-option label="合同材质" value="合同材质" />
-            <el-option label="库存材质" value="库存材质" />
+        <el-form-item label="钢厂：">
+          <el-select v-model="searchForm.steelMill" placeholder="请选择">
+            <el-option
+              v-for="item in optionsSteelMill"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
+
+        <el-form-item label="区域：">
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择">
+            <el-option
+              v-for="item in receiveRegionList"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+
         <el-form-item>
           <el-button type="primary" @click="getList">搜索</el-button>
         </el-form-item>
@@ -43,10 +53,10 @@
 
     <!-- 产品信息表格 -->
     <el-table :data="pagedProductData" style="width: 100%">
-      <el-table-column prop="productCode" label="物流公司" align="center" />
-      <el-table-column prop="brand" label="钢厂" align="center" />
-      <el-table-column prop="address" label="收货区域" align="center" />
-      <el-table-column prop="addre" label="运费价格" align="center" />
+      <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" />
+      <el-table-column prop="steelMillName" label="钢厂" align="center" />
+      <el-table-column prop="receiveRegion" label="收货区域" align="center" />
+      <el-table-column prop="shippingFee" label="运费价格" align="center" />
       <el-table-column label="操作" width="200" fixed="right" align="center">
         <template slot-scope="scope">
           <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -72,20 +82,41 @@
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="物流公司：" prop="productCode">
-              <el-input v-model="formData.productCode" placeholder="请输入" />
+            <el-form-item label="物流公司" prop="logisticsCompanyId">
+              <el-select v-model="formData.logisticsCompanyId" placeholder="请选择物流公司" @change="onCompanyChange">
+                <el-option
+                  v-for="item in optionsCompany"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="钢厂：" prop="brand">
-              <el-input v-model="formData.brand" placeholder="请输入" />
+            <el-form-item label="钢厂：">
+              <el-select v-model="formData.steelMill" placeholder="请选择">
+                <el-option
+                  v-for="item in optionsSteelMill"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="收货区域：" prop="address">
-              <el-input v-model="formData.address" placeholder="请输入" />
+            <el-form-item label="收获区域：">
+              <el-select v-model="formData.receiveRegion" placeholder="请选择">
+                <el-option
+                  v-for="item in receiveRegionList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -105,17 +136,21 @@
 
 <script>
 import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listBusSalesShippingFeeRule, listReceiveRegionList } from '@/api/bus/busSalesShippingFeeRule.js'
+import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
 
 export default {
   name: 'ProductBasicInfo',
   data() {
     return {
+      receiveRegionList: [],
       searchForm: {
-        productName: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
-        steelMill: ''
+        logisticsCompanyId: '',
+        steelMill: '',
+        receiveRegion: '',
+        pageNum: 1,
+        pageSize: 10
       },
       optionsCompany: [
         { value: '1', label: '中铁快运' },
@@ -150,9 +185,9 @@ export default {
       dialogVisible: false,
       dialogTitle: '新增客户',
       formData: {
-        productCode: '',
-        brand: '',
-        address: '',
+        logisticsCompanyId: '',
+        steelMill: '',
+        receiveRegion: '',
         addre: ''
       },
       optionsInterest: [
@@ -220,18 +255,56 @@ export default {
   created() {
     this.getList()
     this.getWarehouse()
+    this.getDestination()
+    this.getLogisticsCompany()
   },
   methods: {
+    // 获取物流公司
+    getLogisticsCompany() {
+      listBusLogisticsCompany().then(res => {
+        console.log('物流公司接口', res)
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsCompany = res.rows.map(item => ({
+            label: item.companyName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取收获区域查询条件
+    getDestination() {
+      listReceiveRegionList().then(res => {
+        console.log('收获区域 :>> ', res)
+        if (res.code === 200) {
+          this.receiveRegionList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品列表
     // 搜索功能
     getList() {
       // 这里可以添加搜索逻辑
-      // listLogisticsFreightRule(this.searchForm).then(res => {
-      //   console.log('res :>> ', res)
-      //   if (res.code === 200) {
-      //   //   this.productData = res.rows
-      //     this.total = res.total
-      //   }
-      // })
+      listBusSalesShippingFeeRule(this.searchForm).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          this.productData = res.rows
+          this.total = res.total
+        }
+      })
+    },
+    // 获取钢厂全部数据
+    getSteel() {
+      listSteelMill().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        }
+      })
     },
     // 获取仓库全部数据
     getWarehouse() {
@@ -248,10 +321,9 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        companyName: '',
-        warehouse: '',
-        receivableAmount: '',
-        material: '',
+        logisticsCompanyId: '',
+        steelMill: '',
+        receiveRegion: '',
         pageSize: 10, // 每页条数
         pageNum: 1 // 当前页码
       }

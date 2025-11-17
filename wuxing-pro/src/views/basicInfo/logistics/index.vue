@@ -297,6 +297,7 @@ export default {
     this.getLogisticsCompany()
     this.getSteel()
     this.getWarehouse()
+    this.getDestination()
   },
   methods: {
     // id，value变化
@@ -331,10 +332,10 @@ export default {
     getSteel() {
       listSteelMill().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          // this.optionsSteelMill = res.rows.map(item => ({
-          //   label: item.supplierName,
-          //   value: item.supplierCode
-          // }))
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
         }
       })
     },
@@ -353,10 +354,11 @@ export default {
 
     getDestination() {
       listLogisticsFreightRule().then(res => {
+        console.log('目的地接口 :>> ', res)
         if (res.code === 200) {
           this.optionsDestination = res.rows.map(item => ({
-            label: item.logisticsCompany,
-            value: item.logisticsCompanyId
+            label: item.destinationFullAddress,
+            value: item.id
           }))
         }
       })

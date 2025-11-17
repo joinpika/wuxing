@@ -14,11 +14,7 @@
         <el-form-item label="规格：">
           <el-input v-model="searchForm.specification" placeholder="请输入" />
         </el-form-item>
-        <el-form-item label="区域：">
-          <el-select v-model="searchForm.destination" placeholder="请选择">
-            <el-option v-for="item in optionsDestination" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
+
         <el-form-item>
           <el-button type="primary" @click="getList">搜索</el-button>
         </el-form-item>
@@ -36,16 +32,16 @@
 
     <!-- 产品信息表格 -->
     <el-table :data="pagedProductData" style="width: 100%">
-      <el-table-column prop="steelMillId" label="供应商" align="center" width="140" />
-      <el-table-column prop="brand" label="材质" align="center" width="140" />
-      <el-table-column prop="material" label="规格" align="center" />
+      <el-table-column prop="steelMillName" label="供应商" align="center" width="140" />
+      <el-table-column prop="material" label="材质" align="center" width="140" />
+      <el-table-column prop="specification" label="规格" align="center" />
       <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
         <template slot-scope="scope">
           <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
           <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
         </template>
       </el-table-column>
-      <el-table-column prop="daily400EPrice" label="每日400E网价" align="center" width="160">
+      <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
         <template slot-scope="scope">
           <span v-if="!isEdit">{{ scope.row.daily400EPrice }}</span>
           <el-input v-else v-model="scope.row.daily400EPrice" placeholder="请输入" />
@@ -249,7 +245,7 @@ export default {
       listSteelMillMarkup(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          // this.productData = res.rows
+          this.productData = res.rows
           this.total = res.total
         }
       })

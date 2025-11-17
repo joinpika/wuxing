@@ -150,3 +150,6 @@ export function getSalesOrderFinance(orderId) {
   })
 }
 
+// 获取收获区域查询条件
+
+// 获取销售发货运费规则

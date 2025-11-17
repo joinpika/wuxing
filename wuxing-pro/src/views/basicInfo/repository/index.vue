@@ -7,14 +7,47 @@
         <el-form-item label="公司名称：">
           <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
         </el-form-item>
-        <el-form-item label="项目编号：">
-          <el-input v-model="searchForm.projectCode" placeholder="请输入" class="form-input" />
+
+        <el-form-item label="项目编号">
+          <el-select
+            v-model="searchForm.projectCode"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod1"
+            :loading="loading"
+          >
+            <el-option
+              v-for="(item,index) in projectNumberList"
+              :key="index"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
           <el-input v-model="searchForm.projectName" placeholder="请输入" class="form-input" />
         </el-form-item>
-        <el-form-item label="项目地址：">
-          <el-input v-model="searchForm.projectAddress" placeholder="请输入" class="form-input" />
+        <el-form-item label="项目地址">
+          <el-select
+            v-model="searchForm.projectAddress"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod2"
+            :loading="loading"
+          >
+            <el-option
+              v-for="(item,index) in projectAddressList"
+              :key="index"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" @click="getList">搜索</el-button>
@@ -100,7 +133,7 @@ export default {
         pageNum: 1,
         pageSize: 10
       },
-
+      projectList: [],
       optionsSteelMill: [
         { value: '1', label: '无锡' },
         { value: '2', label: '江阴' }
@@ -163,13 +196,76 @@ export default {
       currentProduct: null,
       currentPage: 1,
       pageSize: 10,
-      total: 0
+      total: 0,
+      projectNumberList: [],
+      projectAddressList: [],
+      loading: false
+    }
+  },
+  computed: {
+    // 计算属性，根据当前页和每页显示数量计算总页数
+    totalPages() {
+      return Math.ceil(this.total / this.pageSize)
     }
   },
   created() {
     this.getList()
+    this.getProject()
   },
   methods: {
+    // 获取项目编号
+    remoteMethod1(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectNumberList = []
+        return
+      }
+      // 设置加载状态
+      this.loading = true
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        if (res.code === 200) {
+          this.projectNumberList = res.rows.map(item => item.projectCode) || []
+        } else {
+          this.projectNumberList = []
+        }
+      }).catch(() => {
+        this.projectNumberList = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
+    // 获取项目地址
+    remoteMethod2(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectAddressList = []
+        return
+      }
+      // 设置加载状态
+      this.loading = true
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        if (res.code === 200) {
+          this.projectAddressList = res.rows.map(item => item.projectAddress) || []
+        } else {
+          this.projectAddressList = []
+        }
+      }).catch(() => {
+        this.projectAddressList = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
+
     // 搜索功能
     getList() {
       // 这里可以添加搜索逻辑
