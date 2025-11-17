@@ -2,10 +2,16 @@
     <div>
         <div class="form-head mb-10">
             <el-form :model="searchForm" :inline="true" ref="searchFormRef" :label-width="labelWidth">
-                <el-form-item label="项目名称：" prop="projectName">
-                    <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
+                <el-form-item label="项目名称：" prop="projectId">
+                    <!-- <el-select v-model="searchForm.projectName" placeholder="请选择" class="form-input">
                         <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
                             :value="item.value" />
+                    </el-select> -->
+                    <el-select v-model="searchForm.projectId" placeholder="请输入查询" class="form-input" clearable
+                        filterable :remote="true" :remote-method="remoteMethod" :loading="loading">
+                        <!-- @change="getProject($event)" -->
+                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                            :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="结算单编号：" prop="salesOrderNo">
@@ -25,7 +31,8 @@
             <el-button type="primary" @click="exportRecords">导出</el-button>
         </div>
         <div class="form-table">
-            <el-table :data="tableData" show-summary style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table :data="tableData" show-summary style="width: 100%"
+                :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column label="序号" type="index" width="50" align="center" />
                 <el-table-column prop="salesOrderNo" label="结算单编号" align="center" width="200" />
                 <el-table-column prop="invoiceDate" label="结算时间" align="center" width="180" />
@@ -53,6 +60,7 @@
 </template>
 <script>
 import { listSalesInvoiceProduct } from '@/api/bus/salesInvoice.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 export default {
     data() {
         return {
@@ -63,61 +71,11 @@ export default {
                 salesOrderNo: ''
             },
             labelWidth: '120px',
-            tableData: [
-                {
-                    salesOrderNo: '结算单A',
-                    invoiceDate: '2023-08-01',
-                    projectName: '项目A',
-                    orderNo: '订单A',
-                    variety: '品种A',
-                    stockMaterial: '库存材质A',
-                    contractMaterial: '合同材质A',
-                    specification: '规格A',
-                    meterage: 1000,
-                    ownCompany: '钢厂A',
-                    warehouse: '仓库A',
-                    settlementCount: 80,
-                    settlementWeight: 800,
-                    settlementAmount: 80000,
-                    invoicePrice: 1000,
-                    invoiceAmount: 80000,
-                    salesPrice: 1000,
-                    freightPrice: 50,
-                    freightTotalPrice: 4000,
-                    invoiceTime: '2023-08-02',
-                }, {
-                    salesOrderNo: '结算单B',
-                    invoiceDate: '2023-08-02',
-                    projectName: '项目B',
-                    orderNo: '订单B',
-                    variety: '品种B',
-                    stockMaterial: '库存材质B',
-                    contractMaterial: '合同材质B',
-                    specification: '规格B',
-                    meterage: 2000,
-                    ownCompany: '钢厂B',
-                    warehouse: '仓库B',
-                    settlementCount: 160,
-                    settlementWeight: 1600,
-                    settlementAmount: 160000,
-                    invoicePrice: 1000,
-                    invoiceAmount: 160000,
-                    salesPrice: 1000,
-                    freightPrice: 50,
-                    freightTotalPrice: 8000,
-                    invoiceTime: '2023-08-03',
-                },
-            ],
-            projectOptions: [
-                { label: '项目1', value: '1' },
-                { label: '项目2', value: '2' },
-                { label: '项目3', value: '3' },
-            ],
-
-
+            tableData: [],
+            projectOptions: [],
         }
     },
-    created(){
+    created() {
         // listSalesInvoiceProduct({ invoiceId: this.rowData.id }).then(res => {
         //     console.log(res, '========销售开票商品列表')
         //     if (res.code == 200) {
@@ -139,7 +97,33 @@ export default {
         },
         exportRecords() {
             // 导出逻辑
-        }
+        },
+        remoteMethod(query) {
+            // 如果查询条件为空，清空选项
+            if (!query) {
+                this.projectOptions = [];
+                return;
+            }
+            // 设置加载状态
+            this.loading = true;
+            // 调用项目库接口查询数据
+            listProjectLibrary({
+                pageNum: 1,
+                pageSize: 100,
+                projectName: query
+            }).then(res => {
+                console.log(res, '========查询项目结果')
+                if (res.code == 200) {
+                    this.projectOptions = res.rows || [];
+                } else {
+                    this.projectOptions = [];
+                }
+            }).catch(error => {
+                this.projectOptions = [];
+            }).finally(() => {
+                this.loading = false;
+            });
+        },
     }
 }
 </script>

@@ -48,7 +48,7 @@ export default {
             listSalesInvoiceDetail({ invoiceId: row.id }).then(res => {
                 console.log(res, '========开票产品明细')
                 if (res.code == 200) {
-                    this.$parent.selectedInvoiceRecord.products = res.rows || []
+                    // this.$parent.selectedInvoiceRecord.products = res.rows || []
                 }
             })
         },
