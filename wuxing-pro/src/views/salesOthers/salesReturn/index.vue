@@ -13,19 +13,19 @@
                     <el-col :span="8">
                         <el-card shadow="hover" class="text-center pointer">
                             <div class="mb-10">退货重量合计（吨）</div>
-                            <div>{{ 243242 }}</div>
+                            <div>{{ sumData.totalWeight }}</div>
                         </el-card>
                     </el-col>
                     <el-col :span="8">
                         <el-card shadow="hover" class="text-center pointer">
                             <div class="mb-10">退货金额合计（元）</div>
-                            <div>{{ 243242 }}</div>
+                            <div>{{ sumData.totalReturnAmount }}</div>
                         </el-card>
                     </el-col>
                     <el-col :span="8">
                         <el-card shadow="hover" class="text-center pointer">
                             <div class="mb-10">退货运费合计（元）</div>
-                            <div>{{ 243242 }}</div>
+                            <div>{{ sumData.totalFreightAmount }}</div>
                         </el-card>
                     </el-col>
                 </el-row>
@@ -50,7 +50,7 @@
                         <el-input v-model="searchForm.returnNo" placeholder="请输入" class="form-input" />
                     </el-form-item>
                     <el-form-item label="结算单号：">
-                        <el-input v-model="searchForm.settlementNo" placeholder="请输入" class="form-input" />
+                        <el-input v-model="searchForm.settleNo" placeholder="请输入" class="form-input" />
                     </el-form-item>
                     <el-form-item label=" ">
                         <el-button type="primary" @click="getList">查询</el-button>
@@ -59,27 +59,43 @@
                 </el-form>
 
                 <div class="mb-10">
-                    <el-button type="primary" @click="handleReturn" class="form-btn-function">发起退货</el-button>
+                    <el-button type="primary" icon="el-icon-plus" @click="handleReturn"
+                        class="form-btn-function">发起退货</el-button>
                 </div>
                 <div>
                     <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-                        <el-table-column prop="returnNo" label="退货申请单号" width="150" />
-                        <el-table-column prop="settlementNo" label="关联结算单号" width="150" />
-                        <el-table-column prop="companyName" label="本方公司" width="120" />
-                        <el-table-column prop="customerName" label="客户名称" width="120" />
-                        <el-table-column prop="projectName" label="项目名称" width="120" />
-                        <el-table-column prop="status" label="状态" width="100" />
-                        <el-table-column prop="returnAmount" label="退货总金额" width="120" />
-                        <el-table-column prop="freightAmount" label="运费金额" width="120" />
-                        <el-table-column prop="remark" label="原因备注" width="140" />
-                        <el-table-column prop="createUserName" label="发起人" width="120" />
-                        <el-table-column prop="createTime" label="发起时间" width="140" />
-                        <el-table-column label="操作" width="130" fixed="right">
+                        <el-table-column prop="returnNo" label="退货申请单号" width="170" align="center" />
+                        <el-table-column prop="settleNo" label="关联结算单号" width="170" align="center" />
+                        <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true"
+                            align="center" />
+                        <el-table-column prop="customerName" label="客户名称" width="120" align="center" />
+                        <el-table-column prop="projectName" label="项目名称" width="180" :show-overflow-tooltip="true"
+                            align="center" />
+                        <el-table-column prop="auditStatus" label="状态" width="100" align="center">
+                            <template slot-scope="scope">
+                                <span v-if="scope.row.auditStatus == 1">待审核</span>
+                                <span v-if="scope.row.auditStatus == 2">审核通过</span>
+                                <span v-if="scope.row.auditStatus == 3">审核驳回</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
+                        <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
+                        <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
+                        <el-table-column prop="createdBy" label="发起人" width="120" align="center" />
+                        <el-table-column prop="createdTime" label="发起时间" width="140" align="center" />
+                        <el-table-column label="操作" width="130" fixed="right" align="center">
                             <template slot-scope="scope">
                                 <el-button type="text" size="mini" @click="handleView(scope.row)">查看</el-button>
                             </template>
                         </el-table-column>
                     </el-table>
+                    <div class="mt-10">
+                        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total"
+                            :page-size="searchForm.pageSize" :current-page="searchForm.pageNum"
+                            :page-sizes="[5, 10, 20, 50]" @size-change="handleSizeChange"
+                            @current-change="handleCurrentChange" style="margin-top: 20px; text-align: right;" />
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -88,6 +104,7 @@
 
 <script>
 import { listCustomerAll } from '@/api/bus/index.js'
+import { listSalesReturn, getSalesReturnSum } from '@/api/bus/salesReturn.js'
 export default {
     data() {
         return {
@@ -100,34 +117,25 @@ export default {
                 customerId: null,
                 projectId: null,
                 returnNo: '',
-                settlementNo: '',
+                settleNo: '',
                 pageNum: 1,
                 pageSize: 10,
             },
-            tableData: [
-                {
-                    returnNo: '123456',
-                    settlementNo: '123456',
-                    companyName: '公司A',
-                    customerName: '客户A',
-                    projectName: '项目A',
-                    status: '待审批',
-                    returnAmount: 1000,
-                    freightAmount: 100,
-                    remark: '测试备注',
-                    createUserName: '张三',
-                    createTime: '2023-08-01 10:00:00',
-                }
-            ],
+            sumData:{},
+            total: 0,
+            tableData: [],
         };
     },
     created() {
         this.getCustomerList()
+        this.getList()
+        this.getSum()
     },
     methods: {
         handleClick(tab, event) {
             // console.log(tab, '=======', event);
             console.log(tab.label, '=======', this.activeName);
+            this.getList(tab.label)
         },
         getCustomerList() {
             listCustomerAll().then(res => {
@@ -137,8 +145,31 @@ export default {
                 }
             })
         },
-        getList() {
-            console.log(this.searchForm, '=======查询条件')
+        getList(val) {
+            if (val == '全部') {
+                this.searchForm.auditStatus = ''
+            } else if (val == '待审核') {
+                this.searchForm.auditStatus = 1
+            } else if (val == '审核通过') {
+                this.searchForm.auditStatus = 2
+            } else if (val == '审核驳回') {
+                this.searchForm.auditStatus = 3
+            }
+            listSalesReturn(this.searchForm).then(res => {
+                console.log(res, '=======查询退货列表')
+                if (res.code == 200) {
+                    this.tableData = res.rows || []
+                    this.total = res.total || 0
+                }
+            })
+        },
+        getSum() {
+            getSalesReturnSum(this.searchForm).then(res => {
+                console.log(res, '=======退货统计')
+                if (res.code == 200) {
+                    this.sumData = res.data || 0
+                }
+            })
         },
         handleReset() {
             this.searchForm = {
@@ -162,10 +193,18 @@ export default {
             console.log(row, '=======查看详情')
             this.$router.push({
                 path: '/salesOthers/returnApproval',
-                // query: {
-                //     returnNo: row.returnNo
-                // }
+                query: {
+                    id: row.id
+                }
             })
+        },
+        handleSizeChange(val) {
+            this.searchForm.pageSize = val
+            this.getList()
+        },
+        handleCurrentChange(val) {
+            this.searchForm.pageNum = Number(val);
+            this.getList()
         },
         remoteMethod(query) {
             // 如果查询条件为空，清空选项

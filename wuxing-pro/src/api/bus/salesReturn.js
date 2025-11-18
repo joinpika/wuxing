@@ -43,4 +43,13 @@ export function delSalesReturn(id) {
   })
 }
 
+// 退货统计
+export function getSalesReturnSum(query) {
+  return request({
+    url: '/bus/salesReturn/sum',
+    method: 'get',
+    params: query
+  })
+}
+
 

@@ -109,9 +109,9 @@
                     </el-table-column>
                     <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
                     <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
-                    <el-table-column label="退货运费单价" align="center" prop="freightBackPrice" width="150">
+                    <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice" width="150">
                         <template slot-scope="scope">
-                            <el-input v-model="scope.row.freightBackPrice" placeholder="请输入" />
+                            <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" />
                         </template>
                     </el-table-column>
                     <el-table-column label="运费结算单价" align="center" prop="freightUnitPrice" width="150" />
@@ -228,50 +228,50 @@ export default {
             steelMillOptions: [],
             warehouseIdList: [],
             settleData: [
-                {
-                    contractMaterial: "HG6",
-                    createBy: null,
-                    createByName: null,
-                    createTime: null,
-                    deliveryDetailId: 2,
-                    deliveryNo: "FH20251111152906812",
-                    deliveryQuantity: 1,
-                    deliveryTime: "2025-11-18 11:08:43",
-                    deliveryWeight: 1,
-                    freightTotal: 11,
-                    freightUnitPrice: 11,
-                    id: 7,
-                    invoiceAmount: null,
-                    invoiceStatus: 1,
-                    invoiceUnitPrice: null,
-                    length: 1,
-                    material: "HG6",
-                    needInvoice: null,
-                    orderNo: null,
-                    productId: 6,
-                    productType: "螺纹",
-                    projectId: 2,
-                    projectName: null,
-                    remark: null,
-                    saleUnitPrice: 0,
-                    salesOrderId: 7,
-                    salesOrderItemId: 7,
-                    settleDate: "2025-11-14 16:49:40",
-                    settleId: 12,
-                    settleNo: "JS20251114164939844",
-                    settleQuantity: 1,
-                    settleUnitPrice: 11,
-                    settleWeight: 2,
-                    settlementAmount: 22,
-                    specification: "12",
-                    steelMill: "马钢",
-                    steelMillId: 1,
-                    updateBy: null,
-                    updateTime: null,
-                    warehouse: "总仓",
-                    warehouseDeptId: 1,
-                    warehouseId: 1,
-                }
+                // {
+                //     contractMaterial: "HG6",
+                //     createBy: null,
+                //     createByName: null,
+                //     createTime: null,
+                //     deliveryDetailId: 2,
+                //     deliveryNo: "FH20251111152906812",
+                //     deliveryQuantity: 1,
+                //     deliveryTime: "2025-11-18 11:08:43",
+                //     deliveryWeight: 1,
+                //     freightTotal: 11,
+                //     freightUnitPrice: 11,
+                //     id: 7,
+                //     invoiceAmount: null,
+                //     invoiceStatus: 1,
+                //     invoiceUnitPrice: null,
+                //     length: 1,
+                //     material: "HG6",
+                //     needInvoice: null,
+                //     orderNo: null,
+                //     productId: 6,
+                //     productType: "螺纹",
+                //     projectId: 2,
+                //     projectName: null,
+                //     remark: null,
+                //     saleUnitPrice: 0,
+                //     salesOrderId: 7,
+                //     salesOrderItemId: 7,
+                //     settleDate: "2025-11-14 16:49:40",
+                //     settleId: 12,
+                //     settleNo: "JS20251114164939844",
+                //     settleQuantity: 1,
+                //     settleUnitPrice: 11,
+                //     settleWeight: 2,
+                //     settlementAmount: 22,
+                //     specification: "12",
+                //     steelMill: "马钢",
+                //     steelMillId: 1,
+                //     updateBy: null,
+                //     updateTime: null,
+                //     warehouse: "总仓",
+                //     warehouseDeptId: 1,
+                //     warehouseId: 1,
+                // }
             ],
             settleForm: {
                 productType: null,
@@ -466,6 +466,57 @@ export default {
         },
         // 提交退货
         handleSubmit() {
+            // 表单验证
+            let isValid = true;
+            let errorMsg = '';
+            
+            // 验证每一行数据
+            for (let i = 0; i < this.returnData.length; i++) {
+                const item = this.returnData[i];
+                const rowNum = i + 1;
+                
+                // 验证退货件数
+                if (!item.returnQuantity || Number(item.returnQuantity) <= 0) {
+                    isValid = false;
+                    errorMsg = `第${rowNum}行：退货件数必须大于0`;
+                    break;
+                }
+                
+                // 验证退货重量
+                if (!item.returnWeight || Number(item.returnWeight) <= 0) {
+                    isValid = false;
+                    errorMsg = `第${rowNum}行：退货重量必须大于0`;
+                    break;
+                }
+                
+                // 验证退货仓库
+                if (!item.returnWarehouse) {
+                    isValid = false;
+                    errorMsg = `第${rowNum}行：退货仓库不能为空`;
+                    break;
+                }
+                
+                // 验证仓库种类
+                if (!item.warehouseType) {
+                    isValid = false;
+                    errorMsg = `第${rowNum}行：仓库种类不能为空`;
+                    break;
+                }
+                
+                // 验证退货运费单价
+                if (!item.freightUnitPrice || Number(item.freightUnitPrice) <= 0) {
+                    isValid = false;
+                    errorMsg = `第${rowNum}行：退货运费单价必须大于0`;
+                    break;
+                }
+            }
+            
+            // 如果验证不通过，显示错误信息并返回
+            if (!isValid) {
+                this.$message.error(errorMsg);
+                return;
+            }
+            
             let params = {
                 salesReturn: {
                     customerId: this.returnForm.customerId,
@@ -480,10 +531,15 @@ export default {
                 productId: item.productId,
                 contractMaterial: item.contractMaterial,
                 steelMill: item.steelMillId,
-                warehouseId: item.returnWarehouse,
-                returnQuantity: item.returnQuantity,
-                returnWeight: item.returnWeight,
-                salesUnitPrice: item.saleUnitPrice,
+                returnWarehouseId:item.returnWarehouse,
+                warehouseId: item.warehouseId,
+                returnQuantity: Number(item.returnQuantity) || 0,
+                returnWeight: Number(item.returnWeight) || 0,
+                salesUnitPrice: Number(item.saleUnitPrice) || 0,
+                warehouseType: item.warehouseType,
+                orderId: item.salesOrderId,
+                freightUnitPrice: Number(item.freightUnitPrice) || 0,
+                settleId: item.settleId,
             }))
             addSalesReturn(params).then(res => {
                 console.log(res, '======新增退货单')
