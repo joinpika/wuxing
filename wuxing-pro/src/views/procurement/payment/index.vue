@@ -94,11 +94,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -112,8 +113,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          >新增付款申请</el-button
-        >
+        >新增付款申请</el-button>
       </el-col>
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
@@ -149,11 +149,11 @@
           <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="发起人" align="center" prop="createdBy" />
+      <el-table-column label="发起人" align="center" prop="createBy" />
       <el-table-column
         label="发起时间"
         align="center"
-        prop="createdTime"
+        prop="createTime"
         width="180"
       >
         <template slot-scope="scope">
@@ -172,8 +172,7 @@
             type="text"
             size="mini"
             @click="handleViewAttachment(scope.row)"
-            >查看</el-button
-          >
+          >查看</el-button>
           <span v-else>-</span>
         </template>
       </el-table-column>
@@ -192,8 +191,7 @@
             icon="el-icon-view"
             style="margin-right: 5px"
             @click="handleView(scope.row)"
-            >查看明细</el-button
-          >
+          >查看明细</el-button>
           <el-button
             v-if="scope.row.paymentStatus === 'pending'"
             v-hasPermi="['procurement:payment:edit']"
@@ -201,8 +199,7 @@
             type="text"
             icon="el-icon-money"
             @click="handlePayment(scope.row)"
-            >付款</el-button
-          >
+          >付款</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -290,17 +287,18 @@
 </template>
 
 <script>
-import PaymentInfo from "./paymentInfo.vue";
-import AddPaymentInfo from "./addPaymentInfo.vue";
-import { listPurchasePayment, getPurchasePayment } from "@/api/bus/purchasePayment.js";
-import { listOurCompanyAll } from "@/api/bus/index.js";
-import { listSteelMill } from "@/api/bus/steelMill.js";
+import PaymentInfo from './paymentInfo.vue'
+import AddPaymentInfo from './addPaymentInfo.vue'
+import { listPurchasePayment, getPurchasePayment } from '@/api/bus/purchasePayment.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listPurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
 
 export default {
-  name: "ProcurementPayment",
+  name: 'ProcurementPayment',
   components: {
     PaymentInfo,
-    AddPaymentInfo,
+    AddPaymentInfo
   },
 
   data() {
@@ -320,7 +318,7 @@ export default {
       // 采购付款表格数据
       paymentList: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 是否显示弹出层
       open: false,
       // 查询参数
@@ -330,7 +328,7 @@ export default {
         paymentApplicationNo: null,
         deptId: null,
         supplierName: null,
-        paymentStatus: null,
+        paymentStatus: null
       },
       // 表单参数
       form: {},
@@ -339,21 +337,21 @@ export default {
         paymentApplicationNo: [
           {
             required: true,
-            message: "采购付款申请单号不能为空",
-            trigger: "blur",
-          },
-        ],
+            message: '采购付款申请单号不能为空',
+            trigger: 'blur'
+          }
+        ]
       },
       // 当前激活的tab
-      activeTab: "all",
+      activeTab: 'all',
       // 本方公司选项
       deptOptions: [],
       // 供应商选项
       supplierOptions: [],
       // 付款状态选项
       paymentStatusOptions: [
-        { label: "待付款", value: "0" },
-        { label: "已付款", value: "1" },
+        { label: '待付款', value: '0' },
+        { label: '已付款', value: '1' }
       ],
       // 抽屉显示状态
       drawerVisible: false,
@@ -362,81 +360,91 @@ export default {
       // 付款对话框数据
       paymentDialog: {
         visible: false,
-        supplierAccountName: "",
-        supplierPublicAccount: "",
-        supplierBank: "",
+        supplierAccountName: '',
+        supplierPublicAccount: '',
+        supplierBank: '',
         applyAmount: 0,
         paymentAmount: 0,
-        receiptFiles: [],
+        receiptFiles: []
       },
       // 新增付款申请抽屉数据
       addPaymentDrawer: {
         visible: false,
-        title: "新增付款申请",
-      },
-    };
+        title: '新增付款申请'
+      }
+    }
   },
   created() {
-    this.getList();
-    this.getDeptOptions();
-    this.getSupplierOptions();
+    this.getList()
+    this.getDeptOptions()
+    this.getSupplierOptions()
+    this.getPurchasePaymentList()
   },
   methods: {
+    // 获取采购付款记录列表
+    getPurchasePaymentList() {
+      listPurchasePaymentRecord().then(res => {
+        console.log('采购付款记录列表 :>> ', res)
+        if (res.code === 200) {
+          this.paymentList = res.rows
+        }
+      })
+    },
     /** 格式化金额 */
     formatAmount(amount) {
-      if (amount === null || amount === undefined) return "-";
-      return "¥" + amount.toLocaleString();
+      if (amount === null || amount === undefined) return '-'
+      return '¥' + amount.toLocaleString()
     },
     /** 获取审核状态文本 */
     getAuditStatusText(status) {
       const statusMap = {
-        "1": "待审核",
-        "2": "审核通过", 
-        "3": "审核驳回"
-      };
-      return statusMap[status] || "-";
+        '1': '待审核',
+        '2': '审核通过',
+        '3': '审核驳回'
+      }
+      return statusMap[status] || '-'
     },
     /** 获取付款状态文本 */
     getPaymentStatusText(status) {
       const statusMap = {
-        "0": "待付款",
-        "1": "已付款"
-      };
-      return statusMap[status] || "-";
+        '0': '待付款',
+        '1': '已付款'
+      }
+      return statusMap[status] || '-'
     },
     /** 查询采购付款列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       // 调用采购付款API获取数据
       listPurchasePayment(this.queryParams)
         .then((response) => {
-          this.paymentList = response.rows;
-          this.total = response.total;
-          this.loading = false;
+          this.paymentList = response.rows
+          this.total = response.total
+          this.loading = false
         })
         .catch((error) => {
-          console.error("获取采购付款列表失败:", error);
-          this.loading = false;
+          console.error('获取采购付款列表失败:', error)
+          this.loading = false
           // 如果API调用失败，使用模拟数据作为备用
           this.paymentList = [
             {
               id: 1,
-              paymentApplicationNo: "CG20250815160322",
-              auditStatus: "1",
-              paymentStatus: "0",
-              supplierName: "马钢",
-              deptName: "同力",
+              paymentApplicationNo: 'CG20250815160322',
+              auditStatus: '1',
+              paymentStatus: '0',
+              supplierName: '马钢',
+              deptName: '同力',
               purchasePieces: 10,
               purchaseWeight: 21.01,
               purchaseTotalAmount: 300000.00,
-              createdBy: "张三",
-              createdTime: "2024-01-15 10:30:00",
-              purchaseNo: "4948398484",
-              attachmentCount: 2,
-            },
-          ];
-          this.total = 1;
-        });
+              createdBy: '张三',
+              createdTime: '2024-01-15 10:30:00',
+              purchaseNo: '4948398484',
+              attachmentCount: 2
+            }
+          ]
+          this.total = 1
+        })
     },
     /** 获取本方公司选项 */
     getDeptOptions() {
@@ -444,18 +452,18 @@ export default {
         .then((response) => {
           this.deptOptions = response.data.map((item) => ({
             label: item.deptName,
-            value: item.deptId,
-          }));
+            value: item.deptId
+          }))
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
+          console.error('获取本方公司列表失败:', error)
           // 备用模拟数据
           this.deptOptions = [
-            { label: "本公司A", value: "1" },
-            { label: "本公司B", value: "2" },
-            { label: "本公司C", value: "3" },
-          ];
-        });
+            { label: '本公司A', value: '1' },
+            { label: '本公司B', value: '2' },
+            { label: '本公司C', value: '3' }
+          ]
+        })
     },
     /** 获取供应商选项 */
     getSupplierOptions() {
@@ -463,23 +471,23 @@ export default {
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
             label: item.supplierName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取供应商列表失败:", error);
+          console.error('获取供应商列表失败:', error)
           // 备用模拟数据
           this.supplierOptions = [
-            { label: "供应商A", value: "supplierA" },
-            { label: "供应商B", value: "supplierB" },
-            { label: "供应商C", value: "supplierC" },
-          ];
-        });
+            { label: '供应商A', value: 'supplierA' },
+            { label: '供应商B', value: 'supplierB' },
+            { label: '供应商C', value: 'supplierC' }
+          ]
+        })
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      this.open = false
+      this.reset()
     },
     // 表单重置
     reset() {
@@ -493,82 +501,82 @@ export default {
         purchasePieces: null,
         purchaseWeight: null,
         totalAmount: null,
-        applicationNo: null,
-      };
-      this.resetForm("form");
+        applicationNo: null
+      }
+      this.resetForm('form')
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.id);
-      this.single = selection.length != 1;
-      this.multiple = !selection.length;
+      this.ids = selection.map((item) => item.id)
+      this.single = selection.length != 1
+      this.multiple = !selection.length
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.addPaymentDrawer.visible = true;
+      this.addPaymentDrawer.visible = true
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
-      const id = row.id || this.ids;
-      this.form = { ...row };
-      this.open = true;
-      this.title = "修改采购付款";
+      this.reset()
+      const id = row.id || this.ids
+      this.form = { ...row }
+      this.open = true
+      this.title = '修改采购付款'
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate((valid) => {
+      this.$refs['form'].validate((valid) => {
         if (valid) {
-          this.$modal.msgSuccess("操作成功");
-          this.open = false;
-          this.getList();
+          this.$modal.msgSuccess('操作成功')
+          this.open = false
+          this.getList()
         }
-      });
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const ids = row.id || this.ids;
+      const ids = row.id || this.ids
       this.$modal
         .confirm('是否确认删除采购付款申请单号为"' + ids + '"的数据项？')
         .then(() => {
-          this.getList();
-          this.$modal.msgSuccess("删除成功");
+          this.getList()
+          this.$modal.msgSuccess('删除成功')
         })
-        .catch(() => {});
+        .catch(() => {})
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.$modal.msgSuccess("导出功能待实现");
+      this.$modal.msgSuccess('导出功能待实现')
     },
     /** Tab切换事件 */
     handleTabClick(tab) {
-      this.activeTab = tab.name;
+      this.activeTab = tab.name
       // 根据tab切换设置查询条件
       switch (tab.name) {
-        case "all":
-          this.queryParams.auditStatus = null;
-          break;
-        case "pending":
-          this.queryParams.auditStatus = "1";
-          break;
-        case "approved":
-          this.queryParams.auditStatus = "2";
-          break;
-        case "rejected":
-          this.queryParams.auditStatus = "3";
-          break;
+        case 'all':
+          this.queryParams.auditStatus = null
+          break
+        case 'pending':
+          this.queryParams.auditStatus = '1'
+          break
+        case 'approved':
+          this.queryParams.auditStatus = '2'
+          break
+        case 'rejected':
+          this.queryParams.auditStatus = '3'
+          break
       }
-      this.getList();
+      this.getList()
     },
     /** 查看明细按钮操作 */
     handleView(row) {
@@ -577,44 +585,44 @@ export default {
         .then((response) => {
           if (response.code === 200) {
             // 将API返回的数据传递给子组件
-            this.currentDetail = response.data || response;
-            this.drawerVisible = true;
+            this.currentDetail = response.data || response
+            this.drawerVisible = true
           } else {
-            this.$modal.msgError("获取明细数据失败");
+            this.$modal.msgError('获取明细数据失败')
           }
         })
         .catch((error) => {
-          console.error("获取采购付款明细失败:", error);
-          this.$modal.msgError("获取明细数据失败");
-        });
+          console.error('获取采购付款明细失败:', error)
+          this.$modal.msgError('获取明细数据失败')
+        })
     },
     /** 付款按钮操作 */
     handlePayment(row) {
       // 设置付款对话框数据
       this.paymentDialog = {
         visible: true,
-        supplierAccountName: "供应商A银行账户",
-        supplierPublicAccount: "6228480402564890016",
-        supplierBank: "中国工商银行北京分行",
+        supplierAccountName: '供应商A银行账户',
+        supplierPublicAccount: '6228480402564890016',
+        supplierBank: '中国工商银行北京分行',
         applyAmount: row.totalAmount,
         paymentAmount: row.totalAmount,
-        receiptFiles: [],
-      };
+        receiptFiles: []
+      }
     },
     /** 查看附件按钮操作 */
     handleViewAttachment(row) {
-      this.$modal.msgSuccess("查看附件功能待实现");
+      this.$modal.msgSuccess('查看附件功能待实现')
     },
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {
-      this.currentDetail = {};
-      done();
+      this.currentDetail = {}
+      done()
     },
     /** 新增付款申请抽屉关闭事件 */
     handleAddPaymentDrawerClose(done) {
       // 可以在这里添加关闭前的确认逻辑
-      this.addPaymentDrawer.visible = false;
-      done();
+      this.addPaymentDrawer.visible = false
+      done()
     },
     /** 文件超出限制 */
     handleExceed(files, fileList) {
@@ -622,45 +630,45 @@ export default {
         `当前限制选择 5 个文件，本次选择了 ${files.length} 个文件，共选择了 ${
           files.length + fileList.length
         } 个文件`
-      );
+      )
     },
     /** 上传前校验 */
     beforeUpload(file) {
-      const isLt10M = file.size / 1024 / 1024 < 10;
+      const isLt10M = file.size / 1024 / 1024 < 10
       if (!isLt10M) {
-        this.$modal.msgError("上传文件大小不能超过 10MB!");
-        return false;
+        this.$modal.msgError('上传文件大小不能超过 10MB!')
+        return false
       }
-      return true;
+      return true
     },
     /** 文件改变 */
     handleFileChange(file, fileList) {
-      this.paymentDialog.receiptFiles = fileList;
+      this.paymentDialog.receiptFiles = fileList
     },
     /** 文件移除 */
     handleFileRemove(file, fileList) {
-      this.paymentDialog.receiptFiles = fileList;
+      this.paymentDialog.receiptFiles = fileList
     },
     /** 确认付款 */
     confirmPayment() {
       if (this.paymentDialog.paymentAmount <= 0) {
-        this.$modal.msgError("付款金额必须大于0");
-        return;
+        this.$modal.msgError('付款金额必须大于0')
+        return
       }
 
       this.$modal
-        .confirm("确认进行付款操作？")
+        .confirm('确认进行付款操作？')
         .then(() => {
           // 模拟付款操作
-          this.$modal.msgSuccess("付款成功");
-          this.paymentDialog.visible = false;
+          this.$modal.msgSuccess('付款成功')
+          this.paymentDialog.visible = false
           // 刷新列表
-          this.getList();
+          this.getList()
         })
-        .catch(() => {});
-    },
-  },
-};
+        .catch(() => {})
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>

@@ -126,9 +126,9 @@
             >
               <el-option
                 v-for="item in productDataList"
-                :key="item.id"
-                :label="item.productType"
-                :value="item.productType"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
               />
             </el-select>
           </template>
@@ -139,7 +139,6 @@
               v-model="scope.row.material"
               placeholder="请选择材质"
               size="small"
-              disabled
               @change="calculatePrice(scope.row)"
             >
               <el-option
@@ -157,7 +156,6 @@
               v-model="scope.row.specification"
               placeholder="请选择规格"
               size="small"
-              disabled
               @change="calculatePrice(scope.row)"
             >
               <el-option
@@ -187,18 +185,18 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="仓库" align="center">
+        <el-table-column label="供应商" align="center">
           <template #default="scope">
             <el-select
               v-model="scope.row.warehouse"
-              placeholder="请选择仓库"
+              placeholder="请选择供应商"
               size="small"
             >
               <el-option
-                v-for="item in warehouseOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
+                v-for="item in steelMillOptions"
+                :key="item.id"
+                :label="item.supplierName"
+                :value="item.id"
               />
             </el-select>
           </template>
@@ -211,7 +209,6 @@
               :precision="2"
               controls-position="right"
               size="small"
-              disabled
               @change="calculatePrice(scope.row)"
             />
           </template>
@@ -233,11 +230,22 @@
             <el-input v-model="scope.row.purchaseWeight" size="small" />
           </template>
         </el-table-column>
-        <el-table-column label="采购价" align="center">
+        <el-table-column label="采购单价" align="center">
           <template #default="scope">
             <el-input v-model="scope.row.purchasePrice" readonly size="small" />
           </template>
         </el-table-column>
+        <el-table-column prop="length" label="采购成本单价" align="center" />
+        <el-table-column prop="steelMillId" label="区域+钢厂" align="center" />
+        <el-table-column prop="steelMillId" label="钢铁网400E基价" align="center" />
+        <el-table-column prop="steelMillId" label="极差" align="center" />
+        <el-table-column prop="steelMillId" label="采购加价" align="center" />
+        <el-table-column prop="steelMillId" label="旬补差" align="center" />
+        <el-table-column prop="steelMillId" label="月返" align="center" />
+        <el-table-column prop="steelMillId" label="季度返" align="center" />
+        <el-table-column prop="steelMillId" label="年返" align="center" />
+        <el-table-column prop="steelMillId" label="运补" align="center" />
+        <el-table-column prop="steelMillId" label="其他" align="center" />
         <el-table-column label="操作" align="center" fixed="right">
           <template #default="scope">
             <el-button
@@ -245,12 +253,10 @@
               size="mini"
               icon="el-icon-delete"
               @click="deleteProductItem(scope.$index)"
-              >删除</el-button
-            >
+            >删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
-    </el-card>
+      </el-table></el-card>
 
     <!-- 操作按钮 -->
     <div style="text-align: center; margin-top: 20px">
@@ -261,64 +267,65 @@
 </template>
 
 <script>
-import { addPurchasePayment } from "@/api/bus/purchasePayment.js";
-import { listProduct } from "@/api/bus/product.js";
+import { addPurchasePayment } from '@/api/bus/purchasePayment.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listProduct, listProductMaterial, listProductType, listProductSpec } from '@/api/bus/product.js'
 
 export default {
-  name: "AddPaymentInfo",
+  name: 'AddPaymentInfo',
   props: {
     // 接收父组件传递的本方公司选项
     ourCompanyOptions: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     // 接收父组件传递的供应商选项
     supplierOptions: {
       type: Array,
-      default: () => [],
-    },
+      default: () => []
+    }
   },
   data() {
     return {
       // 表单数据
       form: {
-        paymentNo: "",
-        ourCompany: "",
-        supplierName: "",
+        paymentNo: '',
+        ourCompany: '',
+        supplierName: '',
         accountBalance: 0,
         receivedInvoice: 0,
         unreceivedInvoice: 0,
-        selectProduct: "no",
+        selectProduct: 'no',
         actualPaymentAmount: 0,
-        remark: "",
+        remark: ''
       },
       // 表单验证规则
       rules: {
         paymentNo: [
           {
             required: true,
-            message: "请输入采购付款申请单号",
-            trigger: "blur",
-          },
+            message: '请输入采购付款申请单号',
+            trigger: 'blur'
+          }
         ],
         ourCompany: [
-          { required: true, message: "请选择本方公司", trigger: "change" },
+          { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         supplierName: [
-          { required: true, message: "请选择供应商", trigger: "change" },
+          { required: true, message: '请选择供应商', trigger: 'change' }
         ],
         selectProduct: [
-          { required: true, message: "请选择是否选择产品", trigger: "change" },
+          { required: true, message: '请选择是否选择产品', trigger: 'change' }
         ],
         actualPaymentAmount: [
-          { required: true, message: "请输入付款金额", trigger: "blur" },
+          { required: true, message: '请输入付款金额', trigger: 'blur' },
           {
-            type: "number",
+            type: 'number',
             min: 0,
-            message: "付款金额必须大于0",
-            trigger: "blur",
-          },
-        ],
+            message: '付款金额必须大于0',
+            trigger: 'blur'
+          }
+        ]
       },
       // 产品明细列表
       productList: [],
@@ -327,110 +334,148 @@ export default {
       // 下拉选项数据（从父组件传递）
       // ourCompanyOptions 和 supplierOptions 现在通过props接收
       varietyOptions: [],
-      materialOptions: [
-        { label: "Q235", value: "q235" },
-        { label: "Q345", value: "q345" },
-        { label: "HRB400", value: "hrb400" },
-        { label: "HRB500", value: "hrb500" },
-      ],
-      specificationOptions: [
-        { label: "Φ12", value: "12" },
-        { label: "Φ14", value: "14" },
-        { label: "Φ16", value: "16" },
-        { label: "Φ18", value: "18" },
-        { label: "Φ20", value: "20" },
-      ],
+      steelMillOptions: [],
+      materialOptions: [],
+      specificationOptions: [],
       meterLengthOptions: [
-        { label: "6米", value: "6" },
-        { label: "9米", value: "9" },
-        { label: "12米", value: "12" },
+        { label: '6米', value: '6' },
+        { label: '9米', value: '9' },
+        { label: '12米', value: '12' }
       ],
-      warehouseOptions: [
-        { label: "仓库A", value: "warehouseA" },
-        { label: "仓库B", value: "warehouseB" },
-        { label: "仓库C", value: "warehouseC" },
-      ],
+      warehouseOptions: [],
       weightOptions: [
-        { label: "1吨", value: "1" },
-        { label: "2吨", value: "2" },
-        { label: "5吨", value: "5" },
-        { label: "10吨", value: "10" },
-      ],
-    };
+        { label: '1吨', value: '1' },
+        { label: '2吨', value: '2' },
+        { label: '5吨', value: '5' },
+        { label: '10吨', value: '10' }
+      ]
+    }
   },
   created() {
     // 组件创建时获取产品数据
-    this.getProductData();
+    this.getProductData()
+    this.getMaterial()
+    this.getProductType()
+    this.getSpecification()
+    this.getSteel()
   },
   methods: {
+
+    // 添加产品项
+    // addProductItem
+    // 查询钢厂全部信息
+    getSteel() {
+      listSteelMill().then(res => {
+        if (res.code === 200) {
+          console.log('钢厂数据 :>> ', res.rows)
+          this.steelMillOptions = res.rows
+        }
+      })
+    },
+    // 查询产品规格
+    getSpecification() {
+      listProductSpec().then(res => {
+        console.log('产品规格res :>> ', res)
+        if (res.code === 200) {
+          this.specificationOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品材质
+    getMaterial() {
+      listProductMaterial().then(res => {
+        console.log('产品材质res :>> ', res)
+        if (res.code === 200) {
+          this.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品品种
+    getProductType() {
+      listProductType().then(res => {
+        console.log('产品品种res :>> ', res)
+        if (res.code === 200) {
+          this.productDataList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
     // 获取产品数据
     getProductData() {
       listProduct()
         .then((response) => {
           if (response.code === 200) {
-            this.productDataList = response.rows || response.data || [];
+            this.productDataList = response.rows || response.data || []
             // 根据产品数据生成品种选项
-            this.generateVarietyOptions();
+            this.generateVarietyOptions()
           }
         })
         .catch((error) => {
-          console.error("获取产品数据失败:", error);
-          this.$modal.msgError("获取产品数据失败");
-        });
+          console.error('获取产品数据失败:', error)
+          this.$modal.msgError('获取产品数据失败')
+        })
     },
     // 根据产品数据生成品种选项
     generateVarietyOptions() {
-      const varietySet = new Set();
+      const varietySet = new Set()
       this.productDataList.forEach((product) => {
         if (product.productType) {
-          varietySet.add(product.productType);
+          varietySet.add(product.productType)
         }
-      });
+      })
 
       this.varietyOptions = Array.from(varietySet).map((variety) => ({
         label: variety,
-        value: variety,
-      }));
+        value: variety
+      }))
     },
     addProductItem() {
       // 新增产品项
       this.productList.push({
-        variety: "",
-        material: "",
-        specification: "",
-        meterLength: "",
-        warehouse: "",
+        variety: '',
+        material: '',
+        specification: '',
+        meterLength: '',
+        warehouse: '',
         pieceWeight: 0,
         purchasePieces: 0,
-        purchaseWeight: "",
-        purchasePrice: 0,
-      });
+        purchaseWeight: '',
+        purchasePrice: 0
+      })
     },
     // 删除产品项
     deleteProductItem(index) {
-      this.productList.splice(index, 1);
+      this.productList.splice(index, 1)
     },
     // 处理品种选择变化
     handleVarietyChange(row) {
-      if (!row.variety) return;
+      if (!row.variety) return
 
       // 根据品种筛选产品数据
       const filteredProducts = this.productDataList.filter(
         (product) => product.productType === row.variety
-      );
+      )
 
       if (filteredProducts.length > 0) {
         // 取第一个匹配的产品作为默认值
-        const product = filteredProducts[0];
+        const product = filteredProducts[0]
 
         // 自动填充相关字段
-        row.material = product.material || "";
-        row.specification = product.specification || "";
-        row.meterLength = product.length ? product.length.toString() : "";
-        row.pieceWeight = product.pieceWeight || 0;
+        row.material = product.material || ''
+        row.specification = product.specification || ''
+        row.meterLength = product.length ? product.length.toString() : ''
+        row.pieceWeight = product.pieceWeight || 0
 
         // 重新计算价格
-        this.calculatePrice(row);
+        this.calculatePrice(row)
       }
     },
     // 计算采购价
@@ -438,12 +483,12 @@ export default {
       // 简单的计算逻辑：采购价 = 件重 × 采购件数 × 重量系数
       const weightFactor = row.purchaseWeight
         ? parseFloat(row.purchaseWeight)
-        : 0;
+        : 0
       row.purchasePrice = (
         row.pieceWeight *
         row.purchasePieces *
         weightFactor
-      ).toFixed(2);
+      ).toFixed(2)
     },
     // 提交表单
     submitForm() {
@@ -451,16 +496,16 @@ export default {
         if (valid) {
           // 验证产品明细（如果选择了产品）
           if (
-            this.form.selectProduct === "yes" &&
+            this.form.selectProduct === 'yes' &&
             this.productList.length === 0
           ) {
-            this.$modal.msgError("请至少添加一条产品明细");
-            return;
+            this.$modal.msgError('请至少添加一条产品明细')
+            return
           }
 
           // 提交逻辑
           this.$modal
-            .confirm("确认提交付款申请？")
+            .confirm('确认提交付款申请？')
             .then(() => {
               // 准备提交数据
               const submitData = {
@@ -470,36 +515,36 @@ export default {
                 actualPaymentAmount: this.form.actualPaymentAmount,
                 remark: this.form.remark,
                 items:
-                  this.form.selectProduct === "yes" ? this.productList : [],
-              };
+                  this.form.selectProduct === 'yes' ? this.productList : []
+              }
 
               // 调用API提交数据
               addPurchasePayment(submitData)
                 .then((response) => {
-                  this.$modal.msgSuccess("提交成功");
+                  this.$modal.msgSuccess('提交成功')
                   // 成功后关闭抽屉并刷新父组件列表
-                  this.$emit("submit-success");
+                  this.$emit('submit-success')
                 })
                 .catch((error) => {
-                  console.error("提交付款申请失败:", error);
-                  this.$modal.msgError("提交失败，请重试");
-                });
+                  console.error('提交付款申请失败:', error)
+                  this.$modal.msgError('提交失败，请重试')
+                })
             })
-            .catch(() => {});
+            .catch(() => {})
         }
-      });
+      })
     },
     // 取消
     cancel() {
       this.$modal
-        .confirm("确定要取消吗？")
+        .confirm('确定要取消吗？')
         .then(() => {
-          this.$router.back();
+          this.$router.back()
         })
-        .catch(() => {});
-    },
-  },
-};
+        .catch(() => {})
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>

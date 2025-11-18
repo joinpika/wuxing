@@ -587,6 +587,7 @@ export default {
   },
   data() {
     return {
+      rejectData: [],
       drawer: false,
       dialogFormContact: {
         contractNo: '',
@@ -772,18 +773,17 @@ export default {
         customerId: this.headerInfo.customerId, // 客户id
         orderId: this.projectId, // 销售订单id
         frameContract: 0, // 是否框架合同
-        fileName: this.dialogForm.fileContract // 文件id
-        // effectiveDate: this.dialogForm.effectiveDate,
-        // expirationDate: this.dialogForm.expirationDate,
-        // introduction: this.dialogForm.introduction,
-        // contractNo: this.dialogForm.contractNo
+        fileName: this.dialogFormContact.fileContract, // 文件id
+        expirationDate: this.dialogFormContact.expirationDate, // 失效日期
+        contractNo: this.dialogFormContact.contractNo// 合同编号
 
       }
       console.log('1111', params)
       addBusSalesOrderContract(params).then(res => {
         console.log('新增合同res :>> ', res)
         if (res.code === 200) {
-          this.$message.success('新增成功')
+          this.$message.success('上传成功')
+          this.handleCloseDrawer()
           this.getOrderContract({ orderId: this.id })
         }
       })
