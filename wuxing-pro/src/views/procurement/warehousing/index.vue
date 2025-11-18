@@ -2,8 +2,8 @@
   <div class="app-container">
     <!-- 搜索区域 -->
     <el-form
-      :model="queryParams"
       ref="queryForm"
+      :model="queryParams"
       :inline="true"
       label-width="100px"
     >
@@ -59,7 +59,7 @@
           range-separator="至"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-        ></el-date-picker>
+        />
       </el-form-item>
       <el-form-item>
         <el-button
@@ -79,12 +79,12 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['procurement:warehousing:add']"
           type="primary"
           plain
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['procurement:warehousing:add']"
           >新增入库</el-button
         >
       </el-col>
@@ -156,7 +156,8 @@
       <div style="height: 100%; overflow-y: auto">
         <add-warehousing
           ref="addWarehousing"
-          @close="handleAddWarehousingDrawerClose"
+          :our-company-options="deptOptions"
+          :supplier-options="supplierOptions"
         />
       </div>
     </el-drawer>
@@ -182,6 +183,8 @@
 <script>
 import AddWarehousing from "./addWarehousing.vue";
 import WarehousingInfo from "./warehousingInfo.vue";
+import { listOurCompanyAll } from "@/api/bus/index.js";
+import { listSteelMill } from "@/api/bus/steelMill.js";
 
 export default {
   name: "ProcurementWarehousing",
@@ -216,17 +219,9 @@ export default {
         supplierName: null,
       },
       // 本方公司选项
-      deptOptions: [
-        { label: "本公司A", value: "1" },
-        { label: "本公司B", value: "2" },
-        { label: "本公司C", value: "3" },
-      ],
+      deptOptions: [],
       // 供应商选项
-      supplierOptions: [
-        { label: "供应商A", value: "supplierA" },
-        { label: "供应商B", value: "supplierB" },
-        { label: "供应商C", value: "supplierC" },
-      ],
+      supplierOptions: [],
       // 新增入库抽屉数据
       addWarehousingDrawer: {
         visible: false,
@@ -236,14 +231,54 @@ export default {
       viewWarehousingDrawer: {
         visible: false,
         title: "入库详情",
-        info: {}
+        info: {},
       },
     };
   },
   created() {
     this.getList();
+    this.getDeptOptions();
+    this.getSupplierOptions();
   },
   methods: {
+    /** 获取本方公司选项 */
+    getDeptOptions() {
+      listOurCompanyAll()
+        .then((response) => {
+          this.deptOptions = response.data.map((item) => ({
+            label: item.deptName,
+            value: item.deptId,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取本方公司列表失败:", error);
+          // 备用模拟数据
+          this.deptOptions = [
+            { label: "本公司A", value: "1" },
+            { label: "本公司B", value: "2" },
+            { label: "本公司C", value: "3" },
+          ];
+        });
+    },
+    /** 获取供应商选项 */
+    getSupplierOptions() {
+      listSteelMill({ pageNum: 1, pageSize: 1000 })
+        .then((response) => {
+          this.supplierOptions = response.rows.map((item) => ({
+            label: item.supplierName,
+            value: item.id,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取供应商列表失败:", error);
+          // 备用模拟数据
+          this.supplierOptions = [
+            { label: "供应商A", value: "supplierA" },
+            { label: "供应商B", value: "supplierB" },
+            { label: "供应商C", value: "supplierC" },
+          ];
+        });
+    },
     /** 查询采购入库列表 */
     getList() {
       this.loading = true;
@@ -309,7 +344,7 @@ export default {
           warehousingPieces: 20,
           warehousingWeight: 1000,
           totalAmount: 4500000,
-          referenceCostPrice: "4500.00"
+          referenceCostPrice: "4500.00",
         },
         {
           variety: "线材",
@@ -320,13 +355,13 @@ export default {
           warehousingPieces: 30,
           warehousingWeight: 1500,
           totalAmount: 6750000,
-          referenceCostPrice: "4500.00"
-        }
+          referenceCostPrice: "4500.00",
+        },
       ];
-      
+
       this.viewWarehousingDrawer.info = {
         ...row,
-        productList: productList
+        productList: productList,
       };
       this.viewWarehousingDrawer.visible = true;
     },

@@ -90,9 +90,9 @@
           </el-col>
           <el-col :span="8">
             <el-form-item
+              v-if="form.relatedContract === 'yes'"
               label="请选择合同"
               prop="contractId"
-              v-if="form.relatedContract === 'yes'"
             >
               <el-select
                 v-model="form.contractId"
@@ -126,7 +126,7 @@
     <el-card header="产品明细">
       <div style="margin-bottom: 15px">
         <el-button type="primary" size="small" @click="addProductItem">
-          <i class="el-icon-plus"></i> 新增产品
+          <i class="el-icon-plus" /> 新增产品
         </el-button>
       </div>
 
@@ -141,10 +141,10 @@
               @change="handleProductChange(scope.row)"
             >
               <el-option
-                v-for="item in varietyOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
+                v-for="item in productDataList"
+                :key="item.id"
+                :label="item.productType"
+                :value="item.productType"
               />
             </el-select>
           </template>
@@ -273,8 +273,22 @@
 </template>
 
 <script>
+import { listProduct } from "@/api/bus/product.js";
+
 export default {
   name: "AddWarehousing",
+  props: {
+    // 接收父组件传递的本方公司选项
+    ourCompanyOptions: {
+      type: Array,
+      default: () => [],
+    },
+    // 接收父组件传递的供应商选项
+    supplierOptions: {
+      type: Array,
+      default: () => [],
+    },
+  },
   data() {
     return {
       // 表单数据
@@ -306,17 +320,10 @@ export default {
       },
       // 产品明细列表
       productList: [],
-      // 下拉选项数据
-      ourCompanyOptions: [
-        { label: "本公司A", value: "companyA" },
-        { label: "本公司B", value: "companyB" },
-        { label: "本公司C", value: "companyC" },
-      ],
-      supplierOptions: [
-        { label: "供应商A", value: "supplierA" },
-        { label: "供应商B", value: "supplierB" },
-        { label: "供应商C", value: "supplierC" },
-      ],
+      // 产品数据列表（从API获取）
+      productDataList: [],
+      // 下拉选项数据（从父组件传递）
+      // ourCompanyOptions 和 supplierOptions 现在通过props接收
       varietyOptions: [
         { label: "螺纹钢", value: "rebar" },
         { label: "线材", value: "wire" },
@@ -365,7 +372,24 @@ export default {
         .toFixed(2);
     },
   },
+  created() {
+    // 组件创建时获取产品数据
+    this.getProductData();
+  },
   methods: {
+    // 获取产品数据
+    getProductData() {
+      listProduct()
+        .then((response) => {
+          if (response.code === 200) {
+            this.productDataList = response.rows || response.data || [];
+          }
+        })
+        .catch((error) => {
+          console.error("获取产品数据失败:", error);
+          this.$modal.msgError("获取产品数据失败");
+        });
+    },
     // 新增产品项
     addProductItem() {
       this.productList.push({
@@ -386,16 +410,26 @@ export default {
     },
     // 处理产品变化
     handleProductChange(row) {
-      // 根据品种、规格、米数、钢厂自动带出件重和采购参考成本价
-      if (
-        row.variety &&
-        row.specification &&
-        row.meterLength &&
-        row.steelMill
-      ) {
-        // 模拟自动带出数据
-        row.pieceWeight = "2.5"; // 示例件重
-        row.referenceCostPrice = "4500.00"; // 示例采购参考成本价
+      if (!row.variety) return;
+
+      // 根据品种筛选产品数据
+      const filteredProducts = this.productDataList.filter(
+        (product) => product.productType === row.variety
+      );
+
+      if (filteredProducts.length > 0) {
+        // 取第一个匹配的产品作为默认值
+        const product = filteredProducts[0];
+
+        // 自动填充相关字段
+        row.specification = product.specification || "";
+        row.meterLength = product.length ? product.length.toString() : "";
+        row.steelMill = product.steelMill || "";
+        row.pieceWeight = product.pieceWeight || "";
+        row.referenceCostPrice = product.referenceCostPrice || "";
+
+        // 重新计算总金额
+        this.calculateTotalAmount(row);
       }
     },
     // 计算入库总价
@@ -430,13 +464,8 @@ export default {
     },
     // 取消
     cancel() {
-      this.$modal
-        .confirm("确定要取消吗？")
-        .then(() => {
-          // 关闭抽屉或返回上一页
-          this.$emit("close");
-        })
-        .catch(() => {});
+      // 直接关闭抽屉
+      this.$emit("close");
     },
     // 处理合同选择变化
     handleContractChange(value) {

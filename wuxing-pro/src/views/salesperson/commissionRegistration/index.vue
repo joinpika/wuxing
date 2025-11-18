@@ -2,15 +2,19 @@
   <div class="app-container">
     <!-- 搜索表单 -->
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
-      <el-form-item label="业务员:" prop="salesperson">
-        <el-select v-model="queryParams.salesperson" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="张三" value="张三"></el-option>
-          <el-option label="李四" value="李四"></el-option>
-        </el-select>
+      <el-form-item label="公司名称:" prop="deptName">
+        <el-input v-model="queryParams.deptName" placeholder="请输入公司名称" clearable style="width: 150px" />
       </el-form-item>
-      <el-form-item label="时间段:" prop="timeRange">
-        <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"></el-date-picker>
+      <el-form-item label="登记月份:" prop="registrationMonth">
+        <el-date-picker v-model="queryParams.registrationMonth" type="month" placeholder="选择月份" clearable style="width: 150px" value-format="yyyy-MM" />
+      </el-form-item>
+      <el-form-item label="登记状态:" prop="registrationStatus">
+        <el-select v-model="queryParams.registrationStatus" placeholder="请选择" clearable style="width: 150px">
+          <el-option label="全部" value=""></el-option>
+          <el-option label="未确认" value="0"></el-option>
+          <el-option label="已确认" value="1"></el-option>
+          <el-option label="已取消" value="2"></el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -28,21 +32,23 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="registrationList" border style="width: 100%">
-      <el-table-column label="登记月份" align="center" prop="registrationDate" />
-      <el-table-column label="单据编号" align="center" prop="referenceNumber" />
-      <el-table-column label="状态" align="center" prop="status">
+      <el-table-column label="登记月份" align="center" prop="registrationMonth" />
+      <el-table-column label="单据编号" align="center" prop="registrationNo" />
+      <el-table-column label="公司名称" align="center" prop="deptName" />
+      <el-table-column label="登记状态" align="center" prop="registrationStatus">
         <template slot-scope="scope">
-          <span v-if="scope.row.status === '未确认'">未确认</span>
-          <span v-else-if="scope.row.status === '已确认'" class="success">已确认</span>
-          <span v-else class="warning">{{ scope.row.status }}</span>
+          <span v-if="scope.row.registrationStatus === 0" class="warning">未确认</span>
+          <span v-else-if="scope.row.registrationStatus === 1" class="success">已确认</span>
+          <span v-else-if="scope.row.registrationStatus === 2" class="danger">已取消</span>
+          <span v-else>{{ scope.row.registrationStatus }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作时间" align="center" prop="registrationTime">
+      <el-table-column label="创建时间" align="center" prop="createdTime">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.registrationTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.createdTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作人" align="center" prop="registrar" />
+      <el-table-column label="创建人" align="center" prop="createdBy" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
@@ -92,6 +98,8 @@
 
 <script>
 import AddCommissionRegDialog from './addCommissionReg.vue';
+import { listSalesmanCommissionRegist, addSalesmanCommissionRegist } from "@/api/bus/salesmanCommissionRegist.js";
+import { listSalesmanCommissionRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
 
 export default {
   name: 'CommissionRegistration',
@@ -112,8 +120,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        salesperson: null,
-        timeRange: null,
+        deptName: null,
+        registrationMonth: null,
+        registrationStatus: null,
       },
       // 批量登记表单验证
       rules: {
@@ -139,31 +148,17 @@ export default {
     /** 查询提成登记列表 */
     getList() {
       this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.registrationList = [
-          {
-            id: 1,
-            registrationDate: '2025-08',
-            referenceNumber: '5555555',
-            status: '未确认',
-            registrationTime: '2025-08-19',
-            registrar: '',
-            remark: '批量登记提成',
-          },
-          {
-            id: 2,
-            registrationDate: '2025-08',
-            referenceNumber: '',
-            status: '已确认',
-            registrationTime: '2025-08-19',
-            registrar: '',
-            remark: '单独登记提成',
-          },
-        ];
-        this.total = this.registrationList.length;
-        this.loading = false;
-      }, 500);
+      listSalesmanCommissionRegist(this.queryParams)
+        .then(response => {
+          this.registrationList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        })
+        .catch(error => {
+          console.error('获取提成登记列表失败:', error);
+          this.$message.error('获取提成登记列表失败');
+          this.loading = false;
+        });
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -181,7 +176,17 @@ export default {
     },
     /** 查看按钮操作 */
     handleView(row) {
-       this.$refs.openAddCommissionDialog.dialogVisible = true;
+      // 调用详情接口获取提成登记明细
+      listSalesmanCommissionRegistDetail({ registId: row.id })
+        .then(response => {
+          // 将详情数据传递给对话框组件
+          this.$refs.openAddCommissionDialog.dialogVisible = true;
+          this.$refs.openAddCommissionDialog.commissionData = response.rows || [];
+        })
+        .catch(error => {
+          console.error('获取提成登记明细失败:', error);
+          this.$message.error('获取提成登记明细失败');
+        });
     },
     /** 确认提交提成登记 */
     handleConfirmSubmit() {
@@ -190,17 +195,32 @@ export default {
         return;
       }
       
-      // 提交逻辑
-      this.$message.success('提成登记发起成功');
-      this.confirmDialogVisible = false;
-      this.getList();
-      
-      // 重置表单
-      this.confirmForm = {
-        company: '默认全选',
-        salesperson: '全部',
-        month: ''
+      // 构建提交数据
+      const submitData = {
+        deptName: this.confirmForm.company,
+        registrationMonth: this.confirmForm.month,
+        registrationStatus: 0, // 默认未确认状态
+        // 其他字段由后端自动生成
       };
+      
+      // 调用新增接口
+      addSalesmanCommissionRegist(submitData)
+        .then(response => {
+          this.$message.success('提成登记发起成功');
+          this.confirmDialogVisible = false;
+          this.getList();
+          
+          // 重置表单
+          this.confirmForm = {
+            company: '默认全选',
+            salesperson: '全部',
+            month: ''
+          };
+        })
+        .catch(error => {
+          console.error('提成登记发起失败:', error);
+          this.$message.error('提成登记发起失败');
+        });
     },
   },
 };

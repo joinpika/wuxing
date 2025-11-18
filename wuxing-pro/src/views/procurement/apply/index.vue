@@ -55,6 +55,7 @@
           v-model="queryParams.deptId"
           placeholder="请选择本方公司"
           clearable
+          filterable
         >
           <el-option
             v-for="item in deptOptions"
@@ -65,17 +66,18 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        label="客户名称"
-        prop="customerName"
+        label="供应商名称"
+        prop="supplierName"
         style="margin-bottom: 10px"
       >
         <el-select
-          v-model="queryParams.customerName"
-          placeholder="请选择客户名称"
+          v-model="queryParams.supplierName"
+          filterable
+          placeholder="请选择供应商名称"
           clearable
         >
           <el-option
-            v-for="item in customerOptions"
+            v-for="item in supplierOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -91,10 +93,12 @@
           v-model="queryParams.projectName"
           placeholder="请选择项目名称"
           clearable
+          filterable
         >
           <el-option
             v-for="item in projectOptions"
             :key="item.value"
+            style="max-width: 250px"
             :label="item.label"
             :value="item.value"
           />
@@ -138,10 +142,7 @@
       />
       <el-table-column label="审核状态" align="center" prop="auditStatus">
         <template slot-scope="scope">
-          <dict-tag
-            :options="dict.type.procurement_audit_status"
-            :value="scope.row.auditStatus"
-          />
+          <span>{{ getAuditStatusText(scope.row.auditStatus) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -150,33 +151,31 @@
         prop="paymentApplicationStatus"
       >
         <template slot-scope="scope">
-          <dict-tag
-            :options="dict.type.procurement_payment_status"
-            :value="scope.row.paymentApplicationStatus"
-          />
+          <span>{{
+            getPaymentApplicationStatusText(scope.row.paymentApplicationStatus)
+          }}</span>
         </template>
       </el-table-column>
       <el-table-column label="付款状态" align="center" prop="paymentStatus">
         <template slot-scope="scope">
-          <dict-tag
-            :options="dict.type.procurement_payment_status"
-            :value="scope.row.paymentStatus"
-          />
+          <span>{{ getPaymentStatusText(scope.row.paymentStatus) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="入库状态" align="center" prop="warehouseStatus">
+      <el-table-column label="入库状态" align="center" prop="storageStatus">
         <template slot-scope="scope">
-          <dict-tag
-            :options="dict.type.procurement_warehouse_status"
-            :value="scope.row.warehouseStatus"
-          />
+          <span>{{ getStorageStatusText(scope.row.storageStatus) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="本方公司" align="center" prop="deptName" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="供应商名称" align="center" prop="supplierName" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="采购件数" align="center" prop="totalPieces" />
       <el-table-column label="采购重量" align="center" prop="totalWeight" />
+      <el-table-column label="采购总金额" align="center" prop="totalAmount">
+        <template slot-scope="scope">
+          <span>{{ formatAmount(scope.row.totalAmount) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="创建人" align="center" prop="createdBy" />
       <el-table-column
         label="创建时间"
@@ -210,7 +209,7 @@
             size="mini"
             type="text"
             icon="el-icon-sort"
-            :disabled="scope.row.auditStatus !== '2'"
+            :disabled="scope.row.auditStatus !== 1"
             @click="handlePushWarehouse(scope.row)"
             >下推入库</el-button
           >
@@ -232,17 +231,15 @@
 <script>
 import ApplyInfo from "./applyInfo.vue";
 import { listPurchase } from "@/api/bus/purchase.js";
+import { listOurCompanyAll, listProjectAll } from "@/api/bus/index.js";
+import { listSteelMill } from "@/api/bus/steelMill.js";
 
 export default {
   name: "ProcurementApply",
   components: {
     ApplyInfo,
   },
-  dicts: [
-    "procurement_audit_status",
-    "procurement_payment_status",
-    "procurement_warehouse_status",
-  ],
+
   data() {
     return {
       // 遮罩层
@@ -270,7 +267,7 @@ export default {
         applicationNo: null,
         salesOrderNo: null,
         deptId: null,
-        customerName: null,
+        supplierName: null,
         projectName: null,
         auditStatus: null,
       },
@@ -290,8 +287,8 @@ export default {
       activeTab: "all",
       // 本方公司选项
       deptOptions: [],
-      // 客户名称选项
-      customerOptions: [],
+      // 供应商名称选项
+      supplierOptions: [],
       // 项目名称选项
       projectOptions: [],
       // 抽屉显示状态
@@ -303,10 +300,50 @@ export default {
   created() {
     this.getList();
     this.getDeptOptions();
-    this.getCustomerOptions();
+    this.getSupplierOptions();
     this.getProjectOptions();
   },
   methods: {
+    /** 格式化金额 */
+    formatAmount(amount) {
+      if (amount === null || amount === undefined) return "-";
+      return "¥" + amount.toLocaleString();
+    },
+    /** 获取审核状态文本 */
+    getAuditStatusText(status) {
+      const statusMap = {
+        1: "待审核",
+        2: "审核通过",
+        3: "审核驳回",
+      };
+      return statusMap[status] || "-";
+    },
+    /** 获取付款申请单状态文本 */
+    getPaymentApplicationStatusText(status) {
+      const statusMap = {
+        0: "未下推",
+        1: "已下推",
+      };
+      return statusMap[status] || "-";
+    },
+    /** 获取付款状态文本 */
+    getPaymentStatusText(status) {
+      const statusMap = {
+        1: "未付款",
+        2: "付款中",
+        3: "已付款",
+      };
+      return statusMap[status] || "-";
+    },
+    /** 获取入库状态文本 */
+    getStorageStatusText(status) {
+      const statusMap = {
+        1: "未入库",
+        2: "入库中",
+        3: "已入库",
+      };
+      return statusMap[status] || "-";
+    },
     /** 查询采购申请列表 */
     getList() {
       this.loading = true;
@@ -326,61 +363,107 @@ export default {
       }
 
       // 调用采购申请API获取数据
-      listPurchase(this.queryParams).then(response => {
-        this.applyList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      }).catch(error => {
-        console.error("获取采购申请列表失败:", error);
-        this.loading = false;
-        // 如果API调用失败，使用模拟数据作为备用
-        this.applyList = [
-          {
-            id: 1,
-            applicationNo: "CG20240001",
-            salesOrderNo: "XS20240001",
-            auditStatus: "1",
-            paymentApplicationStatus: "1",
-            paymentStatus: "1",
-            warehouseStatus: "1",
-            deptName: "本公司A",
-            customerName: "客户A",
-            projectName: "项目A",
-            totalPieces: 100,
-            totalWeight: 50.5,
-            createdBy: "张三",
-            createdTime: "2024-01-15 10:30:00",
-          },
-        ];
-        this.total = 1;
-      });
+      listPurchase(this.queryParams)
+        .then((response) => {
+          this.applyList = [
+            {
+              id: 1,
+              applicationNo: "CG20250815160",
+              salesOrderNo: "XS2025081516",
+              auditStatus: 1, // 待审核
+              paymentApplicationStatus: 0, // 未下推
+              paymentStatus: 1, // 未付款
+              storageStatus: 1, // 未入库
+              deptName: "同力",
+              supplierName: "马钢",
+              projectName: "XXX工程项目",
+              totalPieces: 100,
+              totalWeight: 21.01,
+              totalAmount: 21000,
+              createdBy: "张三",
+              createdTime: "2024-01-15 10:30:00",
+            },
+          ];
+          this.total = response.total;
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取采购申请列表失败:", error);
+          this.loading = false;
+          // 如果API调用失败，使用模拟数据作为备用
+          this.applyList = [
+            {
+              id: 1,
+              applicationNo: "CG20250815160",
+              salesOrderNo: "XS2025081516",
+              auditStatus: 1, // 待审核
+              paymentApplicationStatus: 0, // 未下推
+              paymentStatus: 1, // 未付款
+              storageStatus: 1, // 未入库
+              deptName: "同力",
+              supplierName: "马钢",
+              projectName: "XXX工程项目",
+              totalPieces: 100,
+              totalWeight: 21.01,
+              totalAmount: 21000,
+              createdBy: "张三",
+              createdTime: "2024-01-15 10:30:00",
+            },
+          ];
+          this.total = 1;
+        });
     },
     /** 获取本方公司选项 */
     getDeptOptions() {
-      // 模拟数据
-      this.deptOptions = [
-        { label: "本公司A", value: "1" },
-        { label: "本公司B", value: "2" },
-        { label: "本公司C", value: "3" },
-      ];
+      listOurCompanyAll()
+        .then((response) => {
+          this.deptOptions = response.data.map((item) => ({
+            label: item.deptName,
+            value: item.deptId,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取本方公司列表失败:", error);
+          // 备用模拟数据
+          this.deptOptions = [
+            { label: "本公司A", value: "1" },
+            { label: "本公司B", value: "2" },
+            { label: "本公司C", value: "3" },
+          ];
+        });
     },
-    /** 获取客户名称选项 */
-    getCustomerOptions() {
-      // 模拟数据
-      this.customerOptions = [
-        { label: "客户A", value: "1" },
-        { label: "客户B", value: "2" },
-        { label: "客户C", value: "3" },
-      ];
+    /** 获取供应商名称选项 */
+    getSupplierOptions() {
+      listSteelMill({ pageNum: 1, pageSize: 1000 })
+        .then((response) => {
+          this.supplierOptions = response.rows.map((item) => ({
+            label: item.supplierName,
+            value: item.supplierId,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取供应商列表失败:", error);
+          // 备用模拟数据
+          this.supplierOptions = [
+            { label: "马钢", value: "1" },
+            { label: "宝钢", value: "2" },
+            { label: "鞍钢", value: "3" },
+          ];
+        });
     },
     /** 获取项目名称选项 */
     getProjectOptions() {
-      // 模拟数据
-      this.projectOptions = [
-        { label: "项目A", value: "1" },
-        { label: "项目B", value: "2" },
-        { label: "项目C", value: "3" },
-      ];
+      listProjectAll()
+        .then((response) => {
+          this.projectOptions = response.rows.map((item) => ({
+            label: item.projectName,
+            value: item.projectId,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取项目列表失败:", error);
+          // 备用模拟数据
+        });
     },
     /** Tab切换事件 */
     handleTabClick(tab) {
@@ -442,12 +525,13 @@ export default {
         auditStatus: row.auditStatus,
         paymentApplicationStatus: row.paymentApplicationStatus,
         paymentStatus: row.paymentStatus,
-        warehouseStatus: row.warehouseStatus,
+        storageStatus: row.storageStatus,
         deptName: row.deptName,
-        customerName: row.customerName,
+        supplierName: row.supplierName,
         projectName: row.projectName,
         totalPieces: row.totalPieces,
         totalWeight: row.totalWeight,
+        totalAmount: row.totalAmount,
         createdBy: row.createdBy,
         createdTime: row.createdTime,
         items: [

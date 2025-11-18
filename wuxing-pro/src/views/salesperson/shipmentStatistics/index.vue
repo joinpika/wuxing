@@ -1,50 +1,107 @@
 <template>
   <div class="app-container">
     <!-- 搜索表单 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="60px">
+    <el-form
+      v-show="showSearch"
+      ref="queryForm"
+      :model="queryParams"
+      size="small"
+      :inline="true"
+      label-width="60px"
+    >
       <el-form-item label="日期:" prop="dateRange">
         <!-- <el-date-picker v-model="dateRange" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" ></el-date-picker> -->
         <!-- <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker> -->
-        <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="timestamp" type="daterange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"></el-date-picker>
+        <el-date-picker
+          v-model="dateRangeTime"
+          style="width: 240px"
+          value-format="timestamp"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+        />
       </el-form-item>
       <el-form-item label="业务员:" prop="salesperson">
-        <el-select v-model="queryParams.salesperson" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="张三" value="张三"></el-option>
-          <el-option label="李四" value="李四"></el-option>
+        <el-select
+          v-model="queryParams.salesperson"
+          placeholder="请选择"
+          clearable
+          style="width: 150px"
+        >
+          <el-option label="全部" value="" />
+          <el-option label="张三" value="张三" />
+          <el-option label="李四" value="李四" />
         </el-select>
       </el-form-item>
       <el-form-item label="公司:" prop="company">
-        <el-select v-model="queryParams.company" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="青兴" value="青兴"></el-option>
-          <el-option label="青兴2" value="青兴2"></el-option>
+        <el-select
+          v-model="queryParams.company"
+          placeholder="请选择"
+          clearable
+          style="width: 150px"
+        >
+          <el-option label="全部" value="" />
+          <el-option label="青兴" value="青兴" />
+          <el-option label="青兴2" value="青兴2" />
         </el-select>
       </el-form-item>
       <el-form-item label="项目:" prop="project">
-        <el-select v-model="queryParams.project" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="项目1" value="项目1"></el-option>
-          <el-option label="项目2" value="项目2"></el-option>
+        <el-select
+          v-model="queryParams.project"
+          placeholder="请选择"
+          clearable
+          style="width: 150px"
+        >
+          <el-option label="全部" value="" />
+          <el-option label="项目1" value="项目1" />
+          <el-option label="项目2" value="项目2" />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
     <!-- 操作按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-download" size="mini" @click="handleExport">导出</el-button>
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          >导出</el-button
+        >
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
     <!-- 统计表格 -->
-    <el-table v-loading="loading" :data="statisticsList" border style="width: 100%" :span-method="arraySpanMethod" show-summary :summary-method="getSummaries">
-      <el-table-column label="业务员姓名" align="center" prop="salespersonName" />
+    <el-table
+      v-loading="loading"
+      :data="statisticsList"
+      border
+      style="width: 100%"
+      :span-method="arraySpanMethod"
+      show-summary
+      :summary-method="getSummaries"
+    >
+      <el-table-column
+        label="业务员姓名"
+        align="center"
+        prop="salespersonName"
+      />
       <el-table-column label="部门" align="center" prop="department" />
       <el-table-column label="公司" align="center" prop="company" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
@@ -61,7 +118,7 @@
 
 <script>
 export default {
-  name: 'ShipmentStatistics',
+  name: "ShipmentStatistics",
   data() {
     return {
       // 遮罩层
@@ -72,7 +129,7 @@ export default {
       statisticsList: [],
       // 查询参数
       queryParams: {
-        dateRange: '',
+        dateRange: "",
         salesperson: null,
         company: null,
         project: null,
@@ -95,40 +152,40 @@ export default {
         this.statisticsList = [
           {
             id: 1,
-            salespersonName: '张三',
-            department: '业务1部',
-            company: '同力',
-            projectName: '项目1',
+            salespersonName: "张三",
+            department: "业务1部",
+            company: "同力",
+            projectName: "项目1",
             weight: 400,
             rowspan: 3,
             isFirst: true,
           },
           {
             id: 2,
-            salespersonName: '张三',
-            department: '销售部',
-            company: '吾兴运营管理',
-            projectName: '项目1',
+            salespersonName: "张三",
+            department: "销售部",
+            company: "吾兴运营管理",
+            projectName: "项目1",
             weight: 400,
             rowspan: 0,
             isFirst: false,
           },
           {
             id: 3,
-            salespersonName: '李四',
-            department: '业务1部',
-            company: '同力',
-            projectName: '项目1',
+            salespersonName: "李四",
+            department: "业务1部",
+            company: "同力",
+            projectName: "项目1",
             weight: 400,
             rowspan: 0,
             isFirst: false,
           },
           {
             id: 4,
-            salespersonName: '李四',
-            department: '业务1部',
-            company: '同力',
-            projectName: '项目2',
+            salespersonName: "李四",
+            department: "业务1部",
+            company: "同力",
+            projectName: "项目2",
             weight: 600,
             rowspan: 1,
             isFirst: true,
@@ -155,7 +212,8 @@ export default {
           const previous = this.statisticsList[i - 1];
 
           // 检查三个字段是否都相同
-          const isSalespersonSame = current.salespersonName === previous.salespersonName;
+          const isSalespersonSame =
+            current.salespersonName === previous.salespersonName;
           const isDepartmentSame = current.department === previous.department;
           const isCompanySame = current.company === previous.company;
 
@@ -217,13 +275,13 @@ export default {
       const sums = [];
       columns.forEach((column, index) => {
         if (index === 0) {
-          sums[index] = '合计';
+          sums[index] = "合计";
           return;
         }
         if (index === 4) {
           // 重量列
-          const values = data.map(item => Number(item.weight));
-          if (!values.every(value => isNaN(value))) {
+          const values = data.map((item) => Number(item.weight));
+          if (!values.every((value) => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
               const value = Number(curr);
               if (!isNaN(value)) {
@@ -233,11 +291,11 @@ export default {
               }
             }, 0);
           } else {
-            sums[index] = '';
+            sums[index] = "";
           }
           return;
         }
-        sums[index] = '';
+        sums[index] = "";
       });
       return sums;
     },
@@ -248,13 +306,19 @@ export default {
 
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm');
+      this.resetForm("queryForm");
       this.handleQuery();
     },
 
     /** 导出按钮操作 */
     handleExport() {
-      this.$message.info('导出功能待开发');
+      this.download(
+        "bus/salesmanDeliveryStatistics/export",
+        {
+          ...this.queryParams,
+        },
+        `shipmentStatistics_${new Date().getTime()}.xlsx`
+      );
     },
   },
 };

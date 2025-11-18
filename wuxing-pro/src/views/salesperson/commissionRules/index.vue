@@ -1,95 +1,219 @@
 <template>
   <div class="app-container">
     <!-- 搜索表单 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="60px">
-      <el-form-item label="业务员:" prop="salesperson">
-        <el-select v-model="queryParams.salesperson" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="张三" value="张三"></el-option>
-          <el-option label="李四" value="李四"></el-option>
+    <el-form
+      v-show="showSearch"
+      ref="queryForm"
+      :model="queryParams"
+      size="small"
+      :inline="true"
+      label-width="60px"
+    >
+      <el-form-item label="业务员:" prop="salesmanName">
+        <el-select
+          v-model="queryParams.salesmanName"
+          placeholder="请选择业务员"
+          clearable
+          style="width: 150px"
+          filterable
+        >
+          <el-option
+            v-for="item in userOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
         </el-select>
       </el-form-item>
-      <el-form-item label="项目:" prop="project">
-        <el-select v-model="queryParams.project" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="项目1" value="项目1"></el-option>
-          <el-option label="项目2" value="项目2"></el-option>
-        </el-select>
+      <el-form-item label="项目:" prop="projectName">
+        <el-input
+          v-model="queryParams.projectName"
+          placeholder="请输入项目名称"
+          clearable
+          style="width: 150px"
+        />
       </el-form-item>
-      <el-form-item label="月份:" prop="month">
-        <el-date-picker v-model="value2" type="month" placeholder="选择月"></el-date-picker>
+      <el-form-item label="所属日期:" prop="ownDate">
+        <el-date-picker
+          v-model="queryParams.ownDate"
+          type="date"
+          placeholder="选择日期"
+          clearable
+          style="width: 150px"
+        />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
     <!-- 操作按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd">新增</el-button>
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="handleAdd"
+          >新增</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate">导出</el-button>
+        <el-button
+          type="success"
+          plain
+          icon="el-icon-edit"
+          size="mini"
+          @click="handleExport"
+          >导出</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport">导入</el-button>
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-upload2"
+          size="mini"
+          @click="handleImport"
+          >导入</el-button
+        >
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
     <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="commissionList" @selection-change="handleSelectionChange" border>
+    <el-table
+      v-loading="loading"
+      :data="commissionList"
+      border
+      @selection-change="handleSelectionChange"
+    >
       <el-table-column type="selection" align="center" />
-      <el-table-column label="月份" align="center" prop="month" />
-      <el-table-column label="业务员姓名" align="center" prop="salespersonName" />
+      <el-table-column label="规则编号" align="center" prop="ruleNo" />
+      <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
-      <el-table-column label="材质" align="center" prop="material" />
-      <el-table-column label="提成元素数量" align="center" prop="commissionElementQty" />
-      <el-table-column label="提成元素单价" align="center" prop="commissionElementPrice" />
-      <el-table-column label="更新时间" align="center" prop="updateTime">
+      <el-table-column
+        label="材质类别"
+        align="center"
+        prop="materialCategory"
+      />
+      <el-table-column
+        label="提成前期单价"
+        align="center"
+        prop="earlyStagePrice"
+      />
+      <el-table-column
+        label="提成后期单价"
+        align="center"
+        prop="lateStagePrice"
+      />
+      <el-table-column label="所属日期" align="center" prop="ownDate">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
+          <span>{{ parseTime(scope.row.ownDate, "{y}-{m}-{d}") }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="更新人" align="center" prop="updater" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="创建时间" align="center" prop="createdTime">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)">编辑</el-button>
+          <span>{{ parseTime(scope.row.createdTime, "{y}-{m}-{d}") }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="创建人" align="center" prop="createdBy" />
+      <el-table-column
+        label="操作"
+        align="center"
+        class-name="small-padding fixed-width"
+      >
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+            >编辑</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
     <!-- 分页 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
 
     <!-- 添加或修改提成规则对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="业务姓名:" prop="salespersonName">
-          <el-select v-model="form.salespersonName" placeholder="请选择业务员" style="width: 100%">
-            <el-option label="张三" value="张三"></el-option>
-            <el-option label="李四" value="李四"></el-option>
+        <el-form-item label="业务员:" prop="salesmanId">
+          <el-select
+            v-model="form.salesmanId"
+            placeholder="请选择业务员"
+            style="width: 100%"
+            @change="handleSalesmanChange"
+          >
+            <el-option
+              v-for="item in userOptions"
+              :key="item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称:" prop="projectName">
-          <!-- <el-input v-model="form.projectName" placeholder="请输入项目名称" /> -->
-          <el-select v-model="form.salespersonName" placeholder="请选择项目" style="width: 100%">
-            <el-option v-for="item in projectOption" :key="item.value" :label="item.label" :value="item.value" clearable />
+        <el-form-item label="项目:" prop="projectId">
+          <el-select
+            v-model="form.projectId"
+            placeholder="请选择项目"
+            style="width: 100%"
+            filterable
+            @change="handleProjectChange"
+          >
+            <el-option
+              v-for="item in projectOptions"
+              :key="item.projectId"
+              style="max-width: 400px"
+              :label="item.label"
+              :value="item.projectId"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="材质:" prop="material">
-          <!-- <el-input v-model="form.material" placeholder="请输入材质" /> -->
-          <el-select v-model="form.material" placeholder="请选择项目" style="width: 100%">
-            <el-option v-for="item in materialOption" :key="item.value" :label="item.label" :value="item.value" clearable />
+        <el-form-item label="材质类别:" prop="materialCategory">
+          <el-select
+            v-model="form.materialCategory"
+            placeholder="请选择材质"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="item in materialOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="前期提成单价:" prop="commissionElementQty">
-          <el-input v-model="form.commissionElementQty" placeholder="请输入前期提成单价" />
+        <el-form-item label="提成前期单价:" prop="earlyStagePrice">
+          <el-input
+            v-model="form.earlyStagePrice"
+            placeholder="请输入提成前期单价"
+          />
         </el-form-item>
-        <el-form-item label="后期提成单价:" prop="commissionElementPrice">
-          <el-input v-model="form.commissionElementPrice" placeholder="请输入后期提成单价" />
+        <el-form-item label="提成后期单价:" prop="lateStagePrice">
+          <el-input
+            v-model="form.lateStagePrice"
+            placeholder="请输入提成后期单价"
+          />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -101,8 +225,17 @@
 </template>
 
 <script>
+import {
+  listSalesmanCommissionRule,
+  addSalesmanCommissionRule,
+  updateSalesmanCommissionRule,
+} from "@/api/bus/salesmanCommissionRule.js";
+import { listProjectAll } from "@/api/bus/index.js";
+import { listProduct } from "@/api/bus/product.js";
+import { listUser } from "@/api/system/user.js";
+
 export default {
-  name: 'CommissionRules',
+  name: "CommissionRules",
   data() {
     return {
       // 遮罩层
@@ -120,89 +253,151 @@ export default {
       // 提成规则表格数据
       commissionList: [],
       // 弹出层标题
-      title: '',
+      title: "",
       // 是否显示弹出层
       open: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        salesperson: null,
-        project: null,
-        month: '3',
+        salesmanName: null,
+        projectName: null,
+        ownDate: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        salesmanId: null, // 业务员ID
+        salesmanName: null, // 业务员姓名
+        projectId: null, // 项目ID
+        projectName: null, // 项目名称
+      },
       // 表单校验
       rules: {
-        salespersonName: [{ required: true, message: '业务员不能为空', trigger: 'change' }],
-        projectName: [{ required: true, message: '项目名称不能为空', trigger: 'blur' }],
-        material: [{ required: true, message: '材质不能为空', trigger: 'blur' }],
-        commissionElementQty: [{ required: true, message: '提成元素数量不能为空', trigger: 'blur' }],
-        commissionElementPrice: [{ required: true, message: '提成元素单价不能为空', trigger: 'blur' }],
+        salesmanId: [
+          { required: true, message: "业务员不能为空", trigger: "change" },
+        ],
+        projectId: [
+          { required: true, message: "项目不能为空", trigger: "change" },
+        ],
+        materialCategory: [
+          { required: true, message: "材质类别不能为空", trigger: "change" },
+        ],
+        earlyStagePrice: [
+          { required: true, message: "提成前期单价不能为空", trigger: "blur" },
+        ],
       },
-      value2: '',
+      value2: "",
       // 项目选项
-      projectOption: [
-        { label: '项目1', value: '项目1' },
-        { label: '项目2', value: '项目2' },
-        { label: '项目3', value: '项目3' },
-      ],
+      projectOptions: [],
       // 材质选项
-      materialOption: [
-        { label: '60', value: '60' },
-        { label: '80', value: '80' },
-        { label: '100', value: '100' },
-      ],
+      materialOptions: [],
+      // 用户选项
+      userOptions: [],
     };
   },
   created() {
     this.getList();
+    this.getProjectOptions();
+    this.getMaterialOptions();
+    this.getUserOptions();
   },
   methods: {
     /** 查询提成规则列表 */
     getList() {
       this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.commissionList = [
-          {
-            id: 1,
-            month: '2025-08',
-            salespersonName: '张三',
-            projectName: 'XXX',
-            material: '60',
-            commissionElementQty: '50',
-            commissionElementPrice: '2025-08-19',
-            updateTime: '2025-08-19',
-            updater: '张三',
-          },
-          {
-            id: 2,
-            month: '2025-08',
-            salespersonName: '张三',
-            projectName: 'XXX',
-            material: '60',
-            commissionElementQty: '50',
-            commissionElementPrice: '2025-08-19',
-            updateTime: '2025-08-19',
-            updater: '张三',
-          },
-          {
-            id: 3,
-            month: '2025-08',
-            salespersonName: '张三',
-            projectName: 'XXX',
-            material: '60',
-            commissionElementQty: '50',
-            commissionElementPrice: '2025-08-19',
-            updateTime: '2025-08-19',
-            updater: '张三',
-          },
-        ];
-        this.total = this.commissionList.length;
-        this.loading = false;
-      }, 500);
+      listSalesmanCommissionRule(this.queryParams)
+        .then((response) => {
+          if (response.code === 200) {
+            this.commissionList = response.rows;
+            this.total = response.total;
+          }
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取提成规则列表失败:", error);
+          this.loading = false;
+          this.$message.error("获取提成规则列表失败");
+        });
+    },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download(
+        "bus/salesmanCommissionRule/export",
+        {
+          ...this.queryParams,
+        },
+        `commissionRules_${new Date().getTime()}.xlsx`
+      );
+    },
+    /** 获取项目选项 */
+    getProjectOptions() {
+      listProjectAll()
+        .then((response) => {
+          if (response.code === 200) {
+            this.projectOptions = response.rows.map((item) => ({
+              projectId: item.id, // 项目ID
+              label: item.projectName,
+              value: item.projectName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取项目列表失败:", error);
+          this.$message.error("获取项目列表失败");
+        });
+    },
+    /** 获取材质选项 */
+    getMaterialOptions() {
+      listProduct()
+        .then((response) => {
+          if (response.code === 200) {
+            // 去重获取材质类别
+
+            this.materialOptions = response.rows.map((material) => ({
+              label: material.material,
+              value: material.material,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取材质列表失败:", error);
+          this.$message.error("获取材质列表失败");
+        });
+    },
+    /** 获取用户选项 */
+    getUserOptions() {
+      listUser({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            this.userOptions = response.rows.map((user) => ({
+              userId: user.userId,
+              nickName: user.nickName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取用户列表失败:", error);
+          this.$message.error("获取用户列表失败");
+        });
+    },
+    /** 处理业务员选择变化 */
+    handleSalesmanChange(value) {
+      // 根据选择的业务员ID找到对应的业务员姓名
+      const selectedUser = this.userOptions.find(user => user.userId === value);
+      if (selectedUser) {
+        this.form.salesmanName = selectedUser.nickName;
+      }
+    },
+    /** 处理项目选择变化 */
+    handleProjectChange(value) {
+      // 根据选择的项目ID找到对应的项目名称
+      const selectedProject = this.projectOptions.find(project => project.projectId === value);
+      if (selectedProject) {
+        this.form.projectName = selectedProject.label;
+      }
     },
     // 取消按钮
     cancel() {
@@ -213,14 +408,16 @@ export default {
     reset() {
       this.form = {
         id: null,
-        salespersonName: null,
-        projectName: null,
+        salesmanId: null, // 业务员ID
+        salesmanName: null, // 业务员姓名
+        projectId: null, // 项目ID
+        projectName: null, // 项目名称
         material: null,
         commissionElementQty: null,
         commissionElementPrice: null,
         month: null,
       };
-      this.resetForm('form');
+      this.resetForm("form");
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -229,12 +426,12 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm');
+      this.resetForm("queryForm");
       this.handleQuery();
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id);
+      this.ids = selection.map((item) => item.id);
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
@@ -242,38 +439,64 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = '新增';
+      this.title = "新增";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids;
-      // 模拟获取详情
+      // 直接使用当前行的数据
       this.form = { ...row };
       this.open = true;
-      this.title = '修改';
+      this.title = "修改";
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs['form'].validate(valid => {
+      this.$refs["form"].validate((valid) => {
         if (valid) {
           if (this.form.id != null) {
             // 修改逻辑
-            this.$modal.msgSuccess('修改成功');
-            this.open = false;
-            this.getList();
+            updateSalesmanCommissionRule(this.form)
+              .then((response) => {
+                if (response.code === 200) {
+                  this.$modal.msgSuccess("修改成功");
+                  this.open = false;
+                  this.getList();
+                } else {
+                  this.$modal.msgError(response.msg || "修改失败");
+                }
+              })
+              .catch((error) => {
+                console.error("修改提成规则失败:", error);
+                this.$modal.msgError("修改失败");
+              });
           } else {
             // 新增逻辑
-            this.$modal.msgSuccess('新增成功');
-            this.open = false;
-            this.getList();
+            const formData = {
+              ...this.form,
+              ownDate: new Date(), // 设置所属日期为当前日期
+            };
+            addSalesmanCommissionRule(formData)
+              .then((response) => {
+                if (response.code === 200) {
+                  this.$modal.msgSuccess("新增成功");
+                  this.open = false;
+                  this.getList();
+                } else {
+                  this.$modal.msgError(response.msg || "新增失败");
+                }
+              })
+              .catch((error) => {
+                console.error("新增提成规则失败:", error);
+                this.$modal.msgError("新增失败");
+              });
           }
         }
       });
     },
     /** 导入按钮操作 */
     handleImport() {
-      this.$message.info('导入功能待开发');
+      this.$message.info("导入功能待开发");
     },
   },
 };
