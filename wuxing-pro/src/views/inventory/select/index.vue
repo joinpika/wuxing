@@ -88,10 +88,10 @@
         <div class="steelInventory">
           <!-- 统计区域 -->
           <div class="steelPanel">
-            <el-card  v-for="item in panelListSteel" :key="item.label" class="steelCell pointer" shadow="hover">
+            <el-card v-for="item in panelListSteel" :key="item.label" class="steelCell pointer" shadow="hover">
               <div class="value">{{ item.value }}</div>
               <div class="label">{{ item.label }}</div>
-            </el-card >
+            </el-card>
           </div>
           <!-- 搜索区域 -->
           <el-form ref="queryFormSteel" :inline="true" :model="queryParamsSteel" size="small" :label-width="labelWidth">
@@ -124,7 +124,7 @@
               </el-col>
               <el-col :span="1.5">
                 <el-button v-hasPermi="['system:user:import']" type="info" plain icon="el-icon-refresh"
-                  @click="handleImportGc">库存更新</el-button>
+                  @click="updateKc">库存更新</el-button>
               </el-col>
             </el-row>
           </div>
@@ -216,20 +216,14 @@ import { getToken } from '@/utils/auth'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
+import { listProductType, } from '@/api/bus/product.js'
 
 export default {
   data() {
     return {
       companyOptions: [],
       optionsProduct: [
-        {
-          label: '产品1',
-          value: '1'
-        },
-        {
-          label: '产品2',
-          value: '2'
-        },
+
       ],
       queryParams: {
         deptId: null,
@@ -342,7 +336,7 @@ export default {
 
 
     this.getCompanyList()
-    // this.getProductList()
+    this.getProductList()
   },
   methods: {
     /** 查询列表 */
@@ -389,14 +383,14 @@ export default {
     },
     // 获取产品全部数据
     getProductList() {
-      getProductAll().then(res => {
+      listProductType().then(res => {
         console.log(res, '产品全部数据')
-        // if (res.code === 200 && res.rows.length > 0) {
-        //   this.optionsProduct = res.rows.map(item => ({
-        //     label: item.productName,
-        //     value: item.id
-        //   }))
-        // }
+        if (res.code === 200 && res.data.length > 0) {
+          this.optionsProduct = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
       })
     },
     // 获取统计数据
@@ -431,6 +425,8 @@ export default {
       }
       this.handleQueryOwn()
     },
+    handleExportGc() { },
+    updateKc() { },
     resetQuerySteel() {
       this.resetForm('queryParamsSteel')
       this.handleQuerySteel()
@@ -488,7 +484,7 @@ export default {
 }
 
 .steelPanel {
-  width:40%;
+  width: 40%;
   display: flex;
   gap: 16px;
   margin-bottom: 20px;

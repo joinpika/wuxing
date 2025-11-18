@@ -524,9 +524,11 @@ export default {
         handleFlChange(val) {
             this.selectFlList = val
         },
+        //贴息
         handleCtxChange(val) {
             this.selectCtxList = val
         },
+        //违约金
         handleBreakChange(val) {
             this.selectBreakList = val
         },
@@ -576,7 +578,9 @@ export default {
                 item.orderId = item.salesOrderId;
                 item.orderItemId = item.salesOrderItemId
             })
-
+            console.log(this.selectFlList, '==========返利表')
+            console.log(this.selectCtxList, '===========贴息未开票表')
+            console.log(this.selectCtxList, '==========违约金未开票表')
             params.rebates = this.selectFlList.map(item => {
                 return {
                     documentId: item.id,
@@ -586,7 +590,8 @@ export default {
                     invoiceAmount: item.invoiceNowAmount
                 }
             })
-            params.discounts = this.selectBreakList.map(item => {
+            // 贴息
+            params.discounts = this.selectCtxList.map(item => {
                 return {
                     documentId: item.id,
                     documentNo: item.discountNo,
@@ -595,7 +600,8 @@ export default {
                     invoiceAmount: item.invoiceNowAmount
                 }
             })
-            params.lateFees = this.selectCtxList.map(item => {
+            //违约金
+            params.lateFees = this.selectBreakList.map(item => {
                 return {
                     documentId: item.id,
                     documentNo: item.lateFeeNo,
@@ -607,13 +613,13 @@ export default {
             console.log(params, '=====prascsf');
             addSalesInvoice(params).then(res => {
                 console.log(res, '======确认开票新增')
-                // if (res.code == 200) {
-                //     this.$message({
-                //         type: 'success',
-                //         message: '发货成功！'
-                //     })
-                //     // this.$router.push('/salesOthers/salesDelivery')
-                // }
+                if (res.code == 200) {
+                    this.$message({
+                        type: 'success',
+                        message: '发货成功！'
+                    })
+                    this.$router.push('/salesOthers/orderInvoicing')
+                }
             })
         },
         handleSizeChange(val) {
