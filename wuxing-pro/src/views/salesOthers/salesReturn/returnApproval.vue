@@ -74,8 +74,8 @@
             </el-table>
         </div>
         <div class="form-submit">
-            <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReject">拒绝</el-button>
-            <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onPass">通过</el-button>
+            <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview">拒绝</el-button>
+            <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview">通过</el-button>
             <el-button class="mb-10" @click="onBack">返回</el-button>
         </div>
     </div>
@@ -96,10 +96,7 @@ export default {
         this.getDetailTable()
     },
     methods: {
-        onReject() {
-
-        },
-        onPass() {
+        onReview() {
 
         },
         onBack() {

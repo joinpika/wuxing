@@ -203,7 +203,7 @@ export default {
             this.getList()
         },
         handleCurrentChange(val) {
-            this.searchForm.pageNum = Number(val);
+            this.searchForm.pageNum = val
             this.getList()
         },
         remoteMethod(query) {

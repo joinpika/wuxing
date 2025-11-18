@@ -42,3 +42,12 @@ export function delSalesCollection(id) {
     method: 'delete'
   })
 }
+
+// 销售收款汇总
+export function getSalesCollectionAmount(query) {
+  return request({
+    url: '/bus/salesCollection/amount',
+    method: 'get',
+    params: query
+  })
+}
