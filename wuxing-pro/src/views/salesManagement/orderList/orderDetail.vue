@@ -372,8 +372,7 @@
             </el-col>
             <el-col :span="6">
               <div class="upload-container">
-                <div class="upload-label">上传合同：</div>
-                <el-upload
+                <!-- <el-upload
                   ref="uploadPic"
                   action="#"
                   list-type="text"
@@ -384,12 +383,12 @@
                   accept="image/jpg,image/jpeg,image/png,.doc,.pdf"
                   :before-upload="handleBeforeUpload"
                   :on-remove="removeImg"
-                >
-                  <el-button type="primary">
-                    上传文件
-                    <i class="el-icon-upload el-icon--right" />
-                  </el-button>
-                </el-upload>
+                > -->
+                <el-button type="primary" @click="handleAddContract">
+                  上传合同
+                  <i class="el-icon-upload el-icon--right" />
+                </el-button>
+                <!-- </el-upload> -->
               </div>
             </el-col>
           </el-row>
@@ -397,46 +396,7 @@
           <div class="contratTop">
 
             <!-- style="flex: 1 1 0;   -->
-            <div
-              class="mt-10 mb-10"
-              style="width: 50%;
-              min-width: 0;"
-            >
-              <p>最新合同</p>
-              <el-row>
-                <el-col :span="12">
-                  <span class="form-gray">是否框架合同：</span>{{ contractTop.frameContract }}
-                </el-col>
-                <el-col :span="12">
-                  <span class="form-gray">合同编号：</span>{{ contractTop.contractNo }}
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="24">
-                  <span class="form-gray">合同附件：</span><span class="font-high">{{ contractTop.fileName }}</span>
-                </el-col>
-              </el-row>
-            </div>
-            <div
-              class="mt-10 mb-10"
-              style="width: 50%;         /* 占满剩余空间，允许压缩到 0 */
-              min-width: 0;"
-            >
-              <p>框架合同</p>
-              <el-row>
-                <el-col :span="12">
-                  <span class="form-gray">是否框架合同：</span>{{ contractTop.frameContract }}
-                </el-col>
-                <el-col :span="12">
-                  <span class="form-gray">合同编号：</span>{{ contractTop.contractNo }}
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="24">
-                  <span class="form-gray">合同附件：</span><span class="font-high">{{ contractTop.fileName }}</span>
-                </el-col>
-              </el-row>
-            </div>
+
           </div>
 
           <p>历史合同</p>
@@ -535,6 +495,42 @@
       </el-tabs>
     </div>
 
+    <!-- 新增合同 -->
+    <el-dialog
+      title="新增合同"
+      :visible.sync="drawer"
+      :before-close="handleCloseDrawer"
+      width="500px"
+    >
+      <el-form
+        ref="dialogFormContact"
+        :inline="true"
+        :model="dialogFormContact"
+        label-width="120px"
+        label-position="left"
+        :rules="dialogFormContactRules"
+      >
+        <el-form-item label="合同编号：" prop="contractNo">
+          <el-input v-model="dialogFormContact.contractNo" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="有效截止日期：" prop="effectiveDate">
+          <el-date-picker
+            v-model="dialogFormContact.effectiveDate"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择日期"
+          />
+        </el-form-item>
+        <el-form-item label="合同附件：" prop="fileContract">
+          <single-upload v-model="dialogFormContact.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+        </el-form-item>
+
+      </el-form>
+      <div style="text-align: center;margin-top: 20px;">
+        <el-button class="form-btn" @click="handleCloseDrawer">返回</el-button>
+        <el-button type="primary" class="form-btn" @click="addContract">保存</el-button>
+      </div>
+    </el-dialog>
     <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
       <el-table :data="addedItems" style="width: 100%" border>
 
@@ -583,10 +579,31 @@ import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
+import SingleUpload from '@/components/upload/index.vue'
 
 export default {
+  components: {
+    SingleUpload
+  },
   data() {
     return {
+      drawer: false,
+      dialogFormContact: {
+        contractNo: '',
+        effectiveDate: '',
+        fileContract: ''
+      },
+      dialogFormContactRules: {
+        contractNo: [
+          { required: true, message: '请输入合同编号', trigger: 'blur' }
+        ],
+        effectiveDate: [
+          { required: true, message: '请选择有效截止日期', trigger: 'change' }
+        ],
+        fileContract: [
+          { required: true, message: '请上传合同附件', trigger: 'change' }
+        ]
+      },
       dialogForm: {
         fileContract: ''
       },
@@ -700,6 +717,14 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    handleCloseDrawer() {
+      this.drawer = false
+      this.$refs.dialogFormContact && this.$refs.dialogFormContact.resetFields()
+    },
+    // 新增合同
+    handleAddContract() {
+      this.drawer = true
+    },
     // 获取销售退货
     getSaleReject(params) {
       listSalesReturn(params).then(res => {
@@ -711,7 +736,7 @@ export default {
       })
     },
     // 获取开票记录
-    getDeliveryRecord(params) {
+    getInvoiceRecord(params) {
       listSalesInvoiceProduct(params).then(res => {
         console.log('获取开票记录res :>> ', res)
         if (res.code === 200) {
