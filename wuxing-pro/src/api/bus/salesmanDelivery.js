@@ -42,3 +42,12 @@ export function delSalesmanDelivery(id) {
     method: 'delete'
   })
 }
+
+// 业务员发货统计
+export function getdeliveryStatistics(query) {
+  return request({
+    url: '/bus/salesmanDelivery/stats',
+    method: 'get',
+    params: query
+  })
+}

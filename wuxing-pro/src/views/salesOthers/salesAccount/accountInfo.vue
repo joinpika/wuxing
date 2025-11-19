@@ -153,7 +153,7 @@ export default {
                 deliveryNo: '',
                 productType: null,
                 specification: '',
-                isBlueHidden: '1',
+                isBlueHidden: '0',
                 deliveryReceipt: '',
                 beginTime: '',
                 endTime: '',
@@ -331,7 +331,7 @@ export default {
                 isUpload: '',
                 beginTime: '',
                 endTime: '',
-                isBlueHidden: '1',
+                isBlueHidden: '0',
             };
         },
         goBack() {
