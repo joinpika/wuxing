@@ -46,7 +46,7 @@ export function delSteelMill(id) {
 // 查询钢厂（供应商）财务信息详细
 export function getSteelMillFinance(id) {
   return request({
-    url: '/bus/steelMill/finance' + id,
+    url: '/bus/steelMill/finance/' + id,
     method: 'get'
   })
 }

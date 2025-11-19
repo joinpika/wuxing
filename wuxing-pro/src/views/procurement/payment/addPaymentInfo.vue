@@ -9,6 +9,7 @@
               <el-input
                 v-model="form.paymentNo"
                 placeholder="请输入采购付款申请单号"
+                disabled
               />
             </el-form-item>
           </el-col>
@@ -34,6 +35,7 @@
                 v-model="form.supplierName"
                 placeholder="请选择供应商"
                 style="width: 100%"
+                @change="handleSupplierChange"
               >
                 <el-option
                   v-for="item in supplierOptions"
@@ -45,36 +47,11 @@
             </el-form-item>
           </el-col>
         </el-row>
-
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="账户余额">
-              <el-input
-                v-model="form.accountBalance"
-                readonly
-                placeholder="自动计算"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="已收票">
-              <el-input
-                v-model="form.receivedInvoice"
-                readonly
-                placeholder="自动计算"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="未收票">
-              <el-input
-                v-model="form.unreceivedInvoice"
-                readonly
-                placeholder="自动计算"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <div class="form-line mt-10 margin-form">
+          <div class="mb-10 mr-10">账户余额： {{ finaData.accountBalance }}元</div>
+          <div class="mb-10 mr-10">已收票： {{ finaData.receivedInvoiceAmount }}元</div>
+          <div class="mb-10 mr-10">未收票： {{ finaData.unReceivedInvoiceAmount }}元</div>
+        </div>
 
         <el-row>
           <el-col :span="8">
@@ -173,7 +150,6 @@
               v-model="scope.row.meterLength"
               placeholder="请选择米数"
               size="small"
-              disabled
               @change="calculatePrice(scope.row)"
             >
               <el-option
@@ -268,8 +244,8 @@
 
 <script>
 import { addPurchasePayment } from '@/api/bus/purchasePayment.js'
-import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listProduct, listProductMaterial, listProductType, listProductSpec } from '@/api/bus/product.js'
+import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
+import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
 
 export default {
   name: 'AddPaymentInfo',
@@ -287,6 +263,12 @@ export default {
   },
   data() {
     return {
+      finaData: {
+        accountBalance: '0.00',
+        receivedInvoiceAmount: '0.00',
+        unReceivedInvoiceAmount: '0.00'
+      },
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
       // 表单数据
       form: {
         paymentNo: '',
@@ -353,21 +335,39 @@ export default {
   },
   created() {
     // 组件创建时获取产品数据
-    this.getProductData()
+    // this.getProductData()
     this.getMaterial()
     this.getProductType()
     this.getSpecification()
     this.getSteel()
+    this.getProductLength()
+    this.getSerialNo()
   },
   methods: {
-
+    // 获取新增流水号
+    getSerialNo() {
+      this.form.paymentNo = 'FK' + this.currentTime + this.generateRandomString5()
+    },
+    // 供应商改变
+    handleSupplierChange(value) {
+      console.log('供应商id :>> ', value)
+      this.getSupplierFinance(value)
+    },
+    // 查询供应商财务信息
+    getSupplierFinance(id) {
+      getSteelMillFinance(id).then(res => {
+        if (res.code === 200) {
+          console.log('供应商财务res :>> ', res)
+          this.finaData = res.data.total
+        }
+      })
+    },
     // 添加产品项
     // addProductItem
     // 查询钢厂全部信息
     getSteel() {
       listSteelMill().then(res => {
         if (res.code === 200) {
-          console.log('钢厂数据 :>> ', res.rows)
           this.steelMillOptions = res.rows
         }
       })
@@ -375,7 +375,6 @@ export default {
     // 查询产品规格
     getSpecification() {
       listProductSpec().then(res => {
-        console.log('产品规格res :>> ', res)
         if (res.code === 200) {
           this.specificationOptions = res.data.map(item => ({
             label: item,
@@ -387,7 +386,6 @@ export default {
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
-        console.log('产品材质res :>> ', res)
         if (res.code === 200) {
           this.materialOptions = res.data.map(item => ({
             label: item,
@@ -399,9 +397,19 @@ export default {
     // 查询产品品种
     getProductType() {
       listProductType().then(res => {
-        console.log('产品品种res :>> ', res)
         if (res.code === 200) {
           this.productDataList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品米数
+    getProductLength() {
+      listProductLength().then(res => {
+        if (res.code === 200) {
+          this.meterLengthOptions = res.data.map(item => ({
             label: item,
             value: item
           }))
@@ -539,7 +547,7 @@ export default {
       this.$modal
         .confirm('确定要取消吗？')
         .then(() => {
-          this.$router.back()
+          this.$emit('close')
         })
         .catch(() => {})
     }
@@ -558,5 +566,20 @@ export default {
 
 .el-table {
   margin-top: 10px;
+}
+
+.form-line {
+  border-radius: 5px;
+  padding: 10px 10px 0;
+  background-color: #F3F3F3;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.font-gray {
+  color: #909399;
+}
+.margin-form {
+  margin: 0 5% 20px 2%;
 }
 </style>

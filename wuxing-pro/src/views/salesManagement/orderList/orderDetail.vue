@@ -334,7 +334,7 @@
             <el-table-column prop="steelMill" align="center" label="钢厂" />
             <el-table-column prop="warehouse" align="center" label="仓库" />
             <el-table-column prop="pieceWeight" align="center" label="件重" />
-            <el-table-column prop="pieceCount" align="center" label="件数" />
+            <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
             <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
             <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" width="150" />
@@ -559,7 +559,7 @@
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+        <el-button type="primary" @click="submitFormChange">确定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -788,6 +788,11 @@ export default {
         }
       })
     },
+    // 销售转采购
+    submitFormChange() {
+      this.dialogVisible = false
+      this.$router.push({ path: '/procurement/procurement/apply' })
+    },
     // 提交合同
     submitForm() {
       this.dialogVisible = false
@@ -899,13 +904,10 @@ export default {
     },
     // 获取销售订单明细
     async getOrderDetail(id) {
-      console.log('获取订单详情')
       const params = { orderSerialNo: id }
       const res = await listSalesOrder(params)
-      console.log('销售订单明细 :>> ', res)
       // 处理返回的数据
       const data = res.rows[0]
-      console.log('订单详情data :>> ', data)
 
       // 订单主表
       this.headerInfo = {
@@ -920,8 +922,6 @@ export default {
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
       const financeTerm = await this.getCustomerTerms(data.customerId)
-      console.log('客户财务信息', finance)
-      console.log('客户财务信息2', financeTerm)
 
       const paramDetail = {
         orderSerialNo: id, // 销售单号
@@ -932,7 +932,6 @@ export default {
         empName: data.empName// 业务员
       }
       const financeOrder = await this.getOrderFinance(paramDetail)
-      console.log('financeOrder :>> ', financeOrder)
 
       const paramsOrder = {
         orderId: data.id, // id
@@ -940,12 +939,7 @@ export default {
         receiveRegion: data.receiveRegion// 收货区域
       }
       const datas = await this.getOrderItems(paramsOrder)
-      console.log('订单明细 :>> ', datas)
-
-      console.log('data.id', data.id)
-      console.log('data.id:', data.id, typeof data.id)
       const saleData = await this.getSalesOrder(data.id)
-      console.log('saleData :>> ', saleData)
 
       this.financialSummary = {
         orderNoDeliveryAmount: finance.orderNoDeliveryAmount, // 已下单未发货
@@ -991,6 +985,7 @@ export default {
 
       }
       const result = []
+      console.log('datas :>> ', datas)
       datas.forEach((item, index) => {
         const object = {
           index: index + 1, // 序号
@@ -1022,6 +1017,7 @@ export default {
         result.push(object)
       })
       this.tableData = result
+      console.log('this.tableData :>> ', this.tableData)
     },
     handleClick(tab, event) {
       console.log(tab, event)
@@ -1054,7 +1050,7 @@ export default {
       // 深拷贝 + 默认赋值
       this.addedItems = this.selectedOwnedRows.map(row => ({
         ...JSON.parse(JSON.stringify(row)), // 先完整复制
-        lockQuantity: row.pieceCount, // 需采购件数默认=件数
+        lockQuantity: row.quantity, // 需采购件数默认=件数
         lockWeight: row.weight // 需采购重量默认=重量
       }))
       /* 2. 打开弹窗 */

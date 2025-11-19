@@ -1,0 +1,205 @@
+<template>
+  <div class="apply-info">
+    <!-- 第一部分：详情信息 -->
+    <div class="detail-section">
+      <h3>基本信息</h3>
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="本方公司">{{
+          detailData.deptName
+        }}</el-descriptions-item>
+        <el-descriptions-item label="客户名称">{{
+          detailData.customerName
+        }}</el-descriptions-item>
+        <el-descriptions-item label="销售订单编号">{{
+          detailData.salesOrderNo
+        }}</el-descriptions-item>
+        <el-descriptions-item label="项目名称">{{
+          detailData.projectName
+        }}</el-descriptions-item>
+        <el-descriptions-item label="创建人">{{
+          detailData.createBy
+        }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{
+          parseTime(detailData.createTime)
+        }}</el-descriptions-item>
+      </el-descriptions>
+    </div>
+
+    <!-- 第二部分：待采明细 -->
+    <div class="pending-section" style="margin-top: 30px">
+      <h3>待采明细</h3>
+      <div class="section-header">
+        <div class="header-actions">
+          <el-button
+            size="small"
+            type="primary"
+            @click="exportPending"
+          >导出</el-button>
+        </div>
+      </div>
+      <el-table
+        ref="pendingTable"
+        :data="detailData.items"
+        border
+        style="width: 100%; margin-top: 15px"
+      >
+        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column prop="productType" label="品种" align="center" />
+        <el-table-column prop="material" label="材质" align="center" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="length" label="米数" align="center" />
+        <el-table-column
+          prop="requiredPurchasePieces"
+          label="需采购件数"
+          align="center"
+        />
+        <el-table-column
+          prop="requiredPurchaseWeight"
+          label="需采购重量"
+          align="center"
+        />
+      </el-table>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="action-buttons">
+      <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
+      <el-button type="primary" @click="saveOrder">通过</el-button>
+      <el-button @click="cancelEdit">返回</el-button>
+    </div>
+  </div>
+</template>
+
+<script>
+import { parseTime } from '@/utils/ruoyi'
+import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
+
+export default {
+  name: 'ApplyInfoDetail',
+  props: {
+    detailData: {
+      type: Object,
+      default: () => ({})
+    }
+  },
+  data() {
+    return {
+      id: this.detailData.id,
+      // 基本信息
+      basicInfo: {},
+      // 待采明细列表
+      pendingList: [
+        {
+          variety: '螺纹钢',
+          material: 'HRB400E',
+          specification: 'Φ12',
+          length: '12',
+          requiredPieces: 100,
+          requiredWeight: 12.5,
+          costPrice: 3800,
+          totalPrice: 47500
+        },
+        {
+          variety: '螺纹钢',
+          material: 'HRB400E',
+          specification: 'Φ16',
+          length: '12',
+          requiredPieces: 80,
+          requiredWeight: 15.2,
+          costPrice: 3750,
+          totalPrice: 57000
+        }
+      ]
+    }
+  },
+  created() {
+    // this.getSupplierOptions()
+    console.log('detailData :>> ', this.detailData)
+  },
+  methods: {
+    parseTime(time) {
+      if (!time) return ''
+      return parseTime(time, '{y}-{m}-{d} {h}:{i}:{s}')
+    },
+    // 返回
+    cancelEdit() {
+      console.log('点击返回 :>> ')
+      this.$emit('close')
+    },
+    saveOrder() {
+      console.log('保存 :>> ')
+      this.$emit('aggree', this.id)
+    },
+    rejectOrder() {
+      console.log('拒绝 :>> ')
+      this.$emit('reject', this.id)
+    },
+    // 导出待采明细
+    exportPending() {
+      this.download('bus/purchaseDetail/export/detail', {
+        ...this.detailData.id
+      }, `info_${new Date().getTime()}.xlsx`)
+
+      // console.log('导出id :>> ', this.detailData.id)
+      // getPurchaseDetailExport(this.detailData.id).then(res => {
+      //   if (res.code === 200) {
+      //     this.$message.success('导出成功')
+      //   }
+      // }).catch(err => {
+      //   console.log('err :>> ', err)
+      // })
+    //    this.download('bus/product/export', {
+    //     ...this.searchForm
+    //   }, `info_${new Date().getTime()}.xlsx`)
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.apply-info {
+  padding: 20px;
+}
+
+.detail-section,
+.contract-section,
+.pending-section,
+.completed-section {
+  h3 {
+    margin-bottom: 15px;
+    color: #303133;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.section-header {
+  display: flex;
+  justify-content: left;
+  align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  margin-left: 10px;
+}
+
+.upload-demo {
+  margin-top: 10px;
+}
+
+.el-upload__tip {
+  margin-top: 10px;
+  color: #909399;
+  font-size: 12px;
+}
+.action-buttons {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center; /* 水平居中 */
+  align-items: center; /* 垂直居中 */
+  gap: 15px; /* 按钮间距 */
+  padding: 20px 0;
+}
+</style>

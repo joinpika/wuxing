@@ -30,6 +30,7 @@
         label="采购付款申请单号"
         prop="paymentApplicationNo"
         style="margin-bottom: 10px"
+        width="180"
       >
         <el-input
           v-model="queryParams.paymentApplicationNo"
@@ -54,11 +55,11 @@
       </el-form-item>
       <el-form-item
         label="供应商名称"
-        prop="supplierName"
+        prop="steelMillId"
         style="margin-bottom: 10px"
       >
         <el-select
-          v-model="queryParams.supplierName"
+          v-model="queryParams.steelMillId"
           placeholder="请选择供应商名称"
           clearable
         >
@@ -129,6 +130,7 @@
         label="采购付款申请单号"
         align="center"
         prop="paymentApplicationNo"
+        width="180px"
       />
       <el-table-column label="审核状态" align="center" prop="auditStatus">
         <template slot-scope="scope">
@@ -140,11 +142,11 @@
           <span>{{ getPaymentStatusText(scope.row.paymentStatus) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="供应商名称" align="center" prop="supplierName" />
-      <el-table-column label="本方公司" align="center" prop="deptName" />
+      <el-table-column label="供应商名称" align="center" prop="steelMillName" width="150px" />
+      <el-table-column label="本方公司" align="center" prop="deptName" width="180px" />
       <el-table-column label="采购件数" align="center" prop="purchasePieces" />
       <el-table-column label="采购重量" align="center" prop="purchaseWeight" />
-      <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount">
+      <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="150px">
         <template slot-scope="scope">
           <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
         </template>
@@ -156,19 +158,20 @@
         prop="createTime"
         width="180"
       >
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createdTime, "{y}-{m}-{d}") }}</span>
-        </template>
+        <!-- <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
+        </template> -->
       </el-table-column>
       <el-table-column
         label="关联采购申请单"
         align="center"
         prop="purchaseNo"
+        width="130px"
       />
       <el-table-column label="附件" align="center" width="100">
         <template slot-scope="scope">
           <el-button
-            v-if="scope.row.attachmentCount > 0"
+            v-if="scope.row.attachmentIds > 0"
             type="text"
             size="mini"
             @click="handleViewAttachment(scope.row)"
@@ -277,9 +280,13 @@
     >
       <div style="height: 100%; overflow-y: auto">
         <add-payment-info
+          v-if="addPaymentDrawer.visible"
           ref="addPaymentInfo"
           :our-company-options="deptOptions"
           :supplier-options="supplierOptions"
+          @close="addPaymentDrawer.visible = false"
+          @aggree="handleAgree"
+          @reject="handleReject"
         />
       </div>
     </el-drawer>
@@ -291,8 +298,9 @@ import PaymentInfo from './paymentInfo.vue'
 import AddPaymentInfo from './addPaymentInfo.vue'
 import { listPurchasePayment, getPurchasePayment } from '@/api/bus/purchasePayment.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import { getPurchasePaymentDetail } from '@/api/bus/busPurchasePaymentDetail.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listPurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
+import { listPurchasePaymentRecord, updatePurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
 
 export default {
   name: 'ProcurementPayment',
@@ -327,7 +335,7 @@ export default {
         pageSize: 10,
         paymentApplicationNo: null,
         deptId: null,
-        supplierName: null,
+        steelMillId: null,
         paymentStatus: null
       },
       // 表单参数
@@ -378,9 +386,36 @@ export default {
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()
-    this.getPurchasePaymentList()
+    // this.getPurchasePaymentList()
   },
   methods: {
+    // 审核通过
+    handleAgree(row) {
+      const params = { id: row.id, auditStatus: '2' }
+      updatePurchasePaymentRecord(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('采购申请已审核通过')
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
+    // 审核拒绝
+    handleReject(row) {
+      updatePurchasePaymentRecord({ id: row.id, auditStatus: '3' }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('采购申请已拒绝')
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
     // 获取采购付款记录列表
     getPurchasePaymentList() {
       listPurchasePaymentRecord().then(res => {
@@ -418,6 +453,7 @@ export default {
       // 调用采购付款API获取数据
       listPurchasePayment(this.queryParams)
         .then((response) => {
+          console.log('采购付款申请response :>> ', response)
           this.paymentList = response.rows
           this.total = response.total
           this.loading = false
@@ -578,23 +614,32 @@ export default {
       }
       this.getList()
     },
+    // 付款产品明细
+    getPurchaseDetailEcho(params) {
+      return getPurchasePaymentDetail(params).then(res => {
+        console.log('付款产品明细 :>> ', res)
+        return res.rows
+      })
+    },
     /** 查看明细按钮操作 */
-    handleView(row) {
+    async handleView(row) {
       // 调用API获取详细数据
-      getPurchasePayment(row.id)
-        .then((response) => {
-          if (response.code === 200) {
-            // 将API返回的数据传递给子组件
-            this.currentDetail = response.data || response
-            this.drawerVisible = true
-          } else {
-            this.$modal.msgError('获取明细数据失败')
-          }
-        })
-        .catch((error) => {
-          console.error('获取采购付款明细失败:', error)
-          this.$modal.msgError('获取明细数据失败')
-        })
+      const response = await getPurchasePayment(row.id)
+      const responseTwo = await this.getPurchaseDetailEcho(row.id)
+      console.log('response :>> ', response)
+      console.log('responseTwo :>> ', responseTwo)
+      if (response.code === 200) {
+        // 将API返回的数据传递给子组件
+
+        this.currentDetail = {
+          ...response.data,
+          item: responseTwo
+        }
+        console.log('currentDetail :>> ', this.currentDetail)
+        this.drawerVisible = true
+      } else {
+        this.$modal.msgError('获取明细数据失败')
+      }
     },
     /** 付款按钮操作 */
     handlePayment(row) {

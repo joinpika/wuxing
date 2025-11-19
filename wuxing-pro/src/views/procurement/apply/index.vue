@@ -11,12 +11,30 @@
     <!-- 查看明细抽屉 -->
     <el-drawer
       title="采购申请详情"
+      :visible.sync="drawerDetailVisible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleDrawerClose"
+    >
+      <apply-info-detail
+        :detail-data="currentDetail"
+        @close="drawerDetailVisible = false"
+        @aggree="handleAgree"
+        @reject="handleReject"
+      />
+    </el-drawer>
+
+    <!-- 下推入库抽屉 -->
+    <el-drawer
+      title="下推入库"
       :visible.sync="drawerVisible"
       direction="rtl"
       size="90%"
       :before-close="handleDrawerClose"
     >
-      <apply-info :detail-data="currentDetail" />
+      <apply-info
+        :detail-data="currentDetailPush"
+      />
     </el-drawer>
 
     <!-- 搜索组件 -->
@@ -173,7 +191,7 @@
         </template>
       </el-table-column>
       <el-table-column label="本方公司" align="center" prop="deptName" width="190" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
+      <el-table-column label="客户名称" align="center" prop="customerName" width="190" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="采购件数" align="center" prop="totalPieces" />
       <el-table-column label="采购重量" align="center" prop="totalWeight" />
@@ -209,9 +227,11 @@
             size="mini"
             type="text"
             icon="el-icon-sort"
-            :disabled="scope.row.auditStatus !== '2'"
-            @click="handlePushWarehouse(scope.row)"
-          >下推入库</el-button>
+            @click="handlePushView(scope.row)"
+          >下推付款</el-button>
+          <!-- @click="handlePushWarehouse(scope.row)" -->
+          <!-- :disabled="scope.row.auditStatus !== '2'" -->
+
         </template>
       </el-table-column>
     </el-table>
@@ -229,14 +249,17 @@
 
 <script>
 import ApplyInfo from './applyInfo.vue'
-import { listPurchase } from '@/api/bus/purchase.js'
+import ApplyInfoDetail from './applyInfoDetail.vue'
+import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
+import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 
 export default {
   name: 'ProcurementApply',
   components: {
-    ApplyInfo
+    ApplyInfo,
+    ApplyInfoDetail
   },
   dicts: [
     'procurement_audit_status',
@@ -296,9 +319,12 @@ export default {
       projectOptions: [],
       // 抽屉显示状态
       drawerVisible: false,
+      drawerDetailVisible: false,
+
       // 当前详情数据
       currentDetail: {},
-      loading2: false
+      loading2: false,
+      currentDetailPush: {}
     }
   },
   created() {
@@ -308,6 +334,33 @@ export default {
     this.getProjectOptions()
   },
   methods: {
+    // 审核通过
+    handleAgree(row) {
+      const params = { id: row.id, auditStatus: '2' }
+      updatePurchase(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('采购申请已审核通过')
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
+    // 审核拒绝
+    handleReject(row) {
+      updatePurchase({ id: row.id, auditStatus: '3' }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('采购申请已拒绝')
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
     /** 查询采购申请列表 */
     getList() {
       this.loading = true
@@ -468,11 +521,60 @@ export default {
       this.open = true
       this.title = '添加采购申请'
     },
+    // 查询待采明细
+    getpurchaseDetail(params) {
+      return getPurchaseDetailEcho(params).then(res => {
+        console.log('待采明细 :>> ', res)
+        return res.data
+      })
+    },
+    // 付款产品明细
+    getPurchaseDetailEcho(params) {
+      return getPurchaseDetailEcho(params).then(res => {
+        console.log('付款产品明细 :>> ', res)
+        return res.data
+      })
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.reset()
+      // const id = row.id || this.ids
+      // getPurchaseDetail(id).then
+    },
     /** 查看明细按钮操作 */
-    handleView(row) {
-      console.log('查看明细 :>> ', row)
+    async handleView(row) {
+      // 查询待采明细
+      const details = await this.getpurchaseDetail(row.id)
+
       // 模拟获取详情数据
       this.currentDetail = {
+        id: row.id,
+        applicationNo: row.applicationNo, // 采购申请单ID
+        salesOrderNo: row.salesOrderNo, // 销售订单编号
+        auditStatus: row.auditStatus, // 审核状态
+        paymentApplicationStatus: row.paymentApplicationStatus, // 付款申请单状态
+        paymentStatus: row.paymentStatus, // 付款状态
+        warehouseStatus: row.warehouseStatus,
+        deptName: row.deptName, // 本方公司名称
+        customerName: row.customerName, // 客户名称
+        projectName: row.projectName, // 项目名称
+        totalPieces: row.totalPieces, // 总件数
+        totalWeight: row.totalWeight, // 总重量
+        createBy: row.createBy, // 创建人
+        createTime: row.createTime, // 创建时间
+        items: details
+      }
+      this.drawerDetailVisible = true
+    },
+    /** 下推付款按钮操作 */
+    async handlePushView(row) {
+      console.log('查看付款明细 :>> ', row)
+      // 查询待采明细
+      const details = await this.getpurchaseDetail(row.id)
+
+      // 模拟获取详情数据
+      this.currentDetailPush = {
+        id: row.id,
         applicationNo: row.applicationNo,
         salesOrderNo: row.salesOrderNo,
         auditStatus: row.auditStatus,
@@ -486,26 +588,7 @@ export default {
         totalWeight: row.totalWeight,
         createBy: row.createBy,
         createTime: row.createTime,
-        items: [
-          {
-            productName: '产品A',
-            specification: '规格A',
-            quantity: 50,
-            unit: '件',
-            unitPrice: 100,
-            totalAmount: 5000,
-            remark: '备注信息'
-          },
-          {
-            productName: '产品B',
-            specification: '规格B',
-            quantity: 50,
-            unit: '件',
-            unitPrice: 100,
-            totalAmount: 5000,
-            remark: '备注信息'
-          }
-        ]
+        items: details
       }
       this.drawerVisible = true
     },

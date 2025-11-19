@@ -42,3 +42,19 @@ export function delPurchaseDetail(id) {
     method: 'delete'
   })
 }
+
+// 查询采购申请单明细列表
+export function getPurchaseDetailEcho(id) {
+  return request({
+    url: '/bus/purchaseDetail/echo/' + id,
+    method: 'get'
+  })
+}
+
+// 待采明细导出
+export function getPurchaseDetailExport(id) {
+  return request({
+    url: '/bus/purchaseDetail/export/detail/' + id,
+    method: 'get'
+  })
+}

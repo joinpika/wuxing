@@ -66,3 +66,11 @@ export function listProductMaterial() {
     method: 'get'
   })
 }
+
+// 查询产品米数
+export function listProductLength() {
+  return request({
+    url: '/bus/product/length/all',
+    method: 'get'
+  })
+}

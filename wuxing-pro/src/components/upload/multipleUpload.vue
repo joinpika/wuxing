@@ -1,205 +1,215 @@
 <template>
-    <div class="upload-container">
-        <!-- 多文件上传区域 -->
-        <div class="upload-button-wrapper">
-            <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
-                :before-remove="beforeRemove" :on-remove="onRemove" multiple :limit="limit" :file-list="fileList"
-                :auto-upload="true" accept="*">
-                <div style="text-align: left;">
-                    <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
-                    <div slot="tip" class="el-upload__tip">
-                        单个文件大小不超过20M，最多可上传{{ limit }}个文件
-                    </div>
-                </div>
-            </el-upload>
+  <div class="upload-container">
+    <!-- 多文件上传区域 -->
+    <div class="upload-button-wrapper">
+      <el-upload
+        ref="uploadImage"
+        action="#"
+        :http-request="httpRequest"
+        :before-upload="beforeAvatarUpload"
+        :before-remove="beforeRemove"
+        :on-remove="onRemove"
+        multiple
+        :limit="limit"
+        :file-list="fileList"
+        :auto-upload="true"
+        accept="*"
+      >
+        <div style="text-align: left;">
+          <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
+          <div slot="tip" class="el-upload__tip">
+            单个文件大小不超过20M，最多可上传{{ limit }}个文件
+          </div>
         </div>
-
-        <!-- 已上传文件的显示区域 -->
-        <div v-if="fileList.length > 0" class="files-display">
-            <div class="file-item" v-for="(file, index) in fileList" :key="index">
-                <div class="file-info">
-                    <i v-if="isImageFile(file.name)" class="el-icon-picture-outline mr-2"></i>
-                    <i v-else class="el-icon-document-outline mr-2"></i>
-                    <span class="file-name">{{ file.name }}</span>
-                    <el-button-group>
-                        <el-button size="mini" type="text" @click="handlePreview(file)">
-                            <i class="el-icon-view"></i>
-                        </el-button>
-                        <el-button size="mini" type="text" @click="confirmRemoveFile(index)">
-                            <i class="el-icon-delete"></i>
-                        </el-button>
-                    </el-button-group>
-                </div>
-            </div>
-        </div>
-
-        <!-- 预览对话框 -->
-        <el-dialog :visible.sync="dialogVisible" title="文件预览">
-            <img v-if="previewImageUrl" width="100%" :src="previewImageUrl" alt="">
-            <div v-else-if="previewFileUrl" class="non-image-file">
-                <p>文件名：{{ getFileName(previewFileUrl) }}</p>
-                <p>类型：{{ getFileType(previewFileUrl) }}</p>
-                <el-button type="primary" @click="downloadFile(previewFileUrl)">下载文件</el-button>
-            </div>
-        </el-dialog>
+      </el-upload>
     </div>
+
+    <!-- 已上传文件的显示区域 -->
+    <div v-if="fileList.length > 0" class="files-display">
+      <div v-for="(file, index) in fileList" :key="index" class="file-item">
+        <div class="file-info">
+          <i v-if="isImageFile(file.name)" class="el-icon-picture-outline mr-2" />
+          <i v-else class="el-icon-document-outline mr-2" />
+          <span class="file-name">{{ file.name }}</span>
+          <el-button-group>
+            <el-button size="mini" type="text" @click="handlePreview(file)">
+              <i class="el-icon-view" />
+            </el-button>
+            <el-button size="mini" type="text" @click="confirmRemoveFile(index)">
+              <i class="el-icon-delete" />
+            </el-button>
+          </el-button-group>
+        </div>
+      </div>
+    </div>
+
+    <!-- 预览对话框 -->
+    <el-dialog :visible.sync="dialogVisible" title="文件预览">
+      <img v-if="previewImageUrl" width="100%" :src="previewImageUrl" alt="">
+      <div v-else-if="previewFileUrl" class="non-image-file">
+        <p>文件名：{{ getFileName(previewFileUrl) }}</p>
+        <p>类型：{{ getFileType(previewFileUrl) }}</p>
+        <el-button type="primary" @click="downloadFile(previewFileUrl)">下载文件</el-button>
+      </div>
+    </el-dialog>
+  </div>
 </template>
 <script>
-import { upload } from '@/api/tool/upload';
+import { upload } from '@/api/tool/upload'
 export default {
-    props: {
-        value: {
-            type: Array,
-            default: () => []
-        },
-        limit: {
-            type: Number,
-            default: 10
-        }
+  props: {
+    value: {
+      type: Array,
+      default: () => []
     },
-    data() {
-        return {
-            fileList: [],
-            dialogVisible: false,
-            previewImageUrl: '',
-            previewFileUrl: ''
-        };
-    },
-    watch: {
-        value: {
-            handler(newVal) {
-                if (newVal && Array.isArray(newVal)) {
-                    this.fileList = newVal.map(file => ({
-                        name: this.getFileName(file.url || file),
-                        url: file.url || file
-                    }));
-                }
-            },
-            immediate: true
-        }
-    },
-    methods: {
-        // 获取文件名
-        getFileName(url) {
-            if (!url) return '';
-            const parts = url.split('/');
-            return parts[parts.length - 1];
-        },
-
-        // 获取文件类型
-        getFileType(url) {
-            if (!url) return '';
-            const parts = url.split('.');
-            if (parts.length > 1) {
-                return parts[parts.length - 1].toUpperCase();
-            }
-            return '未知类型';
-        },
-
-        // 判断是否为图片文件
-        isImageFile(fileName) {
-            if (!fileName) return false;
-            const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
-            const extension = fileName.split('.').pop().toLowerCase();
-            return imageExtensions.includes(extension);
-        },
-
-        // 预览文件
-        handlePreview(file) {
-            const fileUrl = file.url;
-            if (this.isImageFile(file.name)) {
-                this.previewImageUrl = fileUrl;
-                this.previewFileUrl = '';
-            } else {
-                this.previewImageUrl = '';
-                this.previewFileUrl = fileUrl;
-            }
-            this.dialogVisible = true;
-        },
-
-        // 下载文件
-        downloadFile(url) {
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = this.getFileName(url);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        },
-
-        // 上传文件
-        async httpRequest({ file, onSuccess, onError }) {
-            try {
-                const result = await upload(file);
-                if (result.code === 200) {
-                    // 添加到文件列表
-                    this.fileList.push({
-                        name: file.name,
-                        url: result.url
-                    });
-                    this.updateParentValue();
-                    this.$message.success('上传成功！');
-                    if (onSuccess) onSuccess();
-                } else {
-                    this.$message.error('上传失败: ' + result.msg || '未知错误');
-                    if (onError) onError();
-                }
-            } catch (error) {
-                this.$message.error('上传异常: ' + error.message);
-                if (onError) onError();
-            }
-        },
-
-        // 上传前校验
-        beforeAvatarUpload(file) {
-            if (file.size >= 21943040) {
-                this.$message.warning('文件大小不超过20M');
-                return false;
-            }
-            return true;
-        },
-
-        // 文件移除前确认
-        confirmRemoveFile(index) {
-            this.$confirm('此操作将移除文件, 是否继续?', '提示', {
-                confirmButtonText: '确定',
-                cancelButtonText: '取消',
-                type: 'warning'
-            }).then(() => {
-                this.fileList.splice(index, 1);
-                this.updateParentValue();
-                this.$message({
-                    type: 'success',
-                    message: '删除成功!'
-                });
-            }).catch(() => {
-                this.$message({
-                    type: 'info',
-                    message: '已取消删除'
-                });
-            });
-        },
-
-        // 文件移除时调用
-        onRemove(file, fileList) {
-            this.fileList = fileList;
-            this.updateParentValue();
-        },
-
-        // 用于el-upload组件的before-remove钩子
-        beforeRemove(file, fileList) {
-            // 这里返回true允许组件处理移除，具体的确认逻辑在confirmRemoveFile中
-            return true;
-        },
-
-        // 更新父组件的值
-        updateParentValue() {
-            const urls = this.fileList.map(file => file.url);
-            this.$emit('input', urls);
-            this.$emit('change', urls);
-        }
+    limit: {
+      type: Number,
+      default: 10
     }
-};
+  },
+  data() {
+    return {
+      fileList: [],
+      dialogVisible: false,
+      previewImageUrl: '',
+      previewFileUrl: ''
+    }
+  },
+  watch: {
+    value: {
+      handler(newVal) {
+        if (newVal && Array.isArray(newVal)) {
+          this.fileList = newVal.map(file => ({
+            name: this.getFileName(file.url || file),
+            url: file.url || file
+          }))
+        }
+      },
+      immediate: true
+    }
+  },
+  methods: {
+    // 获取文件名
+    getFileName(url) {
+      if (!url) return ''
+      const parts = url.split('/')
+      return parts[parts.length - 1]
+    },
+
+    // 获取文件类型
+    getFileType(url) {
+      if (!url) return ''
+      const parts = url.split('.')
+      if (parts.length > 1) {
+        return parts[parts.length - 1].toUpperCase()
+      }
+      return '未知类型'
+    },
+
+    // 判断是否为图片文件
+    isImageFile(fileName) {
+      if (!fileName) return false
+      const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
+      const extension = fileName.split('.').pop().toLowerCase()
+      return imageExtensions.includes(extension)
+    },
+
+    // 预览文件
+    handlePreview(file) {
+      const fileUrl = file.url
+      if (this.isImageFile(file.name)) {
+        this.previewImageUrl = fileUrl
+        this.previewFileUrl = ''
+      } else {
+        this.previewImageUrl = ''
+        this.previewFileUrl = fileUrl
+      }
+      this.dialogVisible = true
+    },
+
+    // 下载文件
+    downloadFile(url) {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = this.getFileName(url)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    },
+
+    // 上传文件
+    async httpRequest({ file, onSuccess, onError }) {
+      try {
+        const result = await upload(file)
+        if (result.code === 200) {
+          // 添加到文件列表
+          this.fileList.push({
+            name: file.name,
+            url: result.url
+          })
+          this.updateParentValue()
+          this.$message.success('上传成功！')
+          if (onSuccess) onSuccess()
+        } else {
+          this.$message.error('上传失败: ' + result.msg || '未知错误')
+          if (onError) onError()
+        }
+      } catch (error) {
+        this.$message.error('上传异常: ' + error.message)
+        if (onError) onError()
+      }
+    },
+
+    // 上传前校验
+    beforeAvatarUpload(file) {
+      if (file.size >= 21943040) {
+        this.$message.warning('文件大小不超过20M')
+        return false
+      }
+      return true
+    },
+
+    // 文件移除前确认
+    confirmRemoveFile(index) {
+      this.$confirm('此操作将移除文件, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.fileList.splice(index, 1)
+        this.updateParentValue()
+        this.$message({
+          type: 'success',
+          message: '删除成功!'
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消删除'
+        })
+      })
+    },
+
+    // 文件移除时调用
+    onRemove(file, fileList) {
+      this.fileList = fileList
+      this.updateParentValue()
+    },
+
+    // 用于el-upload组件的before-remove钩子
+    beforeRemove(file, fileList) {
+      // 这里返回true允许组件处理移除，具体的确认逻辑在confirmRemoveFile中
+      return true
+    },
+
+    // 更新父组件的值
+    updateParentValue() {
+      const urls = this.fileList.map(file => file.url)
+      this.$emit('input', urls)
+      this.$emit('change', urls)
+    }
+  }
+}
 </script>
 <style scoped>
 .upload-container {
