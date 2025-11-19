@@ -541,6 +541,7 @@ export default {
       // const id = row.id || this.ids
       // getPurchaseDetail(id).then
     },
+
     /** 查看明细按钮操作 */
     async handleView(row) {
       // 查询待采明细

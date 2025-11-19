@@ -199,6 +199,7 @@
 
 <script>
 import { parseTime } from '@/utils/ruoyi'
+import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 
@@ -262,6 +263,16 @@ export default {
     this.pendingList = this.detailData.items
   },
   methods: {
+    cancelEdit() {
+      console.log('返回 :>> ')
+    },
+    // 根据3要素获取采购加价表
+    getSteelMillMarkup(params) {
+      return getMarkup(params).then(res => {
+        console.log('采购加价表 :>> ', res)
+        return res.data
+      })
+    },
     // 下推付款申请
     saveOrder() {
       console.log('保存 :>> ')
@@ -282,34 +293,48 @@ export default {
       // 这里可以添加保存逻辑
     },
     // 添加已采明细表格
-    addCompletedItem() {
+    async addCompletedItem() {
       if (this.selectedPendingRows.length === 0) {
         this.$message.warning('请先选择待采明细行')
         return
       }
 
       // 将选中的多条待采明细数据作为一个已采明细表格的数据
-      const completedItems = this.selectedPendingRows.map(pendingItem => ({
-        variety: pendingItem.variety,
-        material: pendingItem.material,
-        specification: pendingItem.specification,
-        length: pendingItem.length,
-        requiredPieces: pendingItem.requiredPieces,
-        requiredWeight: pendingItem.requiredWeight,
-        costPrice: pendingItem.costPrice,
-        totalPrice: pendingItem.totalPrice,
-        purchasePrice: pendingItem.costPrice, // 默认采购价等于成本单价
-        areaSteelMill: '',
-        basePrice: 0,
-        difference: 0,
-        purchaseMarkup: 0,
-        tenDayRebate: 0,
-        monthRebate: 0,
-        quarterRebate: 0,
-        yearRebate: 0,
-        transportSubsidy: 0,
-        other: 0
-      }))
+      // ✅ 使用 Promise.all 处理异步 map
+      const completedItems = await Promise.all(
+        this.selectedPendingRows.map(async(pendingItem) => {
+          const param = {
+            specification: pendingItem.specification,
+            material: pendingItem.material,
+            steelMillId: pendingItem.steelMillId
+          }
+          console.log('param :>> ', param)
+          const markup = await this.getSteelMillMarkup(param)
+          console.log('markup :>> ', markup)
+
+          return {
+            variety: pendingItem.variety,
+            material: pendingItem.material,
+            specification: pendingItem.specification,
+            length: pendingItem.length,
+            requiredPieces: pendingItem.requiredPieces,
+            requiredWeight: pendingItem.requiredWeight,
+            costPrice: pendingItem.costPrice,
+            totalPrice: pendingItem.totalPrice,
+            purchasePrice: pendingItem.costPrice,
+            areaSteelMill: '',
+            basePrice: 0,
+            difference: 0,
+            purchaseMarkup: markup ?? 0, // ✅ 假设你要用这个值
+            tenDayRebate: 0,
+            monthRebate: 0,
+            quarterRebate: 0,
+            yearRebate: 0,
+            transportSubsidy: 0,
+            other: 0
+          }
+        })
+      )
 
       // 创建一个新的已采明细表格，包含多条数据
       const newCompletedTable = {

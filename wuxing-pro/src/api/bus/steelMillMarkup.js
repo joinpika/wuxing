@@ -42,3 +42,12 @@ export function delSteelMillMarkup(id) {
     method: 'delete'
   })
 }
+
+// 根据三要素查询加价表
+export function getMarkup(query) {
+  return request({
+    url: '/bus/steelMillMarkup/getMarkup',
+    method: 'get',
+    params: query
+  })
+}
