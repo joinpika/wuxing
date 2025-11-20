@@ -42,3 +42,12 @@ export function delPurchasePayment(id) {
     method: 'delete'
   })
 }
+
+// 下推付款申请
+export function addPushPayment(data) {
+  return request({
+    url: '/bus/purchasePayment/pushPayment',
+    method: 'put',
+    data: data
+  })
+}

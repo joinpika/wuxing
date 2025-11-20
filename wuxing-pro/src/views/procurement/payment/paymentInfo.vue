@@ -27,38 +27,38 @@
         <el-table-column prop="purchaseWeight" label="需采购重量" min-width="100" align="center" />
         <el-table-column prop="purchaseUnitPrice" label="采购单价" min-width="100" align="center">
           <template #default="scope">
-            {{ scope.row.unitPrice ? scope.row.unitPrice + '元' : '-' }}
+            {{ scope.row.purchaseUnitPrice ? scope.row.purchaseUnitPrice + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="purchaseAmount" label="采购总价" min-width="100" align="center">
           <template #default="scope">
-            {{ scope.row.totalPrice ? scope.row.totalPrice + '元' : '-' }}
+            {{ scope.row.purchaseAmount ? scope.row.purchaseAmount + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="purchaseAmount" label="采购成本单价" min-width="120" align="center">
           <template #default="scope">
-            {{ scope.row.costUnitPrice ? scope.row.costUnitPrice + '元' : '-' }}
+            {{ scope.row.purchaseAmount ? scope.row.purchaseAmount + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" min-width="120" align="center" />
         <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" min-width="120" align="center">
           <template #default="scope">
-            {{ scope.row.steelNetPrice ? scope.row.steelNetPrice + '元' : '-' }}
+            {{ scope.row.dailyFourEPrice ? scope.row.dailyFourEPrice + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="priceGap" label="极差" min-width="80" align="center">
           <template #default="scope">
-            {{ scope.row.difference ? scope.row.difference + '元' : '-' }}
+            {{ scope.row.priceGap ? scope.row.priceGap + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="purchaseMarkupAmount" label="采购加价" min-width="100" align="center">
           <template #default="scope">
-            {{ scope.row.purchaseMarkup ? scope.row.purchaseMarkup + '元' : '-' }}
+            {{ scope.row.purchaseMarkupAmount ? scope.row.purchaseMarkupAmount + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="tenDaySubsidy" label="旬补差" min-width="100" align="center">
           <template #default="scope">
-            {{ scope.row.tenDayDifference ? scope.row.tenDayDifference + '元' : '-' }}
+            {{ scope.row.tenDaySubsidy ? scope.row.tenDaySubsidy + '元' : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="monthlyRebate" label="月返" min-width="120" align="center" />
@@ -128,11 +128,12 @@ export default {
     },
     saveOrder() {
       console.log('保存 :>> ')
-      this.$emit('aggree', this.id)
+      console.log('this.detailData.id :>> ', this.detailData.id)
+      this.$emit('aggree', this.detailData.id)
     },
     rejectOrder() {
       console.log('拒绝 :>> ')
-      this.$emit('reject', this.id)
+      this.$emit('reject', this.detailData.id)
     },
     // 查询供应商财务信息
     getSupplierFinance(id) {

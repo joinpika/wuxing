@@ -55,6 +55,8 @@ export function getPurchaseDetailEcho(id) {
 export function getPurchaseDetailExport(id) {
   return request({
     url: '/bus/purchaseDetail/export/detail/' + id,
-    method: 'get'
+    method: 'post',
+    responseType: 'blob'
+
   })
 }

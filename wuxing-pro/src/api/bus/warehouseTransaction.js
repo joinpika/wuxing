@@ -42,3 +42,12 @@ export function delWarehouseTransaction(id) {
     method: 'delete'
   })
 }
+
+// 采购入库列表
+export function listInboundList(query) {
+  return request({
+    url: '/bus/warehouseTransaction/inboundList',
+    method: 'get',
+    params: query
+  })
+}

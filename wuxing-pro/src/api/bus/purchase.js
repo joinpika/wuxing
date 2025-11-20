@@ -42,3 +42,12 @@ export function delPurchase(id) {
     method: 'delete'
   })
 }
+
+// 销售转采购
+export function saleChangePurchase(data) {
+  return request({
+    url: '/bus/purchase/add',
+    method: 'post',
+    data: data
+  })
+}

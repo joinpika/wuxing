@@ -17,6 +17,7 @@
       :before-close="handleDrawerClose"
     >
       <apply-info-detail
+        v-if="drawerDetailVisible"
         :detail-data="currentDetail"
         @close="drawerDetailVisible = false"
         @aggree="handleAgree"
@@ -33,6 +34,7 @@
       :before-close="handleDrawerClose"
     >
       <apply-info
+        v-if="drawerVisible"
         :detail-data="currentDetailPush"
       />
     </el-drawer>
@@ -336,10 +338,11 @@ export default {
   methods: {
     // 审核通过
     handleAgree(row) {
-      const params = { id: row.id, auditStatus: '2' }
+      const params = { id: row, auditStatus: '2' }
       updatePurchase(params).then(res => {
         if (res.code === 200) {
           this.$message.success('采购申请已审核通过')
+          this.drawerDetailVisible = false
           this.getList()
         } else {
           this.$message.error('订单状态更新失败')
@@ -350,9 +353,10 @@ export default {
     },
     // 审核拒绝
     handleReject(row) {
-      updatePurchase({ id: row.id, auditStatus: '3' }).then(res => {
+      updatePurchase({ id: row, auditStatus: '3' }).then(res => {
         if (res.code === 200) {
           this.$message.success('采购申请已拒绝')
+          this.drawerDetailVisible = false
           this.getList()
         } else {
           this.$message.error('订单状态更新失败')
@@ -572,7 +576,7 @@ export default {
       console.log('查看付款明细 :>> ', row)
       // 查询待采明细
       const details = await this.getpurchaseDetail(row.id)
-
+      console.log('details :>> ', details)
       // 模拟获取详情数据
       this.currentDetailPush = {
         id: row.id,

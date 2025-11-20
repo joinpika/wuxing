@@ -3,28 +3,28 @@
     <el-card header="基本信息" style="margin-bottom: 20px">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="采购入库单号">{{
-          info.warehousingNo || "-"
+          info.purchaseOrderNo || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="本方公司">{{
           info.deptName || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="供应商">{{
-          info.supplierName || "-"
+          info.steelMillName || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="入库件数">{{
-          info.warehousingPieces || "0"
+          info.quantity || "0"
         }}</el-descriptions-item>
-        <el-descriptions-item label="入库重量"
-          >{{ info.warehousingWeight || "0" }} 吨</el-descriptions-item
-        >
-        <el-descriptions-item label="入库总金额"
-          >{{ info.totalAmount || "0" }} 元</el-descriptions-item
-        >
+        <el-descriptions-item
+          label="入库重量"
+        >{{ info.weight || "0" }} 吨</el-descriptions-item>
+        <el-descriptions-item
+          label="入库总金额"
+        >{{ info.amount || "0" }} 元</el-descriptions-item>
         <el-descriptions-item label="创建人">{{
-          info.createdBy || "-"
+          info.createBy || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="入库时间">{{
-          info.warehousingTime || "-"
+          info.createTime || "-"
         }}</el-descriptions-item>
       </el-descriptions>
     </el-card>
@@ -58,15 +58,15 @@
       <!-- 合计信息 -->
       <div style="margin-top: 20px; padding: 20px; border-radius: 4px">
         <el-descriptions :column="3">
-          <el-descriptions-item label="总件数"
-            >{{ totalPieces || 0 }} 件</el-descriptions-item
-          >
-          <el-descriptions-item label="总重量"
-            >{{ totalWeight || 0 }} 吨</el-descriptions-item
-          >
-          <el-descriptions-item label="入库总金额"
-            >{{ totalAmount || 0 }} 元</el-descriptions-item
-          >
+          <el-descriptions-item
+            label="总件数"
+          >{{ totalPieces || 0 }} 件</el-descriptions-item>
+          <el-descriptions-item
+            label="总重量"
+          >{{ totalWeight || 0 }} 吨</el-descriptions-item>
+          <el-descriptions-item
+            label="入库总金额"
+          >{{ totalAmount || 0 }} 元</el-descriptions-item>
         </el-descriptions>
       </div>
     </el-card>
@@ -79,48 +79,51 @@
 
 <script>
 export default {
-  name: "WarehousingInfo",
+  name: 'WarehousingInfo',
   props: {
     info: {
       type: Object,
-      default: () => ({}),
-    },
+      default: () => ({})
+    }
   },
   computed: {
     /** 计算总件数 */
     totalPieces() {
       if (!this.info.productList || this.info.productList.length === 0) {
-        return 0;
+        return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseInt(item.warehousingPieces) || 0);
-      }, 0);
+        return sum + (parseInt(item.warehousingPieces) || 0)
+      }, 0)
     },
     /** 计算总重量 */
     totalWeight() {
       if (!this.info.productList || this.info.productList.length === 0) {
-        return 0;
+        return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseFloat(item.warehousingWeight) || 0);
-      }, 0);
+        return sum + (parseFloat(item.warehousingWeight) || 0)
+      }, 0)
     },
     /** 计算入库总金额 */
     totalAmount() {
       if (!this.info.productList || this.info.productList.length === 0) {
-        return 0;
+        return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseFloat(item.totalAmount) || 0);
-      }, 0);
-    },
+        return sum + (parseFloat(item.totalAmount) || 0)
+      }, 0)
+    }
+  },
+  created() {
+    console.log('info :>> ', this.info)
   },
   methods: {
     handleClose() {
-      this.$emit("close");
-    },
-  },
-};
+      this.$emit('close')
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>

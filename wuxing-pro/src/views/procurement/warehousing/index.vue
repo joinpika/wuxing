@@ -67,11 +67,12 @@
           icon="el-icon-search"
           size="small"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="small" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="small"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -85,8 +86,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          >新增入库</el-button
-        >
+        >新增入库</el-button>
       </el-col>
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
@@ -98,24 +98,24 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="采购入库单" align="center" prop="warehousingNo" />
-      <el-table-column label="本方公司" align="center" prop="deptName" />
-      <el-table-column label="供应商" align="center" prop="supplierName" />
+      <el-table-column label="采购入库单" align="center" prop="purchaseOrderNo" />
+      <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
+      <el-table-column label="供应商" align="center" prop="steelMillName" />
       <el-table-column
         label="入库件数"
         align="center"
-        prop="warehousingPieces"
+        prop="quantity"
       />
       <el-table-column
         label="入库重量"
         align="center"
-        prop="warehousingWeight"
+        prop="weight"
       />
-      <el-table-column label="入库总金额" align="center" prop="totalAmount" />
-      <el-table-column label="创建人" align="center" prop="createdBy" />
-      <el-table-column label="入库时间" align="center" prop="warehousingTime">
+      <el-table-column label="入库总金额" align="center" prop="amount" />
+      <el-table-column label="创建人" align="center" prop="createBy" />
+      <el-table-column label="入库时间" align="center" prop="createTime">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.warehousingTime, "{y}-{m}-{d}") }}</span>
+          <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -131,8 +131,7 @@
             type="text"
             icon="el-icon-view"
             @click="handleView(scope.row)"
-            >查看明细</el-button
-          >
+          >查看明细</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -181,16 +180,17 @@
 </template>
 
 <script>
-import AddWarehousing from "./addWarehousing.vue";
-import WarehousingInfo from "./warehousingInfo.vue";
-import { listOurCompanyAll } from "@/api/bus/index.js";
-import { listSteelMill } from "@/api/bus/steelMill.js";
+import AddWarehousing from './addWarehousing.vue'
+import WarehousingInfo from './warehousingInfo.vue'
+import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listInboundList } from '@/api/bus/warehouseTransaction.js'
 
 export default {
-  name: "ProcurementWarehousing",
+  name: 'ProcurementWarehousing',
   components: {
     AddWarehousing,
-    WarehousingInfo,
+    WarehousingInfo
   },
   data() {
     return {
@@ -216,7 +216,7 @@ export default {
         pageSize: 10,
         warehousingNo: null,
         deptId: null,
-        supplierName: null,
+        supplierName: null
       },
       // 本方公司选项
       deptOptions: [],
@@ -225,40 +225,46 @@ export default {
       // 新增入库抽屉数据
       addWarehousingDrawer: {
         visible: false,
-        title: "新增入库",
+        title: '新增入库'
       },
       // 查看明细抽屉数据
       viewWarehousingDrawer: {
         visible: false,
-        title: "入库详情",
-        info: {},
-      },
-    };
+        title: '入库详情',
+        info: {}
+      }
+    }
   },
   created() {
-    this.getList();
-    this.getDeptOptions();
-    this.getSupplierOptions();
+    this.getList()
+    this.getDeptOptions()
+    this.getSupplierOptions()
   },
   methods: {
+    handleViewDrawerClose() {
+      this.viewWarehousingDrawer.visible = false
+    },
+    handleAddWarehousingDrawerClose() {
+      console.log('111 :>> ')
+    },
     /** 获取本方公司选项 */
     getDeptOptions() {
       listOurCompanyAll()
         .then((response) => {
           this.deptOptions = response.data.map((item) => ({
             label: item.deptName,
-            value: item.deptId,
-          }));
+            value: item.deptId
+          }))
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
+          console.error('获取本方公司列表失败:', error)
           // 备用模拟数据
           this.deptOptions = [
-            { label: "本公司A", value: "1" },
-            { label: "本公司B", value: "2" },
-            { label: "本公司C", value: "3" },
-          ];
-        });
+            { label: '本公司A', value: '1' },
+            { label: '本公司B', value: '2' },
+            { label: '本公司C', value: '3' }
+          ]
+        })
     },
     /** 获取供应商选项 */
     getSupplierOptions() {
@@ -266,107 +272,90 @@ export default {
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
             label: item.supplierName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取供应商列表失败:", error);
+          console.error('获取供应商列表失败:', error)
           // 备用模拟数据
           this.supplierOptions = [
-            { label: "供应商A", value: "supplierA" },
-            { label: "供应商B", value: "supplierB" },
-            { label: "供应商C", value: "supplierC" },
-          ];
-        });
+            { label: '供应商A', value: 'supplierA' },
+            { label: '供应商B', value: 'supplierB' },
+            { label: '供应商C', value: 'supplierC' }
+          ]
+        })
     },
     /** 查询采购入库列表 */
     getList() {
-      this.loading = true;
-      // 模拟数据
-      this.warehousingList = [
-        {
-          id: 1,
-          warehousingNo: "WH2024001",
-          deptName: "本公司A",
-          supplierName: "供应商A",
-          warehousingPieces: 50,
-          warehousingWeight: 2500,
-          totalAmount: 25000,
-          createdBy: "张三",
-          warehousingTime: new Date(),
-        },
-        {
-          id: 2,
-          warehousingNo: "WH2024002",
-          deptName: "本公司B",
-          supplierName: "供应商B",
-          warehousingPieces: 80,
-          warehousingWeight: 4000,
-          totalAmount: 40000,
-          createdBy: "李四",
-          warehousingTime: new Date(),
-        },
-      ];
-      this.total = this.warehousingList.length;
-      this.loading = false;
+      this.loading = true
+
+      listInboundList(this.queryParams).then(res => {
+        console.log('res :>> ', res)
+        this.warehousingList = res.rows
+        console.log('warehousingList :>> ', this.warehousingList)
+        this.total = this.warehousingList.length
+        this.loading = false
+      })
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.id);
-      this.single = selection.length != 1;
-      this.multiple = !selection.length;
+      this.ids = selection.map((item) => item.id)
+      this.single = selection.length != 1
+      this.multiple = !selection.length
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.dateRange = [];
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.dateRange = []
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.addWarehousingDrawer.visible = true;
+      this.addWarehousingDrawer.visible = true
     },
     /** 查看明细按钮操作 */
     handleView(row) {
+      console.log('row :>> ', row)
+
       // 模拟产品明细数据
       const productList = [
         {
-          variety: "螺纹钢",
-          specification: "Φ16",
-          meterLength: "12米",
-          steelMill: "宝钢",
-          pieceWeight: "2.5",
+          variety: '螺纹钢',
+          specification: 'Φ16',
+          meterLength: '12米',
+          steelMill: '宝钢',
+          pieceWeight: '2.5',
           warehousingPieces: 20,
           warehousingWeight: 1000,
           totalAmount: 4500000,
-          referenceCostPrice: "4500.00",
+          referenceCostPrice: '4500.00'
         },
         {
-          variety: "线材",
-          specification: "Φ12",
-          meterLength: "9米",
-          steelMill: "鞍钢",
-          pieceWeight: "1.8",
+          variety: '线材',
+          specification: 'Φ12',
+          meterLength: '9米',
+          steelMill: '鞍钢',
+          pieceWeight: '1.8',
           warehousingPieces: 30,
           warehousingWeight: 1500,
           totalAmount: 6750000,
-          referenceCostPrice: "4500.00",
-        },
-      ];
+          referenceCostPrice: '4500.00'
+        }
+      ]
 
       this.viewWarehousingDrawer.info = {
         ...row,
-        productList: productList,
-      };
-      this.viewWarehousingDrawer.visible = true;
-    },
-  },
-};
+        productList: productList
+      }
+      this.viewWarehousingDrawer.visible = true
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>

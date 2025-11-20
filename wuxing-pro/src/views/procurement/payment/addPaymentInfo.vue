@@ -99,7 +99,7 @@
               v-model="scope.row.variety"
               placeholder="请选择品种"
               size="small"
-              @change="handleVarietyChange(scope.row)"
+              @change="fetchMarkupForRow(scope.row)"
             >
               <el-option
                 v-for="item in productDataList"
@@ -116,7 +116,7 @@
               v-model="scope.row.material"
               placeholder="请选择材质"
               size="small"
-              @change="calculatePrice(scope.row)"
+              @change="fetchMarkupForRow(scope.row)"
             >
               <el-option
                 v-for="item in materialOptions"
@@ -133,7 +133,7 @@
               v-model="scope.row.specification"
               placeholder="请选择规格"
               size="small"
-              @change="calculatePrice(scope.row)"
+              @change="fetchMarkupForRow(scope.row)"
             >
               <el-option
                 v-for="item in specificationOptions"
@@ -150,7 +150,7 @@
               v-model="scope.row.meterLength"
               placeholder="请选择米数"
               size="small"
-              @change="calculatePrice(scope.row)"
+              @change="fetchMarkupForRow(scope.row)"
             >
               <el-option
                 v-for="item in meterLengthOptions"
@@ -167,6 +167,7 @@
               v-model="scope.row.warehouse"
               placeholder="请选择供应商"
               size="small"
+              @change="fetchMarkupForRow(scope.row)"
             >
               <el-option
                 v-for="item in steelMillOptions"
@@ -211,17 +212,17 @@
             <el-input v-model="scope.row.purchasePrice" readonly size="small" />
           </template>
         </el-table-column>
-        <el-table-column prop="length" label="采购成本单价" align="center" />
-        <el-table-column prop="steelMillId" label="区域+钢厂" align="center" />
-        <el-table-column prop="steelMillId" label="钢铁网400E基价" align="center" />
-        <el-table-column prop="steelMillId" label="极差" align="center" />
-        <el-table-column prop="steelMillId" label="采购加价" align="center" />
-        <el-table-column prop="steelMillId" label="旬补差" align="center" />
-        <el-table-column prop="steelMillId" label="月返" align="center" />
-        <el-table-column prop="steelMillId" label="季度返" align="center" />
-        <el-table-column prop="steelMillId" label="年返" align="center" />
-        <el-table-column prop="steelMillId" label="运补" align="center" />
-        <el-table-column prop="steelMillId" label="其他" align="center" />
+        <el-table-column prop="totalMarkup" label="采购成本单价" align="center" />
+        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" />
+        <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" align="center" />
+        <el-table-column prop="priceGap" label="极差" align="center" />
+        <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center" />
+        <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
+        <el-table-column prop="monthlyRebate" label="月返" align="center" />
+        <el-table-column prop="quarterlyRebate" label="季度返" align="center" />
+        <el-table-column prop="yearlyRebate" label="年返" align="center" />
+        <el-table-column prop="shippingSubsidy" label="运补" align="center" />
+        <el-table-column prop="otherAllowance1" label="其他" align="center" />
         <el-table-column label="操作" align="center" fixed="right">
           <template #default="scope">
             <el-button
@@ -243,6 +244,7 @@
 </template>
 
 <script>
+import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { addPurchasePayment } from '@/api/bus/purchasePayment.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
@@ -344,6 +346,57 @@ export default {
     this.getSerialNo()
   },
   methods: {
+    async fetchMarkupForRow(row) {
+      // 1. 直接取出页面字段（保持原名）
+      const { variety, material, specification, meterLength, warehouse } = row
+
+      // 2. 映射成接口字段
+      const productType = variety
+      const length = meterLength
+      const steelMillId = warehouse
+
+      // 3. 五要素齐全再查
+      if (!productType || !material || !specification || !length || !steelMillId) return
+      // 4. 调接口
+      try {
+        const res = await getMarkup({
+          material,
+          specification,
+          steelMillId
+        })
+        console.log('res :>> ', res)
+        const m = res.data || {}
+        // 1. 加价字段
+        Object.assign(row, {
+          purchasePrice: m.totalMarkup ?? '', // 采购单价
+          totalMarkup: m.totalMarkup ?? '', // 采购成本单价
+          referenceRegionMill: m.referenceRegionMill ?? '', // 区域+钢厂
+          dailyFourEPrice: m.dailyFourEPrice ?? '', // 每日400E网价
+          discountRate: m.discountRate ?? '', // 下浮(%)
+          purchaseMarkupAmount: m.purchaseMarkupAmount ?? '', // 采购加价
+          priceGap: m.priceGap ?? '', // 极差
+          shippingSubsidy: m.shippingSubsidy ?? '', // 运补
+          tenDaySubsidy: m.tenDaySubsidy ?? '', // 旬补差
+          monthlyRebate: m.monthlyRebate ?? '', // 月返
+          quarterlyRebate: m.quarterlyRebate ?? '', // 季度返
+          yearlyRebate: m.yearlyRebate ?? '', // 年返
+          otherAllowance1: m.otherAllowance1 ?? '' // 其他
+        })
+        // 2. 自动算重量、总价（根据你们规则来）
+        // this.calcWeightAndTotal(row)
+      } catch (e) {
+        console.error('查询加价失败:', e)
+      }
+    },
+    // // 计算重量 & 总价
+    // calcWeightAndTotal(row) {
+    //   // 例：重量 = 件重 * 件数
+    //   const weight = (row.pieceWeight || 0) * (row.purchasePieces || 0)
+    //   row.purchaseWeight = weight.toFixed(2)
+    //   // 总价 = 重量 * 单价（单价可从加价接口返回，也可自己维护）
+    //   const price = row.purchasePrice || 0
+    //   row.purchaseTotalAmount = (weight * price).toFixed(2)
+    // },
     // 获取新增流水号
     getSerialNo() {
       this.form.paymentNo = 'FK' + this.currentTime + this.generateRandomString5()
@@ -455,8 +508,20 @@ export default {
         warehouse: '',
         pieceWeight: 0,
         purchasePieces: 0,
-        purchaseWeight: '',
-        purchasePrice: 0
+        purchaseWeight: 0,
+        purchasePrice: 0,
+        // 加价相关
+        referenceRegionMill: '',
+        dailyFourEPrice: '',
+        discountRate: '',
+        purchaseMarkupAmount: '',
+        priceGap: '',
+        shippingSubsidy: '',
+        tenDaySubsidy: '',
+        monthlyRebate: '',
+        quarterlyRebate: '',
+        yearlyRebate: '',
+        otherAllowance1: ''
       })
     },
     // 删除产品项

@@ -33,7 +33,7 @@
           <el-button
             size="small"
             type="primary"
-            @click="exportPending"
+            @click="exportPurchaseDetail"
           >导出</el-button>
         </div>
       </div>
@@ -128,29 +128,68 @@ export default {
     },
     saveOrder() {
       console.log('保存 :>> ')
-      this.$emit('aggree', this.id)
+      this.$emit('aggree', this.detailData.id)
     },
     rejectOrder() {
       console.log('拒绝 :>> ')
-      this.$emit('reject', this.id)
+      this.$emit('reject', this.detailData.id)
     },
     // 导出待采明细
-    exportPending() {
-      this.download('bus/purchaseDetail/export/detail', {
-        ...this.detailData.id
-      }, `info_${new Date().getTime()}.xlsx`)
+    async exportPurchaseDetail() {
+      try {
+        const res = await getPurchaseDetailExport(this.detailData.id)
+        this.downloadFile(res) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
+    // 根据 axios 返回的 blob + headers 下载文件
+    // downloadFile(axiosRes) {
+    //   const blob = new Blob([axiosRes.data], { type: axiosRes.data.type || 'application/octet-stream' })
+    //   const contentDisposition = axiosRes.headers['content-disposition'] || ''
+    //   let fileName = '导出文件.xlsx'
+    //   if (contentDisposition) {
+    //     const fileNameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+    //     if (fileNameMatch && fileNameMatch[1]) {
+    //       fileName = decodeURIComponent(fileNameMatch[1].replace(/['"]/g, ''))
+    //     }
+    //   }
+    //   // 下面照旧
+    //   if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+    //     window.navigator.msSaveOrOpenBlob(blob, fileName)
+    //   } else {
+    //     const url = window.URL.createObjectURL(blob)
+    //     const link = document.createElement('a')
+    //     link.style.display = 'none'
+    //     link.href = url
+    //     link.setAttribute('download', fileName)
+    //     document.body.appendChild(link)
+    //     link.click()
+    //     document.body.removeChild(link)
+    //     window.URL.revokeObjectURL(url)
+    //   }
+    //   this.$message.success('导出成功')
+    // }
 
-      // console.log('导出id :>> ', this.detailData.id)
-      // getPurchaseDetailExport(this.detailData.id).then(res => {
-      //   if (res.code === 200) {
-      //     this.$message.success('导出成功')
-      //   }
-      // }).catch(err => {
-      //   console.log('err :>> ', err)
-      // })
-    //    this.download('bus/product/export', {
-    //     ...this.searchForm
-    //   }, `info_${new Date().getTime()}.xlsx`)
+    downloadFile(axiosRes) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      const fileName = '待采明细.xlsx' // 后端没给文件名时默认
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出成功')
     }
   }
 }

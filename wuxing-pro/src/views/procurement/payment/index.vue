@@ -16,7 +16,12 @@
       size="90%"
       :before-close="handleDrawerClose"
     >
-      <payment-info :detail-data="currentDetail" />
+      <payment-info
+        :detail-data="currentDetail"
+        @close="drawerVisible = false"
+        @aggree="handleDetailAgree"
+        @reject="handleDetailReject"
+      />
     </el-drawer>
 
     <!-- 搜索组件 -->
@@ -195,14 +200,21 @@
             style="margin-right: 5px"
             @click="handleView(scope.row)"
           >查看明细</el-button>
+          <!-- v-if="scope.row.paymentStatus === 'pending'" -->
           <el-button
-            v-if="scope.row.paymentStatus === 'pending'"
             v-hasPermi="['procurement:payment:edit']"
             size="mini"
             type="text"
             icon="el-icon-money"
             @click="handlePayment(scope.row)"
           >付款</el-button>
+          <el-button
+            v-hasPermi="['procurement:payment:edit']"
+            size="mini"
+            type="text"
+            icon="el-icon-money"
+            @click="handlePaymentDetails(scope.row)"
+          >付款记录</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -270,6 +282,27 @@
       </div>
     </el-dialog>
 
+    <el-dialog
+      title="付款记录"
+      :visible.sync="paymentDetailVisible"
+      width="1200px"
+    >
+      <el-table
+        ref="payDetail"
+        :data="payDetail"
+        border
+        style="width: 100%; margin-top: 15px"
+      >
+        <el-table-column type="paymentTime" label="付款时间" align="center" />
+        <el-table-column prop="paymentAmount" label="付款金额" align="center" />
+        <el-table-column prop="payerAccountNo" label="付款账号" align="center" />
+        <el-table-column prop="payerAccountNo" label="收款账户" align="center" />
+        <el-table-column prop="paymentResult" label="付款结果" align="center" />
+        <el-table-column prop="receiptIds" label="回单" align="center" />
+        <el-table-column prop="processorName" label="处理人" align="center" />
+      </el-table>
+    </el-dialog>
+
     <!-- 新增付款申请抽屉 -->
     <el-drawer
       :visible.sync="addPaymentDrawer.visible"
@@ -296,10 +329,10 @@
 <script>
 import PaymentInfo from './paymentInfo.vue'
 import AddPaymentInfo from './addPaymentInfo.vue'
-import { listPurchasePayment, getPurchasePayment } from '@/api/bus/purchasePayment.js'
+import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPushPayment } from '@/api/bus/purchasePayment.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { getPurchasePaymentDetail } from '@/api/bus/busPurchasePaymentDetail.js'
-import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listPurchasePaymentRecord, updatePurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
 
 export default {
@@ -311,6 +344,9 @@ export default {
 
   data() {
     return {
+      payDetail: [],
+      // 付款详情对话框
+      paymentDetailVisible: false,
       // 遮罩层
       loading: true,
       // 选中数组
@@ -389,12 +425,65 @@ export default {
     // this.getPurchasePaymentList()
   },
   methods: {
+    // 付款记录
+    handlePaymentDetails(row) {
+      console.log('row :>> ', row)
+      this.paymentDetailVisible = true
+      const param = {
+        supplierId: row.steelMillId
+      }
+      this.getPurchasePaymentList(param)
+    },
+    // 查询供应商财务信息
+    getSupplierFinance(id) {
+      return getSteelMillFinance(id).then(res => {
+        if (res.code === 200) {
+          console.log('供应商财务res :>> ', res)
+          return res.data.list.length > 0 ? res.data.list[0] : []
+        }
+      })
+    },
     // 审核通过
     handleAgree(row) {
       const params = { id: row.id, auditStatus: '2' }
       updatePurchasePaymentRecord(params).then(res => {
         if (res.code === 200) {
           this.$message.success('采购申请已审核通过')
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
+    // 详情审核通过
+    handleDetailAgree(row) {
+      console.log('row :>> ', row)
+      const params = { id: row, auditStatus: '2' }
+      updatePurchasePayment(params).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          this.$message.success('采购付款申请已审核通过')
+          this.drawerVisible = false
+          // 刷新列表
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
+    // 详情审核拒绝
+    handleDetailReject(row) {
+      const params = { id: row.id, auditStatus: '3' }
+      updatePurchasePayment(params).then(res => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          this.$message.success('采购付款申请已拒绝')
+          this.drawerVisible = false
+          // 刷新列表
           this.getList()
         } else {
           this.$message.error('订单状态更新失败')
@@ -421,7 +510,7 @@ export default {
       listPurchasePaymentRecord().then(res => {
         console.log('采购付款记录列表 :>> ', res)
         if (res.code === 200) {
-          this.paymentList = res.rows
+          this.payDetail = res.rows
         }
       })
     },
@@ -624,33 +713,32 @@ export default {
     /** 查看明细按钮操作 */
     async handleView(row) {
       // 调用API获取详细数据
-      const response = await getPurchasePayment(row.id)
       const responseTwo = await this.getPurchaseDetailEcho(row.id)
-      console.log('response :>> ', response)
       console.log('responseTwo :>> ', responseTwo)
-      if (response.code === 200) {
-        // 将API返回的数据传递给子组件
 
-        this.currentDetail = {
-          ...response.data,
-          item: responseTwo
-        }
-        console.log('currentDetail :>> ', this.currentDetail)
-        this.drawerVisible = true
-      } else {
-        this.$modal.msgError('获取明细数据失败')
+      this.currentDetail = {
+        // ...response.data,
+        ...row,
+        item: responseTwo
       }
+      console.log('currentDetail :>> ', this.currentDetail)
+      this.drawerVisible = true
     },
     /** 付款按钮操作 */
     handlePayment(row) {
+      console.log('付款id :>> ', row)
+      // const finance = await this.getSupplierFinance(row.steelMillId)
+      // console.log('finance :>> ', finance)
+      // this.paymentDialog.visible = true
       // 设置付款对话框数据
       this.paymentDialog = {
+        id: row.id,
         visible: true,
-        supplierAccountName: '供应商A银行账户',
-        supplierPublicAccount: '6228480402564890016',
-        supplierBank: '中国工商银行北京分行',
-        applyAmount: row.totalAmount,
-        paymentAmount: row.totalAmount,
+        supplierAccountName: row.accountName,
+        supplierPublicAccount: row.publicAccount,
+        supplierBank: row.bankName,
+        applyAmount: row.purchaseTotalAmount,
+        paymentAmount: row.purchaseTotalAmount,
         receiptFiles: []
       }
     },
@@ -704,11 +792,20 @@ export default {
       this.$modal
         .confirm('确认进行付款操作？')
         .then(() => {
-          // 模拟付款操作
-          this.$modal.msgSuccess('付款成功')
-          this.paymentDialog.visible = false
-          // 刷新列表
-          this.getList()
+          const params = {
+            id: this.paymentDialog.id,
+            paymentStatus: 1
+          }
+          console.log('修改params :>> ', params)
+          updatePurchasePayment(params).then(res => {
+            console.log('res :>> ', res)
+            if (res.code === 200) {
+              this.$modal.msgSuccess('付款成功')
+              this.paymentDialog.visible = false
+              // 刷新列表
+              this.getList()
+            }
+          })
         })
         .catch(() => {})
     }

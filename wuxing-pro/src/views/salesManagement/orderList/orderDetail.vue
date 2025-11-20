@@ -567,7 +567,7 @@
 
 <script>
 import { uploadFile } from '@/api/upload.js'
-
+import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
@@ -790,8 +790,28 @@ export default {
     },
     // 销售转采购
     submitFormChange() {
+      console.log('this.addedItems :>> ', this.addedItems)
       this.dialogVisible = false
-      this.$router.push({ path: '/procurement/procurement/apply' })
+      const params = this.addedItems.map(item => {
+        return {
+          productId: item.productId, // 产品ID
+          salesOrderId: item.salesOrderId, // 订单ID
+          steelMillId: item.steelMillId, // 钢厂id
+          needPurchaseQuantity: item.lockQuantity, // 需采购件数
+          needPurchaseWeight: item.lockWeight, // 需采购重量
+          customerId: this.headerInfo.customerId, // 客户id
+          purchaseUnitPrice: item.purchaseUnitPrice // 采购单价
+        }
+      })
+      console.log('params :>> ', params)
+      saleChangePurchase(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('转采购成功')
+          this.$router.push({ path: '/procurement/procurement/apply' })
+        } else {
+          this.$message.error(res.message)
+        }
+      })
     },
     // 提交合同
     submitForm() {
@@ -988,31 +1008,32 @@ export default {
       console.log('datas :>> ', datas)
       datas.forEach((item, index) => {
         const object = {
-          index: index + 1, // 序号
-          productType: item.productType, // 品种
-          inventoryMaterial: item.inventoryMaterial, // 库存材质
-          contractMaterial: item.contractMaterial, // 合同材质
-          specification: item.specification, // 规格
-          length: item.length, // 米数
-          steelMill: item.steelMill, // 钢厂名称
-          warehouse: item.warehouse, // 仓库
-          pieceWeight: item.pieceWeight, // 件重
-          quantity: item.quantity, // 件数
-          weight: item.weight, // 重量
-          salesReferencePrice: item.salesReferencePrice, // 销售参考单价(元)
-          salesUnitPrice: item.salesUnitPrice, // 销售单价
-          amount: item.amount, // 总价(元)
-          purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
-          purchaseAmount: item.purchaseAmount, // 采购成本(采购总价)
+          ...item,
+          index: index + 1 // 序号
+          // productType: item.productType, // 品种
+          // inventoryMaterial: item.inventoryMaterial, // 库存材质
+          // contractMaterial: item.contractMaterial, // 合同材质
+          // specification: item.specification, // 规格
+          // length: item.length, // 米数
+          // steelMill: item.steelMill, // 钢厂名称
+          // warehouse: item.warehouse, // 仓库
+          // pieceWeight: item.pieceWeight, // 件重
+          // quantity: item.quantity, // 件数
+          // weight: item.weight, // 重量
+          // salesReferencePrice: item.salesReferencePrice, // 销售参考单价(元)
+          // salesUnitPrice: item.salesUnitPrice, // 销售单价
+          // amount: item.amount, // 总价(元)
+          // purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
+          // purchaseAmount: item.purchaseAmount, // 采购成本(采购总价)
           // 物流结算运价1
           // 运价总金额1
           // 销售参考利润单价1
           // 销售参考利润1
-          referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
-          dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
-          priceGap: item.priceGap, // 极差
-          salesMarkup: item.salesMarkup, // 销售加价
-          salesShippingFee: item.salesShippingFee// 销售发货运费
+          // referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
+          // dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
+          // priceGap: item.priceGap, // 极差
+          // salesMarkup: item.salesMarkup, // 销售加价
+          // salesShippingFee: item.salesShippingFee// 销售发货运费
         }
         result.push(object)
       })
