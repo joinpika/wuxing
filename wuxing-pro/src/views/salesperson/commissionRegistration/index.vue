@@ -54,18 +54,12 @@
     <AddCommissionRegDialog ref="openAddCommissionDialog" @success="getList" />
 
     <!-- 确认提成登记对话框 -->
-    <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body
+    <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body :before-close="handleCancel"
       class="confirm-dialog">
-      <el-form :model="confirmForm" label-width="80px" class="confirm-form" :rules="rules">
+      <el-form :model="confirmForm" label-width="80px" ref="confirmForm" class="confirm-form" :rules="rules">
         <el-form-item label="公司:" prop="deptId">
-          <!-- <el-select v-model="confirmForm.deptId" placeholder="默认全选" style="width: 100%">
-            <el-option label="默认全选" value="默认全选"></el-option>
-            <el-option label="青兴" value="青兴"></el-option>
-            <el-option label="其他公司" value="其他公司"></el-option>
-          </el-select> -->
           <el-tree :data="deptOptions" :props="defaultProps" :default-expanded-keys="[]" :expand-on-click-node="false"
-            :filter-node-method="filterNode" ref="tree" node-key="id" default-expand-all highlight-current
-            @node-click="handleNodeClick" />
+            :filter-node-method="filterNode" ref="tree" node-key="id" highlight-current @node-click="handleNodeClick" />
         </el-form-item>
         <el-form-item label="业务员:" prop="salesmanIds">
           <el-select v-model="confirmForm.salesmanIds" placeholder="全部" style="width: 100%" multiple>
@@ -80,7 +74,7 @@
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="confirmDialogVisible = false">取消</el-button>
+        <el-button @click="handleCancel">取消</el-button>
         <el-button type="primary" @click="handleConfirmSubmit">提交</el-button>
       </div>
     </el-dialog>
@@ -120,9 +114,8 @@ export default {
       salesmanOptions: [],
       // 批量登记表单验证
       rules: {
-        company: [{ required: true, message: '请选择登记日期', trigger: 'change' }],
-        salesperson: [{ required: true, message: '请选择业务员', trigger: 'change' }],
-        month: [{ required: true, message: '请选择时间范围', trigger: 'change' }],
+        // salesmanIds: [{ required: true, message: '请选择业务员', trigger: 'change' }],
+        registrationMonth: [{ required: true, message: '请选择月份', trigger: 'change' }],
       },
       dateRangeTime: [],
       // 确认对话框显示状态
@@ -187,6 +180,15 @@ export default {
     handleNodeClick(data) {
       // this.queryParams.deptId = data.id;
       // this.handleQuery();
+      this.confirmForm.deptId = data.id;
+    },
+    handleCancel() {
+      this.confirmDialogVisible = false;
+      this.confirmForm = {
+        deptId: null,
+        salesmanIds: [],
+        registrationMonth: ''
+      }
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -243,37 +245,34 @@ export default {
     },
     /** 确认提交提成登记 */
     handleConfirmSubmit() {
-      if (!this.confirmForm.company || !this.confirmForm.salesperson || !this.confirmForm.month) {
-        this.$message.error('请完善必填信息');
+      if (!this.confirmForm.deptId) {
+        this.$message.error('请选择公司！');
         return;
       }
-
-      // 构建提交数据
-      const submitData = {
-        deptName: this.confirmForm.company,
-        registrationMonth: this.confirmForm.month,
-        registrationStatus: 0, // 默认未确认状态
-        // 其他字段由后端自动生成
-      };
-
-      // 调用新增接口
-      addSalesmanCommissionRegist(submitData)
-        .then(res => {
-          this.$message.success('提成登记发起成功');
-          this.confirmDialogVisible = false;
-          this.getList();
-
-          // 重置表单
-          this.confirmForm = {
-            company: '默认全选',
-            salesperson: '全部',
-            month: ''
-          };
-        })
-        .catch(error => {
-          console.error('提成登记发起失败:', error);
-          this.$message.error('提成登记发起失败');
-        });
+      this.$refs["confirmForm"].validate((valid) => {
+        if (valid) {
+          let params = {
+            deptId: this.confirmForm.deptId,
+            salesmanIds: this.confirmForm.salesmanIds,
+            registrationMonth: this.confirmForm.registrationMonth,
+          }
+          console.log(params, '======确认提交提成登记参数')
+          // 调用新增接口
+          addSalesmanCommissionRegist(params)
+            .then(res => {
+              if (res.code == 200) {
+                this.$message.success('提成登记发起成功');
+                this.confirmDialogVisible = false;
+                this.getList();
+                this.handleCancel();
+              }
+            })
+            .catch(error => {
+              console.error('提成登记发起失败:', error);
+              this.$message.error('提成登记发起失败');
+            });
+        }
+      })
     },
   },
 };
