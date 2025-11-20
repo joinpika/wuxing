@@ -40,7 +40,7 @@
 
     <!-- 统计表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="tableData" style="width: 100%" :span-method="arraySpanMethod" show-summary
+      <!-- <el-table v-loading="loading" :data="tableData" style="width: 100%" :span-method="arraySpanMethod" show-summary
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="业务员姓名" align="center" prop="salespersonName" />
         <el-table-column label="部门" align="center" prop="department" />
@@ -52,11 +52,19 @@
               {{ scope.row.weight }}
             </span>
           </template>
-        </el-table-column>
+</el-table-column>
+</el-table> -->
+      <el-table :data="tableData" border style="width: 100%" class="custom-table" :span-method="arraySpanMethod">
+        <el-table-column prop="salesman" label="业务员姓名" width="120" align="center"></el-table-column>
+         <el-table-column prop="phone" label="手机号" width="120" align="center"></el-table-column>
+        <el-table-column prop="department" label="部门" width="120" align="center"></el-table-column>
+        <el-table-column prop="company" label="公司" width="120" align="center"></el-table-column>
+        <el-table-column prop="project" label="项目名称" width="120" align="center"></el-table-column>
+        <el-table-column prop="weight" label="重量" width="100" align="center"></el-table-column>
       </el-table>
       <!-- 分页 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <!-- <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" /> -->
     </div>
   </div>
 </template>
@@ -81,7 +89,99 @@ export default {
       companyOptions: [],
       projectOptions: [],
       // 统计表格数据
-      tableData: [],
+      tableData: [
+        {
+          id: 1,
+          salesman: '张三',
+          department: '业务1部',
+          company: '周力',
+          project: '项目1',
+          weight: 400,
+          phone: '13800000000'
+        },
+        {
+          id: 1,
+          salesman: '张三',
+          department: '销售部',
+          company: '周力',
+          project: '项目1',
+          weight: 400,
+          phone: '13800000000'
+        },
+        {
+          id: 2,
+          salesman: '李四',
+          department: '销售部',
+          company: '否兴',
+          project: '项目1',
+          weight: 400,
+          phone: '138000000001'
+        },
+        {
+          id: 3,
+          salesman: '李四',
+          department: '业务1部',
+          company: '周力',
+          project: '项目2',
+          weight: 600,
+          phone: '138000000001'
+        },
+        {
+          id: 1,
+          salesman: '张三',
+          department: '业务1部',
+          company: '周力',
+          project: '项目1',
+          weight: 400,
+          phone: '138000000000'
+        },
+        {
+          id: 2,
+          salesman: '李四',
+          department: '销售部',
+          company: '否兴',
+          project: '项目1',
+          weight: 400,
+          phone: '138000000001'
+        },
+        {
+          id: 3,
+          salesman: '李五',
+          department: '业务1部',
+          company: '周力',
+          project: '项目2',
+          weight: 600,
+          phone: '138000000002'
+        },
+        {
+          id: 3,
+          salesman: '李五',
+          department: '业务1部',
+          company: '周力',
+          project: '项目2',
+          weight: 600,
+          phone: '138000000003'
+        },
+        {
+          id: 3,
+          salesman: '李五',
+          department: '业务1部',
+          company: '周力',
+          project: '项目2',
+          weight: 600,
+          phone: '138000000002'
+        },
+        {
+          id: 3,
+          salesman: '李五',
+          department: '业务1部',
+          company: '周力',
+          project: '项目2',
+          weight: 600,
+          phone: '138000000003'
+        },
+
+      ],
       // 查询参数
       queryParams: {
         salesmanId: null,
@@ -101,7 +201,9 @@ export default {
   },
   created() {
     this.getCompanyList()
-    this.getList();
+    // this.getList();
+    // 初始化时调用getSpanArr计算合并规则
+    // this.getSpanArr();
   },
   methods: {
     getCompanyList() {
@@ -112,172 +214,28 @@ export default {
         }
       })
     },
-    /** 查询统计列表 */
-    getList() {
-      this.queryParams.beginTime = this.settleDateRange[0] ? this.settleDateRange[0] : ''
-      this.queryParams.endTime = this.settleDateRange[1] ? this.settleDateRange[1] : ''
-      getdeliveryStatistics(this.queryParams).then(res => {
-        console.log(res, '======业务员发货统计')
-        // if (res.code == 200) {
-        //   this.tableData = res.data
-        //   this.total = res.total
-        //   this.loading = false
-        //   this.getSpanArr()
-        // }
-      })
-      // this.loading = true;
-      // // 模拟数据
-      // setTimeout(() => {
-      //   this.tableData = [
-      //     {
-      //       id: 1,
-      //       salespersonName: "张三",
-      //       department: "业务1部",
-      //       company: "同力",
-      //       projectName: "项目1",
-      //       weight: 400,
-      //       rowspan: 3,
-      //       isFirst: true,
-      //     },
-      //     {
-      //       id: 2,
-      //       salespersonName: "张三",
-      //       department: "销售部",
-      //       company: "吾兴运营管理",
-      //       projectName: "项目1",
-      //       weight: 400,
-      //       rowspan: 0,
-      //       isFirst: false,
-      //     },
-      //     {
-      //       id: 3,
-      //       salespersonName: "李四",
-      //       department: "业务1部",
-      //       company: "同力",
-      //       projectName: "项目1",
-      //       weight: 400,
-      //       rowspan: 0,
-      //       isFirst: false,
-      //     },
-      //     {
-      //       id: 4,
-      //       salespersonName: "李四",
-      //       department: "业务1部",
-      //       company: "同力",
-      //       projectName: "项目2",
-      //       weight: 600,
-      //       rowspan: 1,
-      //       isFirst: true,
-      //     },
-      //   ];
-      //   this.loading = false;
-      //   this.getSpanArr();
-      // }, 500);
+    // /** 查询统计列表 */
+    // getList() {
+    //   this.queryParams.beginTime = this.settleDateRange[0] ? this.settleDateRange[0] : ''
+    //   this.queryParams.endTime = this.settleDateRange[1] ? this.settleDateRange[1] : ''
+    //   getdeliveryStatistics(this.queryParams).then(res => {
+    //     console.log(res, '======业务员发货统计')
+    //     // if (res.code == 200) {
+    //     //   this.tableData = res.data
+    //     //   this.total = res.total
+    //     //   this.loading = false
+    //     //   this.getSpanArr()
+    //     // }
+    //   })
+
+    //   // 调用getSpanArr方法计算合并规则（基于当前模拟数据）
+    //   this.getSpanArr();
+    // },
+
+    arraySpanMethod(){
+      
     },
 
-    /** 计算合并单元格 */
-    getSpanArr() {
-      this.spanArr = [];
-      this.pos = 0;
-
-      for (let i = 0; i < this.tableData.length; i++) {
-        if (i === 0) {
-          // 初始化第一个元素
-          this.spanArr.push([1, 1, 1]); // [salespersonName, department, company]
-          this.pos = 0;
-        } else {
-          // 判断当前元素与上一个元素是否相同
-          const current = this.tableData[i];
-          const previous = this.tableData[i - 1];
-
-          // 检查三个字段是否都相同
-          const isSalespersonSame =
-            current.salespersonName === previous.salespersonName;
-          const isDepartmentSame = current.department === previous.department;
-          const isCompanySame = current.company === previous.company;
-
-          if (isSalespersonSame && isDepartmentSame && isCompanySame) {
-            // 三个字段都相同，增加合并数
-            this.spanArr[this.pos][0] += 1;
-            this.spanArr[this.pos][1] += 1;
-            this.spanArr[this.pos][2] += 1;
-            this.spanArr.push([0, 0, 0]);
-          } else {
-            // 不完全相同，重新开始计数
-            this.spanArr.push([1, 1, 1]);
-            this.pos = i;
-          }
-        }
-      }
-    },
-
-    /** 合并单元格方法 */
-    arraySpanMethod({ row, column, rowIndex, columnIndex }) {
-      // 确保 spanArr 存在且有对应索引的数据
-      if (!this.spanArr || !this.spanArr[rowIndex]) {
-        return {
-          rowspan: 1,
-          colspan: 1,
-        };
-      }
-
-      if (columnIndex === 0) {
-        // 业务员姓名列
-        const _row = this.spanArr[rowIndex][0];
-        const _col = _row > 0 ? 1 : 0;
-        return {
-          rowspan: _row,
-          colspan: _col,
-        };
-      } else if (columnIndex === 1) {
-        // 部门列
-        const _row = this.spanArr[rowIndex][1];
-        const _col = _row > 0 ? 1 : 0;
-        return {
-          rowspan: _row,
-          colspan: _col,
-        };
-      } else if (columnIndex === 2) {
-        // 公司列
-        const _row = this.spanArr[rowIndex][2];
-        const _col = _row > 0 ? 1 : 0;
-        return {
-          rowspan: _row,
-          colspan: _col,
-        };
-      }
-    },
-
-    /** 自定义合计行 */
-    getSummaries(param) {
-      const { columns, data } = param;
-      const sums = [];
-      columns.forEach((column, index) => {
-        if (index === 0) {
-          sums[index] = "合计";
-          return;
-        }
-        if (index === 4) {
-          // 重量列
-          const values = data.map((item) => Number(item.weight));
-          if (!values.every((value) => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr);
-              if (!isNaN(value)) {
-                return prev + curr;
-              } else {
-                return prev;
-              }
-            }, 0);
-          } else {
-            sums[index] = "";
-          }
-          return;
-        }
-        sums[index] = "";
-      });
-      return sums;
-    },
 
     remoteUser(query) {
       // 如果查询条件为空，清空选项
@@ -329,7 +287,9 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.getList();
+      // this.getList();
+      // 搜索时重新计算合并规则
+      // this.getSpanArr();
     },
 
     /** 重置按钮操作 */
@@ -348,8 +308,8 @@ export default {
         `shipmentStatistics_${new Date().getTime()}.xlsx`
       );
     },
-  },
-};
+}
+}
 </script>
 
 <style scoped>

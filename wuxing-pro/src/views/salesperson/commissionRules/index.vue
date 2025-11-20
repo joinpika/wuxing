@@ -1,219 +1,96 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- 搜索表单 -->
-    <el-form
-      v-show="showSearch"
-      ref="queryForm"
-      :model="queryParams"
-      size="small"
-      :inline="true"
-      label-width="60px"
-    >
-      <el-form-item label="业务员:" prop="salesmanName">
-        <el-select
-          v-model="queryParams.salesmanName"
-          placeholder="请选择业务员"
-          clearable
-          style="width: 150px"
-          filterable
-        >
-          <el-option
-            v-for="item in userOptions"
-            :key="item.userId"
-            :label="item.nickName"
-            :value="item.nickName"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="项目:" prop="projectName">
-        <el-input
-          v-model="queryParams.projectName"
-          placeholder="请输入项目名称"
-          clearable
-          style="width: 150px"
-        />
-      </el-form-item>
-      <el-form-item label="所属日期:" prop="ownDate">
-        <el-date-picker
-          v-model="queryParams.ownDate"
-          type="date"
-          placeholder="选择日期"
-          clearable
-          style="width: 150px"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          icon="el-icon-search"
-          size="mini"
-          @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
-      </el-form-item>
-    </el-form>
+    <div class="form-head mb-10">
+      <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true"
+        :label-width="labelWidth">
+        <el-form-item label="业务员:" prop="salesmanId">
+          <el-select v-model="queryParams.salesmanId" placeholder="请输入查询" clearable class="form-input" filterable
+            :remote="true" :remote-method="remoteUser" :loading="loadingUser">
+            <el-option v-for="item in salesmanOptions" :key="item.userId" :label="item.nickName" :value="item.userId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="项目:" prop="projectId">
+          <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loadingSearch">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+          </el-select> </el-form-item>
+        <el-form-item label="月份:" prop="ownDate">
+          <el-date-picker v-model="queryParams.ownDate" type="date" format="yyyy-MM" value-format="yyyy-MM"
+            class="form-input" placeholder="选择日期" clearable />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
 
     <!-- 操作按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          >新增</el-button
-        >
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          @click="handleExport"
-          >导出</el-button
-        >
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="el-icon-upload2"
-          size="mini"
-          @click="handleImport"
-          >导入</el-button
-        >
-      </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
+    <div class="form-function btn-group">
+      <el-button type="primary" class="form-btn" icon="el-icon-plus" size="mini" @click="handleAdd">新增</el-button>
+      <el-button type="success" class="form-btn" icon="el-icon-download" size="mini"
+        @click="handleExport">导出</el-button>
+      <el-button type="info" class="form-btn" icon="el-icon-upload2" size="mini" @click="handleImport">导入</el-button>
+    </div>
 
     <!-- 数据表格 -->
-    <el-table
-      v-loading="loading"
-      :data="commissionList"
-      border
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column type="selection" align="center" />
-      <el-table-column label="规则编号" align="center" prop="ruleNo" />
-      <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
-      <el-table-column label="项目名称" align="center" prop="projectName" />
-      <el-table-column
-        label="材质类别"
-        align="center"
-        prop="materialCategory"
-      />
-      <el-table-column
-        label="提成前期单价"
-        align="center"
-        prop="earlyStagePrice"
-      />
-      <el-table-column
-        label="提成后期单价"
-        align="center"
-        prop="lateStagePrice"
-      />
-      <el-table-column label="所属日期" align="center" prop="ownDate">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.ownDate, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createdTime">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createdTime, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建人" align="center" prop="createdBy" />
-      <el-table-column
-        label="操作"
-        align="center"
-        class-name="small-padding fixed-width"
-      >
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            >编辑</el-button
-          >
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <!-- 分页 -->
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <div class="form-table">
+      <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column label="年月" align="center" prop="ownDate" />
+        <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
+        <el-table-column label="手机号" align="center" prop="phone" />
+        <el-table-column label="项目名称" align="center" prop="projectName" width="200px" :show-overflow-tooltip="true" />
+        <el-table-column label="材质" align="center" prop="materialCategory" />
+        <el-table-column label="提成前期单价" align="center" prop="earlyStagePrice" />
+        <el-table-column label="提成后期单价" align="center" prop="lateStagePrice" />
+        <el-table-column label="更新时间" align="center" prop="updatedTime" />
+        <el-table-column label="更新人" align="center" prop="updatedBy" />
+        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)">编辑</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页 -->
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
 
     <!-- 添加或修改提成规则对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="业务员:" prop="salesmanId">
-          <el-select
-            v-model="form.salesmanId"
-            placeholder="请选择业务员"
-            style="width: 100%"
-            @change="handleSalesmanChange"
-          >
-            <el-option
-              v-for="item in userOptions"
-              :key="item.userId"
-              :label="item.nickName"
-              :value="item.userId"
-            />
+        <el-form-item label="业务姓名:" prop="salesmanId">
+          <el-select v-model="form.salesmanId" placeholder="请输入查询" clearable class="form-input"
+            @change="onChange($event)" style="width: 100%" filterable :remote="true" :remote-method="remoteUser"
+            :loading="loadingUser">
+            <el-option v-for="item in salesmanOptions" :key="item.userId" :label="item.nickName" :value="item.userId" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目:" prop="projectId">
-          <el-select
-            v-model="form.projectId"
-            placeholder="请选择项目"
-            style="width: 100%"
-            filterable
-            @change="handleProjectChange"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.projectId"
-              style="max-width: 400px"
-              :label="item.label"
-              :value="item.projectId"
-            />
+        <el-form-item label="项目名称:" prop="projectId">
+          <el-select v-model="form.projectId" placeholder="请输入查询" style="width: 100%" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loadingSearch">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="材质类别:" prop="materialCategory">
-          <el-select
-            v-model="form.materialCategory"
-            placeholder="请选择材质"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in materialOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+        <el-form-item label="手机号:" prop="phone">
+          <el-input v-model="form.phone" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="材质:" prop="materialCategory">
+          <el-select v-model="form.materialCategory" placeholder="请选择" style="width: 100%">
+            <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="提成前期单价:" prop="earlyStagePrice">
-          <el-input
-            v-model="form.earlyStagePrice"
-            placeholder="请输入提成前期单价"
-          />
+        <el-form-item label="前期提成单价:" prop="earlyStagePrice">
+          <el-input v-model="form.earlyStagePrice" placeholder="请输入" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="提成后期单价:" prop="lateStagePrice">
-          <el-input
-            v-model="form.lateStagePrice"
-            placeholder="请输入提成后期单价"
-          />
+        <el-form-item label="后期提成单价:" prop="lateStagePrice">
+          <el-input v-model="form.lateStagePrice" placeholder="请输入" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="月份:" prop="ownDate">
+          <el-date-picker v-model="form.ownDate" type="date" format="yyyy-MM" style="width: 100%" value-format="yyyy-MM"
+            placeholder="选择日期" clearable />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -230,14 +107,17 @@ import {
   addSalesmanCommissionRule,
   updateSalesmanCommissionRule,
 } from "@/api/bus/salesmanCommissionRule.js";
-import { listProjectAll } from "@/api/bus/index.js";
-import { listProduct } from "@/api/bus/product.js";
-import { listUser } from "@/api/system/user.js";
+import { listSalesmanByName } from '@/api/bus/index.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listProductMaterial } from '@/api/bus/product.js'
 
 export default {
   name: "CommissionRules",
   data() {
     return {
+      labelWidth: "120px",
+      loadingSearch: false,
+      loadingUser: false,
       // 遮罩层
       loading: true,
       // 选中数组
@@ -251,25 +131,29 @@ export default {
       // 总条数
       total: 0,
       // 提成规则表格数据
-      commissionList: [],
+      tableData: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
+      salesmanOptions: [],
+      projectOptions: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        salesmanName: null,
-        projectName: null,
-        ownDate: null,
+        salesmanId: null,
+        projectId: null,
+        ownDate: '',
       },
       // 表单参数
       form: {
-        salesmanId: null, // 业务员ID
-        salesmanName: null, // 业务员姓名
-        projectId: null, // 项目ID
-        projectName: null, // 项目名称
+        salesmanId: null,
+        projectId: null,
+        materialCategory: null,
+        earlyStagePrice: null,
+        lateStagePrice: null,
+        ownDate: '',
       },
       // 表单校验
       rules: {
@@ -285,119 +169,113 @@ export default {
         earlyStagePrice: [
           { required: true, message: "提成前期单价不能为空", trigger: "blur" },
         ],
+        lateStagePrice: [
+          { required: true, message: "提成后期单价不能为空", trigger: "blur" },
+        ],
+        phone: [
+          { required: true, message: "手机号不能为空", trigger: "blur" },
+        ],
+        ownDate: [
+          { required: true, message: "月份不能为空", trigger: "change" },
+        ],
       },
       value2: "",
       // 项目选项
       projectOptions: [],
       // 材质选项
-      materialOptions: [],
-      // 用户选项
-      userOptions: [],
+      materialList: [],
     };
   },
   created() {
     this.getList();
-    this.getProjectOptions();
-    this.getMaterialOptions();
-    this.getUserOptions();
+    this.getlistProductMaterial()
   },
   methods: {
     /** 查询提成规则列表 */
     getList() {
       this.loading = true;
       listSalesmanCommissionRule(this.queryParams)
-        .then((response) => {
-          if (response.code === 200) {
-            this.commissionList = response.rows;
-            this.total = response.total;
+        .then((res) => {
+          console.log(res, '========提成规则列表')
+          if (res.code === 200) {
+            this.tableData = res.rows;
+            this.total = res.total;
           }
           this.loading = false;
         })
         .catch((error) => {
           console.error("获取提成规则列表失败:", error);
           this.loading = false;
-          this.$message.error("获取提成规则列表失败");
         });
+    },
+    onChange(event) {
+      this.form.phone = this.salesmanOptions.find(item => item.userId === event)?.phonenumber || ''
+    },
+    // 获取产品材质
+    getlistProductMaterial() {
+      listProductMaterial().then(res => {
+        console.log(res, '======res材质')
+        if (res.code === 200) {
+          this.materialList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download(
-        "bus/salesmanCommissionRule/export",
-        {
-          ...this.queryParams,
-        },
-        `commissionRules_${new Date().getTime()}.xlsx`
-      );
+      this.download('bus/salesmanCommissionRule/export', {
+        ...this.queryParams
+      }, `salesmanCommissionRule_${new Date().getTime()}.xlsx`)
     },
-    /** 获取项目选项 */
-    getProjectOptions() {
-      listProjectAll()
-        .then((response) => {
-          if (response.code === 200) {
-            this.projectOptions = response.rows.map((item) => ({
-              projectId: item.id, // 项目ID
-              label: item.projectName,
-              value: item.projectName,
-            }));
-          }
-        })
-        .catch((error) => {
-          console.error("获取项目列表失败:", error);
-          this.$message.error("获取项目列表失败");
-        });
-    },
-    /** 获取材质选项 */
-    getMaterialOptions() {
-      listProduct()
-        .then((response) => {
-          if (response.code === 200) {
-            // 去重获取材质类别
-
-            this.materialOptions = response.rows.map((material) => ({
-              label: material.material,
-              value: material.material,
-            }));
-          }
-        })
-        .catch((error) => {
-          console.error("获取材质列表失败:", error);
-          this.$message.error("获取材质列表失败");
-        });
-    },
-    /** 获取用户选项 */
-    getUserOptions() {
-      listUser({
-        pageNum: 1,
-        pageSize: 1000,
-      })
-        .then((response) => {
-          if (response.code === 200) {
-            this.userOptions = response.rows.map((user) => ({
-              userId: user.userId,
-              nickName: user.nickName,
-            }));
-          }
-        })
-        .catch((error) => {
-          console.error("获取用户列表失败:", error);
-          this.$message.error("获取用户列表失败");
-        });
-    },
-    /** 处理业务员选择变化 */
-    handleSalesmanChange(value) {
-      // 根据选择的业务员ID找到对应的业务员姓名
-      const selectedUser = this.userOptions.find(user => user.userId === value);
-      if (selectedUser) {
-        this.form.salesmanName = selectedUser.nickName;
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = [];
+        return;
       }
+      // 设置加载状态
+      this.loadingSearch = true;
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code == 200) {
+          this.projectOptions = res.rows || [];
+        } else {
+          this.projectOptions = [];
+        }
+      }).catch(error => {
+        this.projectOptions = [];
+      }).finally(() => {
+        this.loadingSearch = false;
+      });
     },
-    /** 处理项目选择变化 */
-    handleProjectChange(value) {
-      // 根据选择的项目ID找到对应的项目名称
-      const selectedProject = this.projectOptions.find(project => project.projectId === value);
-      if (selectedProject) {
-        this.form.projectName = selectedProject.label;
+    remoteUser(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.salesmanOptions = [];
+        return;
       }
+      // 设置加载状态
+      this.loadingUser = true;
+      // 调用项目库接口查询数据
+      listSalesmanByName({
+        userName: query
+      }).then(res => {
+        console.log(res, '========查询业务员结果')
+        if (res.code == 200) {
+          this.salesmanOptions = res.rows || [];
+        } else {
+          this.salesmanOptions = [];
+        }
+      }).catch(error => {
+        this.salesmanOptions = [];
+      }).finally(() => {
+        this.loadingUser = false;
+      });
     },
     // 取消按钮
     cancel() {
@@ -444,7 +322,6 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids;
       // 直接使用当前行的数据
       this.form = { ...row };
       this.open = true;
@@ -454,16 +331,26 @@ export default {
     submitForm() {
       this.$refs["form"].validate((valid) => {
         if (valid) {
+          let params = {
+            salesmanId: this.form.salesmanId,
+            projectId: this.form.projectId,
+            materialCategory: this.form.materialCategory,
+            earlyStagePrice: Number(this.form.earlyStagePrice),
+            lateStagePrice: Number(this.form.lateStagePrice),
+            phone: this.form.phone,
+            ownDate: this.form.ownDate
+          }
           if (this.form.id != null) {
             // 修改逻辑
-            updateSalesmanCommissionRule(this.form)
-              .then((response) => {
-                if (response.code === 200) {
+            params.id = this.form.id;
+            updateSalesmanCommissionRule(params)
+              .then((res) => {
+                if (res.code === 200) {
                   this.$modal.msgSuccess("修改成功");
                   this.open = false;
                   this.getList();
                 } else {
-                  this.$modal.msgError(response.msg || "修改失败");
+                  this.$modal.msgError(res.msg || "修改失败");
                 }
               })
               .catch((error) => {
@@ -471,19 +358,14 @@ export default {
                 this.$modal.msgError("修改失败");
               });
           } else {
-            // 新增逻辑
-            const formData = {
-              ...this.form,
-              ownDate: new Date(), // 设置所属日期为当前日期
-            };
-            addSalesmanCommissionRule(formData)
-              .then((response) => {
-                if (response.code === 200) {
+            addSalesmanCommissionRule(params)
+              .then((res) => {
+                if (res.code === 200) {
                   this.$modal.msgSuccess("新增成功");
                   this.open = false;
                   this.getList();
                 } else {
-                  this.$modal.msgError(response.msg || "新增失败");
+                  this.$modal.msgError(res.msg || "新增失败");
                 }
               })
               .catch((error) => {
@@ -503,10 +385,6 @@ export default {
 </script>
 
 <style scoped>
-.app-container {
-  padding: 20px;
-}
-
 .mb8 {
   margin-bottom: 8px;
 }
