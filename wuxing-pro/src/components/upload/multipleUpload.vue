@@ -2,19 +2,9 @@
   <div class="upload-container">
     <!-- 多文件上传区域 -->
     <div class="upload-button-wrapper">
-      <el-upload
-        ref="uploadImage"
-        action="#"
-        :http-request="httpRequest"
-        :before-upload="beforeAvatarUpload"
-        :before-remove="beforeRemove"
-        :on-remove="onRemove"
-        multiple
-        :limit="limit"
-        :file-list="fileList"
-        :auto-upload="true"
-        accept="*"
-      >
+      <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
+        :before-remove="beforeRemove" :on-remove="onRemove" multiple :on-change="onChange" :limit="limit"
+        :file-list="fileList" :auto-upload="true" accept="*">
         <div style="text-align: left;">
           <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
           <div slot="tip" class="el-upload__tip">
@@ -28,34 +18,43 @@
     <div v-if="fileList.length > 0" class="files-display">
       <div v-for="(file, index) in fileList" :key="index" class="file-item">
         <div class="file-info">
+
+       <!-- <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
+          <el-button-group>
+            <el-button size="mini" type="text" @click="beforeRemove">
+              <i class="el-icon-delete" />
+            </el-button>
+          </el-button-group> -->
+
           <i v-if="isImageFile(file.name)" class="el-icon-picture-outline mr-2" />
           <i v-else class="el-icon-document-outline mr-2" />
-          <span class="file-name">{{ file.name }}</span>
-          <el-button-group>
+          <span class="file-name">{{ file.name  || file}}</span>
+
+          <!-- <el-button-group>
             <el-button size="mini" type="text" @click="handlePreview(file)">
               <i class="el-icon-view" />
             </el-button>
             <el-button size="mini" type="text" @click="confirmRemoveFile(index)">
               <i class="el-icon-delete" />
             </el-button>
-          </el-button-group>
+          </el-button-group> -->
         </div>
       </div>
     </div>
 
     <!-- 预览对话框 -->
-    <el-dialog :visible.sync="dialogVisible" title="文件预览">
+    <!-- <el-dialog :visible.sync="dialogVisible" title="文件预览">
       <img v-if="previewImageUrl" width="100%" :src="previewImageUrl" alt="">
       <div v-else-if="previewFileUrl" class="non-image-file">
         <p>文件名：{{ getFileName(previewFileUrl) }}</p>
         <p>类型：{{ getFileType(previewFileUrl) }}</p>
         <el-button type="primary" @click="downloadFile(previewFileUrl)">下载文件</el-button>
       </div>
-    </el-dialog>
+    </el-dialog> -->
   </div>
 </template>
 <script>
-import { upload } from '@/api/tool/upload'
+import { uploads } from '@/api/tool/upload'
 export default {
   props: {
     value: {
@@ -72,7 +71,7 @@ export default {
       fileList: [],
       dialogVisible: false,
       previewImageUrl: '',
-      previewFileUrl: ''
+      previewFileUrl: '',
     }
   },
   watch: {
@@ -85,7 +84,7 @@ export default {
           // }))
           this.fileList = newVal.map(item => {
             // 如果本身就是对象且已有 url，直接用；否则把字符串当 url
-            const url = typeof item === 'string' ? item : (item?.url || '')
+            const url = typeof item === 'string' ? item : (item?.name || '')
             return {
               name: this.getFileName(url),
               url
@@ -145,16 +144,35 @@ export default {
       document.body.removeChild(link)
     },
 
+    onChange(file, fileList) {
+      this.fileList = fileList
+    },
     // 上传文件
     async httpRequest({ file, onSuccess, onError }) {
       try {
-        const result = await upload(file)
+        let formdata = new FormData();
+        if (this.fileList.length >= this.limit) {
+          this.$message.warning('最多上传' + this.limit + '个文件')
+          return
+        }
+        console.log(this.fileList, '=======fileList')
+        this.fileList.forEach((item) => {
+          formdata.append('files', item.raw)
+        })
+
+        console.log(formdata, '=======formdata')
+
+        const result = await uploads(formdata)
         if (result.code === 200) {
           // 添加到文件列表
-          this.fileList.push({
-            name: file.name,
-            url: result.url
-          })
+          // this.fileList.push({
+          //   name: file.name,
+          //   url: result.data[0]
+          // })
+          this.fileList = this.fileList.concat(result.data.map(item => ({
+            name: this.getFileName(item),
+            url: item
+          })))
           this.updateParentValue()
           this.$message.success('上传成功！')
           if (onSuccess) onSuccess()
@@ -221,63 +239,63 @@ export default {
 </script>
 <style scoped>
 .upload-container {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .upload-button-wrapper {
-    display: inline-block;
+  display: inline-block;
 }
 
 .files-display {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .file-item {
-    padding: 10px;
-    border: 1px solid #ebeef5;
-    border-radius: 4px;
-    background-color: #f8f9fa;
+  padding: 10px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  background-color: #f8f9fa;
 }
 
 .file-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .file-name {
-    max-width: 400px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: #606266;
+  max-width: 400px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #606266;
 }
 
 .non-image-file {
-    text-align: center;
-    padding: 20px;
+  text-align: center;
+  padding: 20px;
 }
 
 .non-image-file p {
-    margin: 10px 0;
-    color: #606266;
+  margin: 10px 0;
+  color: #606266;
 }
 
 .mr-2 {
-    margin-right: 8px;
+  margin-right: 8px;
 }
 
 /* 确保按钮样式一致 */
 .el-upload {
-    display: inline-block;
+  display: inline-block;
 }
 
 /* 调整文件列表样式 */
 .el-upload-list--text .el-upload-list__item {
-    margin-top: 10px;
+  margin-top: 10px;
 }
 </style>
