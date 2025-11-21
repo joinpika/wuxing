@@ -157,6 +157,7 @@
           ref="addWarehousing"
           :our-company-options="deptOptions"
           :supplier-options="supplierOptions"
+          @close="addWarehousingDrawer.visible = false"
         />
       </div>
     </el-drawer>
@@ -245,7 +246,7 @@ export default {
       this.viewWarehousingDrawer.visible = false
     },
     handleAddWarehousingDrawerClose() {
-      console.log('111 :>> ')
+      this.addWarehousingDrawer.visible = false
     },
     /** 获取本方公司选项 */
     getDeptOptions() {

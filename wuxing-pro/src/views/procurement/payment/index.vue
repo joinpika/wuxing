@@ -202,6 +202,7 @@
           >查看明细</el-button>
           <!-- v-if="scope.row.paymentStatus === 'pending'" -->
           <el-button
+            v-if="scope.row.paymentStatus === 0 && scope.row.auditStatus === 2"
             v-hasPermi="['procurement:payment:edit']"
             size="mini"
             type="text"
@@ -531,7 +532,7 @@ export default {
     /** 获取付款状态文本 */
     getPaymentStatusText(status) {
       const statusMap = {
-        '0': '待付款',
+        '0': '未付款',
         '1': '已付款'
       }
       return statusMap[status] || '-'

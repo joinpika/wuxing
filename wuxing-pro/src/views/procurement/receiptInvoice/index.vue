@@ -2,8 +2,8 @@
   <div class="app-container">
     <!-- 搜索区域 -->
     <el-form
-      :model="queryParams"
       ref="queryForm"
+      :model="queryParams"
       :inline="true"
       label-width="100px"
     >
@@ -45,11 +45,12 @@
           icon="el-icon-search"
           size="small"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="small" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="small"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -101,16 +102,14 @@
             type="text"
             icon="el-icon-edit"
             @click="handleRegister(scope.row)"
-            >收票登记</el-button
-          >
+          >收票登记</el-button>
           <el-button
             v-hasPermi="['procurement:receiptInvoice:record']"
             size="mini"
             type="text"
             icon="el-icon-document"
             @click="handleRecord(scope.row)"
-            >收票记录</el-button
-          >
+          >收票记录</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -158,17 +157,17 @@
 </template>
 
 <script>
-import ReceiptRegister from "./register.vue";
-import ReceiptRecord from "./record.vue";
-import { listOurCompanyAll } from "@/api/bus/index.js";
-import { listSteelMill } from "@/api/bus/steelMill.js";
-import { listPurchaseInvoiceDetail } from "@/api/bus/purchaseInvoiceDetail.js";
+import ReceiptRegister from './register.vue'
+import ReceiptRecord from './record.vue'
+import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
 
 export default {
-  name: "ProcurementReceiptInvoice",
+  name: 'ProcurementReceiptInvoice',
   components: {
     ReceiptRegister,
-    ReceiptRecord,
+    ReceiptRecord
   },
   data() {
     return {
@@ -195,26 +194,26 @@ export default {
         pageNum: 1,
         pageSize: 10,
         deptId: null,
-        supplierName: null,
+        supplierName: null
       },
       // 收票登记抽屉
       registerDrawer: {
         visible: false,
-        title: "收票登记",
-        info: {},
+        title: '收票登记',
+        info: {}
       },
       // 收票记录抽屉
       recordDrawer: {
         visible: false,
-        title: "收票记录",
-        info: {},
-      },
-    };
+        title: '收票记录',
+        info: {}
+      }
+    }
   },
   created() {
-    this.getList();
-    this.getDeptOptions();
-    this.getSupplierOptions();
+    this.getList()
+    this.getDeptOptions()
+    this.getSupplierOptions()
   },
   methods: {
     /** 获取本方公司选项 */
@@ -223,18 +222,18 @@ export default {
         .then((response) => {
           this.deptOptions = response.data.map((item) => ({
             label: item.deptName,
-            value: item.deptId,
-          }));
+            value: item.deptId
+          }))
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
+          console.error('获取本方公司列表失败:', error)
           // 备用模拟数据
           this.deptOptions = [
-            { value: 1, label: "本公司" },
-            { value: 2, label: "分公司A" },
-            { value: 3, label: "分公司B" },
-          ];
-        });
+            { value: 1, label: '本公司' },
+            { value: 2, label: '分公司A' },
+            { value: 3, label: '分公司B' }
+          ]
+        })
     },
     /** 获取供应商选项 */
     getSupplierOptions() {
@@ -242,145 +241,145 @@ export default {
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
             label: item.supplierName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取供应商列表失败:", error);
+          console.error('获取供应商列表失败:', error)
           // 备用模拟数据
           this.supplierOptions = [
-            { value: "supplier1", label: "供应商A" },
-            { value: "supplier2", label: "供应商B" },
-            { value: "supplier3", label: "供应商C" },
-          ];
-        });
+            { value: 'supplier1', label: '供应商A' },
+            { value: 'supplier2', label: '供应商B' },
+            { value: 'supplier3', label: '供应商C' }
+          ]
+        })
     },
     /** 查询采购收票列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       // 调用采购收票明细API获取数据
       listPurchaseInvoiceDetail(this.queryParams)
         .then((response) => {
           if (response.code === 200) {
-            this.receiptInvoiceList = response.rows || response.data || [];
-            this.total = response.total || this.receiptInvoiceList.length;
+            this.receiptInvoiceList = response.rows || response.data || []
+            this.total = response.total || this.receiptInvoiceList.length
           } else {
-            this.$modal.msgError("获取收票数据失败");
+            this.$modal.msgError('获取收票数据失败')
             // 备用模拟数据
             this.receiptInvoiceList = [
               {
                 id: 1,
-                deptName: "本公司",
-                supplierName: "供应商A",
+                deptName: '本公司',
+                supplierName: '供应商A',
                 warehousingQuantity: 100,
                 totalAmount: 500000,
                 receivedInvoiceAmount: 300000,
                 unreceivedInvoiceQuantity: 40,
-                unreceivedInvoiceAmount: 200000,
+                unreceivedInvoiceAmount: 200000
               },
               {
                 id: 2,
-                deptName: "分公司A",
-                supplierName: "供应商B",
+                deptName: '分公司A',
+                supplierName: '供应商B',
                 warehousingQuantity: 80,
                 totalAmount: 400000,
                 receivedInvoiceAmount: 250000,
                 unreceivedInvoiceQuantity: 30,
-                unreceivedInvoiceAmount: 150000,
+                unreceivedInvoiceAmount: 150000
               },
               {
                 id: 3,
-                deptName: "分公司B",
-                supplierName: "供应商C",
+                deptName: '分公司B',
+                supplierName: '供应商C',
                 warehousingQuantity: 120,
                 totalAmount: 600000,
                 receivedInvoiceAmount: 400000,
                 unreceivedInvoiceQuantity: 50,
-                unreceivedInvoiceAmount: 200000,
-              },
-            ];
-            this.total = this.receiptInvoiceList.length;
+                unreceivedInvoiceAmount: 200000
+              }
+            ]
+            this.total = this.receiptInvoiceList.length
           }
-          this.loading = false;
+          this.loading = false
         })
         .catch((error) => {
-          console.error("获取采购收票列表失败:", error);
-          this.$modal.msgError("获取收票数据失败");
+          console.error('获取采购收票列表失败:', error)
+          this.$modal.msgError('获取收票数据失败')
           // 备用模拟数据
           this.receiptInvoiceList = [
             {
               id: 1,
-              deptName: "本公司",
-              supplierName: "供应商A",
+              deptName: '本公司',
+              supplierName: '供应商A',
               warehousingQuantity: 100,
               totalAmount: 500000,
               receivedInvoiceAmount: 300000,
               unreceivedInvoiceQuantity: 40,
-              unreceivedInvoiceAmount: 200000,
+              unreceivedInvoiceAmount: 200000
             },
             {
               id: 2,
-              deptName: "分公司A",
-              supplierName: "供应商B",
+              deptName: '分公司A',
+              supplierName: '供应商B',
               warehousingQuantity: 80,
               totalAmount: 400000,
               receivedInvoiceAmount: 250000,
               unreceivedInvoiceQuantity: 30,
-              unreceivedInvoiceAmount: 150000,
+              unreceivedInvoiceAmount: 150000
             },
             {
               id: 3,
-              deptName: "分公司B",
-              supplierName: "供应商C",
+              deptName: '分公司B',
+              supplierName: '供应商C',
               warehousingQuantity: 120,
               totalAmount: 600000,
               receivedInvoiceAmount: 400000,
               unreceivedInvoiceQuantity: 50,
-              unreceivedInvoiceAmount: 200000,
-            },
-          ];
-          this.total = this.receiptInvoiceList.length;
-          this.loading = false;
-        });
+              unreceivedInvoiceAmount: 200000
+            }
+          ]
+          this.total = this.receiptInvoiceList.length
+          this.loading = false
+        })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.id);
-      this.single = selection.length !== 1;
-      this.multiple = !selection.length;
+      this.ids = selection.map((item) => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
     },
     /** 收票登记按钮操作 */
     handleRegister(row) {
-      this.registerDrawer.info = { ...row };
-      this.registerDrawer.visible = true;
+      this.registerDrawer.info = { ...row }
+      this.registerDrawer.visible = true
     },
     /** 收票记录按钮操作 */
     handleRecord(row) {
-      this.recordDrawer.info = { ...row };
-      this.recordDrawer.visible = true;
+      this.recordDrawer.info = { ...row }
+      this.recordDrawer.visible = true
     },
     /** 收票登记抽屉关闭 */
     handleRegisterDrawerClose() {
-      this.registerDrawer.visible = false;
-      this.registerDrawer.info = {};
+      this.registerDrawer.visible = false
+      this.registerDrawer.info = {}
     },
     /** 收票记录抽屉关闭 */
     handleRecordDrawerClose() {
-      this.recordDrawer.visible = false;
-      this.recordDrawer.info = {};
-    },
-  },
-};
+      this.recordDrawer.visible = false
+      this.recordDrawer.info = {}
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped></style>

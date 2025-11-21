@@ -51,3 +51,12 @@ export function addPushPayment(data) {
     data: data
   })
 }
+
+// 新增采购付款申请
+export function addPurchasePaymentAdd(data) {
+  return request({
+    url: '/bus/purchasePayment/add',
+    method: 'post',
+    data: data
+  })
+}

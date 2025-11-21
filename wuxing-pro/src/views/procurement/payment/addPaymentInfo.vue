@@ -245,7 +245,7 @@
 
 <script>
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
-import { addPurchasePayment } from '@/api/bus/purchasePayment.js'
+import { addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
 
@@ -582,17 +582,17 @@ export default {
             .then(() => {
               // 准备提交数据
               const submitData = {
-                paymentApplicationNo: this.form.paymentNo,
-                deptId: this.form.ourCompany,
-                supplierName: this.form.supplierName,
-                actualPaymentAmount: this.form.actualPaymentAmount,
-                remark: this.form.remark,
+                paymentApplicationNo: this.form.paymentNo, // 采购申请单变化
+                deptId: this.form.ourCompany, // 本方公司
+                steelMillId: this.form.supplierName, // 供应商id
+                // actualPaymentAmount: this.form.actualPaymentAmount,
+                // remark: this.form.remark,
                 items:
                   this.form.selectProduct === 'yes' ? this.productList : []
               }
 
               // 调用API提交数据
-              addPurchasePayment(submitData)
+              addPurchasePaymentAdd(submitData)
                 .then((response) => {
                   this.$modal.msgSuccess('提交成功')
                   // 成功后关闭抽屉并刷新父组件列表

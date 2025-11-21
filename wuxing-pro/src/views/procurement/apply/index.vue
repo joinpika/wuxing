@@ -25,9 +25,9 @@
       />
     </el-drawer>
 
-    <!-- 下推入库抽屉 -->
+    <!-- 下推付款抽屉 -->
     <el-drawer
-      title="下推入库"
+      title="下推付款"
       :visible.sync="drawerVisible"
       direction="rtl"
       size="90%"
@@ -36,6 +36,8 @@
       <apply-info
         v-if="drawerVisible"
         :detail-data="currentDetailPush"
+        @aggree="handleAgreeSend"
+        @close="drawerVisible = false"
       />
     </el-drawer>
 
@@ -225,6 +227,7 @@
             @click="handleView(scope.row)"
           >查看明细</el-button>
           <el-button
+            v-if="scope.row.auditStatus === 2"
             v-hasPermi="['procurement:apply:push']"
             size="mini"
             type="text"
@@ -336,6 +339,21 @@ export default {
     this.getProjectOptions()
   },
   methods: {
+    // 下推付款成功
+    handleAgreeSend(row) {
+      const params = { id: row, paymentApplicationStatus: '1' }
+      updatePurchase(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('下推付款成功')
+          this.drawerVisible = false
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
+    },
     // 审核通过
     handleAgree(row) {
       const params = { id: row, auditStatus: '2' }
@@ -553,20 +571,21 @@ export default {
 
       // 模拟获取详情数据
       this.currentDetail = {
-        id: row.id,
-        applicationNo: row.applicationNo, // 采购申请单ID
-        salesOrderNo: row.salesOrderNo, // 销售订单编号
-        auditStatus: row.auditStatus, // 审核状态
-        paymentApplicationStatus: row.paymentApplicationStatus, // 付款申请单状态
-        paymentStatus: row.paymentStatus, // 付款状态
-        warehouseStatus: row.warehouseStatus,
-        deptName: row.deptName, // 本方公司名称
-        customerName: row.customerName, // 客户名称
-        projectName: row.projectName, // 项目名称
-        totalPieces: row.totalPieces, // 总件数
-        totalWeight: row.totalWeight, // 总重量
-        createBy: row.createBy, // 创建人
-        createTime: row.createTime, // 创建时间
+        ...row,
+        // id: row.id,
+        // applicationNo: row.applicationNo, // 采购申请单ID
+        // salesOrderNo: row.salesOrderNo, // 销售订单编号
+        // auditStatus: row.auditStatus, // 审核状态
+        // paymentApplicationStatus: row.paymentApplicationStatus, // 付款申请单状态
+        // paymentStatus: row.paymentStatus, // 付款状态
+        // warehouseStatus: row.warehouseStatus,
+        // deptName: row.deptName, // 本方公司名称
+        // customerName: row.customerName, // 客户名称
+        // projectName: row.projectName, // 项目名称
+        // totalPieces: row.totalPieces, // 总件数
+        // totalWeight: row.totalWeight, // 总重量
+        // createBy: row.createBy, // 创建人
+        // createTime: row.createTime, // 创建时间
         items: details
       }
       this.drawerDetailVisible = true
@@ -600,6 +619,7 @@ export default {
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {
       this.currentDetail = {}
+      this.drawerVisible = false
       done()
     },
     /** 下推入库按钮操作 */

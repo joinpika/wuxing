@@ -1,7 +1,7 @@
 <template>
   <div class="apply-info">
     <!-- 第一部分：详情信息 -->
-    <div class="detail-section">
+    <!-- <div class="detail-section">
       <h3>基本信息</h3>
       <el-descriptions :column="2" border>
         <el-descriptions-item label="本方公司">{{
@@ -23,13 +23,13 @@
           parseTime(detailData.createTime)
         }}</el-descriptions-item>
       </el-descriptions>
-    </div>
+    </div> -->
 
     <!-- 上传采购合同 -->
-    <div class="contract-section" style="margin-top: 20px">
+    <!-- <div class="contract-section" style="margin-top: 20px">
       <h3>采购合同</h3>
       <multiple-upload v-model="fileContract" accept=".jpg,.jpeg,.png,.pdf" />
-    </div>
+    </div> -->
 
     <!-- 第二部分：待采明细 -->
     <div class="pending-section" style="margin-top: 30px">
@@ -224,6 +224,7 @@ export default {
   },
   data() {
     return {
+      amountErrors: [],
       fileContract: [],
       // 基本信息
       basicInfo: {},
@@ -284,7 +285,7 @@ export default {
     },
     downloadFile(axiosRes) {
       const blob = axiosRes.data || axiosRes // 兼容只传 Blob
-      const fileName = '待采明细.xlsx' // 后端没给文件名时默认
+      const fileName = `待采明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
       if (window.navigator && window.navigator.msSaveOrOpenBlob) {
         // IE/Edge
         window.navigator.msSaveOrOpenBlob(blob, fileName)
@@ -345,7 +346,7 @@ export default {
       this.$message.success('已采明细加价信息已更新')
     },
     cancelEdit() {
-      console.log('返回 :>> ')
+      this.$emit('close')
     },
     // 根据3要素获取采购加价表
     getSteelMillMarkup(params) {
@@ -360,7 +361,12 @@ export default {
         this.$message.warning('暂无已采明细，无法下推')
         return
       }
-
+      if (this.amountErrors.length) {
+        this.$message.error(
+          `存在 ${this.amountErrors.length} 条明细采购总价整数超过 11 位，请调整后重新提交！`
+        )
+        return
+      }
       // 1. 按供应商分组
       const groupMap = {}
       this.completedList.forEach(table => {
@@ -393,8 +399,8 @@ export default {
             steelMillName: row.steelMillName, // 钢厂名称
             requiredPurchasePieces: row.requiredPurchasePieces, // 需采购件数
             requiredPurchaseWeight: row.requiredPurchaseWeight, // 需采购重量
-            purchaseCostUnitPrice: row.costPrice, // 采购成本单价
-            purchaseUnitPrice: row.purchaseUnitPrice, // 采购单价
+            purchaseCostUnitPrice: row.purchaseCostUnitPrice, // 采购成本单价
+            purchaseUnitPrice: row.costPrice, // 采购单价
             purchaseTotalAmount: row.purchaseTotalAmount, // 采购总价
             purchaseStatus: 3, // 采购状态：1-待采购
             remark: '', // 备注
@@ -405,8 +411,9 @@ export default {
       console.log('postData :>> ', postData)
       // 3. 调接口
       try {
-        // await addPushPayment(postData)
-        this.$message.success('下推付款申请成功')
+        await addPushPayment(postData)
+        // this.$message.success('下推付款申请成功')
+        this.$emit('aggree', this.detailData.id)
         // 成功后可选择关闭标签页或刷新
         // this.$tab.closeOpenPage({ path: '/purchase/apply' })
       } catch (error) {
@@ -420,8 +427,33 @@ export default {
     },
 
     // 导出待采明细
-    exportPending() {
-      this.$message.success('导出功能待实现')
+    async exportPending() {
+      try {
+        const res = await getPurchaseDetailExport(this.detailData.id)
+        this.downloadFile(res) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
+    downloadFile(axiosRes) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      const fileName = `待采明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出成功')
     },
     // 处理采购价编辑
     handlePriceEdit(row) {
@@ -430,6 +462,19 @@ export default {
       const weight = Number(row.requiredPurchaseWeight) || 0
       // 实时写回
       row.purchaseTotalAmount = (price * weight).toFixed(2)
+
+      // 2. 立即校验整数位数
+      const intPart = String(Math.floor(Number(row.purchaseTotalAmount)))
+      if (intPart.length > 11) {
+        // 超了 -> 记错
+        if (!this.amountErrors.includes(row.id)) {
+          this.amountErrors.push(row.id)
+        }
+      } else {
+        // 没超 -> 清错
+        const idx = this.amountErrors.indexOf(row.id)
+        if (idx > -1) this.amountErrors.splice(idx, 1)
+      }
     },
     // 添加已采明细表格
     async addCompletedItem() {

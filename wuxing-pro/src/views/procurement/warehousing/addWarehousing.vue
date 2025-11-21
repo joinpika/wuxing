@@ -250,8 +250,7 @@
               size="mini"
               icon="el-icon-delete"
               @click="deleteProductItem(scope.$index)"
-              >删除</el-button
-            >
+            >删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -273,50 +272,50 @@
 </template>
 
 <script>
-import { listProduct } from "@/api/bus/product.js";
+import { listProduct } from '@/api/bus/product.js'
 
 export default {
-  name: "AddWarehousing",
+  name: 'AddWarehousing',
   props: {
     // 接收父组件传递的本方公司选项
     ourCompanyOptions: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     // 接收父组件传递的供应商选项
     supplierOptions: {
       type: Array,
-      default: () => [],
-    },
+      default: () => []
+    }
   },
   data() {
     return {
       // 表单数据
       form: {
-        warehousingNo: "",
-        ourCompany: "",
-        supplierName: "",
-        accountBalance: "0.00",
-        receivedInvoice: "0.00",
-        unreceivedInvoice: "0.00",
-        relatedContract: "no",
-        contractId: "",
-        remark: "",
+        warehousingNo: '',
+        ourCompany: '',
+        supplierName: '',
+        accountBalance: '0.00',
+        receivedInvoice: '0.00',
+        unreceivedInvoice: '0.00',
+        relatedContract: 'no',
+        contractId: '',
+        remark: ''
       },
       // 表单验证规则
       rules: {
         warehousingNo: [
-          { required: true, message: "请输入采购入库编号", trigger: "blur" },
+          { required: true, message: '请输入采购入库编号', trigger: 'blur' }
         ],
         ourCompany: [
-          { required: true, message: "请选择本方公司", trigger: "change" },
+          { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         supplierName: [
-          { required: true, message: "请选择供应商名称", trigger: "change" },
+          { required: true, message: '请选择供应商名称', trigger: 'change' }
         ],
         contractId: [
-          { required: true, message: "请选择合同", trigger: "change" },
-        ],
+          { required: true, message: '请选择合同', trigger: 'change' }
+        ]
       },
       // 产品明细列表
       productList: [],
@@ -325,31 +324,31 @@ export default {
       // 下拉选项数据（从父组件传递）
       // ourCompanyOptions 和 supplierOptions 现在通过props接收
       varietyOptions: [
-        { label: "螺纹钢", value: "rebar" },
-        { label: "线材", value: "wire" },
-        { label: "板材", value: "plate" },
-        { label: "型材", value: "section" },
+        { label: '螺纹钢', value: 'rebar' },
+        { label: '线材', value: 'wire' },
+        { label: '板材', value: 'plate' },
+        { label: '型材', value: 'section' }
       ],
       specificationOptions: [
-        { label: "Φ12", value: "12" },
-        { label: "Φ14", value: "14" },
-        { label: "Φ16", value: "16" },
-        { label: "Φ18", value: "18" },
-        { label: "Φ20", value: "20" },
+        { label: 'Φ12', value: '12' },
+        { label: 'Φ14', value: '14' },
+        { label: 'Φ16', value: '16' },
+        { label: 'Φ18', value: '18' },
+        { label: 'Φ20', value: '20' }
       ],
       meterLengthOptions: [
-        { label: "6米", value: "6" },
-        { label: "9米", value: "9" },
-        { label: "12米", value: "12" },
+        { label: '6米', value: '6' },
+        { label: '9米', value: '9' },
+        { label: '12米', value: '12' }
       ],
       steelMillOptions: [
-        { label: "宝钢", value: "baosteel" },
-        { label: "鞍钢", value: "ansteel" },
-        { label: "武钢", value: "wusteel" },
-        { label: "首钢", value: "shougang" },
-        { label: "沙钢", value: "shagang" },
-      ],
-    };
+        { label: '宝钢', value: 'baosteel' },
+        { label: '鞍钢', value: 'ansteel' },
+        { label: '武钢', value: 'wusteel' },
+        { label: '首钢', value: 'shougang' },
+        { label: '沙钢', value: 'shagang' }
+      ]
+    }
   },
   computed: {
     // 计算总件数
@@ -357,24 +356,24 @@ export default {
       return this.productList.reduce(
         (sum, item) => sum + (item.warehousingPieces || 0),
         0
-      );
+      )
     },
     // 计算总重量
     totalWeight() {
       return this.productList
         .reduce((sum, item) => sum + (item.warehousingWeight || 0), 0)
-        .toFixed(2);
+        .toFixed(2)
     },
     // 计算总金额
     totalAmount() {
       return this.productList
         .reduce((sum, item) => sum + (item.amount || 0), 0)
-        .toFixed(2);
-    },
+        .toFixed(2)
+    }
   },
   created() {
     // 组件创建时获取产品数据
-    this.getProductData();
+    this.getProductData()
   },
   methods: {
     // 获取产品数据
@@ -382,54 +381,54 @@ export default {
       listProduct()
         .then((response) => {
           if (response.code === 200) {
-            this.productDataList = response.rows || response.data || [];
+            this.productDataList = response.rows || response.data || []
           }
         })
         .catch((error) => {
-          console.error("获取产品数据失败:", error);
-          this.$modal.msgError("获取产品数据失败");
-        });
+          console.error('获取产品数据失败:', error)
+          this.$modal.msgError('获取产品数据失败')
+        })
     },
     // 新增产品项
     addProductItem() {
       this.productList.push({
-        variety: "",
-        specification: "",
-        meterLength: "",
-        steelMill: "",
-        pieceWeight: "",
+        variety: '',
+        specification: '',
+        meterLength: '',
+        steelMill: '',
+        pieceWeight: '',
         warehousingPieces: 0,
         warehousingWeight: 0,
         totalAmount: 0,
-        referenceCostPrice: "",
-      });
+        referenceCostPrice: ''
+      })
     },
     // 删除产品项
     deleteProductItem(index) {
-      this.productList.splice(index, 1);
+      this.productList.splice(index, 1)
     },
     // 处理产品变化
     handleProductChange(row) {
-      if (!row.variety) return;
+      if (!row.variety) return
 
       // 根据品种筛选产品数据
       const filteredProducts = this.productDataList.filter(
         (product) => product.productType === row.variety
-      );
+      )
 
       if (filteredProducts.length > 0) {
         // 取第一个匹配的产品作为默认值
-        const product = filteredProducts[0];
+        const product = filteredProducts[0]
 
         // 自动填充相关字段
-        row.specification = product.specification || "";
-        row.meterLength = product.length ? product.length.toString() : "";
-        row.steelMill = product.steelMill || "";
-        row.pieceWeight = product.pieceWeight || "";
-        row.referenceCostPrice = product.referenceCostPrice || "";
+        row.specification = product.specification || ''
+        row.meterLength = product.length ? product.length.toString() : ''
+        row.steelMill = product.steelMill || ''
+        row.pieceWeight = product.pieceWeight || ''
+        row.referenceCostPrice = product.referenceCostPrice || ''
 
         // 重新计算总金额
-        this.calculateTotalAmount(row);
+        this.calculateTotalAmount(row)
       }
     },
     // 计算入库总价
@@ -438,7 +437,7 @@ export default {
       if (row.warehousingWeight && row.referenceCostPrice) {
         row.totalAmount = (
           row.warehousingWeight * parseFloat(row.referenceCostPrice)
-        ).toFixed(2);
+        ).toFixed(2)
       }
     },
     // 提交表单
@@ -447,34 +446,34 @@ export default {
         if (valid) {
           // 验证产品明细
           if (this.productList.length === 0) {
-            this.$modal.msgError("请至少添加一条产品明细");
-            return;
+            this.$modal.msgError('请至少添加一条产品明细')
+            return
           }
 
           // 提交逻辑
           this.$modal
-            .confirm("确认提交入库申请？")
+            .confirm('确认提交入库申请？')
             .then(() => {
-              this.$modal.msgSuccess("提交成功");
+              this.$modal.msgSuccess('提交成功')
               // 这里可以添加实际的提交逻辑
             })
-            .catch(() => {});
+            .catch(() => {})
         }
-      });
+      })
     },
     // 取消
     cancel() {
       // 直接关闭抽屉
-      this.$emit("close");
+      this.$emit('close')
     },
     // 处理合同选择变化
     handleContractChange(value) {
-      if (value === "no") {
-        this.form.contractId = "";
+      if (value === 'no') {
+        this.form.contractId = ''
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>
