@@ -79,10 +79,18 @@ export default {
     value: {
       handler(newVal) {
         if (newVal && Array.isArray(newVal)) {
-          this.fileList = newVal.map(file => ({
-            name: this.getFileName(file.url || file),
-            url: file.url || file
-          }))
+          // this.fileList = newVal.map(file => ({
+          //   name: this.getFileName(file.url || file),
+          //   url: file.url || file
+          // }))
+          this.fileList = newVal.map(item => {
+            // 如果本身就是对象且已有 url，直接用；否则把字符串当 url
+            const url = typeof item === 'string' ? item : (item?.url || '')
+            return {
+              name: this.getFileName(url),
+              url
+            }
+          })
         }
       },
       immediate: true

@@ -43,10 +43,19 @@ export function delWarehouseTransaction(id) {
   })
 }
 
-// 采购入库列表
+// 采购入库列表详情
 export function listInboundList(query) {
   return request({
     url: '/bus/warehouseTransaction/inboundList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 采购入库主列表
+export function listMainInboundList(query) {
+  return request({
+    url: '/system/inbound/list',
     method: 'get',
     params: query
   })

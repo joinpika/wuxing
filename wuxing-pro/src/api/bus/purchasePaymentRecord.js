@@ -17,7 +17,7 @@ export function getPurchasePaymentRecord(id) {
   })
 }
 
-// 新增采购付款记录 
+// 新增采购付款记录
 export function addPurchasePaymentRecord(data) {
   return request({
     url: '/bus/purchasePaymentRecord',
@@ -26,7 +26,7 @@ export function addPurchasePaymentRecord(data) {
   })
 }
 
-// 修改采购付款记录 
+// 修改采购付款记录
 export function updatePurchasePaymentRecord(data) {
   return request({
     url: '/bus/purchasePaymentRecord',
@@ -35,10 +35,19 @@ export function updatePurchasePaymentRecord(data) {
   })
 }
 
-// 删除采购付款记录 
+// 删除采购付款记录
 export function delPurchasePaymentRecord(id) {
   return request({
     url: '/bus/purchasePaymentRecord/' + id,
     method: 'delete'
+  })
+}
+
+// 新增采购付款申请接口记录
+export function addPurchaseConfirm(data) {
+  return request({
+    url: '/bus/purchasePayment/confirm',
+    method: 'post',
+    data: data
   })
 }

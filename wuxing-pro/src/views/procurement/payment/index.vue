@@ -237,13 +237,13 @@
     >
       <el-form ref="paymentForm" :model="paymentDialog" label-width="180px">
         <el-form-item label="供应商账户名称：">
-          <span>{{ paymentDialog.supplierAccountName }}</span>
+          <span>{{ paymentDialog.accountName }}</span>
         </el-form-item>
         <el-form-item label="供应商对公账户：">
-          <span>{{ paymentDialog.supplierPublicAccount }}</span>
+          <span>{{ paymentDialog.publicAccount }}</span>
         </el-form-item>
         <el-form-item label="供应商开户行：">
-          <span>{{ paymentDialog.supplierBank }}</span>
+          <span>{{ paymentDialog.bankName }}</span>
         </el-form-item>
         <el-form-item label="本次申请金额：">
           <span>{{ formatAmount(paymentDialog.applyAmount) }}</span>
@@ -259,7 +259,10 @@
           />
           <span style="margin-left: 10px">元</span>
         </el-form-item>
-        <el-form-item label="上传回单：">
+        <el-form-item label="上传回单1：" prop="receiptFiles1">
+          <multiple-upload v-model="paymentDialog.receiptFiles1" accept=".jpg,.jpeg,.png,.pdf" />
+        </el-form-item>
+        <el-form-item label="上传回单2：">
           <el-upload
             action="#"
             :file-list="paymentDialog.receiptFiles"
@@ -328,9 +331,10 @@
 </template>
 
 <script>
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import PaymentInfo from './paymentInfo.vue'
 import AddPaymentInfo from './addPaymentInfo.vue'
-import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPushPayment } from '@/api/bus/purchasePayment.js'
+import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPushPayment, addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { getPurchasePaymentDetail } from '@/api/bus/busPurchasePaymentDetail.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
@@ -340,7 +344,8 @@ export default {
   name: 'ProcurementPayment',
   components: {
     PaymentInfo,
-    AddPaymentInfo
+    AddPaymentInfo,
+    MultipleUpload
   },
 
   data() {
@@ -405,11 +410,12 @@ export default {
       // 付款对话框数据
       paymentDialog: {
         visible: false,
-        supplierAccountName: '',
-        supplierPublicAccount: '',
-        supplierBank: '',
+        accountName: '',
+        publicAccount: '',
+        bankName: '',
         applyAmount: 0,
         paymentAmount: 0,
+        receiptFiles1: [],
         receiptFiles: []
       },
       // 新增付款申请抽屉数据
@@ -729,19 +735,17 @@ export default {
     handlePayment(row) {
       console.log('付款id :>> ', row)
       // const finance = await this.getSupplierFinance(row.steelMillId)
-      // console.log('finance :>> ', finance)
-      // this.paymentDialog.visible = true
+      // console.log('finance :>> ', finance)// 2. 必须为 true
       // 设置付款对话框数据
       this.paymentDialog = {
-        id: row.id,
         visible: true,
-        supplierAccountName: row.accountName,
-        supplierPublicAccount: row.publicAccount,
-        supplierBank: row.bankName,
+        ...row,
         applyAmount: row.purchaseTotalAmount,
         paymentAmount: row.purchaseTotalAmount,
-        receiptFiles: []
+        receiptFiles: [],
+        receiptFiles1: []
       }
+      console.log('this.paymentDialog :>> ', this.paymentDialog)
     },
     /** 查看附件按钮操作 */
     handleViewAttachment(row) {
@@ -789,19 +793,28 @@ export default {
         this.$modal.msgError('付款金额必须大于0')
         return
       }
+      console.log('this.paymentDialog.receiptFiles1 :>> ', this.paymentDialog.receiptFiles1)
 
       this.$modal
         .confirm('确认进行付款操作？')
         .then(() => {
           const params = {
-            id: this.paymentDialog.id,
-            paymentStatus: 1
+            applyAmount: this.paymentDialog.applyAmount, // 本次付款金额
+            receiptIds: this.paymentDialog.receiptFiles1, // 回单id数组
+            receiptIds2: this.paymentDialog.receiptFiles, // 回单id数组
+            id: this.paymentDialog.id, // 采购付款申请单id
+            paymentApplicationNo: this.paymentDialog.paymentApplicationNo, // 采购付款申请单编号
+            steelMillId: this.paymentDialog.steelMillId, // 钢厂id
+            accountName: this.paymentDialog.accountName, // 账户名称
+            publicAccount: this.paymentDialog.publicAccount, // 对公账户
+            paymentStatus: 1// 付款状态
           }
           console.log('修改params :>> ', params)
-          updatePurchasePayment(params).then(res => {
+          addPurchasePaymentAdd(params).then(res => {
             console.log('res :>> ', res)
             if (res.code === 200) {
               this.$modal.msgSuccess('付款成功')
+
               this.paymentDialog.visible = false
               // 刷新列表
               this.getList()
