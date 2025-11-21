@@ -4,9 +4,9 @@
     <div class="upload-button-wrapper">
       <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
         :before-remove="beforeRemove" :on-remove="onRemove" multiple :on-change="onChange" :limit="limit"
-        :file-list="fileList" :auto-upload="true" accept="*">
+        :file-list="fileList" :auto-upload="false" accept="*">
         <div style="text-align: left;">
-          <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
+          <el-button size="small" icon="el-icon-upload" type="primary" @click="submitUpload">点击上传</el-button>
           <div slot="tip" class="el-upload__tip">
             单个文件大小不超过20M，最多可上传{{ limit }}个文件
           </div>
@@ -146,44 +146,54 @@ export default {
 
     onChange(file, fileList) {
       this.fileList = fileList
+      console.log(fileList,'=====fileList')
     },
-    // 上传文件
-    async httpRequest({ file, onSuccess, onError }) {
+
+    // 批量上传入口
+    submitUpload() {
+      if (!this.$refs.uploadImage) return;
+      // 获取所有待上传的文件（未上传的）
+      const files = this.fileList.filter(f => !f.url && f.status !== 'success' && f.raw).map(f => f.raw);
+      if (!files.length) {
+        this.$message.warning('请先选择未上传的文件');
+        return;
+      }
+      this.batchUploadFiles(files);
+    },
+
+    // 批量上传实现
+    async batchUploadFiles(files) {
+      if (!files || !files.length) return;
+      const formData = new FormData();
+      files.forEach(file => {
+        formData.append('files', file);
+      });
       try {
-        let formdata = new FormData();
-        if (this.fileList.length >= this.limit) {
-          this.$message.warning('最多上传' + this.limit + '个文件')
-          return
-        }
-        console.log(this.fileList, '=======fileList')
-        this.fileList.forEach((item) => {
-          formdata.append('files', item.raw)
-        })
-
-        console.log(formdata, '=======formdata')
-
-        const result = await uploads(formdata)
-        if (result.code === 200) {
-          // 添加到文件列表
-          // this.fileList.push({
-          //   name: file.name,
-          //   url: result.data[0]
-          // })
-          this.fileList = this.fileList.concat(result.data.map(item => ({
-            name: this.getFileName(item),
-            url: item
-          })))
-          this.updateParentValue()
-          this.$message.success('上传成功！')
-          if (onSuccess) onSuccess()
+        const result = await uploads(formData);
+        if (result.code === 200 && Array.isArray(result.data)) {
+          // result.data为后端返回的文件url数组
+          const uploaded = result.data.map((url, idx) => ({
+            name: files[idx]?.name || this.getFileName(url),
+            url
+          }));
+          // 合并已上传的文件
+          this.fileList = [
+            ...this.fileList.filter(f => f.url),
+            ...uploaded
+          ];
+          this.updateParentValue();
+          this.$message.success('批量上传成功！');
         } else {
-          this.$message.error('上传失败: ' + result.msg || '未知错误')
-          if (onError) onError()
+          this.$message.error('上传失败: ' + (result.msg || '未知错误'));
         }
       } catch (error) {
-        this.$message.error('上传异常: ' + error.message)
-        if (onError) onError()
+        this.$message.error('上传异常: ' + error.message);
       }
+    },
+
+    // 禁用el-upload的默认httpRequest
+    async httpRequest() {
+      // 空实现，所有上传逻辑都在submitUpload中处理
     },
 
     // 上传前校验
