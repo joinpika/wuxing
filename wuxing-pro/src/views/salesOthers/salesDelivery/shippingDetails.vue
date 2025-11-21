@@ -77,6 +77,11 @@
                 <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
                 <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
                 <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
+                 <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
+                    <template slot-scope="scope">
+                        <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入"/>
+                    </template>
+                </el-table-column>
                 <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
                     <template slot-scope="scope">
                         <el-input v-model="scope.row.deliveryWeight" placeholder="请输入"
@@ -547,19 +552,20 @@ export default {
                     deliveryWeight: item.deliveryWeight,
                     freightUnitPrice: item.freightUnitPrice,
                     freightTotal: item.freightTotal,
+                    deliveryQuantity: item.deliveryQuantity,
                 })
             })
             console.log(params, '======确认发货参数')
-            // addSalesDelivery(params).then(res => {
-            //     console.log(res, '======确认发货')
-            //     if (res.code == 200) {
-            //         this.$message({
-            //             type: 'success',
-            //             message: '发货成功！'
-            //         })
-            //         this.$router.push('/salesOthers/salesDelivery')
-            //     }
-            // })
+            addSalesDelivery(params).then(res => {
+                console.log(res, '======确认发货')
+                if (res.code == 200) {
+                    this.$message({
+                        type: 'success',
+                        message: '发货成功！'
+                    })
+                    this.$router.push('/salesOthers/salesDelivery')
+                }
+            })
         },
         handleSizeChange(val) {
             this.unshippedForm.pageSize = val

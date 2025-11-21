@@ -42,3 +42,13 @@ export function delSalesmanCommissionRegistDetail(id) {
     method: 'delete'
   })
 }
+
+
+// 业务员提成登记明细
+export function salesmanRegistDetail(query) {
+  return request({
+    url: '/bus/salesmanCommissionRegistDetail/list',
+    method: 'get',
+    params: query
+  })
+}

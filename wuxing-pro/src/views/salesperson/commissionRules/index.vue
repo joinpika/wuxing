@@ -14,9 +14,10 @@
           <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
             :remote="true" :remote-method="remoteMethod" :loading="loadingSearch">
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
-          </el-select> </el-form-item>
+          </el-select>
+        </el-form-item>
         <el-form-item label="月份:" prop="ownDate">
-          <el-date-picker v-model="queryParams.ownDate" type="date" format="yyyy-MM" value-format="yyyy-MM"
+          <el-date-picker v-model="queryParams.ownDate" type="month" format="yyyy-MM" value-format="yyyy-MM"
             class="form-input" placeholder="选择日期" clearable />
         </el-form-item>
         <el-form-item>

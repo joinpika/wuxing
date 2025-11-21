@@ -2,7 +2,8 @@
   <div class="container">
     <!-- 搜索表单 -->
     <div class="form-head mb-10">
-      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
+      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch"
+        :label-width="labelWidth">
         <el-form-item label="业务员:" prop="salesmanId">
           <el-select v-model="queryParams.salesmanId" placeholder="请输入查询" clearable class="form-input" filterable
             :remote="true" :remote-method="remoteUser" :loading="loadingUser">
@@ -10,10 +11,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="时间段:" prop="registrationMonth">
-          <el-date-picker v-model="queryParams.registrationMonth" type="month" placeholder="选择月份" clearable
-            style="width: 150px" value-format="yyyy-MM" />
+          <el-date-picker v-model="queryParams.registrationMonth" class="form-input" type="month" placeholder="选择月份"
+            clearable value-format="yyyy-MM" />
         </el-form-item>
-        <el-form-item>
+        <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item>
@@ -26,36 +27,38 @@
     </div>
 
     <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="tableData" style="width: 100%"
-      :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-      <el-table-column label="登记月份" align="center" prop="registrationMonth" />
-      <el-table-column label="单据编号" align="center" prop="registrationNo" />
-      <el-table-column label="状态" align="center" prop="registrationStatus">
-        <template slot-scope="scope">
-          <span v-if="scope.row.registrationStatus === 0" class="warning">未确认</span>
-          <span v-else-if="scope.row.registrationStatus === 1" class="success">已确认</span>
-          <span v-else-if="scope.row.registrationStatus === 2" class="danger">已取消</span>
-          <span v-else>{{ scope.row.registrationStatus }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作时间" align="center" prop="updatedTime" />
-      <el-table-column label="操作人" align="center" prop="updatedBy" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <div class="form-table">
+      <el-table v-loading="loading" :data="tableData" style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column label="登记月份" align="center" prop="registrationMonth" />
+        <el-table-column label="单据编号" align="center" prop="registrationNo" />
+        <el-table-column label="状态" align="center" prop="registrationStatus">
+          <template slot-scope="scope">
+            <span v-if="scope.row.registrationStatus === 0" class="warning">未确认</span>
+            <span v-else-if="scope.row.registrationStatus === 1" class="success">已确认</span>
+            <span v-else-if="scope.row.registrationStatus === 2" class="danger">已取消</span>
+            <span v-else>{{ scope.row.registrationStatus }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作时间" align="center" prop="updatedTime" />
+        <el-table-column label="操作人" align="center" prop="updatedBy" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页 -->
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
 
-    <!-- 分页 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-      @pagination="getList" />
     <!-- 新增提成登记对话框 -->
     <AddCommissionRegDialog ref="openAddCommissionDialog" @success="getList" />
 
     <!-- 确认提成登记对话框 -->
-    <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body :before-close="handleCancel"
-      class="confirm-dialog">
+    <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body
+      :before-close="handleCancel" class="confirm-dialog">
       <el-form :model="confirmForm" label-width="80px" ref="confirmForm" class="confirm-form" :rules="rules">
         <el-form-item label="公司:" prop="deptId">
           <el-tree :data="deptOptions" :props="defaultProps" :default-expanded-keys="[]" :expand-on-click-node="false"
@@ -85,7 +88,7 @@
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
 import AddCommissionRegDialog from './addCommissionReg.vue';
 import { listSalesmanCommissionRegist, addSalesmanCommissionRegist } from "@/api/bus/salesmanCommissionRegist.js";
-import { listSalesmanCommissionRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
+import { listSalesmanCommissionRegistDetail, salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
 import { listSalesmanByName } from '@/api/bus/index.js'
 export default {
   name: 'CommissionRegistration',
@@ -94,6 +97,7 @@ export default {
   },
   data() {
     return {
+      labelWidth: '120px',
       // 遮罩层
       loading: true,
       // 显示搜索条件
@@ -232,11 +236,12 @@ export default {
     /** 查看按钮操作 */
     handleView(row) {
       // 调用详情接口获取提成登记明细
-      listSalesmanCommissionRegistDetail({ registId: row.id })
+      salesmanRegistDetail({ registId: row.id })
         .then(res => {
+          console.log(res, '======提成登记明细')
           // 将详情数据传递给对话框组件
-          this.$refs.openAddCommissionDialog.dialogVisible = true;
-          this.$refs.openAddCommissionDialog.commissionData = res.rows || [];
+          // this.$refs.openAddCommissionDialog.dialogVisible = true;
+          // this.$refs.openAddCommissionDialog.commissionData = res.rows || [];
         })
         .catch(error => {
           console.error('获取提成登记明细失败:', error);
