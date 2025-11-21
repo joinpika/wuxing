@@ -7,9 +7,9 @@
       :inline="true"
       label-width="100px"
     >
-      <el-form-item label="采购入库编号" prop="warehousingNo">
+      <el-form-item label="采购入库编号" prop="inboundNo">
         <el-input
-          v-model="queryParams.warehousingNo"
+          v-model="queryParams.inboundNo"
           placeholder="请输入采购入库编号"
           clearable
           size="small"
@@ -33,9 +33,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="供应商名称" prop="supplierName">
+      <el-form-item label="供应商名称" prop="supplierId">
         <el-select
-          v-model="queryParams.supplierName"
+          v-model="queryParams.supplierId"
           placeholder="请选择供应商"
           clearable
           size="small"
@@ -98,22 +98,22 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="采购入库单" align="center" prop="purchaseOrderNo" />
+      <el-table-column label="采购入库单" align="center" prop="inboundNo" width="180" />
       <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
-      <el-table-column label="供应商" align="center" prop="steelMillName" />
+      <el-table-column label="供应商" align="center" prop="supplierName" />
       <el-table-column
         label="入库件数"
         align="center"
-        prop="quantity"
+        prop="totalQuantity"
       />
       <el-table-column
         label="入库重量"
         align="center"
-        prop="weight"
+        prop="totalWeight"
       />
-      <el-table-column label="入库总金额" align="center" prop="amount" />
+      <el-table-column label="入库总金额" align="center" prop="totalAmount" />
       <el-table-column label="创建人" align="center" prop="createBy" />
-      <el-table-column label="入库时间" align="center" prop="createTime">
+      <el-table-column label="入库时间" align="center" prop="inboundDate">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
         </template>
@@ -185,7 +185,7 @@ import AddWarehousing from './addWarehousing.vue'
 import WarehousingInfo from './warehousingInfo.vue'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listInboundList } from '@/api/bus/warehouseTransaction.js'
+import { listInboundList, listMainInboundList } from '@/api/bus/warehouseTransaction.js'
 
 export default {
   name: 'ProcurementWarehousing',
@@ -215,9 +215,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        warehousingNo: null,
+        inboundNo: null,
         deptId: null,
-        supplierName: null
+        supplierId: null
       },
       // 本方公司选项
       deptOptions: [],
@@ -286,11 +286,12 @@ export default {
           ]
         })
     },
+
     /** 查询采购入库列表 */
     getList() {
       this.loading = true
 
-      listInboundList(this.queryParams).then(res => {
+      listMainInboundList(this.queryParams).then(res => {
         console.log('res :>> ', res)
         this.warehousingList = res.rows
         console.log('warehousingList :>> ', this.warehousingList)
@@ -319,35 +320,48 @@ export default {
     handleAdd() {
       this.addWarehousingDrawer.visible = true
     },
+    // 查询采购入库详情
+    getInboundList(id) {
+      return listInboundList({ id }).then((res) => {
+        console.log('res :>> ', res)
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
     /** 查看明细按钮操作 */
-    handleView(row) {
+    async handleView(row) {
       console.log('row :>> ', row)
+      // 入库明细
+      const productList = await this.getInboundList(row.id)
+      console.log('明细data :>> ', productList)
+      // 查询产品明细
 
       // 模拟产品明细数据
-      const productList = [
-        {
-          variety: '螺纹钢',
-          specification: 'Φ16',
-          meterLength: '12米',
-          steelMill: '宝钢',
-          pieceWeight: '2.5',
-          warehousingPieces: 20,
-          warehousingWeight: 1000,
-          totalAmount: 4500000,
-          referenceCostPrice: '4500.00'
-        },
-        {
-          variety: '线材',
-          specification: 'Φ12',
-          meterLength: '9米',
-          steelMill: '鞍钢',
-          pieceWeight: '1.8',
-          warehousingPieces: 30,
-          warehousingWeight: 1500,
-          totalAmount: 6750000,
-          referenceCostPrice: '4500.00'
-        }
-      ]
+      // const productList = [
+      //   {
+      //     variety: '螺纹钢',
+      //     specification: 'Φ16',
+      //     meterLength: '12米',
+      //     steelMill: '宝钢',
+      //     pieceWeight: '2.5',
+      //     warehousingPieces: 20,
+      //     warehousingWeight: 1000,
+      //     totalAmount: 4500000,
+      //     referenceCostPrice: '4500.00'
+      //   },
+      //   {
+      //     variety: '线材',
+      //     specification: 'Φ12',
+      //     meterLength: '9米',
+      //     steelMill: '鞍钢',
+      //     pieceWeight: '1.8',
+      //     warehousingPieces: 30,
+      //     warehousingWeight: 1500,
+      //     totalAmount: 6750000,
+      //     referenceCostPrice: '4500.00'
+      //   }
+      // ]
 
       this.viewWarehousingDrawer.info = {
         ...row,

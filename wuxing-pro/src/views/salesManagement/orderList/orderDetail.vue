@@ -803,7 +803,7 @@ export default {
           purchaseUnitPrice: item.purchaseUnitPrice // 采购单价
         }
       })
-      console.log('params :>> ', params)
+      console.log('转采购params :>> ', params)
       saleChangePurchase(params).then(res => {
         if (res.code === 200) {
           this.$message.success('转采购成功')
