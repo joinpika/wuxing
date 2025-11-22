@@ -154,6 +154,7 @@
     >
       <div style="height: 100%; overflow-y: auto">
         <add-warehousing
+          v-if="addWarehousingDrawer.visible"
           ref="addWarehousing"
           :our-company-options="deptOptions"
           :supplier-options="supplierOptions"

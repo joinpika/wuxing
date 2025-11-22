@@ -9,6 +9,7 @@
               <el-input
                 v-model="form.warehousingNo"
                 placeholder="请输入采购入库编号"
+                disabled
               />
             </el-form-item>
           </el-col>
@@ -34,6 +35,7 @@
                 v-model="form.supplierName"
                 placeholder="请选择供应商名称"
                 style="width: 100%"
+                @change="handleSupplierChange"
               >
                 <el-option
                   v-for="item in supplierOptions"
@@ -46,35 +48,11 @@
           </el-col>
         </el-row>
 
-        <el-row>
-          <el-col :span="8">
-            <el-form-item label="账户余额">
-              <el-input
-                v-model="form.accountBalance"
-                readonly
-                placeholder="自动计算"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="已收票">
-              <el-input
-                v-model="form.receivedInvoice"
-                readonly
-                placeholder="自动计算"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="未收票">
-              <el-input
-                v-model="form.unreceivedInvoice"
-                readonly
-                placeholder="自动计算"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <div class="form-line mt-10 margin-form">
+          <div class="mb-10 mr-10">账户余额： {{ finaData.accountBalance }}元</div>
+          <div class="mb-10 mr-10">已收票： {{ finaData.receivedInvoiceAmount }}元</div>
+          <div class="mb-10 mr-10">未收票： {{ finaData.unReceivedInvoiceAmount }}元</div>
+        </div>
 
         <el-row>
           <el-col :span="8">
@@ -107,6 +85,9 @@
                 />
               </el-select>
             </el-form-item>
+            <el-form-item v-if="form.relatedContract === 'no'" label="合同附件：" prop="fileContract">
+              <single-upload v-model="form.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+            </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="备注" prop="remark">
@@ -138,13 +119,31 @@
               v-model="scope.row.variety"
               placeholder="请选择品种"
               size="small"
-              @change="handleProductChange(scope.row)"
+              @change="handleVarietyChange(scope.row)"
             >
               <el-option
                 v-for="item in productDataList"
-                :key="item.id"
-                :label="item.productType"
-                :value="item.productType"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column label="材质" align="center">
+          <template #default="scope">
+            <el-select
+              v-model="scope.row.material"
+              :disabled="!scope.row.variety"
+              placeholder="请选择材质"
+              size="small"
+              @change="handleMaterialChange(scope.row)"
+            >
+              <el-option
+                v-for="item in materialOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
               />
             </el-select>
           </template>
@@ -154,8 +153,9 @@
             <el-select
               v-model="scope.row.specification"
               placeholder="请选择规格"
+              :disabled="!scope.row.material"
               size="small"
-              @change="handleProductChange(scope.row)"
+              @change="handleSpecChange(scope.row)"
             >
               <el-option
                 v-for="item in specificationOptions"
@@ -170,9 +170,10 @@
           <template #default="scope">
             <el-select
               v-model="scope.row.meterLength"
+              :disabled="!scope.row.specification"
               placeholder="请选择米数"
               size="small"
-              @change="handleProductChange(scope.row)"
+              @change="handleLengthChange(scope.row)"
             >
               <el-option
                 v-for="item in meterLengthOptions"
@@ -186,24 +187,41 @@
         <el-table-column label="钢厂" align="center">
           <template #default="scope">
             <el-select
-              v-model="scope.row.steelMill"
+              v-model="scope.row.steelMillId"
+              :disabled="!scope.row.meterLength"
               placeholder="请选择钢厂"
               size="small"
-              @change="handleProductChange(scope.row)"
+              @change="handleMillChange(scope.row)"
             >
               <el-option
                 v-for="item in steelMillOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
+                :key="item.id"
+                :label="item.supplierName"
+                :value="item.id"
               />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="件重" align="center">
+        <el-table-column label="仓库" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.pieceWeight" readonly size="small" />
+            <el-select
+              v-model="scope.row.warehouse"
+              placeholder="请选择仓库"
+              size="small"
+            >
+              <el-option
+                v-for="item in warehouseList"
+                :key="item.id"
+                :label="item.warehouseName"
+                :value="item.id"
+              />
+            </el-select>
           </template>
+        </el-table-column>
+        <el-table-column label="件重" align="center" prop="pieceWeight">
+          <!-- <template #default="scope">
+            <el-input v-model="scope.row.pieceWeight" readonly size="small" />
+          </template> -->
         </el-table-column>
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
@@ -231,16 +249,8 @@
         </el-table-column>
         <el-table-column label="入库总价" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.totalAmount" readonly size="small" />
-          </template>
-        </el-table-column>
-        <el-table-column label="采购参考成本价" align="center">
-          <template #default="scope">
-            <el-input
-              v-model="scope.row.referenceCostPrice"
-              readonly
-              size="small"
-            />
+            <!-- <el-input v-model="scope.row.totalAmount" readonly size="small" /> -->
+            <el-input v-model="scope.row.totalAmount" size="small" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right">
@@ -272,10 +282,17 @@
 </template>
 
 <script>
-import { listProduct } from '@/api/bus/product.js'
+import { getMarkup } from '@/api/bus/steelMillMarkup.js'
+import { listWarehouse } from '@/api/bus/warehouse.js'
+import SingleUpload from '@/components/upload/index.vue'
+import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
+import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
 
 export default {
   name: 'AddWarehousing',
+  components: {
+    SingleUpload
+  },
   props: {
     // 接收父组件传递的本方公司选项
     ourCompanyOptions: {
@@ -290,8 +307,14 @@ export default {
   },
   data() {
     return {
+      finaData: {
+        accountBalance: '0.00',
+        receivedInvoiceAmount: '0.00',
+        unReceivedInvoiceAmount: '0.00'
+      },
       // 表单数据
       form: {
+        fileContract: '',
         warehousingNo: '',
         ourCompany: '',
         supplierName: '',
@@ -317,6 +340,7 @@ export default {
           { required: true, message: '请选择合同', trigger: 'change' }
         ]
       },
+      warehouseList: [],
       // 产品明细列表
       productList: [],
       // 产品数据列表（从API获取）
@@ -347,7 +371,8 @@ export default {
         { label: '武钢', value: 'wusteel' },
         { label: '首钢', value: 'shougang' },
         { label: '沙钢', value: 'shagang' }
-      ]
+      ],
+      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
   computed: {
@@ -366,6 +391,7 @@ export default {
     },
     // 计算总金额
     totalAmount() {
+      console.log('this.productList :>> ', this.productList)
       return this.productList
         .reduce((sum, item) => sum + (item.amount || 0), 0)
         .toFixed(2)
@@ -373,9 +399,277 @@ export default {
   },
   created() {
     // 组件创建时获取产品数据
-    this.getProductData()
+    // this.getProductData()
+    this.getSerialNo()
+    this.getMaterial()
+    this.getProductType()
+    this.getSpecification()
+    this.getSteel()
+    this.getInfo()
+    this.getWarehouse()
   },
   methods: {
+    // 查询仓库信息
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200) {
+          this.warehouseList = res.rows
+          console.log('仓库信息 :>> ', res)
+        }
+      })
+    },
+    // 查询产品信息
+    getInfo() {
+      listProduct().then(res => {
+        this.infoList = res.rows
+        console.log('产品信息 :>> ', this.infoList)
+      })
+    },
+    // 查询钢厂全部信息
+    getSteel() {
+      listSteelMill().then(res => {
+        if (res.code === 200) {
+          this.steelMillOptions = res.rows
+        }
+      })
+    },
+    // 查询产品规格
+    getSpecification() {
+      listProductSpec().then(res => {
+        if (res.code === 200) {
+          this.specificationOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品材质
+    getMaterial() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品品种
+    getProductType() {
+      listProductType().then(res => {
+        if (res.code === 200) {
+          this.productDataList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+          console.log('品种 :>> ', this.productDataList)
+        }
+      })
+    },
+    // 查询产品米数
+    getProductLength() {
+      listProductLength().then(res => {
+        if (res.code === 200) {
+          this.meterLengthOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    /* 品种变化 → 算材质选项 + 唯一即自动 */
+    handleVarietyChange(row) {
+      console.log('row :>> ', row)
+      if (!row.variety) return
+      /* ===== 新增：品种唯一即全部自动填充（含 infoId） ===== */
+      const once = this.infoList.filter(p => p.productType === row.variety)
+      if (once.length === 1) {
+        const p = once[0]
+        row.infoId = p.id // 产品主键
+        row.material = p.material || ''
+        row.specification = p.specification || ''
+        row.meterLength = p.length || ''
+        row.steelMillId = p.steelMillId || ''
+        row.pieceWeight = p.pieceWeight || 0
+
+        // 把下拉选项也补全，防止空指针
+        // row.materialOptions = [p.material]
+        // row.specificationOptions = [p.specification]
+        // row.meterLengthOptions = [p.length]
+        // row.steelMillOptions = [p.steelMillId]
+
+        this.fetchMarkupForRow(row) // 立即查加价
+        return // 不再走后面级联
+      }
+      // 1. 材质
+      const key = row.variety
+      if (!this.curMaterialMap[key]) {
+        this.curMaterialMap[key] = [...new Set(
+          this.infoList.filter(p => p.productType === row.variety)
+            .map(p => p.material)
+        )]
+      }
+      row.materialOptions = this.curMaterialMap[key]
+      row.infoId = '' // 先清空
+      row.material = '' // 先清空
+      row.specification = ''
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.pieceWeight = 0
+      if (row.materialOptions.length === 1) {
+        row.material = row.materialOptions[0]
+        this.handleMaterialChange(row)
+      }
+    },
+
+    /* 材质变化 → 算规格 */
+    handleMaterialChange(row) {
+      if (!row.material) return
+      const key = `${row.variety}|${row.material}`
+      if (!this.curSpecMap[key]) {
+        this.curSpecMap[key] = [...new Set(
+          this.infoList.filter(p =>
+            p.productType === row.variety && p.material === row.material
+          ).map(p => p.specification)
+        )]
+      }
+      row.specificationOptions = this.curSpecMap[key]
+      row.specification = ''
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.pieceWeight = 0
+      if (row.specificationOptions.length === 1) {
+        row.specification = row.specificationOptions[0]
+        this.handleSpecChange(row)
+      }
+    },
+
+    /* 规格变化 → 算米数 */
+    handleSpecChange(row) {
+      if (!row.specification) return
+      const key = `${row.variety}|${row.material}|${row.specification}`
+      if (!this.curLengthMap[key]) {
+        this.curLengthMap[key] = [...new Set(
+          this.infoList.filter(p =>
+            p.productType === row.variety &&
+        p.material === row.material &&
+        p.specification === row.specification
+          ).map(p => p.length)
+        )]
+      }
+      row.meterLengthOptions = this.curLengthMap[key]
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.pieceWeight = 0
+      if (row.meterLengthOptions.length === 1) {
+        row.meterLength = row.meterLengthOptions[0]
+        this.handleLengthChange(row)
+      }
+    },
+
+    /* 米数变化 → 算供应商 */
+    handleLengthChange(row) {
+      if (!row.meterLength) return
+      const key = `${row.variety}|${row.material}|${row.specification}|${row.meterLength}`
+      if (!this.curMillMap[key]) {
+        this.curMillMap[key] = [...new Set(
+          this.infoList.filter(p =>
+            p.productType === row.variety &&
+        p.material === row.material &&
+        p.specification === row.specification &&
+        p.length === row.meterLength
+          ).map(p => p.steelMillId)
+        )]
+      }
+      row.steelMillOptions = this.curMillMap[key]
+      row.steelMillId = ''
+      row.pieceWeight = 0
+      if (row.steelMillOptions.length === 1) {
+        row.steelMillId = row.steelMillOptions[0]
+        this.handleMillChange(row)
+      }
+    },
+
+    /* 供应商变化 → 唯一产品 → 带 productId 并查加价 */
+    handleMillChange(row) {
+      if (!row.steelMillId) return
+      // 找唯一产品
+      const one = this.infoList.find(p =>
+        p.productType === row.variety &&
+    p.material === row.material &&
+    p.specification === row.specification &&
+    p.length === row.meterLength &&
+    p.steelMillId === row.steelMillId
+      )
+      if (one) {
+        row.infoId = one.id
+        // row.productId = one.productId // ✅ 关键字段
+        row.pieceWeight = one.pieceWeight || 0
+        this.fetchMarkupForRow(row) // 查加价
+      }
+    },
+
+    async fetchMarkupForRow(row) {
+      console.log('r111111ow :>> ', row)
+      // 1. 直接取出页面字段（保持原名）
+      const { variety, material, specification, meterLength, steelMillId } = row
+
+      // 2. 映射成接口字段
+      const productType = variety
+      const length = meterLength
+
+      // 3. 五要素齐全再查
+      if (!productType || !material || !specification || !length || !steelMillId) return
+      // 4. 调接口
+      try {
+        const res = await getMarkup({
+          material,
+          specification,
+          steelMillId
+        })
+        console.log('r1111es :>> ', res)
+        const m = res.data || {}
+        // 1. 加价字段
+        Object.assign(row, {
+          purchasePrice: m.totalMarkup ?? 0, // 采购单价
+          totalMarkup: m.totalMarkup ?? 0, // 采购成本单价
+          referenceRegionMill: m.referenceRegionMill ?? '', // 区域+钢厂
+          dailyFourEPrice: m.dailyFourEPrice ?? '', // 每日400E网价
+          discountRate: m.discountRate ?? '', // 下浮(%)
+          purchaseMarkupAmount: m.purchaseMarkupAmount ?? '', // 采购加价
+          priceGap: m.priceGap ?? '', // 极差
+          shippingSubsidy: m.shippingSubsidy ?? '', // 运补
+          tenDaySubsidy: m.tenDaySubsidy ?? '', // 旬补差
+          monthlyRebate: m.monthlyRebate ?? '', // 月返
+          quarterlyRebate: m.quarterlyRebate ?? '', // 季度返
+          yearlyRebate: m.yearlyRebate ?? '', // 年返
+          otherAllowance1: m.otherAllowance1 ?? '' // 其他
+        })
+        // 2. 自动算重量、总价（根据你们规则来）
+        // this.calcWeightAndTotal(row)
+      } catch (e) {
+        console.error('查询加价失败:', e)
+      }
+    },
+    // 供应商改变
+    handleSupplierChange(value) {
+      console.log('供应商id :>> ', value)
+      this.getSupplierFinance(value)
+    },
+    // 查询供应商财务信息
+    getSupplierFinance(id) {
+      getSteelMillFinance(id).then(res => {
+        if (res.code === 200) {
+          console.log('供应商财务res :>> ', res)
+          this.finaData = res.data.total
+        }
+      })
+    },
+    // 获取新增流水号
+    getSerialNo() {
+      this.form.warehousingNo = 'RK' + this.currentTime + this.generateRandomString5()
+    },
     // 获取产品数据
     getProductData() {
       listProduct()
@@ -487,5 +781,20 @@ export default {
 
 .el-table {
   margin-top: 10px;
+}
+
+.form-line {
+  border-radius: 5px;
+  padding: 10px 10px 0;
+  background-color: #F3F3F3;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.font-gray {
+  color: #909399;
+}
+.margin-form {
+  margin: 0 5% 20px 2%;
 }
 </style>
