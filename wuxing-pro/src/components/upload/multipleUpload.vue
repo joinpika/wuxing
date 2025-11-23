@@ -4,11 +4,14 @@
     <div class="upload-button-wrapper">
       <div style="text-align: left; margin-bottom: 10px;">
         <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
-          :before-remove="beforeRemove" :on-remove="onRemove" :auto-upload="false" multiple :on-change="onChange" :limit="limit"
-          :file-list="fileList" accept="*">
-          <el-button size="small" icon="el-icon-upload" type="primary">选择文件</el-button>
+          :before-remove="beforeRemove" :on-remove="onRemove" :auto-upload="false" multiple :on-change="onChange"
+          :limit="limit" :file-list="fileList" accept="*">
+          <div style="text-align: left;">
+            <el-button size="small" icon="el-icon-upload" type="primary">选择文件</el-button>
+          </div>
         </el-upload>
-        <el-button size="small" type="success" @click="submitUpload" :disabled="!hasPendingFiles || uploading" :loading="uploading">
+        <el-button size="small" type="success" @click="submitUpload" :disabled="!hasPendingFiles || uploading"
+          :loading="uploading" style="margin-top:10px">
           <i class="el-icon-upload2"></i>
           {{ uploading ? '上传中...' : '开始上传' }}
         </el-button>
@@ -19,32 +22,32 @@
     </div>
 
     <!-- 已上传文件的显示区域 -->
-    <div v-if="fileList.length > 0" class="files-display">
+    <!-- <div v-if="fileList.length > 0" class="files-display">
       <div v-for="(file, index) in fileList" :key="index" class="file-item">
         <div class="file-info">
 
-          <!-- <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
+          <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
           <el-button-group>
             <el-button size="mini" type="text" @click="beforeRemove">
               <i class="el-icon-delete" />
             </el-button>
-          </el-button-group> -->
+          </el-button-group>
 
           <i v-if="isImageFile(file.name)" class="el-icon-picture-outline mr-2" />
           <i v-else class="el-icon-document-outline mr-2" />
           <span class="file-name">{{ file.name || file }}</span>
 
-          <!-- <el-button-group>
+          <el-button-group>
             <el-button size="mini" type="text" @click="handlePreview(file)">
               <i class="el-icon-view" />
             </el-button>
             <el-button size="mini" type="text" @click="confirmRemoveFile(index)">
               <i class="el-icon-delete" />
             </el-button>
-          </el-button-group> -->
+          </el-button-group>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- 预览对话框 -->
     <!-- <el-dialog :visible.sync="dialogVisible" title="文件预览">
@@ -174,21 +177,21 @@ export default {
     // 批量上传实现
     async batchUploadFiles(fileObjects) {
       if (!fileObjects || !fileObjects.length) return;
-      
+
       // 更新文件状态为上传中
       fileObjects.forEach(file => {
         file.status = 'uploading';
       });
-      
+
       this.uploading = true;
       const formData = new FormData();
       const files = fileObjects.map(file => file.raw);
-      
+
       // 批量添加所有文件到FormData
       files.forEach(file => {
         formData.append('files', file);
       });
-      
+
       try {
         const result = await uploads(formData);
         if (result.code === 200 && Array.isArray(result.data)) {
@@ -200,7 +203,7 @@ export default {
               file.status = 'success';
             }
           });
-          
+
           this.updateParentValue();
           this.$message.success(`成功上传 ${result.data.length} 个文件！`);
         } else {
