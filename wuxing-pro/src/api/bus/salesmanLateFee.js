@@ -41,4 +41,13 @@ export function delSalesmanLateFee(id) {
     url: '/bus/salesmanLateFee/' + id,
     method: 'delete'
   })
+}   
+
+// 滞纳金明细
+export function listLateFeeDetail(query) {
+  return request({
+    url: '/bus/salesmanLateFeeDetail/unregistered',
+    method: 'get',
+    params: query
+  })
 }

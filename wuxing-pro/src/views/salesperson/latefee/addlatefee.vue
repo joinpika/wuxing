@@ -71,7 +71,7 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="备注:" prop="remarks">
-            <el-input v-model="form.remark" type="textarea" placeholder="请输入" :rows="3" style="width: 100%" />
+            <el-input v-model="form.remarks" type="textarea" placeholder="请输入" :rows="3" style="width: 100%" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -88,8 +88,8 @@
       <!-- 第八行：附件 -->
       <el-row>
         <el-col :span="24">
-          <el-form-item label="附件:" prop="attachment">
-            <single-upload v-model="form.attachment" />
+          <el-form-item label="附件:" prop="fileUrls">
+            <single-upload v-model="form.fileUrls" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -100,13 +100,18 @@
             <h4>滞纳金明细</h4>
             <el-table :data="detailList" border style="width: 100%">
               <el-table-column prop="projectName" label="项目名称" align="center" />
-              <el-table-column prop="lateFeeNo" label="销售订单编号" align="center" />
-              <el-table-column prop="" label="下单日期" align="center" />
-              <el-table-column prop="" label="计息规则" align="center" />
-              <el-table-column prop="" label="利率" align="center" />
-              <el-table-column prop="lateFee" label="滞纳金金额" align="center">
+              <el-table-column prop="salesOrderNo" label="销售订单编号" align="center" />
+              <el-table-column prop="salesOrderTime" label="下单日期" align="center" />
+              <el-table-column prop="empInterestRuleType" label="计息规则" align="center">
                 <template slot-scope="{ row }">
-                  <el-input v-model="row.lateFee" placeholder="请输入" style="width: 100%" />
+                  <span v-if="row.empInterestRuleType === 1">按利率</span>
+                  <span v-if="row.empInterestRuleType === 2">按日（单价）</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="empInterestRate" label="利率" align="center" />
+              <el-table-column prop="deductionAmount" label="滞纳金金额" align="center">
+                <template slot-scope="{ row }">
+                  <el-input v-model="row.deductionAmount" placeholder="请输入" style="width: 100%" />
                 </template>
               </el-table-column>
               <el-table-column label="操作" align="center">
@@ -133,6 +138,7 @@ import { listOurCompanyAll } from "@/api/bus/index.js";
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listSalesmanByName } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue'
+import { listLateFeeDetail, addSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
 
 export default {
   name: "AddLatefeeDialog",
@@ -158,7 +164,7 @@ export default {
         lateFee: null,
         remarks: '',
         otherFee: null,
-        attachment: '',
+        fileUrls: '',
       },
       loadingUser: false,
       rules: {
@@ -175,30 +181,14 @@ export default {
           { required: true, message: "请输入滞纳金总额", trigger: "blur" },
         ],
       },
-      detailList: [
-        {
-          projectName: "项目1",
-          salesOrderNumber: "389983883",
-          deliveryDate: "2025-08-11",
-          planDate: "日利率",
-          rate: "4%",
-          lateFeeAmount: "3,000.00",
-        },
-        {
-          projectName: "项目1",
-          salesOrderNumber: "389983883",
-          deliveryDate: "2025-08-11",
-          planDate: "日利率",
-          rate: "4%",
-          lateFeeAmount: "3,000.00",
-        },
-      ],
+      detailList: [],
       salesmanOptions: [],
     };
   },
   created() {
     this.getOurCompanyOptions();
     this.getCustomerList()
+    this.getLatefeeDetail()
   },
   methods: {
     // 获取本方公司选项
@@ -222,6 +212,20 @@ export default {
         console.log(res, '========所有客户')
         if (res.code == 200) {
           this.customerOptions = res.rows
+        }
+      })
+    },
+    getLatefeeDetail() {
+      let params = {
+        salesmanId: this.form.salesmanId,
+        deptId: this.form.deptId,
+        customerId: this.form.companyId,
+      }
+      console.log(params, '========查询参数')
+      listLateFeeDetail(params).then(res => {
+        console.log(res, '========滞纳金明细')
+        if (res.code == 200) {
+          this.detailList = res.data
         }
       })
     },
@@ -251,6 +255,8 @@ export default {
     },
     onChange($event) {
       this.form.deptName = this.salesmanOptions.find(item => item.userId == $event).dept.deptName
+      this.form.salesmanId = $event
+      this.getLatefeeDetail()
     },
     handleCustomerChange(value) {
       // 客户变更时的处理逻辑
@@ -265,16 +271,35 @@ export default {
       this.resetForm();
     },
     handleSubmit() {
-      this.$refs.form.validate((valid) => {
-        if (valid) {
-          // 提交逻辑
-          this.$message.success("提交成功");
-          this.$emit("success");
-          this.handleClose();
-        } else {
-          this.$message.error("请完善必填信息");
-        }
-      });
+      // this.$refs.form.validate((valid) => {
+      //   if (valid) {
+          let params = {
+            details: this.detailList,
+            lateFee: {
+              deptId: this.form.deptId,
+              companyId: this.form.companyId,
+              salesmanId: this.form.salesmanId,
+              lateFee: 1000,   // 明细滞纳金金额总和
+              remarks: this.form.remarks,
+              otherFee: this.form.otherFee,
+              fileUrls: this.form.fileUrls,
+            }
+          }
+          addSalesmanLateFee(params).then(res => {
+            // console.log(res, '========滞纳金明细')
+            if (res.code == 200) {
+              // this.detailList = res.data
+              // 提交逻辑
+              this.$message.success("提交成功");
+              this.$emit("success");
+              this.handleClose();
+            }
+          })
+        // } 
+        // else {
+        //   this.$message.error("请完善必填信息");
+        // }
+      // });
     },
     resetForm() {
       this.$refs.form && this.$refs.form.resetFields();

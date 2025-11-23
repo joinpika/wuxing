@@ -12,7 +12,7 @@
         </el-form-item>
         <el-form-item label="审核状态:" prop="auditStatus">
           <el-select v-model="queryParams.auditStatus" class="form-input" placeholder="全部" clearable
-            style="width: 150px">
+            >
             <el-option label="全部" value="" />
             <el-option label="待审核" :value="1" />
             <el-option label="审核通过" :value="2" />
@@ -21,7 +21,7 @@
         </el-form-item>
         <el-form-item label="结算状态:" prop="settleStatus">
           <el-select v-model="queryParams.settleStatus" class="form-input" placeholder="全部" clearable
-            style="width: 150px">
+            >
             <el-option label="全部" value="" />
             <el-option label="未结算" :value="0" />
             <el-option label="已结算" :value="1" />
