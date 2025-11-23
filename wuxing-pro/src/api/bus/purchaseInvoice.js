@@ -42,3 +42,12 @@ export function delPurchaseInvoice(id) {
     method: 'delete'
   })
 }
+
+// 根据本方公司id和供应商ID为维度查询采购收票列表
+export function listStatisticsInvoice(query) {
+  return request({
+    url: '/bus/purchaseInvoice/listStatistics',
+    method: 'get',
+    params: query
+  })
+}

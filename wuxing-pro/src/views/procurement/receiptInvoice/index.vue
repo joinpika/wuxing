@@ -23,9 +23,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="供应商名称" prop="supplierName">
+      <el-form-item label="供应商名称" prop="supplierId">
         <el-select
-          v-model="queryParams.supplierName"
+          v-model="queryParams.supplierId"
           placeholder="请选择供应商"
           clearable
           size="small"
@@ -66,28 +66,33 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="本方公司" align="center" prop="deptName" />
+      <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
       <el-table-column label="供应商" align="center" prop="supplierName" />
       <el-table-column
-        label="入库数量"
+        label="入库重量"
         align="center"
-        prop="warehousingQuantity"
+        prop="storageWeight"
       />
-      <el-table-column label="入库总金额" align="center" prop="totalAmount" />
+      <el-table-column label="入库总金额" align="center" prop="storageAmount" />
+      <el-table-column
+        label="已收票重量"
+        align="center"
+        prop="invoiceWeight"
+      />
       <el-table-column
         label="已收票金额"
         align="center"
-        prop="receivedInvoiceAmount"
+        prop="invoiceAmount"
       />
       <el-table-column
-        label="未收票数量"
+        label="未收票重量"
         align="center"
-        prop="unreceivedInvoiceQuantity"
+        prop="uninvoiceWeight"
       />
       <el-table-column
         label="未收票金额"
         align="center"
-        prop="unreceivedInvoiceAmount"
+        prop="uninvoiceAmount"
       />
       <el-table-column
         label="操作"
@@ -160,6 +165,7 @@
 import ReceiptRegister from './register.vue'
 import ReceiptRecord from './record.vue'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listStatisticsInvoice } from '@/api/bus/purchaseInvoice.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
 
@@ -194,7 +200,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         deptId: null,
-        supplierName: null
+        supplierId: null
       },
       // 收票登记抽屉
       registerDrawer: {
@@ -258,7 +264,7 @@ export default {
     getList() {
       this.loading = true
       // 调用采购收票明细API获取数据
-      listPurchaseInvoiceDetail(this.queryParams)
+      listStatisticsInvoice(this.queryParams)
         .then((response) => {
           if (response.code === 200) {
             this.receiptInvoiceList = response.rows || response.data || []

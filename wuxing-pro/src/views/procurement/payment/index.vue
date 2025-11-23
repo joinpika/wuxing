@@ -298,9 +298,9 @@
         style="width: 100%; margin-top: 15px"
       >
         <el-table-column type="paymentTime" label="付款时间" align="center" />
-        <el-table-column prop="paymentAmount" label="付款金额" align="center" />
+        <el-table-column prop="actualPaymentAmount" label="付款金额" align="center" />
         <el-table-column prop="payerAccountNo" label="付款账号" align="center" />
-        <el-table-column prop="payerAccountNo" label="收款账户" align="center" />
+        <el-table-column prop="payeeAccountNo" label="收款账户" align="center" />
         <el-table-column prop="paymentResult" label="付款结果" align="center" />
         <el-table-column prop="receiptIds" label="回单" align="center" />
         <el-table-column prop="processorName" label="处理人" align="center" />
@@ -322,8 +322,7 @@
           :our-company-options="deptOptions"
           :supplier-options="supplierOptions"
           @close="addPaymentDrawer.visible = false"
-          @aggree="handleAgree"
-          @reject="handleReject"
+          @success="handleAgree"
         />
       </div>
     </el-drawer>
@@ -452,17 +451,9 @@ export default {
     },
     // 审核通过
     handleAgree(row) {
-      const params = { id: row.id, auditStatus: '2' }
-      updatePurchasePaymentRecord(params).then(res => {
-        if (res.code === 200) {
-          this.$message.success('采购申请已审核通过')
-          this.getList()
-        } else {
-          this.$message.error('订单状态更新失败')
-        }
-      }).catch(error => {
-        console.error('请求错误:', error)
-      })
+      this.addPaymentDrawer.visible = false
+      this.$message.success('新增成功')
+      this.getList()
     },
     // 详情审核通过
     handleDetailAgree(row) {

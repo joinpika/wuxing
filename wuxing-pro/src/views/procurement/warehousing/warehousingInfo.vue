@@ -3,28 +3,31 @@
     <el-card header="基本信息" style="margin-bottom: 20px">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="采购入库单号">{{
-          info.purchaseOrderNo || "-"
+          info.inboundNo || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="本方公司">{{
           info.deptName || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="供应商">{{
-          info.steelMillName || "-"
+          info.supplierName || "-"
         }}</el-descriptions-item>
-        <el-descriptions-item label="入库件数">{{
+        <el-descriptions-item label="账户余额">{{ finaData.accountBalance || 0 }}元</el-descriptions-item>
+        <el-descriptions-item label="已收票">{{ finaData.receivedInvoiceAmount || 0 }}元</el-descriptions-item>
+        <el-descriptions-item label="未收票">{{ finaData.unReceivedInvoiceAmount || 0 }}元</el-descriptions-item>
+        <el-descriptions-item label="是否是框架合同">{{
+          info.quantity || "0"
+        }}</el-descriptions-item>
+        <el-descriptions-item label="请选择合同">{{
           info.quantity || "0"
         }}</el-descriptions-item>
         <el-descriptions-item
-          label="入库重量"
-        >{{ info.weight || "0" }} 吨</el-descriptions-item>
-        <el-descriptions-item
-          label="入库总金额"
-        >{{ info.amount || "0" }} 元</el-descriptions-item>
-        <el-descriptions-item label="创建人">{{
+          label="备注"
+        >{{ info.remark || "0" }} </el-descriptions-item>
+        <el-descriptions-item label="入库创建人">{{
           info.createBy || "-"
         }}</el-descriptions-item>
         <el-descriptions-item label="入库时间">{{
-          info.createTime || "-"
+          info.inboundDate || "-"
         }}</el-descriptions-item>
       </el-descriptions>
     </el-card>
@@ -32,25 +35,25 @@
     <el-card header="产品明细">
       <el-table :data="info.productList || []" border stripe>
         <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="品种" prop="variety" align="center" />
+        <el-table-column label="品种" prop="productType" align="center" />
         <el-table-column label="规格" prop="specification" align="center" />
-        <el-table-column label="米数" prop="meterLength" align="center" />
-        <el-table-column label="钢厂" prop="steelMill" align="center" />
+        <el-table-column label="米数" prop="length" align="center" />
+        <el-table-column label="钢厂" prop="steelMillName" align="center" />
         <el-table-column label="件重" prop="pieceWeight" align="center" />
         <el-table-column
           label="入库件数"
-          prop="warehousingPieces"
+          prop="quantity"
           align="center"
         />
         <el-table-column
           label="入库重量"
-          prop="warehousingWeight"
+          prop="weight"
           align="center"
         />
-        <el-table-column label="入库总价" prop="totalAmount" align="center" />
+        <el-table-column label="入库总价" prop="amount" align="center" />
         <el-table-column
           label="采购参考成本价"
-          prop="referenceCostPrice"
+          prop="unitPrice"
           align="center"
         />
       </el-table>
@@ -78,12 +81,23 @@
 </template>
 
 <script>
+import { getSteelMillFinance } from '@/api/bus/steelMill.js'
+
 export default {
   name: 'WarehousingInfo',
   props: {
     info: {
       type: Object,
       default: () => ({})
+    }
+  },
+  data() {
+    return {
+      finaData: {
+        accountBalance: '0.00',
+        receivedInvoiceAmount: '0.00',
+        unReceivedInvoiceAmount: '0.00'
+      }
     }
   },
   computed: {
@@ -93,7 +107,7 @@ export default {
         return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseInt(item.warehousingPieces) || 0)
+        return sum + (parseInt(item.quantity) || 0)
       }, 0)
     },
     /** 计算总重量 */
@@ -102,7 +116,7 @@ export default {
         return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseFloat(item.warehousingWeight) || 0)
+        return sum + (parseFloat(item.weight) || 0)
       }, 0)
     },
     /** 计算入库总金额 */
@@ -111,14 +125,26 @@ export default {
         return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseFloat(item.totalAmount) || 0)
+        return sum + (parseFloat(item.amount) || 0)
       }, 0)
     }
   },
   created() {
     console.log('info :>> ', this.info)
+    this.getSupplierFinance(this.info.supplierId)
   },
   methods: {
+    // 查询供应商财务信息
+    getSupplierFinance(id) {
+      console.log('id :>> ', id)
+      getSteelMillFinance(id).then(res => {
+        if (res.code === 200) {
+          console.log('供应商财务res :>> ', res)
+          this.finaData = res.data.list[0] || {}
+          console.log('finaData :>> ', this.finaData)
+        }
+      })
+    },
     handleClose() {
       this.$emit('close')
     }
