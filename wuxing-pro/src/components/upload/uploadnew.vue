@@ -160,41 +160,36 @@ export default {
 
     // 文件改变时的回调
     handleChange(file, fileList) {
-      // 这里可以做一些处理，但实际的上传逻辑在httpRequest中
+      // 多图模式下，自动上传所有新选择的文件
+      if (this.multiple && fileList && fileList.length) {
+        // 找出所有未上传的文件（无url且status为ready）
+        const newFiles = fileList.filter(f => !f.url && f.status === 'ready');
+        if (newFiles.length) {
+          newFiles.forEach(f => {
+            this.httpRequest({ file: f.raw });
+          });
+        }
+      }
     },
 
     // 自定义上传方法
     async httpRequest({ file }) {
       try {
-        // 根据uploadType参数决定调用哪个上传接口
         let result;
         if (this.uploadType === 'xinyong') {
           result = await uploadToXinYong(file);
         } else {
           result = await uploads(file);
         }
-
         if (result.code === 200) {
           this.$message.success('上传成功！');
           // 更新v-model的值
           if (this.multiple) {
             const newValue = Array.isArray(this.value) ? [...this.value] : [];
-            if (this.uploadType === 'xinyong') {
-              newValue.push(result.data);
-            } else {
-              newValue.push(result.data);
-            }
-            // newValue.push(result.url);
+            newValue.push(result.data || result.url);
             this.$emit('input', newValue);
           } else {
-            if (this.uploadType === 'xinyong') {
-              // newValue.push(result.data);
-              this.$emit('input', result.data);
-            } else {
-              // newValue.push(result.url);
-              this.$emit('input', result.url);
-            }
-            // this.$emit('input', result.url);
+            this.$emit('input', result.data || result.url);
           }
         } else {
           this.$message.error(result.message || '上传失败!');
