@@ -70,10 +70,10 @@
             <el-tag v-else type="info">{{ scope.row.settleStatus }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createdBy" />
-        <el-table-column label="创建时间" align="center" prop="createdTime" width="150">
+        <el-table-column label="创建人" align="center" prop="createByName" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
           <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.createdTime, "{y}-{m}-{d}") }}</span>
+            <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
         <el-table-column label="审批人" align="center" prop="auditorName" />
@@ -108,7 +108,7 @@
 
 <script>
 import AddLatefeeDialog from "./addlatefee.vue";
-import { listCustomerAll, listSalesmanByName } from '@/api/bus/index.js'
+import { listCustomerAll } from '@/api/bus/index.js'
 import { listSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
 
 export default {

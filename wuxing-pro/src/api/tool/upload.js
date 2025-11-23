@@ -33,10 +33,10 @@ export function upload(file) {
 
 
 export function uploads(files) {
-    const formData = new FormData()
-    files.forEach((file, index) => {
+      const formData = new FormData()
+      files.forEach((file, index) => {
         formData.append(`files`, file)
-    })
+      })
     //   formData.append('businessType', businessType)
     return request({
         url: '/common/uploads',

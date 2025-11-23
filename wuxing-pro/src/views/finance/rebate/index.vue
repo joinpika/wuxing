@@ -10,15 +10,14 @@
 
     <!-- 搜索表单 -->
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
-      <el-form-item label="客户名称:" prop="customerName">
-        <el-select v-model="queryParams.customerName" placeholder="请选择" clearable style="width: 150px">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="客户A" value="客户A"></el-option>
-          <el-option label="客户B" value="客户B"></el-option>
+      <el-form-item label="客户名称:" prop="companyId">
+        <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input">
+          <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
+          </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="结算状态:" prop="settlementStatus">
-        <el-select v-model="queryParams.settlementStatus" placeholder="全部" clearable style="width: 150px">
+      <el-form-item label="结算状态:" prop="rebateStatus">
+        <el-select v-model="queryParams.rebateStatus" placeholder="全部" clearable style="width: 150px">
           <el-option label="全部" value=""></el-option>
           <el-option label="未结算" value="0"></el-option>
           <el-option label="已结算" value="1"></el-option>
@@ -44,32 +43,35 @@
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="rebateList" @selection-change="handleSelectionChange" border>
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="本方公司" align="center" prop="ourCompany" />
-      <el-table-column label="返利金额" align="center" prop="projectName" />
+      <el-table-column label="客户名称" align="center" prop="companyName" />
+      <el-table-column label="本方公司" align="center" prop="deptName" />
+      <el-table-column label="返利金额" align="center" prop="rebateAmount" />
       <el-table-column label="审核状态" align="center" prop="auditStatus">
         <template slot-scope="scope">
-          <span class="primary">{{ scope.row.auditStatus }}</span>
+          <span v-if="scope.row.auditStatus === 1" class="primary">待审核</span>
+          <span v-else-if="scope.row.auditStatus === 2" class="success">审核通过</span>
+          <span v-else-if="scope.row.auditStatus === 3" class="danger">审核驳回</span>
+          <span v-else class="warning">{{ scope.row.auditStatus }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="结算状态" align="center" prop="businessStatus">
+      <el-table-column label="备注" align="center" prop="remarks" />
+      <el-table-column label="结算状态" align="center" prop="rebateStatus">
         <template slot-scope="scope">
-          <span v-if="scope.row.businessStatus === '未结算'" class="warning">未结算</span>
-          <span v-else-if="scope.row.businessStatus === '已结算'" class="success">已结算</span>
-          <span v-else class="warning">{{ scope.row.businessStatus }}</span>
+          <span v-if="scope.row.rebateStatus === 0" class="warning">未结算</span>
+          <span v-else-if="scope.row.rebateStatus === 1" class="success">已结算</span>
+          <span v-else class="warning">{{ scope.row.rebateStatus }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="创建人" align="center" prop="registrar" />
-      <el-table-column label="创建时间" align="center" prop="registrationTime">
+      <el-table-column label="创建人" align="center" prop="createdBy" />
+      <el-table-column label="创建时间" align="center" prop="createdTime">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.registrationTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批人" align="center" prop="applicant" />
-      <el-table-column label="审核时间" align="center" prop="applyTime">
+      <el-table-column label="审批人" align="center" prop="auditorName" />
+      <el-table-column label="审核时间" align="center" prop="auditDate">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.applyTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+          <span>{{ parseTime(scope.row.auditDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
@@ -80,26 +82,24 @@
     </el-table>
 
     <!-- 分页 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 新增查看返利对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body class="rebate-dialog">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <!-- 本方公司 -->
-        <el-form-item label="本方公司:" prop="ourCompany" required>
-          <el-select v-model="form.ourCompany" placeholder="1" style="width: 100%" @change="handleCompanyChange">
-            <el-option label="1" value="1"></el-option>
-            <el-option label="青兴" value="青兴"></el-option>
-            <el-option label="其他公司" value="其他公司"></el-option>
+        <el-form-item label="本方公司:" prop="deptId" required>
+          <el-select v-model="form.deptId" placeholder="请选择" class="form-input" clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
 
         <!-- 客户 -->
-        <el-form-item label="客户:" prop="customerName" required>
-          <el-select v-model="form.customerName" placeholder="1" style="width: 100%" @change="handleCustomerChange">
-            <el-option label="1" value="1"></el-option>
-            <el-option label="客户A" value="客户A"></el-option>
-            <el-option label="客户B" value="客户B"></el-option>
+        <el-form-item label="客户:" prop="companyId" required>
+          <el-select v-model="form.companyId" placeholder="请选择" class="form-input">
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
+            </el-option>
           </el-select>
         </el-form-item>
 
@@ -138,17 +138,18 @@
         </el-form-item>
 
         <!-- 月份 -->
-        <el-form-item label="月份:" prop="month" required>
-          <el-input v-model="form.month" placeholder="请输入" style="width: 100%" />
+        <el-form-item label="月份:" prop="rebaterebateMonth" required>
+          <el-date-picker v-model="form.rebateMonth" value-format="yyyy-MM" type="month" placeholder="选择月">
+          </el-date-picker>
         </el-form-item>
 
         <!-- 备注 -->
-        <el-form-item label="备注:" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入" :rows="4" style="width: 100%" />
+        <el-form-item label="备注:" prop="remarks">
+          <el-input v-model="form.remarks" type="textarea" placeholder="请输入" :rows="4" style="width: 100%" />
         </el-form-item>
 
         <!-- 附件 -->
-        <el-form-item label="附件:" prop="attachment">
+        <el-form-item label="附件:" prop="attachmentIds">
           <!-- <el-upload
             class="upload-demo"
             action="#"
@@ -161,12 +162,13 @@
             <div slot="tip" class="el-upload__tip">支持上传jpg,jpeg,png,pdf</div>
           </el-upload> -->
           <!-- <CustomUpload v-model="form.attachment" /> -->
-          <custom-upload v-model="form.attachment" :max-size="10" accept=".jpg,.jpeg,.png,.pdf" />
+          <!-- <custom-upload v-model="form.attachmentIds" :max-size="10" accept=".jpg,.jpeg,.png,.pdf" /> -->
           <!-- <span>支持上传jpeg,jpg,png,pdf格式文件</span> -->
+          <single-upload v-model="form.attachmentIds" accept=".jpg,.jpeg,.png,.pdf" />
         </el-form-item>
       </el-form>
 
-      <div slot="footer" class="dialog-footer" v-show="title=='新增返利'">
+      <div slot="footer" class="dialog-footer" v-show="title == '新增返利'">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取消</el-button>
       </div>
@@ -204,10 +206,14 @@
 
 <script>
 import CustomUpload from '@/components/upload/upload.vue';
+import { listFinanceRebate, addFinanceRebate } from '@/api/bus/financeRebate.js'
+import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import SingleUpload from '@/components/upload/index.vue'
 export default {
   name: 'FinanceRebate',
   components: {
     CustomUpload,
+    SingleUpload
   },
   data() {
     return {
@@ -240,7 +246,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         customerName: null,
-        settlementStatus: null,
+        rebateStatus: null,
         auditStatus: null,
       },
       // 表单参数
@@ -252,69 +258,53 @@ export default {
         customerName: [{ required: true, message: '客户名称不能为空', trigger: 'change' }],
         ourCompany: [{ required: true, message: '本方公司不能为空', trigger: 'change' }],
         rebateAmount: [{ required: true, message: '返利金额不能为空', trigger: 'blur' }],
-        month: [{ required: true, message: '月份不能为空', trigger: 'blur' }],
+        rebateMonth: [{ required: true, message: '月份不能为空', trigger: 'blur' }],
       },
       fileUrl: [],
       title: '',
+      customerOptions: [],
+      companyOptions: [],
     };
   },
   created() {
     this.getList();
+    this.getCustomerList();
+    this.getCompanyList()
   },
   methods: {
     /** 查询返利列表 */
     getList() {
       this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.rebateList = [
-          {
-            id: 1,
-            customerName: 'XXX',
-            ourCompany: '青兴',
-            projectName: 'XXX',
-            auditStatus: '审核通过',
-            remark: '备注',
-            businessStatus: '未结算',
-            registrar: '张三',
-            registrationTime: '2025-08-19',
-            applicant: '李四',
-            applyTime: '2025-08-19 19:00:00',
-          },
-          {
-            id: 2,
-            customerName: 'XXX',
-            ourCompany: '青兴',
-            projectName: 'XXX',
-            auditStatus: '审核通过',
-            remark: '备注',
-            businessStatus: '已结算',
-            registrar: '张三',
-            registrationTime: '2025-08-19',
-            applicant: '李四',
-            applyTime: '2025-08-19 19:00:00',
-          },
-          {
-            id: 3,
-            customerName: 'XXX',
-            ourCompany: '青兴',
-            projectName: 'XXX',
-            auditStatus: '审核通过',
-            remark: '备注',
-            businessStatus: '未结算',
-            registrar: '张三',
-            registrationTime: '2025-08-19',
-            applicant: '李四',
-            applyTime: '2025-08-19 19:00:00',
-          },
-        ];
-        this.total = this.rebateList.length;
-        this.loading = false;
-      }, 500);
+      listFinanceRebate(this.queryParams).then(res => {
+        console.log(res, '========返利列表')
+        if (res.code == 200) {
+          this.loading = false;
+          this.rebateList = res.rows
+          this.total = res.total
+        }
+      })
+    },
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        // console.log(res, '========所有本方公司')
+        if (res.code == 200) {
+          this.companyOptions = res.data
+        }
+      })
     },
     // 标签页切换
     handleTabClick(tab) {
-      this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name;
+      // this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name;
+      //  1-待审核 2-审核通过 3-审核驳回 
+      if (tab.name == 'all') {
+        this.queryParams.auditStatus = null
+      } else if (tab.name == 'pending') {
+        this.queryParams.auditStatus = 1
+      } else if (tab.name == 'approved') {
+        this.queryParams.auditStatus = 2
+      } else if (tab.name == 'rejected') {
+        this.queryParams.auditStatus = 3
+      }
       this.getList();
     },
     // 取消按钮
@@ -329,7 +319,7 @@ export default {
         customerName: null,
         ourCompany: null,
         rebateAmount: null,
-        month: null,
+        rebateMonth: '',
         remark: null,
       };
       this.fileList = [];
@@ -351,6 +341,14 @@ export default {
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
+    getCustomerList() {
+      listCustomerAll().then(res => {
+        console.log(res, '========所有客户')
+        if (res.code == 200) {
+          this.customerOptions = res.rows
+        }
+      })
+    },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
@@ -368,21 +366,27 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs['form'].validate(valid => {
-        if (valid) {
-          if (this.form.id != null) {
-            // 修改逻辑
-            this.$message.success('修改成功');
-            this.open = false;
-            this.getList();
-          } else {
-            // 新增逻辑
-            this.$message.success('新增成功');
-            this.open = false;
-            this.getList();
-          }
+      // this.$refs['form'].validate(valid => {
+      //   if (valid) {
+      let params = {
+        deptId: this.form.deptId,
+        companyId: this.form.companyId,
+        rebateAmount: Number(this.form.rebateAmount),
+        rebateMonth: this.form.rebateMonth,
+        remarks: this.form.remarks,
+        attachmentIds: this.form.attachmentIds,
+      }
+      addFinanceRebate(params).then(res => {
+        console.log(res, '========新增返利')
+        if (res.code == 200) {
+          // 新增逻辑
+          this.$message.success('新增成功');
+          this.open = false;
+          this.getList();
         }
-      });
+      })
+      //   }
+      // });
     },
     /** 查看按钮操作 */
     handleView(row) {
@@ -551,15 +555,19 @@ export default {
   font-size: 12px;
   margin-top: 5px;
 }
+
 .success {
   color: #67c23a;
 }
+
 .warning {
   color: #e6a23c;
 }
+
 .danger {
   color: #f56c6c;
 }
+
 .primary {
   color: #409eff;
 }
