@@ -33,6 +33,8 @@ export function upload(file) {
 
 
 export function uploads(files) {
+    // const formData = new FormData();
+    // formData.append('file', file);
       const formData = new FormData()
       files.forEach((file, index) => {
         formData.append(`files`, file)
@@ -47,3 +49,15 @@ export function uploads(files) {
         }
     })
 }
+
+
+// export function uploads(file) {
+//     const formData = new FormData();
+//     formData.append('file', file);
+//     return request.post('/common/uploads', formData, {
+//         headers: {
+//             'Content-Type': 'multipart/form-data'
+//         }
+//     });
+
+// }

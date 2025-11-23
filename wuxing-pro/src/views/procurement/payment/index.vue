@@ -260,7 +260,8 @@
           <span style="margin-left: 10px">元</span>
         </el-form-item>
         <el-form-item label="上传回单1：" prop="receiptFiles1">
-          <multiple-upload v-model="paymentDialog.receiptFiles1" accept=".jpg,.jpeg,.png,.pdf" />
+          <multiple-upload v-model="paymentDialog.receiptFiles1"/>
+           <!-- <uploadnew v-model="paymentDialog.receiptFiles1" multiple key="receiptFiles1" :limit="100"/> -->
         </el-form-item>
         <el-form-item label="上传回单2：">
           <el-upload
@@ -331,6 +332,7 @@
 
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
+import uploadnew from '@/components/upload/uploadnew.vue';
 import PaymentInfo from './paymentInfo.vue'
 import AddPaymentInfo from './addPaymentInfo.vue'
 import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPushPayment, addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
@@ -344,7 +346,8 @@ export default {
   components: {
     PaymentInfo,
     AddPaymentInfo,
-    MultipleUpload
+    MultipleUpload,
+    uploadnew
   },
 
   data() {
@@ -791,7 +794,7 @@ export default {
         .then(() => {
           const params = {
             applyAmount: this.paymentDialog.applyAmount, // 本次付款金额
-            receiptIds: this.paymentDialog.receiptFiles1, // 回单id数组
+            receiptIds: this.paymentDialog.receiptFiles1.join(','), // 回单id数组
             receiptIds2: this.paymentDialog.receiptFiles, // 回单id数组
             id: this.paymentDialog.id, // 采购付款申请单id
             paymentApplicationNo: this.paymentDialog.paymentApplicationNo, // 采购付款申请单编号

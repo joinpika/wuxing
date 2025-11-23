@@ -233,14 +233,14 @@ export default {
     },
     
     // 上传成功（兼容默认上传）
-    // handleSuccess(response, file, fileList) {
-    //   console.log('上传成功:', response, file);
-    //   this.fileList = fileList;
-    //   this.$emit('success', response, file, fileList);
-    // //   if (!this.uploading) {
-    // //     this.$message.success('文件上传成功');
-    // //   }
-    // },
+    handleSuccess(response, file, fileList) {
+      console.log('上传成功:', response, file);
+      this.fileList = fileList;
+      this.$emit('success', response, file, fileList);
+    //   if (!this.uploading) {
+    //     this.$message.success('文件上传成功');
+    //   }
+    },
     
     // 上传失败（兼容默认上传）
     handleError(err, file, fileList) {

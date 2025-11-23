@@ -3,8 +3,8 @@
     <!-- 多文件上传区域 -->
     <div class="upload-button-wrapper">
       <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
-        :before-remove="beforeRemove" :on-remove="onRemove" multiple :on-change="onChange" :limit="limit"
-        :file-list="fileList" :auto-upload="false" accept="*">
+        :before-remove="beforeRemove" :on-remove="onRemove" :auto-upload="true" multiple :on-change="onChange" :limit="limit"
+        :file-list="fileList" accept="*">
         <div style="text-align: left;">
           <el-button size="small" icon="el-icon-upload" type="primary" @click="submitUpload">点击上传</el-button>
           <div slot="tip" class="el-upload__tip">
@@ -19,7 +19,7 @@
       <div v-for="(file, index) in fileList" :key="index" class="file-item">
         <div class="file-info">
 
-       <!-- <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
+          <!-- <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
           <el-button-group>
             <el-button size="mini" type="text" @click="beforeRemove">
               <i class="el-icon-delete" />
@@ -28,7 +28,7 @@
 
           <i v-if="isImageFile(file.name)" class="el-icon-picture-outline mr-2" />
           <i v-else class="el-icon-document-outline mr-2" />
-          <span class="file-name">{{ file.name  || file}}</span>
+          <span class="file-name">{{ file.name || file }}</span>
 
           <!-- <el-button-group>
             <el-button size="mini" type="text" @click="handlePreview(file)">
@@ -146,13 +146,17 @@ export default {
 
     onChange(file, fileList) {
       this.fileList = fileList
-      console.log(fileList,'=====fileList')
+      // 选取文件后立即上传
+      const files = this.fileList.filter(f => !f.url && f.status !== 'success' && f.raw).map(f => f.raw);
+      if (files.length) {
+        this.batchUploadFiles(files);
+      }
     },
 
     // 批量上传入口
     submitUpload() {
+      // 保留按钮上传逻辑（可选）
       if (!this.$refs.uploadImage) return;
-      // 获取所有待上传的文件（未上传的）
       const files = this.fileList.filter(f => !f.url && f.status !== 'success' && f.raw).map(f => f.raw);
       if (!files.length) {
         this.$message.warning('请先选择未上传的文件');
