@@ -1,108 +1,116 @@
 <template>
-  <div class="app-container">
-    <!-- Tab页签 -->
-    <el-tabs v-model="activeTab" class="acceptance-tabs" @tab-click="handleTabClick">
-      <el-tab-pane label="全部" name="all" />
-      <el-tab-pane label="待审核" name="pending" />
-      <el-tab-pane label="已完成" name="completed" />
-      <el-tab-pane label="审核驳回" name="rejected" />
-    </el-tabs>
+  <div class="container">
+    <div class="padding-form">
+      <!-- Tab页签 -->
+      <el-tabs v-model="activeTab" class="acceptance-tabs" @tab-click="handleTabClick">
+        <el-tab-pane label="全部" name="all" />
+        <el-tab-pane label="待审核" name="pending" />
+        <el-tab-pane label="已完成" name="completed" />
+        <el-tab-pane label="审核驳回" name="rejected" />
+      </el-tabs>
 
-    <!-- 搜索组件 -->
-    <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="80px">
-      <el-form-item label="客户名称:" prop="companyId">
-        <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input">
-          <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="结算状态:" prop="discountStatus">
-        <el-select v-model="queryParams.discountStatus" placeholder="全部" clearable style="width: 150px">
-          <el-option label="全部" value="" />
-          <el-option label="已结算" value="1" />
-          <el-option label="未结算" value="0" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <!-- 表格上方按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button v-hasPermi="['finance:acceptance:add']" type="primary" plain icon="el-icon-plus" size="mini"
-          @click="handleAdd">新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button v-hasPermi="['finance:acceptance:export']" type="warning" plain icon="el-icon-download" size="mini"
-          @click="handleExport">导出</el-button>
-      </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
-
-    <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户名称" align="center" prop="companyName" />
-      <el-table-column label="本方公司" align="center" prop="deptName" />
-      <el-table-column label="审核状态" align="center" prop="auditStatus">
-        <template slot-scope="scope">
-          <!-- 1-待审核 2-审核通过 3-审核驳回 -->
-          <span v-if="scope.row.auditStatus === 1" class="primary">待审核</span>
-          <span v-if="scope.row.auditStatus === 2" class="success">审核通过</span>
-          <span v-if="scope.row.auditStatus === 3" class="danger">审核驳回</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="承兑贴息金额" align="center" prop="discountAmount" />
-      <el-table-column label="备注" align="center" prop="remarks" :show-overflow-tooltip="true" />
-      <el-table-column label="结算状态" align="center" prop="discountStatus">
-        <template slot-scope="scope">
-          <!-- 0-未结算 1-已结算 -->
-          <span v-if="scope.row.discountStatus === 0" class="danger">未结算</span>
-          <span v-if="scope.row.discountStatus === 1" class="success">已结算</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建人" align="center" prop="createByName" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="审批人" align="center" prop="auditorName" />
-      <el-table-column label="审批时间" align="center" prop="auditDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button v-hasPermi="['finance:acceptance:query']" size="mini" type="text" icon="el-icon-view"
-            @click="handleView(scope.row)">查看</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <!-- 分页组件 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-      @pagination="getList" />
-
-    <!-- 新增承兑贴息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="本方公司" prop="deptId">
-          <el-select v-model="form.deptId" placeholder="请选择" class="form-input" clearable>
-            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="客户" prop="companyId">
-          <el-select v-model="form.companyId" placeholder="请选择" class="form-input">
+      <!-- 搜索组件 -->
+      <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="80px">
+        <el-form-item label="客户名称:" prop="companyId">
+          <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
             </el-option>
           </el-select>
         </el-form-item>
+        <el-form-item label="结算状态:" prop="discountStatus">
+          <el-select v-model="queryParams.discountStatus" class="form-input" placeholder="全部" clearable>
+            <el-option label="全部" value="" />
+            <el-option label="已结算" value="1" />
+            <el-option label="未结算" value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <!-- 表格上方按钮 -->
+    <div class="form-function">
+      <el-button v-hasPermi="['finance:acceptance:add']" type="primary" plain icon="el-icon-plus" class="form-btn"
+        size="mini" @click="handleAdd('add', '')">新增</el-button>
+      <el-button v-hasPermi="['finance:acceptance:export']" type="warning" plain icon="el-icon-download"
+        class="form-btn" size="mini" @click="handleExport">导出</el-button>
+    </div>
+
+    <!-- 数据表格 -->
+    <div class="form-table">
+      <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
+        <el-table-column label="审核状态" align="center" prop="auditStatus">
+          <template slot-scope="scope">
+            <!-- 1-待审核 2-审核通过 3-审核驳回 -->
+            <span v-if="scope.row.auditStatus === 1" class="primary">待审核</span>
+            <span v-if="scope.row.auditStatus === 2" class="success">审核通过</span>
+            <span v-if="scope.row.auditStatus === 3" class="danger">审核驳回</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="承兑贴息金额" align="center" prop="discountAmount" width="150" />
+        <el-table-column label="备注" align="center" prop="remarks" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="结算状态" align="center" prop="discountStatus">
+          <template slot-scope="scope">
+            <span v-if="scope.row.discountStatus === 0" class="danger">未结算</span>
+            <span v-if="scope.row.discountStatus === 1" class="success">已结算</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建人" align="center" prop="createByName" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="审批人" align="center" prop="auditorName" />
+        <el-table-column label="审批时间" align="center" prop="auditDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button v-hasPermi="['finance:acceptance:query']" size="mini" type="text" icon="el-icon-view"
+              @click="handleAdd('check', scope.row)">查看</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页组件 -->
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
+
+    <!-- 新增承兑贴息对话框 -->
+    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body :before-close="handleClose">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="本方公司" prop="deptId">
+              <el-select v-model="form.deptId" :disabled="isType === 'check'" placeholder="请选择" style='width: 100%'
+                clearable>
+                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                  :value="item.deptId" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="客户" prop="companyId">
+              <el-select v-model="form.companyId" :disabled="isType === 'check'" placeholder="请选择" style='width: 100%'>
+                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
 
         <!-- 客户信息提示区域 -->
         <div v-if="form.customerName" style="display: flex; justify-content: right; width: 100%">
@@ -146,34 +154,51 @@
           </div>
         </div>
 
-        <el-form-item label="承兑贴息金额" prop="discountAmount">
-          <el-input v-model="form.discountAmount" placeholder="请输入承兑贴息金额" style="width: 100%" />
-        </el-form-item>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="承兑贴息金额" prop="discountAmount">
+              <el-input v-model="form.discountAmount" :disabled="isType === 'check'" placeholder="请输入"
+                style="width: 100%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
 
-        <el-form-item label="备注" prop="remarks">
-          <el-input v-model="form.remarks" type="textarea" placeholder="请输入备注" :rows="3" style="width: 100%" />
-        </el-form-item>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remarks">
+              <el-input v-model="form.remarks" :disabled="isType === 'check'" type="textarea" placeholder="请输入"
+                :rows="3" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
 
-        <el-form-item label="附件" prop="attachmentIds">
-          <single-upload v-model="form.attachmentIds" accept=".jpg,.jpeg,.png,.pdf" />
-        </el-form-item>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="附件" prop="attachmentIds">
+              <div :class="{ 'disabled-upload': isType === 'check' }">
+                <multiple-upload v-model="form.attachmentIds" />
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
       </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+      <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
+        <el-button type="primary" @click="submitForm" class="form-btn">确 定</el-button>
+        <el-button @click="handleClose" class="form-btn">取 消</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
-import SingleUpload from '@/components/upload/index.vue'
 export default {
   name: "Acceptance",
   components: {
-    SingleUpload
+    MultipleUpload
   },
   data() {
     return {
@@ -199,23 +224,6 @@ export default {
       activeTab: "all",
       // 客户选项
       customerOptions: [],
-      // 本方公司选项
-      ourCompanyOptions: [
-        { value: "公司A", label: "本公司A" },
-        { value: "公司B", label: "本公司B" },
-        { value: "公司C", label: "本公司C" },
-      ],
-      // 审核状态选项
-      auditStatusOptions: [
-        { dictValue: "pending", dictLabel: "待审核" },
-        { dictValue: "completed", dictLabel: "已完成" },
-        { dictValue: "rejected", dictLabel: "审核驳回" },
-      ],
-      // 结算状态选项
-      settlementStatusOptions: [
-        { dictValue: "0", dictLabel: "未结算" },
-        { dictValue: "1", dictLabel: "已结算" },
-      ],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -226,18 +234,24 @@ export default {
       },
       companyOptions: [],
       // 表单参数
-      form: {},
+      form: {
+        deptId: null,
+        companyId: null,
+        discountAmount: null,
+        remarks: '',
+        attachmentIds: [],
+      },
       // 客户信息
       customerInfo: {},
       // 文件列表
       fileList: [],
       // 表单校验
       rules: {
-        ourCompany: [
-          { required: true, message: "本方公司不能为空", trigger: "change" },
+        deptId: [
+          { required: true, message: "请选择本方公司", trigger: "change" },
         ],
-        customerName: [
-          { required: true, message: "客户不能为空", trigger: "change" },
+        companyId: [
+          { required: true, message: "请选择客户", trigger: "change" },
         ],
         discountAmount: [
           { required: true, message: "承兑贴息金额不能为空", trigger: "blur" },
@@ -248,6 +262,8 @@ export default {
           },
         ],
       },
+      isType: '',
+      isRowData: {},
     };
   },
   created() {
@@ -297,7 +313,6 @@ export default {
         this.queryParams.auditStatus = 3
       }
       console.log(tab.name, '========标签页切换', this.queryParams.auditStatus)
-
       this.getList();
     },
     /** 搜索按钮操作 */
@@ -316,16 +331,19 @@ export default {
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
+    handleAdd(type, row) {
+      console.log(type, row, '========新增')
+      this.isType = type;
+      this.isRowData = row;
+      if (type === 'add') {
+        this.title = '新增承兑贴息';
+      } else if (type === 'check') {
+        this.form = row
+        this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
+        // console.log(this.form, '========查看')
+        this.title = '查看';
+      }
       this.open = true;
-      this.title = "新增承兑贴息";
-    },
-    /** 查看按钮操作 */
-    handleView(row) {
-      const id = row.id;
-      this.$router.push("/finance/acceptance/detail/" + id);
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -337,70 +355,38 @@ export default {
         `acceptance_${new Date().getTime()}.xlsx`
       );
     },
-    /** 客户选择变化 */
-    handleCustomerChange(customerName) {
-      if (customerName) {
-        // 模拟根据客户名称获取客户信息
-        this.getCustomerInfo(customerName);
-      } else {
-        this.customerInfo = {};
-      }
-    },
-    /** 获取客户信息 */
-    getCustomerInfo(customerName) {
-      // 模拟API调用，实际项目中需要调用真实接口
-      setTimeout(() => {
-        this.customerInfo = {
-          orderedNotShipped: "2,000.00",
-          shippedNotSettled: "2,000.00",
-          settled: "2,000.00",
-          accountPeriod: "30",
-          invoiced: "1,000.00",
-          notInvoiced: "1,000.00",
-          received: "3,020,900.00",
-          receivable: "830,100.00",
-          creditLimit: "30,000.00",
-        };
-      }, 300);
-    },
-    /** 表单重置 */
-    reset() {
-      this.form = {
-        ourCompany: null,
-        customerName: null,
-        discountAmount: null,
-        remark: null,
-      };
-      this.customerInfo = {};
-      this.fileList = [];
-      this.resetForm("form");
-    },
-    /** 取消按钮 */
-    cancel() {
+    handleClose() {
       this.open = false;
-      this.reset();
+      this.form = {
+        deptId: null,
+        companyId: null,
+        discountAmount: null,
+        remarks: '',
+        attachmentIds: [],
+      };
+      this.$refs.form.resetFields();
     },
     /** 提交表单 */
     submitForm() {
-      // this.$refs["form"].validate((valid) => {
-      //   if (valid) {
-      let params = {
-        deptId: this.form.deptId,
-        companyId: this.form.companyId,
-        discountAmount: this.form.discountAmount,
-        remarks: this.form.remarks,
-        attachmentIds: this.form.attachmentIds,
-      }
-      addFinanceAcceptanceDiscount(params).then(res => {
-        console.log(res, '========新增承兑贴息')
-        if (res.code == 200) {
-          this.$modal.msgSuccess("新增成功");
-          this.open = false;
-          this.getList();
+      this.$refs["form"].validate((valid) => {
+        if (valid) {
+          let params = {
+            deptId: this.form.deptId,
+            companyId: this.form.companyId,
+            discountAmount: this.form.discountAmount,
+            remarks: this.form.remarks,
+            attachmentIds: this.form.attachmentIds ? this.form.attachmentIds.join(',') : '',
+          }
+          addFinanceAcceptanceDiscount(params).then(res => {
+            console.log(res, '========新增承兑贴息')
+            if (res.code == 200) {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            }
+          })
         }
-      })
-      //   }
-      // });
+      });
     },
     /** 文件上传相关方法 */
     handleRemove(file, fileList) {
@@ -426,6 +412,17 @@ export default {
 .acceptance-tabs {
   margin-bottom: 20px;
 }
+
+.disabled-upload {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+
+.dialog-footer {
+  text-align: center;
+}
+
 
 .customer-info-panel {
   background-color: #f0f0f0;

@@ -378,27 +378,27 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      // this.$refs['form'].validate(valid => {
-      //   if (valid) {
-      let params = {
-        deptId: this.form.deptId,
-        companyId: this.form.companyId,
-        rebateAmount: Number(this.form.rebateAmount),
-        rebateMonth: this.form.rebateMonth,
-        remarks: this.form.remarks,
-        attachmentIds: this.form.attachmentIds,
-      }
-      addFinanceRebate(params).then(res => {
-        console.log(res, '========新增返利')
-        if (res.code == 200) {
-          // 新增逻辑
-          this.$message.success('新增成功');
-          this.open = false;
-          this.getList();
+      this.$refs['form'].validate(valid => {
+        if (valid) {
+          let params = {
+            deptId: this.form.deptId,
+            companyId: this.form.companyId,
+            rebateAmount: Number(this.form.rebateAmount),
+            rebateMonth: this.form.rebateMonth,
+            remarks: this.form.remarks,
+            attachmentIds: this.form.attachmentIds,
+          }
+          addFinanceRebate(params).then(res => {
+            console.log(res, '========新增返利')
+            if (res.code == 200) {
+              // 新增逻辑
+              this.$message.success('新增成功');
+              this.open = false;
+              this.getList();
+            }
+          })
         }
-      })
-      //   }
-      // });
+      });
     },
     /** 查看按钮操作 */
     handleView(row) {
