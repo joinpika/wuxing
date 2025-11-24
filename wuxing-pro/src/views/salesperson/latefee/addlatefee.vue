@@ -141,9 +141,7 @@
 
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
-import { listOurCompanyAll } from "@/api/bus/index.js";
-import { listCustomerAll } from '@/api/bus/index.js'
-import { listSalesmanByName } from '@/api/bus/index.js'
+import { listCustomerAll, listOurCompanyAll, listSalesmanByName } from '@/api/bus/index.js'
 import { listLateFeeDetail, addSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
 
 export default {
@@ -223,9 +221,9 @@ export default {
     // 获取本方公司选项
     getOurCompanyOptions() {
       listOurCompanyAll()
-        .then((response) => {
-          if (response.code === 200) {
-            this.ourCompanyOptions = response.data.map((item) => ({
+        .then((res) => {
+          if (res.code === 200) {
+            this.ourCompanyOptions = res.data.map((item) => ({
               label: item.deptName,
               value: item.deptId,
             }));
@@ -325,8 +323,7 @@ export default {
               this.handleClose();
             }
           })
-        }
-        else {
+        } else {
           this.$message.error("请完善必填信息");
         }
       });

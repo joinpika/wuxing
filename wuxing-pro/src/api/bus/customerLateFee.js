@@ -42,3 +42,13 @@ export function delCustomerLateFee(id) {
     method: 'delete'
   })
 }
+
+
+// 客户滞纳金明细
+export function listCustomerFeeDetail(query) {
+  return request({
+    url: '/bus/customerLateFeeDetail/unregistered',
+    method: 'get',
+    params: query
+  })
+}

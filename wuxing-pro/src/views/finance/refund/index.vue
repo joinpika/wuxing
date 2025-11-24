@@ -1,131 +1,74 @@
 <template>
-  <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="项目名称" prop="projectName">
-        <el-select
-          v-model="queryParams.projectName"
-          placeholder="请选择项目名称"
-          clearable
-          style="width: 200px"
-        >
-          <el-option
-            v-for="item in projectOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="时间段" prop="timeRange">
-        <el-select
-          v-model="queryParams.timeRange"
-          placeholder="请选择时间段"
-          clearable
-          style="width: 200px"
-        >
-          <el-option
-            v-for="item in timeRangeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+  <div class="container">
+    <div class="form-head mb-10">
+      <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" :label-width="labelWidth">
+        <el-form-item label="项目名称:" prop="projectName">
+          <el-select v-model="queryParams.projectName" placeholder="请选择项目名称" clearable class="form-input">
+            <el-option v-for="item in projectOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="时间段:" prop="timeRange">
+          <el-date-picker v-model="dateBackRange" class="form-input" value-format="yyyy-MM-dd HH:mm:ss" type="daterange"
+            range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
+            :default-time="['00:00:00', '23:59:59']"></el-date-picker>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['finance:refund:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['finance:refund:export']"
-        >导出</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="el-icon-upload2"
-          size="mini"
-          @click="handleImport"
-          v-hasPermi="['finance:refund:import']"
-        >导入</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+    <div class="form-function btn-group">
+      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini" @click="handleAdd"
+        v-hasPermi="['finance:refund:add']">新增</el-button>
+      <el-button type="success" plain icon="el-icon-download" class="form-btn" size="mini" @click="handleExport"
+        v-hasPermi="['finance:refund:export']">导出</el-button>
+      <el-button type="info" plain icon="el-icon-upload2" size="mini" class="form-btn" @click="handleImport"
+        v-hasPermi="['finance:refund:import']">导入</el-button>
+    </div>
 
-    <el-table v-loading="loading" :data="refundList">
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="本方公司" align="center" prop="companyName" />
-      <el-table-column label="退款金额" align="center" prop="refundAmount">
-        <template slot-scope="scope">
-          <span>{{ formatAmount(scope.row.refundAmount) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus">
-        <template slot-scope="scope">
-          <el-tag
-            :type="getApprovalStatusType(scope.row.approvalStatus)"
-            effect="plain"
-          >
-            {{ getApprovalStatusText(scope.row.approvalStatus) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="退款状态" align="center" prop="refundStatus">
-        <template slot-scope="scope">
-          <el-tag
-            :type="getRefundStatusType(scope.row.refundStatus)"
-            effect="plain"
-          >
-            {{ getRefundStatusText(scope.row.refundStatus) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建人" align="center" prop="createdBy" />
-      <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createdTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-view"
-            @click="handleView(scope.row)"
-            v-hasPermi="['finance:refund:view']"
-          >查看</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <div class="form-table">
+      <el-table v-loading="loading" :data="refundList" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column label="客户名称" align="center" prop="customerName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="退款金额" align="center" prop="totalReturnAmount">
+          <template slot-scope="scope">
+            <span>{{ formatAmount(scope.row.totalReturnAmount) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
+        <el-table-column label="审批状态" align="center" prop="auditStatus">
+          <template slot-scope="scope">
+           <!-- 1-待审核 2-审核通过 3-审核驳回 -->
+            <span v-if="scope.row.auditStatus === 1">待审核</span>
+            <span v-else-if="scope.row.auditStatus === 2">审核通过</span>
+            <span v-else-if="scope.row.auditStatus === 3">审核驳回</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="退款状态" align="center" prop="">
+          <template slot-scope="scope">
+            <!-- <el-tag :type="getRefundStatusType(scope.row.refundStatus)" effect="plain">
+              {{ getRefundStatusText(scope.row.refundStatus) }}
+            </el-tag> -->
+          </template>
+        </el-table-column>
+        <el-table-column label="创建人" align="center" prop="createdBy" />
+        <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createdTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)"
+              v-hasPermi="['finance:refund:view']">查看</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
   </div>
 </template>
 
@@ -136,6 +79,7 @@ export default {
     return {
       // 遮罩层
       loading: true,
+      labelWidth: '120px',
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -144,6 +88,7 @@ export default {
       refundList: [],
       // 项目选项
       projectOptions: [],
+      dateBackRange: [],
       // 时间段选项
       timeRangeOptions: [
         { value: "today", label: "今天" },
@@ -261,15 +206,6 @@ export default {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }).format(amount);
-    },
-    /** 获取审批状态类型 */
-    getApprovalStatusType(status) {
-      const statusMap = {
-        "pending": "warning",
-        "approved": "success",
-        "rejected": "danger"
-      };
-      return statusMap[status] || "info";
     },
     /** 获取审批状态文本 */
     getApprovalStatusText(status) {
