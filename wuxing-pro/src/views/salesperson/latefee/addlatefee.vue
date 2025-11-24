@@ -5,14 +5,14 @@
       <el-row>
         <el-col :span="12">
           <el-form-item label="本方公司:" prop="deptId" required>
-            <el-select v-model="form.deptId" placeholder="请选择" style="width: 100%">
+            <el-select v-model="form.deptId" placeholder="请选择" style="width: 100%" :disabled="isType === 'check'">
               <el-option v-for="item in ourCompanyOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="客户:" prop="companyId" required>
-            <el-select v-model="form.companyId" placeholder="请选择" style="width: 100%">
+            <el-select v-model="form.companyId" placeholder="请选择" style="width: 100%" :disabled="isType === 'check'">
               <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
               </el-option>
             </el-select>
@@ -44,7 +44,9 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="业务员:" prop="salesmanId">
-            <el-select v-model="form.salesmanId" placeholder="请输入查询" clearable style="width: 100%" filterable
+            <el-input v-if="isType === 'check'" v-model="isRowData.salesmanName" disabled placeholder="请输入"
+              style="width: 100%" />
+            <el-select v-else v-model="form.salesmanId" placeholder="请输入查询" clearable style="width: 100%" filterable
               :remote="true" :remote-method="remoteUser" :loading="loadingUser" @change="onChange($event)">
               <el-option v-for="item in salesmanOptions" :key="item.userId" :label="item.nickName"
                 :value="item.userId" />
@@ -62,7 +64,8 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="滞纳金总额:" prop="lateFee">
-            <el-input v-model="form.lateFee" placeholder="请输入" style="width: 100%" disabled />
+            <el-input v-model="form.lateFee" :disabled="isType === 'check'" placeholder="请输入" style="width: 100%"
+              disabled />
           </el-form-item>
         </el-col>
       </el-row>
@@ -71,7 +74,8 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="备注:" prop="remarks">
-            <el-input v-model="form.remarks" type="textarea" placeholder="请输入" :rows="3" style="width: 100%" />
+            <el-input v-model="form.remarks" :disabled="isType === 'check'" type="textarea" placeholder="请输入" :rows="3"
+              style="width: 100%" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -80,7 +84,8 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="其他扣款:" prop="otherFee">
-            <el-input v-model="form.otherFee" placeholder="1,000.00" style="width: 100%" />
+            <el-input v-model="form.otherFee" :disabled="isType === 'check'" placeholder="请输入"
+              style="width: 100%" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -89,7 +94,9 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="附件:" prop="fileUrls">
-            <single-upload v-model="form.fileUrls" />
+            <div :class="{ 'disabled-upload': isType === 'check' }">
+              <single-upload v-model="form.fileUrls" />
+            </div>
           </el-form-item>
         </el-col>
       </el-row>
@@ -98,7 +105,7 @@
           <!-- 滞纳金明细表格 -->
           <div class="detail-section">
             <h4>滞纳金明细</h4>
-            <el-table :data="detailList" border style="width: 100%">
+            <el-table :data="detailList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
               <el-table-column prop="projectName" label="项目名称" align="center" />
               <el-table-column prop="salesOrderNo" label="销售订单编号" align="center" />
               <el-table-column prop="salesOrderTime" label="下单日期" align="center" />
@@ -145,12 +152,6 @@ export default {
   components: {
     SingleUpload
   },
-  props: {
-    visible: {
-      type: Boolean,
-      default: false,
-    },
-  },
   data() {
     return {
       dialogVisible: false,
@@ -181,16 +182,47 @@ export default {
           { required: true, message: "请输入滞纳金总额", trigger: "blur" },
         ],
       },
-      detailList: [],
+      detailList: [
+        {
+          projectName: '项目1',
+          salesOrderNo: 'SO20231001',
+          salesOrderTime: '2023-10-01',
+          empInterestRuleType: 1,
+          empInterestRate: '0.05',
+          deductionAmount: '1000',
+        },
+        {
+          projectName: '项目2',
+          salesOrderNo: 'SO20231002',
+          salesOrderTime: '2023-10-02',
+          empInterestRuleType: 2,
+          empInterestRate: '100',
+          deductionAmount: '2000',
+        }
+      ],
       salesmanOptions: [],
+      isType: '',
+      isRowData: {},
     };
   },
   created() {
     this.getOurCompanyOptions();
     this.getCustomerList()
-    this.getLatefeeDetail()
+    console.log(this.isCheck, '========isCheck')
   },
   methods: {
+    getInit(type, row) {
+      console.log(type, row, '========type,row')
+      this.isType = type
+      this.isRowData = row
+      if (type === 'check') {
+        this.form = row
+        this.getLatefeeDetail()
+      } else {
+        this.resetForm()
+      }
+      this.dialogVisible = true
+    },
     // 获取本方公司选项
     getOurCompanyOptions() {
       listOurCompanyAll()
@@ -268,41 +300,53 @@ export default {
     },
     handleClose() {
       this.dialogVisible = false;
+      this.isType = '';
+      this.isRowData = {};
       this.resetForm();
     },
     handleSubmit() {
       // this.$refs.form.validate((valid) => {
       //   if (valid) {
-          let params = {
-            details: this.detailList,
-            lateFee: {
-              deptId: this.form.deptId,
-              companyId: this.form.companyId,
-              salesmanId: this.form.salesmanId,
-              lateFee: 1000,   // 明细滞纳金金额总和
-              remarks: this.form.remarks,
-              otherFee: this.form.otherFee,
-              fileUrls: this.form.fileUrls,
-            }
-          }
-          addSalesmanLateFee(params).then(res => {
-            // console.log(res, '========滞纳金明细')
-            if (res.code == 200) {
-              // this.detailList = res.data
-              // 提交逻辑
-              this.$message.success("提交成功");
-              this.$emit("success");
-              this.handleClose();
-            }
-          })
-        // } 
-        // else {
-        //   this.$message.error("请完善必填信息");
-        // }
+      let params = {
+        details: this.detailList,
+        lateFee: {
+          deptId: this.form.deptId,
+          companyId: this.form.companyId,
+          salesmanId: this.form.salesmanId,
+          lateFee: 1000,   // 明细滞纳金金额总和
+          remarks: this.form.remarks,
+          otherFee: this.form.otherFee,
+          fileUrls: this.form.fileUrls,
+        }
+      }
+      addSalesmanLateFee(params).then(res => {
+        // console.log(res, '========滞纳金明细')
+        if (res.code == 200) {
+          // this.detailList = res.data
+          // 提交逻辑
+          this.$message.success("提交成功");
+          this.$emit("success");
+          this.handleClose();
+        }
+      })
+      // } 
+      // else {
+      //   this.$message.error("请完善必填信息");
+      // }
       // });
     },
     resetForm() {
-      this.$refs.form && this.$refs.form.resetFields();
+      // this.$refs.form.resetFields();
+      this.form = {
+        deptId: null,
+        companyId: null,
+        salesmanId: null,
+        deptName: '',
+        lateFee: null,
+        remarks: '',
+        otherFee: null,
+        fileUrls: '',
+      }
     },
   },
 };
@@ -316,6 +360,11 @@ export default {
   padding: 15px;
   margin: 15px 0;
   border-radius: 4px;
+}
+
+.disabled-upload {
+  pointer-events: none;
+  opacity: 0.6;
 }
 
 .amount-label {

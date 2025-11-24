@@ -11,8 +11,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="审核状态:" prop="auditStatus">
-          <el-select v-model="queryParams.auditStatus" class="form-input" placeholder="全部" clearable
-            >
+          <el-select v-model="queryParams.auditStatus" class="form-input" placeholder="全部" clearable>
             <el-option label="全部" value="" />
             <el-option label="待审核" :value="1" />
             <el-option label="审核通过" :value="2" />
@@ -20,8 +19,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="结算状态:" prop="settleStatus">
-          <el-select v-model="queryParams.settleStatus" class="form-input" placeholder="全部" clearable
-            >
+          <el-select v-model="queryParams.settleStatus" class="form-input" placeholder="全部" clearable>
             <el-option label="全部" value="" />
             <el-option label="未结算" :value="0" />
             <el-option label="已结算" :value="1" />
@@ -37,7 +35,8 @@
 
     <!-- 操作按钮 -->
     <div class="form-function btn-group">
-      <el-button type="primary" plain icon="el-icon-plus" size="mini" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" plain icon="el-icon-plus" size="mini" class="form-btn"
+        @click="handleAdd('add', '')">新增</el-button>
       <el-button type="success" plain icon="el-icon-download" size="mini" class="form-btn"
         @click="handleExport">导出</el-button>
     </div>
@@ -48,7 +47,7 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="120" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column label="业务员名称" align="center" prop="createdBy" width="120" />
         <el-table-column label="部门" align="center" prop="departmentName" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
@@ -76,25 +75,26 @@
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="审批人" align="center" prop="auditorName" />
-        <el-table-column label="审批时间" align="center" prop="auditDate" width="150">
+        <el-table-column label="审批人" align="center" prop="auditorName" width="120" />
+        <el-table-column label="审批时间" align="center" prop="auditDate" width="170">
           <template slot-scope="scope">
             <span>{{
               parseTime(scope.row.auditDate, "{y}-{m}-{d} {h}:{i}:{s}")
-              }}</span>
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
+            <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>
           </template>
         </el-table-column>
       </el-table>
+
+      <!-- 分页 -->
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
     </div>
 
-    <!-- 分页 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-      @pagination="getList" />
     <!-- 提示信息
     <div class="notice-area" style="margin-top: 20px; text-align: center; color: #f56c6c;">
       <p>已结算——业务员确认</p>
@@ -102,7 +102,7 @@
     </div> -->
 
     <!-- 新增滞纳金弹框 -->
-    <AddLatefeeDialog ref="addLateFeeRef" :visible.sync="openAddDialog" @success="getList" />
+    <AddLatefeeDialog ref="addLateFeeRef" @success="getList" />
   </div>
 </template>
 
@@ -191,9 +191,8 @@ export default {
       this.multiple = !selection.length;
     },
     /** 新增按钮操作 */
-    handleAdd() {
-        this.openAddDialog = true;
-      this.$refs.addLateFeeRef.dialogVisible = true;
+    handleAdd(type, row) {
+      this.$refs.addLateFeeRef.getInit(type, row);
     },
     /** 修改按钮操作 */
     handleExport() {
@@ -205,11 +204,6 @@ export default {
         `latefee_${new Date().getTime()}.xlsx`
       );
     },
-    /** 查看按钮操作 */
-    handleView(row) {
-      this.$message.info(`查看 ${row.companyName} 的详细信息`);
-    },
-
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
