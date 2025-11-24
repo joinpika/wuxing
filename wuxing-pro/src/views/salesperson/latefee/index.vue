@@ -154,7 +154,6 @@ export default {
   methods: {
     /** 查询滞纳金列表 */
     getList() {
-      // this.loading = true;
       let params = {
         pageNum: this.queryParams.pageNum,
         pageSize: this.queryParams.pageSize,
@@ -162,6 +161,7 @@ export default {
         auditStatus: this.queryParams.auditStatus,
         settleStatus: this.queryParams.settleStatus,
       }
+      this.loading = true;
       listSalesmanLateFee(params)
         .then((res) => {
           console.log(res, '========滞纳金列表')

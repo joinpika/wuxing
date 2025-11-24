@@ -19,7 +19,6 @@
           </el-form-item>
         </el-col>
       </el-row>
-
       <!-- 第三行：金额信息 -->
       <el-row class="amount-info">
         <el-col :span="6">
@@ -54,7 +53,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="部门:" prop="deptName" required>
+          <el-form-item label="部门:" prop="deptName">
             <el-input v-model="form.deptName" disabled placeholder="请输入部门" style="width: 100%" />
           </el-form-item>
         </el-col>
@@ -84,8 +83,7 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="其他扣款:" prop="otherFee">
-            <el-input v-model="form.otherFee" :disabled="isType === 'check'" placeholder="请输入"
-              style="width: 100%" />
+            <el-input v-model="form.otherFee" :disabled="isType === 'check'" placeholder="请输入" style="width: 100%" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -95,7 +93,7 @@
         <el-col :span="24">
           <el-form-item label="附件:" prop="fileUrls">
             <div :class="{ 'disabled-upload': isType === 'check' }">
-              <single-upload v-model="form.fileUrls" />
+              <multiple-upload v-model="form.fileUrls" />
             </div>
           </el-form-item>
         </el-col>
@@ -118,7 +116,8 @@
               <el-table-column prop="empInterestRate" label="利率" align="center" />
               <el-table-column prop="deductionAmount" label="滞纳金金额" align="center">
                 <template slot-scope="{ row }">
-                  <el-input v-model="row.deductionAmount" placeholder="请输入" style="width: 100%" />
+                  <el-input v-model="row.deductionAmount" @input="calculateTotalLateFee" placeholder="请输入"
+                    style="width: 100%" />
                 </template>
               </el-table-column>
               <el-table-column label="操作" align="center">
@@ -133,24 +132,24 @@
       </el-row>
     </el-form>
 
-    <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handleSubmit">提交</el-button>
-      <el-button @click="handleClose">取消</el-button>
+    <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
+      <el-button type="primary" class="form-btn" @click="handleSubmit">提交</el-button>
+      <el-button @click="handleClose" class="form-btn">取消</el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll } from "@/api/bus/index.js";
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listSalesmanByName } from '@/api/bus/index.js'
-import SingleUpload from '@/components/upload/index.vue'
 import { listLateFeeDetail, addSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
 
 export default {
   name: "AddLatefeeDialog",
   components: {
-    SingleUpload
+    MultipleUpload,
   },
   data() {
     return {
@@ -165,7 +164,7 @@ export default {
         lateFee: null,
         remarks: '',
         otherFee: null,
-        fileUrls: '',
+        fileUrls: [],
       },
       loadingUser: false,
       rules: {
@@ -182,24 +181,7 @@ export default {
           { required: true, message: "请输入滞纳金总额", trigger: "blur" },
         ],
       },
-      detailList: [
-        {
-          projectName: '项目1',
-          salesOrderNo: 'SO20231001',
-          salesOrderTime: '2023-10-01',
-          empInterestRuleType: 1,
-          empInterestRate: '0.05',
-          deductionAmount: '1000',
-        },
-        {
-          projectName: '项目2',
-          salesOrderNo: 'SO20231002',
-          salesOrderTime: '2023-10-02',
-          empInterestRuleType: 2,
-          empInterestRate: '100',
-          deductionAmount: '2000',
-        }
-      ],
+      detailList: [],
       salesmanOptions: [],
       isType: '',
       isRowData: {},
@@ -211,6 +193,19 @@ export default {
     console.log(this.isCheck, '========isCheck')
   },
   methods: {
+    // 计算滞纳金总额
+    calculateTotalLateFee() {
+      // 遍历明细列表，计算所有滞纳金金额的总和
+      const total = this.detailList.reduce((sum, item) => {
+        // 确保deductionAmount是数字
+        const amount = parseFloat(item.deductionAmount) || 0;
+        return sum + amount;
+      }, 0);
+
+      // 更新滞纳金总额
+      this.form.lateFee = total;
+    },
+
     getInit(type, row) {
       console.log(type, row, '========type,row')
       this.isType = type
@@ -220,6 +215,8 @@ export default {
         this.getLatefeeDetail()
       } else {
         this.resetForm()
+        // 初始化时计算一次滞纳金总额
+        this.calculateTotalLateFee()
       }
       this.dialogVisible = true
     },
@@ -258,6 +255,8 @@ export default {
         console.log(res, '========滞纳金明细')
         if (res.code == 200) {
           this.detailList = res.data
+          // 获取明细后重新计算滞纳金总额
+          this.calculateTotalLateFee()
         }
       })
     },
@@ -290,50 +289,47 @@ export default {
       this.form.salesmanId = $event
       this.getLatefeeDetail()
     },
-    handleCustomerChange(value) {
-      // 客户变更时的处理逻辑
-      console.log("客户变更:", value);
-    },
-
     handleDelete(index) {
       this.detailList.splice(index, 1);
+      // 删除明细后重新计算滞纳金总额
+      this.calculateTotalLateFee();
     },
     handleClose() {
       this.dialogVisible = false;
       this.isType = '';
       this.isRowData = {};
       this.resetForm();
+      this.$refs.form.resetFields();
     },
     handleSubmit() {
-      // this.$refs.form.validate((valid) => {
-      //   if (valid) {
-      let params = {
-        details: this.detailList,
-        lateFee: {
-          deptId: this.form.deptId,
-          companyId: this.form.companyId,
-          salesmanId: this.form.salesmanId,
-          lateFee: 1000,   // 明细滞纳金金额总和
-          remarks: this.form.remarks,
-          otherFee: this.form.otherFee,
-          fileUrls: this.form.fileUrls,
+      this.$refs.form.validate((valid) => {
+        if (valid) {
+          let params = {
+            details: this.detailList,
+            lateFee: {
+              deptId: this.form.deptId,
+              companyId: this.form.companyId,
+              salesmanId: this.form.salesmanId,
+              lateFee: this.form.lateFee,   // 明细滞纳金金额总和
+              remarks: this.form.remarks,
+              otherFee: this.form.otherFee,
+              fileUrls: this.form.fileUrls ? this.form.fileUrls.join(',') : '',
+            }
+          }
+          console.log(params, '========提交参数')
+          addSalesmanLateFee(params).then(res => {
+            // console.log(res, '========滞纳金明细')
+            if (res.code == 200) {
+              this.$message.success("提交成功");
+              this.$emit("success");
+              this.handleClose();
+            }
+          })
         }
-      }
-      addSalesmanLateFee(params).then(res => {
-        // console.log(res, '========滞纳金明细')
-        if (res.code == 200) {
-          // this.detailList = res.data
-          // 提交逻辑
-          this.$message.success("提交成功");
-          this.$emit("success");
-          this.handleClose();
+        else {
+          this.$message.error("请完善必填信息");
         }
-      })
-      // } 
-      // else {
-      //   this.$message.error("请完善必填信息");
-      // }
-      // });
+      });
     },
     resetForm() {
       // this.$refs.form.resetFields();
@@ -345,7 +341,7 @@ export default {
         lateFee: null,
         remarks: '',
         otherFee: null,
-        fileUrls: '',
+        fileUrls: [],
       }
     },
   },

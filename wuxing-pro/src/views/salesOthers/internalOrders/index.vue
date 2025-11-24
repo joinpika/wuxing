@@ -24,8 +24,8 @@
                         <el-input v-model="searchForm.contractNo" placeholder="请输入" class="form-input" />
                     </el-form-item>
                     <el-form-item label=" ">
-                        <el-button type="primary" @click="getList">查询</el-button>
-                        <el-button type="primary" @click="onReset">重置</el-button>
+                        <el-button icon="el-icon-search" type="primary" @click="getList">查询</el-button>
+                        <el-button icon="el-icon-refresh" @click="onReset">重置</el-button>
                     </el-form-item>
                 </el-form>
             </div>
@@ -105,4 +105,8 @@ export default {
     }
 }
 </script>
-<style scoped></style>
+<style scoped>
+.form-input {
+    width: 220px;
+}
+</style>
