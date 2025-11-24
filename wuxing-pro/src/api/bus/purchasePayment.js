@@ -60,3 +60,12 @@ export function addPurchasePaymentAdd(data) {
     data: data
   })
 }
+
+// 采购付款
+export function addPaymentAdd(data) {
+  return request({
+    url: '/bus/purchasePayment/confirm',
+    method: 'post',
+    data: data
+  })
+}

@@ -130,18 +130,14 @@ export default {
     }
   },
   created() {
-    console.log('info :>> ', this.info)
     this.getSupplierFinance(this.info.supplierId)
   },
   methods: {
     // 查询供应商财务信息
     getSupplierFinance(id) {
-      console.log('id :>> ', id)
       getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
-          console.log('供应商财务res :>> ', res)
           this.finaData = res.data.list[0] || {}
-          console.log('finaData :>> ', this.finaData)
         }
       })
     },

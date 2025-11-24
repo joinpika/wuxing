@@ -129,6 +129,7 @@
 
     <!-- 收票登记抽屉 -->
     <el-drawer
+      v-if="registerDrawer.visible"
       :title="registerDrawer.title"
       :visible.sync="registerDrawer.visible"
       direction="rtl"
@@ -165,7 +166,7 @@
 import ReceiptRegister from './register.vue'
 import ReceiptRecord from './record.vue'
 import { listOurCompanyAll } from '@/api/bus/index.js'
-import { listStatisticsInvoice } from '@/api/bus/purchaseInvoice.js'
+import { listStatisticsInvoice, listPurchaseInvoice } from '@/api/bus/purchaseInvoice.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
 
@@ -369,9 +370,27 @@ export default {
       this.registerDrawer.info = { ...row }
       this.registerDrawer.visible = true
     },
+    // 获取收票记录
+    getInvoiceList(params) {
+      return listPurchaseInvoice(params).then((res) => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
     /** 收票记录按钮操作 */
-    handleRecord(row) {
-      this.recordDrawer.info = { ...row }
+    async handleRecord(row) {
+      console.log('row :>> ', row)
+      // 获取收票记录
+      const params = {
+        deptId: row.deptId,
+        supplierId: row.supplierId
+      }
+      const invoiceList = await this.getInvoiceList(params)
+      console.log('invoiceList :>> ', invoiceList)
+      this.recordDrawer.info = { ...row,
+        invoiceList: invoiceList || []
+      }
       this.recordDrawer.visible = true
     },
     /** 收票登记抽屉关闭 */

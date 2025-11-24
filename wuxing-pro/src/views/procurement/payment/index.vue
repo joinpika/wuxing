@@ -135,7 +135,7 @@
         label="采购付款申请单号"
         align="center"
         prop="paymentApplicationNo"
-        width="180px"
+        width="210px"
       />
       <el-table-column label="审核状态" align="center" prop="auditStatus">
         <template slot-scope="scope">
@@ -210,6 +210,7 @@
             @click="handlePayment(scope.row)"
           >付款</el-button>
           <el-button
+            v-if="scope.row.paymentStatus === 1 && scope.row.auditStatus === 2"
             v-hasPermi="['procurement:payment:edit']"
             size="mini"
             type="text"
@@ -248,11 +249,12 @@
         <el-form-item label="本次申请金额：">
           <span>{{ formatAmount(paymentDialog.applyAmount) }}</span>
         </el-form-item>
+        <!-- :max="paymentDialog.applyAmount" -->
         <el-form-item label="本次付款金额：">
           <el-input-number
             v-model="paymentDialog.paymentAmount"
             :min="0"
-            :max="paymentDialog.applyAmount"
+            :max="2000"
             :precision="2"
             controls-position="right"
             style="width: 200px"
@@ -260,10 +262,10 @@
           <span style="margin-left: 10px">元</span>
         </el-form-item>
         <el-form-item label="上传回单1：" prop="receiptFiles1">
-          <multiple-upload v-model="paymentDialog.receiptFiles1"/>
-           <!-- <uploadnew v-model="paymentDialog.receiptFiles1" multiple key="receiptFiles1" :limit="100"/> -->
+          <multiple-upload v-model="paymentDialog.receiptFiles1" />
+          <!-- <uploadnew v-model="paymentDialog.receiptFiles1" multiple key="receiptFiles1" :limit="100"/> -->
         </el-form-item>
-        <el-form-item label="上传回单2：">
+        <!-- <el-form-item label="上传回单2：">
           <el-upload
             action="#"
             :file-list="paymentDialog.receiptFiles"
@@ -279,7 +281,7 @@
               支持上传jpg/png/pdf/doc/docx格式文件，单个文件不超过10MB
             </div>
           </el-upload>
-        </el-form-item>
+        </el-form-item> -->
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="paymentDialog.visible = false">取消</el-button>
@@ -298,16 +300,94 @@
         border
         style="width: 100%; margin-top: 15px"
       >
-        <el-table-column type="paymentTime" label="付款时间" align="center" />
+        <el-table-column type="paymentTime" label="付款时间" align="center">
+          <template slot-scope="scope">
+            <!-- <span>{{ parseTime(scope.row.paymentTime, "{y}-{m}-{d}") }}</span> -->
+            <span>{{ parseTime(scope.row.paymentTime, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="actualPaymentAmount" label="付款金额" align="center" />
         <el-table-column prop="payerAccountNo" label="付款账号" align="center" />
         <el-table-column prop="payeeAccountNo" label="收款账户" align="center" />
         <el-table-column prop="paymentResult" label="付款结果" align="center" />
         <el-table-column prop="receiptIds" label="回单" align="center" />
+        <el-table-column label="回单1" align="center">
+          <template slot-scope="scope">
+            <!-- 多图片地址用逗号分隔 -->
+            <div v-if="scope.row.receiptIds">
+              <a
+                v-for="(url, idx) in scope.row.receiptIds.split(',')"
+                :key="idx"
+                :href="url"
+                target="_blank"
+                style="color: #409EFF; margin-right: 6px;"
+              >查看</a>
+            </div>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="回单2" align="center">
+          <template slot-scope="scope">
+            <a
+              v-if="scope.row.receiptIds"
+              href="javascript:;"
+              style="color: #409EFF;"
+              @click="openPreview(scope.row.receiptIds)"
+            >查看</a>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="回单3" align="center" width="120">
+          <template slot-scope="scope">
+            <div v-if="scope.row.receiptIds">
+              <a
+                v-for="(url, idx) in scope.row.receiptIds.split(',')"
+                :key="idx"
+                :href="url"
+                target="_blank"
+                style="color: #409EFF; margin-right: 6px;"
+                @click.prevent="handleReceiptView(url, idx, scope.row.receiptIds.split(','))"
+              >
+                {{ getReceiptDisplayName(url, idx) }}
+              </a>
+            </div>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="processorName" label="处理人" align="center" />
       </el-table>
     </el-dialog>
 
+    <!-- 回单弹窗 -->
+    <el-dialog
+      title="回单预览"
+      :visible.sync="previewVisible"
+      width="600px"
+      append-to-body
+    >
+      <div v-if="previewList.length" style="text-align: center;">
+        <img
+          :src="previewList[previewIndex].url"
+          style="max-width: 100%; max-height: 60vh;"
+        >
+      </div>
+      <div v-else style="text-align: center; color: #909399;">
+        暂无回单图片
+      </div>
+
+      <div v-if="previewList.length" slot="footer" class="dialog-footer">
+        <el-button :disabled="previewIndex === 0" @click="previewIndex--">
+          上一张
+        </el-button>
+        <span>{{ previewIndex + 1 }} / {{ previewList.length }}</span>
+        <el-button
+          :disabled="previewIndex === previewList.length - 1"
+          @click="previewIndex++"
+        >
+          下一张
+        </el-button>
+      </div>
+    </el-dialog>
     <!-- 新增付款申请抽屉 -->
     <el-drawer
       :visible.sync="addPaymentDrawer.visible"
@@ -332,10 +412,10 @@
 
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
-import uploadnew from '@/components/upload/uploadnew.vue';
+import uploadnew from '@/components/upload/uploadnew.vue'
 import PaymentInfo from './paymentInfo.vue'
 import AddPaymentInfo from './addPaymentInfo.vue'
-import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPushPayment, addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
+import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPushPayment, addPaymentAdd, addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { getPurchasePaymentDetail } from '@/api/bus/busPurchasePaymentDetail.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
@@ -352,6 +432,10 @@ export default {
 
   data() {
     return {
+      previewVisible: false, // 预览弹窗
+      previewList: [], // 当前行图片数组
+      previewIndex: 0, // 当前显示第几张
+
       payDetail: [],
       // 付款详情对话框
       paymentDetailVisible: false,
@@ -434,12 +518,52 @@ export default {
     // this.getPurchasePaymentList()
   },
   methods: {
+    /** 获取回单显示名称 */
+    getReceiptDisplayName(url, index) {
+    // 根据文件类型显示不同的名称
+      const extension = url.split('.').pop().toLowerCase()
+      const fileTypes = {
+        'jpg': '图片',
+        'jpeg': '图片',
+        'png': '图片',
+        'pdf': 'PDF',
+        'doc': '文档',
+        'docx': '文档',
+        'xlsx': 'Excel',
+        'xls': 'Excel'
+      }
+      const typeName = fileTypes[extension] || '文件'
+      return `${typeName}${index + 1}`
+    },
+
+    /** 处理回单查看 */
+    handleReceiptView(url, index, allUrls) {
+      const extension = url.split('.').pop().toLowerCase()
+      const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
+
+      if (imageExtensions.includes(extension)) {
+      // 图片文件：使用预览功能
+        this.previewList = allUrls.map(url => ({ url }))
+        this.previewIndex = index
+        this.previewVisible = true
+      } else {
+      // 非图片文件：直接下载
+        window.open(url, '_blank')
+      }
+    },
+    openPreview(ids) {
+      if (!ids) return
+      const arr = ids.split(',').filter(Boolean)
+      if (!arr.length) return // 没有有效地址直接返回
+      this.previewList = arr.map(url => ({ url }))
+      this.previewIndex = 0
+      this.previewVisible = true
+    },
     // 付款记录
     handlePaymentDetails(row) {
-      console.log('row :>> ', row)
       this.paymentDetailVisible = true
       const param = {
-        supplierId: row.steelMillId
+        purchasePaymentId: row.id
       }
       this.getPurchasePaymentList(param)
     },
@@ -447,7 +571,6 @@ export default {
     getSupplierFinance(id) {
       return getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
-          console.log('供应商财务res :>> ', res)
           return res.data.list.length > 0 ? res.data.list[0] : []
         }
       })
@@ -460,10 +583,8 @@ export default {
     },
     // 详情审核通过
     handleDetailAgree(row) {
-      console.log('row :>> ', row)
       const params = { id: row, auditStatus: '2' }
       updatePurchasePayment(params).then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           this.$message.success('采购付款申请已审核通过')
           this.drawerVisible = false
@@ -480,7 +601,6 @@ export default {
     handleDetailReject(row) {
       const params = { id: row.id, auditStatus: '3' }
       updatePurchasePayment(params).then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           this.$message.success('采购付款申请已拒绝')
           this.drawerVisible = false
@@ -507,11 +627,11 @@ export default {
       })
     },
     // 获取采购付款记录列表
-    getPurchasePaymentList() {
-      listPurchasePaymentRecord().then(res => {
-        console.log('采购付款记录列表 :>> ', res)
+    getPurchasePaymentList(param) {
+      listPurchasePaymentRecord(param).then(res => {
         if (res.code === 200) {
           this.payDetail = res.rows
+          console.log('付款记录 :>> ', this.payDetail)
         }
       })
     },
@@ -543,7 +663,6 @@ export default {
       // 调用采购付款API获取数据
       listPurchasePayment(this.queryParams)
         .then((response) => {
-          console.log('采购付款申请response :>> ', response)
           this.paymentList = response.rows
           this.total = response.total
           this.loading = false
@@ -707,7 +826,6 @@ export default {
     // 付款产品明细
     getPurchaseDetailEcho(params) {
       return getPurchasePaymentDetail(params).then(res => {
-        console.log('付款产品明细 :>> ', res)
         return res.rows
       })
     },
@@ -715,19 +833,17 @@ export default {
     async handleView(row) {
       // 调用API获取详细数据
       const responseTwo = await this.getPurchaseDetailEcho(row.id)
-      console.log('responseTwo :>> ', responseTwo)
 
       this.currentDetail = {
         // ...response.data,
         ...row,
         item: responseTwo
       }
-      console.log('currentDetail :>> ', this.currentDetail)
       this.drawerVisible = true
     },
     /** 付款按钮操作 */
     handlePayment(row) {
-      console.log('付款id :>> ', row)
+      console.log('付款row :>> ', row)
       // const finance = await this.getSupplierFinance(row.steelMillId)
       // console.log('finance :>> ', finance)// 2. 必须为 true
       // 设置付款对话框数据
@@ -739,7 +855,6 @@ export default {
         receiptFiles: [],
         receiptFiles1: []
       }
-      console.log('this.paymentDialog :>> ', this.paymentDialog)
     },
     /** 查看附件按钮操作 */
     handleViewAttachment(row) {
@@ -787,15 +902,12 @@ export default {
         this.$modal.msgError('付款金额必须大于0')
         return
       }
-      console.log('this.paymentDialog.receiptFiles1 :>> ', this.paymentDialog.receiptFiles1)
-
       this.$modal
         .confirm('确认进行付款操作？')
         .then(() => {
           const params = {
             applyAmount: this.paymentDialog.applyAmount, // 本次付款金额
             receiptIds: this.paymentDialog.receiptFiles1.join(','), // 回单id数组
-            receiptIds2: this.paymentDialog.receiptFiles, // 回单id数组
             id: this.paymentDialog.id, // 采购付款申请单id
             paymentApplicationNo: this.paymentDialog.paymentApplicationNo, // 采购付款申请单编号
             steelMillId: this.paymentDialog.steelMillId, // 钢厂id
@@ -803,9 +915,7 @@ export default {
             publicAccount: this.paymentDialog.publicAccount, // 对公账户
             paymentStatus: 1// 付款状态
           }
-          console.log('修改params :>> ', params)
-          addPurchasePaymentAdd(params).then(res => {
-            console.log('res :>> ', res)
+          addPaymentAdd(params).then(res => {
             if (res.code === 200) {
               this.$modal.msgSuccess('付款成功')
 

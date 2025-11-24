@@ -74,3 +74,41 @@ export function listProductLength() {
     method: 'get'
   })
 }
+
+// 根据品种获取对应的材质列表
+export function listProductMaterList(query) {
+  return request({
+    url: '/bus/product/materials',
+    method: 'get',
+    params: query
+  })
+}
+
+// 根据品种材质获取规格列表
+export function listProductSpecificationList(query) {
+  return request({
+    url: '/bus/product/specification',
+    method: 'post',
+    data: query
+  })
+}
+
+// 根据品种材质规格获取米数列表
+
+export function listLengthList(query) {
+  return request({
+    url: '/bus/product/length',
+    method: 'post',
+    data: query
+  })
+}
+
+// 根据品种材质规格米数获取供应商列表
+export function listSupplierList(query) {
+  return request({
+    url: '/bus/product/supplier',
+    method: 'post',
+    data: query
+  })
+}
+

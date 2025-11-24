@@ -117,31 +117,24 @@ export default {
   },
   created() {
     // this.getSupplierOptions()
-    console.log('detailData :>> ', this.detailData)
     this.getSupplierFinance(this.detailData.steelMillId)
   },
   methods: {
     // 返回
     cancelEdit() {
-      console.log('点击返回 :>> ')
       this.$emit('close')
     },
     saveOrder() {
-      console.log('保存 :>> ')
-      console.log('this.detailData.id :>> ', this.detailData.id)
       this.$emit('aggree', this.detailData.id)
     },
     rejectOrder() {
-      console.log('拒绝 :>> ')
       this.$emit('reject', this.detailData.id)
     },
     // 查询供应商财务信息
     getSupplierFinance(id) {
       getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
-          console.log('供应商财务res :>> ', res)
           this.finaData = res.data.total
-          console.log('finaData :>> ', this.finaData)
         }
       })
     },

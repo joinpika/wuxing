@@ -98,8 +98,8 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="采购入库单" align="center" prop="inboundNo" width="180" />
-      <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
+      <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" />
+      <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
       <el-table-column label="供应商" align="center" prop="supplierName" />
       <el-table-column
         label="入库件数"
@@ -159,6 +159,7 @@
           :our-company-options="deptOptions"
           :supplier-options="supplierOptions"
           @close="addWarehousingDrawer.visible = false"
+          @success="handleAgree"
         />
       </div>
     </el-drawer>
@@ -243,6 +244,10 @@ export default {
     this.getSupplierOptions()
   },
   methods: {
+    handleAgree() {
+      this.addWarehousingDrawer.visible = false
+      this.getList()
+    },
     handleViewDrawerClose() {
       this.viewWarehousingDrawer.visible = false
     },
@@ -293,9 +298,7 @@ export default {
       this.loading = true
 
       listMainInboundList(this.queryParams).then(res => {
-        console.log('res :>> ', res)
         this.warehousingList = res.rows
-        console.log('warehousingList :>> ', this.warehousingList)
         this.total = this.warehousingList.length
         this.loading = false
       })
@@ -324,7 +327,6 @@ export default {
     // 查询采购入库详情
     getInboundList(id) {
       return listInboundList({ id }).then((res) => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           return res.rows
         }
@@ -332,10 +334,8 @@ export default {
     },
     /** 查看明细按钮操作 */
     async handleView(row) {
-      console.log('row :>> ', row)
       // 入库明细
       const productList = await this.getInboundList(row.id)
-      console.log('明细data :>> ', productList)
       // 查询产品明细
 
       // 模拟产品明细数据

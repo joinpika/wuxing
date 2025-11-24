@@ -60,3 +60,12 @@ export function listMainInboundList(query) {
     params: query
   })
 }
+
+// 新增采购入库
+export function addInbound(data) {
+  return request({
+    url: '/system/inbound',
+    method: 'post',
+    data: data
+  })
+}

@@ -9,16 +9,16 @@
           </div>
           <el-table :data="receiptList" border stripe>
             <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column label="收票登记编号" prop="receiptNo" align="center" />
+            <el-table-column label="收票登记编号" prop="invoiceReceiptNo" align="center" />
             <el-table-column label="本方公司" prop="deptName" align="center" />
             <el-table-column label="供应商" prop="supplierName" align="center" />
-            <el-table-column label="收票金额" prop="receiptAmount" align="center">
+            <el-table-column label="收票金额" prop="invoiceAmount" align="center">
               <template slot-scope="scope">
                 <span>{{ scope.row.receiptAmount || '0' }} 元</span>
               </template>
             </el-table-column>
-            <el-table-column label="创建人" prop="createdBy" align="center" />
-            <el-table-column label="收票时间" prop="receiptTime" align="center" />
+            <el-table-column label="创建人" prop="createBy" align="center" />
+            <el-table-column label="收票时间" prop="invoiceDate" align="center" />
             <el-table-column label="操作" width="100" align="center">
               <template slot-scope="scope">
                 <el-button type="text" size="small" @click="handleDetail(scope.row)">明细</el-button>
@@ -34,9 +34,9 @@
           <div slot="header" class="clearfix">
             <span>收票产品明细</span>
           </div>
-          
+
           <!-- 搜索组件 -->
-          <el-form :model="searchForm" ref="searchFormRef" :inline="true" class="search-form">
+          <el-form ref="searchFormRef" :model="searchForm" :inline="true" class="search-form">
             <el-form-item label="入库时间">
               <el-date-picker
                 v-model="searchForm.warehousingDateRange"
@@ -52,29 +52,33 @@
               <el-input v-model="searchForm.warehousingNo" placeholder="请输入入库单号" style="width: 180px;" />
             </el-form-item>
             <el-form-item label="产品名称">
-              <el-select v-model="searchForm.productName" placeholder="请选择产品名称" style="width: 180px;">
-                <el-option label="螺纹钢" value="螺纹钢" />
-                <el-option label="线材" value="线材" />
-                <el-option label="圆钢" value="圆钢" />
-                <el-option label="型钢" value="型钢" />
+              <el-select v-model="searchForm.productType" placeholder="请选择产品名称" style="width: 180px;">
+                <el-option
+                  v-for="item in productDataList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
-            <el-form-item label="品牌">
-              <el-select v-model="searchForm.brand" placeholder="请选择品牌" style="width: 180px;">
-                <el-option label="宝钢" value="宝钢" />
-                <el-option label="鞍钢" value="鞍钢" />
-                <el-option label="武钢" value="武钢" />
-                <el-option label="首钢" value="首钢" />
+            <el-form-item label="材质">
+              <el-select v-model="searchForm.material" placeholder="请选择材质" style="width: 180px;">
+                <el-option
+                  v-for="item in materialOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="规格">
               <el-select v-model="searchForm.specification" placeholder="请选择规格" style="width: 180px;">
-                <el-option label="Φ6.5" value="Φ6.5" />
-                <el-option label="Φ8" value="Φ8" />
-                <el-option label="Φ10" value="Φ10" />
-                <el-option label="Φ12" value="Φ12" />
-                <el-option label="Φ16" value="Φ16" />
-                <el-option label="Φ20" value="Φ20" />
+                <el-option
+                  v-for="item in specificationOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -82,26 +86,26 @@
               <el-button @click="handleReset">重置</el-button>
             </el-form-item>
           </el-form>
-          
+
           <!-- 表格 -->
-          <el-table :data="productDetailList" border stripe>
+          <el-table :data="pendingReceiptList" border stripe>
             <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column label="入库单编号" prop="warehousingNo" align="center" />
-            <el-table-column label="入库时间" prop="warehousingDate" align="center" />
+            <el-table-column label="入库单编号" prop="warehouseTransactionNo" align="center" />
+            <el-table-column label="入库时间" prop="createTime" align="center" />
             <el-table-column label="品种" prop="productType" align="center" />
             <el-table-column label="材质" prop="material" align="center" />
             <el-table-column label="规格" prop="specification" align="center" />
             <el-table-column label="米数" prop="length" align="center" />
-            <el-table-column label="钢厂" prop="steelMill" align="center" />
-            <el-table-column label="仓库" prop="warehouse" align="center" />
-            <el-table-column label="开票件数" prop="invoiceQuantity" align="center" />
+            <el-table-column label="钢厂" prop="steelMillName" align="center" />
+            <el-table-column label="仓库" prop="warehouseName" align="center" />
+            <el-table-column label="开票件数" prop="invoicePieces" align="center" />
             <el-table-column label="开票重量" prop="invoiceWeight" align="center" />
-            <el-table-column label="开票单价" prop="invoicePrice" align="center">
+            <el-table-column label="开票单价" prop="invoiceUnitPrice" align="center">
               <template slot-scope="scope">
                 <span>{{ scope.row.invoicePrice || '0' }} 元</span>
               </template>
             </el-table-column>
-            <el-table-column label="开票总金额" prop="invoiceTotalAmount" align="center">
+            <el-table-column label="开票总金额" prop="invoiceAmount" align="center">
               <template slot-scope="scope">
                 <span>{{ scope.row.invoiceTotalAmount || '0' }} 元</span>
               </template>
@@ -118,8 +122,11 @@
 </template>
 
 <script>
+import { listProductSpec, listProductType, listProductMaterial } from '@/api/bus/product.js'
+import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
+
 export default {
-  name: "ReceiptRecord",
+  name: 'ReceiptRecord',
   props: {
     info: {
       type: Object,
@@ -128,114 +135,172 @@ export default {
   },
   data() {
     return {
-      activeTab: "receiptList",
+      materialOptions: [],
+      pendingReceiptList: [],
+      specificationOptions: [],
+      productDataList: [],
+      activeTab: 'receiptList',
       // 搜索表单数据
       searchForm: {
         warehousingDateRange: [],
         warehousingNo: '',
-        productName: '',
-        brand: '',
+        productType: '',
+        material: '',
         specification: ''
       },
       // 收票记录列表数据
-      receiptList: [
-        {
-          receiptNo: "RP20240001",
-          deptName: "本公司A",
-          supplierName: "供应商A",
-          receiptAmount: "150000",
-          createdBy: "张三",
-          receiptTime: "2024-01-20 10:30:00"
-        },
-        {
-          receiptNo: "RP20240002",
-          deptName: "本公司B",
-          supplierName: "供应商B",
-          receiptAmount: "100000",
-          createdBy: "李四",
-          receiptTime: "2024-01-30 14:20:00"
-        }
-      ],
+      receiptList: this.info.invoiceList || [],
       // 收票产品明细数据
       productDetailList: [
         {
-          warehousingNo: "WH20240001",
-          warehousingDate: "2024-01-10",
-          productType: "螺纹钢",
-          material: "HRB400",
-          specification: "Φ12",
-          length: "12",
-          steelMill: "宝钢",
-          warehouse: "仓库A",
-          invoiceQuantity: "50",
-          invoiceWeight: "12.5",
-          invoicePrice: "4800",
-          invoiceTotalAmount: "60000"
+          warehousingNo: 'WH20240001',
+          warehousingDate: '2024-01-10',
+          productType: '螺纹钢',
+          material: 'HRB400',
+          specification: 'Φ12',
+          length: '12',
+          steelMill: '宝钢',
+          warehouse: '仓库A',
+          invoiceQuantity: '50',
+          invoiceWeight: '12.5',
+          invoicePrice: '4800',
+          invoiceTotalAmount: '60000'
         },
         {
-          warehousingNo: "WH20240002",
-          warehousingDate: "2024-01-12",
-          productType: "线材",
-          material: "Q235",
-          specification: "Φ6.5",
-          length: "6.5",
-          steelMill: "鞍钢",
-          warehouse: "仓库B",
-          invoiceQuantity: "30",
-          invoiceWeight: "7.8",
-          invoicePrice: "4500",
-          invoiceTotalAmount: "35100"
+          warehousingNo: 'WH20240002',
+          warehousingDate: '2024-01-12',
+          productType: '线材',
+          material: 'Q235',
+          specification: 'Φ6.5',
+          length: '6.5',
+          steelMill: '鞍钢',
+          warehouse: '仓库B',
+          invoiceQuantity: '30',
+          invoiceWeight: '7.8',
+          invoicePrice: '4500',
+          invoiceTotalAmount: '35100'
         },
         {
-          warehousingNo: "WH20240003",
-          warehousingDate: "2024-01-15",
-          productType: "圆钢",
-          material: "Q345",
-          specification: "Φ16",
-          length: "16",
-          steelMill: "武钢",
-          warehouse: "仓库C",
-          invoiceQuantity: "40",
-          invoiceWeight: "10.2",
-          invoicePrice: "5000",
-          invoiceTotalAmount: "51000"
+          warehousingNo: 'WH20240003',
+          warehousingDate: '2024-01-15',
+          productType: '圆钢',
+          material: 'Q345',
+          specification: 'Φ16',
+          length: '16',
+          steelMill: '武钢',
+          warehouse: '仓库C',
+          invoiceQuantity: '40',
+          invoiceWeight: '10.2',
+          invoicePrice: '5000',
+          invoiceTotalAmount: '51000'
         }
       ]
-    };
+    }
+  },
+  created() {
+    // this.getSupplierOptions()
+    console.log('info :>> ', this.info)
+    console.log('info :>> ', this.info.invoiceList)
+    // this.getInvoiceList()
+    this.getSpecification()
+
+    this.getPendingReceiptList()
   },
   methods: {
+    // 查询产品材质
+    getMaterial() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 获取待收票明细
+    getPendingReceiptList(paams) {
+      const params = {
+        deptId: this.info.deptId,
+        supplierId: this.info.supplierId
+      }
+      listPurchaseInvoiceDetail(params).then(res => {
+        console.log('收票明细 :>> ', res)
+        if (res.code === 200) {
+          this.pendingReceiptList = res.rows
+        }
+      })
+    },
+    // 查询产品品种
+    getProductType() {
+      listProductType().then(res => {
+        if (res.code === 200) {
+          this.productDataList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品规格
+    getSpecification() {
+      listProductSpec().then(res => {
+        if (res.code === 200) {
+          this.specificationOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 获取收票记录列表
+    // getInvoiceList() {
+    //   console.log('params :>> ', params)
+    //   return new Promise((resolve) => {
+    //     setTimeout(() => {
+    //       resolve([
+    //         {
+    //           invoiceNo: 'IN20240001',
+    //           invoiceType: '1',
+    //           invoiceAmount: '150000',
+    //           invoiceTime: '2024-01-20 10:30:00'
+    //         },
+    //       ])
+    //     })
+    //   })
+    // },
     getInvoiceTypeText(type) {
       const typeMap = {
-        "1": "增值税专用发票",
-        "2": "增值税普通发票",
-        "3": "电子发票"
-      };
-      return typeMap[type] || "-";
+        '1': '增值税专用发票',
+        '2': '增值税普通发票',
+        '3': '电子发票'
+      }
+      return typeMap[type] || '-'
     },
     // 查看明细
     handleDetail(row) {
       // 切换到产品明细tab页
-      this.activeTab = "productDetail";
+      this.activeTab = 'productDetail'
       // 这里可以根据收票登记编号筛选对应的产品明细
-      console.log("查看明细:", row);
+      console.log('查看明细:', row)
     },
     // 搜索
     handleSearch() {
-      console.log("搜索条件:", this.searchForm);
+      console.log('搜索条件:', this.searchForm)
       // 这里可以调用API进行搜索
       // 模拟搜索逻辑
-      this.$message.success("搜索成功");
+      this.$message.success('搜索成功')
     },
     // 重置
     handleReset() {
-      this.$refs.searchFormRef.resetFields();
-      this.searchForm.warehousingDateRange = [];
+      this.$refs.searchFormRef.resetFields()
+      this.searchForm.warehousingDateRange = []
     },
     handleClose() {
-      this.$emit("close");
+      this.$emit('close')
     }
   }
-};
+}
 </script>
 
 <style lang="scss" scoped>

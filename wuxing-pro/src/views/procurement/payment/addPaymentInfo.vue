@@ -66,7 +66,7 @@
             <el-form-item label="本次付款申请金额" prop="actualPaymentAmount">
               <el-input-number
                 v-model="form.actualPaymentAmount"
-                :min="0.01"
+                :min="0.00"
                 :precision="2"
                 controls-position="right"
                 style="width: 100%"
@@ -215,7 +215,7 @@
             <el-input v-model="scope.row.purchasePrice" size="small" />
           </template>
         </el-table-column>
-        <el-table-column v-if="false" prop="infoId" label="产品id" align="center" />
+        <el-table-column v-if="true" prop="infoId" label="产品id" align="center" />
         <el-table-column prop="totalMarkup" label="采购成本单价" align="center" />
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" />
         <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" align="center" />
@@ -357,7 +357,6 @@ export default {
   },
   methods: {
     handleProductChange(value) {
-      console.log('value :>> ', value)
       if (value === 'yes') {
         // 查询产品信息
       }
@@ -366,11 +365,9 @@ export default {
     getInfo() {
       listProduct().then(res => {
         this.infoList = res.rows
-        console.log('产品信息 :>> ', this.infoList)
       })
     },
     async fetchMarkupForRow(row) {
-      console.log('r111111ow :>> ', row)
       // 1. 直接取出页面字段（保持原名）
       const { variety, material, specification, meterLength, steelMillId } = row
 
@@ -387,7 +384,6 @@ export default {
           specification,
           steelMillId
         })
-        console.log('r1111es :>> ', res)
         const m = res.data || {}
         // 1. 加价字段
         Object.assign(row, {
@@ -426,14 +422,12 @@ export default {
     },
     // 供应商改变
     handleSupplierChange(value) {
-      console.log('供应商id :>> ', value)
       this.getSupplierFinance(value)
     },
     // 查询供应商财务信息
     getSupplierFinance(id) {
       getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
-          console.log('供应商财务res :>> ', res)
           this.finaData = res.data.total
         }
       })
@@ -553,13 +547,12 @@ export default {
     },
     /* 品种变化 → 算材质选项 + 唯一即自动 */
     handleVarietyChange(row) {
-      console.log('row :>> ', row)
       if (!row.variety) return
       /* ===== 新增：品种唯一即全部自动填充（含 infoId） ===== */
       const once = this.infoList.filter(p => p.productType === row.variety)
       if (once.length === 1) {
         const p = once[0]
-        row.infoId = p.id // 产品主键
+        row.infoId = p.id || ''// 产品主键
         row.material = p.material || ''
         row.specification = p.specification || ''
         row.meterLength = p.length || ''
@@ -608,6 +601,7 @@ export default {
         )]
       }
       row.specificationOptions = this.curSpecMap[key]
+      row.infoId = ''
       row.specification = ''
       row.meterLength = ''
       row.steelMillId = ''
@@ -632,6 +626,7 @@ export default {
         )]
       }
       row.meterLengthOptions = this.curLengthMap[key]
+      row.infoId = ''
       row.meterLength = ''
       row.steelMillId = ''
       row.pieceWeight = 0
@@ -656,6 +651,7 @@ export default {
         )]
       }
       row.steelMillOptions = this.curMillMap[key]
+      row.infoId = ''
       row.steelMillId = ''
       row.pieceWeight = 0
       if (row.steelMillOptions.length === 1) {
@@ -680,6 +676,8 @@ export default {
         // row.productId = one.productId // ✅ 关键字段
         row.pieceWeight = one.pieceWeight || 0
         this.fetchMarkupForRow(row) // 查加价
+      } else {
+        row.infoId = ''
       }
     },
     // 计算采购价
@@ -706,7 +704,6 @@ export default {
             this.$modal.msgError('请至少添加一条产品明细')
             return
           }
-          console.log('子表 :>> ', this.productList)
 
           // 提交逻辑
           this.$modal
@@ -728,8 +725,9 @@ export default {
                 paymentApplicationNo: this.form.paymentNo, // 采购申请单变化
                 deptId: this.form.ourCompany, // 本方公司
                 steelMillId: this.form.supplierName, // 供应商id
-                // actualPaymentAmount: this.form.actualPaymentAmount,
-                // remark: this.form.remark,
+                applyAmount: this.form.actualPaymentAmount,
+                purchaseTotalAmount: this.form.actualPaymentAmount,
+                remark: this.form.remark,
                 details:
                   this.form.selectProduct === 'yes' ? itemsData : []
               }
