@@ -27,7 +27,7 @@
     </div>
 
     <div class="form-function btn-group">
-      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini" @click="handleAdd"
+      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini" @click="handleAdd('add', '')"
         v-hasPermi="['finance:refund:add']">新增</el-button>
       <el-button type="success" plain icon="el-icon-download" class="form-btn" size="mini" @click="handleExport"
         v-hasPermi="['finance:refund:export']">导出</el-button>
@@ -36,7 +36,7 @@
     </div>
 
     <div class="form-table">
-      <el-table v-loading="loading" :data="refundList" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="客户名称" align="center" prop="customerName" />
         <el-table-column label="本方公司" align="center" prop="deptName" />
         <el-table-column label="退款金额" align="center" prop="totalReturnAmount">
@@ -68,7 +68,7 @@
         </el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)"
+            <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('edit', scope.row)"
               v-hasPermi="['finance:refund:view']">查看</el-button>
           </template>
         </el-table-column>
@@ -76,11 +76,40 @@
       <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
         @pagination="getList" />
     </div>
+
+    <!-- 新增弹窗 -->
+    <el-dialog title="新增退款记录" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
+      <!-- 弹窗内容 -->
+      <el-form ref="addForm" :model="addForm" :rules="rules" label-width="100px">
+        <el-form-item label="客户名称：" prop="customerId">
+          <el-select v-model="addForm.customerId" placeholder="请选择" style="width: 100%;">
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="本方公司：" prop="deptId">
+          <el-select v-model="addForm.deptId" placeholder="请选择" style="width: 100%;" clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="退款金额：" prop="totalReturnAmount">
+          <el-input v-model="addForm.totalReturnAmount" placeholder="请输入" style="width: 100%;" />
+        </el-form-item>
+        <el-form-item label="备注：" prop="remark">
+          <el-input v-model="addForm.remark" placeholder="请输入" type="textarea" style="width: 100%;" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="handleClose">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 export default {
   name: "Refund",
   data() {
@@ -93,25 +122,17 @@ export default {
       // 总条数
       total: 0,
       // 退款表格数据
-      refundList: [],
+      tableData: [],
       // 项目选项
       projectOptions: [],
       dateBackRange: [],
-      // 时间段选项
-      timeRangeOptions: [
-        { value: "today", label: "今天" },
-        { value: "yesterday", label: "昨天" },
-        { value: "thisWeek", label: "本周" },
-        { value: "lastWeek", label: "上周" },
-        { value: "thisMonth", label: "本月" },
-        { value: "lastMonth", label: "上月" },
-        { value: "thisQuarter", label: "本季度" },
-        { value: "lastQuarter", label: "上季度" },
-        { value: "thisYear", label: "本年" },
-        { value: "lastYear", label: "去年" },
-      ],
+      addForm: {
+        customerId: null,
+        deptId: null,
+        totalReturnAmount: null,
+        remark: '',
+      },
       activeTab: 'all',
-      projectOptions: [],
       loadingPro: false,
       // 查询参数
       queryParams: {
@@ -121,13 +142,40 @@ export default {
         startTime: '',
         endTime: '',
       },
+      dialogVisible: false,
+      customerOptions: [],
+      companyOptions: [],
+      rules: {
+        customerId: [{ required: true, message: '请选择客户名称', trigger: 'blur' }],
+        deptId: [{ required: true, message: '请选择本方公司', trigger: 'blur' }],
+        totalReturnAmount: [{ required: true, message: '请输入退款金额', trigger: 'blur' }],
+        remark: [{ required: true, message: '请输入备注', trigger: 'blur' }],
+      }
     };
   },
   created() {
     this.getList();
     this.getProjectOptions();
+    this.getCustomerList()
+    this.getCompanyList()
   },
   methods: {
+    getCustomerList() {
+      listCustomerAll().then(res => {
+        console.log(res, '========所有客户')
+        if (res.code == 200) {
+          this.customerOptions = res.rows
+        }
+      })
+    },
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        console.log(res, '========所有本方公司')
+        if (res.code === 200) {
+          this.companyOptions = res.data
+        }
+      })
+    },
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
@@ -193,8 +241,45 @@ export default {
       this.handleQuery();
     },
     /** 新增按钮操作 */
-    handleAdd() {
-      
+    handleAdd(type, row) {
+      if (type == 'add') {
+        this.addForm = {
+          customerId: null,
+          deptId: null,
+          totalReturnAmount: null,
+          remark: '',
+        }
+      } else if (type == 'edit') {
+        this.addForm = {
+          ...row
+        }
+      }
+      this.dialogVisible = true;
+    },
+    handleClose() {
+      this.addForm = {
+        customerId: null,
+        deptId: null,
+        totalReturnAmount: null,
+        remark: '',
+      }
+      this.dialogVisible = false
+    },
+    submitForm() {
+      let params = {
+        customerId: this.addForm.customerId,
+        deptId: this.addForm.deptId,
+        totalReturnAmount: this.addForm.totalReturnAmount,
+        remark: this.addForm.remark,
+      }
+      // addApi(params).then(res => {
+      //   console.log(res, '========新增退款记录')
+      //   if (res.code == 200) {
+      //     this.$message.success('新增退款记录成功')
+      //     this.dialogVisible = false
+      //     this.getList()
+      //   }
+      // })
     },
     /** 导出按钮操作 */
     handleExport() {
