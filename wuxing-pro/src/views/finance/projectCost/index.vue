@@ -1,231 +1,111 @@
 <template>
   <div class="app-container">
     <!-- 搜索组件 -->
-    <el-form
-      v-show="showSearch"
-      ref="queryForm"
-      :model="queryParams"
-      size="small"
-      :inline="true"
-      label-width="80px"
-    >
-      <el-form-item label="项目名称:" prop="projectName">
-        <el-select
-          v-model="queryParams.projectName"
-          placeholder="请选择项目"
-          clearable
-          style="width: 150px"
-        >
-          <el-option label="全部" value="" />
-          <el-option
-            v-for="item in projectOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
+    <el-form v-show="showSearch" ref="queryForm" :model="queryForm" size="small" :inline="true" label-width="80px">
+      <el-form-item label="项目名称:" prop="projectId">
+        <el-select v-model="queryForm.projectId" placeholder="请输入查询" clearable filterable :remote="true"
+          :remote-method="remoteMethod" :loading="loadingPro">
+          <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
         </el-select>
       </el-form-item>
-      <el-form-item label="时间段:" prop="timeRange">
-        <el-select
-          v-model="queryParams.timeRange"
-          placeholder="请选择时间段"
-          clearable
-          style="width: 150px"
-        >
-          <el-option label="全部" value="" />
-          <el-option label="本月" value="currentMonth" />
-          <el-option label="上个月" value="lastMonth" />
-          <el-option label="本季度" value="currentQuarter" />
-          <el-option label="本年度" value="currentYear" />
-        </el-select>
+      <el-form-item label="时间段:" prop="ruleMonth">
+        <el-date-picker v-model="queryForm.ruleMonth" type="month" placeholder="开始时间" value-format="yyyy-MM" />
       </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          icon="el-icon-search"
-          size="mini"
-          @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+      <el-form-item label=" ">
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
     <!-- 表格上方按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          v-hasPermi="['finance:projectCost:add']"
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          >新增</el-button
-        >
+        <el-button v-hasPermi="['finance:projectCost:add']" type="primary" plain icon="el-icon-plus" size="mini"
+          @click="handleAdd">新增</el-button>
       </el-col>
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
     <!-- 数据表格 -->
-    <el-table
-      v-loading="loading"
-      :data="projectCostList"
-    >
-      <el-table-column label="月份" align="center" prop="month" width="100" />
+    <el-table v-loading="loading" :data="projectCostList">
+      <el-table-column label="月份" align="center" prop="ruleMonth" width="100" />
       <el-table-column label="项目名称" align="center" prop="projectName" min-width="150" />
-      
-      <!-- 设计费单价 -->
-      <el-table-column label="设计费单价" align="center" prop="designFee" width="120">
+      <el-table-column label="材质" align="center" prop="materialType" min-width="150" />
+      <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice" width="120">
         <template slot-scope="scope">
-          <el-input
-            v-if="scope.row.editing"
-            v-model="scope.row.editDesignFee"
-            size="small"
-            placeholder="设计费"
-          />
-          <span v-else>{{ scope.row.designFee || '0.00' }}</span>
+          <!-- v-if="scope.row.editing" -->
+          <el-input v-model="scope.row.designFeeUnitPrice" size="small" placeholder="请输入" />
+          <!-- <span v-else>{{ scope.row.designFeeUnitPrice || '0.00' }}</span> -->
         </template>
       </el-table-column>
-      
-      <!-- 佣金单价 -->
-      <el-table-column label="佣金单价" align="center" prop="commissionFee" width="120">
+      <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice" width="120">
         <template slot-scope="scope">
-          <el-input
-            v-if="scope.row.editing"
-            v-model="scope.row.editCommissionFee"
-            size="small"
-            placeholder="佣金"
-          />
-          <span v-else>{{ scope.row.commissionFee || '0.00' }}</span>
+          <!-- v-if="scope.row.editing" -->
+          <el-input v-model="scope.row.commissionUnitPrice" size="small" placeholder="请输入" />
+          <!-- <span v-else>{{ scope.row.commissionUnitPrice || '0.00' }}</span> -->
         </template>
       </el-table-column>
-      
-      <!-- 其他费用单价 -->
-      <el-table-column label="其他费用单价" align="center" prop="otherFee" width="120">
+      <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice" width="120">
         <template slot-scope="scope">
-          <el-input
-            v-if="scope.row.editing"
-            v-model="scope.row.editOtherFee"
-            size="small"
-            placeholder="其他费用"
-          />
-          <span v-else>{{ scope.row.otherFee || '0.00' }}</span>
+          <!-- v-if="scope.row.editing" -->
+          <el-input v-model="scope.row.otherFeeUnitPrice" size="small" placeholder="请输入" />
+          <!-- <span v-else>{{ scope.row.otherFeeUnitPrice || '0.00' }}</span> -->
         </template>
       </el-table-column>
-      
-      <el-table-column label="创建人" align="center" prop="createdBy" width="100" />
-      <el-table-column
-        label="创建时间"
-        align="center"
-        prop="createdTime"
-        width="180"
-      >
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createdTime, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      
-      <el-table-column
-        label="操作"
-        align="center"
-        class-name="small-padding fixed-width"
-        width="200"
-      >
+      <el-table-column label="创建人" align="center" prop="createByName" width="100" />
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
         <template slot-scope="scope">
           <!-- 编辑状态显示保存和取消按钮 -->
-          <template v-if="scope.row.editing">
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-check"
-              @click="handleSave(scope.row)"
-              >保存</el-button
-            >
-            <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-close"
-              @click="handleCancel(scope.row)"
-              >取消</el-button
-            >
+          <!-- v-if="scope.row.editing" -->
+          <template>
+            <el-button size="mini" type="text" icon="el-icon-check" @click="handleSave(scope.row)">保存</el-button>
+            <el-button size="mini" type="text" icon="el-icon-close" @click="handleCancel(scope.row)">取消</el-button>
           </template>
           <!-- 非编辑状态显示编辑按钮 -->
-          <template v-else>
-            <el-button
-              v-hasPermi="['finance:projectCost:edit']"
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleEdit(scope.row)"
-              >编辑</el-button
-            >
+          <template>
+            <!-- v-else -->
+            <el-button v-hasPermi="['finance:projectCost:edit']" size="mini" type="text" icon="el-icon-edit"
+              @click="handleEdit(scope.row)">编辑</el-button>
           </template>
         </template>
       </el-table-column>
     </el-table>
 
     <!-- 分页组件 -->
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
+      @pagination="getList" />
 
     <!-- 新增项目费用对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="项目名称" prop="projectName">
-          <el-select
-            v-model="form.projectName"
-            placeholder="请选择项目"
-            clearable
-            style="width: 100%"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+        <el-form-item label="项目名称:" prop="projectId">
+          <el-select v-model="form.projectId" placeholder="请输入查询" clearable filterable :remote="true"
+            :remote-method="remoteMethod" :loading="loading">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
-
-        <el-form-item label="规则" prop="rules">
-          <el-checkbox-group v-model="form.rules" style="width: 100%">
+        <el-form-item label="规则:" prop="ruleNo">
+          <el-checkbox-group v-model="form.ruleNo" style="width: 100%">
             <el-checkbox label="designFee">设计费</el-checkbox>
             <el-checkbox label="commissionFee">佣金</el-checkbox>
             <el-checkbox label="otherFee">其他费用</el-checkbox>
           </el-checkbox-group>
         </el-form-item>
-
-        <el-form-item v-if="form.rules.includes('designFee')" label="设计费单价" prop="designFee">
-          <el-input
-            v-model="form.designFee"
-            placeholder="请输入设计费单价"
-            style="width: 100%"
-          />
+        <el-form-item label="月份：">
+          <el-date-picker v-model="form.ruleMonth" type="month" value-format="yyyy-MM" placeholder="请选择">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="设计费单价" v-if="form.ruleNo.includes('designFee')" prop="designFeeUnitPrice">
+          <el-input v-model="form.designFeeUnitPrice" placeholder="请输入" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="佣金单价" v-if="form.ruleNo.includes('commissionFee')" prop="commissionUnitPrice">
+          <el-input v-model="form.commissionUnitPrice" placeholder="请输入" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="其他费用单价" v-if="form.ruleNo.includes('otherFee')" prop="otherFeeUnitPrice">
+          <el-input v-model="form.otherFeeUnitPrice" placeholder="请输入" style="width: 100%" />
         </el-form-item>
 
-        <el-form-item v-if="form.rules.includes('commissionFee')" label="佣金单价" prop="commissionFee">
-          <el-input
-            v-model="form.commissionFee"
-            placeholder="请输入佣金单价"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item v-if="form.rules.includes('otherFee')" label="其他费用单价" prop="otherFee">
-          <el-input
-            v-model="form.otherFee"
-            placeholder="请输入其他费用单价"
-            style="width: 100%"
-          />
-        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -236,12 +116,19 @@
 </template>
 
 <script>
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { addProjectFeeRule, listProjectFeeRule, updateProjectFeeRule } from '@/api/bus/projectFeeRule.js'
 export default {
   name: "ProjectCost",
   data() {
     return {
       // 遮罩层
       loading: true,
+      loadingPro: false,
+      queryForm: {
+        projectId: null,
+        ruleMonth:'',
+      },
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -251,23 +138,30 @@ export default {
       // 项目选项
       projectOptions: [],
       // 查询参数
-      queryParams: {
+      queryForm: {
         pageNum: 1,
         pageSize: 10,
         projectName: null,
         timeRange: null,
       },
+      ruleList: [
+        { label: '设计费', value: 1 },
+        { label: '佣金', value: 2 },
+        { label: '其他费用', value: 3 },
+      ],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
       // 表单参数
       form: {
-        projectName: null,
-        rules: [],
+        projectId: null,
+        ruleNo: ['designFee'],
         designFee: null,
         commissionFee: null,
         otherFee: null,
+        otherFeeUnitPrice: null,
+        ruleMonth: '',
       },
       // 表单校验
       rules: {
@@ -303,74 +197,51 @@ export default {
   },
   created() {
     this.getList();
-    this.getProjectOptions();
   },
   methods: {
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = [];
+        return;
+      }
+      // 设置加载状态
+      this.loadingPro = true;
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code == 200) {
+          this.projectOptions = res.rows || [];
+        } else {
+          this.projectOptions = [];
+        }
+      }).catch(error => {
+        this.projectOptions = [];
+      }).finally(() => {
+        this.loadingPro = false;
+      });
+    },
     /** 查询项目费用列表 */
     getList() {
       this.loading = true;
       // 模拟数据，实际项目中需要调用API
-      setTimeout(() => {
-        this.projectCostList = [
-          {
-            id: 1,
-            month: "2024-01",
-            projectName: "项目A",
-            designFee: "1,000.00",
-            commissionFee: "500.00",
-            otherFee: "200.00",
-            createdBy: "张三",
-            createdTime: "2024-01-15 10:30:00",
-            editing: false,
-            editDesignFee: "",
-            editCommissionFee: "",
-            editOtherFee: "",
-          },
-          {
-            id: 2,
-            month: "2024-01",
-            projectName: "项目B",
-            designFee: "1,500.00",
-            commissionFee: "800.00",
-            otherFee: "300.00",
-            createdBy: "李四",
-            createdTime: "2024-01-14 09:15:00",
-            editing: false,
-            editDesignFee: "",
-            editCommissionFee: "",
-            editOtherFee: "",
-          },
-          {
-            id: 3,
-            month: "2024-02",
-            projectName: "项目A",
-            designFee: "1,200.00",
-            commissionFee: "600.00",
-            otherFee: "250.00",
-            createdBy: "王五",
-            createdTime: "2024-02-10 14:20:00",
-            editing: false,
-            editDesignFee: "",
-            editCommissionFee: "",
-            editOtherFee: "",
-          },
-        ];
-        this.total = this.projectCostList.length;
-        this.loading = false;
-      }, 500);
+      listProjectFeeRule(this.queryForm).then((res) => {
+        console.log(res, '========查询项目费用结果')
+        if (res.code == 200) {
+          this.projectCostList = res.rows;
+          this.total = res.total;
+          this.loading = false;
+        }
+      });
     },
-    /** 获取项目选项 */
-    getProjectOptions() {
-      // 模拟获取项目列表，实际项目中需要调用API
-      this.projectOptions = [
-        { value: "项目A", label: "项目A" },
-        { value: "项目B", label: "项目B" },
-        { value: "项目C", label: "项目C" },
-      ];
-    },
+
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
+      this.queryForm.pageNum = 1;
       this.getList();
     },
     /** 重置按钮操作 */
@@ -380,7 +251,7 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
+      // this.reset();
       this.open = true;
       this.title = "新增项目费用";
     },
@@ -388,28 +259,35 @@ export default {
     handleEdit(row) {
       // 进入编辑状态
       row.editing = true;
-      row.editDesignFee = row.designFee;
-      row.editCommissionFee = row.commissionFee;
-      row.editOtherFee = row.otherFee;
+
+
+      // row.designFeeUnitPrice = row.designFeeUnitPrice;
+      // row.commissionUnitPrice = row.commissionUnitPrice;
+      // row.otherFeeUnitPrice = row.otherFeeUnitPrice;
     },
     /** 保存按钮操作 */
     handleSave(row) {
-      // 验证输入
-      if (!this.validateFeeInput(row.editDesignFee) || 
-          !this.validateFeeInput(row.editCommissionFee) || 
-          !this.validateFeeInput(row.editOtherFee)) {
-        this.$message.error("请输入正确的金额格式");
-        return;
-      }
-      
-      // 保存数据
-      row.designFee = row.editDesignFee;
-      row.commissionFee = row.editCommissionFee;
-      row.otherFee = row.editOtherFee;
-      row.editing = false;
-      
-      // 模拟保存到服务器
-      this.$message.success("保存成功");
+      // // 验证输入
+      // if (!this.validateFeeInput(row.editDesignFee) ||
+      //   !this.validateFeeInput(row.editCommissionFee) ||
+      //   !this.validateFeeInput(row.editOtherFee)) {
+      //   this.$message.error("请输入正确的金额格式");
+      //   return;
+      // }
+
+      // // 保存数据
+      // row.designFee = row.editDesignFee;
+      // row.commissionFee = row.editCommissionFee;
+      // row.otherFee = row.editOtherFee;
+      // row.editing = false;
+
+      updateProjectFeeRule(row).then((res) => {
+        console.log(res, '========更新项目费用结果')
+        if (res.code == 200) {
+          this.$message.success("编辑成功");
+          this.getList();
+        }
+      })
     },
     /** 取消按钮操作 */
     handleCancel(row) {
@@ -425,7 +303,7 @@ export default {
       const pattern = /^\d+(\.\d{1,2})?$/;
       return pattern.test(value.replace(/,/g, ''));
     },
-    
+
     /** 表单重置 */
     reset() {
       this.form = {
@@ -437,56 +315,70 @@ export default {
       };
       this.resetForm("form");
     },
-    
+
     /** 取消按钮 */
     cancel() {
       this.open = false;
       this.reset();
     },
-    
+
     /** 提交表单 */
     submitForm() {
       this.$refs["form"].validate((valid) => {
         if (valid) {
           // 验证选中的规则对应的金额是否填写
-          if (this.form.rules.includes('designFee') && !this.form.designFee) {
-            this.$message.error("请填写设计费单价");
-            return;
-          }
-          if (this.form.rules.includes('commissionFee') && !this.form.commissionFee) {
-            this.$message.error("请填写佣金单价");
-            return;
-          }
-          if (this.form.rules.includes('otherFee') && !this.form.otherFee) {
-            this.$message.error("请填写其他费用单价");
-            return;
-          }
-          
+          // if (this.form.rules.includes('designFee') && !this.form.designFee) {
+          //   this.$message.error("请填写设计费单价");
+          //   return;
+          // }
+          // if (this.form.rules.includes('commissionFee') && !this.form.commissionFee) {
+          //   this.$message.error("请填写佣金单价");
+          //   return;
+          // }
+          // if (this.form.rules.includes('otherFee') && !this.form.otherFee) {
+          //   this.$message.error("请填写其他费用单价");
+          //   return;
+          // }
+
           // 模拟提交数据，实际项目中需要调用API
-          const currentMonth = new Date().toISOString().slice(0, 7); // 获取当前月份 YYYY-MM
-          
-          // 创建新的项目费用记录
-          const newRecord = {
-            id: Date.now(),
-            month: currentMonth,
-            projectName: this.form.projectName,
-            designFee: this.form.designFee || "0.00",
-            commissionFee: this.form.commissionFee || "0.00",
-            otherFee: this.form.otherFee || "0.00",
-            createdBy: "当前用户", // 实际项目中应该获取当前登录用户
-            createdTime: new Date().toISOString().replace('T', ' ').slice(0, 19),
-            editing: false,
-            editDesignFee: "",
-            editCommissionFee: "",
-            editOtherFee: "",
-          };
-          
+          // const currentMonth = new Date().toISOString().slice(0, 7); // 获取当前月份 YYYY-MM
+
+          // // 创建新的项目费用记录
+          // const newRecord = {
+          //   id: Date.now(),
+          //   month: currentMonth,
+          //   projectName: this.form.projectName,
+          //   designFee: this.form.designFee || "0.00",
+          //   commissionFee: this.form.commissionFee || "0.00",
+          //   otherFee: this.form.otherFee || "0.00",
+          //   createdBy: "当前用户", // 实际项目中应该获取当前登录用户
+          //   createdTime: new Date().toISOString().replace('T', ' ').slice(0, 19),
+          //   editing: false,
+          //   editDesignFee: "",
+          //   editCommissionFee: "",
+          //   editOtherFee: "",
+          // };
+
           // 添加到表格数据
-          this.projectCostList.unshift(newRecord);
-          this.total = this.projectCostList.length;
-          
-          this.$modal.msgSuccess("新增成功");
-          this.open = false;
+          // this.projectCostList.unshift(newRecord);
+          // this.total = this.projectCostList.length;
+
+          let params = {
+            projectId: this.form.projectId,
+            ruleMonth: this.form.ruleMonth,
+            designFeeUnitPrice: Number(this.form.designFeeUnitPrice),
+            commissionUnitPrice: Number(this.form.commissionUnitPrice),
+            otherFeeUnitPrice: Number(this.form.otherFeeUnitPrice),
+          }
+          console.log(params, '=====params');
+          addProjectFeeRule(params).then((res) => {
+            console.log(res, '=====res');
+            if (res.code == 200) {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            }
+          })
         }
       });
     },
