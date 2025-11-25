@@ -1,18 +1,25 @@
 <template>
   <div class="container">
-    <div class="form-head mb-10">
-      <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" :label-width="labelWidth">
-        <el-form-item label="项目名称:" prop="projectName">
-          <el-select v-model="queryParams.projectName" placeholder="请选择项目名称" clearable class="form-input">
-            <el-option v-for="item in projectOptions" :key="item.value" :label="item.label" :value="item.value" />
+    <div class="padding-form" style="margin-top:0;">
+      <el-tabs v-model="activeTab" @tab-click="handleTabClick" class="rebate-tabs">
+        <el-tab-pane label="全部" name="all"></el-tab-pane>
+        <el-tab-pane label="待审核" name="pending"></el-tab-pane>
+        <el-tab-pane label="审核通过" name="completed"></el-tab-pane>
+        <el-tab-pane label="驳回" name="rejected"></el-tab-pane>
+      </el-tabs>
+      <el-form :model="queryParams" ref="queryParams" :inline="true" v-show="showSearch" :label-width="labelWidth">
+        <el-form-item label="项目名称:">
+          <el-select v-model="queryParams.projectId" placeholder="请输入查询" clearable filterable :remote="true"
+            class="form-input" :remote-method="remoteMethod" :loading="loadingPro">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="时间段:" prop="timeRange">
+        <el-form-item label="时间段:">
           <el-date-picker v-model="dateBackRange" class="form-input" value-format="yyyy-MM-dd HH:mm:ss" type="daterange"
             range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
             :default-time="['00:00:00', '23:59:59']"></el-date-picker>
         </el-form-item>
-        <el-form-item>
+        <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item>
@@ -40,7 +47,7 @@
         <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
         <el-table-column label="审批状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
-           <!-- 1-待审核 2-审核通过 3-审核驳回 -->
+            <!-- 1-待审核 2-审核通过 3-审核驳回 -->
             <span v-if="scope.row.auditStatus === 1">待审核</span>
             <span v-else-if="scope.row.auditStatus === 2">审核通过</span>
             <span v-else-if="scope.row.auditStatus === 3">审核驳回</span>
@@ -73,13 +80,14 @@
 </template>
 
 <script>
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 export default {
   name: "Refund",
   data() {
     return {
       // 遮罩层
-      loading: true,
-      labelWidth: '120px',
+      loading: false,
+      labelWidth: '100px',
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -102,12 +110,16 @@ export default {
         { value: "thisYear", label: "本年" },
         { value: "lastYear", label: "去年" },
       ],
+      activeTab: 'all',
+      projectOptions: [],
+      loadingPro: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        projectName: null,
-        timeRange: null,
+        projectId: null,
+        startTime: '',
+        endTime: '',
       },
     };
   },
@@ -116,49 +128,50 @@ export default {
     this.getProjectOptions();
   },
   methods: {
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = [];
+        return;
+      }
+      // 设置加载状态
+      this.loadingPro = true;
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code == 200) {
+          this.projectOptions = res.rows || [];
+        } else {
+          this.projectOptions = [];
+        }
+      }).catch(error => {
+        this.projectOptions = [];
+      }).finally(() => {
+        this.loadingPro = false;
+      });
+    },
     /** 查询退款列表 */
     getList() {
-      this.loading = true;
-      // 模拟数据，实际项目中需要调用API
-      setTimeout(() => {
-        this.refundList = [
-          {
-            id: 1,
-            customerName: "客户A",
-            companyName: "本公司",
-            refundAmount: 1000.00,
-            remark: "订单取消退款",
-            approvalStatus: "approved",
-            refundStatus: "completed",
-            createdBy: "张三",
-            createdTime: "2024-01-15 10:30:00",
-          },
-          {
-            id: 2,
-            customerName: "客户B",
-            companyName: "本公司",
-            refundAmount: 500.00,
-            remark: "多付款项退款",
-            approvalStatus: "pending",
-            refundStatus: "processing",
-            createdBy: "李四",
-            createdTime: "2024-01-14 09:15:00",
-          },
-          {
-            id: 3,
-            customerName: "客户C",
-            companyName: "本公司",
-            refundAmount: 2000.00,
-            remark: "质量问题退款",
-            approvalStatus: "rejected",
-            refundStatus: "failed",
-            createdBy: "王五",
-            createdTime: "2024-01-13 14:20:00",
-          },
-        ];
-        this.total = this.refundList.length;
-        this.loading = false;
-      }, 500);
+      // this.loading = true;
+
+    },
+    handleTabClick(tab) {
+      // this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name;
+      //  1-待审核 2-审核通过 3-审核驳回 
+      if (tab.name == 'all') {
+        this.queryParams.auditStatus = null
+      } else if (tab.name == 'pending') {
+        this.queryParams.auditStatus = 1
+      } else if (tab.name == 'approved') {
+        this.queryParams.auditStatus = 2
+      } else if (tab.name == 'rejected') {
+        this.queryParams.auditStatus = 3
+      }
+      this.getList();
     },
     /** 获取项目选项 */
     getProjectOptions() {
@@ -181,8 +194,7 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      // 新增退款记录逻辑
-      this.$message.info("新增退款记录功能待实现");
+      
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -238,4 +250,18 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.rebate-tabs {
+  margin-bottom: 20px;
+}
+
+.rebate-tabs .el-tabs__item {
+  font-size: 14px;
+  padding: 0 20px;
+}
+
+.rebate-tabs .el-tabs__item.is-active {
+  color: #409eff;
+  font-weight: bold;
+}
+</style>
