@@ -504,6 +504,7 @@ export default {
         warehouseId: '',
         material: ''
       }
+      this.getPendingReceiptListTwo()
     },
     /** 导出 */
     async handleExport() {

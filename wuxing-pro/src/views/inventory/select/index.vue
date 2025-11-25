@@ -239,7 +239,7 @@
                   type="date"
                   class="form-input"
                   placeholder="请选择"
-                  value-format="yyyy-MM-dd HH:mm:ss"
+                  value-format="yyyy-MM-dd"
                 />
               </template>
             </el-table-column>

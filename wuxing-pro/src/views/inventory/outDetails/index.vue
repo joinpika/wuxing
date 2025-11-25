@@ -123,7 +123,6 @@
       <el-table-column prop="material" align="center" label="合同材质" width="130" />
       <el-table-column prop="specification" align="center" label="规格" width="130" />
       <el-table-column prop="length" align="center" label="米数" width="100" />
-      <el-table-column prop="steelMillName" align="center" label="钢厂" width="130" />
       <el-table-column prop="warehouseName" align="center" label="仓库" width="130" />
       <el-table-column prop="quantity" align="center" label="结算件数" />
       <el-table-column prop="weight" align="center" label="结算重量/T" width="130" />
@@ -351,7 +350,7 @@ export default {
         this.$message.error('导出失败')
       }
     },
-    downloadFile(axiosRes, type) {
+    downloadFile(axiosRes) {
       const blob = axiosRes.data || axiosRes // 兼容只传 Blob
       const fileName = `出库明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
 

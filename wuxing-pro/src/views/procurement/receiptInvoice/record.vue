@@ -340,6 +340,13 @@ export default {
     handleReset() {
       this.$refs.searchFormRef.resetFields()
       this.searchForm.warehousingDateRange = []
+      this.searchForm.warehouseTransactionNo = ''
+      this.searchForm.productType = ''
+      this.searchForm.material = ''
+      this.searchForm.specification = ''
+
+      // 重置后重新加载数据
+      this.getPendingReceiptList()
     },
     handleClose() {
       this.$emit('close')

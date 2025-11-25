@@ -99,6 +99,7 @@
         align="center"
         class-name="small-padding fixed-width"
         fixed="right"
+        width="260px"
       >
         <template slot-scope="scope">
           <el-button
