@@ -42,3 +42,13 @@ export function delFinanceLogisticsFeeSettle(id) {
     method: 'delete'
   })
 }
+
+
+// 查询未结算的物流明细
+export function unregisteredList(query) {
+  return request({
+    url: '/bus/financeLogisticsFee/unregisteredList',
+    method: 'get',
+    params: query
+  })
+}

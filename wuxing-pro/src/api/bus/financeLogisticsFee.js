@@ -42,3 +42,12 @@ export function delFinanceLogisticsFee(id) {
     method: 'delete'
   })
 }
+
+// 统计接口
+export function getFinanceLogistics(query) {
+  return request({
+    url: '/bus/financeLogisticsFee/stats',
+    method: 'get',
+    params: query
+  })
+}

@@ -1,92 +1,114 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- 统计卡片区域 -->
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="8">
-        <div class="stat-card">
-          <div class="stat-title">待结算运费合计（元）</div>
-          <div class="stat-value">20493.03</div>
-        </div>
-      </el-col>
-      <el-col :span="8">
-        <div class="stat-card">
-          <div class="stat-title">待结算运费产品质量合计（吨）</div>
-          <div class="stat-value">20493.03</div>
-        </div>
-      </el-col>
-      <el-col :span="8">
-        <div class="stat-card">
-          <div class="stat-title">已结算运费合计（元）</div>
-          <div class="stat-value">20493.03</div>
-        </div>
-      </el-col>
-    </el-row>
+    <div class="form-function" style="margin-top:0;">
+      <el-row :gutter="20" class="stats-cards">
+        <el-col :span="8">
+          <div class="stat-card">
+            <div class="stat-title">待结算运费合计（元）</div>
+            <div class="stat-value">{{ infoData.pendingTotalFreightAmount || 0 }}</div>
+          </div>
+        </el-col>
+        <el-col :span="8">
+          <div class="stat-card">
+            <div class="stat-title">待结算运费产品质量合计（吨）</div>
+            <div class="stat-value">{{ infoData.pendingTotalWeight || 0 }}</div>
+          </div>
+        </el-col>
+        <el-col :span="8">
+          <div class="stat-card">
+            <div class="stat-title">已结算运费合计（元）</div>
+            <div class="stat-value">{{ infoData.settledTotalFreightAmount || 0 }}</div>
+          </div>
+        </el-col>
+      </el-row>
 
-    <!-- 搜索表单 -->
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="90px">
-      <el-form-item label="客户名称:" prop="customerName">
-        <el-select v-model="queryParams.customerName" placeholder="XX建设工程有限公司" clearable>
-          <el-option label="XX建设工程有限公司" value="XX建设工程有限公司"></el-option>
-          <el-option label="其他公司" value="其他公司"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="项目名称:" prop="projectName">
-        <el-select v-model="queryParams.projectName" placeholder="XX建设工程" clearable>
-          <el-option label="XX建设工程" value="XX建设工程"></el-option>
-          <el-option label="其他项目" value="其他项目"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="销售订单号:" prop="settlementDate">
-        <el-input v-model="queryParams.settlementDate" placeholder="请输入" clearable />
-      </el-form-item>
-      <el-form-item label="结算单号:" prop="settlementNumber">
-        <el-input v-model="queryParams.settlementNumber" placeholder="请输入" clearable />
-      </el-form-item>
-      <el-form-item label="结算状态:" prop="settlementStatus">
-        <el-select v-model="queryParams.settlementStatus" placeholder="全部" clearable>
-          <el-option label="全部" value=""></el-option>
-          <el-option label="待结算" value="0"></el-option>
-          <el-option label="已结算" value="1"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+      <!-- 搜索表单 -->
+      <el-form :model="queryForm" ref="queryForm" size="small" :inline="true" v-show="showSearch"
+        :label-width="labelWidth">
+        <el-form-item label="客户名称:" prop="companyId">
+          <el-select v-model="queryForm.companyId" placeholder="请选择" class="form-input">
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="项目名称:" prop="projectId">
+          <el-select v-model="queryForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loadingPro">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="销售订单号:" prop="salesOrderNo">
+          <el-input v-model="queryForm.salesOrderNo" placeholder="请输入" class="form-input" clearable />
+        </el-form-item>
+        <el-form-item label="结算单号:" prop="settleNo">
+          <el-input v-model="queryForm.settleNo" placeholder="请输入" class="form-input" clearable />
+        </el-form-item>
+        <el-form-item label="结算状态:" prop="settleStatus">
+          <el-select v-model="queryForm.settleStatus" placeholder="请选择" class="form-input" clearable>
+            <el-option label="全部" value=""></el-option>
+            <el-option label="待结算" value="1"></el-option>
+            <el-option label="已结算" value="2"></el-option>
+            <el-option label="结算中" value="3"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
     <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="lsDetailsList" border style="width: 100%" class="ls-table">
-      <el-table-column label="物流公司" align="center" prop="logisticsCompany" />
-      <el-table-column label="本方公司" align="center" prop="ourCompany" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="项目名称" align="center" prop="projectName" />
-      <el-table-column label="销售订单编号" align="center" prop="salesOrderNumber" />
-      <el-table-column label="结算单号" align="center" prop="businessNumber" />
-      <el-table-column label="物流结算状态" align="center" prop="logisticsPricePerTon" />
-      <el-table-column label="结算件数" align="center" prop="businessWeight" />
-      <el-table-column label="结算重量/T" align="center" prop="totalBusinessFee" />
-      <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
-      <el-table-column label="结算日期" align="center" prop="settlementDate" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <!-- 分页 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+    <div class="form-table">
+      <el-table v-loading="loading" :data="lsDetailsList" style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" width="120" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200px" :show-overflow-tooltip="true" />
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="项目名称" align="center" prop="projectName" width="200px" :show-overflow-tooltip="true" />
+        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="200px"
+          :show-overflow-tooltip="true" />
+        <el-table-column label="结算单号" align="center" prop="settleNo" width="200px" :show-overflow-tooltip="true" />
+        <el-table-column label="物流结算状态" align="center" prop="settleStatus" width="120px">
+          <template slot-scope="scope">
+            <span v-if="scope.row.settleStatus === 1">待结算</span>
+            <span v-else-if="scope.row.settleStatus === 2">已结算</span>
+            <span v-else-if="scope.row.settleStatus === 3">结算中</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="结算件数" align="center" prop="settleQuantity" />
+        <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="130" />
+        <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="130" />
+        <el-table-column label="结算时间" align="center" prop="settleDate" width="180" />
+        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页 -->
+      <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
+        @pagination="getList" />
+    </div>
 
   </div>
 </template>
 
 <script>
+import { listCustomerAll } from '@/api/bus/index.js'
+import { listFinanceLogisticsFee, getFinanceLogistics } from '@/api/bus/financeLogisticsFee.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 export default {
   name: 'LSDetails',
   data() {
     return {
+      labelWidth: '120px',
+      loadingPro: false,
+      projectOptions: [],
       // 遮罩层
-      loading: true,
+      // loading: true,
+      loading: false,
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -95,203 +117,86 @@ export default {
       lsDetailsList: [],
       // 详情对话框显示状态
       detailVisible: false,
+      customerOptions: [],
       // 详情数据
       // detailData: {},
       // 查询参数
-      queryParams: {
+      queryForm: {
         pageNum: 1,
         pageSize: 10,
-        customerName: null,
-        projectName: null,
-        settlementDate: null,
-        settlementNumber: null,
-        settlementStatus: null,
+        companyId: null,
+        projectId: null,
+        salesOrderNo: '',
+        settleNo: '',
+        settleStatus: null,
       },
+      infoData: {},
     };
   },
   created() {
     this.getList();
+    this.getStatistics()  // 统计
+    this.getCustomerList()
   },
   methods: {
+    getStatistics() {
+      getFinanceLogistics(this.queryForm).then(res => {
+        console.log(res, '========LS明细统计')
+        if (res.code == 200) {
+          this.infoData = res.data || {}
+        }
+      })
+    },
+    getCustomerList() {
+      listCustomerAll().then(res => {
+        console.log(res, '========所有客户')
+        if (res.code == 200) {
+          this.customerOptions = res.rows
+        }
+      })
+    },
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = [];
+        return;
+      }
+      // 设置加载状态
+      this.loadingPro = true;
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code == 200) {
+          this.projectOptions = res.rows || [];
+        } else {
+          this.projectOptions = [];
+        }
+      }).catch(error => {
+        this.projectOptions = [];
+      }).finally(() => {
+        this.loadingPro = false;
+      });
+    },
     /** 查询LS明细列表 */
     getList() {
       this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.lsDetailsList = [
-          {
-            id: 1,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 2,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 3,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 4,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 5,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 6,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 7,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '待结算',
-          },
-          {
-            id: 8,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '已结算',
-          },
-          {
-            id: 9,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '已结算',
-          },
-          {
-            id: 10,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '已结算',
-          },
-          {
-            id: 11,
-            logisticsCompany: '物流1',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            businessNumber: '8839992',
-            logisticsPricePerTon: '2',
-            businessWeight: '220.00',
-            totalBusinessFee: '122.000',
-            totalFreightAmount: '2025-08-10 12:0 0:00',
-            settlementDate: '2025-08-10 12:0 0:00',
-            status: '已结算',
-          },
-        ];
-        this.total = this.lsDetailsList.length;
+      listFinanceLogisticsFee(this.queryForm).then(res => {
+        console.log(res, '========LS明细列表')
+        if (res.code == 200) {
+          this.lsDetailsList = res.rows || [];
+          this.total = res.total || 0;
+        }
+      }).finally(() => {
         this.loading = false;
-      }, 500);
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
+      this.queryForm.pageNum = 1;
       this.getList();
     },
     /** 重置按钮操作 */
@@ -304,7 +209,7 @@ export default {
       // this.detailData = { ...row };
       // this.detailVisible = true;
       // this.getDetailData(row.id);
-        this.$router.push({ path: '/finance/finance/LSDetails/details' });
+      this.$router.push({ path: '/finance/finance/LSDetails/details' });
     },
 
   }
@@ -312,13 +217,13 @@ export default {
 </script>
 
 <style scoped>
-.app-container {
-  padding: 20px;
-}
-
 /* 统计卡片样式 */
 .stats-cards {
   margin-bottom: 20px;
+}
+
+.form-input {
+  width: 220px;
 }
 
 .stat-card {
@@ -375,6 +280,7 @@ export default {
 .detail-dialog .el-dialog__body {
   padding: 20px 25px;
 }
+
 /* 
 .basic-info-section {
   margin-bottom: 20px;

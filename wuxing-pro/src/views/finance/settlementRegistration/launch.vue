@@ -4,25 +4,21 @@
     <el-form :model="basicForm" ref="basicForm" size="small" :inline="true" label-width="120px">
       <div class="basic-info-section">
         <h3 class="section-title">基础信息</h3>
-
-        <el-form-item label="物流主体公司:" prop="logisticsCompany">
-          <el-select v-model="basicForm.logisticsCompany" placeholder="青兴洋" s>
-            <el-option label="青兴洋" value="青兴洋"></el-option>
-            <el-option label="其他公司" value="其他公司"></el-option>
+        <el-form-item label="物流主体公司:" prop="logisticsCompanyId">
+          <el-select v-model="basicForm.logisticsCompanyId" placeholder="请选择" class="form-input">
+            <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="发货时间:" prop="deliveryTime">
-          <el-date-picker v-model="dateRangeTime" value-format="timestamp" type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker>
+        <el-form-item label="发货时间:">
+          <el-date-picker v-model="dateRangeTime" value-format="timestamp" type="datetimerange" range-separator="-"
+            start-placeholder="开始时间" end-placeholder="结束时间" :default-time="['00:00:00', '23:59:59']"></el-date-picker>
         </el-form-item>
         <h3 class="section-title">本次物流结算明细</h3>
-        <el-form-item label="上传附件:" prop="attachment">
-          <el-upload class="upload-demo" action="#" :on-preview="handlePreview" :on-remove="handleRemove" :file-list="fileList" :auto-upload="false">
-            <el-button size="small" type="primary">上传</el-button>
-            <!-- <div slot="tip" class="el-upload__tip">支持上传jpg,jpeg,png,pdf</div> -->
-          </el-upload>
+        <el-form-item label="上传附件:" prop="attachmentIds">
+          <single-upload v-model="basicForm.attachmentIds" />
         </el-form-item>
         <el-form-item label="备注:" class="remark-item">
-          <el-input v-model="remarkText" placeholder="请输入" size="small" style="width: 200%" />
+          <el-input v-model="basicForm.remark" placeholder="请输入" size="small" style="width: 200%" />
         </el-form-item>
       </div>
 
@@ -34,52 +30,46 @@
         </div>
 
         <!-- 数据表格 -->
-        <el-table v-loading="loading" :data="settlementDetailList" border style="width: 100%" class="settlement-detail-table" @selection-change="handleSelectionChange" show-summary :summary-method="getSummaries">
+        <el-table v-loading="loading" :data="tableData" style="width: 100%" class="settlement-detail-table"
+          @selection-change="handleSelectionChange" show-summary :summary-method="getSummaries"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="客户名称" align="center" prop="customerName" />
-          <el-table-column label="本方公司" align="center" prop="ourCompany" />
-          <el-table-column label="项目名称" align="center" prop="projectName">
+          <el-table-column label="客户名称" align="center" prop="companyName" width="150" />
+          <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
+          <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+          <el-table-column label="物流结算状态" align="center" prop="settleStatus" width="120">
             <template slot-scope="scope">
-              <el-tag v-if="scope.row.projectName === '待结算'" type="warning">待结算</el-tag>
-              <el-tag v-else-if="scope.row.projectName === '已结算'" type="success">已结算</el-tag>
-              <el-tag v-else type="info">{{ scope.row.projectName }}</el-tag>
+              <!-- 1-待结算 2-已结算 3 结算中 -->
+              <el-tag v-if="scope.row.settleStatus === 1" type="warning">待结算</el-tag>
+              <el-tag v-else-if="scope.row.settleStatus === 2" type="success">已结算</el-tag>
+              <el-tag v-else-if="scope.row.settleStatus === 3" type="info">结算中</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="物流结算状态" align="center" prop="logisticsSettlementStatus">
+          <el-table-column label="结算件数" align="center" prop="settleQuantity" width="180">
             <template slot-scope="scope">
-              <el-tag v-if="scope.row.logisticsSettlementStatus === '待结算'" type="warning">待结算</el-tag>
-              <el-tag v-else-if="scope.row.logisticsSettlementStatus === '已结算'" type="success">已结算</el-tag>
-              <el-tag v-else type="info">{{ scope.row.logisticsSettlementStatus }}</el-tag>
+              <el-input v-model="scope.row.settleQuantity" placeholder="请输入" size="small" />
             </template>
           </el-table-column>
-          <el-table-column label="结算件数" align="center" prop="settlementQuantity">
+          <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="180">
             <template slot-scope="scope">
-              <!-- <span>{{ scope.row.settlementQuantity }}</span> -->
-              <el-input v-model="scope.row.settlementQuantity" placeholder="请输入" size="small" style="width: 100%" />
+              <el-input v-model="scope.row.settleWeight" placeholder="请输入" size="small" />
             </template>
           </el-table-column>
-          <el-table-column label="结算重量/T" align="center" prop="settlementWeight">
+          <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="180">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.settleemntWeight" placeholder="请输入" size="small" style="width: 100%" />
+              <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" size="small" />
             </template>
           </el-table-column>
-          <el-table-column label="运费单价" align="center" prop="freightUnitPrice">
+          <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="180" />
+          <el-table-column label="发货时间" align="center" prop="deliveryDate" width="180" />
+          <el-table-column label="发货单编号" align="center" prop="deliveryNo" width="200" :show-overflow-tooltip="true" />
+          <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="200"
+            :show-overflow-tooltip="true" />
+          <el-table-column label="结算单号" align="center" prop="settleNo" width="200" :show-overflow-tooltip="true" />
+          <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="120">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" size="small" style="width: 100%" />
-            </template>
-          </el-table-column>
-          <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
-          <el-table-column label="发货时间" align="center" prop="deliveryTime">
-            <template slot-scope="scope">
-              <span>{{ scope.row.deliveryTime }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="发货单编号" align="center" prop="deliveryNumber" />
-          <el-table-column label="销售订单编号" align="center" prop="salesOrderNumber" />
-          <el-table-column label="结算单号" align="center" prop="settlementNumber" />
-          <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="120">
-            <template slot-scope="scope">
-              <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
+              <el-button size="mini" type="text" @click="handleViewDetail(scope.row)"
+                class="detail-link">查看明细</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -88,181 +78,111 @@
     <!-- 底部操作区域 -->
     <div slot="footer" class="dialog-footer">
       <el-button @click="handleBack">返回</el-button>
-      <el-button type="primary" @click="handleUploadSubmit">提交</el-button>
+      <el-button type="primary" @click="handleSubmit">提交</el-button>
     </div>
   </div>
 </template>
 <script>
+import SingleUpload from '@/components/upload/index.vue'
+import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
+import { getFinanceLogisticsFeeDetail } from '@/api/bus/financeLogisticsFee.js'
+import { addFinanceLogisticsFeeSettle, unregisteredList } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   name: 'SettlementLaunch',
+  components: {
+    SingleUpload
+  },
   data() {
     return {
       // 遮罩层
-      loading: true,
+      // loading: true,
+      loading: false,
       // 基础表单
       basicForm: {
-        logisticsCompany: '青兴洋',
-        deliveryTime: null,
+        logisticsCompanyId: null,
+        beginTime: '',
+        endTime: '',
       },
       // 时间范围选择器
       dateRangeTime: [],
       // 备注文本
       remarkText: '',
       // 结算明细表格数据
-      settlementDetailList: [],
+      tableData: [],
       // 选中的数据
-      selectedRows: [],
+      selectList: [],
       // 详情数据
       // detailData: {},
       // 上传表单
       uploadForm: {
         remark: '',
       },
-      // 文件列表
-      fileList: [],
-      dateRangeTime: [],
+      logisticsOptions: [],
     };
   },
   created() {
-    this.getList();
+    this.getLogistics()
+    this.getDetail()
   },
   methods: {
-    /** 查询结算明细列表 */
-    getList() {
-      this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.settlementDetailList = [
-          {
-            id: 1,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-          {
-            id: 2,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-          {
-            id: 3,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-          {
-            id: 4,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-          {
-            id: 5,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-          {
-            id: 6,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-          {
-            id: 7,
-            customerName: 'XX建设工程有限公司',
-            ourCompany: 'XXX',
-            projectName: '待结算',
-            logisticsSettlementStatus: '待结算',
-            settlementQuantity: '2',
-            settlementWeight: '220.00',
-            freightUnitPrice: '1 100',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            deliveryNumber: '8839992',
-            salesOrderNumber: '8839992',
-            settlementNumber: '8839992',
-          },
-        ];
-        this.loading = false;
-      }, 500);
+    getDetail() {
+      let params = {
+        logisticsCompanyId: this.basicForm.logisticsCompanyId,
+        startTime: this.dateRangeTime[0] ? this.dateRangeTime[0] : '',
+        endTime: this.dateRangeTime[1] ? this.dateRangeTime[1] : '',
+      }
+      unregisteredList(params).then(res => {
+        console.log(res, '======res未结算列表')
+        if (res.code == 200) {
+          this.tableData = res.data || []
+        }
+      })
+    },
+    getLogistics() {
+      listBusLogisticsCompany().then(res => {
+        console.log(res, '======res物流公司')
+        if (res.code == 200) {
+          this.logisticsOptions = res.rows
+        }
+      })
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.selectedRows = selection;
+      this.selectList = selection;
     },
-
+    // 提交按钮操作
+    handleSubmit() {
+      let params = {
+        main: {
+          logisticsCompanyId: this.basicForm.logisticsCompanyId,
+          // startTime: this.dateRangeTime[0] ? this.dateRangeTime[0] : '',
+          // endTime: this.dateRangeTime[1] ? this.dateRangeTime[1] : '',
+          attachmentIds: this.basicForm.attachmentIds,
+          remark: this.basicForm.remark,
+        },
+      }
+      params.details = this.selectList.map(item => ({
+        logisticsFeeId: item.id,
+        salesSettleDetailId: item.settleDetailId,
+        quantity: item.settleQuantity,
+        weight: item.settleWeight,
+        freightUnitPrice: item.freightUnitPrice,
+        freightAmount: item.totalFreightAmount,
+      }))
+      addFinanceLogisticsFeeSettle(params).then(res => {
+        console.log(res, '======res提交物流结算明细')
+        if (res.code == 200) {
+          this.$message.success('提交成功')
+          // this.handleBack()
+        }
+      })
+    },
     /** 查看明细按钮操作 */
     handleViewDetail(row) {
       // this.detailData = { ...row };
       // this.detailVisible = true;
-       this.$router.push({ path: '/finance/finance/LSDetails/details' });
+      this.$router.push({ path: '/finance/finance/LSDetails/details' });
     },
-    /** 文件预览 */
-    handlePreview(file) {
-      console.log('预览文件:', file);
-    },
-    /** 文件删除 */
-    handleRemove(file, fileList) {
-      console.log('删除文件:', file);
-      this.fileList = fileList;
-    },
-
     handleBack() {
       this.$router.go(-1);
     },
