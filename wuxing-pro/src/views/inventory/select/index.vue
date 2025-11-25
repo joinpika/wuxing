@@ -100,14 +100,14 @@
               </template>
             </el-table-column>
             <el-table-column prop="productType" align="center" label="品种" />
-            <el-table-column prop="material" align="center" label="库存材质" width="120" />
-            <el-table-column prop="specification" align="center" label="规格" width="120" />
-            <el-table-column prop="length" align="center" label="米数" width="100" />
-            <el-table-column prop="pieceWeight" align="center" label="件重" width="100" />
+            <el-table-column prop="material" align="center" label="库存材质" />
+            <el-table-column prop="specification" align="center" label="规格" />
+            <el-table-column prop="length" align="center" label="米数" />
+            <el-table-column prop="pieceWeight" align="center" label="件重" />
             <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="总重量" />
             <el-table-column prop="lockWeight" align="center" label="冻结数量" />
-            <el-table-column prop="weightAfter" align="center" label="可用数量" width="100" />
+            <el-table-column prop="weightAfter" align="center" label="可用数量" />
             <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" fixed="right" />
           </el-table>
 
@@ -632,6 +632,7 @@ export default {
         if (res.code === 200) {
           this.isEdit = false
           this.$message.success('更新成功')
+          row.Unproduced = row.plannedWeight - row.actualWeight
           this.getSteelList()
         }
       })

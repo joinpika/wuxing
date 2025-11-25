@@ -89,6 +89,26 @@ export function getWarehouseTransactionExport(query) {
   })
 }
 
+// 出库明细导出
+export function getInboundDetailOutExport(query) {
+  return request({
+    url: '/bus/warehouseTransaction/inboundDetailOutExport',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}
+
+// 入库明细导出
+export function getinboundDetailExport(query) {
+  return request({
+    url: '/bus/warehouseTransaction/inboundDetailExport',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}
+
 // 导入
 export function importBusWarehouseTransaction(data) {
   return request({
@@ -99,3 +119,20 @@ export function importBusWarehouseTransaction(data) {
   })
 }
 
+// 入库明细列表
+export function listInboundDetailIn(query) {
+  return request({
+    url: '/bus/warehouseTransaction/inboundDetailIn',
+    method: 'get',
+    params: query
+  })
+}
+
+// 出库明细列表
+export function listOutboundDetailIn(query) {
+  return request({
+    url: '/bus/warehouseTransaction/list',
+    method: 'get',
+    params: query
+  })
+}
