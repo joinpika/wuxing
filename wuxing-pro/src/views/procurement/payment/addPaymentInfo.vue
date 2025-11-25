@@ -99,7 +99,7 @@
               v-model="scope.row.variety"
               placeholder="请选择品种"
               size="small"
-              @change="handleVarietyChange(scope.row)"
+              @change="handleVarietyList(scope.row)"
             >
               <el-option
                 v-for="item in productDataList"
@@ -117,10 +117,10 @@
               :disabled="!scope.row.variety"
               placeholder="请选择材质"
               size="small"
-              @change="handleMaterialChange(scope.row)"
+              @change="handleMaterialList(scope.row)"
             >
               <el-option
-                v-for="item in materialOptions"
+                v-for="item in scope.row.materialOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
@@ -135,10 +135,10 @@
               placeholder="请选择规格"
               :disabled="!scope.row.material"
               size="small"
-              @change="handleSpecChange(scope.row)"
+              @change="handleSpecList(scope.row)"
             >
               <el-option
-                v-for="item in specificationOptions"
+                v-for="item in scope.row.specificationOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
@@ -153,10 +153,10 @@
               :disabled="!scope.row.specification"
               placeholder="请选择米数"
               size="small"
-              @change="handleLengthChange(scope.row)"
+              @change="handleSupplierList(scope.row)"
             >
               <el-option
-                v-for="item in meterLengthOptions"
+                v-for="item in scope.row.meterLengthOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
@@ -171,13 +171,13 @@
               :disabled="!scope.row.meterLength"
               placeholder="请选择供应商"
               size="small"
-              @change="handleMillChange(scope.row)"
+              @change="handleProductInfo(scope.row)"
             >
               <el-option
-                v-for="item in steelMillOptions"
+                v-for="item in scope.row.steelMillOptions"
                 :key="item.id"
-                :label="item.supplierName"
-                :value="item.id"
+                :label="item.label"
+                :value="item.value"
               />
             </el-select>
           </template>
@@ -252,6 +252,7 @@ import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
+import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 
 export default {
   name: 'AddPaymentInfo',
@@ -347,15 +348,143 @@ export default {
   created() {
     // 组件创建时获取产品数据
     // this.getProductData()
-    this.getMaterial()
+    // this.getMaterial()
     this.getProductType()
-    this.getSpecification()
-    this.getSteel()
+    // this.getSpecification()
+    // this.getSteel()
     this.getProductLength()
     this.getSerialNo()
     this.getInfo()
   },
   methods: {
+    // 根据产品品种获取材质列表
+    handleVarietyList(row) {
+      // 清空后续字段
+      row.material = ''
+      row.specification = ''
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      // 清空后续选项
+      row.materialOptions = []
+      row.specificationOptions = []
+      row.meterLengthOptions = []
+      row.steelMillOptions = []
+      if (!row.variety) return
+      const params = {
+        productType: row.variety
+      }
+      listProductMaterList(params).then(res => {
+        if (res.code === 200) {
+          row.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 根据品种材质获取规格列表
+    handleMaterialList(row) {
+      if (!row.material) return
+
+      row.specification = ''
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      row.specificationOptions = []
+      row.meterLengthOptions = []
+      row.steelMillOptions = []
+      const params = {
+        productType: row.variety,
+        material: row.material
+      }
+      listProductSpecificationList(params).then(res => {
+        if (res.code === 200) {
+          row.specificationOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 根据品种材质规格获取米数列表
+    handleSpecList(row) {
+      if (!row.specification) return
+
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      row.meterLengthOptions = []
+      row.steelMillOptions = []
+      const params = {
+        productType: row.variety,
+        material: row.material,
+        specification: row.specification
+      }
+      listLengthList(params).then(res => {
+        if (res.code === 200) {
+          row.meterLengthOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+
+    // 根据品种材质规格米数获取供应商列表
+    handleSupplierList(row) {
+      if (!row.meterLength) return
+
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      row.steelMillOptions = []
+      const params = {
+        productType: row.variety,
+        material: row.material,
+        specification: row.specification,
+        length: row.meterLength
+      }
+      listSupplierList(params).then(res => {
+        if (res.code === 200) {
+          row.steelMillOptions = res.data.map(item => ({
+            label: item.steelMillName,
+            value: item.steelMillId
+          }))
+        }
+      })
+    },
+    // 查询产品信息
+    handleProductInfo(row) {
+      if (!row.steelMillId) return
+
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      const params = {
+        productType: row.variety,
+        material: row.material,
+        specification: row.specification,
+        length: row.meterLength,
+        steelMillId: row.steelMillId
+      }
+      listProduct(params).then(res => {
+        if (res.code === 200) {
+          row.infoId = res.rows[0].id
+          row.pieceWeight = res.rows[0].pieceWeight
+
+          this.fetchMarkupForRow(row)
+        }
+      })
+    },
+
     handleProductChange(value) {
       if (value === 'yes') {
         // 查询产品信息
@@ -518,6 +647,7 @@ export default {
     addProductItem() {
       // 新增产品项
       this.productList.push({
+        infoId: '',
         variety: '',
         material: '',
         specification: '',
@@ -527,6 +657,10 @@ export default {
         purchasePieces: 0,
         purchaseWeight: 0,
         purchasePrice: 0,
+        materialOptions: [],
+        specificationOptions: [],
+        meterLengthOptions: [],
+        steelMillOptions: [],
         // 加价相关
         referenceRegionMill: '',
         dailyFourEPrice: '',
@@ -731,7 +865,6 @@ export default {
                 details:
                   this.form.selectProduct === 'yes' ? itemsData : []
               }
-              console.log('submitData :>> ', submitData)
               // 调用API提交数据
               addPurchasePaymentAdd(submitData)
                 .then((response) => {

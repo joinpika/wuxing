@@ -380,14 +380,12 @@ export default {
     },
     /** 收票记录按钮操作 */
     async handleRecord(row) {
-      console.log('row :>> ', row)
       // 获取收票记录
       const params = {
         deptId: row.deptId,
         supplierId: row.supplierId
       }
       const invoiceList = await this.getInvoiceList(params)
-      console.log('invoiceList :>> ', invoiceList)
       this.recordDrawer.info = { ...row,
         invoiceList: invoiceList || []
       }

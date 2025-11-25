@@ -5,14 +5,12 @@
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="材质：">
           <el-select v-model="searchForm.material" placeholder="请选择" class="form-input">
-            <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value">
-            </el-option>
+            <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="收货区域：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input">
-            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value">
-            </el-option>
+            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -24,9 +22,18 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button icon="el-icon-upload" class="form-btn" type="warning" plain>
           导入
         </el-button>
@@ -37,91 +44,101 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="material" label="材质" align="center"></el-table-column>
-        <el-table-column prop="receiveRegion" label="收货区域" align="center"></el-table-column>
-        <el-table-column prop="specification" label="规格" width="150" align="center"></el-table-column>
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="200"></el-table-column>
+        <el-table-column prop="material" label="材质" align="center" />
+        <el-table-column prop="receiveRegion" label="收货区域" align="center" />
+        <el-table-column prop="specification" label="规格" width="150" align="center" />
+        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="200" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入"></el-input>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="200" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入"></el-input>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="basePremium" label="基础加价" width="200" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.basePremium }}</span>
-            <el-input v-else v-model="scope.row.basePremium" placeholder="请输入"></el-input>
+            <el-input v-else v-model="scope.row.basePremium" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="freightCost" label="运费" width="200" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.freightCost }}</span>
-            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入"></el-input>
+            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="priceGap" label="极差" width="200" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
-            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入"></el-input>
+            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="updatedBy" label="更新人" width="200" align="center"></el-table-column>
-        <el-table-column prop="updatedTime" label="更新时间" width="200" align="center"></el-table-column>
+        <el-table-column prop="updatedBy" label="更新人" width="200" align="center" />
+        <el-table-column prop="updatedTime" label="更新时间" width="200" align="center" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button size="small" type="text" v-if="isEdit" @click="handleSubmit(scope.row)">保存</el-button>
+            <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="text" v-if="isEdit" @click="handleCancel(scope.row)">取消</el-button>
+            <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
             <el-button size="small" type="text" @click="handleHistoryPrice(scope.row)">历史价格</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
-
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogHistoryVisible" width="70%" :before-close="handleClose">
       <el-table :data="historyData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="material" label="材质" align="center"></el-table-column>
-        <el-table-column prop="receiveRegion" label="收货区域" align="center"></el-table-column>
-        <el-table-column prop="specification" label="规格" align="center"></el-table-column>
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" width="170" align="center"></el-table-column>
-        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="170" align="center"></el-table-column>
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="170" align="center"></el-table-column>
-        <el-table-column prop="basePremium" label="基础加价" align="center"></el-table-column>
-        <el-table-column prop="freightCost" label="运费" align="center"></el-table-column>
-        <el-table-column prop="priceGap" label="极差" align="center"></el-table-column>
-        <el-table-column prop="updatedBy" label="更新人" align="center"></el-table-column>
-        <el-table-column prop="updatedTime" label="更新时间" width="170" align="center" fixed="right"></el-table-column>
+        <el-table-column prop="material" label="材质" align="center" />
+        <el-table-column prop="receiveRegion" label="收货区域" align="center" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="dailyReferencePrice" label="当日参考价" width="170" align="center" />
+        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="170" align="center" />
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="170" align="center" />
+        <el-table-column prop="basePremium" label="基础加价" align="center" />
+        <el-table-column prop="freightCost" label="运费" align="center" />
+        <el-table-column prop="priceGap" label="极差" align="center" />
+        <el-table-column prop="updatedBy" label="更新人" align="center" />
+        <el-table-column prop="updatedTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
       <div slot="footer" style="text-align: center;">
-        <el-button @click="handleClose" style="width:110px">返回</el-button>
+        <el-button style="width:110px" @click="handleClose">返回</el-button>
       </div>
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden"
-      ref="excelExport"></vue-json-excel>
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
 import { getToken } from '@/utils/auth'
 import { listSalesPricing, listSalesPricingArea, listBusDayPricingHistory, importBusDayPricing } from '@/api/bus/salesPricing'
-import { listDayPricing, updateDayPricing, delDayPricing, } from '@/api/bus/dayPricing.js'
+import { listDayPricing, updateDayPricing, delDayPricing } from '@/api/bus/dayPricing.js'
 import VueJsonExcel from 'vue-json-excel'
 export default {
   components: {
@@ -134,7 +151,7 @@ export default {
         material: null,
         receiveRegion: null,
         pageNum: 1,
-        pageSize: 10, // 每页条数
+        pageSize: 10 // 每页条数
       },
       isEdit: false,
       optionsMaterial: [],
@@ -164,13 +181,13 @@ export default {
           { required: true, message: '请输入种类', trigger: 'blur' }
         ],
         meters: [
-          { required: true, message: '请输入仓库编码', trigger: 'blur' },
+          { required: true, message: '请输入仓库编码', trigger: 'blur' }
         ],
         steelMill: [
           { required: true, message: '请选择联系人', trigger: 'change' }
         ],
         unitWeight: [
-          { required: true, message: '请输入电话', trigger: 'blur' },
+          { required: true, message: '请输入电话', trigger: 'blur' }
         ]
       },
       currentProduct: null,
@@ -197,7 +214,7 @@ export default {
         '极差': 'priceGap',
         '更新人': 'updatedBy',
         '更新时间': 'updatedTime'
-      },
+      }
     }
   },
   created() {
@@ -225,7 +242,7 @@ export default {
           this.optionsSteelMill = res.data.map((item, index) => ({
             label: item,
             value: item
-          }));
+          }))
           // console.log(this.optionsSteelMill, '=====3131232')
         }
       })
@@ -246,19 +263,19 @@ export default {
         material: null,
         receiveRegion: null,
         pageNum: 1,
-        pageSize: 10, // 每页条数
+        pageSize: 10 // 每页条数
       }
       this.getList()
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -267,7 +284,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -305,13 +322,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -333,7 +350,7 @@ export default {
       this.isEdit = false
     },
     handleSubmit(row) {
-      let params = {
+      const params = {
         material: row.material,
         receiveRegion: row.receiveRegion,
         specification: row.specification,
@@ -345,7 +362,7 @@ export default {
         priceGap: row.priceGap ? Number(row.priceGap) : null,
         updatedBy: row.updatedBy,
         updatedTime: row.updatedTime,
-        id: row.id,
+        id: row.id
       }
       updateDayPricing(params).then(res => {
         if (res.code === 200) {
@@ -394,11 +411,11 @@ export default {
       this.$message.info('上传功能待实现')
     },
     handleCurrentChange(page) {
-      this.currentPage = page;
+      this.currentPage = page
     },
     handleSizeChange(size) {
-      this.pageSize = size;
-      this.currentPage = 1;
+      this.pageSize = size
+      this.currentPage = 1
     }
   }
 }

@@ -42,3 +42,22 @@ export function delWarehouseSnapshot(id) {
     method: 'delete'
   })
 }
+
+// 自有库存导出
+export function getBusWarehouseSnapshotExport(query) {
+  return request({
+    url: '/bus/BusWarehouseSnapshot/export',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}
+
+// 自有库存统计接口
+export function listWarehouseStatistics(query) {
+  return request({
+    url: '/bus/BusWarehouseSnapshot/statistics',
+    method: 'get',
+    params: query
+  })
+}

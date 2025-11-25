@@ -69,3 +69,33 @@ export function addInbound(data) {
     data: data
   })
 }
+
+// 查询采购收票登记待收票列表
+export function listInvoiceList(query) {
+  return request({
+    url: '/bus/warehouseTransaction/invoiceList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 待收票列表导出
+export function getWarehouseTransactionExport(query) {
+  return request({
+    url: '/bus/warehouseTransaction/export',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}
+
+// 导入
+export function importBusWarehouseTransaction(data) {
+  return request({
+    url: '/bus/warehouseTransaction/importData',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}
+

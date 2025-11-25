@@ -81,7 +81,7 @@
       <el-form ref="searchForm" :model="searchParams" :inline="true" label-width="100px" style="margin-bottom: 20px;">
         <el-form-item label="入库时间">
           <el-date-picker
-            v-model="searchParams.warehousingTimeRange"
+            v-model="searchParams.createTime"
             type="daterange"
             range-separator="至"
             start-placeholder="开始日期"
@@ -90,11 +90,11 @@
           />
         </el-form-item>
         <el-form-item label="入库单号">
-          <el-input v-model="searchParams.warehousingNo" placeholder="请输入入库单号" />
+          <el-input v-model="searchParams.purchaseOrderNo" placeholder="请输入入库单号" />
         </el-form-item>
         <el-form-item label="产品名称">
           <el-select
-            v-model="searchParams.productName"
+            v-model="searchParams.productType"
             placeholder="请选择产品名称"
             clearable
             size="small"
@@ -111,7 +111,7 @@
 
         <el-form-item label="仓库">
           <el-select
-            v-model="searchParams.warehouse"
+            v-model="searchParams.warehouseId"
             placeholder="请选择仓库"
             clearable
             size="small"
@@ -148,15 +148,27 @@
       </el-form>
 
       <!-- 操作按钮 -->
-      <div style="margin-bottom: 20px;">
+      <div style="margin-bottom: 20px; display: flex; gap: 10px;">
         <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
-        <el-button type="success" icon="el-icon-upload2" @click="handleImport">导入收票信息</el-button>
-      </div>
+        <el-upload
+          v-loading="uploadLoading"
+          action="none"
+          :before-upload="beforeUpload"
+          :auto-upload="true"
+          :show-file-list="false"
+          :http-request="upLoadExcel"
+          class="inline-block"
+          :file-list="fileList"
+          :headers="headersObj"
+          accept=".xlsx,.xls"
+        >
+          <el-button type="success" icon="el-icon-upload2" @click="handleImport">导入收票信息</el-button>
+        </el-upload></div>
 
       <!-- 待收票明细表格 -->
       <el-table :data="pendingReceiptList" border stripe>
         <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="入库单编号" prop="warehouseTransactionNo" align="center" width="210px" />
+        <el-table-column label="入库单编号" prop="purchaseOrderNo" align="center" width="210px" />
         <el-table-column
           label="入库时间"
           align="center"
@@ -180,7 +192,7 @@
             <el-input v-model="scope.row.invoiceUnitPrice" placeholder="请输入开票单价" />
           </template>
         </el-table-column>
-        <el-table-column label="开票总金额" prop="invoiceAmount" align="center">
+        <el-table-column label="开票总金额" prop="amount" align="center">
           <template slot-scope="scope">
             {{ calculateInvoiceTotalAmount(scope.row) }}
           </template>
@@ -203,8 +215,11 @@
 import { listProductType, listProductMaterial } from '@/api/bus/product.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addPurchaseInvoice } from '@/api/bus/purchaseInvoice.js'
+import { importBusWarehouseTransaction } from '@/api/bus/warehouseTransaction.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
+import { listInvoiceList, getWarehouseTransactionExport } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
+import { getToken } from '@/utils/auth'
 
 export default {
   name: 'ReceiptRegister',
@@ -219,6 +234,11 @@ export default {
   },
   data() {
     return {
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
       productDataList: [], // 产品名称下拉选项
       warehouseList: [], // 仓库下拉选项
       materialOptions: [], // 材质下拉选项
@@ -240,9 +260,9 @@ export default {
       // 搜索参数
       searchParams: {
         warehousingTimeRange: [],
-        warehousingNo: '',
-        productName: '',
-        warehouse: '',
+        purchaseOrderNo: '',
+        productType: '',
+        warehouseId: '',
         material: ''
       },
       // 待收票明细列表
@@ -297,10 +317,107 @@ export default {
     this.getProductType()
     this.getWarehouse()
     this.getMaterial()
-    this.getPendingReceiptList()
+    // this.getPendingReceiptList()
+    this.getPendingReceiptListTwo()
     console.log('info :>> ', this.info)
   },
   methods: {
+    upLoadExcel(file) {
+      console.log('upLoadExcel 方法被调用', file)
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+      if (file.file) {
+        console.log('formData', formData)
+        const uploadPromise = importBusWarehouseTransaction(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
+    },
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
+    // 获取待收票明细2
+    getPendingReceiptListTwo() {
+      const params = {
+        ...this.searchParams,
+        deptId: this.info.deptId,
+        steelMillId: this.info.supplierId
+      }
+      listInvoiceList(params).then(res => {
+        console.log('待收票列表', res)
+        if (res.code === 200) {
+          this.pendingReceiptList = res.rows
+          this.pendingReceiptList = res.rows.map(item => ({
+            ...item,
+            invoiceUnitPrice: item.unitPrice || 0, // ✅ 默认开票单价 = 入库单价
+            invoiceAmount: (item.weight * item.unitPrice).toFixed(2) || 0 // 你也可以默认算好： (item.weight * item.unitPrice).toFixed(2)
+          }))
+          console.log('this.pendingReceiptList', this.pendingReceiptList)
+        }
+      })
+    },
     // 获取待收票明细
     getPendingReceiptList() {
       const params = {
@@ -375,21 +492,52 @@ export default {
     },
     /** 搜索 */
     handleSearch() {
-      this.$modal.msgSuccess('搜索功能待实现')
+      // this.queryParams.pageNum = 1
+      this.getPendingReceiptListTwo()
     },
     /** 重置搜索 */
     handleReset() {
       this.searchParams = {
         warehousingTimeRange: [],
-        warehousingNo: '',
-        productName: '',
-        warehouse: '',
+        purchaseOrderNo: '',
+        productType: '',
+        warehouseId: '',
         material: ''
       }
     },
     /** 导出 */
-    handleExport() {
-      this.$modal.msgSuccess('导出功能待实现')
+    async handleExport() {
+      try {
+        const params = {
+          ...this.searchParams,
+          deptId: this.info.deptId,
+          steelMillId: this.info.supplierId
+        }
+        const res = await getWarehouseTransactionExport(params)
+        this.downloadFile(res) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
+    downloadFile(axiosRes) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      const fileName = `待收票明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出成功')
     },
     /** 导入 */
     handleImport() {

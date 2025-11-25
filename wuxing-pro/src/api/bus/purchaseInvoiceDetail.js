@@ -42,3 +42,13 @@ export function delPurchaseInvoiceDetail(id) {
     method: 'delete'
   })
 }
+
+// 产品明细导出
+export function getPurchaseInvoiceDetailExport(query) {
+  return request({
+    url: '/bus/purchaseInvoiceDetail/export',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}

@@ -631,7 +631,6 @@ export default {
       listPurchasePaymentRecord(param).then(res => {
         if (res.code === 200) {
           this.payDetail = res.rows
-          console.log('付款记录 :>> ', this.payDetail)
         }
       })
     },
@@ -843,7 +842,6 @@ export default {
     },
     /** 付款按钮操作 */
     handlePayment(row) {
-      console.log('付款row :>> ', row)
       // const finance = await this.getSupplierFinance(row.steelMillId)
       // console.log('finance :>> ', finance)// 2. 必须为 true
       // 设置付款对话框数据

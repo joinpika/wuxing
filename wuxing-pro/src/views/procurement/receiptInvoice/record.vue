@@ -49,7 +49,7 @@
               />
             </el-form-item>
             <el-form-item label="入库单号">
-              <el-input v-model="searchForm.warehousingNo" placeholder="请输入入库单号" style="width: 180px;" />
+              <el-input v-model="searchForm.warehouseTransactionNo" placeholder="请输入入库单号" style="width: 180px;" />
             </el-form-item>
             <el-form-item label="产品名称">
               <el-select v-model="searchForm.productType" placeholder="请选择产品名称" style="width: 180px;">
@@ -86,12 +86,19 @@
               <el-button @click="handleReset">重置</el-button>
             </el-form-item>
           </el-form>
-
+          <!-- 操作按钮 -->
+          <div style="margin-bottom: 20px;">
+            <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
+          </div>
           <!-- 表格 -->
           <el-table :data="pendingReceiptList" border stripe>
             <el-table-column type="index" label="序号" width="60" align="center" />
             <el-table-column label="入库单编号" prop="warehouseTransactionNo" align="center" />
-            <el-table-column label="入库时间" prop="createTime" align="center" />
+            <el-table-column label="入库时间" prop="createTime" align="center" width="200px">
+              <template slot-scope="scope">
+                <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
+              </template>
+            </el-table-column>
             <el-table-column label="品种" prop="productType" align="center" />
             <el-table-column label="材质" prop="material" align="center" />
             <el-table-column label="规格" prop="specification" align="center" />
@@ -123,7 +130,7 @@
 
 <script>
 import { listProductSpec, listProductType, listProductMaterial } from '@/api/bus/product.js'
-import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
+import { listPurchaseInvoiceDetail, getPurchaseInvoiceDetailExport } from '@/api/bus/purchaseInvoiceDetail.js'
 
 export default {
   name: 'ReceiptRecord',
@@ -143,7 +150,7 @@ export default {
       // 搜索表单数据
       searchForm: {
         warehousingDateRange: [],
-        warehousingNo: '',
+        warehouseTransactionNo: '',
         productType: '',
         material: '',
         specification: ''
@@ -203,10 +210,46 @@ export default {
     console.log('info :>> ', this.info.invoiceList)
     // this.getInvoiceList()
     this.getSpecification()
-
+    this.getProductType()
+    this.getMaterial()
+    this.getSpecification()
     this.getPendingReceiptList()
   },
   methods: {
+    // 导出
+    async handleExport() {
+      const params = {
+        ...this.searchForm,
+        deptId: this.info.deptId,
+        supplierId: this.info.supplierId
+      }
+      try {
+        const res = await getPurchaseInvoiceDetailExport(params)
+        this.downloadFile(res) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
+    downloadFile(axiosRes) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      const fileName = `收票产品明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出成功')
+    },
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
@@ -218,9 +261,10 @@ export default {
         }
       })
     },
-    // 获取待收票明细
-    getPendingReceiptList(paams) {
+    // 获取收票明细
+    getPendingReceiptList() {
       const params = {
+        ...this.searchForm,
         deptId: this.info.deptId,
         supplierId: this.info.supplierId
       }
@@ -289,6 +333,7 @@ export default {
       console.log('搜索条件:', this.searchForm)
       // 这里可以调用API进行搜索
       // 模拟搜索逻辑
+      this.getPendingReceiptList()
       this.$message.success('搜索成功')
     },
     // 重置

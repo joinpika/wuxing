@@ -43,11 +43,19 @@ export function delCustomerLateFee(id) {
   })
 }
 
-
 // 客户滞纳金明细
 export function listCustomerFeeDetail(query) {
   return request({
     url: '/bus/customerLateFeeDetail/unregistered',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询合同模版列表
+export function listContractTemplate(query) {
+  return request({
+    url: '/bus/contractTemplate/list',
     method: 'get',
     params: query
   })

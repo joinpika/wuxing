@@ -174,7 +174,7 @@
               :disabled="!scope.row.specification"
               placeholder="请选择米数"
               size="small"
-              @change="handleLengthChange(scope.row)"
+              @change="handleSupplierList(scope.row)"
             >
               <el-option
                 v-for="item in scope.row.meterLengthOptions"
@@ -192,13 +192,13 @@
               :disabled="!scope.row.meterLength"
               placeholder="请选择钢厂"
               size="small"
-              @change="handleMillChange(scope.row)"
+              @change="handleProductInfo(scope.row)"
             >
               <el-option
-                v-for="item in steelMillOptions"
+                v-for="item in scope.row.steelMillOptions"
                 :key="item.id"
-                :label="item.supplierName"
-                :value="item.id"
+                :label="item.label"
+                :value="item.value"
               />
             </el-select>
           </template>
@@ -300,6 +300,7 @@
 
 <script>
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
+import { listContractTemplate } from '@/api/bus/customerLateFee.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addInbound } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
@@ -422,12 +423,35 @@ export default {
     this.getSerialNo()
     // this.getMaterial()
     this.getProductType()
-    this.getSpecification()
-    this.getSteel()
-    this.getInfo()
+    // this.getSpecification()
+    // this.getSteel()
+    // this.getInfo()
     this.getWarehouse()
+    this.getContractTemplate()
   },
   methods: {
+    // 查询合同模板列表
+    getContractTemplate() {
+      listContractTemplate().then(res => {
+        if (res.code === 200) {
+          this.contractOptions = res.rows.map(item => ({
+            label: item.templateName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 查询产品信息
+    getProductData() {
+      listProduct().then(res => {
+        if (res.code === 200) {
+          this.productDataList = res.rows.map(item => ({
+            label: item.productName,
+            value: item.id
+          }))
+        }
+      })
+    },
     // 查询仓库信息
     getWarehouse() {
       listWarehouse().then(res => {
@@ -446,7 +470,7 @@ export default {
     getSteel() {
       listSteelMill().then(res => {
         if (res.code === 200) {
-          this.steelMillOptions = res.rows
+          // this.steelMillOptions = res.rows
         }
       })
     },
@@ -496,7 +520,19 @@ export default {
     },
     // 根据产品品种获取材质列表
     handleVarietyList(row) {
-      console.log('材质row :>> ', row)
+      // 清空后续字段
+      row.material = ''
+      row.specification = ''
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      // 清空后续选项
+      row.materialOptions = []
+      row.specificationOptions = []
+      row.meterLengthOptions = []
+      row.steelMillOptions = []
       if (!row.variety) return
       const params = {
         productType: row.variety
@@ -507,13 +543,22 @@ export default {
             label: item,
             value: item
           }))
-          console.log('row.materialOptions :>> ', row.materialOptions)
         }
       })
     },
     // 根据品种材质获取规格列表
     handleMaterialList(row) {
       if (!row.material) return
+
+      row.specification = ''
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      row.specificationOptions = []
+      row.meterLengthOptions = []
+      row.steelMillOptions = []
       const params = {
         productType: row.variety,
         material: row.material
@@ -530,13 +575,20 @@ export default {
     // 根据品种材质规格获取米数列表
     handleSpecList(row) {
       if (!row.specification) return
+
+      row.meterLength = ''
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      row.meterLengthOptions = []
+      row.steelMillOptions = []
       const params = {
         productType: row.variety,
         material: row.material,
         specification: row.specification
       }
       listLengthList(params).then(res => {
-        console.log('米数 :>> ', res)
         if (res.code === 200) {
           row.meterLengthOptions = res.data.map(item => ({
             label: item,
@@ -548,20 +600,46 @@ export default {
 
     // 根据品种材质规格米数获取供应商列表
     handleSupplierList(row) {
-      if (!row.length) return
+      if (!row.meterLength) return
+
+      row.steelMillId = ''
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      row.steelMillOptions = []
       const params = {
         productType: row.variety,
         material: row.material,
         specification: row.specification,
-        length: row.length
+        length: row.meterLength
       }
       listSupplierList(params).then(res => {
-        console.log('供应商 :>> ', res)
         if (res.code === 200) {
-          row.meterLengthOptions = res.data.map(item => ({
-            label: item,
-            value: item
+          row.steelMillOptions = res.data.map(item => ({
+            label: item.steelMillName,
+            value: item.steelMillId
           }))
+        }
+      })
+    },
+    // 查询产品信息
+    handleProductInfo(row) {
+      if (!row.steelMillId) return
+
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      const params = {
+        productType: row.variety,
+        material: row.material,
+        specification: row.specification,
+        length: row.meterLength,
+        steelMillId: row.steelMillId
+      }
+      listProduct(params).then(res => {
+        if (res.code === 200) {
+          row.infoId = res.rows[0].id
+          row.pieceWeight = res.rows[0].pieceWeight
         }
       })
     },
@@ -769,11 +847,12 @@ export default {
     // 新增产品项
     addProductItem() {
       this.productList.push({
+        infoId: '',
         variety: '',
         specification: '',
         meterLength: '',
         steelMill: '',
-        pieceWeight: '',
+        pieceWeight: 0,
         warehousingPieces: 0,
         warehousingWeight: 0,
         totalAmount: 0,
@@ -781,7 +860,8 @@ export default {
         unitPrice: 0,
         materialOptions: [],
         specificationOptions: [],
-        meterLengthOptions: []
+        meterLengthOptions: [],
+        steelMillOptions: []
       })
     },
     // 删除产品项

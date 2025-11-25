@@ -57,6 +57,5 @@ export function getPurchaseDetailExport(id) {
     url: '/bus/purchaseDetail/export/detail/' + id,
     method: 'post',
     responseType: 'blob'
-
   })
 }

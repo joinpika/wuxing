@@ -5,17 +5,37 @@
         <div class="ownInventory">
           <!-- 统计区域 -->
           <div class="panel">
-            <el-card v-for="item in panelList" :key="item.label" class="cell pointer" shadow="hover">
-              <div class="value">{{ item.value }}</div>
-              <div class="label">{{ item.label }}</div>
+            <el-card class="cell pointer" shadow="hover">
+              <div class="value">{{ panelList.totalQuantity }}</div>
+              <div class="label">总件数</div>
+            </el-card>
+            <el-card class="cell pointer" shadow="hover">
+              <div class="value">{{ panelList.totalWeight }}</div>
+              <div class="label">总重量</div>
+            </el-card>
+            <el-card class="cell pointer" shadow="hover">
+              <div class="value">{{ panelList.frozenWeight }}</div>
+              <div class="label">冻结重量</div>
+            </el-card>
+            <el-card class="cell pointer" shadow="hover">
+              <div class="value">{{ panelList.availableWeight }}</div>
+              <div class="label">可用重量</div>
+            </el-card>
+            <el-card class="cell pointer" shadow="hover">
+              <div class="value">{{ panelList.totalAmount }}</div>
+              <div class="label">总金额</div>
             </el-card>
           </div>
           <!-- 搜索区域 -->
           <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
             <el-form-item label="本方公司" prop="deptId">
               <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" clearable>
-                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
-                  :value="item.deptId" />
+                <el-option
+                  v-for="item in companyOptions"
+                  :key="item.deptId"
+                  :label="item.deptName"
+                  :value="item.deptId"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="钢厂" prop="steelMillId">
@@ -42,36 +62,61 @@
           <div class="mb-20">
             <el-row :gutter="10">
               <el-col :span="1.5">
-                <el-button v-hasPermi="['system:user:export']" class="form-btn" type="primary" plain
-                  icon="el-icon-download" @click="handleExport">导出</el-button>
+                <el-button
+                  v-hasPermi="['system:user:export']"
+                  class="form-btn"
+                  type="primary"
+                  plain
+                  icon="el-icon-download"
+                  @click="handleExport"
+                >导出</el-button>
               </el-col>
               <el-col :span="1.5">
-                <el-button v-hasPermi="['system:user:import']" class="form-btn-plus" type="info" plain
-                  icon="el-icon-upload" @click="handleImport">初始库存导入</el-button>
+                <el-button
+                  v-hasPermi="['system:user:import']"
+                  class="form-btn-plus"
+                  type="info"
+                  plain
+                  icon="el-icon-upload"
+                  @click="handleImport"
+                >初始库存导入</el-button>
               </el-col>
             </el-row>
           </div>
           <!-- 表格区域 -->
-          <el-table :data="ownWareHouseList" show-summary style="width: 100%"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-            <el-table-column prop="deptName" align="center" label="本方公司" width="140" />
+          <el-table
+            :data="ownWareHouseList"
+            show-summary
+            style="width: 100%"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+          >
+            <el-table-column prop="deptName" align="center" label="本方公司" width="210" />
             <el-table-column prop="steelMillName" align="center" label="钢厂" width="140" />
             <el-table-column prop="warehouseName" align="center" label="仓库" width="140" />
-            <el-table-column prop="" align="center" label="类型" />
+            <el-table-column prop="categoryType" align="center" label="类型">
+              <template slot-scope="scope">
+                <span v-if="scope.row.categoryType === 1">良品库</span>
+                <span v-else-if="scope.row.categoryType === 2">不良品库</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="productType" align="center" label="品种" />
             <el-table-column prop="material" align="center" label="库存材质" width="120" />
             <el-table-column prop="specification" align="center" label="规格" width="120" />
             <el-table-column prop="length" align="center" label="米数" width="100" />
-            <el-table-column prop="" align="center" label="件重" width="100" />
-            <el-table-column prop="" align="center" label="件数" />
-            <el-table-column prop="" align="center" label="总重量" />
-            <el-table-column prop="lockQuantity" align="center" label="冻结数量" />
-            <el-table-column prop="quantityAfter" align="center" label="可用数量" width="100" />
-            <el-table-column prop="" align="center" label="库存成本总金额" width="130" fixed="right" />
+            <el-table-column prop="pieceWeight" align="center" label="件重" width="100" />
+            <el-table-column prop="quantity" align="center" label="件数" />
+            <el-table-column prop="weight" align="center" label="总重量" />
+            <el-table-column prop="lockWeight" align="center" label="冻结数量" />
+            <el-table-column prop="weightAfter" align="center" label="可用数量" width="100" />
+            <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" fixed="right" />
           </el-table>
 
-          <pagination :total="totalOwn" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-            @pagination="getListOwn" />
+          <pagination
+            :total="total"
+            :page.sync="queryParams.pageNum"
+            :limit.sync="queryParams.pageSize"
+            @pagination="getList"
+          />
           <!-- <div class="text-right mt-10">
             <el-pagination
               layout="total, sizes, prev, pager, next, jumper"
@@ -88,9 +133,13 @@
         <div class="steelInventory">
           <!-- 统计区域 -->
           <div class="steelPanel">
-            <el-card v-for="item in panelListSteel" :key="item.label" class="steelCell pointer" shadow="hover">
-              <div class="value">{{ item.value }}</div>
-              <div class="label">{{ item.label }}</div>
+            <el-card class="steelCell pointer" shadow="hover">
+              <div class="value">{{ panelListSteel.totalQuantity }}</div>
+              <div class="label">总件数</div>
+            </el-card>
+            <el-card class="steelCell pointer" shadow="hover">
+              <div class="value">{{ panelListSteel.totalWeight }}</div>
+              <div class="label">总重量</div>
             </el-card>
           </div>
           <!-- 搜索区域 -->
@@ -105,8 +154,8 @@
                 <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
-            <el-form-item label="产品名称" prop="productId">
-              <el-select v-model="queryParamsSteel.productId" placeholder="请选择" class="form-input">
+            <el-form-item label="产品名称" prop="productType">
+              <el-select v-model="queryParamsSteel.productType" placeholder="请选择" class="form-input">
                 <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -119,78 +168,125 @@
           <div class="mb-20">
             <el-row :gutter="10" class="mb8">
               <el-col :span="1.5">
-                <el-button v-hasPermi="['system:user:export']" type="primary" plain icon="el-icon-download"
-                  @click="handleExportGc">导出</el-button>
+                <el-button
+                  v-hasPermi="['system:user:export']"
+                  type="primary"
+                  plain
+                  icon="el-icon-download"
+                  @click="handleExportGc"
+                >导出</el-button>
               </el-col>
               <el-col :span="1.5">
-                <el-button v-hasPermi="['system:user:import']" type="info" plain icon="el-icon-refresh"
-                  @click="updateKc">库存更新</el-button>
+                <el-button
+                  v-hasPermi="['system:user:import']"
+                  type="info"
+                  plain
+                  icon="el-icon-refresh"
+                  @click="updateKc"
+                >库存更新</el-button>
               </el-col>
             </el-row>
           </div>
           <!-- 表格区域 -->
-          <el-table :data="steelWareHouseList" show-summary style="width: 100%"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table
+            :data="steelWareHouseList"
+            show-summary
+            style="width: 100%"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+          >
             <el-table-column prop="steelMillName" align="center" label="钢厂" width="150" />
             <el-table-column prop="warehouseName" align="center" label="仓库" width="160" />
-            <el-table-column prop="" align="center" label="品种" />
+            <el-table-column prop="productType" align="center" label="品种" />
             <el-table-column prop="material" align="center" label="库存材质" width="130" />
             <el-table-column prop="specification" align="center" label="规格" width="130" />
             <el-table-column prop="length" align="center" label="米数" width="100" />
-            <el-table-column prop="" align="center" label="件重" width="100" />
-            <el-table-column prop="" align="center" label="件数" width="150">
+            <el-table-column prop="pieceWeight" align="center" label="件重" width="100" />
+            <el-table-column prop="quantity" align="center" label="件数" width="150">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.pieceCount" size="small" class="form-input" />
+                <span v-if="!isEdit">{{ scope.row.quantity }}</span>
+                <el-input v-else v-model="scope.row.quantity" placeholder="请输入" />
+                <!-- <el-input v-model.number="scope.row.pieceCount" size="small" class="form-input" /> -->
               </template>
             </el-table-column>
-            <el-table-column prop="" align="center" label="总重量" width="150">
+            <el-table-column prop="weight" align="center" label="总重量" width="150">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.totalWeight" size="small" class="form-input" />
+                <span v-if="!isEdit">{{ scope.row.weight }}</span>
+                <el-input v-else v-model="scope.row.weight" placeholder="请输入" />
+                <!-- <el-input v-model.number="scope.row.totalWeight" size="small" class="form-input" /> -->
               </template>
             </el-table-column>
-            <el-table-column prop="" align="center" label="计划生产量" width="150">
+            <el-table-column prop="plannedWeight" align="center" label="计划生产量" width="150">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.plannedProductionQuantity" size="small" class="form-input" />
+                <span v-if="!isEdit">{{ scope.row.plannedWeight }}</span>
+                <el-input v-else v-model="scope.row.plannedWeight" placeholder="请输入" />
+                <!-- <el-input v-model.number="scope.row.planned_weight" size="small" class="form-input" /> -->
               </template>
             </el-table-column>
-            <el-table-column prop="" align="center" label="已生产量" width="150">
+            <el-table-column prop="actualWeight" align="center" label="已生产量" width="150">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.producedQuantity" size="small" class="form-input" />
+                <span v-if="!isEdit">{{ scope.row.actualWeight }}</span>
+                <el-input v-else v-model="scope.row.actualWeight" placeholder="请输入" />
+                <!-- <el-input v-model.number="scope.row.actual_weight" size="small" class="form-input" /> -->
               </template>
             </el-table-column>
-            <el-table-column prop="" align="center" label="未生产量" />
-            <el-table-column prop="" align="center" label="计划生产日期" width="250">
+            <el-table-column prop="Unproduced" align="center" label="未生产量" />
+            <el-table-column prop="plannedDate" align="center" label="计划生产日期" width="250">
               <template slot-scope="scope">
-                <el-date-picker v-model="scope.row.plannedProductionDate" type="date" class="form-input"
-                  placeholder="请选择" />
+                <span v-if="!isEdit">{{ scope.row.plannedDate }}</span>
+                <el-date-picker
+                  v-else
+                  v-model="scope.row.plannedDate"
+                  type="date"
+                  class="form-input"
+                  placeholder="请选择"
+                />
               </template>
             </el-table-column>
-            <el-table-column prop="" align="center" label="异常情况说明" width="160">
+            <el-table-column prop="abnormalDescription" align="center" label="异常情况说明" width="160">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.abnormalSituationDescription" size="small" type="textarea"
-                  class="form-input" />
+                <span v-if="!isEdit">{{ scope.row.abnormalDescription }}</span>
+                <el-input
+                  v-else
+                  v-model.number="scope.row.abnormalDescription"
+                  size="small"
+                  type="textarea"
+                  class="form-input"
+                />
               </template>
             </el-table-column>
             <el-table-column fixed="right" align="center" label="操作" width="130">
               <template slot-scope="scope">
                 <el-button type="text" size="small" @click="saveClick(scope.row)">保存</el-button>
                 <el-button type="text" size="small" @click="updateClick(scope.row)">编辑</el-button>
-                <el-button type="text" size="small">取消</el-button>
+                <el-button type="text" size="small" @click="handleCancel(scope.row)">取消</el-button>
               </template>
             </el-table-column>
           </el-table>
 
-          <pagination :total="totalSteel" :page.sync="queryParamsSteel.pageNum" :limit.sync="queryParamsSteel.pageSize"
-            @pagination="getListSteel" />
+          <pagination
+            :total="totalSteel"
+            :page.sync="queryParamsSteel.pageNum"
+            :limit.sync="queryParamsSteel.pageSize"
+            @pagination="getListSteel"
+          />
         </div>
       </el-tab-pane>
     </el-tabs>
 
     <!-- 用户导入对话框 -->
     <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
-      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
-        :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
-        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+      <el-upload
+        ref="upload"
+        :limit="1"
+        accept=".xlsx, .xls"
+        :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport"
+        :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress"
+        :on-success="handleFileSuccess"
+        :auto-upload="false"
+        drag
+      >
         <i class="el-icon-upload" />
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <div slot="tip" class="el-upload__tip text-center">
@@ -198,8 +294,12 @@
             <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的用户数据
           </div>
           <span>仅允许导入xls、xlsx格式文件。</span>
-          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
-            @click="importTemplate">下载模板</el-link>
+          <el-link
+            type="primary"
+            :underline="false"
+            style="font-size: 12px; vertical-align: baseline"
+            @click="importTemplate"
+          >下载模板</el-link>
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -215,12 +315,15 @@
 import { getToken } from '@/utils/auth'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStatistics } from '@/api/bus/warehouseSnapshot.js'
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
-import { listProductType, } from '@/api/bus/product.js'
+import { listProductType } from '@/api/bus/product.js'
+import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 
 export default {
   data() {
     return {
+      isEdit: false,
       companyOptions: [],
       optionsProduct: [
 
@@ -231,7 +334,7 @@ export default {
         warehouseId: null,
         productId: null,
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 10
       },
       // 自有库存
       // 统计
@@ -254,15 +357,7 @@ export default {
       // 标签页
       activeName: 'first',
       // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        ownCompany: '',
-        steel: '',
-        warehouse: '',
-        productName: ''
-      },
-      totalOwn: 0,
+      total: 0,
 
       // 日期范围
       // dateRange: [],
@@ -279,7 +374,7 @@ export default {
         'pieceWeight': 2850.75,
         'pieceCount': 0,
         'totalWeight': 0,
-        'plannedProductionQuantity': 0,
+        'plannedProductionQuantity': 0
       }],
       // 用户导入参数
       upload: {
@@ -306,13 +401,13 @@ export default {
       queryParamsSteel: {
         pageNum: 1,
         pageSize: 10,
-        steel: '',
-        warehouse: '',
-        productName: ''
+        steelMillId: '',
+        warehouseId: '',
+        productType: ''
       },
       totalSteel: 0,
-      optionsSteelMill: [],  // 钢厂
-      optionsWarehouse: [],  // 仓库
+      optionsSteelMill: [], // 钢厂
+      optionsWarehouse: [], // 仓库
       steelWareHouseList: [{
         'id': 1,
         'ownCompany': '宝山钢铁集团有限公司',
@@ -325,7 +420,7 @@ export default {
         'pieceWeight': 2850.75,
         'pieceCount': 0,
         'totalWeight': 0,
-        'plannedProductionQuantity': 0,
+        'plannedProductionQuantity': 0
       }]
     }
   },
@@ -334,25 +429,63 @@ export default {
     this.getListSteelMill()
     this.getWarehouse()
 
-
     this.getCompanyList()
     this.getProductList()
+    this.getList()
+    this.getSteelList()
+    this.getOwnStatistics()
+    this.getSteelStatistics()
   },
   methods: {
+    handleCancel(row) {
+      this.getList()
+      this.isEdit = false
+    },
+    // 获取自由库存统计
+    getOwnStatistics() {
+      listWarehouseStatistics(this.queryParams).then(res => {
+        console.log('自由库存统计 :>> ', res)
+        if (res.code === 200) {
+          this.panelList = res.data
+        }
+      })
+    },
+    // 获取钢厂库存统计
+    getSteelStatistics() {
+      listStockStatistics(this.queryParamsSteel).then(res => {
+        console.log('钢厂库存统计 :>> ', res)
+        if (res.code === 200) {
+          this.panelListSteel = res.data
+        }
+      })
+    },
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   console.log('this.queryParams :>> ', this.queryParams)
-    //   listLedger(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
+    getList() {
+      this.loading = true
+      console.log('this.queryParams :>> ', this.queryParams)
+      listWarehouseSnapshot(this.queryParams).then(response => {
+        this.ownWareHouseList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
+    /** 查询钢厂库存列表 */
+    getSteelList() {
+      this.loading = true
+      listStock(this.queryParamsSteel).then(response => {
+        console.log('钢厂库存', response)
+        this.steelWareHouseList = response.rows.map(item => ({
+          ...item,
+          Unproduced: item.plannedWeight - item.actualWeight
+        }))
+        this.total = response.total
+        this.loading = false
+      })
+    },
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -381,7 +514,7 @@ export default {
         }
       })
     },
-    // 获取产品全部数据
+    // 获取产品品种
     getProductList() {
       listProductType().then(res => {
         console.log(res, '产品全部数据')
@@ -406,7 +539,7 @@ export default {
     /** 搜索按钮操作 */
     handleQueryOwn() {
       this.queryParams.pageNum = 1
-      this.getListOwn()
+      this.getList()
     },
 
     handleQuerySteel() {
@@ -421,30 +554,91 @@ export default {
         warehouseId: null,
         productId: null,
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 10
       }
       this.handleQueryOwn()
     },
-    handleExportGc() { },
-    updateKc() { },
+    updateKc() {
+      this.getSteelList()
+      this.$message.success('更新成功')
+    },
     resetQuerySteel() {
       this.resetForm('queryParamsSteel')
       this.handleQuerySteel()
     },
+    // 钢厂库存导出
+    async handleExportGc() {
+      const params = {
+        ...this.queryParamsSteel
+      }
+      try {
+        const res = await getStockExport(params)
+        this.downloadFile(res, 1) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
     /** 导出按钮操作 */
-    handleExport() {
-      this.download('bus/warehouseSnapshot/export', {
+    async handleExport() {
+      const params = {
         ...this.queryParams
-      }, `warehouseSnapshot_${new Date().getTime()}.xlsx`)
+      }
+      try {
+        const res = await getBusWarehouseSnapshotExport(params)
+        this.downloadFile(res, 2) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
+    downloadFile(axiosRes, type) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      let fileName
+      if (type === 1) {
+        fileName = `钢厂库存明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+      } else {
+        fileName = `自有库存明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+      }
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出成功')
     },
     // 操作列
     // 保存
     saveClick(row) {
       console.log('11 :>> ', row)
+      const params = {
+        id: row.id,
+        quantity: row.quantity ? Number(row.quantity) : null, // 件数
+        plannedWeight: row.plannedWeight ? Number(row.plannedWeight) : null, // 计划生产量
+        actualWeight: row.actualWeight ? Number(row.actualWeight) : null, // 已生产量量
+        plannedDate: row.plannedDate, // 计划生产日期
+        abnormalDescription: row.abnormalDescription// 异常情况说明
+      }
+      updateStock(params).then(res => {
+        if (res.code === 200) {
+          this.isEdit = false
+          this.$message.success('更新成功')
+          this.getSteelList()
+        }
+      })
     },
     // 编辑
     updateClick(row) {
-      console.log('22 :>> ', row)
+      this.isEdit = true
     },
     /** 导入按钮操作 */
     handleImport() {
