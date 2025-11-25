@@ -11,19 +11,20 @@
         <el-col :span="6">
           <div class="info-item">
             <span class="info-label">物流主体公司:</span>
-            <span class="info-value">{{ basicInfo.logisticsCompany }}</span>
+            <span class="info-value">{{ basicInfo.logisticsCompanyName || '--' }}</span>
           </div>
         </el-col>
         <el-col :span="6">
           <div class="info-item">
             <span class="info-label">上传附件:</span>
-            <span class="info-value file-link">{{ basicInfo.attachment }}</span>
+            <span class="info-value file-link">{{ basicInfo.attachmentIds }}</span>
           </div>
         </el-col>
         <el-col :span="12">
           <div class="info-item">
             <span class="info-label">备注:</span>
-            <span class="info-value" style="display: inline-block; width: 60%; word-break: break-word">{{ basicInfo.remark }}</span>
+            <span class="info-value" style="display: inline-block; width: 60%; word-break: break-word">{{
+              basicInfo.remark }}</span>
           </div>
         </el-col>
       </el-row>
@@ -31,13 +32,13 @@
         <el-col :span="6">
           <div class="info-item">
             <span class="info-label">总重量:</span>
-            <span class="info-value">{{ basicInfo.totalAmount }}</span>
+            <span class="info-value">{{ basicInfo.weight }}</span>
           </div>
         </el-col>
         <el-col :span="6">
           <div class="info-item">
             <span class="info-label">运费总金额:</span>
-            <span class="info-value">{{ basicInfo.totalFreightAmount }}</span>
+            <span class="info-value">{{ basicInfo.freightAmount }}</span>
           </div>
         </el-col>
       </el-row>
@@ -49,25 +50,28 @@
         <el-tab-pane label="物流结算明细" name="logistics">
           <el-button type="primary" size="small" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 数据表格 -->
-          <el-table v-loading="loading" :data="detailList" border style="width: 100%" class="detail-table">
+          <el-table v-loading="loading" :data="detailList" style="width: 100%"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" type="index" align="center" />
-            <el-table-column label="本方公司" align="center" prop="ourCompany" />
-            <el-table-column label="客户名称" align="center" prop="customerName" />
-            <el-table-column label="项目名称" align="center" prop="projectName" />
-            <el-table-column label="销售订单编号" align="center" prop="salesOrderNumber" />
-            <el-table-column label="发货单" align="center" prop="deliveryNumber" />
-            <el-table-column label="结算单号" align="center" prop="businessNumber" />
-            <el-table-column label="结算件数" align="center" prop="businessQuantity" />
-            <el-table-column label="结算重量/T" align="center" prop="businessWeight" />
+            <el-table-column label="本方公司" align="center" prop="deptName" width="180" :show-overflow-tooltip="true" />
+            <el-table-column label="客户名称" align="center" prop="companyName" width="130" />
+            <el-table-column label="项目名称" align="center" prop="projectName" width="180" :show-overflow-tooltip="true" />
+            <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="180"
+              :show-overflow-tooltip="true" />
+            <el-table-column label="发货单" align="center" prop="deliveryNo" width="180" :show-overflow-tooltip="true" />
+            <el-table-column label="结算单号" align="center" prop="settleNo" width="180" :show-overflow-tooltip="true" />
+            <el-table-column label="结算件数" align="center" prop="settleQuantity" />
+            <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="120" />
             <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
-            <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
-            <el-table-column label="结算时间" align="center" prop="deliveryTime" />
+            <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="120" />
+            <el-table-column label="结算时间" align="center" prop="deliveryDate" fixed="right" width="170" />
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="产品明细" name="product">
           <el-button type="primary" size="small" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 数据表格 -->
-          <el-table :data="productDetailList" border style="width: 100%" class="detail-table" show-summary :summary-method="getDetailSummaries">
+          <el-table :data="productDetailList" style="width: 100%" class="detail-table" show-summary
+            :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="50" align="center" />
             <el-table-column label="发货单号" align="center" prop="salesOrderNumber" width="100" />
             <el-table-column label="品种" align="center" prop="brand" width="80" />
@@ -94,6 +98,8 @@
 </template>
 
 <script>
+import { listFinanceLogisticsFeeDetail } from '@/api/bus/financeLogisticsFeeDetail.js'
+import { getFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   name: 'SettlementDetails',
   data() {
@@ -103,191 +109,34 @@ export default {
       // 当前激活的标签页
       activeTab: 'logistics',
       // 基础信息
-      basicInfo: {
-        logisticsCompany: 'CXXXXXX司',
-        totalAmount: '900.00',
-        totalFreightAmount: '900,000.00',
-        attachment: '9396483.pdf',
-        remark: '这是备注1111111111111111111111111111111114322222222222222222222222222222222222255555555555555555555555555555555555555555555555555555555555555555',
-      },
-       productDetailList: [
-          {
-            id: 1,
-            salesOrderNumber: '8839992',
-            brand: '德龙',
-            vehicleNumber: '马钢6546C',
-            plateNumber: '马钢6546C',
-            material: '钢筋',
-            color: '金色',
-            model: 'φ22*9',
-            specification: '米',
-            businessWeight: '2',
-            businessQuantity: '220.00',
-            businessAmount: '100',
-            freightAmount: '122.000',
-            deliveryTime: '2025-08-10 1 2:00:00',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber2: '8839992',
-          },
-          {
-            id: 2,
-            salesOrderNumber: '8839992',
-            brand: '德龙',
-            vehicleNumber: '马钢6546C',
-            plateNumber: '马钢6546C',
-            material: '钢筋',
-            color: '金色',
-            model: 'φ22*9',
-            specification: '米',
-            businessWeight: '2',
-            businessQuantity: '220.00',
-            businessAmount: '100',
-            freightAmount: '122.000',
-            deliveryTime: '2025-08-10 1 2:00:00',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber2: '8839992',
-          },
-          {
-            id: 3,
-            salesOrderNumber: '8839992',
-            brand: '德龙',
-            vehicleNumber: '马钢6546C',
-            plateNumber: '马钢6546C',
-            material: '钢筋',
-            color: '金色',
-            model: 'φ22*9',
-            specification: '米',
-            businessWeight: '2',
-            businessQuantity: '220.00',
-            businessAmount: '166',
-            freightAmount: '122.000',
-            deliveryTime: '2025-08-10 1 2:00:00',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber2: '8839992',
-          },
-        ],
+      basicInfo: {},
+      productDetailList: [],
       // 详情列表数据
       detailList: [],
+      queryId: Number(this.$route.query.id) || null
     };
   },
   created() {
+    this.getMainData()
     this.getDetailData();
   },
   methods: {
-    /** 获取详情数据 */
+    getMainData() {
+      this.loading = true;
+      getFinanceLogisticsFeeSettle(this.queryId).then((res) => {
+        console.log(res, '=======res22')
+        if (res.code == 200) {
+          this.basicInfo = res.data;
+          this.loading = false;
+        }
+      })
+    },
     getDetailData() {
       this.loading = true;
-      // 模拟数据
-      setTimeout(() => {
-        this.detailList = [
-          {
-            id: 1,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-          },
-          {
-            id: 2,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-          },
-          {
-            id: 3,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-          },
-          {
-            id: 4,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-          },
-          {
-            id: 5,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-          },
-          {
-            id: 6,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-          },
-          {
-            id: 7,
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber: '8839992',
-            deliveryNumber: '8839992',
-            businessNumber: '8839992',
-            businessQuantity: '2',
-            businessWeight: '220.00',
-            freightUnitPrice: '160',
-            totalFreightAmount: '122,000',
-            deliveryTime: '2025-08-10 12:00:00',
-            remark: '本次公司备案中国人寿保险每工1年+保险月日中号',
-          },
-        ];
+      listFinanceLogisticsFeeDetail({ id: this.queryId }).then((res) => {
+        this.detailList = res.rows;
         this.loading = false;
-      }, 500);
+      })
     },
     /** 打印按钮操作 */
     handlePrint() {

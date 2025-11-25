@@ -174,6 +174,9 @@ export default {
         if (res.code == 200) {
           this.$message.success('提交成功')
           // this.handleBack()
+          this.$router.push({
+            path: '/finance/finance/settlementRegistration/index'
+          })
         }
       })
     },

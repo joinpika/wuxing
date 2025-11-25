@@ -266,7 +266,10 @@ export default {
     handleViewDetail(row) {
       // this.detailData = { ...row };
       // this.detailVisible = true;
-      this.$router.push({ path: '/finance/finance/settlementRegistration/details' });
+      this.$router.push({
+        path: '/finance/finance/settlementRegistration/details',
+        query: { id: row.id }
+      });
     },
     /** 重置批量登记表单 */
     resetBatchForm() {
