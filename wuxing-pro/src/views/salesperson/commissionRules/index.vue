@@ -46,7 +46,7 @@
         <el-table-column label="材质" align="center" prop="materialCategory" />
         <el-table-column label="提成前期单价" align="center" prop="earlyStagePrice" />
         <el-table-column label="提成后期单价" align="center" prop="lateStagePrice" />
-        <el-table-column label="更新时间" align="center" prop="updateTime" />
+        <el-table-column label="更新时间" align="center" prop="updateTime" width="180" />
         <el-table-column label="更新人" align="center" prop="updateByName" />
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">

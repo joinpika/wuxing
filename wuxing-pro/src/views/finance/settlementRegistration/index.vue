@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <!-- 标签页 -->
-    <div class="form-function" style="margin-top:0;">
+    <div class="padding-form" style="margin-top:0;">
       <el-tabs v-model="activeTab" @tab-click="handleTabClick" class="settlement-tabs">
         <el-tab-pane label="全部" name="all"></el-tab-pane>
         <el-tab-pane label="待审核" name="pending"></el-tab-pane>
@@ -228,6 +228,7 @@ export default {
         registrationNo: this.queryParams.registrationNo,
         beginTime: this.dateRangeTime?.[0],
         endTime: this.dateRangeTime?.[1],
+        registrationStatus: this.queryParams.registrationStatus,
       }
       listFinanceLogisticsFeeSettle(params).then(res => {
         console.log(res, '========结算登记列表')
@@ -238,10 +239,15 @@ export default {
     },
     // 标签页切换
     handleTabClick(tab) {
+      // 1-待审核 2-审核通过 3-审核驳回 
       if (tab.name === 'all') {
-        this.queryParams.auditStatus = null
-      } else {
-        this.queryParams.auditStatus = tab.name
+        this.queryParams.registrationStatus = null
+      } else if (tab.name === 'pending') {
+        this.queryParams.registrationStatus = 1
+      } else if (tab.name === 'completed') {
+        this.queryParams.registrationStatus = 2
+      } else if (tab.name === 'rejected') {
+        this.queryParams.registrationStatus = 3
       }
       this.getList();
     },
