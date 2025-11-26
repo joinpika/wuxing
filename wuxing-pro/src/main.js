@@ -1,8 +1,6 @@
 import Vue from 'vue'
 import JsonExcel from 'vue-json-excel'
-Vue.component('downloadExcel', JsonExcel)
-
-
+Vue.component('DownloadExcel', JsonExcel)
 
 import Cookies from 'js-cookie'
 
@@ -18,26 +16,25 @@ import plugins from './plugins' // plugins
 import { download } from '@/utils/request'
 import { preventReClick } from '@/utils/preventReClick'
 import moment from 'moment'
-import { generateRandomString5 } from '@/utils/random'
-
+import { generateRandomString5, generateRandomString3 } from '@/utils/random'
 
 import './assets/icons' // icon
 import './permission' // permission control
-import { getDicts } from "@/api/system/dict/data";
-import { getConfigKey } from "@/api/system/config";
-import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree } from "@/utils/ruoyi";
+import { getDicts } from '@/api/system/dict/data'
+import { getConfigKey } from '@/api/system/config'
+import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree } from '@/utils/ruoyi'
 // 分页组件
-import Pagination from "@/components/Pagination";
+import Pagination from '@/components/Pagination'
 // 自定义表格工具组件
-import RightToolbar from "@/components/RightToolbar"
+import RightToolbar from '@/components/RightToolbar'
 // 富文本组件
-import Editor from "@/components/Editor"
+import Editor from '@/components/Editor'
 // 文件上传组件
-import FileUpload from "@/components/FileUpload"
+import FileUpload from '@/components/FileUpload'
 // 图片上传组件
-import ImageUpload from "@/components/ImageUpload"
+import ImageUpload from '@/components/ImageUpload'
 // 图片预览组件
-import ImagePreview from "@/components/ImagePreview"
+import ImagePreview from '@/components/ImagePreview'
 // 字典标签组件
 import DictTag from '@/components/DictTag'
 // 头部标签组件
@@ -51,7 +48,6 @@ import '@/components/vform/VFormDesigner.css'
 
 import modelerStore from '@/components/Process/common/global'
 
-
 // 全局方法挂载
 Vue.prototype.modelerStore = modelerStore
 Vue.prototype.getDicts = getDicts
@@ -64,8 +60,9 @@ Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.handleTree = handleTree
 Vue.prototype.preventReClick = preventReClick
-Vue.prototype.$moment = moment;
+Vue.prototype.$moment = moment
 Vue.prototype.generateRandomString5 = generateRandomString5
+Vue.prototype.generateRandomString3 = generateRandomString3
 // 全局组件挂载
 Vue.component('DictTag', DictTag)
 Vue.component('Pagination', Pagination)
@@ -75,7 +72,7 @@ Vue.component('FileUpload', FileUpload)
 Vue.component('ImageUpload', ImageUpload)
 Vue.component('ImagePreview', ImagePreview)
 
-//同时注册了v-form-designer、v-form-render等组件
+// 同时注册了v-form-designer、v-form-render等组件
 Vue.use(vform)
 
 Vue.use(directive)

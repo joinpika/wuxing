@@ -296,8 +296,12 @@ export default {
     /** 查询采购入库列表 */
     getList() {
       this.loading = true
-
-      listMainInboundList(this.queryParams).then(res => {
+      const params = {
+        ...this.queryParams,
+        beginInboundDate: this.dateRange[0],
+        endInboundDate: this.dateRange[1]
+      }
+      listMainInboundList(params).then(res => {
         this.warehousingList = res.rows
         this.total = this.warehousingList.length
         this.loading = false

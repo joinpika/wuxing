@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <!-- 搜索区域 -->
-    <el-tabs v-model="activeName" @tab-click="handleClick">
+    <el-tabs v-model="activeName">
       <el-tab-pane label="全部" name="first" />
       <el-tab-pane label="待审核" name="second" />
       <el-tab-pane label="已完成" name="third" />
@@ -9,19 +9,25 @@
     </el-tabs>
 
     <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
-      <el-form-item label="调出公司" prop="outCompany">
-        <el-input
-          v-model="queryParams.ownCompany"
-          placeholder="请输入调出公司"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="调出公司" prop="outDeptid">
+        <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" clearable>
+          <el-option
+            v-for="item in companyOptions"
+            :key="item.deptId"
+            :label="item.deptName"
+            :value="item.deptId"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="调入公司" prop="inCompany">
-        <el-input
-          v-model="queryParams.customer"
-          placeholder="请输入调入公司"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="调入公司" prop="inDeptid">
+        <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" clearable>
+          <el-option
+            v-for="item in companyOptions"
+            :key="item.deptId"
+            :label="item.deptName"
+            :value="item.deptId"
+          />
+        </el-select>
       </el-form-item>
 
       <el-form-item label="时间">
@@ -50,21 +56,26 @@
           @click="handleInit"
         >发起</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="filteredList" border style="width: 100%">
-      <el-table-column prop="allocationNumber" align="center" label="调拨单号" />
-      <el-table-column prop="auditStatus" align="center" label="审核状态" />
-      <el-table-column prop="outgoingCompany" align="center" label="调出公司" />
-      <el-table-column prop="incomingCompany" align="center" label="调入公司" />
-      <el-table-column prop="totalPieces" align="center" label="总件数" />
+      <el-table-column prop="transferOrderNo" align="center" label="调拨单号" />
+      <el-table-column prop="auditStatus" align="center" label="审核状态">
+        <template slot-scope="scope">
+          <span v-if="scope.row.auditStatus === 0">待审核</span>
+          <span v-if="scope.row.auditStatus === 1">审核通过</span>
+          <span v-if="scope.row.auditStatus === 2">审核驳回</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="outDeptName" align="center" label="调出公司" />
+      <el-table-column prop="inDeptName" align="center" label="调入公司" />
+      <el-table-column prop="totalQuantity" align="center" label="总件数" />
       <el-table-column prop="totalWeight" align="center" label="总重量" />
-      <el-table-column prop="initiator" align="center" label="发起人" />
-      <el-table-column prop="initiationTime" align="center" label="发起时间" />
+      <el-table-column prop="createBy" align="center" label="发起人" />
+      <el-table-column prop="createTime" align="center" label="发起时间" />
       <el-table-column fixed="right" align="center" label="操作">
         <template slot-scope="scope">
-          <el-button type="text" size="small" @click="seeClick(scope.row)">查看</el-button>
+          <el-button type="text" size="small" @click="handleView(scope.row)">查看</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -128,17 +139,48 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 查看明细抽屉 -->
+    <el-drawer
+      title="库存调拨详情"
+      :visible.sync="drawerVisible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleDrawerClose"
+    >
+      <check
+        :detail-data="currentDetail"
+        @close="drawerVisible = false"
+        @aggree="handleDetailAgree"
+        @reject="handleDetailReject"
+      />
+    </el-drawer>
   </div>
 </template>
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
+import Check from './check.vue'
+import { listTransfer } from '@/api/bus/transfer.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
+
 export default {
   // 仓库调拨
   name: 'Allocation',
+  components: {
+    Check
+  },
   data() {
     return {
+      companyOptions: [],
+      // 抽屉显示状态
+      drawerVisible: false,
+      // 当前详情数据
+      currentDetail: {},
       total: 0,
+      loading: false,
+      open: false,
+      title: '',
       // 标签页
       activeName: 'first',
       // 表单参数
@@ -147,8 +189,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        outCompany: '',
-        inCompany: ''
+        outDeptid: '',
+        inDeptid: ''
       },
       // 日期范围
       dateRange: [],
@@ -193,11 +235,11 @@ export default {
     filteredList() {
       switch (this.activeName) {
         case 'second': // 待审核
-          return this.allocationList.filter(item => item.auditStatus === '待审核')
+          return this.allocationList.filter(item => item.auditStatus === 1)
         case 'third': // 已完成
-          return this.allocationList.filter(item => item.auditStatus === '审核通过')
+          return this.allocationList.filter(item => item.auditStatus === 2)
         case 'fourth': // 审核驳回
-          return this.allocationList.filter(item => item.auditStatus === '审核驳回')
+          return this.allocationList.filter(item => item.auditStatus === 3)
         default: // 全部
           return this.allocationList
       }
@@ -205,23 +247,88 @@ export default {
   },
   created() {
     this.getList()
+    this.getCompanyList()
   },
   mounted() {
 
   },
   methods: {
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   console.log('this.queryParams :>> ', this.queryParams)
-    //   listLedger(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
     getList() {
-      console.log('this.queryParams :>> ', this.queryParams)
+      this.loading = true
+      const params = {
+        ...this.queryParams,
+        beginCreateTime: this.dateRange[0],
+        endCreateTime: this.dateRange[1]
+      }
+      listTransfer(params).then(response => {
+        this.allocationList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
+    // 本方公司
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.companyOptions = res.data
+        }
+      })
+    },
+    /** 查看明细按钮操作 */
+    handleView(row) {
+      // 调用API获取详细数据
+      // const responseTwo = await this.getPurchaseDetailEcho(row.id)
+
+      this.currentDetail = {
+        // ...response.data,
+        ...row
+        // item: responseTwo
+      }
+      this.drawerVisible = true
+    },
+    submitForm() {
+      console.log('111 :>> ')
+    },
+    /** 抽屉关闭事件 */
+    handleDrawerClose(done) {
+      this.currentDetail = {}
+      done()
+    },
+
+    // 库存调拨审核通过
+    handleDetailAgree(row) {
+      console.log('111 :>> ')
+      // const params = { id: row, auditStatus: '2' }
+      // updatePurchasePayment(params).then(res => {
+      //   if (res.code === 200) {
+      //     this.$message.success('采购付款申请已审核通过')
+      //     this.drawerVisible = false
+      //     // 刷新列表
+      //     this.getList()
+      //   } else {
+      //     this.$message.error('订单状态更新失败')
+      //   }
+      // }).catch(error => {
+      //   console.error('请求错误:', error)
+      // })
+    },
+    // 详情审核拒绝
+    handleDetailReject(row) {
+      console.log('111 :>> ')
+      // const params = { id: row.id, auditStatus: '3' }
+      // updatePurchasePayment(params).then(res => {
+      //   if (res.code === 200) {
+      //     this.$message.success('采购付款申请已拒绝')
+      //     this.drawerVisible = false
+      //     // 刷新列表
+      //     this.getList()
+      //   } else {
+      //     this.$message.error('订单状态更新失败')
+      //   }
+      // }).catch(error => {
+      //   console.error('请求错误:', error)
+      // })
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -231,7 +338,14 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm('queryParams')
-      this.handleQuery()
+
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10,
+        outDeptid: '',
+        inDeptid: ''
+      }
+      this.getList()
     },
     // 取消按钮
     cancel() {

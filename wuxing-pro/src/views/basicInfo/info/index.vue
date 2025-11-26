@@ -99,7 +99,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码：" prop="productCode">
-              <el-input v-model="formData.productCode" :disabled="dialogTitle === '编辑产品'" placeholder="请输入产品编码" class="form-input" />
+              <el-input v-model="formData.productCode" disabled placeholder="请输入产品编码" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -224,6 +224,7 @@ export default {
       // 导出相关配置
       showExcelExport: false,
       exportData: [],
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
       excelFields: {
         '材质': 'material',
         '规格': 'specification',
@@ -241,7 +242,10 @@ export default {
     this.getSteel()
   },
   methods: {
-
+    // 获取新增流水号
+    getSerialNo() {
+      this.formData.productCode = 'CP' + this.generateRandomString5()
+    },
     // 下拉单选数据转换
     getSteelMillLabel(value) {
       const item = this.steelMillOptions.find(o => o.id === value)
@@ -451,9 +455,13 @@ export default {
     // 新增产品
     handleAdd() {
       this.dialogTitle = '新增产品'
-      this.$refs.formRef && this.$refs.formRef.resetFields()
+      this.getSerialNo()
+      // this.$refs.formRef && this.$refs.formRef.resetFields()
+      this.$nextTick(() => {
+        this.$refs.formRef && this.$refs.formRef.clearValidate()
+      })
       this.formData = {
-        productCode: '',
+        productCode: 'CP' + this.generateRandomString3(),
         productType: '', // 品种
         material: '', // 材质
         specification: '', // 规格

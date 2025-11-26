@@ -58,3 +58,11 @@ export function delDept(deptId) {
     method: 'delete'
   })
 }
+
+// 根据本方公司id查询余额
+export function listDeptBalance(deptId) {
+  return request({
+    url: '/system/dept/balance/' + deptId,
+    method: 'get'
+  })
+}

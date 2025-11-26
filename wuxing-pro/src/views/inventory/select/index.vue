@@ -54,7 +54,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label=" ">
-              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQueryOwn">搜索</el-button>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
               <el-button icon="el-icon-refresh" size="mini" @click="resetQueryOwn">重置</el-button>
             </el-form-item>
           </el-form>
@@ -72,15 +72,26 @@
                 >导出</el-button>
               </el-col>
               <el-col :span="1.5">
-                <el-button
-                  v-hasPermi="['system:user:import']"
-                  class="form-btn-plus"
-                  type="info"
-                  plain
-                  icon="el-icon-upload"
-                  @click="handleImport"
-                >初始库存导入</el-button>
-              </el-col>
+                <el-upload
+                  v-loading="uploadLoading"
+                  action="none"
+                  :before-upload="beforeUpload"
+                  :auto-upload="true"
+                  :show-file-list="false"
+                  :http-request="upLoadExcel"
+                  class="inline-block"
+                  :file-list="fileList"
+                  :headers="headersObj"
+                  accept=".xlsx,.xls"
+                >
+                  <el-button
+                    v-hasPermi="['system:user:import']"
+                    class="form-btn-plus"
+                    type="info"
+                    plain
+                    icon="el-icon-upload"
+                  >初始库存导入</el-button>
+                </el-upload></el-col>
             </el-row>
           </div>
           <!-- 表格区域 -->
@@ -160,7 +171,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label=" ">
-              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuerySteel">搜索</el-button>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="getSteelList">搜索</el-button>
               <el-button icon="el-icon-refresh" size="mini" @click="resetQuerySteel">重置</el-button>
             </el-form-item>
           </el-form>
@@ -316,6 +327,7 @@
 import { getToken } from '@/utils/auth'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
+import { importBusWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStatistics } from '@/api/bus/warehouseSnapshot.js'
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
 import { listProductType } from '@/api/bus/product.js'
@@ -324,6 +336,11 @@ import { listStockStatistics, listStock, getStockExport, updateStock } from '@/a
 export default {
   data() {
     return {
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
       isEdit: false,
       companyOptions: [],
       optionsProduct: [
@@ -434,10 +451,83 @@ export default {
     this.getProductList()
     this.getList()
     this.getSteelList()
-    this.getOwnStatistics()
-    this.getSteelStatistics()
+    // this.getOwnStatistics()
+    // this.getSteelStatistics()
   },
   methods: {
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      if (file.file) {
+        const uploadPromise = importBusWarehouseSnapshot(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
+    },
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
     handleCancel(row) {
       this.getList()
       this.isEdit = false
@@ -445,7 +535,6 @@ export default {
     // 获取自由库存统计
     getOwnStatistics() {
       listWarehouseStatistics(this.queryParams).then(res => {
-        console.log('自由库存统计 :>> ', res)
         if (res.code === 200) {
           this.panelList = res.data
         }
@@ -454,7 +543,6 @@ export default {
     // 获取钢厂库存统计
     getSteelStatistics() {
       listStockStatistics(this.queryParamsSteel).then(res => {
-        console.log('钢厂库存统计 :>> ', res)
         if (res.code === 200) {
           this.panelListSteel = res.data
         }
@@ -463,18 +551,17 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true
-      console.log('this.queryParams :>> ', this.queryParams)
       listWarehouseSnapshot(this.queryParams).then(response => {
         this.ownWareHouseList = response.rows
         this.total = response.total
         this.loading = false
       })
+      this.getOwnStatistics()
     },
     /** 查询钢厂库存列表 */
     getSteelList() {
       this.loading = true
       listStock(this.queryParamsSteel).then(response => {
-        console.log('钢厂库存', response)
         this.steelWareHouseList = response.rows.map(item => ({
           ...item,
           Unproduced: item.plannedWeight - item.actualWeight
@@ -482,10 +569,10 @@ export default {
         this.total = response.total
         this.loading = false
       })
+      this.getSteelStatistics()
     },
     getCompanyList() {
       listOurCompanyAll().then(res => {
-        console.log(res, '========所有本方公司')
         if (res.code === 200) {
           this.companyOptions = res.data
         }
@@ -494,7 +581,6 @@ export default {
     // 获取钢厂全部数据
     getListSteelMill() {
       listSteelMill().then(res => {
-        console.log(res, '钢厂全部数据')
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsSteelMill = res.rows.map(item => ({
             label: item.supplierName,
@@ -507,7 +593,6 @@ export default {
     getWarehouse() {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id
@@ -518,7 +603,6 @@ export default {
     // 获取产品品种
     getProductList() {
       listProductType().then(res => {
-        console.log(res, '产品全部数据')
         if (res.code === 200 && res.data.length > 0) {
           this.optionsProduct = res.data.map(item => ({
             label: item,
@@ -535,7 +619,10 @@ export default {
       console.log(this.queryParams)
     },
     getListSteel() {
-      console.log(this.queryParamsSteel)
+      listWarehouseSnapshot(this.queryParamsSteel).then(response => {
+        this.steelWareHouseList = response.rows
+        this.totalSteel = response.total
+      })
     },
     /** 搜索按钮操作 */
     handleQueryOwn() {
@@ -544,7 +631,13 @@ export default {
     },
 
     handleQuerySteel() {
-      this.queryParamsSteel.pageNum = 1
+      this.queryParamsSteel = {
+        pageNum: 1,
+        pageSize: 10,
+        steelMillId: '',
+        warehouseId: '',
+        productType: ''
+      }
       this.getListSteel()
     },
     /** 重置按钮操作 */
@@ -564,8 +657,14 @@ export default {
       this.$message.success('更新成功')
     },
     resetQuerySteel() {
-      this.resetForm('queryParamsSteel')
-      this.handleQuerySteel()
+      this.queryParamsSteel = {
+        pageNum: 1,
+        pageSize: 10,
+        steelMillId: '',
+        warehouseId: '',
+        productType: ''
+      }
+      this.getSteelList()
     },
     // 钢厂库存导出
     async handleExportGc() {
@@ -620,7 +719,6 @@ export default {
     // 操作列
     // 保存
     saveClick(row) {
-      console.log('11 :>> ', row)
       const params = {
         id: row.id,
         quantity: row.quantity ? Number(row.quantity) : null, // 件数

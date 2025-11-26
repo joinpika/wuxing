@@ -39,7 +39,7 @@
           <el-form ref="searchFormRef" :model="searchForm" :inline="true" class="search-form">
             <el-form-item label="入库时间">
               <el-date-picker
-                v-model="searchForm.warehousingDateRange"
+                v-model="warehousingDateRange"
                 type="daterange"
                 range-separator="至"
                 start-placeholder="开始日期"
@@ -142,6 +142,7 @@ export default {
   },
   data() {
     return {
+      warehousingDateRange: [],
       materialOptions: [],
       pendingReceiptList: [],
       specificationOptions: [],
@@ -149,7 +150,6 @@ export default {
       activeTab: 'receiptList',
       // 搜索表单数据
       searchForm: {
-        warehousingDateRange: [],
         warehouseTransactionNo: '',
         productType: '',
         material: '',
@@ -221,7 +221,9 @@ export default {
       const params = {
         ...this.searchForm,
         deptId: this.info.deptId,
-        supplierId: this.info.supplierId
+        supplierId: this.info.supplierId,
+        startTime: this.warehousingDateRange[0],
+        endTime: this.warehousingDateRange[1]
       }
       try {
         const res = await getPurchaseInvoiceDetailExport(params)
@@ -266,7 +268,9 @@ export default {
       const params = {
         ...this.searchForm,
         deptId: this.info.deptId,
-        supplierId: this.info.supplierId
+        supplierId: this.info.supplierId,
+        startTime: this.warehousingDateRange[0],
+        endTime: this.warehousingDateRange[1]
       }
       listPurchaseInvoiceDetail(params).then(res => {
         console.log('收票明细 :>> ', res)
@@ -339,7 +343,7 @@ export default {
     // 重置
     handleReset() {
       this.$refs.searchFormRef.resetFields()
-      this.searchForm.warehousingDateRange = []
+      this.warehousingDateRange = []
       this.searchForm.warehouseTransactionNo = ''
       this.searchForm.productType = ''
       this.searchForm.material = ''

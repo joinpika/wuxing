@@ -310,10 +310,9 @@
         <el-table-column prop="payerAccountNo" label="付款账号" align="center" />
         <el-table-column prop="payeeAccountNo" label="收款账户" align="center" />
         <el-table-column prop="paymentResult" label="付款结果" align="center" />
-        <el-table-column prop="receiptIds" label="回单" align="center" />
-        <el-table-column label="回单1" align="center">
+        <!-- <el-table-column prop="receiptIds" label="回单" align="center" /> -->
+        <!-- <el-table-column label="回单1" align="center">
           <template slot-scope="scope">
-            <!-- 多图片地址用逗号分隔 -->
             <div v-if="scope.row.receiptIds">
               <a
                 v-for="(url, idx) in scope.row.receiptIds.split(',')"
@@ -325,8 +324,8 @@
             </div>
             <span v-else>-</span>
           </template>
-        </el-table-column>
-        <el-table-column label="回单2" align="center">
+        </el-table-column> -->
+        <!-- <el-table-column label="回单2" align="center">
           <template slot-scope="scope">
             <a
               v-if="scope.row.receiptIds"
@@ -336,8 +335,8 @@
             >查看</a>
             <span v-else>-</span>
           </template>
-        </el-table-column>
-        <el-table-column label="回单3" align="center" width="120">
+        </el-table-column> -->
+        <el-table-column label="回单" align="center" width="120">
           <template slot-scope="scope">
             <div v-if="scope.row.receiptIds">
               <a

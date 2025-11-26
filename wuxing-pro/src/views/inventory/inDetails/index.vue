@@ -162,7 +162,6 @@ export default {
     // 获取产品品种
     getProductList() {
       listProductType().then(res => {
-        console.log(res, '产品全部数据')
         if (res.code === 200 && res.data.length > 0) {
           this.optionsProduct = res.data.map(item => ({
             label: item,
@@ -174,7 +173,6 @@ export default {
     // 获取钢厂全部数据
     getListSteelMill() {
       listSteelMill().then(res => {
-        console.log(res, '钢厂全部数据')
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsSteelMill = res.rows.map(item => ({
             label: item.supplierName,
@@ -186,9 +184,12 @@ export default {
     /** 查询列表 */
     getList() {
       // this.loading = true
-      console.log('this.queryParams :>> ', this.queryParams)
-      listInboundDetailIn(this.queryParams).then(response => {
-        console.log('入库查询列表 :>> ', response)
+      const params = {
+        ...this.queryParams,
+        beginCreateTime: this.dateRange[0],
+        endCreateTime: this.dateRange[1]
+      }
+      listInboundDetailIn(params).then(response => {
         this.inDetailsList = response.rows
         this.total = response.total
         // this.loading = false
@@ -216,7 +217,9 @@ export default {
     /** 导出按钮操作 */
     async handleExport() {
       const params = {
-        ...this.queryParams
+        ...this.queryParams,
+        beginCreateTime: this.dateRange[0],
+        endCreateTime: this.dateRange[1]
       }
       try {
         const res = await getinboundDetailExport(params)

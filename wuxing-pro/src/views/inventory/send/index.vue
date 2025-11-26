@@ -2,54 +2,81 @@
   <div class="app-container">
     <!-- 搜索区域 -->
     <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
-      <el-form-item label="本方公司" prop="ownCompany">
-        <el-input
-          v-model="queryParams.ownCompany"
-          placeholder="请输入本方公司"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="本方公司" prop="deptId">
+        <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" clearable>
+          <el-option
+            v-for="item in companyOptions"
+            :key="item.deptId"
+            :label="item.deptName"
+            :value="item.deptId"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="客户名称" prop="customer">
-        <el-input
-          v-model="queryParams.customer"
-          placeholder="请输入客户名称"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item
+        label="客户名称"
+        prop="customerId"
+      >
+        <el-select
+          v-model="queryParams.customerId"
+          placeholder="请选择客户名称"
+          clearable
+        >
+          <el-option
+            v-for="item in customerOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="项目名称" prop="project">
-        <el-input
-          v-model="queryParams.project"
-          placeholder="请输入项目名称"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="项目名称">
+        <el-select
+          v-model="queryParams.projectId"
+          placeholder="请输入查询"
+          class="form-input"
+          clearable
+          filterable
+          :remote="true"
+          :remote-method="remoteMethod"
+          :loading="loading"
+        >
+          <el-option
+            v-for="item in projectOptions"
+            :key="item.id"
+            :label="item.projectName"
+            :value="item.id"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="品种" prop="type">
-        <el-input
-          v-model="queryParams.type"
-          placeholder="请输入品种"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="品种" prop="productType">
+        <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
+          <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
       </el-form-item>
-      <el-form-item label="材质" prop="material">
-        <el-input
-          v-model="queryParams.material"
-          placeholder="请输入材质"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="材质">
+        <el-select v-model="queryParams.material" placeholder="请选择材质" style="width: 180px;">
+          <el-option
+            v-for="item in materialOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="仓库" prop="warehouse">
-        <el-input
-          v-model="queryParams.warehouse"
-          placeholder="请输入仓库"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="仓库" prop="warehouseId">
+        <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input">
+          <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
       </el-form-item>
-      <el-form-item label="规格" prop="specifications">
-        <el-input
-          v-model="queryParams.specifications"
-          placeholder="请输入规格"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="规格" prop="specification">
+        <el-select v-model="queryParams.specification" placeholder="请选择规格" style="width: 180px;">
+          <el-option
+            v-for="item in specificationOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="发货时间">
         <el-date-picker
@@ -63,7 +90,7 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
 
@@ -80,25 +107,24 @@
           @click="handleExport"
         >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="sendList" border style="width: 100%">
-      <el-table-column prop="serialNumber" align="center" label="序号" width="50" />
-      <el-table-column prop="ourCompany" align="center" label="本方公司" width="160" />
+      <el-table-column type="index" align="center" label="序号" width="50" />
+      <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
       <el-table-column prop="customerName" align="center" label="客户" width="160" />
-      <el-table-column prop="projectName" align="center" label="项目" width="160" />
-      <el-table-column prop="sendTime" align="center" label="发货时间" width="130" />
-      <el-table-column prop="variety" align="center" label="品种" />
-      <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="130" />
-      <el-table-column prop="contractMaterial" align="center" label="合同材质" width="130" />
+      <el-table-column prop="projectName" align="center" label="项目" width="210" />
+      <el-table-column prop="createTime" align="center" label="发货时间" width="200" />
+      <el-table-column prop="productType" align="center" label="品种" />
+      <el-table-column prop="material" align="center" label="库存材质" width="130" />
+      <el-table-column prop="material" align="center" label="合同材质" width="130" />
       <el-table-column prop="specification" align="center" label="规格" width="130" />
-      <el-table-column prop="meterCount" align="center" label="米数" width="100" />
-      <el-table-column prop="steelMill" align="center" label="钢厂" width="130" />
+      <el-table-column prop="length" align="center" label="米数" width="100" />
+      <el-table-column prop="steelMillName" align="center" label="钢厂" width="130" />
       <el-table-column prop="warehouse" align="center" label="仓库" width="130" />
-      <el-table-column prop="sendPieceCount" align="center" label="发货件数" />
-      <el-table-column prop="sendWeight" align="center" label="发货重量/T" width="130" />
-      <el-table-column prop="sendNum" align="center" label="发货编号" fixed="right" />
+      <el-table-column prop="deliveryQuantity" align="center" label="发货件数" />
+      <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="130" />
+      <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" fixed="right" />
     </el-table>
     <pagination
       :total="total"
@@ -111,23 +137,41 @@
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
+import { listSalesDeliveryDetail, getSalesDeliveryDetailExport } from '@/api/bus/salesDeliveryDetail.js'
+import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listOurCompanyAll, listCustomerAll, getProductAll } from '@/api/bus/index.js'
+import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary'
+
 export default {
   // 发库明细
   name: 'Send',
   data() {
     return {
+      specificationOptions: [],
+      materialOptions: [],
+      projectOptions: [],
+      customerOptions: [],
+      optionsWarehouse: [],
+      companyOptions: [],
+      optionsProduct: [],
+      loading: false,
+      loading2: false,
       total: 0,
       // 查询参数
+
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        ownCompany: '',
-        customer: '',
-        project: '',
-        type: '',
-        material: '',
-        warehouse: '',
-        specifications: ''
+        deptId: undefined, // 本方公司
+        customerId: undefined, // 客户
+        projectId: undefined, // 项目
+        productType: undefined, // 品种
+        material: undefined, // 材质
+        warehouseId: undefined, // 仓库
+        specification: undefined // 规格
+        // beginTime: undefined,       // 发货开始时间
+        // endTime: undefined          // 发货结束时间
       },
       // 日期范围
       dateRange: [],
@@ -153,23 +197,121 @@ export default {
   },
   created() {
     this.getList()
+    this.getMaterial()
+    this.getCustomer()
+    this.getWarehouse()
+    this.getProductList()
+    this.getCompanyList()
+    this.getSpecification()
   },
   mounted() {
 
   },
   methods: {
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   console.log('this.queryParams :>> ', this.queryParams)
-    //   listLedger(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
     getList() {
-      console.log('this.queryParams :>> ', this.queryParams)
+      this.loading = true
+      const params = {
+        ...this.queryParams,
+        beginTime: this.dateRange[0],
+        endTime: this.dateRange[1]
+      }
+      listSalesDeliveryDetail(params).then(response => {
+        this.sendList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
+
+    // 查询产品规格
+    getSpecification() {
+      listProductSpec().then(res => {
+        if (res.code === 200) {
+          this.specificationOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品材质
+    getMaterial() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 获取项目
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = []
+        return
+      }
+      // 设置加载状态
+      this.loading2 = true
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        if (res.code === 200) {
+          this.projectOptions = res.rows || []
+        } else {
+          this.projectOptions = []
+        }
+      }).catch(() => {
+        this.projectOptions = []
+      }).finally(() => {
+        this.loading2 = false
+      })
+    },
+    // 获取客户信息
+    getCustomer() {
+      // 这里可以添加搜索逻辑
+      listCustomerAll().then(res => {
+        if (res.code === 200) {
+          this.customerOptions = res.rows.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 本方公司
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.companyOptions = res.data
+        }
+      })
+    },
+    // 获取产品品种
+    getProductList() {
+      listProductType().then(res => {
+        if (res.code === 200 && res.data.length > 0) {
+          this.optionsProduct = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -178,14 +320,56 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryParams')
-      this.handleQuery()
+      this.dateRange = []
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10,
+        deptId: undefined,
+        customerId: undefined,
+        projectId: undefined,
+        productType: undefined,
+        material: undefined,
+        warehouseId: undefined,
+        specification: undefined
+      }
+      this.$nextTick(() => {
+        this.getList()
+      })
     },
     /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/post/export', {
-        ...this.queryParams
-      }, `post_${new Date().getTime()}.xlsx`)
+    async handleExport() {
+      const params = {
+        ...this.queryParams,
+        beginTime: this.dateRange[0],
+        endTime: this.dateRange[1]
+      }
+      try {
+        const res = await getSalesDeliveryDetailExport(params)
+        this.downloadFile(res) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出失败')
+      }
+    },
+    downloadFile(axiosRes) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      const fileName = `发货明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出成功')
     }
 
   }

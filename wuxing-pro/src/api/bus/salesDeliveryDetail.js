@@ -42,3 +42,13 @@ export function delSalesDeliveryDetail(id) {
     method: 'delete'
   })
 }
+
+// 发货库明细导出
+export function getSalesDeliveryDetailExport(query) {
+  return request({
+    url: '/bus/salesDeliveryDetail/export',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}

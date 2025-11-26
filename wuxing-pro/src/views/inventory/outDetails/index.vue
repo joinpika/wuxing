@@ -114,10 +114,15 @@
       <el-table-column type="index" align="center" label="序号" width="50" />
       <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
       <el-table-column prop="customerName" align="center" label="客户名称" width="160" />
-      <el-table-column prop="projectName" align="center" label="项目名称" width="160" />
+      <el-table-column prop="projectName" align="center" label="项目名称" width="210" />
       <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="210" />
       <el-table-column prop="settleNo" align="center" label="结算编号" width="210" />
-      <el-table-column prop="settleDate" align="center" label="结算时间" width="130" />
+      <!-- <el-table-column prop="settleDate" align="center" label="结算时间" width="130" /> -->
+      <el-table-column label="结算时间" align="center" prop="settleDate" width="160">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="productType" align="center" label="品种" />
       <el-table-column prop="material" align="center" label="库存材质" width="130" />
       <el-table-column prop="material" align="center" label="合同材质" width="130" />
@@ -214,8 +219,12 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true
-      console.log('this.queryParams :>> ', this.queryParams)
-      listOutboundDetailIn(this.queryParams).then(response => {
+      const params = {
+        ...this.queryParams,
+        beginCreateTime: this.dateRange[0],
+        endCreateTime: this.dateRange[1]
+      }
+      listOutboundDetailIn(params).then(response => {
         this.outDetailsList = response.rows
         this.total = response.total
         this.loading = false
@@ -285,7 +294,6 @@ export default {
     getWarehouse() {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id
@@ -296,7 +304,6 @@ export default {
     // 本方公司
     getCompanyList() {
       listOurCompanyAll().then(res => {
-        console.log(res, '========所有本方公司')
         if (res.code === 200) {
           this.companyOptions = res.data
         }
@@ -305,7 +312,6 @@ export default {
     // 获取产品品种
     getProductList() {
       listProductType().then(res => {
-        console.log(res, '产品全部数据')
         if (res.code === 200 && res.data.length > 0) {
           this.optionsProduct = res.data.map(item => ({
             label: item,
@@ -340,7 +346,9 @@ export default {
     /** 导出按钮操作 */
     async handleExport() {
       const params = {
-        ...this.queryParams
+        ...this.queryParams,
+        beginCreateTime: this.dateRange[0],
+        endCreateTime: this.dateRange[1]
       }
       try {
         const res = await getInboundDetailOutExport(params)

@@ -4,15 +4,15 @@
  * @returns {string} 生成的随机字符串
  */
 export function generateRandomString(length = 5) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    const charsLength = chars.length;
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+  let result = ''
+  const charsLength = chars.length
 
-    for (let i = 0; i < length; i++) {
-        result += chars.charAt(Math.floor(Math.random() * charsLength));
-    }
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * charsLength))
+  }
 
-    return result;
+  return result
 }
 
 /**
@@ -20,8 +20,13 @@ export function generateRandomString(length = 5) {
  * @returns {string} 生成的5位随机字符串
  */
 export function generateRandomString5() {
-    return generateRandomString(5);
+  return generateRandomString(5)
+}
+
+// 生成3位随机字符串
+export function generateRandomString3() {
+  return generateRandomString(3)
 }
 
 // 默认导出主要方法
-export default generateRandomString;
+export default generateRandomString

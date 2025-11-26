@@ -55,8 +55,8 @@
         <el-table-column prop="contactPerson" label="仓库联系人" align="center" width="120" />
         <el-table-column prop="contactPhone" label="电话" align="center" width="160" />
         <el-table-column prop="remark" label="备注" align="center" />
-        <el-table-column prop="updatedBy" label="更新人" align="center" width="120" />
-        <el-table-column prop="updatedTime" label="更新时间" align="center" width="150" />
+        <el-table-column prop="updateBy" label="更新人" align="center" width="120" />
+        <el-table-column prop="updateTime" label="更新时间" align="center" width="150" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -77,32 +77,28 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="仓库名称：" prop="warehouseName">
-              <el-input
-                v-model="formData.warehouseName"
-                placeholder="请输入"
-                class="form-input-all"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="仓库地址：" prop="warehouseAddress">
-              <el-input
-                v-model="formData.warehouseAddress"
-                placeholder="请输入"
-                class="form-input-all"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="40%" :before-close="handleClose">
+      <!-- <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules"> -->
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" style="padding:0 20px">
+
+        <el-form-item label="仓库名称：" prop="warehouseName">
+          <el-input
+            v-model="formData.warehouseName"
+            placeholder="请输入"
+            class="form-input-all"
+          />
+        </el-form-item>
+
+        <el-form-item label="仓库地址：" prop="warehouseAddress">
+          <el-input
+            v-model="formData.warehouseAddress"
+            placeholder="请输入"
+            class="form-input-all"
+          />
+        </el-form-item>
+
+        <el-row :gutter="10">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="仓库类型：" prop="warehouseType">
               <el-radio-group v-model="formData.warehouseType">
                 <el-radio :label="1">自有库</el-radio>
@@ -110,7 +106,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="种类：" prop="categoryType">
               <el-radio-group v-model="formData.categoryType">
                 <el-radio :label="1">良品库</el-radio>
@@ -119,25 +115,34 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
-          <el-col :span="12">
+        <el-row :gutter="10">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="仓库编码：" prop="warehouseCode">
-              <el-input v-model="formData.warehouseCode" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.warehouseCode" disabled placeholder="请输入" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="联系人：" prop="contactPerson">
-              <el-input v-model="formData.contactPerson" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.contactPerson" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item label="电话" prop="contactPhone">
-              <el-input v-model="formData.contactPhone" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.contactPhone" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
+        <el-form-item label="备注" prop="remark">
+          <el-input
+            v-model="formData.remark"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入"
+            class="form-input-all"
+          />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="handClose">取消</el-button>
@@ -172,30 +177,29 @@ export default {
         categoryType: 1,
         warehouseCode: '',
         contactPerson: '',
-        contactPhone: ''
+        contactPhone: '',
+        remark: ''
       },
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
       formRules: {
-        // warehouseCode: [
-        //     { required: true, message: '请输入仓库名称', trigger: 'blur' }
-        // ],
-        // warehouseAddress: [
-        //     { required: true, message: '请输入仓库地址', trigger: 'blur' }
-        // ],
-        // warehouseType: [
-        //     { required: true, message: '请输入仓库类型', trigger: 'blur' }
-        // ],
-        // categoryType: [
-        //     { required: true, message: '请输入种类', trigger: 'blur' }
-        // ],
-        // warehouseCode: [
-        //     { required: true, message: '请输入仓库编码', trigger: 'blur' },
-        // ],
-        // contactPerson: [
-        //     { required: true, message: '请选择联系人', trigger: 'change' }
-        // ],
-        // contactPhone: [
-        //     { required: true, message: '请输入电话', trigger: 'blur' },
-        // ]
+        warehouseName: [
+          { required: true, message: '请输入仓库名称', trigger: 'blur' }
+        ],
+        warehouseAddress: [
+          { required: true, message: '请输入仓库地址', trigger: 'blur' }
+        ],
+        warehouseType: [
+          { required: true, message: '请输入仓库类型', trigger: 'blur' }
+        ],
+        categoryType: [
+          { required: true, message: '请输入种类', trigger: 'blur' }
+        ],
+        contactPerson: [
+          { required: true, message: '请选择联系人', trigger: 'change' }
+        ],
+        contactPhone: [
+          { required: true, message: '请输入电话', trigger: 'blur' }
+        ]
       },
       currentProduct: null,
       total: 0
@@ -237,12 +241,15 @@ export default {
     // 新增仓库
     handleAdd() {
       this.dialogTitle = '新增仓库'
+      this.$nextTick(() => {
+        this.$refs.formRef && this.$refs.formRef.clearValidate()
+      })
       this.formData = {
         warehouseName: '',
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
-        warehouseCode: '',
+        warehouseCode: 'ck' + this.generateRandomString3(), // 产品编码
         contactPerson: '',
         contactPhone: ''
       }
@@ -319,19 +326,20 @@ export default {
             categoryType: this.formData.categoryType,
             warehouseCode: this.formData.warehouseCode,
             contactPerson: this.formData.contactPerson,
-            contactPhone: this.formData.contactPhone
+            contactPhone: this.formData.contactPhone,
+            remark: this.formData.remark
           }
           if (this.currentProduct) {
             params.id = this.currentProduct.id
             updateWarehouse(params).then(res => {
-              if (res.code == 200) {
+              if (res.code === 200) {
                 this.$message.success('编辑成功')
                 this.getList()
               }
             })
           } else {
             addWarehouse(params).then(res => {
-              if (res.code == 200) {
+              if (res.code === 200) {
                 this.$message.success('新增成功')
                 this.getList()
               }
@@ -354,7 +362,12 @@ export default {
 }
 
 .form-input-all {
-    width: 565px;
+    /* width: 565px; */
+    /* flex:1 */
+    width: 100%;
+}
+.el-form-item__content {
+  width: 100%;
 }
 
 .product-info-container {

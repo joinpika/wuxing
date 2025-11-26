@@ -60,7 +60,7 @@
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="35%" :before-close="handleClose">
-      <el-form ref="formRef" :inline="true" :model="formData" label-width="140px" :rules="formRules">
+      <el-form ref="formRef" :model="formData" label-width="140px" :rules="formRules">
         <el-form-item label="模板名称：" prop="templateName">
           <el-input v-model="formData.templateName" placeholder="请输入" class="form-input" />
         </el-form-item>
@@ -74,12 +74,12 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="分类：" prop="category">
+        <!-- <el-form-item label="分类：" prop="category">
           <el-radio-group v-model="formData.category">
             <el-radio :label="1">合同模板</el-radio>
             <el-radio :label="2">报价单模板</el-radio>
           </el-radio-group>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="模板类型：" prop="templateType">
           <el-radio-group v-model="formData.templateType">
             <el-radio :label="1">通用</el-radio>
@@ -124,8 +124,8 @@ export default {
         templateName: '',
         exclusiveClientId: null,
         templateType: 1,
-        filePath: '',
-        category: 1
+        filePath: ''
+        // category: 1
       },
       formRules: {
       },
@@ -140,7 +140,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -170,8 +170,8 @@ export default {
         templateName: '',
         exclusiveClientId: null,
         templateType: 1,
-        filePath: '',
-        category: 1
+        filePath: ''
+        // category: 1
       }
       this.currentProduct = null
       this.dialogVisible = true
@@ -279,22 +279,22 @@ export default {
           templateName: this.formData.templateName,
           exclusiveClientId: this.formData.exclusiveClientId ? Number(this.formData.exclusiveClientId) : null,
           templateType: this.formData.templateType,
-          filePath: this.formData.filePath,
-          category: this.formData.category
+          filePath: this.formData.filePath
+          // category: this.formData.category
         }
         if (valid) {
           if (this.currentProduct) {
             params.id = this.currentProduct.id
             // 编辑模式
             updateContractTemplate(params).then(res => {
-              if (res.code == 200) {
+              if (res.code === 200) {
                 this.$message.success('编辑成功')
                 this.getList()
               }
             })
           } else {
             addContractTemplate(params).then(res => {
-              if (res.code == 200) {
+              if (res.code === 200) {
                 this.$message.success('新增成功')
                 this.getList()
               }

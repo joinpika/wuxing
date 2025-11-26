@@ -61,3 +61,13 @@ export function listWarehouseStatistics(query) {
     params: query
   })
 }
+
+// 导入
+export function importBusWarehouseSnapshot(data) {
+  return request({
+    url: '/bus/BusWarehouseSnapshot/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}

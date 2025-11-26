@@ -11,18 +11,18 @@
           <div class="ml-10" style="padding-top: 6px">
             <el-row class="mb-10">
               <el-col :span="10" style="padding:4px 6px">
-                <span class="font-gray">调出公司：</span>xxx公司1
+                <span class="font-gray">调出公司：</span>{{ this.detailData.outDeptName }}
               </el-col>
               <el-col :span="10" style="background-color: #edeff4;padding:4px 6px ">
-                账户总余额：3000.00
+                账户总余额：{{ outBalance }}
               </el-col>
             </el-row>
             <el-row class="mb-10">
               <el-col :span="10" style="padding:4px 6px">
-                <span class="font-gray">调入公司：</span>xxx公司2
+                <span class="font-gray">调入公司：</span>{{ this.detailData.inDeptName }}
               </el-col>
               <el-col :span="10" style="background-color: #edeff4;padding:4px 6px ">
-                账户总余额：-3000.00
+                账户总余额：{{ inBalance }}
               </el-col>
             </el-row>
           </div>
@@ -32,13 +32,13 @@
       <!-- 模块2 -->
       <el-row class="mb-10" style="padding: 5px 10px;">
         <el-col :span="6">
-          调拨单号：8888888
+          调拨单号：{{ this.detailData.transferOrderNo }}
         </el-col>
         <el-col :span="6">
-          总件数：20
+          总件数：{{ this.detailData.totalQuantity }}
         </el-col>
         <el-col :span="6">
-          总重量：400
+          总重量：{{ this.detailData.totalWeight }}
         </el-col>
       </el-row>
     </div>
@@ -46,15 +46,15 @@
     <div class="form-function">
       <h4>产品明细</h4>
       <el-table :data="checkList" border style="width: 100%">
-        <el-table-column prop="productName" align="center" label="产品名称" />
-        <el-table-column prop="brand" align="center" label="品牌" />
-        <el-table-column prop="steelMill" align="center" label="钢厂" />
-        <el-table-column prop="warehouse" align="center" label="仓库" />
-        <el-table-column prop="inboundWarehouse" align="center" label="入库仓库" />
+        <el-table-column prop="productType" align="center" label="产品名称" />
+        <el-table-column prop="specification" align="center" label="材质" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" />
+        <el-table-column prop="outWarehouseName" align="center" label="仓库" />
+        <el-table-column prop="inWarehouseName" align="center" label="入库仓库" />
         <el-table-column prop="specification" align="center" label="规格" />
-        <el-table-column prop="pieceCount" align="center" label="件数" />
+        <el-table-column prop="quantity" align="center" label="件数" />
         <el-table-column prop="weight" align="center" label="重量/T" />
-        <el-table-column prop="inventoryCost" align="center" label="库存成本" fixed="right" />
+        <el-table-column prop="costTotalAmount" align="center" label="库存成本" fixed="right" />
       </el-table>
     </div>
 
@@ -68,11 +68,23 @@
 </template>
 
 <script>
+import { getSteelMillFinance } from '@/api/bus/steelMill.js'
+import { listDetailList } from '@/api/bus/transferDetail.js'
+import { listDeptBalance } from '@/api/system/dept.js'
+
 export default {
   // 仓库调拨审核
   name: 'Check',
+  props: {
+    detailData: {
+      type: Object,
+      default: () => ({})
+    }
+  },
   data() {
     return {
+      inBalance: 0,
+      outBalance: 0,
       checkList: [
         {
           'productName': '螺纹钢',
@@ -90,13 +102,52 @@ export default {
     }
   },
   created() {
-
+    console.log('detailData :>> ', this.detailData)
+    this.getProductDetail()
   },
   mounted() {
 
   },
   methods: {
+    // 根据本方公司id查询余额
+    getBalance(deptId) {
+      if (!deptId) return 0
+      return listDeptBalance(deptId).then(response => {
+        if (response.code === 200) {
+          return response.data || 0
+        } else {
+          return 0
+        }
+      })
+    },
 
+    // 获取产品明细
+    async getProductDetail() {
+      const params = {
+        transferOrderNo: this.detailData.transferOrderNo
+      }
+      // listDetailList(params).then(response => {
+      //   this.checkList = response.rows
+      // })
+      const { rows } = await listDetailList(params)
+      this.checkList = rows
+
+      this.outBalance = await this.getBalance(this.detailData.outDeptid)
+      this.inBalance = await this.getBalance(this.detailData.inDeptid)
+    },
+
+    // 返回
+    cancelEdit() {
+      this.$emit('close')
+    },
+    saveOrder() {
+      // this.$emit('aggree', this.detailData.id)
+      this.$emit('aggree')
+    },
+    rejectOrder() {
+      // this.$emit('reject', this.detailData.id)
+      this.$emit('reject')
+    }
   }
 }
 </script>

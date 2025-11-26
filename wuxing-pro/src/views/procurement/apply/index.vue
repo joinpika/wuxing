@@ -154,7 +154,7 @@
         label="采购申请单编号"
         align="center"
         prop="applicationNo"
-        width="160"
+        width="190"
       />
       <el-table-column
         label="销售订单编号"
@@ -196,7 +196,7 @@
       </el-table-column>
       <el-table-column label="本方公司" align="center" prop="deptName" width="190" />
       <el-table-column label="客户名称" align="center" prop="customerName" width="190" />
-      <el-table-column label="项目名称" align="center" prop="projectName" />
+      <el-table-column label="项目名称" align="center" prop="projectName" width="190" />
       <el-table-column label="采购件数" align="center" prop="totalPieces" />
       <el-table-column label="采购重量" align="center" prop="totalWeight" />
       <el-table-column label="创建人" align="center" prop="createBy" />

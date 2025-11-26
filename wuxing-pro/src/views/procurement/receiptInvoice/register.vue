@@ -81,7 +81,7 @@
       <el-form ref="searchForm" :model="searchParams" :inline="true" label-width="100px" style="margin-bottom: 20px;">
         <el-form-item label="入库时间">
           <el-date-picker
-            v-model="searchParams.createTime"
+            v-model="warehousingTimeRange"
             type="daterange"
             range-separator="至"
             start-placeholder="开始日期"
@@ -202,6 +202,13 @@
         <el-table-column label="入库重量" prop="weight" align="center" />
         <el-table-column label="入库单价" prop="unitPrice" align="center" />
       </el-table>
+
+      <pagination
+        :total="total"
+        :page.sync="searchParams.pageNum"
+        :limit.sync="searchParams.pageSize"
+        @pagination="getPendingReceiptListTwo"
+      />
     </el-card>
 
     <div style="text-align: center; margin-top: 20px;">
@@ -234,6 +241,8 @@ export default {
   },
   data() {
     return {
+      warehousingTimeRange: [],
+      total: 0,
       uploadLoading: false,
       fileList: [],
       headersObj: {
@@ -259,7 +268,8 @@ export default {
       ],
       // 搜索参数
       searchParams: {
-        warehousingTimeRange: [],
+        pageNum: 1,
+        pageSize: 10,
         purchaseOrderNo: '',
         productType: '',
         warehouseId: '',
@@ -403,12 +413,15 @@ export default {
       const params = {
         ...this.searchParams,
         deptId: this.info.deptId,
-        steelMillId: this.info.supplierId
+        steelMillId: this.info.supplierId,
+        beginCreateTime: this.warehousingTimeRange[0],
+        endCreateTime: this.warehousingTimeRange[1]
       }
       listInvoiceList(params).then(res => {
         console.log('待收票列表', res)
         if (res.code === 200) {
-          this.pendingReceiptList = res.rows
+          // this.pendingReceiptList = res.rows
+          this.total = res.total
           this.pendingReceiptList = res.rows.map(item => ({
             ...item,
             invoiceUnitPrice: item.unitPrice || 0, // ✅ 默认开票单价 = 入库单价
@@ -497,8 +510,12 @@ export default {
     },
     /** 重置搜索 */
     handleReset() {
+      this.warehousingTimeRange = []
+
       this.searchParams = {
-        warehousingTimeRange: [],
+        pageNum: 1,
+        pageSize: 10,
+        // warehousingTimeRange: [],
         purchaseOrderNo: '',
         productType: '',
         warehouseId: '',
@@ -512,7 +529,9 @@ export default {
         const params = {
           ...this.searchParams,
           deptId: this.info.deptId,
-          steelMillId: this.info.supplierId
+          steelMillId: this.info.supplierId,
+          beginCreateTime: this.warehousingTimeRange[0],
+          endCreateTime: this.warehousingTimeRange[1]
         }
         const res = await getWarehouseTransactionExport(params)
         this.downloadFile(res) // 复用上面的通用下载方法
@@ -542,7 +561,7 @@ export default {
     },
     /** 导入 */
     handleImport() {
-      this.$modal.msgSuccess('导入功能待实现')
+      // this.$modal.msgSuccess('导入功能待实现')
     },
     /** 计算开票总金额 */
     calculateInvoiceTotalAmount(row) {
