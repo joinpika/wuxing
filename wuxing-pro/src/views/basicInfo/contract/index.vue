@@ -74,12 +74,12 @@
             />
           </el-select>
         </el-form-item>
-        <!-- <el-form-item label="分类：" prop="category">
+        <el-form-item label="分类：" prop="category">
           <el-radio-group v-model="formData.category">
             <el-radio :label="1">合同模板</el-radio>
             <el-radio :label="2">报价单模板</el-radio>
           </el-radio-group>
-        </el-form-item> -->
+        </el-form-item>
         <el-form-item label="模板类型：" prop="templateType">
           <el-radio-group v-model="formData.templateType">
             <el-radio :label="1">通用</el-radio>
@@ -124,8 +124,8 @@ export default {
         templateName: '',
         exclusiveClientId: null,
         templateType: 1,
-        filePath: ''
-        // category: 1
+        filePath: '',
+        category: 1
       },
       formRules: {
       },
@@ -170,8 +170,8 @@ export default {
         templateName: '',
         exclusiveClientId: null,
         templateType: 1,
-        filePath: ''
-        // category: 1
+        filePath: '',
+        category: 1
       }
       this.currentProduct = null
       this.dialogVisible = true
@@ -279,8 +279,8 @@ export default {
           templateName: this.formData.templateName,
           exclusiveClientId: this.formData.exclusiveClientId ? Number(this.formData.exclusiveClientId) : null,
           templateType: this.formData.templateType,
-          filePath: this.formData.filePath
-          // category: this.formData.category
+          filePath: this.formData.filePath,
+          category: this.formData.category
         }
         if (valid) {
           if (this.currentProduct) {

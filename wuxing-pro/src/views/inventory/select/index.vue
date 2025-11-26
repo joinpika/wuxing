@@ -268,9 +268,9 @@
             </el-table-column>
             <el-table-column fixed="right" align="center" label="操作" width="130">
               <template slot-scope="scope">
-                <el-button type="text" size="small" @click="saveClick(scope.row)">保存</el-button>
+                <el-button v-if="isEdit" type="text" size="small" @click="saveClick(scope.row)">保存</el-button>
                 <el-button type="text" size="small" @click="updateClick(scope.row)">编辑</el-button>
-                <el-button type="text" size="small" @click="handleCancel(scope.row)">取消</el-button>
+                <el-button v-if="isEdit" type="text" size="small" @click="handleCancel(scope.row)">取消</el-button>
               </template>
             </el-table-column>
           </el-table>

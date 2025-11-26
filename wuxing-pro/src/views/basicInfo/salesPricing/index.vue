@@ -47,40 +47,40 @@
         <el-table-column prop="material" label="材质" align="center" />
         <el-table-column prop="receiveRegion" label="收货区域" align="center" />
         <el-table-column prop="specification" label="规格" width="150" align="center" />
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="200" />
+        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="200" align="center">
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="130">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
             <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="basePremium" label="基础加价" width="200" align="center">
+        <el-table-column prop="basePremium" label="基础加价" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.basePremium }}</span>
             <el-input v-else v-model="scope.row.basePremium" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="freightCost" label="运费" width="200" align="center">
+        <el-table-column prop="freightCost" label="运费" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.freightCost }}</span>
             <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="priceGap" label="极差" width="200" align="center">
+        <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
             <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="updatedBy" label="更新人" width="200" align="center" />
-        <el-table-column prop="updatedTime" label="更新时间" width="200" align="center" />
-        <el-table-column label="操作" width="350" fixed="right" align="center">
+        <el-table-column prop="updateBy" label="更新人" align="center" />
+        <el-table-column prop="updateTime" label="更新时间" width="180" align="center" />
+        <el-table-column label="操作" width="300" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -351,17 +351,11 @@ export default {
     },
     handleSubmit(row) {
       const params = {
-        material: row.material,
-        receiveRegion: row.receiveRegion,
-        specification: row.specification,
-        dailyReferencePrice: row.dailyReferencePrice ? Number(row.dailyReferencePrice) : null,
         referenceRegionMill: row.referenceRegionMill,
         dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
         basePremium: row.basePremium ? Number(row.basePremium) : null,
         freightCost: row.freightCost ? Number(row.freightCost) : null,
         priceGap: row.priceGap ? Number(row.priceGap) : null,
-        updatedBy: row.updatedBy,
-        updatedTime: row.updatedTime,
         id: row.id
       }
       updateDayPricing(params).then(res => {

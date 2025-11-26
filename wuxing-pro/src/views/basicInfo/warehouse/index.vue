@@ -241,9 +241,7 @@ export default {
     // 新增仓库
     handleAdd() {
       this.dialogTitle = '新增仓库'
-      this.$nextTick(() => {
-        this.$refs.formRef && this.$refs.formRef.clearValidate()
-      })
+
       this.formData = {
         warehouseName: '',
         warehouseAddress: '',
@@ -251,10 +249,15 @@ export default {
         categoryType: 1,
         warehouseCode: 'ck' + this.generateRandomString3(), // 产品编码
         contactPerson: '',
-        contactPhone: ''
+        contactPhone: '',
+        remark: ''
       }
       this.currentProduct = null
       this.dialogVisible = true
+
+      this.$nextTick(() => {
+        this.$refs.formRef && this.$refs.formRef.clearValidate()
+      })
     },
     handleExport() {
       this.download('bus/warehouse/export', {
