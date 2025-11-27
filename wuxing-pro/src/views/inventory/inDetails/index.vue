@@ -1,92 +1,64 @@
 <template>
-  <div class="app-container">
-    <!-- 搜索区域 -->
-    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
-      <el-form-item label="供应商" prop="steelMillId">
-        <el-select v-model="queryParams.steelMillId" placeholder="请选择" class="form-input">
-          <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="入库单号" prop="receiptDoc">
-        <el-input
-          v-model="queryParams.receiptDoc"
-          placeholder="请输入入库单号"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-
-      <el-form-item label="产品名称" prop="productType">
-        <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
-          <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="入库日期">
-        <el-date-picker
-          v-model="dateRange"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
-
-      <el-form-item label="材质">
-        <el-select v-model="queryParams.material" placeholder="请选择材质" style="width: 180px;">
-          <el-option
-            v-for="item in materialOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-
-    </el-form>
+  <div class="container">
+    <div class="form-head mb-10">
+      <!-- 搜索区域 -->
+      <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
+        <el-form-item label="供应商:" prop="steelMillId">
+          <el-select v-model="queryParams.steelMillId" placeholder="请选择" class="form-input">
+            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="入库单号:" prop="receiptDoc">
+          <el-input v-model="queryParams.receiptDoc" class="form-input" placeholder="请输入入库单号"
+            @keyup.enter.native="handleQuery" />
+        </el-form-item>
+        <el-form-item label="产品名称:" prop="productType">
+          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
+            <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="入库日期:">
+          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
+            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+        </el-form-item>
+        <el-form-item label="材质:">
+          <el-select v-model="queryParams.material" class="form-input" placeholder="请选择材质">
+            <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
     <!-- 导出区域 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          v-hasPermi="['system:post:export']"
-          type="primary"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-        >导出</el-button>
-      </el-col>
-      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
-    </el-row>
+    <div class="form-function btn-group">
+      <el-button v-hasPermi="['system:post:export']" type="primary" class="form-btn" plain icon="el-icon-download"
+        size="mini" @click="handleExport">导出</el-button>
+    </div>
     <!-- 表格区域 -->
-    <el-table :data="inDetailsList" border style="width: 100%">
-      <el-table-column type="index" align="center" label="序号" width="50" />
-      <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
-      <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
-      <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" />
-      <el-table-column prop="createTime" align="center" label="入库时间" width="210" />
-      <el-table-column prop="productType" align="center" label="品种" />
-      <el-table-column prop="material" align="center" label="材质" width="100" />
-      <el-table-column prop="specification" align="center" label="规格" width="130" />
-      <el-table-column prop="length" align="center" label="米数" width="100" />
-      <el-table-column prop="warehouseName" align="center" label="仓库" />
-      <el-table-column prop="pieceWeight" align="center" label="件重" />
-      <el-table-column prop="quantity" align="center" label="入库件数" />
-      <el-table-column prop="weight" align="center" label="入库重量" />
-      <el-table-column prop="unitPrice" align="center" label="入库单价" />
-      <el-table-column prop="amount" align="center" label="总金额" width="100" fixed="right" />
-    </el-table>
-    <pagination
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <div class="form-table">
+      <el-table :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column type="index" align="center" label="序号" width="50" />
+        <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
+        <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
+        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" />
+        <el-table-column prop="createTime" align="center" label="入库时间" width="210" />
+        <el-table-column prop="productType" align="center" label="品种" />
+        <el-table-column prop="material" align="center" label="材质" width="100" />
+        <el-table-column prop="specification" align="center" label="规格" width="130" />
+        <el-table-column prop="length" align="center" label="米数" width="100" />
+        <el-table-column prop="warehouseName" align="center" label="仓库" />
+        <el-table-column prop="pieceWeight" align="center" label="件重" />
+        <el-table-column prop="quantity" align="center" label="入库件数" />
+        <el-table-column prop="weight" align="center" label="入库重量" />
+        <el-table-column prop="unitPrice" align="center" label="入库单价" />
+        <el-table-column prop="amount" align="center" label="总金额" width="100" fixed="right" />
+      </el-table>
+      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
   </div>
 </template>
 
@@ -113,6 +85,7 @@ export default {
         productType: '',
         material: ''
       },
+      labelWidth: '120px',
       total: 0,
       // 日期范围
       dateRange: [],
@@ -254,5 +227,7 @@ export default {
 }
 </script>
 <style scoped>
-
+.form-input {
+  width: 220px;
+}
 </style>

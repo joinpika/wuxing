@@ -1,90 +1,66 @@
 <template>
-  <div class="app-container">
-    <!-- 搜索区域 -->
-    <el-tabs v-model="activeName">
-      <el-tab-pane label="全部" name="first" />
-      <el-tab-pane label="待审核" name="second" />
-      <el-tab-pane label="已完成" name="third" />
-      <el-tab-pane label="审核驳回" name="fourth" />
-    </el-tabs>
+  <div class="container">
+    <div class="padding-form">
+      <!-- 搜索区域 -->
+      <el-tabs v-model="activeName">
+        <el-tab-pane label="全部" name="first" />
+        <el-tab-pane label="待审核" name="second" />
+        <el-tab-pane label="已完成" name="third" />
+        <el-tab-pane label="审核驳回" name="fourth" />
+      </el-tabs>
 
-    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
-      <el-form-item label="调出公司" prop="outDeptid">
-        <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" clearable>
-          <el-option
-            v-for="item in companyOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="调入公司" prop="inDeptid">
-        <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" clearable>
-          <el-option
-            v-for="item in companyOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId"
-          />
-        </el-select>
-      </el-form-item>
+      <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
+        <el-form-item label="调出公司：" prop="outDeptid">
+          <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="调入公司：" prop="inDeptid">
+          <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+          </el-select>
+        </el-form-item>
 
-      <el-form-item label="时间">
-        <el-date-picker
-          v-model="dateRange"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-
-    </el-form>
+        <el-form-item label="时间：">
+          <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
     <!-- 导出区域 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          @click="handleInit"
-        >发起</el-button>
-      </el-col>
-    </el-row>
+    <div class="form-function btn-group">
+      <el-button type="primary" plain @click="handleInit" class="form-btn" icon="el-icon-plus">发起</el-button>
+    </div>
     <!-- 表格区域 -->
-    <el-table :data="filteredList" border style="width: 100%">
-      <el-table-column prop="transferOrderNo" align="center" label="调拨单号" />
-      <el-table-column prop="auditStatus" align="center" label="审核状态">
-        <template slot-scope="scope">
-          <span v-if="scope.row.auditStatus === 0">待审核</span>
-          <span v-if="scope.row.auditStatus === 1">审核通过</span>
-          <span v-if="scope.row.auditStatus === 2">审核驳回</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="outDeptName" align="center" label="调出公司" />
-      <el-table-column prop="inDeptName" align="center" label="调入公司" />
-      <el-table-column prop="totalQuantity" align="center" label="总件数" />
-      <el-table-column prop="totalWeight" align="center" label="总重量" />
-      <el-table-column prop="createBy" align="center" label="发起人" />
-      <el-table-column prop="createTime" align="center" label="发起时间" />
-      <el-table-column fixed="right" align="center" label="操作">
-        <template slot-scope="scope">
-          <el-button type="text" size="small" @click="handleView(scope.row)">查看</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <pagination
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <div class="form-table">
+      <el-table :data="filteredList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" />
+        <el-table-column prop="auditStatus" align="center" label="审核状态">
+          <template slot-scope="scope">
+            <span v-if="scope.row.auditStatus === 0">待审核</span>
+            <span v-if="scope.row.auditStatus === 1">审核通过</span>
+            <span v-if="scope.row.auditStatus === 2">审核驳回</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="outDeptName" align="center" label="调出公司" width="180"/>
+        <el-table-column prop="inDeptName" align="center" label="调入公司" width="180"/>
+        <el-table-column prop="totalQuantity" align="center" label="总件数" />
+        <el-table-column prop="totalWeight" align="center" label="总重量" />
+        <el-table-column prop="createBy" align="center" label="发起人" />
+        <el-table-column prop="createTime" align="center" label="发起时间" width="180"/>
+        <el-table-column fixed="right" align="center" label="操作">
+          <template slot-scope="scope">
+            <el-button type="text" size="small" @click="handleView(scope.row)">查看</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
 
     <!-- 发起对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body @close="cancel">
@@ -141,19 +117,10 @@
     </el-dialog>
 
     <!-- 查看明细抽屉 -->
-    <el-drawer
-      title="库存调拨详情"
-      :visible.sync="drawerVisible"
-      direction="rtl"
-      size="90%"
-      :before-close="handleDrawerClose"
-    >
-      <check
-        :detail-data="currentDetail"
-        @close="drawerVisible = false"
-        @aggree="handleDetailAgree"
-        @reject="handleDetailReject"
-      />
+    <el-drawer title="库存调拨详情" :visible.sync="drawerVisible" direction="rtl" size="90%"
+      :before-close="handleDrawerClose">
+      <check :detail-data="currentDetail" @close="drawerVisible = false" @aggree="handleDetailAgree"
+        @reject="handleDetailReject" />
     </el-drawer>
   </div>
 </template>
@@ -172,6 +139,7 @@ export default {
   },
   data() {
     return {
+      labelWidth: '120px',
       companyOptions: [],
       // 抽屉显示状态
       drawerVisible: false,
@@ -383,6 +351,4 @@ export default {
   }
 }
 </script>
-<style scoped>
-
-</style>
+<style scoped></style>

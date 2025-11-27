@@ -1,145 +1,88 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- 搜索区域 -->
-    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
-      <el-form-item label="本方公司" prop="deptId">
-        <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" clearable>
-          <el-option
-            v-for="item in companyOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="客户名称"
-        prop="customerId"
-      >
-        <el-select
-          v-model="queryParams.customerId"
-          placeholder="请选择客户名称"
-          clearable
-        >
-          <el-option
-            v-for="item in customerOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="项目名称">
-        <el-select
-          v-model="queryParams.projectId"
-          placeholder="请输入查询"
-          class="form-input"
-          clearable
-          filterable
-          :remote="true"
-          :remote-method="remoteMethod"
-          :loading="loading"
-        >
-          <el-option
-            v-for="item in projectOptions"
-            :key="item.id"
-            :label="item.projectName"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="产品名称" prop="productType">
-        <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
-          <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="材质">
-        <el-select v-model="queryParams.material" placeholder="请选择材质" style="width: 180px;">
-          <el-option
-            v-for="item in materialOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="结算时间">
-        <el-date-picker
-          v-model="dateRange"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
-      <el-form-item label="仓库" prop="warehouseId">
-        <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input">
-          <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="规格" prop="specification">
-        <el-select v-model="queryParams.specification" placeholder="请选择规格" style="width: 180px;">
-          <el-option
-            v-for="item in specificationOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-
-    </el-form>
+    <div class="form-head mb-10">
+      <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
+        <el-form-item label="本方公司:" prop="deptId">
+          <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="客户名称:" prop="customerId">
+          <el-select v-model="queryParams.customerId" class="form-input" placeholder="请选择客户名称" clearable>
+            <el-option v-for="item in customerOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="项目名称:">
+          <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="产品名称:" prop="productType">
+          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
+            <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="材质:">
+          <el-select v-model="queryParams.material" placeholder="请选择材质" class="form-input">
+            <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="结算时间:">
+          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
+            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+        </el-form-item>
+        <el-form-item label="仓库:" prop="warehouseId">
+          <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input">
+            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="规格:" prop="specification">
+          <el-select v-model="queryParams.specification" placeholder="请选择规格" class="form-input">
+            <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
     <!-- 导出区域 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          v-hasPermi="['system:post:export']"
-          type="primary"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-        >导出</el-button>
-      </el-col>
-    </el-row>
+    <div class="form-function btn-group">
+      <el-button v-hasPermi="['system:post:export']" type="primary" plain icon="el-icon-download" class="form-btn"
+        size="mini" @click="handleExport">导出</el-button>
+    </div>
     <!-- 表格区域 -->
-    <el-table :data="outDetailsList" border style="width: 100%">
-      <el-table-column type="index" align="center" label="序号" width="50" />
-      <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
-      <el-table-column prop="customerName" align="center" label="客户名称" width="160" />
-      <el-table-column prop="projectName" align="center" label="项目名称" width="210" />
-      <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="210" />
-      <el-table-column prop="settleNo" align="center" label="结算编号" width="210" />
-      <!-- <el-table-column prop="settleDate" align="center" label="结算时间" width="130" /> -->
-      <el-table-column label="结算时间" align="center" prop="settleDate" width="160">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="productType" align="center" label="品种" />
-      <el-table-column prop="material" align="center" label="库存材质" width="130" />
-      <el-table-column prop="material" align="center" label="合同材质" width="130" />
-      <el-table-column prop="specification" align="center" label="规格" width="130" />
-      <el-table-column prop="length" align="center" label="米数" width="100" />
-      <el-table-column prop="warehouseName" align="center" label="仓库" width="130" />
-      <el-table-column prop="quantity" align="center" label="结算件数" />
-      <el-table-column prop="weight" align="center" label="结算重量/T" width="130" />
-      <el-table-column prop="unitPrice" align="center" label="结算单价" />
-      <el-table-column prop="amount" align="center" label="结算总价" fixed="right" />
-    </el-table>
-    <pagination
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <div class="form-table">
+      <el-table :data="outDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column type="index" align="center" label="序号" width="50" />
+        <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
+        <el-table-column prop="customerName" align="center" label="客户名称" width="160" />
+        <el-table-column prop="projectName" align="center" label="项目名称" width="210" :show-overflow-tooltip="true" />
+        <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="210" :show-overflow-tooltip="true" />
+        <el-table-column prop="settleNo" align="center" label="结算编号" width="210" />
+        <!-- <el-table-column prop="settleDate" align="center" label="结算时间" width="130" /> -->
+        <el-table-column label="结算时间" align="center" prop="settleDate" width="160">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="productType" align="center" label="品种" />
+        <el-table-column prop="material" align="center" label="库存材质" width="130" />
+        <el-table-column prop="material" align="center" label="合同材质" width="130" />
+        <el-table-column prop="specification" align="center" label="规格" width="130" />
+        <el-table-column prop="length" align="center" label="米数" width="100" />
+        <el-table-column prop="warehouseName" align="center" label="仓库" width="130" />
+        <el-table-column prop="quantity" align="center" label="结算件数" />
+        <el-table-column prop="weight" align="center" label="结算重量/T" width="130" />
+        <el-table-column prop="unitPrice" align="center" label="结算单价" />
+        <el-table-column prop="amount" align="center" label="结算总价" fixed="right" />
+      </el-table>
+      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
   </div>
 </template>
 
@@ -156,6 +99,7 @@ export default {
   name: 'OutDetails',
   data() {
     return {
+      labelWidth: '120px',
       loading2: false,
       loading: false,
       specificationOptions: [],
@@ -382,5 +326,7 @@ export default {
 }
 </script>
 <style scoped>
-
+.form-input {
+  width: 220px;
+}
 </style>
