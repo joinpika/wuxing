@@ -1,87 +1,89 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- 搜索组件 -->
-    <el-form v-show="showSearch" ref="queryForm" :model="queryForm" size="small" :inline="true" label-width="80px">
-      <el-form-item label="项目名称:" prop="projectId">
-        <el-select v-model="queryForm.projectId" placeholder="请输入查询" clearable filterable :remote="true"
-          :remote-method="remoteMethod" :loading="loadingPro">
-          <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="时间段:" prop="ruleMonth">
-        <el-date-picker v-model="queryForm.ruleMonth" type="month" placeholder="开始时间" value-format="yyyy-MM" />
-      </el-form-item>
-      <el-form-item label=" ">
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+    <div class="form-head mb-10">
+      <el-form v-show="showSearch" ref="queryForm" :model="queryForm" size="small" :inline="true"
+        :label-width="labelWidth">
+        <el-form-item label="项目名称:" prop="projectId">
+          <el-select v-model="queryForm.projectId" placeholder="请输入查询" clearable filterable :remote="true"
+            :remote-method="remoteMethod" :loading="loadingPro">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="时间段:" prop="ruleMonth">
+          <el-date-picker v-model="queryForm.ruleMonth" type="month" placeholder="开始时间" value-format="yyyy-MM" />
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
 
     <!-- 表格上方按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button v-hasPermi="['finance:projectCost:add']" type="primary" plain icon="el-icon-plus" size="mini"
-          @click="handleAdd">新增</el-button>
-      </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
+    <div class="form-function btn-group">
+      <el-button v-hasPermi="['finance:projectCost:add']" class="form-btn" type="primary" plain icon="el-icon-plus"
+        size="mini" @click="handleAdd">新增</el-button>
+    </div>
 
     <!-- 数据表格 -->
-    <el-table v-loading="loading" :data="projectCostList">
-      <el-table-column label="月份" align="center" prop="ruleMonth" width="100" />
-      <el-table-column label="项目名称" align="center" prop="projectName" min-width="150" />
-      <el-table-column label="材质" align="center" prop="materialType" min-width="150" />
-      <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice" width="120">
-        <template slot-scope="scope">
-          <!-- v-if="scope.row.editing" -->
-          <el-input v-model="scope.row.designFeeUnitPrice" size="small" placeholder="请输入" />
-          <!-- <span v-else>{{ scope.row.designFeeUnitPrice || '0.00' }}</span> -->
-        </template>
-      </el-table-column>
-      <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice" width="120">
-        <template slot-scope="scope">
-          <!-- v-if="scope.row.editing" -->
-          <el-input v-model="scope.row.commissionUnitPrice" size="small" placeholder="请输入" />
-          <!-- <span v-else>{{ scope.row.commissionUnitPrice || '0.00' }}</span> -->
-        </template>
-      </el-table-column>
-      <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice" width="120">
-        <template slot-scope="scope">
-          <!-- v-if="scope.row.editing" -->
-          <el-input v-model="scope.row.otherFeeUnitPrice" size="small" placeholder="请输入" />
-          <!-- <span v-else>{{ scope.row.otherFeeUnitPrice || '0.00' }}</span> -->
-        </template>
-      </el-table-column>
-      <el-table-column label="创建人" align="center" prop="createByName" width="100" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
-        <template slot-scope="scope">
-          <!-- 编辑状态显示保存和取消按钮 -->
-          <!-- v-if="scope.row.editing" -->
-          <template>
-            <el-button size="mini" type="text" icon="el-icon-check" @click="handleSave(scope.row)">保存</el-button>
-            <el-button size="mini" type="text" icon="el-icon-close" @click="handleCancel(scope.row)">取消</el-button>
+    <div class="form-table">
+      <el-table v-loading="loading" :data="projectCostList" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column label="月份" align="center" prop="ruleMonth" width="100" />
+        <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="材质" align="center" prop="materialType" min-width="150" />
+        <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice" width="120">
+          <template slot-scope="scope">
+            <!-- v-if="scope.row.editing" -->
+            <el-input v-model="scope.row.designFeeUnitPrice" size="small" placeholder="请输入" />
+            <!-- <span v-else>{{ scope.row.designFeeUnitPrice || '0.00' }}</span> -->
           </template>
-          <!-- 非编辑状态显示编辑按钮 -->
-          <template>
-            <!-- v-else -->
-            <el-button v-hasPermi="['finance:projectCost:edit']" size="mini" type="text" icon="el-icon-edit"
-              @click="handleEdit(scope.row)">编辑</el-button>
+        </el-table-column>
+        <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice" width="120">
+          <template slot-scope="scope">
+            <!-- v-if="scope.row.editing" -->
+            <el-input v-model="scope.row.commissionUnitPrice" size="small" placeholder="请输入" />
+            <!-- <span v-else>{{ scope.row.commissionUnitPrice || '0.00' }}</span> -->
           </template>
-        </template>
-      </el-table-column>
-    </el-table>
+        </el-table-column>
+        <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice" width="120">
+          <template slot-scope="scope">
+            <!-- v-if="scope.row.editing" -->
+            <el-input v-model="scope.row.otherFeeUnitPrice" size="small" placeholder="请输入" />
+            <!-- <span v-else>{{ scope.row.otherFeeUnitPrice || '0.00' }}</span> -->
+          </template>
+        </el-table-column>
+        <el-table-column label="创建人" align="center" prop="createByName" width="140" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="200">
+          <template slot-scope="scope">
+            <!-- 编辑状态显示保存和取消按钮 -->
+            <!-- v-if="scope.row.editing" -->
+            <template>
+              <el-button size="mini" type="text" icon="el-icon-check" @click="handleSave(scope.row)">保存</el-button>
+              <el-button size="mini" type="text" icon="el-icon-close" @click="handleCancel(scope.row)">取消</el-button>
+            </template>
+            <!-- 非编辑状态显示编辑按钮 -->
+            <template>
+              <!-- v-else -->
+              <el-button v-hasPermi="['finance:projectCost:edit']" size="mini" type="text" icon="el-icon-edit"
+                @click="handleEdit(scope.row)">编辑</el-button>
+            </template>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <!-- 分页组件 -->
-    <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
-      @pagination="getList" />
+      <!-- 分页组件 -->
+      <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
+        @pagination="getList" />
+    </div>
 
     <!-- 新增项目费用对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body :before-close="handleClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="项目名称:" prop="projectId">
-          <el-select v-model="form.projectId" placeholder="请输入查询" clearable filterable :remote="true"
-            :remote-method="remoteMethod" :loading="loading">
+          <el-select v-model="form.projectId" placeholder="请输入查询" style="width:100%;" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading">
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -109,7 +111,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="handleClose">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -123,11 +125,12 @@ export default {
   data() {
     return {
       // 遮罩层
+      labelWidth: '120px',
       loading: true,
       loadingPro: false,
       queryForm: {
         projectId: null,
-        ruleMonth:'',
+        ruleMonth: '',
       },
       // 显示搜索条件
       showSearch: true,
@@ -251,7 +254,6 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      // this.reset();
       this.open = true;
       this.title = "新增项目费用";
     },
@@ -304,22 +306,18 @@ export default {
       return pattern.test(value.replace(/,/g, ''));
     },
 
-    /** 表单重置 */
-    reset() {
+    /** 取消按钮 */
+    handleClose() {
+      this.open = false;
       this.form = {
-        projectName: null,
-        rules: [],
+        projectId: null,
+        ruleNo: ['designFee'],
         designFee: null,
         commissionFee: null,
         otherFee: null,
+        otherFeeUnitPrice: null,
+        ruleMonth: '',
       };
-      this.resetForm("form");
-    },
-
-    /** 取消按钮 */
-    cancel() {
-      this.open = false;
-      this.reset();
     },
 
     /** 提交表单 */
