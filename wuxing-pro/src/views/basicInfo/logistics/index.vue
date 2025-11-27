@@ -99,7 +99,7 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" :inline="true" label-width="120px" :rules="formRules">
         <el-row>
           <el-col :span="12">
@@ -449,7 +449,7 @@ export default {
       console.log('this.tableData :>> ', this.tableData)
       this.download('bus/logisticsFreightRule/export', {
         ...this.searchForm
-      }, `logistics_${new Date().getTime()}.xlsx`)
+      }, `物流运费规则_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

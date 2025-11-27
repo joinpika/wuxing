@@ -78,7 +78,7 @@
             <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="updateBy" label="更新人" align="center" />
+        <el-table-column prop="updateByName" label="更新人" align="center" />
         <el-table-column prop="updateTime" label="更新时间" width="180" align="center" />
         <el-table-column label="操作" width="300" fixed="right" align="center">
           <template slot-scope="scope">
@@ -114,9 +114,19 @@
         <el-table-column prop="basePremium" label="基础加价" align="center" />
         <el-table-column prop="freightCost" label="运费" align="center" />
         <el-table-column prop="priceGap" label="极差" align="center" />
-        <el-table-column prop="updatedBy" label="更新人" align="center" />
-        <el-table-column prop="updatedTime" label="更新时间" width="170" align="center" fixed="right" />
+        <el-table-column prop="updateByName" label="更新人" align="center" />
+        <el-table-column prop="updateTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="totaldetail"
+          :page-size.sync="searchFormDetail.pageSize"
+          :current-page.sync="searchFormDetail.pageNum"
+          @size-change="handleSizeChangeTwo"
+          @current-change="handleCurrentChangeTwo"
+        />
+      </div>
       <div slot="footer" style="text-align: center;">
         <el-button style="width:110px" @click="handleClose">返回</el-button>
       </div>
@@ -153,7 +163,13 @@ export default {
         pageNum: 1,
         pageSize: 10 // 每页条数
       },
+      searchFormDetail: {
+        customerId: this.id,
+        pageNum: 1,
+        pageSize: 10
+      },
       isEdit: false,
+      totaldetail: 0,
       optionsMaterial: [],
       optionsSteelMill: [],
       productData: [],
@@ -223,6 +239,7 @@ export default {
     this.getList()
   },
   methods: {
+
     // 获取材质
     getMaterialList() {
       listSalesPricing().then(res => {
@@ -352,12 +369,13 @@ export default {
     handleSubmit(row) {
       const params = {
         referenceRegionMill: row.referenceRegionMill,
-        dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
-        basePremium: row.basePremium ? Number(row.basePremium) : null,
-        freightCost: row.freightCost ? Number(row.freightCost) : null,
-        priceGap: row.priceGap ? Number(row.priceGap) : null,
+        dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : 0,
+        basePremium: row.basePremium ? Number(row.basePremium) : 0,
+        freightCost: row.freightCost ? Number(row.freightCost) : 0,
+        priceGap: Number(row.priceGap) || 0,
         id: row.id
       }
+      console.log('params :>> ', params)
       updateDayPricing(params).then(res => {
         if (res.code === 200) {
           this.isEdit = false
@@ -369,8 +387,13 @@ export default {
     // 历史价格
     handleHistoryPrice(row) {
       listBusDayPricingHistory({ id: row.id }).then(res => {
+        console.log('历史价格res :>> ', res)
         if (res.code === 200) {
-          this.historyData = res.rows
+          this.historyData = res.rows.map(item => {
+            return JSON.parse(item.oldData)
+          })
+          this.totaldetail = res.total
+          console.log('this.historyData :>> ', this.historyData)
         }
       })
       this.dialogHistoryVisible = true
@@ -396,7 +419,7 @@ export default {
     handleExport() {
       this.download('bus/dayPricing/export', {
         ...this.searchForm
-      }, `dayPricing_${new Date().getTime()}.xlsx`)
+      }, `每日销售定价_${new Date().getTime()}.xlsx`)
     },
     handleClose() {
       this.dialogHistoryVisible = false
@@ -404,12 +427,21 @@ export default {
     handleUpload() {
       this.$message.info('上传功能待实现')
     },
-    handleCurrentChange(page) {
-      this.currentPage = page
+    handleSizeChange(val) {
+      this.searchForm.pageSize = val
+      this.getList()
     },
-    handleSizeChange(size) {
-      this.pageSize = size
-      this.currentPage = 1
+    handleCurrentChange(val) {
+      this.searchForm.pageNum = val
+      this.getList()
+    },
+    handleSizeChangeTwo(val) {
+      this.searchFormDetail.pageSize = val
+      this.getList()
+    },
+    handleCurrentChangeTwo(val) {
+      this.searchFormDetail.pageNum = val
+      this.getList()
     }
   }
 }

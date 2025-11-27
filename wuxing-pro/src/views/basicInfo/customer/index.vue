@@ -26,9 +26,9 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" icon="el-icon-plus" @click="handleAdd('add', '')" class="form-btn">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
-      <el-button type="primary" icon="el-icon-upload" @click="handleImport" class="form-btn">导入</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd('add', '')">新增</el-button>
+      <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
+      <el-button type="primary" icon="el-icon-upload" class="form-btn" @click="handleImport">导入</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -39,33 +39,38 @@
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="ourCompany" label="本方公司" width="170" align="center" />
+        <el-table-column prop="deptName" label="本方公司" width="210" align="center" />
         <el-table-column prop="detailedAddress" label="地址" width="150" align="center" />
-        <el-table-column prop="receiveAmount" label="应收款金额" width="150" align="center">
-          <template slot-scope="scope">
-            <span v-if="scope.row.receiveAmount === 1">大于0</span>
-            <span v-else-if="scope.row.receiveAmount === 2">小于0</span>
-            <span v-else-if="scope.row.receiveAmount === 3">等于0</span>
-          </template>
+        <el-table-column prop="shouldReceiveAmount" label="应收款金额" width="140" align="center">
+          <!-- <template slot-scope="scope">
+            <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>
+            <span v-else-if="scope.row.shouldReceiveAmount < 0">小于0</span>
+            <span v-else-if="scope.row.shouldReceiveAmount === 0">等于0</span>
+          </template> -->
         </el-table-column>
-        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" width="150" align="center" />
-        <el-table-column prop="accountAge" label="账龄" align="center" width="200" />
-        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="200" />
-        <el-table-column prop="settledLatFee" label="客户违约金已结算" width="200" align="center" />
-        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" width="200" align="center" />
-        <el-table-column prop="createByName" label="创建人" width="200" align="center" />
-        <el-table-column prop="createTime" label="创建时间" width="200" align="center" />
-        <el-table-column label="操作" width="350" fixed="right" align="center">
+        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" width="140" align="center" />
+        <el-table-column prop="accountAge" label="账龄" align="center" width="110" />
+        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="140" />
+        <el-table-column prop="settledLatFee" label="客户违约金已结算" width="150" align="center" />
+        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" width="150" align="center" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" width="180" align="center" />
+        <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleAdd('edit', scope.row)">编辑</el-button>
           </template>
         </el-table-column>
-      </el-table>
+        </el-table-column></el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -91,28 +96,13 @@ export default {
         pageSize: 10
       },
       total: 0,
-      receivableNum:null,
+      receivableNum: null,
       receiveAmountType: [
         { value: 1, label: '大于0' },
         { value: 2, label: '小于0' },
         { value: 3, label: '等于0' }
       ],
-      tableData: [
-        // {
-        //   customerName: '客户1',
-        //   ourCompany: '无锡',
-        //   detailedAddress: '无锡',
-        //   receiveAmount: 1,
-        //   overdueReceiveAmount: 1,
-        //   accountAge: '1年',
-        //   totalLatFee: 1,
-        //   settledLatFee: 1,
-        //   unsettledLatFee: 1,
-        //   createdBy: 'admin',
-        //   createdTime: '2023-01-01',
-        //   id: 10
-        // }
-      ],
+      tableData: [],
       dialogVisible: false
     }
   },
@@ -124,18 +114,16 @@ export default {
     // 搜索功能
     getList() {
       listCustomer(this.searchForm).then(res => {
-        console.log(res, '============主表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
         }
       })
     },
     getPay() {
-      let params = { id: null }
+      const params = { id: null }
       getCustomerReceivable(params).then(res => {
-        console.log(res, '============应收款')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.receivableNum = res.data || 0
         }
       })

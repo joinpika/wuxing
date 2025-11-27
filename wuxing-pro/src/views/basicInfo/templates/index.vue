@@ -42,7 +42,7 @@
         </el-table-column>
         <el-table-column prop="exclusiveSupplier" label="专属钢厂供应商" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -98,8 +98,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="上传模板：" prop="spec">
-              <el-button type="primary" class="upload-button" @click="handleUpload">上 传</el-button>
+            <el-form-item label="上传模板：" prop="filePath">
+              <single-upload v-model="formData.filePath" accept=".jpg,.jpeg,.png,.pdf" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -115,8 +115,12 @@
 <script>
 import { listShippingTemplate, addShippingTemplate, updateShippingTemplate, delShippingTemplate } from '@/api/bus/shippingTemplate.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import SingleUpload from '@/components/upload/index.vue'
 
 export default {
+  components: {
+    SingleUpload
+  },
   data() {
     return {
       labelWidth: '120px',
@@ -138,35 +142,7 @@ export default {
         { value: 1, label: '通用' },
         { value: 2, label: '专属' }
       ],
-      productData: [
-        {
-          templateName: '01',
-          category: 1,
-          templateType: 1,
-          exclusiveSupplier: 'φ9',
-          createdBy: 9,
-          createdTime: '2024-10-29'
-        }, {
-          templateName: '02',
-          category: 2,
-          templateType: 2,
-          exclusiveSupplier: 'φ9',
-          createdBy: 9,
-          createdTime: '2024-10-29'
-        }, {
-          templateName: '03',
-          category: 1,
-          templateType: 1,
-          exclusiveSupplier: 'φ9',
-          createdBy: 9,
-          createdTime: '2024-10-29'
-        }, {
-          templateName: '04',
-          category: 2,
-          templateType: 2,
-          exclusiveSupplier: 'φ9'
-        }
-      ],
+      productData: [],
       optionsSteelMill: [
         { value: '1', label: '1号' },
         { value: '2', label: '2号' },
@@ -178,7 +154,8 @@ export default {
         templateName: '',
         category: 2,
         templateType: 2,
-        exclusiveSupplier: ''
+        exclusiveSupplier: '',
+        filePath: ''
         // createdBy: '',
         // createdTime: this.getCurrentTime()
       },
@@ -258,11 +235,13 @@ export default {
     // 新增模板
     handleAdd() {
       this.dialogTitle = '新增模板'
+      this.$refs.formRef && this.$refs.formRef.resetFields()
       this.formData = {
         templateName: '',
         category: 2,
         templateType: 2,
-        exclusiveSupplier: ''
+        exclusiveSupplier: '',
+        filePath: ''
         // createdBy: '',
         // createdTime: this.getCurrentTime()
       }
@@ -277,11 +256,53 @@ export default {
       this.currentProduct = row
       this.dialogVisible = true
     },
+    // 预览模板
     handlePreview(row) {
-      this.$message.info('预览功能待实现')
+      const filePath = row.filePath
+      if (!filePath) {
+        this.$message.warning('该模板没有文件路径')
+        return
+      }
+      // 判断文件类型并选择不同的预览方式
+      const fileExtension = filePath.split('.').pop().toLowerCase()
+      if (['jpg', 'jpeg', 'png'].includes(fileExtension)) {
+        // 图片预览
+        const imageUrl = filePath.startsWith('http') ? filePath : window.location.origin + filePath
+        // 创建预览窗口
+        const previewWindow = window.open('', '_blank')
+        previewWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>图片预览</title>
+                            <style>
+                                body { margin: 0; padding: 20px; text-align: center; }
+                                img { max-width: 100%; max-height: 90vh; }
+                            </style>
+                        </head>
+                        <body>
+                            <img src="${imageUrl}" alt="预览图片" />
+                        </body>
+                    </html>
+                `)
+        previewWindow.document.close()
+      } else if (fileExtension === 'pdf') {
+        // PDF预览
+        const pdfUrl = filePath.startsWith('http') ? filePath : window.location.origin + filePath
+        window.open(pdfUrl, '_blank')
+      } else {
+        this.$message.warning('不支持的文件格式预览')
+      }
     },
+
+    // 下载模板
     handleDownload(row) {
-      this.$message.info('下载模板功能待实现')
+      const a = document.createElement('a')
+      a.href = row.filePath
+      a.download = row.templateName
+      a.style.display = 'none'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
     },
     // 删除产品
     handleDelete(row) {
@@ -319,10 +340,11 @@ export default {
     // 提交表单
     submitForm() {
       const params = {
-        templateName: this.formData.templateName,
-        category: this.formData.category,
-        templateType: this.formData.templateType,
-        exclusiveSupplier: this.formData.exclusiveSupplier
+        ...this.formData
+        // templateName: this.formData.templateName,
+        // category: this.formData.category,
+        // templateType: this.formData.templateType,
+        // exclusiveSupplier: this.formData.exclusiveSupplier
         // createdBy: this.formData.createdBy,
         // createdTime: this.formData.createdTime
       }

@@ -52,10 +52,11 @@ export function getSteelMillFinance(id) {
 }
 
 // 入库记录
-export function getInboundRecord() {
+export function getInboundRecord(query) {
   return request({
     url: '/bus/steelMill/inbound',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

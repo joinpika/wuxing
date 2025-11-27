@@ -501,7 +501,7 @@ export default {
     handleExport() {
       this.download('bus/product/export', {
         ...this.searchForm
-      }, `info_${new Date().getTime()}.xlsx`)
+      }, `产品_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

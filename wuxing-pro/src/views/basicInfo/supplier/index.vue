@@ -51,7 +51,7 @@
       </div>
     </div>
     <!-- 新增 -->
-    <add-supplier ref="addSupplierRef" />
+    <add-supplier ref="addSupplierRef" @success="getList" />
   </div>
 </template>
 
@@ -129,7 +129,9 @@ export default {
     },
     // 编辑客户
     handleEdit(type, row) {
-      this.$refs.addSupplierRef.openDialog(type, row)
+      // 新增时把 row 置为 null，确保 openDialog 能识别
+      const realRow = type === 'add' ? null : row
+      this.$refs.addSupplierRef.openDialog(type, realRow)
     },
     // 查看产品
     handleView(row) {

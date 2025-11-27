@@ -1,7 +1,7 @@
 <template>
-  <div class="product-info-container">
+  <div class="container">
     <!-- 搜索区域 -->
-    <div class="search-section">
+    <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
         <el-form-item label="客户名称：">
           <el-input v-model="searchForm.customerName" placeholder="请输入" />
@@ -35,82 +35,84 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="action-section">
+    <div class="form-function">
       <el-button type="primary" @click="handleImport">导入</el-button>
       <el-button type="primary" @click="handleExport">导出</el-button>
     </div>
 
     <!-- 产品信息表格 -->
-    <el-table :data="tableData" style="width: 100%">
-      <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
-      <el-table-column prop="customerName" label="客户" align="center" />
-      <el-table-column prop="material" label="材质" width="170" align="center" />
-      <el-table-column prop="deliveryAddress" label="收货地址" width="150" align="center" />
-      <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-          <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column prop="salesMarkupAmount" label="销售加价总和" width="150" align="center" />
-      <el-table-column prop="daily400EPrice" label="每日400E网价" align="center" width="160">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.daily400EPrice }}</span>
-          <el-input v-else v-model="scope.row.daily400EPrice" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="130" />
-      <el-table-column prop="salesShippingFee" label="销售发货运费" width="130" align="center">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
-          <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column prop="steelMillName" label="钢厂" width="130" align="center">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
-          <el-input v-else v-model="scope.row.steelMillName" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="350" fixed="right" align="center">
-        <template slot-scope="scope">
-          <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-          <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
-          <el-button
-            v-if="isEdit"
-            size="small"
-            type="text"
-            @click="handleSubmit(scope.row)"
-          >保存</el-button>
-          <el-button
-            v-if="isEdit"
-            size="small"
-            type="text"
-            @click="handleCancel(scope.row)"
-          >取消</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="pagination-wrapper">
-      <el-pagination
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        :page-size="pageSize"
-        :current-page="currentPage"
-        :page-sizes="[5, 10, 20, 50]"
-        style="margin-top: 20px; text-align: right;"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+    <div class="form-table">
+      <el-table :data="tableData" style="width: 100%">
+        <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
+        <el-table-column prop="customerName" label="客户" align="center" width="180" />
+        <el-table-column prop="material" label="材质" align="center" />
+        <el-table-column prop="deliveryAddress" label="收货地址" width="150" align="center" />
+        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="salesMarkupAmount" label="销售加价总和" width="150" align="center" />
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="130" />
+        <el-table-column prop="salesShippingFee" label="销售发货运费" width="130" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="steelMillName" label="钢厂" width="130" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
+            <el-input v-else v-model="scope.row.steelMillName" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="280" fixed="right" align="center">
+          <template slot-scope="scope">
+            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button
+              v-if="isEdit"
+              size="small"
+              type="text"
+              @click="handleSubmit(scope.row)"
+            >保存</el-button>
+            <el-button
+              v-if="isEdit"
+              size="small"
+              type="text"
+              @click="handleCancel(scope.row)"
+            >取消</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="pagination-wrapper">
+        <el-pagination
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size="pageSize"
+          :current-page="currentPage"
+          :page-sizes="[5, 10, 20, 50]"
+          style="margin-top: 20px; text-align: right;"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
-
   </div>
 </template>
 
 <script>
 import { listSalesMarkup, updateSalesMarkup, delSalesMarkup } from '@/api/bus/salesMarkup.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listCustomerAll } from '@/api/bus/index.js'
 
 export default {
   name: 'ProductBasicInfo',
@@ -189,6 +191,7 @@ export default {
           { required: true, message: '请输入电话', trigger: 'blur' }
         ]
       },
+      customerOptions: [],
       currentProduct: null,
       currentPage: 1,
       pageSize: 10,
@@ -203,12 +206,24 @@ export default {
       ]
     }
   },
- 
+
   created() {
     this.getList()
     this.getSteel()
   },
   methods: {
+    // 获取客户信息
+    getCustomer() {
+      // 这里可以添加搜索逻辑
+      listCustomerAll().then(res => {
+        if (res.code === 200) {
+          this.customerOptions = res.rows.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
+        }
+      })
+    },
     // 获取钢厂全部数据
     getSteel() {
       listSteelMill().then(res => {
@@ -231,7 +246,7 @@ export default {
         salesMarkupAmount: row.salesMarkupAmount ? Number(row.salesMarkupAmount) : null,
         daily400EPrice: row.daily400EPrice ? Number(row.daily400EPrice) : null,
         salesShippingFee: row.salesShippingFee ? Number(row.salesShippingFee) : null,
-        steelMillName: row.steelMillName
+        steelMillId: row.steelMillId
       }
       updateSalesMarkup(params).then(res => {
         if (res.code === 200) {

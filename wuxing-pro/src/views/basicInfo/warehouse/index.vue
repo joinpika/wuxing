@@ -55,7 +55,7 @@
         <el-table-column prop="contactPerson" label="仓库联系人" align="center" width="120" />
         <el-table-column prop="contactPhone" label="电话" align="center" width="160" />
         <el-table-column prop="remark" label="备注" align="center" />
-        <el-table-column prop="updateBy" label="更新人" align="center" width="120" />
+        <el-table-column prop="updateByName" label="更新人" align="center" width="120" />
         <el-table-column prop="updateTime" label="更新时间" align="center" width="150" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
@@ -262,7 +262,7 @@ export default {
     handleExport() {
       this.download('bus/warehouse/export', {
         ...this.queryParams
-      }, `warehouse_${new Date().getTime()}.xlsx`)
+      }, `仓库_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

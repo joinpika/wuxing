@@ -11,7 +11,7 @@
           项目立项编号：{{ projectBaseInfo.projectCode }}
         </el-col>
         <el-col :span="5">
-          登记人：{{ projectBaseInfo.registrantId }}
+          登记人：{{ projectBaseInfo.registrant }}
         </el-col>
         <el-col :span="5">
           部门：{{ projectBaseInfo.dept }}
@@ -20,7 +20,7 @@
           公司：{{ projectBaseInfo.companyName }}
         </el-col>
         <el-col :span="4">
-          是否适用：<span>{{ projectBaseInfo.applicable }}</span>
+          是否适用：<span>{{ projectBaseInfo.isApplicable }}</span>
         </el-col>
       </el-row>
       <el-row :gutter="10" class="mb-20">
@@ -65,25 +65,20 @@
       </el-row>
       <el-row :gutter="10" class="mb-20">
         <el-col :span="12">
-          详细地址：{{ projectBaseInfo.detailedAddress }}
+          详细地址：{{ projectBaseInfo.projectAddress }}
         </el-col>
       </el-row>
       <el-row :gutter="10" class="mb-20">
-        <el-col :span="8">
+        <el-col :span="6">
           结构负责人：{{ projectBaseInfo.structureLeader }}
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           联系方式：{{ projectBaseInfo.structureLeaderContactInfo }}
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
           结构负责人态度：<span>{{ projectBaseInfo.structureLeaderAttitude }}</span>
         </el-col>
-      </el-row>
-      <el-row :gutter="10" class="mb-20">
-        <el-col :span="12">
-          结构负责人所在单位：{{ projectBaseInfo.structureUnit }}
-        </el-col>
-        <el-col :span="12">
+        <el-col :span="6">
           是否备案：是
         </el-col>
       </el-row>
@@ -98,13 +93,8 @@
         <el-col :span="6">
           项目承接人态度：<span>{{ projectBaseInfo.projectUndertakerAttitude }}</span>
         </el-col>
-      </el-row>
-      <el-row :gutter="10" class="mb-20">
         <el-col :span="6">
-          项目承接人所在单位：{{ projectBaseInfo.undertakerUnit }}
-        </el-col>
-        <el-col :span="6">
-          是否备案：{{ projectBaseInfo.undertakerFiling ? '是' : '否' }}
+          是否备案：是
         </el-col>
       </el-row>
       <el-row :gutter="10" class="mb-20">
@@ -168,6 +158,13 @@
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 
 export default {
+  name: 'Details',
+  props: {
+    info: {
+      type: Object,
+      default: () => ({})
+    }
+  },
   data() {
     return {
       id: '',
@@ -219,8 +216,9 @@ export default {
   },
   created() {
     // 这里调接口把 projectBaseInfo 换成真实数据
-    this.id = this.$route.query.id
-    console.log('id :>> ', this.id)
+    this.id = this.info.id
+    // this.id = this.$route.query.id
+    console.log('info :>> ', this.info)
     this.getProject()
   },
   methods: {

@@ -72,7 +72,7 @@
         <el-table-column prop="projectType" label="项目类型" align="center" />
         <el-table-column prop="projectStatus" label="项目状态" align="center" />
         <el-table-column prop="projectAddress" label="项目地址" width="160" align="center" />
-        <el-table-column prop="detailedAddress" label="详细地址" width="160" align="center" />
+        <el-table-column prop="projectAddress" label="详细地址" width="160" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
@@ -115,15 +115,35 @@
         <el-button type="primary" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
+
+    <!-- 查看明细抽屉 -->
+    <el-drawer
+      title="项目库详情"
+      :visible.sync="drawerDetailVisible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleDrawerClose"
+    >
+      <Details
+        v-if="drawerDetailVisible"
+        :info="currentDetail"
+        @close="drawerDetailVisible = false"
+      />
+    </el-drawer>
   </div>
 </template>
 
 <script>
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import Details from './details.vue'
 
 export default {
+  components: {
+    Details
+  },
   data() {
     return {
+      drawerDetailVisible: false,
       labelWidth: '120px',
       searchForm: {
         companyName: '',
@@ -199,7 +219,11 @@ export default {
       total: 0,
       projectNumberList: [],
       projectAddressList: [],
-      loading: false
+      loading: false,
+      drawerVisible: false,
+      // 当前详情数据
+      currentDetail: {}
+
     }
   },
   computed: {
@@ -210,9 +234,15 @@ export default {
   },
   created() {
     this.getList()
-    this.getProject()
+    // this.getProject()
   },
   methods: {
+
+    /** 抽屉关闭事件 */
+    handleDrawerClose(done) {
+      this.currentDetail = {}
+      this.drawerDetailVisible = false
+    },
     // 获取项目编号
     remoteMethod1(query) {
       // 如果查询条件为空，清空选项
@@ -226,7 +256,7 @@ export default {
       listProjectLibrary({
         pageNum: 1,
         pageSize: 100,
-        projectName: query
+        projectCode: query
       }).then(res => {
         if (res.code === 200) {
           this.projectNumberList = res.rows.map(item => item.projectCode) || []
@@ -286,6 +316,7 @@ export default {
         projectName: '',
         projectAddress: ''
       }
+      this.getList()
     },
     handleSizeChange(val) {
       this.searchForm.pageSize = val
@@ -295,9 +326,18 @@ export default {
       this.searchForm.pageNum = val
       this.getList()
     },
+    // handleView(row) {
+    //   console.log('row :>> ', row)
+    //   this.$router.push({ path: '/basicInfo/repositoryDetails', query: { id: row.id }})
+    // },
+
+    /** 查看明细按钮操作 */
     handleView(row) {
-      console.log('row :>> ', row)
-      this.$router.push({ path: '/basicInfo/repositoryDetails', query: { id: row.id }})
+      // 模拟获取详情数据
+      this.currentDetail = {
+        ...row
+      }
+      this.drawerDetailVisible = true
     },
     // 新增模板
     handleAdd() {
