@@ -3,8 +3,22 @@
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
-        <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" placeholder="请输入" />
+        <el-form-item
+          label="客户名称"
+          prop="customerId"
+        >
+          <el-select
+            v-model="searchForm.customerId"
+            placeholder="请选择客户名称"
+            clearable
+          >
+            <el-option
+              v-for="item in customerOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="材质：">
           <el-select v-model="searchForm.material" placeholder="请选择">
@@ -119,7 +133,7 @@ export default {
   data() {
     return {
       searchForm: {
-        customerName: '',
+        customerId: '',
         material: '',
         deliveryAddress: '',
         steelMillId: ''
@@ -153,7 +167,7 @@ export default {
           deliveryAddress: 'A区168号',
           referenceRegionMill: '宝武集团',
           salesMarkupAmount: 150.00,
-          daily400EPrice: 3850.00,
+          dailyFourEPrice: 3850.00,
           salesShippingFee: 45.00,
           steelMillName: '3号库'
         }
@@ -210,6 +224,7 @@ export default {
   created() {
     this.getList()
     this.getSteel()
+    this.getCustomer()
   },
   methods: {
     // 获取客户信息
@@ -244,7 +259,7 @@ export default {
         deliveryAddress: row.deliveryAddress,
         referenceRegionMill: row.referenceRegionMill,
         salesMarkupAmount: row.salesMarkupAmount ? Number(row.salesMarkupAmount) : null,
-        daily400EPrice: row.daily400EPrice ? Number(row.daily400EPrice) : null,
+        dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
         salesShippingFee: row.salesShippingFee ? Number(row.salesShippingFee) : null,
         steelMillId: row.steelMillId
       }
@@ -274,7 +289,7 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        customerName: '',
+        customerId: '',
         material: '',
         deliveryAddress: '',
         warehouse: ''
@@ -317,7 +332,7 @@ export default {
     handleExport() {
       this.download('bus/salesMarkup/export', {
         ...this.searchForm
-      }, `priceIncrease_${new Date().getTime()}.xlsx`)
+      }, `销售加价_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

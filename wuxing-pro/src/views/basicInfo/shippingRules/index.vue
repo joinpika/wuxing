@@ -1,10 +1,10 @@
 <template>
-  <div class="product-info-container">
+  <div class="container">
     <!-- 搜索区域 -->
-    <div class="search-section">
+    <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
         <el-form-item label="物流公司" prop="logisticsCompanyId">
-          <el-select v-model="searchForm.logisticsCompanyId" placeholder="请选择物流公司" @change="onCompanyChange">
+          <el-select v-model="searchForm.logisticsCompanyId" placeholder="请选择物流公司">
             <el-option
               v-for="item in optionsCompany"
               :key="item.value"
@@ -14,7 +14,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMill" placeholder="请选择">
+          <el-select v-model="searchForm.steelMillId" placeholder="请选择">
             <el-option
               v-for="item in optionsSteelMill"
               :key="item.value"
@@ -45,45 +45,45 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="action-section">
+    <div class="form-function">
       <el-button type="primary" @click="handleAdd">新增</el-button>
       <el-button type="primary" @click="handleImport">导入</el-button>
       <el-button type="primary" @click="handleExport">导出</el-button>
     </div>
 
     <!-- 产品信息表格 -->
-    <el-table :data="pagedProductData" style="width: 100%">
-      <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" />
-      <el-table-column prop="steelMillName" label="钢厂" align="center" />
-      <el-table-column prop="receiveRegion" label="收货区域" align="center" />
-      <el-table-column prop="shippingFee" label="运费价格" align="center" />
-      <el-table-column label="操作" width="200" fixed="right" align="center">
-        <template slot-scope="scope">
-          <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="pagination-wrapper">
-      <el-pagination
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        :page-size="pageSize"
-        :current-page="currentPage"
-        :page-sizes="[5, 10, 20, 50]"
-        style="margin-top: 20px; text-align: right;"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+    <div class="form-table">
+
+      <el-table :data="productData" style="width: 100%">
+        <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" />
+        <el-table-column prop="steelMillName" label="钢厂" align="center" />
+        <el-table-column prop="receiveRegion" label="收货区域" align="center" />
+        <el-table-column prop="shippingFee" label="运费价格" align="center" />
+        <el-table-column label="操作" width="200" fixed="right" align="center">
+          <template slot-scope="scope">
+            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="40%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row>
           <el-col :span="12">
             <el-form-item label="物流公司" prop="logisticsCompanyId">
-              <el-select v-model="formData.logisticsCompanyId" placeholder="请选择物流公司" @change="onCompanyChange">
+              <el-select v-model="formData.logisticsCompanyId" placeholder="请选择物流公司">
                 <el-option
                   v-for="item in optionsCompany"
                   :key="item.value"
@@ -95,7 +95,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="钢厂：">
-              <el-select v-model="formData.steelMill" placeholder="请选择">
+              <el-select v-model="formData.steelMillId" placeholder="请选择">
                 <el-option
                   v-for="item in optionsSteelMill"
                   :key="item.value"
@@ -121,7 +121,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="运费价格：" prop="addre">
-              <el-input v-model="formData.addre" placeholder="请输入" />
+              <el-input v-model="formData.shippingFee" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -136,7 +136,7 @@
 
 <script>
 import { listWarehouse } from '@/api/bus/warehouse.js'
-import { listBusSalesShippingFeeRule, listReceiveRegionList } from '@/api/bus/busSalesShippingFeeRule.js'
+import { listBusSalesShippingFeeRule, listReceiveRegionList, updateBusSalesShippingFeeRule, addBusSalesShippingFeeRule } from '@/api/bus/busSalesShippingFeeRule.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 
@@ -245,20 +245,29 @@ export default {
     }
   },
   watch: {
-    productData: {
-      handler(val) {
-        this.total = val.length
-      },
-      immediate: true
-    }
+    // productData: {
+    //   handler(val) {
+    //     this.total = val.length
+    //   },
+    //   immediate: true
+    // }
   },
   created() {
     this.getList()
     this.getWarehouse()
     this.getDestination()
     this.getLogisticsCompany()
+    this.getSteel()
   },
   methods: {
+    handleSizeChange(val) {
+      this.searchForm.pageSize = val
+      this.getList()
+    },
+    handleCurrentChange(val) {
+      this.searchForm.pageNum = val
+      this.getList()
+    },
     // 获取物流公司
     getLogisticsCompany() {
       listBusLogisticsCompany().then(res => {
@@ -283,7 +292,7 @@ export default {
         }
       })
     },
-    // 查询产品列表
+
     // 搜索功能
     getList() {
       // 这里可以添加搜索逻辑
@@ -338,6 +347,7 @@ export default {
         address: '',
         addre: ''
       }
+      this.getList()
       this.currentProduct = null
       this.dialogVisible = true
     },
@@ -397,30 +407,30 @@ export default {
     submitForm() {
       this.$refs.formRef.validate((valid) => {
         const params = {
-          productCode: this.formData.productCode,
-          brand: this.formData.brand,
-          address: this.formData.address,
-          addre: this.formData.addre
+          logisticsCompanyId: this.formData.logisticsCompanyId,
+          steelMillId: this.formData.steelMillId,
+          receiveRegion: this.formData.receiveRegion,
+          shippingFee: this.formData.shippingFee
         }
         if (valid) {
           if (this.currentProduct) {
             // 编辑模式
             params.id = this.currentProduct.id
             // 编辑模式
-            // updateLogisticsFreightRule(params).then(res => {
-            //   if (res.code === 200) {
-            //     this.$message.success('编辑成功')
-            //     this.getList()
-            //   }
-            // })
+            updateBusSalesShippingFeeRule(params).then(res => {
+              if (res.code === 200) {
+                this.$message.success('编辑成功')
+                this.getList()
+              }
+            })
           } else {
             // 新增模式
-            // addLogisticsFreightRule(params).then(res => {
-            //   if (res.code === 200) {
-            //     this.$message.success('新增成功')
-            //     this.getList()
-            //   }
-            // })
+            addBusSalesShippingFeeRule(params).then(res => {
+              if (res.code === 200) {
+                this.$message.success('新增成功')
+                this.getList()
+              }
+            })
           }
           this.dialogVisible = false
         } else {

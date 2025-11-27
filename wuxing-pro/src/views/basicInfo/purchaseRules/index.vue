@@ -1,18 +1,27 @@
 <template>
-  <div class="product-info-container">
+  <div class="container">
     <!-- 搜索区域 -->
-    <div class="search-section">
+    <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
-        <el-form-item label="供应商名称：">
-          <el-input v-model="searchForm.steelMillId" placeholder="请输入" />
+        <el-form-item label="供应商" prop="steelMillId">
+          <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
+            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
           <el-select v-model="searchForm.warehouse" placeholder="请选择">
             <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="规格：">
-          <el-input v-model="searchForm.specification" placeholder="请输入" />
+        <el-form-item label="规格" prop="specification">
+          <el-select v-model="searchForm.specification" placeholder="请选择规格" style="width: 180px;">
+            <el-option
+              v-for="item in specificationOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
         </el-form-item>
 
         <el-form-item>
@@ -25,75 +34,77 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="action-section">
+    <div class="form-function">
       <el-button type="primary" @click="handleImport">导入</el-button>
       <el-button type="primary" @click="handleExport">导出</el-button>
     </div>
 
     <!-- 产品信息表格 -->
-    <el-table :data="pagedProductData" style="width: 100%">
-      <el-table-column prop="steelMillName" label="供应商" align="center" width="140" />
-      <el-table-column prop="material" label="材质" align="center" width="140" />
-      <el-table-column prop="specification" label="规格" align="center" />
-      <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-          <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.daily400EPrice }}</span>
-          <el-input v-else v-model="scope.row.daily400EPrice" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column prop="discountRate" label="下浮" align="center" />
-      <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center" />
-      <el-table-column prop="priceGap" label="极差" align="center">
-        <template slot-scope="scope">
-          <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
-          <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
-        </template>
-      </el-table-column>
-      <el-table-column prop="shippingSubsidy" label="运补" align="center" />
-      <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
-      <el-table-column prop="monthlyRebate" label="月返" align="center" />
-      <el-table-column prop="quarterlyRebate" label="季度返" align="center" />
-      <el-table-column prop="yearlyRebate" label="年返" align="center" />
-      <el-table-column prop="otherAllowance1" label="其他" align="center" />
-      <el-table-column prop="otherAllowance2" label="其他1" align="center" />
-      <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" />
-      <el-table-column label="操作" width="350" fixed="right" align="center">
-        <template slot-scope="scope">
-          <el-button
-            v-if="isEdit"
-            size="small"
-            type="text"
-            @click="handleSubmit(scope.row)"
-          >保存</el-button>
-          <el-button
-            v-if="isEdit"
-            size="small"
-            type="text"
-            @click="handleCancel(scope.row)"
-          >取消</el-button>
-          <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
-          <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="pagination-wrapper">
-      <el-pagination
-        background
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        :page-size="pageSize"
-        :current-page="currentPage"
-        :page-sizes="[5, 10, 20, 50]"
-        style="margin-top: 20px; text-align: right;"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+    <div class="form-table">
+      <el-table :data="pagedProductData" style="width: 100%">
+        <el-table-column prop="steelMillName" label="供应商" align="center" width="140" />
+        <el-table-column prop="material" label="材质" align="center" width="140" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="discountRate" label="下浮" align="center" />
+        <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center" />
+        <el-table-column prop="priceGap" label="极差" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
+            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="shippingSubsidy" label="运补" align="center" />
+        <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
+        <el-table-column prop="monthlyRebate" label="月返" align="center" />
+        <el-table-column prop="quarterlyRebate" label="季度返" align="center" />
+        <el-table-column prop="yearlyRebate" label="年返" align="center" />
+        <el-table-column prop="otherAllowance1" label="其他" align="center" />
+        <el-table-column prop="otherAllowance2" label="其他1" align="center" />
+        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" />
+        <el-table-column label="操作" width="300" fixed="right" align="center">
+          <template slot-scope="scope">
+            <el-button
+              v-if="isEdit"
+              size="small"
+              type="text"
+              @click="handleSubmit(scope.row)"
+            >保存</el-button>
+            <el-button
+              v-if="isEdit"
+              size="small"
+              type="text"
+              @click="handleCancel(scope.row)"
+            >取消</el-button>
+            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="pagination-wrapper">
+        <el-pagination
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size="pageSize"
+          :current-page="currentPage"
+          :page-sizes="[5, 10, 20, 50]"
+          style="margin-top: 20px; text-align: right;"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
@@ -126,11 +137,14 @@
 <script>
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup } from '@/api/bus/steelMillMarkup.js'
+import { listProductSpec } from '@/api/bus/product.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
 
 export default {
   name: 'ProductBasicInfo',
   data() {
     return {
+      specificationOptions: [],
       searchForm: {
         productName: '',
         mubanType: '',
@@ -165,7 +179,7 @@ export default {
           brand: 'HRB400E', // 材质
           material: 'Φ20*12m', // 规格
           referenceRegionMill: '华东-江苏沙钢', // 区域+钢厂
-          daily400EPrice: 3850, // 每日400E网价（元/吨）
+          dailyFourEPrice: 3850, // 每日400E网价（元/吨）
           discountRate: '-30', // 下浮（元/吨）
           purchaseMarkupAmount: 20, // 采购加价（元/吨）
           priceGap: 10, // 极差（元/吨）
@@ -238,8 +252,33 @@ export default {
   created() {
     this.getList()
     this.getWarehouse()
+    this.getSpecification()
+    this.getListSteelMill()
   },
   methods: {
+    // 获取钢厂全部数据
+    getListSteelMill() {
+      listSteelMill().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        }
+      })
+    },
+
+    // 查询产品规格
+    getSpecification() {
+      listProductSpec().then(res => {
+        if (res.code === 200) {
+          this.specificationOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
     // 搜索功能
     getList() {
       listSteelMillMarkup(this.searchForm).then(res => {
@@ -299,7 +338,7 @@ export default {
         brand: row.brand, // 材质
         material: row.material, // 规格
         referenceRegionMill: row.referenceRegionMill, // 区域+钢厂
-        daily400EPrice: row.daily400EPrice ? Number(row.daily400EPrice) : null, // 每日400E网价（元/吨）
+        dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null, // 每日400E网价（元/吨）
         discountRate: row.discountRate ? Number(row.discountRate) : null, // 下浮（元/吨）
         purchaseMarkupAmount: row.purchaseMarkupAmount ? Number(row.purchaseMarkupAmount) : null, // 采购加价（元/吨）
         priceGap: row.priceGap ? Number(row.priceGap) : null, // 极差（元/吨）

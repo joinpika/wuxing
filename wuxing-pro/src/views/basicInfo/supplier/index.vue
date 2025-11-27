@@ -135,7 +135,6 @@ export default {
     },
     // 查看产品
     handleView(row) {
-      this.$message.info('查看供应商详情')
       this.$router.push({
         path: '/basicInfo/supplierDetail',
         query: {
