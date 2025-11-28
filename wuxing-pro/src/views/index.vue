@@ -4,15 +4,15 @@
       <!-- 待办/消息提醒 -->
       <div class="dashboard-card">
         <div class="dashboard-card-header">
-          <span>待办办件</span>
-          <el-badge :value="2" class="badge" type="danger"></el-badge>
+          <span>待办信息</span>
+          <el-badge :value="todoList.length" class="badge" type="danger"></el-badge>
           <span class="dashboard-card-more" @click="handleMore('todo')">更多</span>
         </div>
         <el-divider></el-divider>
         <div class="dashboard-card-content">
-          <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx">
-            <a href="#" class="dashboard-link">{{ item.title }}</a>
-            <span class="dashboard-card-date">{{ item.date }}</span>
+          <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx" @click="handleClick(item)">
+            <span class="dashboard-link pointer">{{ item.procDefName }}</span>
+            <span class="dashboard-card-date">{{ item.createTime }}</span>
           </div>
         </div>
       </div>
@@ -26,7 +26,7 @@
         <el-divider></el-divider>
         <div class="dashboard-card-content">
           <div class="dashboard-card-item" v-for="(item, idx) in msgList" :key="idx">
-            <span class="dashboard-link">{{ item.title }}</span>
+            <span class="dashboard-link pointer">{{ item.title }}</span>
             <span class="dashboard-card-date">{{ item.date }}</span>
           </div>
         </div>
@@ -36,11 +36,7 @@
     <div class="dashboard-menu">
       <div class="dashboard-menu-title">常用菜单</div>
       <div class="dashboard-menu-list">
-        <div
-          v-for="(menu, idx) in menuList"
-          :key="idx"
-          :class="['dashboard-menu-item', { active: menu.active }]"
-        >
+        <div v-for="(menu, idx) in menuList" :key="idx" :class="['dashboard-menu-item', { active: menu.active }]">
           <div class="dashboard-menu-icon">
             <i v-if="menu.icon" :class="menu.icon"></i>
             <span v-else>+</span>
@@ -53,14 +49,12 @@
 </template>
 
 <script>
+import { listTodoTask } from '@/api/bus/index'
 export default {
   name: "Index",
   data() {
     return {
       todoList: [
-        { title: "您有一条【政务申请】需批", date: "2025-08-12 14:00:00" },
-        { title: "您有一条【政务申请】需批", date: "2025-08-12 14:00:00" },
-        { title: "您有一条费用打款的补办处理", date: "2025-08-12 14:00:00" }
       ],
       msgList: [
         { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
@@ -75,10 +69,35 @@ export default {
       ]
     };
   },
+  created() {
+    this.getTodoList()
+  },
   methods: {
+    getTodoList() {
+      let params = {
+        pageNum: 1,
+        pageSize: 10
+      }
+      listTodoTask(params).then(res => {
+        if (res.code === 200) {
+          this.todoList = res.data.records || []
+        }
+      })
+    },
+    handleClick(item) {
+      console.log(item, '======item')
+      if (item.variables.processType === 'salesReturn') {
+        this.$router.push({
+          path: '/salesOthers/returnApproval',
+          query: {
+            id: item.variables.saleOrder.id
+          }
+        })
+      }
+    },
     handleMore(type) {
       // 跳转更多
-    }
+    },
   }
 };
 </script>
@@ -89,50 +108,61 @@ export default {
   background: #f6f6f6;
   min-height: 100vh;
   box-sizing: border-box;
+
   .dashboard-top {
     display: flex;
     gap: 24px;
     margin-bottom: 32px;
+
     .dashboard-card {
       background: #fff;
       border-radius: 6px;
       flex: 1;
       padding: 20px 24px 16px 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
       min-width: 380px;
+
       .dashboard-card-header {
         display: flex;
         align-items: center;
         font-size: 16px;
         font-weight: 500;
+
         .badge {
           margin-left: 6px;
         }
+
         .dashboard-card-more {
           margin-left: auto;
           color: #409EFF;
           font-size: 14px;
           cursor: pointer;
         }
+
         .dashboard-card-btn {
           margin-left: 12px;
         }
       }
+
       .dashboard-card-content {
         margin-top: 12px;
+
         .dashboard-card-item {
           display: flex;
           align-items: center;
           justify-content: space-between;
           padding: 6px 0;
+
           .dashboard-link {
-            color: #409EFF;
             text-decoration: none;
             font-size: 14px;
+
             &:hover {
               text-decoration: underline;
+              color: #409EFF;
             }
           }
+
           .dashboard-card-date {
             color: #999;
             font-size: 12px;
@@ -143,23 +173,28 @@ export default {
       }
     }
   }
+
   .dashboard-menu {
     background: #fff;
     border-radius: 6px;
     padding: 24px;
+
     .dashboard-menu-title {
       font-size: 16px;
       font-weight: 500;
       margin-bottom: 24px;
     }
+
     .dashboard-menu-list {
       display: flex;
       gap: 48px;
+
       .dashboard-menu-item {
         display: flex;
         flex-direction: column;
         align-items: center;
         cursor: pointer;
+
         .dashboard-menu-icon {
           width: 48px;
           height: 48px;
@@ -173,10 +208,12 @@ export default {
           margin-bottom: 8px;
           border: 2px solid transparent;
         }
+
         &.active .dashboard-menu-icon {
           border-color: #409EFF;
           background: #fff;
         }
+
         .dashboard-menu-label {
           font-size: 14px;
           color: #333;

@@ -53,3 +53,11 @@ export function getSalesReturnSum(query) {
 }
 
 
+// 发起审批
+export function approvalSalesReturn(returnId) {
+  return request({
+    url: '/processer/salesReturn/' + returnId,
+    method: 'get',
+  })
+}
+

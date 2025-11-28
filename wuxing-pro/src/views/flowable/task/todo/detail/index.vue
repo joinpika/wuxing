@@ -260,6 +260,7 @@ export default {
       const that = this
       const params = {procInsId: procInsId, deployId: deployId}
       flowRecord(params).then(res => {
+        console.log(res,'=====rex')
         that.flowRecordList = res.data.flowList;
       }).catch(res => {
         this.goBack();

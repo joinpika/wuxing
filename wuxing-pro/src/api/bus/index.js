@@ -150,10 +150,6 @@ export function getSalesOrderFinance(orderId) {
   })
 }
 
-// 获取收获区域查询条件
-
-// 获取销售发货运费规则
-
 
 // 根据名称查询业务员
 export function listSalesmanByName(query) {
@@ -163,3 +159,13 @@ export function listSalesmanByName(query) {
     params: query
   })
 }
+
+// 查询待办任务
+export function listTodoTask(query) {
+  return request({
+    url: '/flowable/task/todoList',
+    method: 'get',
+    params: query
+  })
+}
+

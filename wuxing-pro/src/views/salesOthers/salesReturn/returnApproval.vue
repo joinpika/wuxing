@@ -1,5 +1,5 @@
 <template>
-    <div class="container">
+    <div class="container" style="padding-bottom:60px;">
         <div class="form-function">
             <h4>基础信息</h4>
             <div class="ml-20">
@@ -73,9 +73,48 @@
                 <el-table-column label="运费结算总价" align="center" prop="deliveryFreightTotal" width="150" fixed="right" />
             </el-table>
         </div>
+        <div class="form-function" v-if="basicInfo.auditStatus !== 0">
+            <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
+            <h4>审核记录</h4>
+            <el-timeline>
+                <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="setIcon(item.finishTime)"
+                    :color="setColor(item.finishTime)">
+                    <p style="font-weight: 700">{{ item.taskName }}</p>
+                    <el-card :body-style="{ padding: '10px' }">
+                        <el-descriptions class="margin-top" :column="1" size="small" border>
+                            <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
+                                <template slot="label"><i class="el-icon-user"></i>办理人</template>
+                                {{ item.assigneeName }}
+                                <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+                            </el-descriptions-item>
+                            <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+                                <template slot="label"><i class="el-icon-user"></i>候选办理</template>
+                                {{ item.candidate }}
+                            </el-descriptions-item>
+                            <el-descriptions-item label-class-name="my-label">
+                                <template slot="label"><i class="el-icon-date"></i>接收时间</template>
+                                {{ item.createTime }}
+                            </el-descriptions-item>
+                            <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+                                <template slot="label"><i class="el-icon-date"></i>处理时间</template>
+                                {{ item.finishTime }}
+                            </el-descriptions-item>
+                            <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                                <template slot="label"><i class="el-icon-time"></i>耗时</template>
+                                {{ item.duration }}
+                            </el-descriptions-item>
+                            <el-descriptions-item v-if="item.comment" label-class-name="my-label">
+                                <template slot="label"><i class="el-icon-tickets"></i>处理意见</template>
+                                {{ item.comment.comment }}
+                            </el-descriptions-item>
+                        </el-descriptions>
+                    </el-card>
+                </el-timeline-item>
+            </el-timeline>
+        </div>
         <div class="form-submit">
-            <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview">拒绝</el-button>
-            <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview">通过</el-button>
+            <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
+            <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
             <el-button class="mb-10" @click="onBack">返回</el-button>
         </div>
     </div>
@@ -83,12 +122,14 @@
 <script>
 import { listSalesReturnDetail } from '@/api/bus/salesReturnDetail.js'
 import { getSalesReturn } from '@/api/bus/salesReturn.js'
+import { flowRecord } from "@/api/flowable/finished";
 export default {
     data() {
         return {
             queryId: Number(this.$route.query.id) || null,
             tableData: [],
-            basicInfo: {}
+            basicInfo: {},
+            flowRecordList: [],
         }
     },
     created() {
@@ -96,7 +137,21 @@ export default {
         this.getDetailTable()
     },
     methods: {
-        onReview() {
+        setIcon(val) {
+            if (val) {
+                return "el-icon-check";
+            } else {
+                return "el-icon-time";
+            }
+        },
+        setColor(val) {
+            if (val) {
+                return "#2bc418";
+            } else {
+                return "#b3bdbb";
+            }
+        },
+        onReview(type) {
 
         },
         onBack() {
@@ -107,6 +162,9 @@ export default {
                 console.log(res, '========退货基本信息')
                 if (res.code === 200) {
                     this.basicInfo = res.data || {}
+                    if (res.data.processInstanceId) {
+                        this.getFlowRecordList(res.data.processInstanceId)
+                    }
                 }
             })
         },
@@ -117,7 +175,16 @@ export default {
                     this.tableData = res.rows || []
                 }
             })
-        }
+        },
+        getFlowRecordList(id) {
+            const params = { procInsId: id, }
+            flowRecord(params).then(res => {
+                console.log(res, '=====rex')
+                this.flowRecordList = res.data.flowList;
+            }).catch((res) => {
+                this.$message.error(res.msg)
+            })
+        },
     }
 }
 </script>

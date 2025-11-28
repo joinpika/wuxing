@@ -1107,7 +1107,6 @@ export default {
       })
     },
     // 获取流水号
-    // 保存并提交审核
     // 保存并提交审核 → 直接弹出已有确认下单弹窗
     handleSubmitReview() {
       if (!this.addedItems || this.addedItems.length === 0) {
