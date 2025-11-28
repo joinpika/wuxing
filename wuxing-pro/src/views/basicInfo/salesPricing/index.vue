@@ -50,14 +50,16 @@
         <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+            <span>{{ scope.row.referenceRegionMill }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="130">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+            <span>{{ scope.row.dailyFourEPrice }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="basePremium" label="基础加价" align="center">
@@ -114,8 +116,8 @@
         <el-table-column prop="basePremium" label="基础加价" align="center" />
         <el-table-column prop="freightCost" label="运费" align="center" />
         <el-table-column prop="priceGap" label="极差" align="center" />
-        <el-table-column prop="updateByName" label="更新人" align="center" />
-        <el-table-column prop="updateTime" label="更新时间" width="170" align="center" fixed="right" />
+        <el-table-column prop="createByName" label="更新人" align="center" />
+        <el-table-column prop="createTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination
@@ -156,6 +158,7 @@ export default {
   },
   data() {
     return {
+      currentHistoryId: null, // 1. 多存一个 id
       labelWith: '100px',
       searchForm: {
         material: null,
@@ -164,7 +167,6 @@ export default {
         pageSize: 10 // 每页条数
       },
       searchFormDetail: {
-        customerId: this.id,
         pageNum: 1,
         pageSize: 10
       },
@@ -210,6 +212,7 @@ export default {
       total: 0,
       historyData: [],
       dialogHistoryVisible: false,
+      // 导入
       uploadLoading: false,
       fileList: [],
       headersObj: {
@@ -248,7 +251,6 @@ export default {
             value: item,
             label: item
           }))
-          // console.log(this.optionsMaterial, '=====3131232')
         }
       })
     },
@@ -260,14 +262,12 @@ export default {
             label: item,
             value: item
           }))
-          // console.log(this.optionsSteelMill, '=====3131232')
         }
       })
     },
     // 搜索功能
     getList() {
       listDayPricing(this.searchForm).then(res => {
-        // console.log(res, '=====777777')
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
@@ -318,7 +318,7 @@ export default {
         )
         Promise.race([uploadPromise, timeoutPromise])
           .then((res) => {
-            if (res != undefined) {
+            if (res !== undefined) {
               this.getList()
               this.$message.success('导入数据成功！')
 
@@ -375,7 +375,6 @@ export default {
         priceGap: Number(row.priceGap) || 0,
         id: row.id
       }
-      console.log('params :>> ', params)
       updateDayPricing(params).then(res => {
         if (res.code === 200) {
           this.isEdit = false
@@ -386,17 +385,22 @@ export default {
     },
     // 历史价格
     handleHistoryPrice(row) {
-      listBusDayPricingHistory({ id: row.id }).then(res => {
-        console.log('历史价格res :>> ', res)
+      this.currentHistoryId = row.id
+      this.loadHistory()
+    },
+    loadHistory() {
+      const params = {
+        id: this.currentHistoryId,
+        ...this.searchFormDetail
+      }
+      listBusDayPricingHistory(params).then(res => {
         if (res.code === 200) {
-          this.historyData = res.rows.map(item => {
-            return JSON.parse(item.oldData)
-          })
-          this.totaldetail = res.total
+          this.historyData = res.rows.map(item => JSON.parse(item.oldData))
           console.log('this.historyData :>> ', this.historyData)
+          this.totaldetail = res.total
+          this.dialogHistoryVisible = true
         }
       })
-      this.dialogHistoryVisible = true
     },
     // 删除产品
     handleDelete(row) {
@@ -437,11 +441,11 @@ export default {
     },
     handleSizeChangeTwo(val) {
       this.searchFormDetail.pageSize = val
-      this.getList()
+      this.loadHistory()
     },
     handleCurrentChangeTwo(val) {
       this.searchFormDetail.pageNum = val
-      this.getList()
+      this.loadHistory()
     }
   }
 }

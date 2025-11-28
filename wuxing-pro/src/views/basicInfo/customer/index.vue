@@ -25,36 +25,51 @@
     </el-card>
 
     <!-- 操作按钮区域 -->
-    <div class="form-function">
+    <div class="form-function" style="display: flex;">
       <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
-      <el-button type="primary" icon="el-icon-upload" class="form-btn" @click="handleImport">导入</el-button>
+      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" class="form-btn" @click="handleExport">导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
+        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+          导入
+        </el-button>
+      </el-upload>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="customerName" label="客户名称" width="120" align="center">
+        <el-table-column prop="customerName" label="客户名称" align="center">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="deptName" label="本方公司" width="210" align="center" />
-        <el-table-column prop="detailedAddress" label="地址" width="150" align="center" />
-        <el-table-column prop="shouldReceiveAmount" label="应收款金额" width="140" align="center">
+        <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
+        <el-table-column prop="detailedAddress" label="地址" align="center" />
+        <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>
             <span v-else-if="scope.row.shouldReceiveAmount < 0">小于0</span>
             <span v-else-if="scope.row.shouldReceiveAmount === 0">等于0</span>
           </template> -->
         </el-table-column>
-        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" width="140" align="center" />
-        <el-table-column prop="accountAge" label="账龄" align="center" width="110" />
-        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="140" />
-        <el-table-column prop="settledLatFee" label="客户违约金已结算" width="150" align="center" />
-        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" width="150" align="center" />
+        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" />
+        <el-table-column prop="accountAge" label="账龄" align="center" />
+        <el-table-column prop="totalLatFee" label="违约金总额" align="center" />
+        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center" />
+        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="180px" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>
@@ -63,19 +78,37 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
     <!-- 新增客户 -->
     <add-info ref="addInfoRef" />
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
-import { listCustomer, getCustomerReceivable } from '@/api/bus/customer.js'
+import { listCustomer, getCustomerReceivable, importCustomer } from '@/api/bus/customer.js'
+import { getToken } from '@/utils/auth'
+
 import AddInfo from './components/addInfo.vue'
 export default {
   components: {
@@ -98,7 +131,30 @@ export default {
         { value: 3, label: '等于0' }
       ],
       tableData: [],
-      dialogVisible: false
+      dialogVisible: false,
+
+      // 导入
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '客户名称': 'customerName',
+        '本方公司': 'deptName',
+        '地址': 'detailedAddress',
+        '应收款金额': 'shouldReceiveAmount',
+        '逾期应收款金额': 'overdueReceiveAmount',
+        '账龄': 'accountAge',
+        '违约金总额': 'totalLatFee',
+        '客户违约金已结算': 'settledLatFee',
+        '客户违约金未结算': 'unsettledLatFee',
+        '创建人': 'createByName',
+        '创建时间': 'createTime'
+      }
     }
   },
   created() {
@@ -106,6 +162,80 @@ export default {
     this.getPay()
   },
   methods: {
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+      if (file.file) {
+        const uploadPromise = importCustomer(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
+    },
     // 搜索功能
     getList() {
       listCustomer(this.searchForm).then(res => {

@@ -61,10 +61,11 @@ export function getInboundRecord(query) {
 }
 
 // 入库明细
-export function getInboundDetail() {
+export function getInboundDetail(query) {
   return request({
     url: '/bus/warehouseTransaction/inboundDetail',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

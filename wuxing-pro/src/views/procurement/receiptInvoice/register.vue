@@ -162,7 +162,7 @@
           :headers="headersObj"
           accept=".xlsx,.xls"
         >
-          <el-button type="success" icon="el-icon-upload2" @click="handleImport">导入收票信息</el-button>
+          <el-button type="success" icon="el-icon-upload2">导入收票信息</el-button>
         </el-upload></div>
 
       <!-- 待收票明细表格 -->
@@ -215,6 +215,17 @@
       <el-button type="primary" @click="handleSubmit">登记收票</el-button>
       <el-button @click="handleClose">返回</el-button>
     </div>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -241,13 +252,35 @@ export default {
   },
   data() {
     return {
-      warehousingTimeRange: [],
-      total: 0,
+      // 导入
       uploadLoading: false,
       fileList: [],
       headersObj: {
         Authorization: 'Bearer ' + getToken()
       },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '供应商': 'steelMillName',
+        '材质': 'material',
+        '规格': 'specification',
+        '区域+钢厂': 'referenceRegionMill',
+        '每日400E网价': 'dailyFourEPrice',
+        '下浮': 'discountRate',
+        '采购加价': 'purchaseMarkupAmount',
+        '极差': 'priceGap',
+        '运补': 'shippingSubsidy',
+        '旬补差': 'tenDaySubsidy',
+        '月返': 'monthlyRebate',
+        '季度返': 'quarterlyRebate',
+        '年返': 'yearlyRebate',
+        '其他': 'otherAllowance1',
+        '其他1': 'otherAllowance2',
+        '采购参考价': 'totalMarkup'
+      },
+      warehousingTimeRange: [],
+      total: 0,
       productDataList: [], // 产品名称下拉选项
       warehouseList: [], // 仓库下拉选项
       materialOptions: [], // 材质下拉选项
@@ -337,6 +370,7 @@ export default {
       const that = this
       const formData = new FormData()
       formData.append('file', file.file)
+      formData.append('deptId', this.info.deptId) // ⬅额外参数
       if (file.file) {
         console.log('formData', formData)
         const uploadPromise = importBusWarehouseTransaction(formData)

@@ -42,3 +42,13 @@ export function delWarehouse(id) {
     method: 'delete'
   })
 }
+
+// 导入
+export function importWarehouse(data) {
+  return request({
+    url: '/bus/warehouse/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}

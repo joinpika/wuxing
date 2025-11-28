@@ -59,6 +59,7 @@
 import { listSteelMill, delSteelMill } from '@/api/bus/steelMill.js'
 import addSupplier from './components/addSupplier.vue'
 export default {
+  name: 'Supplier',
   components: {
     addSupplier
   },

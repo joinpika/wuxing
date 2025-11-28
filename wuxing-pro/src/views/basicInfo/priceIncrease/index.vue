@@ -49,9 +49,24 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="form-function">
-      <el-button type="primary" @click="handleImport">导入</el-button>
-      <el-button type="primary" @click="handleExport">导出</el-button>
+    <div class="form-function" style="display: flex;">
+      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" @click="handleExport">导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
+        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+          导入
+        </el-button>
+      </el-upload>
     </div>
 
     <!-- 产品信息表格 -->
@@ -63,28 +78,43 @@
         <el-table-column prop="deliveryAddress" label="收货地址" width="150" align="center" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+            <span>{{ scope.row.referenceRegionMill }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span> -->
+            <!-- <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="salesMarkupAmount" label="销售加价总和" width="150" align="center" />
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+            <span>{{ scope.row.dailyFourEPrice }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span> -->
+            <!-- <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="130" />
         <el-table-column prop="salesShippingFee" label="销售发货运费" width="130" align="center">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
-            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
+            <span>{{ scope.row.salesShippingFee }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" /> -->
           </template>
         </el-table-column>
-        <el-table-column prop="steelMillName" label="钢厂" width="130" align="center">
+        <el-table-column prop="steelMillId" label="钢厂" width="130" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
-            <el-input v-else v-model="scope.row.steelMillName" placeholder="请输入" />
+            <el-select
+              v-else
+              v-model="scope.row.steelMillId"
+              placeholder="请选择钢厂"
+              size="small"
+            >
+              <el-option
+                v-for="item in optionsSteelMill"
+                :key="item.id"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="280" fixed="right" align="center">
@@ -120,18 +150,31 @@
         />
       </div>
     </div>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
-import { listSalesMarkup, updateSalesMarkup, delSalesMarkup } from '@/api/bus/salesMarkup.js'
+import { listSalesMarkup, updateSalesMarkup, delSalesMarkup, importSalesMarkup } from '@/api/bus/salesMarkup.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listCustomerAll } from '@/api/bus/index.js'
+import { getToken } from '@/utils/auth'
 
 export default {
   name: 'ProductBasicInfo',
   data() {
     return {
+      steelMillOptions: [],
       searchForm: {
         customerId: '',
         material: '',
@@ -217,7 +260,28 @@ export default {
           projectName: '项目1',
           shippingRequirements: '发货要求1'
         }
-      ]
+      ],
+      // 导入
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '客户编码': 'customerCode',
+        '客户': 'customerName',
+        '材质': 'material',
+        '收货地址': 'deliveryAddress',
+        '参考区域+钢厂': 'referenceRegionMill',
+        '销售加价总和': 'salesMarkupAmount',
+        '每日400E网价': 'dailyFourEPrice',
+        '销售加价': 'salesMarkupAmount',
+        '销售发货运费': 'salesShippingFee',
+        '钢厂': 'steelMillName'
+      }
     }
   },
 
@@ -227,6 +291,81 @@ export default {
     this.getCustomer()
   },
   methods: {
+
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+      if (file.file) {
+        const uploadPromise = importSalesMarkup(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
+    },
     // 获取客户信息
     getCustomer() {
       // 这里可以添加搜索逻辑
@@ -245,7 +384,7 @@ export default {
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsSteelMill = res.rows.map(item => ({
             label: item.supplierName,
-            value: item.supplierCode
+            value: item.id
           }))
         }
       })

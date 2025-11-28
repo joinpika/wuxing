@@ -112,3 +112,12 @@ export function listSupplierList(query) {
   })
 }
 
+// 导入
+export function importProduct(data) {
+  return request({
+    url: '/bus/product/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}

@@ -14,8 +14,16 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
-            :remote="true" :remote-method="remoteMethod" :loading="loading">
+          <el-select
+            v-model="queryParams.projectId"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+          >
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -40,8 +48,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label="发货时间：">
-          <el-date-picker v-model="dateRange" class="form-input" value-format=" yyyy-MM-dd" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="dateRange"
+            class="form-input"
+            value-format=" yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
@@ -52,8 +67,15 @@
 
     <!-- 导出区域 -->
     <div class="form-function btn-group">
-      <el-button v-hasPermi="['system:post:export']" type="primary" class="form-btn" plain icon="el-icon-download"
-        size="mini" @click="handleExport">导出</el-button>
+      <el-button
+        v-hasPermi="['system:post:export']"
+        type="primary"
+        class="form-btn"
+        plain
+        icon="el-icon-download"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
 
     <!-- 表格区域 -->
@@ -75,9 +97,24 @@
         <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="130" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" fixed="right" />
       </el-table>
-      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -88,6 +125,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listOurCompanyAll, listCustomerAll, getProductAll } from '@/api/bus/index.js'
 import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import { getToken } from '@/utils/auth'
 
 export default {
   // 发库明细
@@ -138,7 +176,28 @@ export default {
         sendPieceCount: 100,
         sendWeight: 28.5,
         sendNum: 3850.00
-      }]
+      }],
+      // 导入
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '客户编码': 'customerCode',
+        '客户': 'customerName',
+        '材质': 'material',
+        '收货地址': 'deliveryAddress',
+        '参考区域+钢厂': 'referenceRegionMill',
+        '销售加价总和': 'salesMarkupAmount',
+        '每日400E网价': 'dailyFourEPrice',
+        '销售加价': 'salesMarkupAmount',
+        '销售发货运费': 'salesShippingFee',
+        '钢厂': 'steelMillName'
+      }
     }
   },
   created() {
@@ -154,6 +213,80 @@ export default {
 
   },
   methods: {
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+      if (file.file) {
+        const uploadPromise = importWarehouse(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
+    },
     /** 查询列表 */
     getList() {
       this.loading = true

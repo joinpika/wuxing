@@ -1,8 +1,15 @@
 <template>
   <div class="container">
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
@@ -17,8 +24,13 @@
         </el-form-item>
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id
-              " />
+            <el-option
+              v-for="item in steelMillOptions"
+              :key="item.id"
+              :label="item.supplierName"
+              :value="item.id
+              "
+            />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -30,13 +42,21 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-      <el-button type="primary" class="form-btn" icon="el-icon-plus" @click="handleAdd">新增</el-button>
-      <el-button class="form-btn" style="margin-right: 15px;" icon="el-icon-download"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
-        <el-button class="form-btn" icon="el-icon-upload">导入</el-button>
+      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" class="form-btn" style="margin-right: 18px;" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
+        <el-button class="form-btn" icon="el-icon-upload" type="primary">导入</el-button>
       </el-upload>
     </div>
 
@@ -62,9 +82,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -104,8 +129,12 @@
           <el-col :span="12">
             <el-form-item label="钢厂：" prop="steelMillId">
               <el-select v-model="formData.steelMillId" placeholder="请选择钢厂" class="form-input">
-                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName"
-                  :value="item.id" />
+                <el-option
+                  v-for="item in steelMillOptions"
+                  :key="item.id"
+                  :label="item.supplierName"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -123,11 +152,22 @@
         <el-button type="primary" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
-import { listProduct, addProduct, updateProduct, delProduct } from '@/api/bus/product.js'
+import { listProduct, addProduct, updateProduct, delProduct, importProduct } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { upload } from '@/api/bus/index.js'
 import VueJsonExcel from 'vue-json-excel'
@@ -255,77 +295,42 @@ export default {
       this.getList()
     },
     beforeUpload(file) {
-      console.log('🔍 开始文件上传前验证...')
-      console.log('📁 验证文件信息:', {
-        name: file.name,
-        size: file.size,
-        type: file.type
-      })
-
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
-        console.log('⏳ 显示加载状态')
       })
 
-      // 文件大小验证（10MB限制）
       if (file.size >= 10971520) {
-        console.log('❌ 文件大小超过限制:', file.size, '字节')
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
       }
-
-      // 文件类型验证（只允许Excel文件）
       const typeList = ['xls', 'xlsx']
-      const fileExtension = file.name.split('.').pop()
-      console.log('📄 文件扩展名:', fileExtension)
 
-      if (!typeList.includes(fileExtension)) {
-        console.log('❌ 文件类型不支持:', fileExtension)
+      if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
       }
-
-      console.log('✅ 文件验证通过')
-      return true
     },
     upLoadExcel(file) {
       const that = this
       const formData = new FormData()
       formData.append('file', file.file)
-
-      console.log('🚀 开始导入流程 ====================')
-      console.log('📁 文件信息:', {
-        name: file.file.name,
-        size: file.file.size,
-        type: file.file.type
-      })
-
       if (file.file) {
-        console.log('✅ 文件验证通过，开始上传...')
-
-        const uploadPromise = upload(formData)
+        const uploadPromise = importProduct(formData)
         const timeoutPromise = new Promise(
-          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000)
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
         )
-
         Promise.race([uploadPromise, timeoutPromise])
           .then((res) => {
-            console.log('📨 服务器响应:', res)
-
             if (res !== undefined) {
-              console.log('✅ 导入API调用成功，状态码:', res.code)
-              console.log('📊 响应数据结构:', {
-                code: res.code,
-                data: res.data,
-                message: res.message
-              })
+              this.getList()
+              this.$message.success('导入数据成功！')
 
               if (res.code === 200) {
                 console.log('🔄 开始刷新列表...')
@@ -360,20 +365,20 @@ export default {
                   console.log('⚠️ 响应数据格式不符合预期，res.data:', res.data)
                 }
 
-                that.$nextTick(function () {
+                that.$nextTick(function() {
                   that.uploadLoading = false
                   console.log('✅ 导入流程完成')
                 })
               } else {
                 console.log('❌ 导入API返回非200状态码:', res.code)
                 console.log('📝 错误信息:', res.message || '无错误信息')
-                that.$nextTick(function () {
+                that.$nextTick(function() {
                   that.uploadLoading = false
                 })
               }
             } else {
               console.log('❌ 响应结果为undefined')
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
@@ -385,36 +390,19 @@ export default {
             console.log('错误消息:', error.message)
             console.log('错误堆栈:', error.stack)
 
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
-
             if (error.message === '请求超时') {
-              console.log('⏰ 请求超时错误')
               this.$message.error('导入数据超时，请稍后重试。')
-            } else if (error.response) {
-              // 服务器响应错误
-              console.log('🌐 服务器错误响应:', {
-                status: error.response.status,
-                statusText: error.response.statusText,
-                data: error.response.data
-              })
-              this.$message.error(`服务器错误: ${error.response.status} ${error.response.statusText}`)
-            } else if (error.request) {
-              // 网络错误
-              console.log('📡 网络错误，请求未发出')
-              this.$message.error('网络错误，请检查网络连接')
             } else {
-              console.log('⚡ 其他错误')
-              this.$message.error('导入失败: ' + error.message)
+              this.$message.error('导入失败')
             }
           })
       } else {
-        console.log('❌ 文件对象为空')
-        this.$message.error('导入失败：文件为空')
+        this.$message.error('导入失败')
       }
     },
-
     handleSizeChange(val) {
       this.searchForm.pageSize = val
       this.getList()

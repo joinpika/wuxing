@@ -34,10 +34,24 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="form-function">
-      <el-button type="primary" @click="handleImport">导入</el-button>
-      <el-button type="primary" @click="handleExport">导出</el-button>
-    </div>
+    <div class="form-function" style="display: flex;">
+      <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
+        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+          导入
+        </el-button>
+      </el-upload></div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
@@ -47,14 +61,16 @@
         <el-table-column prop="specification" label="规格" align="center" />
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+            <span>{{ scope.row.referenceRegionMill }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
           <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+            <span>{{ scope.row.dailyFourEPrice }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="discountRate" label="下浮" align="center" />
@@ -131,14 +147,26 @@
         <el-button type="primary" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
 import { listWarehouse } from '@/api/bus/warehouse.js'
-import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup } from '@/api/bus/steelMillMarkup.js'
+import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup, importSteelMillMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listProductSpec } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import { getToken } from '@/utils/auth'
 
 export default {
   name: 'ProductBasicInfo',
@@ -231,7 +259,34 @@ export default {
       currentProduct: null,
       currentPage: 1,
       pageSize: 10,
-      total: 0
+      total: 0,
+      // 导入
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '供应商': 'steelMillName',
+        '材质': 'material',
+        '规格': 'specification',
+        '区域+钢厂': 'referenceRegionMill',
+        '每日400E网价': 'dailyFourEPrice',
+        '下浮': 'discountRate',
+        '采购加价': 'purchaseMarkupAmount',
+        '极差': 'priceGap',
+        '运补': 'shippingSubsidy',
+        '旬补差': 'tenDaySubsidy',
+        '月返': 'monthlyRebate',
+        '季度返': 'quarterlyRebate',
+        '年返': 'yearlyRebate',
+        '其他': 'otherAllowance1',
+        '其他1': 'otherAllowance2',
+        '采购参考价': 'totalMarkup'
+      }
     }
   },
   computed: {
@@ -256,6 +311,80 @@ export default {
     this.getListSteelMill()
   },
   methods: {
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+      if (file.file) {
+        const uploadPromise = importSteelMillMarkup(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
+    },
     // 获取钢厂全部数据
     getListSteelMill() {
       listSteelMill().then(res => {

@@ -25,10 +25,25 @@
     </div>
 
     <!-- 操作按钮区域 -->
-    <div class="form-function">
-      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
-      <el-button icon="el-icon-upload" class="form-btn" @click="handleImport">导入</el-button>
+    <div class="form-function" style="display: flex;">
+      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" class="form-btn" style="margin-right: 18px;" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
+        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+          导入
+        </el-button>
+      </el-upload>
     </div>
 
     <!-- 产品信息表格 -->
@@ -60,9 +75,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -125,12 +145,25 @@
         <el-button type="primary" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
-import { listWarehouse, addWarehouse, updateWarehouse, delWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouse, addWarehouse, updateWarehouse, delWarehouse, importWarehouse } from '@/api/bus/warehouse.js'
 import { listSteelMillAll } from '@/api/bus/index.js'
+import { getToken } from '@/utils/auth'
+
 export default {
   data() {
     return {
@@ -178,7 +211,29 @@ export default {
         ]
       },
       currentProduct: null,
-      total: 0
+      total: 0,
+      // 导入
+      uploadLoading: false,
+      fileList: [],
+      headersObj: {
+        Authorization: 'Bearer ' + getToken()
+      },
+      // 导出相关配置
+      showExcelExport: false,
+      exportData: [],
+      excelFields: {
+        '仓库编码': 'warehouseCode',
+        '仓库名称': 'warehouseName',
+        '仓库地址': 'warehouseAddress',
+        '仓库类型': 'warehouseType',
+        '仓库种类': 'categoryType',
+        '联系人': 'contactPerson',
+        '联系电话': 'contactPhone',
+        '备注': 'remark',
+        '更新人': 'updateByName',
+        '更新时间': 'updateTime'
+      }
+
     }
   },
   created() {
@@ -189,7 +244,7 @@ export default {
     getMill() {
       listSteelMillAll().then(res => {
         console.log(res, '======res钢厂')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.steelMillOptions = res.rows
         }
       })
@@ -197,7 +252,7 @@ export default {
     getList() {
       listWarehouse(this.searchForm).then(res => {
         console.log(res, '======res主表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
         }
@@ -243,6 +298,80 @@ export default {
     // 导入功能
     handleImport() {
       this.$message.info('导入功能待实现')
+    },
+    beforeUpload(file) {
+      const that = this
+      this.$nextTick(function() {
+        that.uploadLoading = true
+      })
+
+      if (file.size >= 10971520) {
+        this.$message.warning('文件大小不超过10M')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+      const typeList = ['xls', 'xlsx']
+
+      if (!typeList.includes(file.name.split('.').pop())) {
+        this.$message.warning('请检查上传的文件格式')
+        this.$nextTick(function() {
+          that.uploadLoading = false
+        })
+        return false
+      }
+    },
+    upLoadExcel(file) {
+      const that = this
+      const formData = new FormData()
+      formData.append('file', file.file)
+      if (file.file) {
+        const uploadPromise = importWarehouse(formData)
+        const timeoutPromise = new Promise(
+          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
+        )
+        Promise.race([uploadPromise, timeoutPromise])
+          .then((res) => {
+            if (res !== undefined) {
+              this.getList()
+              this.$message.success('导入数据成功！')
+
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
+                })
+              }
+
+              that.$nextTick(function() {
+                that.uploadLoading = false
+              })
+            }
+          })
+          .catch((error) => {
+            that.$nextTick(function() {
+              that.uploadLoading = false
+            })
+            if (error.message === '请求超时') {
+              this.$message.error('导入数据超时，请稍后重试。')
+            } else {
+              this.$message.error('导入失败')
+            }
+          })
+      } else {
+        this.$message.error('导入失败')
+      }
     },
     // 关闭对话框
     handleClose() {

@@ -51,3 +51,13 @@ export function listReceiveRegionList(query) {
     params: query
   })
 }
+
+// 导入
+export function importBusSalesShippingFeeRule(data) {
+  return request({
+    url: '/bus/busSalesShippingFeeRule/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}

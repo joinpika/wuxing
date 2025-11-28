@@ -42,3 +42,13 @@ export function delLogisticsFreightRule(id) {
     method: 'delete'
   })
 }
+
+// 导入
+export function importLogisticsFreightRule(data) {
+  return request({
+    url: '/bus/logisticsFreightRule/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}

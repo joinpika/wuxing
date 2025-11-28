@@ -42,3 +42,13 @@ export function delSalesMarkup(id) {
     method: 'delete'
   })
 }
+
+// 导入
+export function importSalesMarkup(data) {
+  return request({
+    url: '/bus/salesMarkup/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}

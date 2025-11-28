@@ -51,3 +51,13 @@ export function getMarkup(query) {
     params: query
   })
 }
+
+// 导入
+export function importSteelMillMarkup(data) {
+  return request({
+    url: '/bus/steelMillMarkup/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}
