@@ -67,29 +67,31 @@
       <!-- 第四行：业务员和部门 -->
       <el-row :gutter="20">
         <el-col :span="12">
-          <el-form-item label="业务员:" prop="salesperson" required>
+          <el-form-item label="业务员:" prop="salespersonId" required>
             <el-select
-              v-model="form.salesperson"
-              placeholder="请选择"
+              v-model="form.salespersonId"
+              placeholder="请选择业务员"
               style="width: 100%"
+              filterable
+              @change="handleSalespersonChange"
             >
-              <el-option label="1" value="1" />
-              <el-option label="张三" value="张三" />
-              <el-option label="李四" value="李四" />
+              <el-option
+                v-for="item in userOptions"
+                :key="item.userId"
+                :label="item.nickName"
+                :value="item.userId"
+              />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="部门:" prop="department">
-            <el-select
-              v-model="form.department"
-              placeholder="请选择"
-              style="width: 100%"
-            >
-              <el-option label="1" value="1" />
-              <el-option label="销售部" value="销售部" />
-              <el-option label="业务部" value="业务部" />
-            </el-select>
+          <el-form-item label="部门:" prop="departmentId">
+            <treeselect
+              v-model="form.departmentId"
+              :options="deptOptions"
+              :normalizer="normalizer"
+              placeholder="请选择部门"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -223,9 +225,17 @@
 <script>
 import { listOurCompanyAll } from "@/api/bus/index.js";
 import { listCustomer } from "@/api/bus/customer.js";
+import { listUser } from "@/api/system/user.js";
+import { treeselect } from "@/api/system/dept.js";
+import { addSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
+import { listSalesmanLateFeeDetail } from "@/api/bus/salesmanLateFeeDetail.js";
+
+import Treeselect from "@riophae/vue-treeselect";
+import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
   name: "AddLatefeeDialog",
+  components: { Treeselect },
   props: {
     visible: {
       type: Boolean,
@@ -237,11 +247,15 @@ export default {
       dialogVisible: false,
       ourCompanyOptions: [],
       customerOptions: [],
+      userOptions: [],
+      deptOptions: [],
       form: {
         ourCompany: "",
         customer: "",
-        salesperson: "1",
-        department: "1",
+        salespersonId: "", // 业务员ID
+        salespersonName: "", // 业务员姓名
+        departmentId: undefined, // 部门ID
+        departmentName: undefined, // 部门名称
         totalLateFee: "6,000.00",
         remark: "",
         otherDeduction: "1,000.00",
@@ -251,10 +265,10 @@ export default {
         ourCompany: [
           { required: true, message: "请选择本方公司", trigger: "change" },
         ],
-        customer: [
-          { required: true, message: "请选择客户", trigger: "change" },
+        departmentId: [
+          { required: true, message: "请选择部门", trigger: "change" },
         ],
-        salesperson: [
+        salespersonId: [
           { required: true, message: "请选择业务员", trigger: "change" },
         ],
         totalLateFee: [
@@ -293,6 +307,8 @@ export default {
   created() {
     this.getOurCompanyOptions();
     this.getCustomerOptions();
+    this.getUserOptions();
+    this.getDeptOptions();
   },
   methods: {
     // 获取本方公司选项
@@ -326,6 +342,94 @@ export default {
           console.error("获取客户列表失败:", error);
         });
     },
+    // 获取用户选项
+    getUserOptions() {
+      listUser({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            this.userOptions = response.rows.map((user) => ({
+              userId: user.userId,
+              nickName: user.nickName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取用户列表失败:", error);
+          this.$message.error("获取用户列表失败");
+        });
+    },
+    // 处理业务员选择变化
+    handleSalespersonChange(value) {
+      // 根据选择的业务员ID找到对应的业务员姓名
+      const selectedUser = this.userOptions.find(
+        (user) => user.userId === value
+      );
+      if (selectedUser) {
+        this.form.salespersonName = selectedUser.nickName;
+        
+        // 如果选择了业务员，调用滞纳金明细接口获取数据
+        if (value) {
+          this.getSalesmanLateFeeDetail(value);
+        } else {
+          // 如果没有选择业务员，清空明细数据
+          this.detailList = [];
+        }
+      }
+    },
+    // 获取部门选项
+    getDeptOptions() {
+      treeselect()
+        .then((response) => {
+          if (response.code === 200) {
+            this.deptOptions = response.data;
+          }
+        })
+        .catch((error) => {
+          console.error("获取部门列表失败:", error);
+          this.$message.error("获取部门列表失败");
+        });
+    },
+    
+    // 获取业务员滞纳金明细数据
+    getSalesmanLateFeeDetail(salesmanId) {
+      listSalesmanLateFeeDetail({ salesmanId: salesmanId })
+        .then((response) => {
+          if (response.code === 200 && response.rows) {
+            // 将获取到的明细数据赋值给detailList
+            this.detailList = response.rows.map((item) => ({
+              projectName: item.projectName || "",
+              salesOrderNumber: item.salesOrderNumber || "",
+              deliveryDate: item.deliveryDate || "",
+              planDate: item.planDate || "",
+              rate: item.rate || "",
+              lateFeeAmount: item.lateFeeAmount || ""
+            }));
+          } else {
+            // 如果没有数据，清空明细列表
+            this.detailList = [];
+          }
+        })
+        .catch((error) => {
+          console.error("获取滞纳金明细失败:", error);
+          this.$message.error("获取滞纳金明细失败");
+          // 出错时清空明细列表
+          this.detailList = [];
+        });
+    },
+    // 转换部门数据结构
+    normalizer(node) {
+      if (node.children && !node.children.length) {
+        delete node.children;
+      }
+      return {
+        id: node.id,
+        label: node.label,
+        children: node.children,
+      };
+    },
     handleCustomerChange(value) {
       // 客户变更时的处理逻辑
       console.log("客户变更:", value);
@@ -346,10 +450,37 @@ export default {
     handleSubmit() {
       this.$refs.form.validate((valid) => {
         if (valid) {
-          // 提交逻辑
-          this.$message.success("提交成功");
-          this.$emit("success");
-          this.handleClose();
+          // 准备提交数据
+          const submitData = {
+            ourCompany: this.form.ourCompany,
+            customer: this.form.customer,
+            salespersonId: this.form.salespersonId,
+            salespersonName: this.form.salespersonName,
+            departmentId: this.form.departmentId,
+            departmentName: this.form.departmentName,
+            totalLateFee: this.form.totalLateFee,
+            remark: this.form.remark,
+            otherDeduction: this.form.otherDeduction,
+            attachment: this.form.attachment,
+            detailList: this.detailList
+          };
+          
+          // 调用API接口提交数据
+          addSalesmanLateFee(submitData)
+            .then((response) => {
+              if (response.code === 200) {
+                this.$message.success("提交成功");
+                // 触发成功事件，通知父组件刷新表格
+                this.$emit("success");
+                this.handleClose();
+              } else {
+                this.$message.error(response.msg || "提交失败");
+              }
+            })
+            .catch((error) => {
+              console.error("提交失败:", error);
+              this.$message.error("提交失败，请稍后重试");
+            });
         } else {
           this.$message.error("请完善必填信息");
         }
