@@ -1,15 +1,8 @@
 <template>
   <div class="container">
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
@@ -24,39 +17,26 @@
         </el-form-item>
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in steelMillOptions"
-              :key="item.id"
-              :label="item.supplierName"
-              :value="item.id
-              "
-            />
+            <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id
+              " />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" class="form-btn" style="margin-right: 15px;" icon="el-icon-download" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
-        <el-button class="form-btn" icon="el-icon-upload" type="primary">导入</el-button>
+      <el-button type="primary" class="form-btn" icon="el-icon-plus" @click="handleAdd">新增</el-button>
+      <el-button class="form-btn" style="margin-right: 15px;" icon="el-icon-download"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
+        <el-button class="form-btn" icon="el-icon-upload">导入</el-button>
       </el-upload>
     </div>
 
@@ -82,14 +62,9 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -129,12 +104,8 @@
           <el-col :span="12">
             <el-form-item label="钢厂：" prop="steelMillId">
               <el-select v-model="formData.steelMillId" placeholder="请选择钢厂" class="form-input">
-                <el-option
-                  v-for="item in steelMillOptions"
-                  :key="item.id"
-                  :label="item.supplierName"
-                  :value="item.id"
-                />
+                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName"
+                  :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -292,7 +263,7 @@ export default {
       })
 
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
         console.log('⏳ 显示加载状态')
       })
@@ -301,7 +272,7 @@ export default {
       if (file.size >= 10971520) {
         console.log('❌ 文件大小超过限制:', file.size, '字节')
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -315,7 +286,7 @@ export default {
       if (!typeList.includes(fileExtension)) {
         console.log('❌ 文件类型不支持:', fileExtension)
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -389,20 +360,20 @@ export default {
                   console.log('⚠️ 响应数据格式不符合预期，res.data:', res.data)
                 }
 
-                that.$nextTick(function() {
+                that.$nextTick(function () {
                   that.uploadLoading = false
                   console.log('✅ 导入流程完成')
                 })
               } else {
                 console.log('❌ 导入API返回非200状态码:', res.code)
                 console.log('📝 错误信息:', res.message || '无错误信息')
-                that.$nextTick(function() {
+                that.$nextTick(function () {
                   that.uploadLoading = false
                 })
               }
             } else {
               console.log('❌ 响应结果为undefined')
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
@@ -414,7 +385,7 @@ export default {
             console.log('错误消息:', error.message)
             console.log('错误堆栈:', error.stack)
 
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
 

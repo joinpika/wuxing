@@ -5,12 +5,7 @@
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in steelMillOptions"
-              :key="item.id"
-              :label="item.supplierName"
-              :value="item.id"
-            />
+            <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库地址：">
@@ -23,17 +18,17 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" class="form-btn" @click="handleExport">导出</el-button>
-      <el-button type="primary" class="form-btn" @click="handleImport">导入</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
+      <el-button icon="el-icon-upload" class="form-btn" @click="handleImport">导入</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -65,14 +60,9 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -82,19 +72,11 @@
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" style="padding:0 20px">
 
         <el-form-item label="仓库名称：" prop="warehouseName">
-          <el-input
-            v-model="formData.warehouseName"
-            placeholder="请输入"
-            class="form-input-all"
-          />
+          <el-input v-model="formData.warehouseName" placeholder="请输入" class="form-input-all" />
         </el-form-item>
 
         <el-form-item label="仓库地址：" prop="warehouseAddress">
-          <el-input
-            v-model="formData.warehouseAddress"
-            placeholder="请输入"
-            class="form-input-all"
-          />
+          <el-input v-model="formData.warehouseAddress" placeholder="请输入" class="form-input-all" />
         </el-form-item>
 
         <el-row :gutter="10">
@@ -135,13 +117,7 @@
           </el-col>
         </el-row>
         <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入"
-            class="form-input-all"
-          />
+          <el-input v-model="formData.remark" type="textarea" :rows="3" placeholder="请输入" class="form-input-all" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -361,33 +337,34 @@ export default {
 
 <style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 
 .form-input-all {
-    /* width: 565px; */
-    /* flex:1 */
-    width: 100%;
+  /* width: 565px; */
+  /* flex:1 */
+  width: 100%;
 }
+
 .el-form-item__content {
   width: 100%;
 }
 
 .product-info-container {
-    padding: 20px;
-    background-color: #fff;
+  padding: 20px;
+  background-color: #fff;
 }
 
 .search-section {
-    padding: 15px;
-    border-radius: 4px;
+  padding: 15px;
+  border-radius: 4px;
 }
 
 .action-section {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .el-button {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 </style>

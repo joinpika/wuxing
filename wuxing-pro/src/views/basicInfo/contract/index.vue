@@ -7,15 +7,15 @@
           <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label=" ">
-          <el-button v-preventReClick type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button v-preventReClick type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -47,14 +47,9 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -66,12 +61,7 @@
         </el-form-item>
         <el-form-item label="客户：" prop="exclusiveClientId">
           <el-select v-model="formData.exclusiveClientId" placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.customerName"
-              :value="item.id"
-            />
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="分类：" prop="category">
@@ -313,27 +303,27 @@ export default {
 
 <style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 
 .form-input-all {
-    width: 565px;
+  width: 565px;
 }
 
 .product-info-container {
-    padding: 20px;
-    background-color: #fff;
+  padding: 20px;
+  background-color: #fff;
 }
 
 .action-section {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .el-button {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 
 .upload-button {
-    width: 100px;
+  width: 100px;
 }
 </style>
