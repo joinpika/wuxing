@@ -109,7 +109,13 @@
       <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />
       <el-table-column prop="empName" label="业务员" width="120" align="center" />
       <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
-      <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center" />
+      <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center">
+        <template slot-scope="scope">
+          <span v-if="scope.row.isFrameworkContract === 1">是</span>
+          <span v-else>否</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="contractNo" label="关联框架合同号" width="140" align="center" />
       <el-table-column prop="orderStatus" label="订单状态" width="120" align="center" />
       <el-table-column prop="invoicedAmount" label="操作" width="220" fixed="right">
         <template slot-scope="scope">
@@ -718,7 +724,7 @@ export default {
     handleExport() {
       this.download('bus/salesOrder/export', {
         ...this.searchForm
-      }, `orderList_${new Date().getTime()}.xlsx`)
+      }, `订单列表_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

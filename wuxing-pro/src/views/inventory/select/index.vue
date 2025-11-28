@@ -518,8 +518,10 @@ export default {
   },
   methods: {
     upLoadExcel(file) {
+      console.log('upLoadExcel 方法被调用', file)
       const that = this
       const formData = new FormData()
+      formData.append('file', file.file)
       if (file.file) {
         const uploadPromise = importBusWarehouseSnapshot(formData)
         const timeoutPromise = new Promise(

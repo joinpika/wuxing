@@ -451,8 +451,8 @@ export default {
     return {
       projectDialogVisible: false,
       searchForm: {
-        serialNo: '', //
-        companyName: '', // 流水号
+        serialNo: '', // 流水号
+        companyName: '',
         ownCompanyId: '', // 本方公司
         projectName: '', // 项目名称
         projectId: '', // 项目id
@@ -1027,12 +1027,17 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
         return
       }
-
+      // 如果流水号为空，先生成一个
+      if (!this.searchForm.serialNo) {
+        const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
+        const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
+        this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
+      }
       // 构造新增/草稿 参数
       const params = this.buildOrderBase()
       params.order.orderStatus = 0
       params.order.auditStatus = 0
-      console.log('params :>> ', params)
+      console.log('保存为草稿params :>> ', params)
       addSalesOrder(params).then(res => {
         console.log('保存草稿res :>> ', res)
         if (res.code === 200) {

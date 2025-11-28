@@ -169,7 +169,6 @@
 <script>
 import { listProduct, addProduct, updateProduct, delProduct, importProduct } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { upload } from '@/api/bus/index.js'
 import VueJsonExcel from 'vue-json-excel'
 import { getToken } from '@/utils/auth'
 
@@ -318,10 +317,13 @@ export default {
       }
     },
     upLoadExcel(file) {
+      console.log('upLoadExcel 方法被调用', file)
       const that = this
       const formData = new FormData()
       formData.append('file', file.file)
+      formData.append('deptId', this.info.deptId) // ⬅额外参数
       if (file.file) {
+        console.log('formData', formData)
         const uploadPromise = importProduct(formData)
         const timeoutPromise = new Promise(
           (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
@@ -332,64 +334,29 @@ export default {
               this.getList()
               this.$message.success('导入数据成功！')
 
-              if (res.code === 200) {
-                console.log('🔄 开始刷新列表...')
-                this.getList()
-                this.$message.success('导入数据成功！')
-
-                // 导入成功后将返回的数据导出到Excel
-                if (res.data && Array.isArray(res.data)) {
-                  console.log('📈 准备导出结果数据，数据条数:', res.data.length)
-                  console.log('📋 导出数据样例:', res.data.slice(0, 2)) // 只打印前2条避免过多日志
-
-                  this.exportData = res.data
-                  this.showExcelExport = true
-
-                  this.$nextTick(() => {
-                    console.log('🔄 Vue更新完成，准备触发导出...')
-                    // 触发导出按钮的点击事件
-                    if (this.$refs.excelExport) {
-                      console.log('✅ 找到导出组件引用，开始导出')
-                      this.$refs.excelExport.$el.click()
-                    } else {
-                      console.log('❌ 未找到导出组件引用，$refs:', this.$refs)
-                    }
-                    // 重置导出状态
-                    setTimeout(() => {
-                      console.log('🔄 重置导出状态')
-                      this.showExcelExport = false
-                      this.exportData = []
-                    }, 1000)
-                  })
-                } else {
-                  console.log('⚠️ 响应数据格式不符合预期，res.data:', res.data)
-                }
-
-                that.$nextTick(function() {
-                  that.uploadLoading = false
-                  console.log('✅ 导入流程完成')
-                })
-              } else {
-                console.log('❌ 导入API返回非200状态码:', res.code)
-                console.log('📝 错误信息:', res.message || '无错误信息')
-                that.$nextTick(function() {
-                  that.uploadLoading = false
+              // 导入成功后将返回的数据导出到Excel
+              if (res.data && Array.isArray(res.data)) {
+                this.exportData = res.data
+                this.showExcelExport = true
+                this.$nextTick(() => {
+                  // 触发导出按钮的点击事件
+                  if (this.$refs.excelExport) {
+                    this.$refs.excelExport.$el.click()
+                  }
+                  // 重置导出状态
+                  setTimeout(() => {
+                    this.showExcelExport = false
+                    this.exportData = []
+                  }, 1000)
                 })
               }
-            } else {
-              console.log('❌ 响应结果为undefined')
+
               that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            console.log('❌ 导入过程发生错误:')
-            console.error('错误详情:', error)
-            console.log('错误类型:', error.constructor.name)
-            console.log('错误消息:', error.message)
-            console.log('错误堆栈:', error.stack)
-
             that.$nextTick(function() {
               that.uploadLoading = false
             })

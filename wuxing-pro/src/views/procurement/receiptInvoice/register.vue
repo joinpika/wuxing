@@ -380,7 +380,7 @@ export default {
         Promise.race([uploadPromise, timeoutPromise])
           .then((res) => {
             if (res !== undefined) {
-              this.getList()
+              this.getPendingReceiptListTwo()
               this.$message.success('导入数据成功！')
 
               // 导入成功后将返回的数据导出到Excel
