@@ -307,7 +307,7 @@
               :total="totalSteel"
               :page.sync="queryParamsSteel.pageNum"
               :limit.sync="queryParamsSteel.pageSize"
-              @pagination="getListSteel"
+              @pagination="getSteelList"
             />
           </div>
         </el-tab-pane>
@@ -630,7 +630,7 @@ export default {
           ...item,
           Unproduced: item.plannedWeight - item.actualWeight
         }))
-        this.total = response.total
+        this.totalSteel = response.total
         this.loading = false
       })
       this.getSteelStatistics()

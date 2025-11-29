@@ -148,12 +148,12 @@
           </el-upload>
         </el-form-item> -->
       </el-form>
-      <div class="mb-10 mt-10">
+      <!-- <div class="mb-10 mt-10">
         销售加价规则：济南石横400E,860元，极差（跟具体规格有关），加价700，运费（运费要根据具体发货仓库）
       </div>
       <div class="mb-10 mt-10">
         采购成本结算规则：网价111，加价金额：111，运费金额：111，
-      </div>
+      </div> -->
     </div>
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
@@ -297,29 +297,35 @@
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
             <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
-            <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" />
+            <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column v-show="false" prop="ckyfdj" label="参考运费单价" align="center" width="200" />
-            <el-table-column v-show="false" prop="totalPrice" label="总单价" align="center" width="200" />
-            <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" />
+            <el-table-column v-show="false" prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
+            <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
-          <el-table :data="infoTableData" style="width: 100%">
-            <el-table-column prop="gc" label="钢厂" align="center" width="150" />
-            <el-table-column prop="name" label="仓库" align="center" width="200" />
-            <el-table-column prop="fzdy" label="品种" align="center" width="170" />
-            <el-table-column prop="xmmc" label="材质" align="center" width="150" />
-            <el-table-column prop="dztz" label="规格" align="center" width="150" />
-            <el-table-column prop="pz" label="米数" align="center" width="150" />
-            <el-table-column prop="kccz" label="件重" align="center" width="150" />
-            <el-table-column prop="htcz" label="件数" align="center" width="150" />
-            <el-table-column prop="fgbh" label="总重量" align="center" width="150" />
-            <el-table-column prop="ckbh" label="计划生产日期" align="center" width="150" />
-            <el-table-column prop="gg" label="计划生产量" align="center" width="150" />
-            <el-table-column prop="ms" label="已生产量" align="center" width="150" />
-            <el-table-column prop="jsl" label="未生产量" align="center" width="150" />
-            <el-table-column prop="ztsl" label="异常情况说明" fixed="right" width="150" />
+          <el-table :data="steelWareHouseList" style="width: 100%">
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="productType" label="品种" align="center" />
+            <el-table-column prop="material" label="材质" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="pieceWeight" label="件重" align="center" />
+            <el-table-column prop="quantity" label="件数" align="center" />
+            <el-table-column prop="weight" label="总重量" align="center" />
+            <el-table-column prop="plannedDate" label="计划生产日期" align="center" width="150" />
+            <el-table-column prop="plannedWeight" label="计划生产量" align="center" width="150" />
+            <el-table-column prop="actualWeight" label="已生产量" align="center" width="150" />
+            <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
+            <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
           </el-table>
+          <pagination
+            :total="totalSteel"
+            :page.sync="queryParamsSteel.pageNum"
+            :limit.sync="queryParamsSteel.pageSize"
+            @pagination="getSteelList"
+          />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -428,6 +434,7 @@
 
 <script>
 // import { v4 as uuidv4 } from 'uuid'
+import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerAll } from '@/api/bus/index.js'
@@ -449,6 +456,7 @@ export default {
   },
   data() {
     return {
+      panelListSteel: [],
       projectDialogVisible: false,
       searchForm: {
         serialNo: '', // 流水号
@@ -576,6 +584,13 @@ export default {
       // 1. 接口返回的原始财务对象（键值对，提交时用）
       financialRaw: {},
       chooseCompanyName: '',
+      totalSteel: 0,
+      steelWareHouseList: [],
+      // 查询参数
+      queryParamsSteel: {
+        pageNum: 1,
+        pageSize: 10
+      },
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
@@ -607,6 +622,7 @@ export default {
     this.getlistProductMaterial()
     this.getlistProductType()
     this.getList()
+    this.getSteelList()
     console.log(this.generateRandomString5(), '======随机字符串')
     // console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
   },
@@ -614,6 +630,27 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+
+    /** 查询钢厂库存列表 */
+    getSteelList() {
+      listStock(this.queryParamsSteel).then(response => {
+        this.steelWareHouseList = response.rows.map(item => ({
+          ...item,
+          Unproduced: item.plannedWeight - item.actualWeight
+        }))
+        console.log('this.steelWareHouseList :>> ', this.steelWareHouseList)
+        this.totalSteel = response.total
+      })
+      // this.getSteelStatistics()
+    },
+    // 获取钢厂库存统计
+    getSteelStatistics() {
+      listStockStatistics(this.queryParamsSteel).then(res => {
+        if (res.code === 200) {
+          this.panelListSteel = res.data
+        }
+      })
+    },
     logFileContract() {
       console.log('this.searchForm.fileContract :>> ', this.searchForm.fileContract)
     },
@@ -912,17 +949,23 @@ export default {
         // existIds.add(row.id)
         // }
       }
-      if (toAdd.length > 0) {
-        // 将新项追加到表格顶部（可改为 push）
-        this.addedItems = toAdd.concat(this.addedItems)
-        console.log('addedItems :>> ', this.addedItems)
-        this.$message.success(`${toAdd.length} 项已加入订单`)
-      } else {
-        this.$message.info('所选项已存在于新增列表中')
-      }
+      // if (toAdd.length > 0) {
+      //   // 将新项追加到表格顶部（可改为 push）
+      //   this.addedItems = toAdd.concat(this.addedItems)
+      //   console.log('addedItems :>> ', this.addedItems)
+      //   this.$message.success(`${toAdd.length} 项已加入订单`)
+      // } else {
+      //   this.$message.info('所选项已存在于新增列表中')
+      // }
+      /* ---------- 2. 从“自有库存”里剔除已选行 ---------- */
+      this.ownInventory = this.ownInventory.filter(it => !this.selectedOwnedRows.includes(it))
+
+      /* ---------- 3. 追加到“已加入订单”表格 ---------- */
+      this.addedItems = [...toAdd, ...this.addedItems]
       // 清空选中
       this.$refs.ownTable && this.$refs.ownTable.clearSelection()
       this.selectedOwnedRows = []
+      this.$message.success(`${toAdd.length} 项已加入订单`)
     },
 
     // 获取产品销售价格，根据客户id、材质、收获区域
