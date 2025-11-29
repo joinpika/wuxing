@@ -90,7 +90,7 @@
         <el-button @click="handleFinish">订单完结</el-button>
       </template>
     </div>
-    <el-table :data="filteredData" style="width: 100%">
+    <el-table :data="tableData" style="width: 100%">
       <el-table-column type="selection" width="55" />
       <el-table-column prop="orderSerialNo" label="销售单号" width="180" align="center" />
       <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
@@ -115,7 +115,7 @@
           <span v-else>否</span>
         </template>
       </el-table-column>
-      <el-table-column prop="contractNo" label="关联框架合同号" width="140" align="center" />
+      <el-table-column prop="contractId" label="关联框架合同号" width="140" align="center" />
       <el-table-column prop="orderStatus" label="订单状态" width="120" align="center" />
       <el-table-column prop="invoicedAmount" label="操作" width="220" fixed="right">
         <template slot-scope="scope">
@@ -360,7 +360,7 @@
 </template>
 
 <script>
-import { listSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -368,6 +368,8 @@ export default {
   name: '',
   data() {
     return {
+      // 当前激活的tab
+      activeTab: 'all',
       projectDialogVisible: false,
       visible: false,
       activeName: 'first',
@@ -404,6 +406,8 @@ export default {
         projectName: '',
         orderDate: [], // 日期区间清空为数组
         empName: '',
+        orderStatus: null, // ← 新增
+        auditStatus: null, // ← 新增
         pageSize: 10,
         pageNum: 1
       },
@@ -568,6 +572,29 @@ export default {
     // 搜索功能
     getList() {
       console.log('this.searchForm', this.searchForm)
+      console.log('this.activeTab :>> ', this.activeTab)
+      switch (this.activeTab) {
+        case 'second': // 草稿
+          this.searchForm.orderStatus = 0
+          break
+        case 'third': // 待审核
+          this.searchForm.auditStatus = 1
+          break
+        case 'fourth': // 执行中
+          this.searchForm.orderStatus = 2
+          break
+        case 'five': // 已完结
+          this.searchForm.orderStatus = 3
+          break
+        case 'six': // 审核驳回
+          this.searchForm.auditStatus = 3
+          break
+        case 'seven': // 作废
+          this.searchForm.orderStatus = 4
+          break
+        default: // 全部
+          break
+      }
       // 这里可以添加搜索逻辑
       listSalesOrder(this.searchForm).then(res => {
         console.log('res', res)
@@ -661,18 +688,57 @@ export default {
         projectName: '',
         orderDate: [], // 日期区间清空为数组
         empName: '',
+        orderStatus: null,
+        auditStatus: null,
         pageSize: 10, // 每页条数
         pageNum: 1 // 当前页码
       }
       this.getList()
     },
     // 标签页切换
-    handleClick() {
-      console.log('当前标签页:')
+    handleClick(tab) {
+      this.activeTab = tab.name
+      this.searchForm.pageNum = 1
+      this.getList()
     },
     // 订单作废
     handleCancel() {
-      this.$message.info('订单作废功能待实现')
+      // 获取选中的行数据
+      const selectedRows = this.$refs.table.getSelection()
+      // 检查是否有选中行
+      if (!selectedRows || selectedRows.length === 0) {
+        this.$message.warning('请先选择要作废的订单')
+        return
+      }
+      // 确认对话框
+      this.$confirm(`确定要作废选中的${selectedRows.length}个订单吗？`, '订单作废', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        const orderIds = selectedRows.map(row => row.id)
+        // 修改订单状态执行中
+        const params = {
+          id: orderIds,
+          auditStatus: 4,
+          orderStatus: 4
+        }
+        console.log('params :>> ', params)
+        updateSalesOrder(params).then(res => {
+          console.log('API响应:', res)
+          if (res.code === 200) {
+            this.$message.success('订单作废成功')
+            this.getList() // 刷新列表
+          } else {
+            this.$message.error('订单作废失败')
+          }
+        }).catch(error => {
+          console.error('请求错误:', error)
+          this.$message.error('网络错误，请稍后重试')
+        })
+      }).catch(() => {
+        this.$message.info('取消订单作废')
+      })
     },
     // 订单完结
     handleFinish() {

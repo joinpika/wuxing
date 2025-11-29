@@ -467,7 +467,6 @@ export default {
         orderStatus: orderStatus
       }
       console.log('params :>> ', params)
-      debugger
       updateSalesOrder(params).then(res => {
         console.log('API响应:', res)
         if (res.code === 200) {

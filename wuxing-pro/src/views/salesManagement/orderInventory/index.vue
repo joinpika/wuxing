@@ -130,9 +130,11 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="附件：" prop="fileContract">
-          <single-upload v-model="searchForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+          <!-- <single-upload v-model="searchForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" /> -->
+          <multiple-upload v-model="searchForm.fileContract" />
+
         </el-form-item>
-        <el-button size="small" @click="logFileContract">打印 fileContract</el-button>
+        <!-- <el-button size="small" @click="logFileContract">打印 fileContract</el-button> -->
         <!-- <el-form-item label="附件：">
           <el-upload
             class="avatar-uploader"
@@ -214,7 +216,12 @@
             <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
             <el-table-column prop="priceGap" label="极差" align="center" />
             <el-table-column prop="salesMarkup" label="销售加价" align="center" />
-            <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" fixed="right" />
+            <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
+            <el-table-column label="操作" width="150" fixed="right" align="center">
+              <template slot-scope="scope">
+                <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -298,8 +305,8 @@
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
             <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
-            <el-table-column v-show="false" prop="ckyfdj" label="参考运费单价" align="center" width="200" />
-            <el-table-column v-show="false" prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
+            <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
+            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
         </el-tab-pane>
@@ -434,6 +441,7 @@
 
 <script>
 // import { v4 as uuidv4 } from 'uuid'
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
@@ -452,7 +460,9 @@ import SingleUpload from '@/components/upload/index.vue'
 export default {
   name: '',
   components: {
-    SingleUpload
+    // SingleUpload,
+    MultipleUpload
+
   },
   data() {
     return {
@@ -478,7 +488,7 @@ export default {
         isFrameContract: '', // 是否框架合同 1-是 0-否
         contractId: '', // 选择合同
         isInvoice: '', // 是否需要开票 1-是 0-否
-        fileContract: '' // 合同附件
+        fileContract: [] // 合同附件
       },
       companyOptions: [],
       salesmanOptions: [],
@@ -630,7 +640,27 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+  // 添加删除方法
+    handleDelete(row) {
+      this.$confirm('确定要删除该项吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 从 addedItems 中移除该项
+        const index = this.addedItems.indexOf(row)
+        if (index > -1) {
+          const deletedItem = this.addedItems.splice(index, 1)[0]
 
+          // 将删除的项恢复到自有库存中
+          this.ownInventory.unshift(deletedItem)
+
+          this.$message.success('删除成功')
+        }
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
     /** 查询钢厂库存列表 */
     getSteelList() {
       listStock(this.queryParamsSteel).then(response => {
@@ -654,7 +684,7 @@ export default {
     logFileContract() {
       console.log('this.searchForm.fileContract :>> ', this.searchForm.fileContract)
     },
-    // 公共参数工厂：把 90% 重复的字段抽到一处，减少维护量
+    // 新增参数工厂：把 90% 重复的字段抽到一处，减少维护量
     buildOrderBase() {
       return {
         /* ---------- 1. 订单主表（公共部分） ---------- */
@@ -701,10 +731,10 @@ export default {
           inventorySource: 1 // 1自有库存 2钢厂库存
         })),
         /* ---------- 3. 附件 ---------- */
-        files: this.uploadedFiles.map(file => ({
+        files: this.searchForm.fileContract.map(file => ({
           fileId: file.uid || file.id, // 文件ID
           fileName: file.name, // 文件名称
-          filePath: file.url || file.response?.url || '', // 文件路径
+          filePath: file, // 文件路径
           fileSize: file.size || 0, // 文件大小 byte
           attachmentType: file.attachmentType || 'other', // 附件类型
           effectiveDate: new Date(), // 生效日期
@@ -1036,11 +1066,12 @@ export default {
         if (res.code === 200) {
           // 获取业务员数组
           this.salesmanOptions = res.data.map(item => ({
-            label: item.userName,
+            label: item.nickName,
             value: item.userId
           }))
+          console.log('this.salesmanOptions :>> ', this.salesmanOptions)
 
-          this.salesmanNames = res.data.map(item => item.userName).join(',')
+          this.salesmanNames = res.data.map(item => item.nickName).join(',')
           console.log('业务员名称拼接结果:', this.salesmanNames)
         }
       })
