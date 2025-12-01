@@ -15,7 +15,7 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -66,14 +66,14 @@
         </el-form-item>
         <el-form-item label="分类：" prop="category">
           <el-radio-group v-model="formData.category">
-            <el-radio :label="1">合同模板</el-radio>
-            <el-radio :label="2">报价单模板</el-radio>
+            <el-radio :label="1" style="width: 90px;">合同模板</el-radio>
+            <el-radio :label="2" style="width: 90px;">报价单模板</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="模板类型：" prop="templateType">
           <el-radio-group v-model="formData.templateType">
-            <el-radio :label="1">通用</el-radio>
-            <el-radio :label="2">专属</el-radio>
+            <el-radio :label="1" style="width: 90px;">通用</el-radio>
+            <el-radio :label="2" style="width: 90px;">专属</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="上传模板：" prop="filePath">
@@ -118,6 +118,11 @@ export default {
         category: 1
       },
       formRules: {
+        templateName: [{ required: true, message: '请输入模板名称', trigger: ['blur'] }],
+        exclusiveClientId: [{ required: true, message: '请选择客户', trigger: ['blur'] }],
+        category: [{ required: true, message: '请选择分类', trigger: ['blur'] }],
+        templateType: [{ required: true, message: '请选择模板类型', trigger: ['blur'] }],
+        filePath: [{ required: true, message: '请上传模板', trigger: ['blur'] }],
       },
       currentProduct: null
     }

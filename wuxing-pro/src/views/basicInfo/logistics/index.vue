@@ -5,7 +5,7 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="物流公司：">
-          <el-select v-model="searchForm.logisticsCompany" placeholder="请选择">
+          <el-select v-model="searchForm.logisticsCompany" class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsCompany"
               :key="item.value"
@@ -15,7 +15,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMill" placeholder="请选择">
+          <el-select v-model="searchForm.steelMill" class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsSteelMill"
               :key="item.value"
@@ -25,7 +25,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouse" placeholder="请选择">
+          <el-select v-model="searchForm.warehouse" class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsWarehouse"
               :key="item.value"
@@ -35,7 +35,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="目的地：">
-          <el-select v-model="searchForm.destination" placeholder="请选择">
+          <el-select v-model="searchForm.destination" class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsDestination"
               :key="item.value"
@@ -45,16 +45,16 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
+          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" icon="el-icon-plus" @click="handleAdd">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" @click="handleExport">导出</el-button>
+      <el-button type="primary" icon="el-icon-plus" @click="handleAdd" plain mini class="form-btn">新增</el-button>
+      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" @click="handleExport" plain mini class="form-btn">导出</el-button>
       <el-upload
         v-loading="uploadLoading"
         action="none"
@@ -67,7 +67,7 @@
         :headers="headersObj"
         accept=".xlsx,.xls"
       >
-        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+        <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
       </el-upload>
@@ -75,7 +75,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="logisticsCompany" label="物流公司" align="center" />
         <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
@@ -114,12 +114,12 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="70%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" :inline="true" label-width="120px" :rules="formRules">
         <el-row>
           <el-col :span="12">
             <el-form-item label="物流公司" prop="logisticsCompanyId">
-              <el-select v-model="formData.logisticsCompanyId" placeholder="请选择物流公司" @change="onCompanyChange">
+              <el-select v-model="formData.logisticsCompanyId" placeholder="请选择" class="form-input" @change="onCompanyChange">
                 <el-option
                   v-for="item in optionsCompany"
                   :key="item.value"
@@ -131,7 +131,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="钢厂" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" placeholder="请选择钢厂">
+              <el-select v-model="formData.steelMillId" class="form-input" placeholder="请选择">
                 <el-option
                   v-for="item in optionsSteelMill"
                   :key="item.value"
@@ -145,7 +145,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="仓库" prop="warehouseId">
-              <el-select v-model="formData.warehouseId" placeholder="请选择仓库">
+              <el-select v-model="formData.warehouseId" class="form-input" placeholder="请选择">
                 <el-option
                   v-for="item in optionsWarehouse"
                   :key="item.value"
@@ -157,19 +157,19 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="目的地省份" prop="destinationProvince">
-              <el-input v-model="formData.destinationProvince" placeholder="请输入目的地省份" />
+              <el-input v-model="formData.destinationProvince" class="form-input"placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="目的地城市" prop="destinationCity">
-              <el-input v-model="formData.destinationCity" placeholder="请输入目的地城市" />
+              <el-input v-model="formData.destinationCity" class="form-input" placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="目的地区县" prop="destinationDistrict">
-              <el-input v-model="formData.destinationDistrict" placeholder="请输入目的地区县" />
+              <el-input v-model="formData.destinationDistrict" class="form-input" placeholder="请输入" />
             </el-form-item>
           </el-col>
 
@@ -177,12 +177,12 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="结算运费地址" prop="destinationFullAddress">
-              <el-input v-model="formData.destinationFullAddress" placeholder="请输入结算运费地址" />
+              <el-input v-model="formData.destinationFullAddress" class="form-input" placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="结算运费单价" prop="freightUnitPrice">
-              <el-input v-model="formData.freightUnitPrice" placeholder="请输入结算运费单价（元/吨）" />
+              <el-input v-model="formData.freightUnitPrice" class="form-input" placeholder="请输入" />
             </el-form-item>
           </el-col>
 
@@ -190,7 +190,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="备注" prop="remarks">
-              <el-input v-model="formData.remarks" placeholder="请输入备注" />
+              <el-input v-model="formData.remarks" class="form-input" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -632,10 +632,9 @@ export default {
 </script>
 
 <style scoped>
-.form-input {
-    width: 300px;
+.form-input{
+  width: 220px;
 }
-
 .form-input-all {
     width: 565px;
 }

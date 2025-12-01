@@ -12,15 +12,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
+          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" plain mini @click="handleAdd">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -91,7 +91,7 @@
           <el-col :span="12">
             <el-form-item label="供应商：" prop="exclusiveSupplier">
               <el-select v-model="formData.exclusiveSupplier" placeholder="请选择">
-                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option v-for="item in optionsSteelMill" :key="item.supplierCode" :label="item.supplierName" :value="item.supplierCode" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -143,11 +143,7 @@ export default {
         { value: 2, label: '专属' }
       ],
       productData: [],
-      optionsSteelMill: [
-        { value: '1', label: '1号' },
-        { value: '2', label: '2号' },
-        { value: '3', label: '3号' }
-      ],
+      optionsSteelMill: [],
       dialogVisible: false,
       dialogTitle: '新增模板',
       formData: {
@@ -172,8 +168,8 @@ export default {
         exclusiveSupplier: [
           { required: true, message: '请选择供应商', trigger: 'blur' }
         ],
-        spec: [
-          // { required: true, message: '请上传模板', trigger: 'blur' }
+        filePath: [
+          { required: true, message: '请上传模板', trigger: 'blur' }
         ]
       },
       currentProduct: null
@@ -189,10 +185,7 @@ export default {
       listSteelMill().then(res => {
         console.log('res', res)
         if (res.code === 200 && res.rows.length > 0) {
-          this.optionsSteelMill = res.rows.map(item => ({
-            label: item.supplierName,
-            value: item.supplierCode
-          }))
+          this.optionsSteelMill = res.rows
         }
       })
     },

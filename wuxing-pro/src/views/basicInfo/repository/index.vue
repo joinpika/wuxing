@@ -8,7 +8,7 @@
           <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
         </el-form-item>
 
-        <el-form-item label="项目编号">
+        <el-form-item label="项目编号：">
           <el-select
             v-model="searchForm.projectCode"
             placeholder="请输入查询"
@@ -30,7 +30,7 @@
         <el-form-item label="项目名称：">
           <el-input v-model="searchForm.projectName" placeholder="请输入" class="form-input" />
         </el-form-item>
-        <el-form-item label="项目地址">
+        <el-form-item label="项目地址：">
           <el-select
             v-model="searchForm.projectAddress"
             placeholder="请输入查询"
@@ -50,29 +50,29 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
+          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleExport">导出</el-button>
+      <el-button type="primary" @click="handleExport" icon="el-icon-download" mini plain class="form-btn">导出</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="companyName" label="公司名称" width="160" align="center" />
         <el-table-column prop="projectCode" label="项目编号" width="160" align="center" />
-        <el-table-column prop="projectName" label="项目名称" width="160" align="center" />
+        <el-table-column prop="projectName" label="项目名称" width="220" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="productType" label="产品" width="160" align="center" />
-        <el-table-column prop="projectCategory" label="项目分类" width="130" align="center" />
+        <el-table-column prop="projectCategory" label="项目分类" width="150" align="center" />
         <el-table-column prop="projectType" label="项目类型" align="center" />
         <el-table-column prop="projectStatus" label="项目状态" align="center" />
-        <el-table-column prop="projectAddress" label="项目地址" width="160" align="center" />
-        <el-table-column prop="projectAddress" label="详细地址" width="160" align="center" />
+        <el-table-column prop="projectAddress" label="项目地址" width="200" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="projectAddress" label="详细地址" width="200" :show-overflow-tooltip="true" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>

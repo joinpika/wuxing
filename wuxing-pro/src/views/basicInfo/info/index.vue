@@ -42,8 +42,8 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" class="form-btn" style="margin-right: 18px;" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-button type="primary" class="form-btn" mini plain icon="el-icon-plus" @click="handleAdd">新增</el-button>
+      <el-button class="form-btn" type="primary" mini plain style="margin-right: 18px;" icon="el-icon-download" @click="handleExport">导出</el-button>
       <el-upload
         v-loading="uploadLoading"
         action="none"
@@ -56,7 +56,7 @@
         :headers="headersObj"
         accept=".xlsx,.xls"
       >
-        <el-button class="form-btn" icon="el-icon-upload" type="primary">导入</el-button>
+        <el-button class="form-btn" mini plain type="primary" icon="el-icon-upload">导入</el-button>
       </el-upload>
     </div>
 

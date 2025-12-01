@@ -34,7 +34,7 @@
         :headers="headersObj"
         accept=".xlsx,.xls"
       >
-        <el-button icon="el-icon-upload" class="form-btn" type="warning" plain>
+        <el-button icon="el-icon-upload" class="form-btn" type="primary" plain>
           导入
         </el-button>
       </el-upload>

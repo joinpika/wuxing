@@ -26,21 +26,13 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" class="form-btn" style="margin-right: 18px;" icon="el-icon-download" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
-        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+      <el-button type="primary" class="form-btn" icon="el-icon-plus" mini plain @click="handleAdd">新增</el-button>
+      <el-button type="primary" class="form-btn" style="margin-right: 18px;" mini plain icon="el-icon-download"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
+        <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
       </el-upload>
@@ -75,14 +67,9 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -90,53 +77,40 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="40%" :before-close="handleClose">
       <!-- <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules"> -->
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" style="padding:0 20px">
-
         <el-form-item label="仓库名称：" prop="warehouseName">
           <el-input v-model="formData.warehouseName" placeholder="请输入" class="form-input-all" />
         </el-form-item>
-
         <el-form-item label="仓库地址：" prop="warehouseAddress">
           <el-input v-model="formData.warehouseAddress" placeholder="请输入" class="form-input-all" />
         </el-form-item>
-
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="仓库类型：" prop="warehouseType">
-              <el-radio-group v-model="formData.warehouseType">
-                <el-radio :label="1">自有库</el-radio>
-                <el-radio :label="2">钢厂库</el-radio>
-              </el-radio-group>
+              <el-select v-model="formData.warehouseType" placeholder="请选择">
+                <el-option label="自有库" :value="1"></el-option>
+                <el-option label="钢厂库" :value="2"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
             <el-form-item label="种类：" prop="categoryType">
-              <el-radio-group v-model="formData.categoryType">
-                <el-radio :label="1">良品库</el-radio>
-                <el-radio :label="2">不良品库</el-radio>
-              </el-radio-group>
+              <el-select v-model="formData.categoryType" placeholder="请选择">
+                <el-option label="良品库" :value="1"></el-option>
+                <el-option label="不良品库" :value="2"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="10">
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="仓库编码：" prop="warehouseCode">
-              <el-input v-model="formData.warehouseCode" disabled placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="联系人：" prop="contactPerson">
-              <el-input v-model="formData.contactPerson" placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="电话" prop="contactPhone">
-              <el-input v-model="formData.contactPhone" placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="备注" prop="remark">
+        <el-form-item label="仓库编码：" prop="warehouseCode">
+          <el-input v-model="formData.warehouseCode" disabled class="form-input-all" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="联系人：" prop="contactPerson">
+          <el-input v-model="formData.contactPerson" class="form-input-all" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="电话：" prop="contactPhone">
+          <el-input v-model="formData.contactPhone" class="form-input-all" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="备注：" prop="remark">
           <el-input v-model="formData.remark" type="textarea" :rows="3" placeholder="请输入" class="form-input-all" />
         </el-form-item>
       </el-form>
@@ -147,15 +121,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -301,13 +268,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -316,7 +283,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -354,13 +321,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
