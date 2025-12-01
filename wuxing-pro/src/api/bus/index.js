@@ -150,7 +150,6 @@ export function getSalesOrderFinance(orderId) {
   })
 }
 
-
 // 根据名称查询业务员
 export function listSalesmanByName(query) {
   return request({
@@ -169,7 +168,6 @@ export function listTodoTask(query) {
   })
 }
 
-
 // 审批通过
 export function passTask(data) {
   return request({
@@ -178,7 +176,6 @@ export function passTask(data) {
     data: data
   })
 }
-
 
 // 审批驳回
 export function rejectTask(data) {
@@ -194,5 +191,14 @@ export function processVariables(taskId) {
   return request({
     url: '/flowable/task/processVariables/' + taskId,
     method: 'get'
+  })
+}
+
+// 查询销售订单明细历史记录列表
+export function listSalesOrderItemHistory(query) {
+  return request({
+    url: '/bus/busSalesOrderItemHistory/list',
+    method: 'get',
+    params: query
   })
 }

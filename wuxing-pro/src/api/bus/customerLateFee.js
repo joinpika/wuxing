@@ -9,6 +9,22 @@ export function listCustomerLateFee(query) {
   })
 }
 
+// 根据客户公司与本方公司查询  审核通过未开票的客户滞纳金列表
+export function listUninvoiced(query) {
+  return request({
+    url: '/bus/customerLateFee/uninvoiced',
+    method: 'get',
+    params: query
+  })
+}
+// 根据订单id查询客户未结算滞纳金
+export function getCustomerLateFeeUnSettled(orderId) {
+  return request({
+    url: 'bus/customerLateFee/unSettled/' + orderId,
+    method: 'get'
+  })
+}
+
 // 查询客户滞纳金主详细
 export function getCustomerLateFee(id) {
   return request({

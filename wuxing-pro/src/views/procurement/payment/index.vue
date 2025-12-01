@@ -1,239 +1,237 @@
 <template>
   <div class="container">
     <!-- Tab页签 -->
-     <div class="form-head mb-10 pl-20">
-    <el-tabs v-model="activeTab" @tab-click="handleTabClick">
-      <el-tab-pane label="全部" name="all" />
-      <el-tab-pane label="待审核" name="pending" />
-      <el-tab-pane label="审核通过" name="approved" />
-      <el-tab-pane label="审核驳回" name="rejected" />
-    </el-tabs>
+    <div class="form-head mb-10 pl-20">
+      <el-tabs v-model="activeTab" @tab-click="handleTabClick">
+        <el-tab-pane label="全部" name="all" />
+        <el-tab-pane label="待审核" name="pending" />
+        <el-tab-pane label="审核通过" name="approved" />
+        <el-tab-pane label="审核驳回" name="rejected" />
+      </el-tabs>
 
-    <!-- 查看明细抽屉 -->
-    <el-drawer
-      title="采购付款详情"
-      :visible.sync="drawerVisible"
-      direction="rtl"
-      size="90%"
-      :before-close="handleDrawerClose"
-    >
-      <payment-info
-        :detail-data="currentDetail"
-        @close="drawerVisible = false"
-        @aggree="handleDetailAgree"
-        @reject="handleDetailReject"
-      />
-    </el-drawer>
-
-    <!-- 搜索组件 -->
-    <el-form
-      v-show="showSearch"
-      ref="queryForm"
-      :model="queryParams"
-      :inline="true"
-      :label-width="labelWidth"
-    >
-      <el-form-item
-        label="采购付款申请单号"
-        prop="paymentApplicationNo"
-        style="margin-bottom: 10px"
-        width="180"
+      <!-- 查看明细抽屉 -->
+      <el-drawer
+        title="采购付款详情"
+        :visible.sync="drawerVisible"
+        direction="rtl"
+        size="90%"
+        :before-close="handleDrawerClose"
       >
-        <el-input
-          v-model="queryParams.paymentApplicationNo"
-          placeholder="请输入采购付款申请单号"
-          clearable
-          @keyup.enter.native="handleQuery"
-           class="form-input"
+        <payment-info
+          :detail-data="currentDetail"
+          @close="drawerVisible = false"
+          @aggree="handleDetailAgree"
+          @reject="handleDetailReject"
         />
-      </el-form-item>
-      <el-form-item label="本方公司" prop="deptId" style="margin-bottom: 10px">
-        <el-select
-          v-model="queryParams.deptId"
-          placeholder="请选择本方公司"
-          clearable
-           class="form-input"
-        >
-          <el-option
-            v-for="item in deptOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="供应商名称"
-        prop="steelMillId"
-    
+      </el-drawer>
+
+      <!-- 搜索组件 -->
+      <el-form
+        v-show="showSearch"
+        ref="queryForm"
+        :model="queryParams"
+        :inline="true"
+        :label-width="labelWidth"
       >
-        <el-select
-          v-model="queryParams.steelMillId"
-          placeholder="请选择供应商名称"
-          clearable
-           class="form-input"
+        <el-form-item
+          label="采购付款申请单号"
+          prop="paymentApplicationNo"
+          style="margin-bottom: 10px"
+          width="180"
         >
-          <el-option
-            v-for="item in supplierOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+          <el-input
+            v-model="queryParams.paymentApplicationNo"
+            placeholder="请输入采购付款申请单号"
+            clearable
+            class="form-input"
+            @keyup.enter.native="handleQuery"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="付款状态"
-        prop="paymentStatus"
-    
-      >
-        <el-select
-          v-model="queryParams.paymentStatus"
-          placeholder="请选择付款状态"
-          clearable
-           class="form-input"
+        </el-form-item>
+        <el-form-item label="本方公司" prop="deptId" style="margin-bottom: 10px">
+          <el-select
+            v-model="queryParams.deptId"
+            placeholder="请选择本方公司"
+            clearable
+            class="form-input"
+          >
+            <el-option
+              v-for="item in deptOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item
+          label="供应商名称"
+          prop="steelMillId"
         >
-          <el-option
-            v-for="item in paymentStatusOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label=" ">
-        <el-button
-          type="primary"
-          icon="el-icon-search"
-          size="mini"
-          @click="handleQuery"
-        >搜索</el-button>
-        <el-button
-          icon="el-icon-refresh"
-          size="mini"
-          @click="resetQuery"
-        >重置</el-button>
-      </el-form-item>
-    </el-form>
+          <el-select
+            v-model="queryParams.steelMillId"
+            placeholder="请选择供应商名称"
+            clearable
+            class="form-input"
+          >
+            <el-option
+              v-for="item in supplierOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item
+          label="付款状态"
+          prop="paymentStatus"
+        >
+          <el-select
+            v-model="queryParams.paymentStatus"
+            placeholder="请选择付款状态"
+            clearable
+            class="form-input"
+          >
+            <el-option
+              v-for="item in paymentStatusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button
+            type="primary"
+            icon="el-icon-search"
+            size="mini"
+            @click="handleQuery"
+          >搜索</el-button>
+          <el-button
+            icon="el-icon-refresh"
+            size="mini"
+            @click="resetQuery"
+          >重置</el-button>
+        </el-form-item>
+      </el-form>
     </div>
 
     <!-- 操作按钮 -->
-<div class="form-function">
-        <el-button
-          v-hasPermi="['procurement:payment:add']"
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-        >新增付款申请</el-button>
-</div>
+    <div class="form-function">
+      <el-button
+        v-hasPermi="['procurement:payment:add']"
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        size="mini"
+        @click="handleAdd"
+      >新增付款申请</el-button>
+    </div>
 
     <!-- 数据表格 -->
-          <div class="form-table">
-    <el-table
-      v-loading="loading"
-      :data="paymentList"
-      @selection-change="handleSelectionChange"
-      :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-    >
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column
-        label="采购付款申请单号"
-        align="center"
-        prop="paymentApplicationNo"
-        width="210px"
-      />
-      <el-table-column label="审核状态" align="center" prop="auditStatus">
-        <template slot-scope="scope">
-          <span>{{ getAuditStatusText(scope.row.auditStatus) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="付款状态" align="center" prop="paymentStatus">
-        <template slot-scope="scope">
-          <span>{{ getPaymentStatusText(scope.row.paymentStatus) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="供应商名称" align="center" prop="steelMillName" width="150px" />
-      <el-table-column label="本方公司" align="center" prop="deptName" width="180px" />
-      <el-table-column label="采购件数" align="center" prop="purchasePieces" />
-      <el-table-column label="采购重量" align="center" prop="purchaseWeight" />
-      <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="150px">
-        <template slot-scope="scope">
-          <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="发起人" align="center" prop="createBy" />
-      <el-table-column
-        label="发起时间"
-        align="center"
-        prop="createTime"
-        width="180"
+    <div class="form-table">
+      <el-table
+        v-loading="loading"
+        :data="paymentList"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
       >
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column
+          label="采购付款申请单号"
+          align="center"
+          prop="paymentApplicationNo"
+          width="210px"
+        />
+        <el-table-column label="审核状态" align="center" prop="auditStatus">
+          <template slot-scope="scope">
+            <span>{{ getAuditStatusText(scope.row.auditStatus) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="付款状态" align="center" prop="paymentStatus">
+          <template slot-scope="scope">
+            <span>{{ getPaymentStatusText(scope.row.paymentStatus) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="供应商名称" align="center" prop="steelMillName" width="150px" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="180px" />
+        <el-table-column label="采购件数" align="center" prop="purchasePieces" />
+        <el-table-column label="采购重量" align="center" prop="purchaseWeight" />
+        <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="150px">
+          <template slot-scope="scope">
+            <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="发起人" align="center" prop="createBy" />
+        <el-table-column
+          label="发起时间"
+          align="center"
+          prop="createTime"
+          width="180"
+        >
         <!-- <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
         </template> -->
-      </el-table-column>
-      <el-table-column
-        label="关联采购申请单"
-        align="center"
-        prop="purchaseNo"
-        width="130px"
-      />
-      <el-table-column label="附件" align="center" width="100">
-        <template slot-scope="scope">
-          <el-button
-            v-if="scope.row.attachmentIds > 0"
-            type="text"
-            size="mini"
-            @click="handleViewAttachment(scope.row)"
-          >查看</el-button>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="操作"
-        align="center"
-        class-name="small-padding fixed-width"
-        width="180"
-        fixed="right"
-      >
-        <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['procurement:payment:query']"
-            size="mini"
-            type="text"
-            icon="el-icon-view"
-            style="margin-right: 5px"
-            @click="handleView(scope.row)"
-          >查看明细</el-button>
-          <!-- v-if="scope.row.paymentStatus === 'pending'" -->
-          <el-button
-            v-if="scope.row.paymentStatus === 0 && scope.row.auditStatus === 2"
-            v-hasPermi="['procurement:payment:edit']"
-            size="mini"
-            type="text"
-            icon="el-icon-money"
-            @click="handlePayment(scope.row)"
-          >付款</el-button>
-          <el-button
-            v-if="scope.row.paymentStatus === 1 && scope.row.auditStatus === 2"
-            v-hasPermi="['procurement:payment:edit']"
-            size="mini"
-            type="text"
-            icon="el-icon-money"
-            @click="handlePaymentDetails(scope.row)"
-          >付款记录</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        </el-table-column>
+        <el-table-column
+          label="关联采购申请单"
+          align="center"
+          prop="purchaseNo"
+          width="130px"
+        />
+        <el-table-column label="附件" align="center" width="100">
+          <template slot-scope="scope">
+            <el-button
+              v-if="scope.row.attachmentIds > 0"
+              type="text"
+              size="mini"
+              @click="handleViewAttachment(scope.row)"
+            >查看</el-button>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
+          width="180"
+          fixed="right"
+        >
+          <template slot-scope="scope">
+            <el-button
+              v-hasPermi="['procurement:payment:query']"
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              style="margin-right: 5px"
+              @click="handleView(scope.row)"
+            >查看明细</el-button>
+            <!-- v-if="scope.row.paymentStatus === 'pending'" -->
+            <el-button
+              v-if="scope.row.paymentStatus === 0 && scope.row.auditStatus === 2"
+              v-hasPermi="['procurement:payment:edit']"
+              size="mini"
+              type="text"
+              icon="el-icon-money"
+              @click="handlePayment(scope.row)"
+            >付款</el-button>
+            <el-button
+              v-if="scope.row.paymentStatus === 1 && scope.row.auditStatus === 2"
+              v-hasPermi="['procurement:payment:edit']"
+              size="mini"
+              type="text"
+              icon="el-icon-money"
+              @click="handlePaymentDetails(scope.row)"
+            >付款记录</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 付款对话框 -->
@@ -590,7 +588,7 @@ export default {
     },
     // 详情审核通过
     handleDetailAgree(row) {
-      const params = { id: row, auditStatus: '2' }
+      const params = { id: row.id, auditStatus: '2' }
       updatePurchasePayment(params).then(res => {
         if (res.code === 200) {
           this.$message.success('采购付款申请已审核通过')

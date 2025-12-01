@@ -306,7 +306,7 @@ export default {
       }
       listMainInboundList(params).then(res => {
         this.warehousingList = res.rows
-        this.total = this.warehousingList.length
+        this.total = res.total
         this.loading = false
       })
     },

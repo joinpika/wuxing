@@ -517,15 +517,27 @@
             </div>
             <span class="amount-value">7,000.00</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table :data="recordData11" style="width: 100%" border>
-              <el-table-column prop="settleId" align="center" label="客户名称" width="180" />
-              <el-table-column prop="settleId" align="center" label="本方公司" width="180" />
-              <el-table-column prop="settleId" align="center" label="审核状态" width="180" />
-              <el-table-column prop="settleId" align="center" label="滞纳金金额" width="180" />
-              <el-table-column prop="settleId" align="center" label="备注" width="180" />
-              <el-table-column prop="settleId" align="center" label="结算状态" width="180" />
-              <el-table-column prop="settleId" align="center" label="创建人" width="180" />
-              <el-table-column prop="settleId" align="center" label="创建时间" width="180" />
+            <el-table :data="customerLateFee" style="width: 100%" border>
+              <el-table-column prop="companyName" align="center" label="客户名称" width="180" />
+              <el-table-column prop="deptName" align="center" label="本方公司" width="180" />
+              <el-table-column prop="penaltyStatus" align="center" label="审核状态" width="180">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.penaltyStatus === 1">待审核</span>
+                  <span v-if="scope.row.penaltyStatus === 2">审核通过</span>
+                  <span v-if="scope.row.penaltyStatus === 3">审核驳回</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="totalPenaltyAmount" align="center" label="滞纳金金额" width="180" />
+              <el-table-column prop="remarks" align="center" label="备注" width="180" />
+              <el-table-column prop="settleStatus" align="center" label="结算状态" width="180">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.settleStatus === 0">未结算</span>
+                  <span v-if="scope.row.settleStatus === 1">已结算</span>
+                  <span v-if="scope.row.settleStatus === 2">冻结</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="createByName" align="center" label="创建人" width="180" />
+              <el-table-column prop="createdTime" align="center" label="创建时间" width="180" />
               <el-table-column prop="settleId" align="center" label="审批人" width="180" />
               <el-table-column prop="settleId" align="center" label="审批时间" width="180" />
               <el-table-column label="操作" align="center" width="200" fixed="right">
@@ -683,6 +695,8 @@
 <script>
 import { uploadFile } from '@/api/upload.js'
 import { saleChangePurchase } from '@/api/bus/purchase.js'
+import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
+import { listSalesOrderItemHistory } from '@/api/bus/index.js'
 import { addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
@@ -833,7 +847,9 @@ export default {
       }, {
       }],
       // 历史合同
-      restContracts: []
+      restContracts: [],
+      itemHistory: [],
+      customerLateFee: []
     }
   },
   created() {
@@ -842,6 +858,36 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 获取客户滞纳金
+    getCustomerLateFee(params) {
+      listUninvoiced(params).then(res => {
+        console.log('获取客户滞纳金res :>> ', res)
+        if (res.code === 200) {
+          this.customerLateFee = res.data
+        }
+      })
+    },
+    // 根据订单id查询客户未结算滞纳金
+
+    getCustomerLateFeeNo(id) {
+      getCustomerLateFeeUnSettled(id).then(res => {
+        console.log('获取客户滞纳金res :>> ', res)
+        if (res.code === 200) {
+          this.customerLateFee = res.data
+        }
+      })
+    },
+
+    // 获取订单变更记录
+    getOrderChange(params) {
+      listSalesOrderItemHistory(params).then(res => {
+        console.log('获取订单变更记录res :>> ', res)
+        if (res.code === 200) {
+          this.itemHistory = res.rows
+        }
+      })
+    },
+
     // 1234
     handleSizeChangeContract(val) {
       this.searchFormContract.pageSize = val
@@ -1195,6 +1241,18 @@ export default {
           orderId: this.id// 订单id
         }
         this.getInvoiceRecord(param)
+      } else if (tab.name === 'six') { // 开票记录
+        const param = {
+          orderId: this.id// 订单id
+        }
+        this.getOrderChange(param)
+      } else if (tab.name === 'seven') { // 开票记录
+        const param = {
+          deptId: this.headerInfo.deptId, // 订单id
+          companyId: this.headerInfo.customerId// 订单id
+        }
+        this.getCustomerLateFee(param)
+        this.getCustomerLateFeeNo(this.id)
       } else if (tab.name === 'nine') { // 开票记录
         const param = {
           // customerId: this.headerInfo.customerId, // 客户id
