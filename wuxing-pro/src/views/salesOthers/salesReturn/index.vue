@@ -53,8 +53,8 @@
                         <el-input v-model="searchForm.settleNo" placeholder="请输入" class="form-input" />
                     </el-form-item>
                     <el-form-item label=" ">
-                        <el-button type="primary" @click="getList">查询</el-button>
-                        <el-button @click="handleReset">重置</el-button>
+                        <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
+                        <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
                     </el-form-item>
                 </el-form>
 
@@ -90,10 +90,13 @@
                         <el-table-column prop="createdTime" label="发起时间" width="140" align="center" />
                         <el-table-column label="操作" width="200" fixed="right" align="center">
                             <template slot-scope="scope">
-                                <el-button type="text" size="mini" @click="handleView(scope.row)">查看</el-button>
+                                <el-button type="text" size="mini" @click="handleView('check',scope.row)">查看</el-button>
                                 <el-button type="text" v-if="scope.row.auditStatus == 0"
-                                    @click="handleApproval(scope.row)" class="form-btn-function">发起审核</el-button>
-                                    
+                                    @click="handleApproval(scope.row)" class="form-btn-function"
+                                    v-preventReClick>发起审核</el-button>
+                                <el-button type="text" v-if="scope.row.auditStatus == 1"
+                                    @click="handleView('review',scope.row)" class="form-btn-function"
+                                    v-preventReClick>审核中</el-button>
                             </template>
                         </el-table-column>
                     </el-table>

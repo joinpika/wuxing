@@ -104,7 +104,21 @@
                                 {{ item.duration }}
                             </el-descriptions-item>
                             <el-descriptions-item v-if="item.comment" label-class-name="my-label">
-                                <template slot="label"><i class="el-icon-tickets"></i>处理意见</template>
+                                <template slot="label"><i class="el-icon-tickets"></i>
+                                    处理意见
+                                    <span v-if="item.comment.type === '1'">(正常意见)</span>
+                                    <span v-if="item.comment.type === '2'">(退回意见)</span>
+                                    <span v-if="item.comment.type === '3'">(驳回意见)</span>
+                                    <span v-if="item.comment.type === '4'">(委派意见)</span>
+                                    <span v-if="item.comment.type === '5'">(转办意见)</span>
+                                    <span v-if="item.comment.type === '6'">(终止流程)</span>
+                                    <!-- NORMAL("1", "正常意见"),
+                                        REBACK("2", "退回意见"),
+                                        REJECT("3", "驳回意见"),
+                                        DELEGATE("4", "委派意见"),
+                                        ASSIGN("5", "转办意见"),
+                                        STOP("6", "终止流程"); -->
+                                </template>
                                 {{ item.comment.comment }}
                             </el-descriptions-item>
                         </el-descriptions>
@@ -123,6 +137,7 @@
 import { listSalesReturnDetail } from '@/api/bus/salesReturnDetail.js'
 import { getSalesReturn } from '@/api/bus/salesReturn.js'
 import { flowRecord } from "@/api/flowable/finished";
+import { passTask, rejectTask, processVariables } from '@/api/bus/index.js'
 export default {
     data() {
         return {
@@ -130,6 +145,7 @@ export default {
             tableData: [],
             basicInfo: {},
             flowRecordList: [],
+            variables: {},
         }
     },
     created() {
@@ -152,7 +168,57 @@ export default {
             }
         },
         onReview(type) {
-
+            this.$prompt('流程审批', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                inputType: 'textarea',
+                inputPlaceholder: '请输入审批意见',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return '审批意见不能为空';
+                    }
+                    return true;
+                }
+            }).then(({ value }) => {
+                let params = {
+                    comment: value,
+                    instanceId: this.basicInfo.processInstanceId,
+                    taskId: this.flowRecordList[0].taskId,
+                    variables: {
+                        id: this.queryId
+                    },
+                }
+                if (type === 'approve') {
+                    this.taskComplete(params)
+                } else if (type === 'reject') {
+                    this.taskReject(params)
+                }
+            }).catch(() => {
+                this.$message({
+                    type: 'info',
+                    message: '取消输入'
+                });
+            });
+        },
+        taskComplete(params) {
+            passTask(params).then(res => {
+                if (res.code === 200) {
+                    this.$message.success('审批通过!')
+                    this.$router.push('/index')
+                }
+            }).catch((res) => {
+                this.$message.error(res.msg)
+            })
+        },
+        taskReject(params) {
+            rejectTask(params).then(res => {
+                if (res.code === 200) {
+                    this.$message.success('审批驳回!')
+                    this.$router.push('/index')
+                }
+            }).catch((res) => {
+                this.$message.error(res.msg)
+            })
         },
         onBack() {
 
@@ -181,10 +247,19 @@ export default {
             flowRecord(params).then(res => {
                 console.log(res, '=====rex')
                 this.flowRecordList = res.data.flowList;
+                // this.getVariables(res.data.flowList[0].taskId)
             }).catch((res) => {
                 this.$message.error(res.msg)
             })
         },
+        // getVariables(id) {
+        //     processVariables(id).then(res => {
+        //         console.log(res, '=====res流程变量')
+        //         if (res.code == 200) {
+        //             this.variables = res.data
+        //         }
+        //     })
+        // },
     }
 }
 </script>

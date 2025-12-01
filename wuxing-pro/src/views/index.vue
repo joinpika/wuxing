@@ -16,7 +16,7 @@
           </div>
         </div>
       </div>
-      <div class="dashboard-card">
+      <!-- <div class="dashboard-card">
         <div class="dashboard-card-header">
           <span>消息提醒</span>
           <el-badge :value="2" class="badge" type="danger"></el-badge>
@@ -30,7 +30,7 @@
             <span class="dashboard-card-date">{{ item.date }}</span>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
     <!-- 常用菜单 -->
     <div class="dashboard-menu">

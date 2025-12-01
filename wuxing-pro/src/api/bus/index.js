@@ -169,3 +169,30 @@ export function listTodoTask(query) {
   })
 }
 
+
+// 审批通过
+export function passTask(data) {
+  return request({
+    url: '/flowable/task/complete',
+    method: 'post',
+    data: data
+  })
+}
+
+
+// 审批驳回
+export function rejectTask(data) {
+  return request({
+    url: '/flowable/task/reject',
+    method: 'post',
+    data: data
+  })
+}
+
+// 查询流程变量
+export function processVariables(taskId) {
+  return request({
+    url: '/flowable/task/processVariables/' + taskId,
+    method: 'get'
+  })
+}
