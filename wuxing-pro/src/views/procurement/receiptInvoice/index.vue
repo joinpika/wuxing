@@ -1,11 +1,12 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- 搜索区域 -->
+       <div class="form-head mb-10">
     <el-form
       ref="queryForm"
       :model="queryParams"
       :inline="true"
-      label-width="100px"
+      :label-width="labelWidth"
     >
       <el-form-item label="本方公司" prop="deptId">
         <el-select
@@ -39,7 +40,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item>
+      <el-form-item label=" ">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -53,18 +54,16 @@
         >重置</el-button>
       </el-form-item>
     </el-form>
+    </div>
 
-    <!-- 操作按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
 
     <!-- 数据表格 -->
+       <div class="form-table">
     <el-table
       v-loading="loading"
       :data="receiptInvoiceList"
       @selection-change="handleSelectionChange"
-    >
+    :header-cell-style="{ backgroundColor: '#f5f7fa' }">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
       <el-table-column label="供应商" align="center" prop="supplierName" />
@@ -127,6 +126,7 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+    </div>
 
     <!-- 收票登记抽屉 -->
     <el-drawer
@@ -179,6 +179,7 @@ export default {
   },
   data() {
     return {
+      labelWidth: '120px',
       // 遮罩层
       loading: true,
       // 选中数组

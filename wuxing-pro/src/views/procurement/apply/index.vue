@@ -1,6 +1,7 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- Tab页签 -->
+      <div class="form-head mb-10 pl-20">
     <el-tabs v-model="activeTab" @tab-click="handleTabClick">
       <el-tab-pane label="全部" name="all" />
       <el-tab-pane label="待审核" name="pending" />
@@ -47,36 +48,38 @@
       ref="queryForm"
       :model="queryParams"
       :inline="true"
+      :label-width="labelWidth"
     >
       <el-form-item
-        label="采购申请编号"
+        label="采购申请编号:"
         prop="applicationNo"
-        style="margin-bottom: 10px"
       >
         <el-input
           v-model="queryParams.applicationNo"
           placeholder="请输入采购申请单编号"
           clearable
           @keyup.enter.native="handleQuery"
+          class="form-input"
         />
       </el-form-item>
       <el-form-item
-        label="销售订单编号"
+        label="销售订单编号:"
         prop="salesOrderNo"
-        style="margin-bottom: 10px"
       >
         <el-input
           v-model="queryParams.salesOrderNo"
           placeholder="请输入销售订单编号"
           clearable
           @keyup.enter.native="handleQuery"
+          class="form-input"
         />
       </el-form-item>
-      <el-form-item label="本方公司" prop="deptId" style="margin-bottom: 10px">
+      <el-form-item label="本方公司:" prop="deptId" style="margin-bottom: 10px">
         <el-select
           v-model="queryParams.deptId"
           placeholder="请选择本方公司"
           clearable
+          class="form-input"
         >
           <el-option
             v-for="item in deptOptions"
@@ -87,14 +90,14 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        label="客户名称"
+        label="客户名称:"
         prop="customerId"
-        style="margin-bottom: 10px"
       >
         <el-select
           v-model="queryParams.customerId"
           placeholder="请选择客户名称"
           clearable
+          class="form-input"
         >
           <el-option
             v-for="item in customerOptions"
@@ -104,7 +107,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="项目名称">
+      <el-form-item label="项目名称:">
         <el-select
           v-model="queryParams.projectId"
           placeholder="请输入查询"
@@ -123,7 +126,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item>
+      <el-form-item label=" ">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -138,16 +141,20 @@
       </el-form-item>
     </el-form>
 
+    </div>
+
     <!-- 操作按钮 -->
     <!-- <el-row :gutter="10" class="mb8">
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row> -->
 
     <!-- 数据表格 -->
+      <div class="form-table">
     <el-table
       v-loading="loading"
       :data="applyList"
       @selection-change="handleSelectionChange"
+      :header-cell-style="{ backgroundColor: '#f5f7fa' }"
     >
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column
@@ -196,7 +203,7 @@
       </el-table-column>
       <el-table-column label="本方公司" align="center" prop="deptName" width="190" />
       <el-table-column label="客户名称" align="center" prop="customerName" width="190" />
-      <el-table-column label="项目名称" align="center" prop="projectName" width="190" />
+      <el-table-column label="项目名称" align="center" prop="projectName" width="220" :show-overflow-tooltip="true" />
       <el-table-column label="采购件数" align="center" prop="totalPieces" />
       <el-table-column label="采购重量" align="center" prop="totalWeight" />
       <el-table-column label="创建人" align="center" prop="createBy" />
@@ -249,6 +256,7 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+    </div>
   </div>
 </template>
 
@@ -291,6 +299,7 @@ export default {
       title: '',
       // 是否显示弹出层
       open: false,
+      labelWidth: '120px',
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -648,10 +657,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.app-container {
-  padding: 20px;
+.form-input{
+  width:220px;
 }
-
 .el-tabs {
   margin-bottom: 20px;
 }

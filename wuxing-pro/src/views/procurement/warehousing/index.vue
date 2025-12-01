@@ -1,11 +1,12 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- 搜索区域 -->
+      <div class="form-head mb-10">
     <el-form
       ref="queryForm"
       :model="queryParams"
       :inline="true"
-      label-width="100px"
+      :label-width="labelWidth"
     >
       <el-form-item label="采购入库编号" prop="inboundNo">
         <el-input
@@ -13,7 +14,7 @@
           placeholder="请输入采购入库编号"
           clearable
           size="small"
-          style="width: 200px"
+          class="form-input"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
@@ -23,7 +24,7 @@
           placeholder="请选择本方公司"
           clearable
           size="small"
-          style="width: 200px"
+         class="form-input"
         >
           <el-option
             v-for="item in deptOptions"
@@ -39,7 +40,7 @@
           placeholder="请选择供应商"
           clearable
           size="small"
-          style="width: 200px"
+         class="form-input"
         >
           <el-option
             v-for="item in supplierOptions"
@@ -53,7 +54,7 @@
         <el-date-picker
           v-model="dateRange"
           size="small"
-          style="width: 240px"
+         class="form-input"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="至"
@@ -61,7 +62,7 @@
           end-placeholder="结束日期"
         />
       </el-form-item>
-      <el-form-item>
+      <el-form-item label=" ">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -75,10 +76,10 @@
         >重置</el-button>
       </el-form-item>
     </el-form>
+    </div>
 
     <!-- 操作按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+ <div class="form-function">
         <el-button
           v-hasPermi="['procurement:warehousing:add']"
           type="primary"
@@ -87,16 +88,15 @@
           size="mini"
           @click="handleAdd"
         >新增入库</el-button>
-      </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
+ </div>
 
     <!-- 数据表格 -->
+     <div class="form-table">
     <el-table
       v-loading="loading"
       :data="warehousingList"
       @selection-change="handleSelectionChange"
-    >
+   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" />
       <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
@@ -143,6 +143,7 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+    </div>
 
     <!-- 新增入库抽屉 -->
     <el-drawer
@@ -197,6 +198,7 @@ export default {
   },
   data() {
     return {
+      labelWidth: '120px',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -381,5 +383,8 @@ export default {
 <style lang="scss" scoped>
 .mb8 {
   margin-bottom: 8px;
+}
+.form-input {
+  width: 220px;
 }
 </style>

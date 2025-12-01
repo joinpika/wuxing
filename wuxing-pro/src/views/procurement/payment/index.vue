@@ -1,6 +1,7 @@
 <template>
-  <div class="app-container">
+  <div class="container">
     <!-- Tab页签 -->
+     <div class="form-head mb-10 pl-20">
     <el-tabs v-model="activeTab" @tab-click="handleTabClick">
       <el-tab-pane label="全部" name="all" />
       <el-tab-pane label="待审核" name="pending" />
@@ -30,6 +31,7 @@
       ref="queryForm"
       :model="queryParams"
       :inline="true"
+      :label-width="labelWidth"
     >
       <el-form-item
         label="采购付款申请单号"
@@ -42,6 +44,7 @@
           placeholder="请输入采购付款申请单号"
           clearable
           @keyup.enter.native="handleQuery"
+           class="form-input"
         />
       </el-form-item>
       <el-form-item label="本方公司" prop="deptId" style="margin-bottom: 10px">
@@ -49,6 +52,7 @@
           v-model="queryParams.deptId"
           placeholder="请选择本方公司"
           clearable
+           class="form-input"
         >
           <el-option
             v-for="item in deptOptions"
@@ -61,12 +65,13 @@
       <el-form-item
         label="供应商名称"
         prop="steelMillId"
-        style="margin-bottom: 10px"
+    
       >
         <el-select
           v-model="queryParams.steelMillId"
           placeholder="请选择供应商名称"
           clearable
+           class="form-input"
         >
           <el-option
             v-for="item in supplierOptions"
@@ -79,12 +84,13 @@
       <el-form-item
         label="付款状态"
         prop="paymentStatus"
-        style="margin-bottom: 10px"
+    
       >
         <el-select
           v-model="queryParams.paymentStatus"
           placeholder="请选择付款状态"
           clearable
+           class="form-input"
         >
           <el-option
             v-for="item in paymentStatusOptions"
@@ -94,7 +100,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item>
+      <el-form-item label=" ">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -108,10 +114,10 @@
         >重置</el-button>
       </el-form-item>
     </el-form>
+    </div>
 
     <!-- 操作按钮 -->
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+<div class="form-function">
         <el-button
           v-hasPermi="['procurement:payment:add']"
           type="primary"
@@ -120,15 +126,15 @@
           size="mini"
           @click="handleAdd"
         >新增付款申请</el-button>
-      </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
-    </el-row>
+</div>
 
     <!-- 数据表格 -->
+          <div class="form-table">
     <el-table
       v-loading="loading"
       :data="paymentList"
       @selection-change="handleSelectionChange"
+      :header-cell-style="{ backgroundColor: '#f5f7fa' }"
     >
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column
@@ -228,6 +234,7 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+    </div>
 
     <!-- 付款对话框 -->
     <el-dialog
@@ -431,6 +438,7 @@ export default {
 
   data() {
     return {
+      labelWidth: '140px',
       previewVisible: false, // 预览弹窗
       previewList: [], // 当前行图片数组
       previewIndex: 0, // 当前显示第几张
@@ -931,5 +939,8 @@ export default {
 <style lang="scss" scoped>
 .mb8 {
   margin-bottom: 8px;
+}
+.form-input {
+  width: 220px;
 }
 </style>
