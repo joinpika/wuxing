@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
+      <el-form :inline="true" :model="searchForm" :label-width="labelWidth" class="demo-form-inline">
         <el-form-item label="供应商" prop="steelMillId">
           <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
@@ -23,19 +23,16 @@
             />
           </el-select>
         </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" @click="getList">搜索</el-button>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleReset">重置</el-button>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-button type="primary" icon="el-icon-download" mini plain class="form-btn" @click="handleExport">导出</el-button>
       <el-upload
         v-loading="uploadLoading"
         action="none"
@@ -48,14 +45,14 @@
         :headers="headersObj"
         accept=".xlsx,.xls"
       >
-        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+        <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
       </el-upload></div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%">
+      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="steelMillName" label="供应商" align="center" width="140" />
         <el-table-column prop="material" label="材质" align="center" width="140" />
         <el-table-column prop="specification" label="规格" align="center" />
@@ -173,6 +170,7 @@ export default {
   data() {
     return {
       specificationOptions: [],
+      labelWidth: '120px',
       searchForm: {
         productName: '',
         mubanType: '',
@@ -501,7 +499,7 @@ export default {
     },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      this.$confirm('确定要删除该产品吗？', '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -570,7 +568,7 @@ export default {
 
 <style scoped>
 .form-input {
-  width: 300px;
+  width: 220px;
 }
 
 .form-input-full {

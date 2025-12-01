@@ -77,7 +77,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="上传模板：" prop="filePath">
-          <single-upload v-model="formData.filePath" />
+          <single-upload v-model="formData.filePath" accept=".docx, .doc,.dot,.dotx,.docm,.dotm" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">

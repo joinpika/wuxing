@@ -5,18 +5,18 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="供应商名称：">
-          <el-input v-model="searchForm.supplierName" placeholder="请输入" class="search-input" />
+          <el-input v-model="searchForm.supplierName" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
+          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleEdit('add', '')">新增</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" mini plain @click="handleEdit('add', '')">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -151,7 +151,7 @@ export default {
     },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      this.$confirm('确定要删除该产品吗？', '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -188,10 +188,9 @@ export default {
 </script>
 
 <style scoped>
-.search-input {
-    width: 220px;
+.form-input{
+  width: 220px;
 }
-
 .el-button {
     margin-right: 10px;
 }

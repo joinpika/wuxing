@@ -33,7 +33,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="税号" prop="taxNumber">
+            <el-form-item label="税号：" prop="taxNumber">
               <el-input v-model="formData.taxNumber" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
@@ -121,7 +121,8 @@
             <el-button type="primary" size="small" icon="el-icon-plus" mini plain @click="onAdd">新增一项</el-button>
           </el-col>
         </el-row>
-        <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;">
+        <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column prop="shippingAddress" label="地址">
             <template slot-scope="scope">
               <el-input v-model="scope.row.shippingAddress" placeholder="请输入" />
@@ -219,18 +220,18 @@ export default {
         financingLimit: [
           { required: true, message: '请输入垫资额度', trigger: 'blur' }
         ],
-        interestRuleType: [
-          { required: true, message: '请选择利率规则', trigger: 'change' }
-        ],
-        empInterestRuleType: [
-          { required: true, message: '请选择计息规则', trigger: 'change' }
-        ],
-        interestRate: [
-          { required: true, message: '请输入利率', trigger: 'blur' }
-        ],
-        empInterestRate: [
-          { required: true, message: '请输入每日扣费', trigger: 'blur' }
-        ],
+        // interestRuleType: [
+        //   { required: true, message: '请选择利率规则', trigger: 'change' }
+        // ],
+        // empInterestRuleType: [
+        //   { required: true, message: '请选择计息规则', trigger: 'change' }
+        // ],
+        // interestRate: [
+        //   { required: true, message: '请输入利率', trigger: 'blur' }
+        // ],
+        // empInterestRate: [
+        //   { required: true, message: '请输入每日扣费', trigger: 'blur' }
+        // ],
       },
       projectOptions: [],
       loading: false
@@ -316,12 +317,20 @@ export default {
         }
         return;
       }
-      // delCustomerShippingRequirement(row.id).then(res => {
-      //   if (res.code === 200) {
-      //     this.$message.success('删除成功')
-      //     this.getRequire(this.formData.id)
-      //   }
-      // })
+      this.$confirm('确认删除该条数据吗?', '删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        delCustomerShippingRequirement(row.id).then(res => {
+          if (res.code === 200) {
+            this.$message.success('删除成功')
+            this.getRequire(this.formData.id)
+          }
+        })
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      });
     },
     // 关闭对话框
     handleClose() {

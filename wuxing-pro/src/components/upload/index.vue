@@ -3,14 +3,8 @@
     <div style="text-align: left;">
       <!-- 点击按钮上传样式 -->
       <div class="upload-button-wrapper">
-        <el-upload
-          ref="uploadImage"
-          action="#"
-          :http-request="httpRequest"
-          :before-upload="beforeAvatarUpload"
-          :show-file-list="false"
-          accept="*"
-        >
+        <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
+          :show-file-list="false" :accept="formattedAccept">
           <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
         </el-upload>
       </div>
@@ -18,7 +12,8 @@
       <!-- 已上传文件的显示区域 -->
       <div v-if="getFileUrl(imageUrl)" class="file-display">
         <div class="file-info">
-          <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
+          <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName
+            : getFileName(imageUrl)) }}</span>
           <el-button-group>
             <el-button size="mini" type="text" @click="beforeRemove">
               <i class="el-icon-delete" />
@@ -46,7 +41,11 @@ export default {
   props: {
     value: {
       type: [String, Object]
-    }
+    },
+    accept: {
+      type: [String, Array],
+      default: () => ['.jpg', '.jpeg', '.png', '.pdf']
+    },
   },
   data() {
     return {
@@ -64,6 +63,15 @@ export default {
       set(val) {
         this.$emit('input', val)
       }
+    },
+    formattedAccept() {
+      if (typeof this.accept === 'string') {
+        return this.accept
+      }
+      if (Array.isArray(this.accept)) {
+        return this.accept.join(',')
+      }
+      return ''
     }
   },
   methods: {
@@ -141,6 +149,33 @@ export default {
         this.$message.warning('文件大小不超过20M')
         return false
       }
+      // 文件类型验证
+      const allowedExtensions = this.getAllowedExtensions()
+      const fileExtension = file.name.split('.').pop().toLowerCase()
+
+      // 检查文件扩展名是否在允许的列表中
+      if (allowedExtensions.length > 0) {
+        const isValid = allowedExtensions.some(ext =>
+          ext.startsWith('.') ? ext.toLowerCase() === `.${fileExtension}` : ext.toLowerCase() === fileExtension
+        )
+
+        if (!isValid) {
+          const allowedExtText = allowedExtensions.join('、')
+          this.$message.warning(`只允许上传以下格式的文件：${allowedExtText}`)
+          return false
+        }
+      }
+      return true
+    },
+    // 获取允许的文件扩展名列表
+    getAllowedExtensions() {
+      if (typeof this.accept === 'string') {
+        return this.accept.split(',').map(ext => ext.trim())
+      }
+      if (Array.isArray(this.accept)) {
+        return this.accept
+      }
+      return []
     },
     onRemove() {
       this.imageUrl = undefined
@@ -172,63 +207,63 @@ export default {
 </script>
 <style scoped>
 .upload-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .upload-button-wrapper {
-    display: inline-block;
+  display: inline-block;
 }
 
 .file-display {
-    /* padding: 10px;
+  /* padding: 10px;
     border: 1px solid #ebeef5;
     border-radius: 4px;
     background-color: #f8f9fa;*/
 }
 
 .file-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .file-name {
-    max-width: 300px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: #606266;
-    margin-right: 10px;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #606266;
+  margin-right: 10px;
 }
 
 .non-image-file {
-    text-align: center;
-    padding: 20px;
+  text-align: center;
+  padding: 20px;
 }
 
 .non-image-file p {
-    margin: 10px 0;
-    color: #606266;
+  margin: 10px 0;
+  color: #606266;
 }
 
 /* 确保按钮样式一致 */
 .el-upload {
-    display: inline-block;
+  display: inline-block;
 }
 
 /* 预览对话框样式优化 */
 .preview-dialog .el-dialog__body {
-    padding: 0;
-    overflow: hidden;
+  padding: 0;
+  overflow: hidden;
 }
 
 /* 优化图片预览体验 */
 .preview-dialog img {
-    display: block;
-    max-height: 80vh;
-    margin: 0 auto;
-    object-fit: contain;
+  display: block;
+  max-height: 80vh;
+  margin: 0 auto;
+  object-fit: contain;
 }
 </style>
