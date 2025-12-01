@@ -5,7 +5,7 @@
       <div class="order-basic-info">
         <div class="order-number">
           <span class="label">销售订单编号：</span>
-          <span class="value">{{ id }}</span>
+          <span class="value">{{ headerInfo.orderSerialNo }}</span>
         </div>
         <!-- 基础信息 -->
         <div class="order-headerInfo">
@@ -131,7 +131,13 @@
         </div>
         <div class="detail-item">
           <span class="label">附件：</span>
-          <a href="#" class="file-link">补充协议补充协议补充.pdf</a>
+          <div class="file-list">
+            <!-- <a href="#" class="file-link">{{ detailData.filePath }}</a> -->
+            <div v-for="(file, index) in detailData.filePath" :key="index" class="file-item">
+              <a :href="file" class="file-link" target="_blank">{{ file }}</a>
+            </div>
+            <div v-if="!detailData.filePath || detailData.filePath.length === 0">无附件</div>
+          </div>
         </div>
       </div>
 
@@ -156,7 +162,7 @@
       <h3>产品明细</h3>
       <div class="table-container">
         <el-table :data="productList" stripe border>
-          <el-table-column prop="index" label="序号" width="60" />
+          <el-table-column type="index" label="序号" width="60" align="center" />
           <el-table-column prop="productType" label="品种" width="80" />
           <el-table-column prop="inventoryMaterial" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" label="合同材质" width="100" />
@@ -328,18 +334,15 @@ export default {
     },
     // 获取销售订单明细
     async getOrderDetail(salesOrderId) {
-      console.log('获取订单详情')
       const params = { id: salesOrderId }
       const res = await listSalesOrder(params)
+
       // 处理返回的数据
       const data = res.rows[0]
-      console.log('订单详情data :>> ', data)
       this.projectId = data.id
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
       const financeTerm = await this.getCustomerTerms(data.customerId)
-      console.log('客户财务信息', finance)
-      console.log('客户财务信息2', financeTerm)
 
       const paramsOrder = {
         orderId: data.id, // id
@@ -347,12 +350,12 @@ export default {
         receiveRegion: data.receiveRegion// 收货区域
       }
       const datas = await this.getOrderItems(paramsOrder)
-      console.log('订单明细 :>> ', datas)
       // 订单主表
       this.headerInfo = {
         deptName: data.deptName, // 本方公司
         customerName: data.customerName, // 客户名称
-        projectName: data.projectName// 项目名称
+        projectName: data.projectName, // 项目名称
+        orderSerialNo: data.orderSerialNo
 
       }
       this.financialSummary = {
@@ -379,14 +382,14 @@ export default {
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
-        guarantorName: data.guarantorName // 担保人
-        // 附件
+        guarantorName: data.guarantorName, // 担保人
+        filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
       }
       const result = []
       datas.forEach((item, index) => {
         const object = {
-          index: index + 1, // 序号
+          // index: index + 1, // 序号
           productType: item.productType, // 品种
           inventoryMaterial: item.inventoryMaterial, // 库存材质
           contractMaterial: item.contractMaterial, // 合同材质
@@ -423,7 +426,7 @@ export default {
       }
     },
     cancelEdit() {
-      this.$router.push({ path: '/salesManagement/orderInventory' })
+      this.$router.push({ path: '/salesManagement/orderList' })
     },
     rejectOrder() {
       this.currentAction = 'reject'
@@ -435,7 +438,6 @@ export default {
     },
     submitUpload() {
       // 这里可以添加图片上传的逻辑
-      console.log('开始上传图片:', this.imageList)
       // 模拟上传成功
       this.$message.success('图片上传成功')
     },
@@ -467,12 +469,11 @@ export default {
         auditStatus: auditStatus,
         orderStatus: orderStatus
       }
-      console.log('params :>> ', params)
       updateSalesOrder(params).then(res => {
-        console.log('API响应:', res)
         if (res.code === 200) {
           const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
           this.$message.success(message)
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
         } else {
           this.$message.error('订单状态更新失败')
           console.error('API返回错误:', res)
@@ -708,5 +709,14 @@ export default {
 
 .step-line.completed {
     background-color: #67c23a;
+}
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.file-item {
+  margin-bottom: 5px;
 }
 </style>

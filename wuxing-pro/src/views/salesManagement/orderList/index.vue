@@ -93,6 +93,7 @@
     <el-table ref="multipleTable" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" />
       <el-table-column prop="orderSerialNo" label="销售单号" width="180" align="center" />
+      <el-table-column prop="id" label="id" width="180" align="center" />
       <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
       <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
       <el-table-column prop="projectName" label="项目名称" width="180" align="center" />
@@ -475,7 +476,8 @@ export default {
         orderDate: [{ required: true, message: '请选择开单日期', trigger: 'change' }]
       },
       projectOptions: [],
-      loading: false
+      loading: false,
+      type: ''
     }
   },
   computed: {
@@ -514,10 +516,12 @@ export default {
     this.getProject()
     this.getCompanyList()
     this.getTotal()
-  },
-  mounted() {
-    console.log('filteredData :>> ', this.filteredData)
-    console.log('11111 :>> ', this.tableData)
+    if (this.$route.query.refresh === '1') {
+      this.getList() // 重新拉接口
+      this.$router.replace({ // 清掉标记，防止后退再刷新
+        query: { ...this.$route.query, refresh: undefined }
+      })
+    }
   },
   methods: {
     handleSelectionChange(val) {
@@ -525,10 +529,11 @@ export default {
     },
     // 审核跳转到查看详情页
     handleView(row) {
-      if (this.activeName === 'third') {
+      console.log('查看详情 :>> ', row)
+      if (row.auditStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
       } else {
-        this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.orderSerialNo }})
+        this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id }})
       }
     },
     // 获取项目
@@ -602,7 +607,6 @@ export default {
       }
       // 这里可以添加搜索逻辑
       listSalesOrder(params).then(res => {
-        console.log('res', res)
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
@@ -644,7 +648,6 @@ export default {
 
       // 这里可以添加搜索逻辑
       finance(params).then(res => {
-        console.log('财务统计res :>> ', this.searchForm)
         if (res.code === 200) {
         //  res里包含的各项统计数据
           const data = res.data

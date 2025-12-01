@@ -202,7 +202,7 @@
             <el-table-column prop="amount" label="总价/元" width="120" align="center">
               <template slot-scope="scope">
                 <!-- 随着 lockWeight 变化实时计算 -->
-                <span>{{ (scope.row.totalPriceChange * scope.row.lockWeight).toFixed(2) }}</span>
+                <span>{{ getTotalAmount(scope.row) }}</span>
               </template>
             </el-table-column>
             <el-table-column prop="unitPriceAfter" label="采购成本单价" width="120" align="center" />
@@ -536,6 +536,7 @@ export default {
       projectList: [],
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
       searchFormData: {
+        // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
         productType: '', // 品种（对应模板 productType）
         material: '', // 材质（对应模板 material）
         guige: '', // 规格（对应模板 guige）
@@ -609,12 +610,7 @@ export default {
     }
   },
   computed: {
-    // 实时计算总价
-    getTotalAmount(row) {
-      const w = Number(row.lockWeight) || 0
-      const p = Number(row.totalPriceChange) || 0
-      return (w * p).toFixed(2) // 保留两位小数
-    },
+
     ...mapState({
       id: state => state.user.id, // 从 user 模块里拿
       name: state => state.user.name
@@ -642,7 +638,13 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
-  // 获取收获区域
+    // 实时计算总价
+    getTotalAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const p = Number(row.totalPriceChange) || 0
+      return (w * p).toFixed(2) // 保留两位小数
+    },
+    // 获取收获区域
     getRegion() {
       listReceiveRegion().then(response => {
         this.areaPlace = response.data.map(item => {
@@ -760,9 +762,13 @@ export default {
       this.projectDialogVisible = true
       this.getProject() // 拉最新数据
     },
-    handleChange() {
+    handleChange(data) {
+      console.log('路线更新了 :>> ', data)
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+        this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
+        console.log('this.searchFormData :>> ', this.searchFormData)
+        this.getList()
       })
     },
     // 获取产品规格
@@ -1028,6 +1034,7 @@ export default {
     },
     handleReset() {
       this.searchFormData = {
+        // destinationFullAddress:''
         productType: '', // 品种（对应模板 productType）
         material: '', // 材质（对应模板 material）
         guige: '', // 规格（对应模板 guige）

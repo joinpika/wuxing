@@ -92,7 +92,7 @@
       <div class="form-desc">
         <div class="mr-20"><el-avatar :size="40" :src="circleUrl" /></div>
         <div style="width:100%">
-          <p class="form-bold p-title">销售订单流水：{{ id }}</p>
+          <p class="form-bold p-title">销售订单流水：{{ headerInfo.orderSerialNo }}</p>
           <el-row>
             <el-col :span="8">
               <span class="form-gray">本方公司：</span>{{ headerInfo.deptName }}
@@ -140,7 +140,7 @@
             <span class="form-gray">是否有框架合同:</span> {{ detailData.isFrameworkContract }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractId }}</span>
+            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractNo }}</span>
           </el-col>
           <el-col :span="6">
             <span class="form-gray">备注:</span>{{ detailData.orderNotes }}
@@ -159,7 +159,13 @@
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12">
-            <span class="form-gray">附件:</span><span class="font-high">广东省广东市高新区</span>
+            <div class="file-list">
+              <!-- <a href="#" class="file-link">{{ detailData.filePath }}</a> -->
+              <div v-for="(file, index) in detailData.filePath" :key="index" class="file-item">
+                <a :href="file" class="file-link" target="_blank">{{ file }}</a>
+              </div>
+              <div v-if="!detailData.filePath || detailData.filePath.length === 0">无附件</div>
+            </div>
           </el-col>
           <el-col :span="12">
             <span class="form-gray">销售加价规则:</span>济南石横400E，860元，极差（跟具体规格有关），加价700，运费（运费要根据具体发货仓库）
@@ -326,8 +332,8 @@
           </div>
           <el-table :data="tableData" style="width: 100%" @selection-change="handleOwnedSelectionChange">
             <el-table-column type="selection" align="center" width="55" />
-            <el-table-column prop="productType" align="center" label="品种" width="180" />
-            <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="180" />
+            <el-table-column prop="productType" align="center" label="品种" />
+            <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
             <el-table-column prop="length" align="center" label="米数" />
@@ -355,8 +361,8 @@
             <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
             <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
             <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
-            <el-table-column prop="priceGap" align="center" label="极差" width="150" />
-            <el-table-column prop="salesMarkup" align="center" label="销售加价" width="150" />
+            <el-table-column prop="priceGap" align="center" label="极差" />
+            <el-table-column prop="salesMarkup" align="center" label="销售加价" />
             <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
           </el-table>
         </el-tab-pane>
@@ -403,12 +409,23 @@
           <el-table :data="contractList" style="width: 100%">
             <el-table-column prop="fileName" align="center" label="合同" />
             <el-table-column prop="createTime" align="center" label="创建时间" />
-            <el-table-column prop="createByName" align="center" label="创建人" />
+            <el-table-column prop="createByName" align="center" label="创建人" width="140px" />
             <el-table-column prop="address" align="center" label="操作">
               <el-button type="text">下载</el-button>
               <el-button type="text">打印</el-button>
             </el-table-column>
           </el-table>
+          <div class="text-right mt-10">
+            <!-- 1234 -->
+            <el-pagination
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="totalContract"
+              :page-size.sync="searchFormContract.pageSize"
+              :current-page.sync="searchFormContract.pageNum"
+              @size-change="handleSizeChangeContract"
+              @current-change="handleCurrentChangeContract"
+            />
+          </div>
         </el-tab-pane>
         <el-tab-pane label="发货记录" name="third">
           <div class="detail-form mt-10 mb-10">
@@ -421,9 +438,15 @@
             <el-table-column prop="totalWeight" align="center" label="发货总重量/T" />
             <el-table-column prop="pickupWeight" align="center" label="已提货重量" />
             <el-table-column prop="unPickupWeight" align="center" label="未提货重量" />
-            <el-table-column prop="pickStatus" align="center" label="提货状态" />
+            <el-table-column prop="pickStatus" align="center" label="提货状态">
+              <template slot-scope="scope">
+                <span v-if="scope.row.pickStatus === 0">未提货</span>
+                <span v-if="scope.row.pickStatus === 1">部分提货</span>
+                <span v-if="scope.row.pickStatus === 2">全部提货</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="deliveryDate" align="center" label="发货时间" />
-            <el-table-column prop="createdBy" align="center" label="发货人" />
+            <el-table-column prop="createByName" align="center" label="发货人" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
               <el-button type="text">发货明细</el-button>
               <el-button type="text">提货记录</el-button>
@@ -444,10 +467,10 @@
             <el-table-column prop="steelMill" align="center" label="钢厂" />
             <el-table-column prop="warehouse" align="center" label="仓库" />
             <el-table-column prop="settleQuantity" align="center" label="结算件数" />
-            <el-table-column prop="settleWeight" align="center" label="结算重量/T" />
-            <el-table-column prop="saleUnitPrice" align="center" label="销售单价" />
+            <el-table-column prop="settleWeight" align="center" label="结算重量/T" width="120px" />
+            <el-table-column prop="salesUnitPrice" align="center" label="销售单价" />
             <el-table-column prop="deliveryDetailId" align="center" label="发货编号" />
-            <el-table-column prop="deliveryTime" align="center" label="发货时间" />
+            <el-table-column prop="deliveryDate" align="center" label="发货时间" width="190px" />
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="five">
@@ -472,21 +495,113 @@
             <el-table-column prop="createdTime" align="center" label="开票时间" />
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="订单变更记录" name="six" />
-        <el-tab-pane label="客户滞纳金" name="seven" />
-        <el-tab-pane label="业务员滞纳金" name="eight" />
+        <el-tab-pane label="订单变更记录" name="six">
+          <div>
+            <el-card>
+              删除产品：<span class="color-li">螺纹，马钢，11*17，件数10，重量100</span><br><br>
+              修改产品：<span class="color-li">螺纹，马钢，11*17，件数10，重量100，改为螺纹，马钢，17*11，件数5，重量100</span>
+            </el-card>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="客户滞纳金" name="seven">
+          <div class="bars">
+            <div class="top-bar">
+              <span class="rule-txt">客户计息规则：按月计息，利率 5%</span>
+            </div>
+            <div class="top-bar2">
+              <span class="rule-txt">剩余未结算滞纳金：</span>
+              <div>
+                <el-button size="small" type="default">清空</el-button>
+                <el-button size="small" type="default">停止计息</el-button>
+              </div>
+            </div>
+            <span class="amount-value">7,000.00</span>
+            <div class="rule-txt2">已结算违约金记录</div>
+            <el-table :data="recordData11" style="width: 100%" border>
+              <el-table-column prop="settleId" align="center" label="客户名称" width="180" />
+              <el-table-column prop="settleId" align="center" label="本方公司" width="180" />
+              <el-table-column prop="settleId" align="center" label="审核状态" width="180" />
+              <el-table-column prop="settleId" align="center" label="滞纳金金额" width="180" />
+              <el-table-column prop="settleId" align="center" label="备注" width="180" />
+              <el-table-column prop="settleId" align="center" label="结算状态" width="180" />
+              <el-table-column prop="settleId" align="center" label="创建人" width="180" />
+              <el-table-column prop="settleId" align="center" label="创建时间" width="180" />
+              <el-table-column prop="settleId" align="center" label="审批人" width="180" />
+              <el-table-column prop="settleId" align="center" label="审批时间" width="180" />
+              <el-table-column label="操作" align="center" width="200" fixed="right">
+                <el-button type="text">查看</el-button>
+              </el-table-column>
+            </el-table>
+            <div class="rule-txt2">滞纳金生成明细</div>
+            <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
+            <el-table :data="recordData22" style="width: 100%" border>
+              <el-table-column prop="settleId" align="center" label="日期" />
+              <el-table-column prop="settleId" align="center" label="逾期金额" />
+              <el-table-column prop="settleId" align="center" label="数量" />
+              <el-table-column prop="settleId" align="center" label="规则" />
+              <el-table-column prop="settleId" align="center" label="日利率/日单价" />
+              <el-table-column prop="settleId" align="center" label="金额" />
+            </el-table>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="业务员滞纳金" name="eight">
+          <div class="bars">
+            <div class="top-bar">
+              <span class="rule-txt">业务员计息规则：按月计息，利率 5%</span>
+            </div>
+            <div class="top-bar2">
+              <span class="rule-txt">剩余未结算滞纳金：</span>
+              <div>
+                <el-button size="small" type="default">清空</el-button>
+                <el-button size="small" type="default">停止计息</el-button>
+              </div>
+            </div>
+            <span class="amount-value">7,000.00</span>
+            <div class="rule-txt2">已结算违约金记录</div>
+            <el-table :data="recordData11" style="width: 100%" border>
+              <el-table-column prop="settleId" align="center" label="业务员名称" width="180" />
+              <el-table-column prop="settleId" align="center" label="审核状态" width="180" />
+              <el-table-column prop="settleId" align="center" label="滞纳金金额" width="180" />
+              <el-table-column prop="settleId" align="center" label="备注" width="180" />
+              <el-table-column prop="settleId" align="center" label="结算状态" width="180" />
+              <el-table-column prop="settleId" align="center" label="创建人" width="180" />
+              <el-table-column prop="settleId" align="center" label="创建时间" width="180" />
+              <el-table-column prop="settleId" align="center" label="审批人" width="180" />
+              <el-table-column prop="settleId" align="center" label="审批时间" width="180" />
+              <el-table-column label="操作" align="center" width="200" fixed="right">
+                <el-button type="text">查看</el-button>
+              </el-table-column>
+            </el-table>
+            <div class="rule-txt2">滞纳金生成明细</div>
+            <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
+            <el-table :data="recordData22" style="width: 100%" border>
+              <el-table-column prop="settleId" align="center" label="日期" />
+              <el-table-column prop="settleId" align="center" label="逾期金额" />
+              <el-table-column prop="settleId" align="center" label="数量" />
+              <el-table-column prop="settleId" align="center" label="规则" />
+              <el-table-column prop="settleId" align="center" label="日利率/日单价" />
+              <el-table-column prop="settleId" align="center" label="金额" />
+            </el-table>
+          </div>
+        </el-tab-pane>
         <el-tab-pane label="销售退货" name="nine">
           <el-table :data="rejectData" style="width: 100%">
             <el-table-column prop="returnNo" align="center" label="退货申请单号" width="180" />
             <el-table-column prop="settleId" align="center" label="关联结算单号" width="180" />
             <el-table-column prop="customerName" align="center" label="客户名称" />
             <el-table-column prop="projectName" align="center" label="项目名称" />
-            <el-table-column prop="contractMaterial" align="center" label="状态" />
+            <el-table-column prop="auditStatus" align="center" label="状态">
+              <template slot-scope="scope">
+                <span v-if="scope.row.auditStatus === 0">待审核</span>
+                <span v-if="scope.row.auditStatus === 1">审核通过</span>
+                <span v-if="scope.row.auditStatus === 2">审核驳回</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="totalReturnAmount" align="center" label="退货总金额" />
             <el-table-column prop="totalFreightAmount" align="center" label="运费金额" />
             <el-table-column prop="returnReason" align="center" label="原因备注" />
-            <el-table-column prop="createdBy" align="center" label="发起人" />
-            <el-table-column prop="createdTime" align="center" label="发起时间" />
+            <el-table-column prop="createByName" align="center" label="发起人" />
+            <el-table-column prop="createTime" align="center" label="发起时间" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
               <el-button type="text">查看</el-button>
             </el-table-column>
@@ -573,8 +688,8 @@ import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail } from '@/api/bus/salesSettleDetail.js'
-import { listSalesDelivery } from '@/api/bus/salesDelivery.js'
-import { listSalesInvoiceProduct } from '@/api/bus/salesInvoiceProduct.js'
+import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
+import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
@@ -587,6 +702,13 @@ export default {
   },
   data() {
     return {
+      // 1234
+      searchFormContract: {
+        orderId: this.id,
+        pageNum: 1,
+        pageSize: 10
+      },
+      totalContract: 0,
       rejectData: [],
       drawer: false,
       dialogFormContact: {
@@ -611,6 +733,8 @@ export default {
       settlementData: [],
       fileListzhengImgs: [],
       recordData: [],
+      recordData11: [],
+      recordData22: [],
       contractTop: {},
       contractList: [],
       addedItems: [],
@@ -718,6 +842,15 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 1234
+    handleSizeChangeContract(val) {
+      this.searchFormContract.pageSize = val
+      this.getOrderContract()
+    },
+    handleCurrentChangeContract(val) {
+      this.searchFormContract.pageNum = val
+      this.getOrderContract()
+    },
     handleCloseDrawer() {
       this.drawer = false
       this.$refs.dialogFormContact && this.$refs.dialogFormContact.resetFields()
@@ -738,7 +871,7 @@ export default {
     },
     // 获取开票记录
     getInvoiceRecord(params) {
-      listSalesInvoiceProduct(params).then(res => {
+      listSalesInvoiceProductTwo(params).then(res => {
         console.log('获取开票记录res :>> ', res)
         if (res.code === 200) {
           this.recordData = res.rows
@@ -747,8 +880,8 @@ export default {
       })
     },
     // 获取发货记录
-    getDeliveryRecord(params) {
-      listSalesDelivery(params).then(res => {
+    getDeliveryRecord() {
+      listSalesDeliveryTwo(this.id).then(res => {
         console.log('获取发货记录res :>> ', res)
         if (res.code === 200) {
           this.tableContractData = res.rows
@@ -784,7 +917,7 @@ export default {
         if (res.code === 200) {
           this.$message.success('上传成功')
           this.handleCloseDrawer()
-          this.getOrderContract({ orderId: this.id })
+          this.getOrderContract()
         }
       })
     },
@@ -823,7 +956,7 @@ export default {
       addBusSalesOrderContract(params).then(res => {
         if (res.code === 200) {
           this.$message.success('添加合同成功')
-          this.getOrderContract({ orderId: this.id })
+          this.getOrderContract()
         }
       })
     },
@@ -861,14 +994,15 @@ export default {
       this.fileListzhengImgs = newFileList
     },
     // 获取全部合同信息
-    getOrderContract(params) {
-      return listBusSalesOrderContract(params).then(res => {
+    getOrderContract() {
+      return listBusSalesOrderContract(this.searchFormContract).then(res => {
         console.log('合同res :>> ', res)
         if (res.code === 200) {
           console.log('合同信息 :>> ', res.rows)
           if (res.rows.length > 0) {
             this.contractList = res.rows
             this.contractTop = res.rows[0]
+            this.totalContract = res.total
 
           // } else if (res.rows.length > 1) {
           //   [this.contractTop, ...this.restContracts] = res.rows
@@ -924,7 +1058,7 @@ export default {
     },
     // 获取销售订单明细
     async getOrderDetail(id) {
-      const params = { orderSerialNo: id }
+      const params = { id: id }
       const res = await listSalesOrder(params)
       // 处理返回的数据
       const data = res.rows[0]
@@ -935,7 +1069,8 @@ export default {
         deptName: data.deptName, // 本方公司
         customerName: data.customerName, // 客户名称
         customerId: data.customerId, // 客户id
-        projectName: data.projectName// 项目名称
+        projectName: data.projectName, // 项目名称
+        orderSerialNo: data.orderSerialNo
 
       }
       this.projectId = data.id
@@ -962,30 +1097,30 @@ export default {
       const saleData = await this.getSalesOrder(data.id)
 
       this.financialSummary = {
-        orderNoDeliveryAmount: finance.orderNoDeliveryAmount, // 已下单未发货
-        deliveryNoSettledAmount: finance.deliveryNoSettledAmount, // 已发货未结算
-        settledAmount: finance.settledAmount, // 已结算
-        invoicedAmount: finance.invoicedAmount, // 已开发票
-        unInvoicedAmount: finance.unInvoicedAmount, // 未开票
-        receivedAmount: finance.receivedAmount, // 已收款
-        shouldReceiveAmount: finance.shouldReceiveAmount, // 应收款
-        accountPeriod: financeTerm.accountPeriod, // 账期
-        financingLimit: financeTerm.financingLimit// 额度
+        orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
+        deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算
+        settledAmount: finance.settledAmount || 0, // 已结算
+        invoicedAmount: finance.invoicedAmount || 0, // 已开发票
+        unInvoicedAmount: finance.unInvoicedAmount || 0, // 未开票
+        receivedAmount: finance.receivedAmount || 0, // 已收款
+        shouldReceiveAmount: finance.shouldReceiveAmount || 0, // 应收款
+        accountPeriod: financeTerm.accountPeriod || 0, // 账期
+        financingLimit: financeTerm.financingLimit || 0// 额度
       }
       this.financialOrder = {
-        totalAmount: financeOrder.totalAmount, // 订单总金额
-        totalInvoicedAmount: financeOrder.totalInvoicedAmount, // 已开票金额
-        totalPaidAmount: financeOrder.totalPaidAmount, // 已支付金额
-        totalSettledAmount: financeOrder.totalSettledAmount, // 结算金额
-        totalSettledWeight: financeOrder.totalSettledWeight, // 结算重量
-        totalUnInvoicedAmount: financeOrder.totalUnInvoicedAmount, // 未开票金额
-        totalUnLateFeeAmount: financeOrder.totalUnLateFeeAmount, // 未逾期费用金额
-        totalWeight: financeOrder.totalWeight, // 订单总重量
-        totalLogisticsFeeAmount: saleData.totalLogisticsFeeAmount, // 物流运费金额
-        totalCustomerLateFeeAmount: saleData.totalCustomerLateFeeAmount, // 客户违约金金额
-        totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金金额
-        deliveryWeight: data.deliveryWeight, // 已发货重量
-        unDeliveryWeight: data.unDeliveryWeight // 未发货重量
+        totalAmount: financeOrder.totalAmount || 0, // 订单总金额
+        totalInvoicedAmount: financeOrder.totalInvoicedAmount || 0, // 已开票金额
+        totalPaidAmount: financeOrder.totalPaidAmount || 0, // 已支付金额
+        totalSettledAmount: financeOrder.totalSettledAmount || 0, // 结算金额
+        totalSettledWeight: financeOrder.totalSettledWeight || 0, // 结算重量
+        totalUnInvoicedAmount: financeOrder.totalUnInvoicedAmount || 0, // 未开票金额
+        totalUnLateFeeAmount: financeOrder.totalUnLateFeeAmount || 0, // 未逾期费用金额
+        totalWeight: financeOrder.totalWeight || 0, // 订单总重量
+        totalLogisticsFeeAmount: saleData.totalLogisticsFeeAmount || 0, // 物流运费金额
+        totalCustomerLateFeeAmount: saleData.totalCustomerLateFeeAmount || 0, // 客户违约金金额
+        totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金额
+        deliveryWeight: data.deliveryWeight || 0, // 已发货重量
+        unDeliveryWeight: data.unDeliveryWeight || 0 // 未发货重量
       }
       this.detailData = {
         orderSerialNo: data.orderSerialNo, // 销售流水号
@@ -1000,8 +1135,8 @@ export default {
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
-        guarantorName: data.guarantorName // 担保人
-        // 附件
+        guarantorName: data.guarantorName, // 担保人
+        filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
       }
       const result = []
@@ -1044,15 +1179,28 @@ export default {
       console.log(tab, event)
       // 当切换到合同信息标签页时，加载合同数据
       if (tab.name === 'second' && this.projectId) {
-        this.getOrderContract({ id: this.projectId })
-      } else if (tab.name === 'third' && this.projectId) {
-        this.getDeliveryRecord({ id: this.projectId })
-      } else if (tab.name === 'fourth') {
+        this.getOrderContract()
+      } else if (tab.name === 'third' && this.projectId) { // 发货记录
+        this.getDeliveryRecord()
+      } else if (tab.name === 'fourth') { // 结算记录
         const param = {
           customerId: this.headerInfo.customerId, // 客户id
           salesOrderId: this.projectId// 订单id
         }
         this.getSettlementData(param)
+        // 1234
+      } else if (tab.name === 'five') { // 开票记录
+        const param = {
+          customerId: this.headerInfo.customerId, // 客户id
+          orderId: this.id// 订单id
+        }
+        this.getInvoiceRecord(param)
+      } else if (tab.name === 'nine') { // 开票记录
+        const param = {
+          // customerId: this.headerInfo.customerId, // 客户id
+          salesOrderId: this.id// 订单id
+        }
+        this.getSaleReject(param)
       }
     },
     // 选中自有库存行变化
@@ -1226,4 +1374,86 @@ export default {
  .upload-container {
    display: flex;
  }
+
+ .file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.file-item {
+  margin-bottom: 5px;
+}
+
+.file-link {
+    color: #409eff;
+    text-decoration: none;
+}
+.color-li{
+  color:#396cee;
+}
+.top-bar {
+  padding: 7px 0;
+  margin-bottom: 8px;
+}
+bars{
+  padding: 7px 16px;
+}
+.top-bar2 {
+  padding: 7px 0;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap:10px
+}
+.rule-txt {
+  font-size: 15px;
+}
+.rule-txt2 {
+  font-size: 16px;
+  margin:10px 0;
+  font-weight: 500;
+}
+.rule-desc {
+  font-size: 14px;
+  color: #666;
+}
+.amount-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.amount-label {
+  font-size: 14px;
+  color: #606266;
+}
+.amount-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #f56c6c;
+  padding: 5px 0;
+}
+.btn-group {
+  margin-left: auto;
+  /* color: #606266; */
+}
+.amount-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.amount-label {
+  font-size: 14px;
+  color: #606266;
+}
+.amount-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #f56c6c;
+  /* padding: 5px 0; */
+}
+.btn-group {
+  margin-left: auto;
+}
+
 </style>
