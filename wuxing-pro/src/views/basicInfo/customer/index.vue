@@ -26,8 +26,8 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" class="form-btn" @click="handleExport">导出</el-button>
+      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd('add', '')">新增</el-button>
+      <el-button type="primary" icon="el-icon-download" plain mini  style="margin-right: 18px;" class="form-btn" @click="handleExport">导出</el-button>
       <el-upload
         v-loading="uploadLoading"
         action="none"
@@ -40,7 +40,7 @@
         :headers="headersObj"
         accept=".xlsx,.xls"
       >
-        <el-button type="primary" class="form-btn" icon="el-icon-upload">
+        <el-button type="primary" class="form-btn" plain mini  icon="el-icon-upload">
           导入
         </el-button>
       </el-upload>
@@ -49,25 +49,25 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="customerName" label="客户名称" align="center">
+        <el-table-column prop="customerName" label="客户名称" align="center" width="150">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
         </el-table-column>
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
         <el-table-column prop="detailedAddress" label="地址" align="center" />
-        <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center">
+        <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>
             <span v-else-if="scope.row.shouldReceiveAmount < 0">小于0</span>
             <span v-else-if="scope.row.shouldReceiveAmount === 0">等于0</span>
           </template> -->
         </el-table-column>
-        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" />
+        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" width="120"/>
         <el-table-column prop="accountAge" label="账龄" align="center" />
-        <el-table-column prop="totalLatFee" label="违约金总额" align="center" />
-        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center" />
-        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" />
+        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="120"/>
+        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center" width="160"/>
+        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" width="160"/>
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180px" />
         <el-table-column label="操作" width="200" fixed="right" align="center">

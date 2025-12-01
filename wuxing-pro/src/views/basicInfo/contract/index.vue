@@ -59,7 +59,13 @@
         <el-form-item label="模板名称：" prop="templateName">
           <el-input v-model="formData.templateName" placeholder="请输入" class="form-input" />
         </el-form-item>
-        <el-form-item label="客户：" prop="exclusiveClientId">
+        <el-form-item label="模板类型：" prop="templateType">
+          <el-radio-group v-model="formData.templateType" @change="onChange($event)">
+            <el-radio :label="1" style="width: 90px;">通用</el-radio>
+            <el-radio :label="2" style="width: 90px;">专属</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="客户：" prop="exclusiveClientId" v-if="formData.templateType === 2">
           <el-select v-model="formData.exclusiveClientId" placeholder="请选择" class="form-input">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
@@ -70,14 +76,8 @@
             <el-radio :label="2" style="width: 90px;">报价单模板</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="模板类型：" prop="templateType">
-          <el-radio-group v-model="formData.templateType">
-            <el-radio :label="1" style="width: 90px;">通用</el-radio>
-            <el-radio :label="2" style="width: 90px;">专属</el-radio>
-          </el-radio-group>
-        </el-form-item>
         <el-form-item label="上传模板：" prop="filePath">
-          <single-upload v-model="formData.filePath" accept=".jpg,.jpeg,.png,.pdf" />
+          <single-upload v-model="formData.filePath" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -148,6 +148,11 @@ export default {
           this.total = res.total
         }
       })
+    },
+    onChange($event) {
+      if ($event == 1) {
+        this.formData.exclusiveClientId = null
+      }
     },
     // 重置搜索条件
     handleReset() {

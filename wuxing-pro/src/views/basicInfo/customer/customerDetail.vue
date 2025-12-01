@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <div class="padding-form">
+    <div class="padding-form mb-10 pt-20">
       <el-row class="mb-10">
         <el-col :span="6">
           <span class="font-gray">客户名称：</span><span>{{ info.customerName }}</span>
@@ -73,8 +73,10 @@
           <div class="font-blue">{{ feeList.settledAcceptanceDiscountAmount }}</div>
         </el-card>
       </div>
+    </div>
+    <div class="padding-form mb-10">
       <div class="font-bold mb-10">财务信息</div>
-      <el-table :data="feeTableData" style="width: 100%">
+      <el-table :data="feeTableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="deptName" label="本方公司" align="center" />
         <el-table-column prop="receiveAmount" label="已收金额" align="center" />
         <el-table-column prop="dueAmount" label="应收金额" align="center" />
@@ -82,119 +84,89 @@
         <el-table-column prop="unInvoiceAmount" label="未开票金额" align="center" />
         <el-table-column prop="unSettledLatFee" label="逾期未收违约金金额" align="center" />
         <el-table-column prop="settledRebateAmount" label="已结算返利" align="center" />
-        <el-table-column
-          prop="settledAcceptanceDiscountAmount"
-          label="已结算承兑贴息"
-          align="center"
-          width="150"
-          fixed="right"
-        />
+        <el-table-column prop="settledAcceptanceDiscountAmount" label="已结算承兑贴息" align="center" width="150"
+          fixed="right" />
       </el-table>
+    </div>
+    <div class="padding-form mb-10">
       <div class="font-bold mb-10 mt-20">发货要求</div>
-      <el-table :data="yaoqiuTableData" style="width: 100%">
-        <el-table-column prop="shippingAddress" label="地址" align="center" />
+      <el-table :data="yaoqiuTableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="projectName" label="项目名称" align="center" />
         <el-table-column prop="shippingRequirements" label="发货要求" align="center" />
       </el-table>
-      <div class="mt-20">
-        <el-tabs v-model="activeName" @tab-click="handleClick">
-          <el-tab-pane label="计息规则" name="first">
-            <div class="font-bold mb-10">客户计息</div>
-            <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
-              <el-row>
-                <el-col :span="6">
-                  <el-form-item label="利率规则：" prop="interestRuleType">
-                    <el-select
-                      v-model="formData.interestRuleType"
-                      :disabled="isCalculation"
-                      clearable
-                      placeholder="请选择"
-                      class="form-input"
-                    >
-                      <el-option
-                        v-for="item in optionsInterest"
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                      />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="6">
-                  <el-form-item label="利率：" prop="interestRate">
-                    <el-input
-                      v-model="formData.interestRate"
-                      placeholder="请输入"
-                      :disabled="isCalculation"
-                      class="form-input"
-                    >
-                      <template slot="append">%</template>
-                    </el-input>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <div class="font-bold mb-10">业务员计息</div>
-              <el-row>
-                <el-col :span="6">
-                  <el-form-item label="计息：" prop="empInterestRuleType">
-                    <el-select
-                      v-model="formData.empInterestRuleType"
-                      clearable
-                      :disabled="isCalculation"
-                      placeholder="请选择"
-                      class="form-input"
-                    >
-                      <el-option
-                        v-for="item in optionsSalesperson"
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                      />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="6">
-                  <el-form-item label="每日扣费：" prop="empInterestRate">
-                    <el-input
-                      v-model="formData.empInterestRate"
-                      placeholder="请输入"
-                      :disabled="isCalculation"
-                      class="form-input"
-                    >
-                      <template slot="append">元</template>
-                    </el-input>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-            </el-form>
-            <div class="mt-10 mb-10">
-              <el-button type="primary" @click="onEdit">编辑</el-button>
-              <el-button v-if="!isCalculation" type="primary" @click="onSave">保存</el-button>
-            </div>
-          </el-tab-pane>
-          <el-tab-pane label="订单信息" name="second">
-            <order-table :query-id="queryId" />
-          </el-tab-pane>
-          <el-tab-pane label="结算信息（按产品）" name="third">
-            <settle-table :query-id="queryId" />
-          </el-tab-pane>
-          <el-tab-pane label="开票记录" name="fourth">
-            <invoice-table :query-id="queryId" />
-          </el-tab-pane>
-          <el-tab-pane label="收款记录" name="five">
-            <pay-table :query-id="queryId" />
-          </el-tab-pane>
-          <el-tab-pane label="退货信息" name="six">
-            <back-table :query-id="queryId" />
-          </el-tab-pane>
-          <el-tab-pane label="滞纳金记录" name="seven">
-            <late-table :query-id="queryId" />
-          </el-tab-pane>
-          <el-tab-pane label="客户修改记录" name="eight">
-            <edit-table :query-id="queryId" />
-          </el-tab-pane>
-        </el-tabs>
-      </div>
+    </div>
+    <div class="padding-form">
+      <el-tabs v-model="activeName" @tab-click="handleClick">
+        <el-tab-pane label="计息规则" name="first">
+          <div class="font-bold mb-10">客户计息</div>
+          <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+            <el-row>
+              <el-col :span="6">
+                <el-form-item label="利率规则：" prop="interestRuleType">
+                  <el-select v-model="formData.interestRuleType" :disabled="isCalculation" clearable placeholder="请选择"
+                    class="form-input">
+                    <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label"
+                      :value="item.value" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="利率：" prop="interestRate">
+                  <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isCalculation"
+                    class="form-input">
+                    <template slot="append">%</template>
+                  </el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <div class="font-bold mb-10">业务员计息</div>
+            <el-row>
+              <el-col :span="6">
+                <el-form-item label="计息：" prop="empInterestRuleType">
+                  <el-select v-model="formData.empInterestRuleType" clearable :disabled="isCalculation"
+                    placeholder="请选择" class="form-input">
+                    <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
+                      :value="item.value" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="每日扣费：" prop="empInterestRate">
+                  <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isCalculation"
+                    class="form-input">
+                    <template slot="append">元</template>
+                  </el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+          <div class="mt-10 mb-10">
+            <el-button type="primary" @click="onEdit">编辑</el-button>
+            <el-button v-if="!isCalculation" type="primary" @click="onSave">保存</el-button>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="订单信息" name="second">
+          <order-table :query-id="queryId" />
+        </el-tab-pane>
+        <el-tab-pane label="结算信息（按产品）" name="third">
+          <settle-table :query-id="queryId" />
+        </el-tab-pane>
+        <el-tab-pane label="开票记录" name="fourth">
+          <invoice-table :query-id="queryId" />
+        </el-tab-pane>
+        <el-tab-pane label="收款记录" name="five">
+          <pay-table :query-id="queryId" />
+        </el-tab-pane>
+        <el-tab-pane label="退货信息" name="six">
+          <back-table :query-id="queryId" />
+        </el-tab-pane>
+        <el-tab-pane label="滞纳金记录" name="seven">
+          <late-table :query-id="queryId" />
+        </el-tab-pane>
+        <el-tab-pane label="客户修改记录" name="eight">
+          <edit-table :query-id="queryId" />
+        </el-tab-pane>
+      </el-tabs>
       <div class="action-buttons">
         <el-button @click="cancelEdit">返回</el-button>
       </div>
@@ -341,39 +313,41 @@ export default {
   display: flex;
   /* justify-content: center;
   align-items: center; */
-  gap: 15px; /* 按钮间距 */
+  gap: 15px;
+  /* 按钮间距 */
   padding: 20px 0;
 }
+
 .font-gray {
-    color: #909399;
+  color: #909399;
 }
 
 .font-blue {
-    color: #409eff;
+  color: #409eff;
 }
 
 .card-font {
-    text-align: center;
-    margin: 0 15px 15px 0;
-    width: 250px;
+  text-align: center;
+  margin: 0 15px 15px 0;
+  width: 250px;
 }
 
 .card-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
 .font-bold {
-    font-weight: bold;
-    font-size: 16px;
+  font-weight: bold;
+  font-size: 16px;
 }
 
 .mt-20 {
-    margin-top: 20px;
+  margin-top: 20px;
 }
 
 .mb-20 {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 </style>

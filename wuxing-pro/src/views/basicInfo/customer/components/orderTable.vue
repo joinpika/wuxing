@@ -2,9 +2,9 @@
 <template>
   <div>
     <el-table :data="orderTableData" style="width: 100%">
-      <el-table-column prop="orderSerialNo" label="销售单号" align="center" width="180" />
+      <el-table-column prop="orderSerialNo" label="销售单号" align="center" width="200" :show-overflow-tooltip="true" />
       <el-table-column prop="deptName" label="本方单位" align="center" width="180" />
-      <el-table-column prop="projectName" label="项目名称" align="center" width="180" />
+      <el-table-column prop="projectName" label="项目名称" align="center" width="200" :show-overflow-tooltip="true" />
       <el-table-column prop="totalOrderWeight" label="订单总重量/T" align="center" width="150" />
       <el-table-column prop="totalOrderAmount" label="销售订单总金额" align="center" width="150" />
       <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="150" />

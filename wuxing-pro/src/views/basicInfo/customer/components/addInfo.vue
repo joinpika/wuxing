@@ -7,36 +7,22 @@
           <el-col :span="12">
             <el-form-item label="客户编码：" prop="customerCode">
               <!-- :disabled="isType === 'edit'" -->
-              <el-input
-                v-model="formData.customerCode"
-                disabled
-                placeholder="请输入"
-                class="form-input"
-              />
+              <el-input v-model="formData.customerCode" disabled placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerName">
-              <el-select v-model="formData.customerName" placeholder="请选择" class="form-input">
-                <el-option
-                  v-for="item in customerOptions"
-                  :key="item.id"
-                  :label="item.customerName"
-                  :value="item.id"
-                />
-              </el-select>
-              <!-- <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input> -->
+              <!-- <el-select v-model="formData.customerName" placeholder="请选择" class="form-input">
+                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
+              </el-select> -->
+              <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="24">
+          <el-col :span="22">
             <el-form-item label="详细地址：" prop="detailedAddress">
-              <el-input
-                v-model="formData.detailedAddress"
-                placeholder="请输入"
-                style="width:700px"
-              />
+              <el-input v-model="formData.detailedAddress" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -72,12 +58,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="账期：" prop="accountPeriod">
-              <el-input
-                v-model="formData.accountPeriod"
-                placeholder="请输入"
-                type="number"
-                class="form-input"
-              >
+              <el-input v-model="formData.accountPeriod" placeholder="请输入" type="number" class="form-input">
                 <template slot="append">天</template>
               </el-input>
             </el-form-item>
@@ -99,36 +80,17 @@
           <el-col :span="12">
             <div class="form-font">客户计息规则</div>
             <el-form-item label="利率规则：" prop="interestRuleType">
-              <el-select
-                v-model="formData.interestRuleType"
-                clearable
-                placeholder="请选择"
-                class="form-input"
-              >
-                <el-option
-                  v-for="item in optionsInterest"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-model="formData.interestRuleType" clearable placeholder="请选择" class="form-input">
+                <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <div class="form-font">业务员计息规则</div>
             <el-form-item label="计息：" prop="empInterestRuleType">
-              <el-select
-                v-model="formData.empInterestRuleType"
-                clearable
-                placeholder="请选择"
-                class="form-input"
-              >
-                <el-option
-                  v-for="item in optionsSalesperson"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-model="formData.empInterestRuleType" clearable placeholder="请选择" class="form-input">
+                <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -137,12 +99,8 @@
           <el-col :span="12">
             <el-form-item label="利率：" prop="interestRate">
               <!-- disabled -->
-              <el-input
-                v-model="formData.interestRate"
-                placeholder="请输入"
-                :disabled="isType === 'edit'"
-                class="form-input"
-              >
+              <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isType === 'edit'"
+                class="form-input">
                 <template slot="append">%</template>
               </el-input>
             </el-form-item>
@@ -150,12 +108,8 @@
           <el-col :span="12">
             <el-form-item label="每日扣费：" prop="empInterestRate">
               <!-- disabled -->
-              <el-input
-                v-model="formData.empInterestRate"
-                placeholder="请输入"
-                :disabled="isType === 'edit'"
-                class="form-input"
-              >
+              <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isType === 'edit'"
+                class="form-input">
                 <template slot="append">元</template>
               </el-input>
             </el-form-item>
@@ -164,7 +118,7 @@
         <el-row>
           <el-col :span="24">
             <div class="form-font">发货要求</div>
-            <el-button type="primary" size="small" @click="onAdd">新增一项</el-button>
+            <el-button type="primary" size="small" icon="el-icon-plus" mini plain @click="onAdd">新增一项</el-button>
           </el-col>
         </el-row>
         <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;">
@@ -175,21 +129,9 @@
           </el-table-column>
           <el-table-column prop="projectId" label="项目名称">
             <template slot-scope="scope">
-              <el-select
-                v-model="scope.row.projectId"
-                placeholder="请输入查询"
-                clearable
-                filterable
-                :remote="true"
-                :remote-method="remoteMethod"
-                :loading="loading"
-              >
-                <el-option
-                  v-for="item in projectOptions"
-                  :key="item.id"
-                  :label="item.projectName"
-                  :value="item.id"
-                />
+              <el-select v-model="scope.row.projectId" placeholder="请输入查询" clearable filterable :remote="true"
+                :remote-method="remoteMethod" :loading="loading">
+                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
               </el-select>
             </template>
           </el-table-column>
@@ -222,7 +164,7 @@ export default {
     return {
       dialogVisible: false,
       formData: {
-        customerCode: 'KH' + this.generateRandomString3(),
+        customerCode: '',
         customerName: '',
         detailedAddress: '',
         invoiceTitle: '',
@@ -253,27 +195,42 @@ export default {
       dialogTitle: '',
       customerOptions: [],
       formRules: {
-        //     productCode: [
-        //         { required: true, message: '请输入仓库名称', trigger: 'blur' }
-        //     ],
-        //     brand: [
-        //         { required: true, message: '请输入仓库地址', trigger: 'blur' }
-        //     ],
-        //     material: [
-        //         { required: true, message: '请输入仓库类型', trigger: 'blur' }
-        //     ],
-        //     spec: [
-        //         { required: true, message: '请输入种类', trigger: 'blur' }
-        //     ],
-        //     meters: [
-        //         { required: true, message: '请输入仓库编码', trigger: 'blur' },
-        //     ],
-        //     steelMill: [
-        //         { required: true, message: '请选择联系人', trigger: 'change' }
-        //     ],
-        //     unitWeight: [
-        //         { required: true, message: '请输入电话', trigger: 'blur' },
-        //     ]
+        customerCode: [
+          { required: true, message: '请输入客户编码', trigger: 'blur' }
+        ],
+        customerName: [
+          { required: true, message: '请输入客户名称', trigger: 'blur' }
+        ],
+        invoiceTitle: [
+          { required: true, message: '请输入发票抬头', trigger: 'blur' }
+        ],
+        taxNumber: [
+          { required: true, message: '请输入纳税人识别号', trigger: 'blur' }
+        ],
+        openingBank: [
+          { required: true, message: '请输入开户行', trigger: 'blur' }
+        ],
+        bankAccount: [
+          { required: true, message: '请输入银行账号', trigger: 'blur' }
+        ],
+        accountPeriod: [
+          { required: true, message: '请输入账户周期', trigger: 'change' }
+        ],
+        financingLimit: [
+          { required: true, message: '请输入垫资额度', trigger: 'blur' }
+        ],
+        interestRuleType: [
+          { required: true, message: '请选择利率规则', trigger: 'change' }
+        ],
+        empInterestRuleType: [
+          { required: true, message: '请选择计息规则', trigger: 'change' }
+        ],
+        interestRate: [
+          { required: true, message: '请输入利率', trigger: 'blur' }
+        ],
+        empInterestRate: [
+          { required: true, message: '请输入每日扣费', trigger: 'blur' }
+        ],
       },
       projectOptions: [],
       loading: false
@@ -318,6 +275,8 @@ export default {
     open(type, row) {
       this.isType = type
       if (type === 'add') {
+        this.formData.customerCode = 'KH' + this.generateRandomString3()
+        console.log(this.formData.customerCode, '=====this.formData.customerCode')
         this.dialogTitle = '新增客户'
       } else if (type === 'edit') {
         this.getRequire(row.id)
@@ -349,16 +308,25 @@ export default {
       })
     },
     handleDeleteForm(row) {
-      delCustomerShippingRequirement(row.id).then(res => {
-        if (res.code === 200) {
-          this.$message.success('删除成功')
-          this.getRequire(this.formData.id)
+      if (!row.id) {
+        const index = this.formData.shipData.findIndex(item => item === row);
+        if (index !== -1) {
+          this.formData.shipData.splice(index, 1);
+          this.$message.success('删除成功');
         }
-      })
+        return;
+      }
+      // delCustomerShippingRequirement(row.id).then(res => {
+      //   if (res.code === 200) {
+      //     this.$message.success('删除成功')
+      //     this.getRequire(this.formData.id)
+      //   }
+      // })
     },
     // 关闭对话框
     handleClose() {
       this.dialogVisible = false
+      this.$refs.formRef && this.$refs.formRef.resetFields()
       this.isType = false
       this.formData = {
         customerCode: '',
@@ -442,12 +410,12 @@ export default {
 </script>
 <style scoped>
 .form-input {
-    width: 250px;
+  width: 250px;
 }
 
 .form-font {
-    font-weight: bold;
-    color: #000;
-    margin-bottom: 10px;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 10px;
 }
 </style>
