@@ -42,3 +42,12 @@ export function delSalesOrder(id) {
     method: 'delete'
   })
 }
+
+// 查询销售订单财务统计
+export function finance(query) {
+  return request({
+    url: '/bus/salesOrder/finance',
+    method: 'get',
+    params: query
+  })
+}

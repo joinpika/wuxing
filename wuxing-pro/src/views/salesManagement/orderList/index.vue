@@ -10,7 +10,7 @@
       <el-tab-pane label="作废" name="seven" />
     </el-tabs>
     <!-- 草稿页隐藏统计卡片 -->
-    <div v-if="activeName !== 'second' && activeName !== 'third'" class="mt-20 card-list">
+    <div v-if="activeName !== 'second' && activeName !== 'third' && activeName !== 'six' && activeName !== 'seven'" class="mt-20 card-list">
       <div v-for="(item, index) in feeGroup" :key="index">
         <el-card shadow="hover" class="card-font">
           <div class="font-gray mb-10">{{ item.name }}</div>
@@ -80,17 +80,17 @@
     </div>
     <div class="action-section">
       <!-- 草稿页仅显示导出按钮 -->
-      <template v-if="activeName === 'second'|| activeName === 'third'">
+      <template v-if="activeName === 'second'|| activeName === 'third'|| activeName === 'six'|| activeName === 'seven'">
         <el-button type="primary" @click="handleExport">导出</el-button>
       </template>
       <template v-else>
         <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
         <el-button type="primary" @click="handleExport">导出</el-button>
-        <el-button @click="handleCancel">订单作废</el-button>
-        <el-button @click="handleFinish">订单完结</el-button>
+        <el-button :disabled="selectedRows.length !== 1" @click="handleCancel">订单作废</el-button>
+        <el-button :disabled="!allowFinish" @click="handleFinish">订单完结</el-button>
       </template>
     </div>
-    <el-table :data="tableData" style="width: 100%">
+    <el-table ref="multipleTable" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" />
       <el-table-column prop="orderSerialNo" label="销售单号" width="180" align="center" />
       <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
@@ -115,8 +115,16 @@
           <span v-else>否</span>
         </template>
       </el-table-column>
-      <el-table-column prop="contractId" label="关联框架合同号" width="140" align="center" />
-      <el-table-column prop="orderStatus" label="订单状态" width="120" align="center" />
+      <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
+      <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
+        <template slot-scope="scope">
+          <span v-if="scope.row.orderStatus === 0">草稿</span>
+          <span v-else-if="scope.row.orderStatus === 1">待审核</span>
+          <span v-else-if="scope.row.orderStatus === 2">发货中</span>
+          <span v-else-if="scope.row.orderStatus === 3">已完成</span>
+          <span v-else-if="scope.row.orderStatus === 4">作废</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="invoicedAmount" label="操作" width="220" fixed="right">
         <template slot-scope="scope">
           <el-button type="text" @click="handleView(scope.row)">查看</el-button>
@@ -124,7 +132,7 @@
           <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
 
           <el-button
-            v-if="scope.row.orderStatus === 2"
+            v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
             type="text"
             @click="handleGenerateContract(scope.row)"
           >生成合同</el-button>
@@ -368,6 +376,7 @@ export default {
   name: '',
   data() {
     return {
+      selectedRows: [], // 当前勾选的行
       // 当前激活的tab
       activeTab: 'all',
       projectDialogVisible: false,
@@ -431,28 +440,7 @@ export default {
         { label: '业务员B', value: '业务员B' },
         { label: '业务员C', value: '业务员C' }
       ],
-      tableData: [
-        {
-          businessId: 'XS20250612001',
-          customerName: '北京建工集团',
-          deptName: '本方单位A',
-          orderCreatorDeptName: '华东销售事业部',
-          orderCreatorName: '业务员A',
-          projectName: '上海虹桥枢纽扩建工程',
-          totalOrderQuantity: 1680,
-          totalOrderWeight: 42.5,
-          totalOrderAmount1: 3187500,
-          deliveryWeight: 38.2,
-          unDeliveryWeight: 4.3,
-          totalSettledWeight: 35.8,
-          invoicedAmount: 2864000,
-          totalSettledAmount: 2685000,
-          unInvoiceAmount: 179000,
-          orderDate: '2025-06-12',
-          isFrameworkContract: '是',
-          orderStatus: '部分发货'
-        }
-      ],
+      tableData: [],
       // 对话框及表单相关
       dialogVisible: false,
       dialogTitle: '新增销售订单',
@@ -491,6 +479,13 @@ export default {
     }
   },
   computed: {
+    // 能否做“订单完结”
+    allowFinish() {
+      return (
+        this.selectedRows.length === 1 &&
+      this.selectedRows[0].auditStatus === 2
+      )
+    },
     filteredData() {
       switch (this.activeName) {
         case 'second':// 草稿
@@ -518,16 +513,20 @@ export default {
     this.getCustomer()
     this.getProject()
     this.getCompanyList()
+    this.getTotal()
   },
   mounted() {
     console.log('filteredData :>> ', this.filteredData)
     console.log('11111 :>> ', this.tableData)
   },
   methods: {
+    handleSelectionChange(val) {
+      this.selectedRows = val
+    },
     // 审核跳转到查看详情页
     handleView(row) {
       if (this.activeName === 'third') {
-        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.orderSerialNo }})
+        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
       } else {
         this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.orderSerialNo }})
       }
@@ -571,8 +570,9 @@ export default {
     },
     // 搜索功能
     getList() {
-      console.log('this.searchForm', this.searchForm)
-      console.log('this.activeTab :>> ', this.activeTab)
+      // 1. 清空旧条件
+      this.searchForm.orderStatus = null
+      this.searchForm.auditStatus = null
       switch (this.activeTab) {
         case 'second': // 草稿
           this.searchForm.orderStatus = 0
@@ -595,8 +595,13 @@ export default {
         default: // 全部
           break
       }
+      const params = {
+        ...this.searchForm,
+        beginTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[0] : null,
+        endTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[1] : null
+      }
       // 这里可以添加搜索逻辑
-      listSalesOrder(this.searchForm).then(res => {
+      listSalesOrder(params).then(res => {
         console.log('res', res)
         if (res.code === 200) {
           this.tableData = res.rows
@@ -606,8 +611,40 @@ export default {
     },
     // 获取订单列表也库存统计
     getTotal() {
+      // 1. 清空旧条件
+      this.searchForm.orderStatus = null
+      this.searchForm.auditStatus = null
+      switch (this.activeTab) {
+        case 'second': // 草稿
+          this.searchForm.orderStatus = 0
+          break
+        case 'third': // 待审核
+          this.searchForm.auditStatus = 1
+          break
+        case 'fourth': // 执行中
+          this.searchForm.orderStatus = 2
+          break
+        case 'five': // 已完结
+          this.searchForm.orderStatus = 3
+          break
+        case 'six': // 审核驳回
+          this.searchForm.auditStatus = 3
+          break
+        case 'seven': // 作废
+          this.searchForm.orderStatus = 4
+          break
+        default: // 全部
+          break
+      }
+      const params = {
+        ...this.searchForm,
+        beginTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[0] : null,
+        endTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[1] : null
+      }
+
       // 这里可以添加搜索逻辑
-      finance(this.searchForm).then(res => {
+      finance(params).then(res => {
+        console.log('财务统计res :>> ', this.searchForm)
         if (res.code === 200) {
         //  res里包含的各项统计数据
           const data = res.data
@@ -700,37 +737,33 @@ export default {
       this.activeTab = tab.name
       this.searchForm.pageNum = 1
       this.getList()
+      this.getTotal()
     },
     // 订单作废
     handleCancel() {
-      // 获取选中的行数据
-      const selectedRows = this.$refs.table.getSelection()
       // 检查是否有选中行
-      if (!selectedRows || selectedRows.length === 0) {
-        this.$message.warning('请先选择要作废的订单')
+      if (this.selectedRows.length !== 1) {
+        this.$message.warning('只能选中 1 条数据')
         return
       }
+      const row = this.selectedRows[0]
       // 确认对话框
-      this.$confirm(`确定要作废选中的${selectedRows.length}个订单吗？`, '订单作废', {
+      this.$confirm(`确定作废销售单 ${row.orderSerialNo} 吗？`, '订单作废', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        const orderIds = selectedRows.map(row => row.id)
         // 修改订单状态执行中
         const params = {
-          id: orderIds,
+          id: row.id,
           auditStatus: 4,
           orderStatus: 4
         }
-        console.log('params :>> ', params)
         updateSalesOrder(params).then(res => {
-          console.log('API响应:', res)
           if (res.code === 200) {
             this.$message.success('订单作废成功')
             this.getList() // 刷新列表
-          } else {
-            this.$message.error('订单作废失败')
+            this.$refs.multipleTable.clearSelection()
           }
         }).catch(error => {
           console.error('请求错误:', error)
@@ -742,7 +775,31 @@ export default {
     },
     // 订单完结
     handleFinish() {
-      this.$message.info('订单完结功能待实现')
+      if (!this.allowFinish) {
+        this.$message.warning('请选择一条“已审核通过”的订单')
+        return
+      }
+      if (this.selectedRows.length !== 1) {
+        this.$message.warning('只能选中 1 条数据')
+        return
+      }
+      const row = this.selectedRows[0]
+      this.$confirm(`确定完结销售单 ${row.orderSerialNo} 吗？`, '订单完结', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        return updateSalesOrder({
+          id: row.id,
+          orderStatus: 3
+        })
+      }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('完结成功')
+          this.getList()
+          this.$refs.multipleTable.clearSelection()
+        }
+      }).catch(() => {})
     },
     // 新增销售订单
     handleAdd() {

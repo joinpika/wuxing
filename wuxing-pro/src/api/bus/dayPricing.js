@@ -42,3 +42,11 @@ export function delDayPricing(id) {
     method: 'delete'
   })
 }
+
+// 获取采购收货查询条件
+export function listReceiveRegion() {
+  return request({
+    url: '/bus/dayPricing/receiveRegionList',
+    method: 'get'
+  })
+}

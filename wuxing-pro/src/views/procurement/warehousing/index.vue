@@ -1,148 +1,149 @@
 <template>
   <div class="container">
     <!-- 搜索区域 -->
-      <div class="form-head mb-10">
-    <el-form
-      ref="queryForm"
-      :model="queryParams"
-      :inline="true"
-      :label-width="labelWidth"
-    >
-      <el-form-item label="采购入库编号" prop="inboundNo">
-        <el-input
-          v-model="queryParams.inboundNo"
-          placeholder="请输入采购入库编号"
-          clearable
-          size="small"
-          class="form-input"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="本方公司" prop="deptId">
-        <el-select
-          v-model="queryParams.deptId"
-          placeholder="请选择本方公司"
-          clearable
-          size="small"
-         class="form-input"
-        >
-          <el-option
-            v-for="item in deptOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+    <div class="form-head mb-10">
+      <el-form
+        ref="queryForm"
+        :model="queryParams"
+        :inline="true"
+        :label-width="labelWidth"
+      >
+        <el-form-item label="采购入库编号" prop="inboundNo">
+          <el-input
+            v-model="queryParams.inboundNo"
+            placeholder="请输入采购入库编号"
+            clearable
+            size="small"
+            class="form-input"
+            @keyup.enter.native="handleQuery"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="供应商名称" prop="supplierId">
-        <el-select
-          v-model="queryParams.supplierId"
-          placeholder="请选择供应商"
-          clearable
-          size="small"
-         class="form-input"
-        >
-          <el-option
-            v-for="item in supplierOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+        </el-form-item>
+        <el-form-item label="本方公司" prop="deptId">
+          <el-select
+            v-model="queryParams.deptId"
+            placeholder="请选择本方公司"
+            clearable
+            size="small"
+            class="form-input"
+          >
+            <el-option
+              v-for="item in deptOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="供应商名称" prop="supplierId">
+          <el-select
+            v-model="queryParams.supplierId"
+            placeholder="请选择供应商"
+            clearable
+            size="small"
+            class="form-input"
+          >
+            <el-option
+              v-for="item in supplierOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="入库时间" prop="warehousingTime">
+          <el-date-picker
+            v-model="dateRange"
+            size="small"
+            class="form-input"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="入库时间" prop="warehousingTime">
-        <el-date-picker
-          v-model="dateRange"
-          size="small"
-         class="form-input"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
-      <el-form-item label=" ">
-        <el-button
-          type="primary"
-          icon="el-icon-search"
-          size="small"
-          @click="handleQuery"
-        >搜索</el-button>
-        <el-button
-          icon="el-icon-refresh"
-          size="small"
-          @click="resetQuery"
-        >重置</el-button>
-      </el-form-item>
-    </el-form>
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button
+            type="primary"
+            icon="el-icon-search"
+            size="small"
+            @click="handleQuery"
+          >搜索</el-button>
+          <el-button
+            icon="el-icon-refresh"
+            size="small"
+            @click="resetQuery"
+          >重置</el-button>
+        </el-form-item>
+      </el-form>
     </div>
 
     <!-- 操作按钮 -->
- <div class="form-function">
-        <el-button
-          v-hasPermi="['procurement:warehousing:add']"
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-        >新增入库</el-button>
- </div>
+    <div class="form-function">
+      <el-button
+        v-hasPermi="['procurement:warehousing:add']"
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        size="mini"
+        @click="handleAdd"
+      >新增入库</el-button>
+    </div>
 
     <!-- 数据表格 -->
-     <div class="form-table">
-    <el-table
-      v-loading="loading"
-      :data="warehousingList"
-      @selection-change="handleSelectionChange"
-   :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" />
-      <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
-      <el-table-column label="供应商" align="center" prop="supplierName" />
-      <el-table-column
-        label="入库件数"
-        align="center"
-        prop="totalQuantity"
-      />
-      <el-table-column
-        label="入库重量"
-        align="center"
-        prop="totalWeight"
-      />
-      <el-table-column label="入库总金额" align="center" prop="totalAmount" />
-      <el-table-column label="创建人" align="center" prop="createBy" />
-      <el-table-column label="入库时间" align="center" prop="inboundDate">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="操作"
-        align="center"
-        class-name="small-padding fixed-width"
-        fixed="right"
+    <div class="form-table">
+      <el-table
+        v-loading="loading"
+        :data="warehousingList"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
       >
-        <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['procurement:warehousing:query']"
-            size="mini"
-            type="text"
-            icon="el-icon-view"
-            @click="handleView(scope.row)"
-          >查看明细</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
+        <el-table-column label="供应商" align="center" prop="supplierName" />
+        <el-table-column
+          label="入库件数"
+          align="center"
+          prop="totalQuantity"
+        />
+        <el-table-column
+          label="入库重量"
+          align="center"
+          prop="totalWeight"
+        />
+        <el-table-column label="入库总金额" align="center" prop="totalAmount" />
+        <el-table-column label="创建人" align="center" prop="createBy" />
+        <el-table-column label="入库时间" align="center" prop="inboundDate">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
+          fixed="right"
+        >
+          <template slot-scope="scope">
+            <el-button
+              v-hasPermi="['procurement:warehousing:query']"
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              @click="handleView(scope.row)"
+            >查看明细</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 新增入库抽屉 -->

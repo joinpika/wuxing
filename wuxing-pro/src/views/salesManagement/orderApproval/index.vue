@@ -85,55 +85,56 @@
           <span class="label">开单人：</span>
           <span class="value">{{ detailData.orderCreatorName }}</span>
         </div>
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">开单日期：</span>
-            <span class="value">{{ detailData.orderDate }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">运费结算路线：</span>
-            <span class="value">{{ detailData.freightSettlementRoute }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">是否有框架合同：</span>
-            <span class="value">{{ detailData.isFrameworkContract }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">框架合同：</span>
-            <span class="value">{{ detailData.contractId }}</span>
-          </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item">
+          <span class="label">开单日期：</span>
+          <span class="value">{{ detailData.orderDate }}</span>
         </div>
-
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">收货地址：</span>
-            <span class="value">{{ detailData.shippingAddress }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">发货要求：</span>
-            <span class="value">{{ detailData.deliveryRequirements }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">备注：</span>
-            <span class="value">{{ detailData.orderNotes }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">是否需要开票：</span>
-            <span class="value">{{ detailData.needInvoice }}</span>
-          </div>
+        <div class="detail-item">
+          <span class="label">运费结算路线：</span>
+          <span class="value">{{ detailData.freightSettlementRoute }}</span>
         </div>
+        <div class="detail-item">
+          <span class="label">是否有框架合同：</span>
+          <span class="value">{{ detailData.isFrameworkContract }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">框架合同：</span>
+          <span class="value">{{ detailData.contractNo }}</span>
+        </div>
+      </div>
 
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">担保人：</span>
-            <span class="value">{{ detailData.guarantorName }}</span>
-          </div>
+      <div class="detail-row">
+        <div class="detail-item">
+          <span class="label">收货地址：</span>
+          <span class="value">{{ detailData.shippingAddress }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">发货要求：</span>
+          <span class="value">{{ detailData.deliveryRequirements }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">备注：</span>
+          <span class="value">{{ detailData.orderNotes }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">是否需要开票：</span>
+          <span class="value">{{ detailData.needInvoice }}</span>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-item">
+          <span class="label">担保人：</span>
+          <span class="value">{{ detailData.guarantorName }}</span>
         </div>
         <div class="detail-item">
           <span class="label">附件：</span>
           <a href="#" class="file-link">补充协议补充协议补充.pdf</a>
         </div>
       </div>
+
       <div class="detail-row">
         <div class="detail-item">
           <span class="label">销售加价规则：</span>
@@ -328,7 +329,7 @@ export default {
     // 获取销售订单明细
     async getOrderDetail(salesOrderId) {
       console.log('获取订单详情')
-      const params = { orderSerialNo: salesOrderId }
+      const params = { id: salesOrderId }
       const res = await listSalesOrder(params)
       // 处理返回的数据
       const data = res.rows[0]
@@ -355,15 +356,15 @@ export default {
 
       }
       this.financialSummary = {
-        orderNoDeliveryAmount: finance.orderNoDeliveryAmount, // 已下单未发货
-        deliveryNoSettledAmount: finance.deliveryNoSettledAmount, // 已发货未结算
-        settledAmount: finance.settledAmount, // 已结算
-        invoicedAmount: finance.invoicedAmount, // 已开发票
-        unInvoicedAmount: finance.unInvoicedAmount, // 未开票
-        receivedAmount: finance.receivedAmount, // 已收款
-        shouldReceiveAmount: finance.shouldReceiveAmount, // 应收款
-        accountPeriod: financeTerm.accountPeriod, // 账期
-        financingLimit: financeTerm.financingLimit// 额度
+        orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
+        deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算
+        settledAmount: finance.settledAmount || 0, // 已结算
+        invoicedAmount: finance.invoicedAmount || 0, // 已开发票
+        unInvoicedAmount: finance.unInvoicedAmount || 0, // 未开票
+        receivedAmount: finance.receivedAmount || 0, // 已收款
+        shouldReceiveAmount: finance.shouldReceiveAmount || 0, // 应收款
+        accountPeriod: financeTerm.accountPeriod || 0, // 账期
+        financingLimit: financeTerm.financingLimit || 0// 额度
       }
       this.detailData = {
         orderSerialNo: data.orderSerialNo, // 销售流水号
@@ -373,7 +374,7 @@ export default {
         orderDate: data.orderDate, // 开单日期
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
-        contractId: data.contractId, // 框架合同
+        contractNo: data.contractNo, // 框架合同
         shippingAddress: data.shippingAddress, // 收货地址
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注

@@ -95,7 +95,9 @@
           />
         </el-form-item>
         <el-form-item label="收货区域：">
-          <el-input v-model="searchForm.receiveRegion" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input">
+            <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="发货要求：">
           <el-input
@@ -118,7 +120,7 @@
             <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="选择合同：">
+        <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：">
           <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input">
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -451,6 +453,7 @@ import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameB
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
+import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
@@ -596,6 +599,7 @@ export default {
       chooseCompanyName: '',
       totalSteel: 0,
       steelWareHouseList: [],
+      areaPlace: [],
       // 查询参数
       queryParamsSteel: {
         pageNum: 1,
@@ -620,7 +624,6 @@ export default {
   created() {
     // 回显
     this.searchForm.invoicePerson = this.loginUserId
-    console.log('【回显后 searchForm.invoicePerson】', this.searchForm.invoicePerson)
 
     this.getCustomer()
     this.getCompanyList()
@@ -633,14 +636,24 @@ export default {
     this.getlistProductType()
     this.getList()
     this.getSteelList()
-    console.log(this.generateRandomString5(), '======随机字符串')
-    // console.log('pinyin :>> ', pinyin(this.userName, { pattern: 'first', separator: '' }).toUpperCase())
+    this.getRegion()
   },
   mounted() {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
-  // 添加删除方法
+  // 获取收获区域
+    getRegion() {
+      listReceiveRegion().then(response => {
+        this.areaPlace = response.data.map(item => {
+          return {
+            label: item,
+            value: item
+          }
+        })
+      })
+    },
+    // 添加删除方法
     handleDelete(row) {
       this.$confirm('确定要删除该项吗？', '提示', {
         confirmButtonText: '确定',
@@ -668,7 +681,6 @@ export default {
           ...item,
           Unproduced: item.plannedWeight - item.actualWeight
         }))
-        console.log('this.steelWareHouseList :>> ', this.steelWareHouseList)
         this.totalSteel = response.total
       })
       // this.getSteelStatistics()
@@ -704,6 +716,7 @@ export default {
           orderNotes: this.searchForm.orderRemark, // 订单备注
           isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
           contractId: this.searchForm.contractId || null, // 合同ID（可选）
+          contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
           needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
           guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
           guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
@@ -777,7 +790,6 @@ export default {
     // 获取产品品种
     getlistProductType() {
       listProductType().then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           this.productTypeList = res.data.map(item => ({
             label: item,
@@ -818,9 +830,7 @@ export default {
     },
     // 根据本方公司获取部门信息
     getDeptByCompanyId(companyId) {
-      console.log('companyId :>> ', companyId)
       this.chooseCompanyName = this.companyOptions.find(item => item.deptId === companyId)?.deptName || ''
-      console.log('this.chooseCompanyName :>> ', this.chooseCompanyName)
       listDeptByCompanyId(companyId).then(res => {
         if (res.code === 200) {
           this.departmentOptions = res.data
@@ -831,7 +841,6 @@ export default {
     getCustomer() {
       // 这里可以添加搜索逻辑
       listCustomerAll().then(res => {
-        console.log('获取客户信息 :>> ', res)
         if (res.code === 200) {
           this.customerNameOptions = res.rows.map(item => ({
             label: item.customerName,
@@ -932,17 +941,14 @@ export default {
     // 获取自有库数据
     getList() {
       listWarehouseSnapshot(this.searchFormData).then(res => {
-        console.log('自有库存数据 :>> ', res)
         if (res.code === 200) {
           this.ownInventory = res.rows
-          console.log('this.ownInventory :>> ', this.ownInventory)
           this.total = res.total
         }
       })
     },
     // 自有库存选择变化回调
     handleOwnedSelectionChange(selection) {
-      console.log('selection :>> ', selection)
       this.selectedOwnedRows = selection || []
     },
     // 将已选自有库存加入新增库存物资信息表格
@@ -962,7 +968,6 @@ export default {
           'receiveRegion': this.searchForm.receiveRegion, // 收货区域
           'steelMillId': row.steelMillId// 钢厂id
         }
-        console.log('获取产品销售价格参数 :>> ', params)
         const salesData = await this.getProductSales(params)
         const newRow = JSON.parse(JSON.stringify(row))
         // 深拷贝一份，避免引用同一对象
@@ -982,7 +987,6 @@ export default {
       // if (toAdd.length > 0) {
       //   // 将新项追加到表格顶部（可改为 push）
       //   this.addedItems = toAdd.concat(this.addedItems)
-      //   console.log('addedItems :>> ', this.addedItems)
       //   this.$message.success(`${toAdd.length} 项已加入订单`)
       // } else {
       //   this.$message.info('所选项已存在于新增列表中')
@@ -1001,7 +1005,6 @@ export default {
     // 获取产品销售价格，根据客户id、材质、收获区域
     getProductSales(params) {
       return getProductSalesPrice(params).then(res => {
-        console.log('产品销售价格 :>> ', res)
         if (res.code === 200) {
           // 处理返回的数据
           const datas = {
@@ -1041,10 +1044,8 @@ export default {
         this.salesmanOptions = []
         return
       }
-      console.log('项目id :>> ', projectId)
 
       getProjectLibrary(projectId).then(res => {
-        console.log('业务员 :>> ', res)
         // 获取业务员数组
         if (res.code === 200) {
           const ddUserIds = [
@@ -1053,7 +1054,6 @@ export default {
             res.data.deputyEmp3Id,
             res.data.projectMainEmpId
           ].filter(Boolean) // 去掉 null / undefined / 空字符串
-          console.log('ddUserIds :>> ', ddUserIds)
           this.getUserNamesByIds(ddUserIds)
         }
       })
@@ -1062,17 +1062,14 @@ export default {
     // 根据用户ids获取用户名
     getUserNamesByIds(ddUserIds) {
       listUserNameByIds({ ddUserIds: ddUserIds }).then(res => {
-        console.log('获取业务员数组res :>> ', res)
         if (res.code === 200) {
           // 获取业务员数组
           this.salesmanOptions = res.data.map(item => ({
             label: item.nickName,
             value: item.userId
           }))
-          console.log('this.salesmanOptions :>> ', this.salesmanOptions)
 
           this.salesmanNames = res.data.map(item => item.nickName).join(',')
-          console.log('业务员名称拼接结果:', this.salesmanNames)
         }
       })
     },
@@ -1111,9 +1108,7 @@ export default {
       const params = this.buildOrderBase()
       params.order.orderStatus = 0
       params.order.auditStatus = 0
-      console.log('保存为草稿params :>> ', params)
       addSalesOrder(params).then(res => {
-        console.log('保存草稿res :>> ', res)
         if (res.code === 200) {
           this.$message.success('销售订单草稿保存成功')
           this.$router.push({ path: '/salesManagement/orderList' })
@@ -1135,6 +1130,10 @@ export default {
     },
     /* 2. 框架合同切换回调 */
     onFrameContractChange(value) {
+      if (value === '0') {
+        this.contractOptions = []
+        return
+      }
       const customerId = this.searchForm.customerId
       if (!customerId) {
         this.$message.warning('请先选择客户')
@@ -1151,7 +1150,6 @@ export default {
           customerId: this.searchForm.customerId,
           deptId: this.searchForm.ownCompanyId
         }
-        console.log('框架合同params :>> ', params)
         this.loadFrameContract(params)
       }
     },
@@ -1160,7 +1158,6 @@ export default {
     loadFrameContract(params) {
       listFrameContract(params).then(res => {
       // listFrameContract().then(res => {
-        console.log('框架合同object :>> ', res)
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
             label: item.contractNo,
@@ -1205,10 +1202,8 @@ export default {
 
       const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
       const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
-      console.log('seriaUserName :>> ', seriaUserName)
-      console.log('pinyin :>> ', pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase())
+
       this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
-      console.log('this.searchForm.serialNo :>> ', this.searchForm.serialNo)
     },
 
     // 检查负库存
@@ -1244,11 +1239,9 @@ export default {
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       const params = this.buildOrderBase()
-      console.log('新增params :>> ', params)
       params.order.orderStatus = 1
       params.order.auditStatus = 1
       addSalesOrder(params).then(res => {
-        console.log('保存草稿res :>> ', res)
         if (res.code === 200) {
           this.$message.success('销售订单已下单成功')
           this.$router.push({ path: '/salesManagement/orderList' })
