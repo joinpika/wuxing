@@ -91,7 +91,7 @@ import { listSalesmanCommissionRegist, addSalesmanCommissionRegist } from "@/api
 import { listSalesmanCommissionRegistDetail, salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
 import { listSalesmanByName } from '@/api/bus/index.js'
 export default {
-  name: 'CommissionRegistration',
+  name: "CommissionRegistration",
   components: {
     AddCommissionRegDialog,
   },
@@ -135,10 +135,16 @@ export default {
         children: "children",
         label: "label"
       },
+      // 用户选项数据
+      userOptions: [],
+      // 公司选项数据
+      companyOptions: [],
     };
   },
   created() {
     this.getList();
+    this.getUserOptions();
+    this.getCompanyOptions();
   },
   methods: {
     /** 查询提成登记列表 */
@@ -151,9 +157,9 @@ export default {
           this.total = res.total;
           this.loading = false;
         })
-        .catch(error => {
-          console.error('获取提成登记列表失败:', error);
-          this.$message.error('获取提成登记列表失败');
+        .catch((error) => {
+          console.error("获取提成登记列表失败:", error);
+          this.$message.error("获取提成登记列表失败");
           this.loading = false;
         });
     },
@@ -201,7 +207,7 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm');
+      this.resetForm("queryForm");
       this.handleQuery();
     },
     /** 发起业务员提成 */
@@ -243,9 +249,9 @@ export default {
           // this.$refs.openAddCommissionDialog.dialogVisible = true;
           // this.$refs.openAddCommissionDialog.commissionData = res.rows || [];
         })
-        .catch(error => {
-          console.error('获取提成登记明细失败:', error);
-          this.$message.error('获取提成登记明细失败');
+        .catch((error) => {
+          console.error("获取提成登记明细失败:", error);
+          this.$message.error("获取提成登记明细失败");
         });
     },
     /** 确认提交提成登记 */

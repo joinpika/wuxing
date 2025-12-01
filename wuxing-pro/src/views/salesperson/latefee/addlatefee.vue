@@ -154,6 +154,8 @@ export default {
       dialogVisible: false,
       ourCompanyOptions: [],
       customerOptions: [],
+      userOptions: [],
+      deptOptions: [],
       form: {
         deptId: null,
         companyId: null,
