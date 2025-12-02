@@ -1,159 +1,159 @@
 <template>
   <div class="container">
     <div class="padding-form mb-10">
-    <el-tabs v-model="activeName" @tab-click="handleClick">
-      <el-tab-pane label="全部" name="first" />
-      <el-tab-pane label="草稿" name="second" />
-      <el-tab-pane label="待审核" name="third" />
-      <el-tab-pane label="执行中" name="fourth" />
-      <el-tab-pane label="已完结" name="five" />
-      <el-tab-pane label="审核驳回" name="six" />
-      <el-tab-pane label="作废" name="seven" />
-    </el-tabs>
-    <!-- 草稿页隐藏统计卡片 -->
-    <div v-if="activeName !== 'second' && activeName !== 'third' && activeName !== 'six' && activeName !== 'seven'" class="mt-20 card-list">
-      <div v-for="(item, index) in feeGroup" :key="index">
-        <el-card shadow="hover" class="card-font">
-          <div class="font-gray mb-10">{{ item.name }}</div>
-          <div class="font-blue">{{ item.num }}</div>
-        </el-card>
+      <el-tabs v-model="activeName" @tab-click="handleClick">
+        <el-tab-pane label="全部" name="first" />
+        <el-tab-pane label="草稿" name="second" />
+        <el-tab-pane label="待审核" name="third" />
+        <el-tab-pane label="执行中" name="fourth" />
+        <el-tab-pane label="已完结" name="five" />
+        <el-tab-pane label="审核驳回" name="six" />
+        <el-tab-pane label="作废" name="seven" />
+      </el-tabs>
+      <!-- 草稿页隐藏统计卡片 -->
+      <div v-if="activeName !== 'second' && activeName !== 'third' && activeName !== 'six' && activeName !== 'seven'" class="mt-20 card-list">
+        <div v-for="(item, index) in feeGroup" :key="index">
+          <el-card shadow="hover" class="card-font">
+            <div class="font-gray mb-10">{{ item.name }}</div>
+            <div class="font-blue">{{ item.num }}</div>
+          </el-card>
+        </div>
       </div>
-    </div>
-    <div class="search-section">
-      <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
-        <el-form-item label="销售单号：">
-          <el-input v-model="searchForm.orderSerialNo" placeholder="请输入" class="form-input" />
-        </el-form-item>
-        <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="本方单位：">
-          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="项目名称">
-          <el-select
-            v-model="searchForm.projectName"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loading"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.id"
-              :label="item.projectName"
-              :value="item.id"
+      <div class="search-section">
+        <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
+          <el-form-item label="销售单号：">
+            <el-input v-model="searchForm.orderSerialNo" placeholder="请输入" class="form-input" />
+          </el-form-item>
+          <el-form-item label="客户名称：">
+            <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+              <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="本方单位：">
+            <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input">
+              <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="项目名称">
+            <el-select
+              v-model="searchForm.projectName"
+              placeholder="请输入查询"
+              class="form-input"
+              clearable
+              filterable
+              :remote="true"
+              :remote-method="remoteMethod"
+              :loading="loading"
+            >
+              <el-option
+                v-for="item in projectOptions"
+                :key="item.id"
+                :label="item.projectName"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="开单日期：">
+            <el-date-picker
+              v-model="searchForm.orderDate"
+              type="daterange"
+              value-format="yyyy-MM-dd"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              class="form-input"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开单日期：">
-          <el-date-picker
-            v-model="searchForm.orderDate"
-            type="daterange"
-            value-format="yyyy-MM-dd"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="form-input"
-          />
-        </el-form-item>
-        <el-form-item label="业务员：">
-          <!-- <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
+          </el-form-item>
+          <el-form-item label="业务员：">
+            <!-- <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
             <el-option v-for="item in salesmanList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select> -->
-          <el-input v-model="searchForm.empName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
-        </el-form-item>
-        <el-form-item label=" ">
-          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-       </div>
+            <el-input v-model="searchForm.empName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+          </el-form-item>
+          <el-form-item label=" ">
+            <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+            <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
     </div>
     <div class="form-function">
       <!-- 草稿页仅显示导出按钮 -->
       <template v-if="activeName === 'second'|| activeName === 'third'|| activeName === 'six'|| activeName === 'seven'">
-        <el-button type="primary" @click="handleExport" class="form-btn" icon="el-icon-download" mini plain>导出</el-button>
+        <el-button type="primary" class="form-btn" icon="el-icon-download" mini plain @click="handleExport">导出</el-button>
       </template>
       <template v-else>
-        <el-button type="primary" @click="handleAdd" icon="el-icon-plus" mini plain>新增销售订单</el-button>
-        <el-button type="primary" @click="handleExport" icon="el-icon-download" mini plain class="form-btn">导出</el-button>
-        <el-button type="primary" icon='el-icon-data-line':disabled="selectedRows.length !== 1" @click="handleCancel" mini plain>订单作废</el-button>
-        <el-button type="primary" icon='el-icon-data-board' :disabled="!allowFinish" @click="handleFinish" mini plain>订单完结</el-button>
+        <el-button type="primary" icon="el-icon-plus" mini plain @click="handleAdd">新增销售订单</el-button>
+        <el-button type="primary" icon="el-icon-download" mini plain class="form-btn" @click="handleExport">导出</el-button>
+        <el-button type="primary" icon="el-icon-data-line":disabled="selectedRows.length !== 1" mini plain @click="handleCancel">订单作废</el-button>
+        <el-button type="primary" icon="el-icon-data-board" :disabled="!allowFinish" mini plain @click="handleFinish">订单完结</el-button>
       </template>
     </div>
-        <div class="form-table">
-    <el-table ref="multipleTable" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-      <el-table-column type="selection" width="55" />
-      <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
-      <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
-      <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
-      <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
-      <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
-      <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
-      <el-table-column prop="totalOrderAmount" label="销售订单总金额" width="120" align="center" />
-      <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
-      <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
-      <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
-      <el-table-column prop="totalSettledAmount" label="结算总金额" width="120" align="center" />
-      <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
-      <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
-      <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
-      <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />
-      <el-table-column prop="empName" label="业务员" width="120" align="center" />
-      <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
-      <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center">
-        <template slot-scope="scope">
-          <span v-if="scope.row.isFrameworkContract === 1">是</span>
-          <span v-else>否</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
-      <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
-        <template slot-scope="scope">
-          <span v-if="scope.row.orderStatus === 0">草稿</span>
-          <span v-else-if="scope.row.orderStatus === 1">待审核</span>
-          <span v-else-if="scope.row.orderStatus === 2">发货中</span>
-          <span v-else-if="scope.row.orderStatus === 3">已完成</span>
-          <span v-else-if="scope.row.orderStatus === 4">作废</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
-        <template slot-scope="scope">
-          <el-button type="text" @click="handleView(scope.row)">查看</el-button>
-          <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
-          <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
+    <div class="form-table">
+      <el-table ref="multipleTable" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" />
+        <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
+        <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
+        <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
+        <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
+        <el-table-column prop="totalOrderAmount" label="销售订单总金额" width="120" align="center" />
+        <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
+        <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
+        <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
+        <el-table-column prop="totalSettledAmount" label="结算总金额" width="120" align="center" />
+        <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
+        <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
+        <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
+        <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />
+        <el-table-column prop="empName" label="业务员" width="120" align="center" />
+        <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
+        <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center">
+          <template slot-scope="scope">
+            <span v-if="scope.row.isFrameworkContract === 1">是</span>
+            <span v-else>否</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
+        <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
+          <template slot-scope="scope">
+            <span v-if="scope.row.orderStatus === 0">草稿</span>
+            <span v-else-if="scope.row.orderStatus === 1">待审核</span>
+            <span v-else-if="scope.row.orderStatus === 2">发货中</span>
+            <span v-else-if="scope.row.orderStatus === 3">已完成</span>
+            <span v-else-if="scope.row.orderStatus === 4">作废</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
+          <template slot-scope="scope">
+            <el-button type="text" @click="handleView(scope.row)">查看</el-button>
+            <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
+            <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
 
-          <el-button
-            v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
-            type="text"
-            @click="handleGenerateContract(scope.row)"
-          >生成合同</el-button>
-          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handlePurchase(scope.row)">转采购</el-button>
-          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleDelivery(scope.row)">发货</el-button>
-          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleSettlement(scope.row)">结算</el-button>
-          <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleInvoice(scope.row)">开票</el-button>
+            <el-button
+              v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
+              type="text"
+              @click="handleGenerateContract(scope.row)"
+            >生成合同</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handlePurchase(scope.row)">转采购</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleDelivery(scope.row)">发货</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleSettlement(scope.row)">结算</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleInvoice(scope.row)">开票</el-button>
 
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="text-right mt-10">
-      <el-pagination
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="total"
-        :page-size.sync="searchForm.pageSize"
-        :current-page.sync="searchForm.pageNum"
-        @size-change="handleSizeChangeAll"
-        @current-change="handleCurrentChangeAll"
-      />
-    </div>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChangeAll"
+          @current-change="handleCurrentChangeAll"
+        />
+      </div>
     </div>
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="65%" :before-close="handleClose">
@@ -907,7 +907,6 @@ export default {
   font-size: 13px;
   height:40px;
 }
-
 
 .font-blue {
   color: #409eff;

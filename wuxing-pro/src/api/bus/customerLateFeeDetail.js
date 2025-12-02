@@ -9,6 +9,15 @@ export function listCustomerLateFeeDetail(query) {
   })
 }
 
+// 根据客户公司与本方公司查询  审核通过未开票的客户滞纳金明细列表
+export function listCustomerLateFeeDetails(query) {
+  return request({
+    url: '/bus/customerLateFeeDetail/unregistered',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询客户滞纳金明细详细
 export function getCustomerLateFeeDetail(id) {
   return request({

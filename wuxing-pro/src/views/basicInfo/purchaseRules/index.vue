@@ -70,22 +70,72 @@
             <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
-        <el-table-column prop="discountRate" label="下浮" align="center" />
-        <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center" />
+        <el-table-column prop="discountRate" label="下浮" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.discountRate }}</span>
+            <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.purchaseMarkupAmount }}</span>
+            <el-input v-else v-model="scope.row.purchaseMarkupAmount" placeholder="请输入" />
+          </template>
+        </el-table-column>
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
             <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="shippingSubsidy" label="运补" align="center" />
-        <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
-        <el-table-column prop="monthlyRebate" label="月返" align="center" />
-        <el-table-column prop="quarterlyRebate" label="季度返" align="center" />
-        <el-table-column prop="yearlyRebate" label="年返" align="center" />
-        <el-table-column prop="otherAllowance1" label="其他" align="center" />
-        <el-table-column prop="otherAllowance2" label="其他1" align="center" />
-        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" />
+        <el-table-column prop="shippingSubsidy" label="运补" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.shippingSubsidy }}</span>
+            <el-input v-else v-model="scope.row.shippingSubsidy" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="tenDaySubsidy" label="旬补差" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.tenDaySubsidy }}</span>
+            <el-input v-else v-model="scope.row.tenDaySubsidy" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="monthlyRebate" label="月返" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.monthlyRebate }}</span>
+            <el-input v-else v-model="scope.row.monthlyRebate" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="quarterlyRebate" label="季度返" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.quarterlyRebate }}</span>
+            <el-input v-else v-model="scope.row.quarterlyRebate" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="yearlyRebate" label="年返" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.yearlyRebate }}</span>
+            <el-input v-else v-model="scope.row.yearlyRebate" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="otherAllowance1" label="其他" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.otherAllowance1 }}</span>
+            <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="otherAllowance2" label="其他1" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.otherAllowance2 }}</span>
+            <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.totalMarkup }}</span>
+            <el-input v-else v-model="scope.row.totalMarkup" placeholder="请输入" />
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="300" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button

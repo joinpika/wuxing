@@ -506,7 +506,7 @@
         <el-tab-pane label="客户滞纳金" name="seven">
           <div class="bars">
             <div class="top-bar">
-              <span class="rule-txt">客户计息规则：按月计息，利率 5%</span>
+              <span class="rule-txt">客户计息规则：{{ interestRuleText(interest.interestRuleType) }}计息，利率 {{ interest.interestRuleType }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -537,29 +537,29 @@
                 </template>
               </el-table-column>
               <el-table-column prop="createByName" align="center" label="创建人" width="180" />
-              <el-table-column prop="createdTime" align="center" label="创建时间" width="180" />
-              <el-table-column prop="settleId" align="center" label="审批人" width="180" />
-              <el-table-column prop="settleId" align="center" label="审批时间" width="180" />
+              <el-table-column prop="createTime" align="center" label="创建时间" width="180" />
+              <el-table-column prop="auditorName" align="center" label="审批人" width="180" />
+              <el-table-column prop="auditDate" align="center" label="审批时间" width="180" />
               <el-table-column label="操作" align="center" width="200" fixed="right">
                 <el-button type="text">查看</el-button>
               </el-table-column>
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table :data="recordData22" style="width: 100%" border>
-              <el-table-column prop="settleId" align="center" label="日期" />
-              <el-table-column prop="settleId" align="center" label="逾期金额" />
+            <el-table :data="customerLateFeeDetail" style="width: 100%" border>
+              <el-table-column prop="salesOrderTime" align="center" label="日期" />
+              <el-table-column prop="unpayOrderAmount" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
-              <el-table-column prop="settleId" align="center" label="规则" />
-              <el-table-column prop="settleId" align="center" label="日利率/日单价" />
-              <el-table-column prop="settleId" align="center" label="金额" />
+              <el-table-column prop="interestRuleType" align="center" label="规则" />
+              <el-table-column prop="interestRate" align="center" label="日利率/日单价" />
+              <el-table-column prop="deductionAmount" align="center" label="金额" />
             </el-table>
           </div>
         </el-tab-pane>
         <el-tab-pane label="业务员滞纳金" name="eight">
           <div class="bars">
             <div class="top-bar">
-              <span class="rule-txt">业务员计息规则：按月计息，利率 5%</span>
+              <span class="rule-txt">业务员计息规则：{{ interestRuleText(interest.empInterestRuleType) }}计息，利率  {{ interest.empInterestRate }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -570,16 +570,28 @@
             </div>
             <span class="amount-value">{{ saleFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table :data="recordData11" style="width: 100%" border>
-              <el-table-column prop="settleId" align="center" label="业务员名称" width="180" />
-              <el-table-column prop="settleId" align="center" label="审核状态" width="180" />
-              <el-table-column prop="settleId" align="center" label="滞纳金金额" width="180" />
-              <el-table-column prop="settleId" align="center" label="备注" width="180" />
-              <el-table-column prop="settleId" align="center" label="结算状态" width="180" />
-              <el-table-column prop="settleId" align="center" label="创建人" width="180" />
-              <el-table-column prop="settleId" align="center" label="创建时间" width="180" />
-              <el-table-column prop="settleId" align="center" label="审批人" width="180" />
-              <el-table-column prop="settleId" align="center" label="审批时间" width="180" />
+            <el-table :data="salespersonLateFeeDetail" style="width: 100%" border>
+              <el-table-column prop="orderDetail" align="center" label="业务员名称" width="180" />
+              <el-table-column prop="auditStatus" align="center" label="审核状态" width="180">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.auditStatus === 1">待审核</span>
+                  <span v-if="scope.row.auditStatus === 2">审核通过</span>
+                  <span v-if="scope.row.auditStatus === 3">已驳回</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="lateFee" align="center" label="滞纳金金额" width="180" />
+              <el-table-column prop="remarks" align="center" label="备注" width="180" />
+              <el-table-column prop="settleStatus" align="center" label="结算状态" width="180">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.settleStatus === 0">未结算</span>
+                  <span v-if="scope.row.settleStatus === 1">已结算</span>
+                  <span v-if="scope.row.settleStatus === 2">冻结</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="createdByName" align="center" label="创建人" width="180" />
+              <el-table-column prop="createdTime" align="center" label="创建时间" width="180" />
+              <el-table-column prop="auditorName" align="center" label="审批人" width="180" />
+              <el-table-column prop="auditDate" align="center" label="审批时间" width="180" />
               <el-table-column label="操作" align="center" width="200" fixed="right">
                 <el-button type="text">查看</el-button>
               </el-table-column>
@@ -588,7 +600,7 @@
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
             <el-table :data="salespersonLateFee" style="width: 100%" border>
               <el-table-column prop="deductionDate" align="center" label="日期" />
-              <el-table-column prop="settleId" align="center" label="逾期金额" />
+              <el-table-column prop="unpayOrderFee" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
               <el-table-column prop="empInterestRuleType" align="center" label="规则" />
               <el-table-column prop="empInterestRuleType" align="center" label="日利率/日单价" />
@@ -696,13 +708,14 @@
 import { uploadFile } from '@/api/upload.js'
 import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
+import { listCustomerLateFeeDetails } from '@/api/bus/customerLateFeeDetail.js'
 import { listSalesOrderItemHistory } from '@/api/bus/index.js'
 import { addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
-import { listSalesSettleDetail } from '@/api/bus/salesSettleDetail.js'
-import { getSalesmanLateFeeNo, listLateFeeDetail } from '@/api/bus/salesmanLateFee.js'
+import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
+import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
@@ -853,19 +866,41 @@ export default {
       customerLateFee: [],
       customerFee: '',
       saleFee: '',
-      salespersonLateFee: []
+      salespersonLateFee: [],
+      customerLateFeeDetail: [],
+      salespersonLateFeeDetail: [],
+      interest: []
     }
   },
+
   created() {
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.id)
   },
   methods: {
+
+    interestRuleText(type) {
+      const map = {
+        1: '按年',
+        2: '按月',
+        3: '按日(利率)',
+        4: '按日(单价)'
+      }
+      return map[type] || ''
+    },
+    // 获取客户计息规则
+    getCustomerInterest(id) {
+      getCustomer(id).then(res => {
+        console.log('获取客户信息 :>> ', res)
+        if (res.code === 200) {
+          this.interest = res.data || res.rows
+        }
+      })
+    },
     // 获取客户滞纳金
     getCustomerLateFee(params) {
       listUninvoiced(params).then(res => {
-        console.log('获取客户滞纳金res :>> ', res)
         if (res.code === 200) {
           this.customerLateFee = res.data
         }
@@ -875,9 +910,17 @@ export default {
 
     getCustomerLateFeeNo(id) {
       getCustomerLateFeeUnSettled(id).then(res => {
-        console.log('获取客户滞纳金res :>> ', res)
         if (res.code === 200) {
           this.customerFee = res.data
+        }
+      })
+    },
+
+    // 获取客户滞纳金明细
+    getCustomerLateFeeDetails(params) {
+      listCustomerLateFeeDetails(params).then(res => {
+        if (res.code === 200) {
+          this.customerLateFeeDetail = res.data
         }
       })
     },
@@ -885,9 +928,17 @@ export default {
     // 获取业务员滞纳金
     getSalespersonFee(params) {
       listLateFeeDetail(params).then(res => {
-        console.log('获取客户滞纳金res :>> ', res)
         if (res.code === 200) {
           this.salespersonLateFee = res.data
+        }
+      })
+    },
+
+    // 获取业务员已结算违约金额
+    getSalespersonFeeDetail(params) {
+      listSalesmanLateFee(params).then(res => {
+        if (res.code === 200) {
+          this.salespersonLateFeeDetail = res.data
         }
       })
     },
@@ -895,7 +946,6 @@ export default {
 
     getSalespersonFeeNo(id) {
       getSalesmanLateFeeNo(id).then(res => {
-        console.log('获取客户滞纳金res :>> ', res)
         if (res.code === 200) {
           this.saleFee = res.data
         }
@@ -905,14 +955,12 @@ export default {
     // 获取订单变更记录
     getOrderChange(params) {
       listSalesOrderItemHistory(params).then(res => {
-        console.log('获取订单变更记录res :>> ', res)
         if (res.code === 200) {
           this.itemHistory = res.rows
         }
       })
     },
 
-    // 1234
     handleSizeChangeContract(val) {
       this.searchFormContract.pageSize = val
       this.getOrderContract()
@@ -961,7 +1009,8 @@ export default {
     },
     // 获取结算单记录
     getSettlementData(params) {
-      listSalesSettleDetail(params).then(res => {
+      listDetailBySettleId(params).then(res => {
+      // listSalesSettleDetail(params).then(res => {
         console.log('获取结算单记录res :>> ', res)
         if (res.code === 200) {
           this.settlementData = res.rows
@@ -1275,13 +1324,17 @@ export default {
           deptId: this.headerInfo.deptId, // 订单id
           companyId: this.headerInfo.customerId// 订单id
         }
+        // 12343
+        this.getCustomerInterest(this.headerInfo.customerId)
         this.getCustomerLateFee(param)
         this.getCustomerLateFeeNo(this.id)
-      } else if (tab.name === 'eight') { // 客户违约金
+        this.getCustomerLateFeeDetails(param)
+      } else if (tab.name === 'eight') { // 业务员
         const param = {
           deptId: this.headerInfo.deptId, // 订单id
           customerId: this.headerInfo.customerId// 订单id
         }
+        this.getCustomerInterest(this.headerInfo.customerId)
         this.getSalespersonFee(param)
         this.getSalespersonFeeNo(this.id)
       } else if (tab.name === 'nine') { // 开票记录

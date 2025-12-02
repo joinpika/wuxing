@@ -67,10 +67,11 @@ export function listContractAll(customerId) {
 }
 
 // 根据客户、本方公司、 查询未绑定销售订单的 框架合同
-export function listFrameContract() {
+export function listFrameContract(query) {
   return request({
     url: '/bus/busSalesOrderContract/unboundList',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

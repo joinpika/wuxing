@@ -153,7 +153,7 @@
             </template>
           </el-table-column>
           <!-- <el-table-column prop="purchaseTotalAmount" label="采购总价" align="center" /> -->
-          <el-table-column label="采购总价" align="center">
+          <el-table-column label="采购总价" align="center" prop="purchaseTotalAmount">
             <template slot-scope="scope">
               {{ scope.row.purchaseTotalAmount }}
             </template>
@@ -323,7 +323,7 @@ export default {
         try {
           const res = await getMarkup(params)
           const markup = res.data || {}
-
+          console.log('markup :>> ', markup)
           // ✅ 合并查到的数据到当前行
           Object.assign(item, {
             referenceRegionMill: markup.referenceRegionMill ?? '',
@@ -494,7 +494,7 @@ export default {
           referenceRegionMill: '',
           dailyFourEPrice: '',
           priceGap: '',
-          purchaseMarkupAmount: '', // ✅ 假设你要用这个值
+          purchaseTotalAmount: pendingItem.purchaseCostUnitPrice * pendingItem.requiredPurchaseWeight, // ✅ 假设你要用这个值
           tenDaySubsidy: '',
           monthlyRebate: '',
           quarterlyRebate: '',
@@ -519,12 +519,12 @@ export default {
       console.log('this.completedList :>> ', this.completedList)
 
       /* 3. 从待采明细里删除这些被选中的记录 */
-      // this.selectedPendingRows.forEach(sel => {
-      //   const idx = this.pendingList.findIndex(it => it === sel)
-      //   if (idx > -1) {
-      //     this.pendingList.splice(idx, 1)
-      //   }
-      // })
+      this.selectedPendingRows.forEach(sel => {
+        const idx = this.pendingList.findIndex(it => it === sel)
+        if (idx > -1) {
+          this.pendingList.splice(idx, 1)
+        }
+      })
 
       // 清空选中状态
       this.$refs.pendingTable.clearSelection()
