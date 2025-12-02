@@ -588,7 +588,7 @@ export default {
     },
     // 详情审核通过
     handleDetailAgree(row) {
-      const params = { id: row.id, auditStatus: '2' }
+      const params = { id: row, auditStatus: '2' }
       updatePurchasePayment(params).then(res => {
         if (res.code === 200) {
           this.$message.success('采购付款申请已审核通过')
@@ -604,7 +604,7 @@ export default {
     },
     // 详情审核拒绝
     handleDetailReject(row) {
-      const params = { id: row.id, auditStatus: '3' }
+      const params = { id: row, auditStatus: '3' }
       updatePurchasePayment(params).then(res => {
         if (res.code === 200) {
           this.$message.success('采购付款申请已拒绝')

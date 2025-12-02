@@ -515,7 +515,7 @@
                 <el-button size="small" type="default">停止计息</el-button>
               </div>
             </div>
-            <span class="amount-value">7,000.00</span>
+            <span class="amount-value">{{ customerFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
             <el-table :data="customerLateFee" style="width: 100%" border>
               <el-table-column prop="companyName" align="center" label="客户名称" width="180" />
@@ -568,7 +568,7 @@
                 <el-button size="small" type="default">停止计息</el-button>
               </div>
             </div>
-            <span class="amount-value">7,000.00</span>
+            <span class="amount-value">{{ saleFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
             <el-table :data="recordData11" style="width: 100%" border>
               <el-table-column prop="settleId" align="center" label="业务员名称" width="180" />
@@ -586,13 +586,13 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table :data="recordData22" style="width: 100%" border>
-              <el-table-column prop="settleId" align="center" label="日期" />
+            <el-table :data="salespersonLateFee" style="width: 100%" border>
+              <el-table-column prop="deductionDate" align="center" label="日期" />
               <el-table-column prop="settleId" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
-              <el-table-column prop="settleId" align="center" label="规则" />
-              <el-table-column prop="settleId" align="center" label="日利率/日单价" />
-              <el-table-column prop="settleId" align="center" label="金额" />
+              <el-table-column prop="empInterestRuleType" align="center" label="规则" />
+              <el-table-column prop="empInterestRuleType" align="center" label="日利率/日单价" />
+              <el-table-column prop="deductionAmount" align="center" label="金额" />
             </el-table>
           </div>
         </el-tab-pane>
@@ -702,6 +702,7 @@ import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail } from '@/api/bus/salesSettleDetail.js'
+import { getSalesmanLateFeeNo, listLateFeeDetail } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
@@ -849,7 +850,10 @@ export default {
       // 历史合同
       restContracts: [],
       itemHistory: [],
-      customerLateFee: []
+      customerLateFee: [],
+      customerFee: '',
+      saleFee: '',
+      salespersonLateFee: []
     }
   },
   created() {
@@ -873,7 +877,27 @@ export default {
       getCustomerLateFeeUnSettled(id).then(res => {
         console.log('获取客户滞纳金res :>> ', res)
         if (res.code === 200) {
-          this.customerLateFee = res.data
+          this.customerFee = res.data
+        }
+      })
+    },
+
+    // 获取业务员滞纳金
+    getSalespersonFee(params) {
+      listLateFeeDetail(params).then(res => {
+        console.log('获取客户滞纳金res :>> ', res)
+        if (res.code === 200) {
+          this.salespersonLateFee = res.data
+        }
+      })
+    },
+    // 根据订单id查询业务员未结算滞纳金
+
+    getSalespersonFeeNo(id) {
+      getSalesmanLateFeeNo(id).then(res => {
+        console.log('获取客户滞纳金res :>> ', res)
+        if (res.code === 200) {
+          this.saleFee = res.data
         }
       })
     },
@@ -1246,13 +1270,20 @@ export default {
           orderId: this.id// 订单id
         }
         this.getOrderChange(param)
-      } else if (tab.name === 'seven') { // 开票记录
+      } else if (tab.name === 'seven') { // 客户违约金
         const param = {
           deptId: this.headerInfo.deptId, // 订单id
           companyId: this.headerInfo.customerId// 订单id
         }
         this.getCustomerLateFee(param)
         this.getCustomerLateFeeNo(this.id)
+      } else if (tab.name === 'eight') { // 客户违约金
+        const param = {
+          deptId: this.headerInfo.deptId, // 订单id
+          customerId: this.headerInfo.customerId// 订单id
+        }
+        this.getSalespersonFee(param)
+        this.getSalespersonFeeNo(this.id)
       } else if (tab.name === 'nine') { // 开票记录
         const param = {
           // customerId: this.headerInfo.customerId, // 客户id
