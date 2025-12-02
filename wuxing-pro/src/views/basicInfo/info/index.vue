@@ -63,7 +63,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="productCode" label="产品编码" align="center" />
+        <el-table-column prop="productCode" label="产品编码" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="productType" label="品种" align="center" />
         <el-table-column prop="material" label="材质" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />
@@ -123,7 +123,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="米数：" prop="length">
-              <el-input v-model="formData.length" placeholder="请输入米数" type="number" class="form-input" />
+              <el-input v-model="formData.length" placeholder="请输入米数" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -142,7 +142,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="件重(吨/件)" prop="pieceWeight">
-              <el-input v-model="formData.pieceWeight" placeholder="请输入件重" type="number" class="form-input" />
+              <el-input v-model="formData.pieceWeight" placeholder="请输入件重" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -216,13 +216,15 @@ export default {
           { required: true, message: '请输入规格', trigger: 'blur' }
         ],
         length: [
-          { required: true, message: '请输入米数', trigger: 'blur' }
+          { required: true, message: '请输入米数', trigger: 'blur' },
+          { pattern: /^\d+$/, message: '米数必须为整数', trigger: 'blur' }
         ],
         steelMillId: [
           { required: true, message: '请选择钢厂', trigger: 'change' }
         ],
         pieceWeight: [
-          { required: true, message: '请输入件重', trigger: 'blur' }
+          { required: true, message: '请输入件重', trigger: 'blur' },
+          { pattern: /^\d+$/, message: '件重必须为整数', trigger: 'blur' }
         ]
       },
       currentProduct: null,

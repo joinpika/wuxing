@@ -1,5 +1,6 @@
 <template>
   <div class="container">
+    <div class="padding-form mb-10">
     <el-tabs v-model="activeName" @tab-click="handleClick">
       <el-tab-pane label="全部" name="first" />
       <el-tab-pane label="草稿" name="second" />
@@ -68,35 +69,33 @@
             <el-option v-for="item in salesmanList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select> -->
           <el-input v-model="searchForm.empName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
-
         </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="getList">搜索</el-button>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleReset">重置</el-button>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
+       </div>
     </div>
-    <div class="action-section">
+    <div class="form-function">
       <!-- 草稿页仅显示导出按钮 -->
       <template v-if="activeName === 'second'|| activeName === 'third'|| activeName === 'six'|| activeName === 'seven'">
-        <el-button type="primary" @click="handleExport">导出</el-button>
+        <el-button type="primary" @click="handleExport" class="form-btn" icon="el-icon-download" mini plain>导出</el-button>
       </template>
       <template v-else>
-        <el-button type="primary" @click="handleAdd">新增销售订单</el-button>
-        <el-button type="primary" @click="handleExport">导出</el-button>
-        <el-button :disabled="selectedRows.length !== 1" @click="handleCancel">订单作废</el-button>
-        <el-button :disabled="!allowFinish" @click="handleFinish">订单完结</el-button>
+        <el-button type="primary" @click="handleAdd" icon="el-icon-plus" mini plain>新增销售订单</el-button>
+        <el-button type="primary" @click="handleExport" icon="el-icon-download" mini plain class="form-btn">导出</el-button>
+        <el-button type="primary" icon='el-icon-data-line':disabled="selectedRows.length !== 1" @click="handleCancel" mini plain>订单作废</el-button>
+        <el-button type="primary" icon='el-icon-data-board' :disabled="!allowFinish" @click="handleFinish" mini plain>订单完结</el-button>
       </template>
     </div>
-    <el-table ref="multipleTable" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
+        <div class="form-table">
+    <el-table ref="multipleTable" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
       <el-table-column type="selection" width="55" />
-      <el-table-column prop="orderSerialNo" label="销售单号" width="180" align="center" />
-      <el-table-column prop="id" label="id" width="180" align="center" />
+      <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
       <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
       <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
-      <el-table-column prop="projectName" label="项目名称" width="180" align="center" />
+      <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
       <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
       <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
       <el-table-column prop="totalOrderAmount" label="销售订单总金额" width="120" align="center" />
@@ -126,7 +125,7 @@
           <span v-else-if="scope.row.orderStatus === 4">作废</span>
         </template>
       </el-table-column>
-      <el-table-column prop="invoicedAmount" label="操作" width="220" fixed="right">
+      <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
         <template slot-scope="scope">
           <el-button type="text" @click="handleView(scope.row)">查看</el-button>
           <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
@@ -154,6 +153,7 @@
         @size-change="handleSizeChangeAll"
         @current-change="handleCurrentChangeAll"
       />
+    </div>
     </div>
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="65%" :before-close="handleClose">
@@ -904,7 +904,10 @@ export default {
 
 .font-gray {
   color: #909399;
+  font-size: 13px;
+  height:40px;
 }
+
 
 .font-blue {
   color: #409eff;
@@ -913,7 +916,8 @@ export default {
 .card-font {
   text-align: center;
   margin: 0 15px 15px 0;
-  width: 250px;
+  width: 150px;
+  height: 110px;
 }
 
 .card-list {

@@ -28,8 +28,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -49,7 +49,7 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="contractNo" label="合同编号" align="center" width="180" />
-        <el-table-column prop="deptName" label="本方公司" align="center" />
+        <el-table-column prop="deptName" label="本方公司" align="center" width="180"/>
         <el-table-column prop="customerName" label="客户名称" width="150" align="center" />
         <el-table-column prop="frameContract" label="是否框架合同" align="center" width="150">
           <template slot-scope="scope">
@@ -61,7 +61,7 @@
             {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建日期" lign="center" width="180" />
+        <el-table-column prop="createTime" label="创建日期" align="center" width="180" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
@@ -149,7 +149,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="合同附件：" prop="fileContract">
-              <single-upload v-model="dialogForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+              <single-upload v-model="dialogForm.fileContract" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
