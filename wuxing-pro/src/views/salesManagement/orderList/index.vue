@@ -533,7 +533,7 @@ export default {
       if (row.auditStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
       } else {
-        this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id }})
+        this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id, type: this.activeName }})
       }
     },
     // 获取项目

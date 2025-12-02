@@ -643,7 +643,7 @@
       <el-button type="primary" @click="sendGo">发货</el-button>
       <el-button type="primary" @click="settleGo">结算</el-button>
       <el-button type="primary" @click="openGo">开票</el-button>
-      <el-button>订单编辑</el-button>
+      <el-button v-if="type='second'" @click="orderEdit">订单编辑</el-button>
       <el-button>项目编辑</el-button>
     </div>
 
@@ -743,7 +743,7 @@ export default {
   },
   data() {
     return {
-      // 1234
+      type: '',
       searchFormContract: {
         orderId: this.id,
         pageNum: 1,
@@ -876,6 +876,7 @@ export default {
   created() {
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
+    this.type = this.$route.query.type
     this.getOrderDetail(this.id)
   },
   methods: {
@@ -953,6 +954,14 @@ export default {
         query: {
           deptId: this.detailData.deptId,
           customerId: this.detailData.customerId
+        }
+      })
+    },
+    orderEdit() {
+      this.$router.push({
+        path: '/salesManagement/orderEdit',
+        query: {
+          id: this.id
         }
       })
     },
