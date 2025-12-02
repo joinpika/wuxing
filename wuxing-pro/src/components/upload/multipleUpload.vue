@@ -3,61 +3,27 @@
     <!-- 多文件上传区域 -->
     <div class="upload-button-wrapper">
       <div style="text-align: left; margin-bottom: 10px;">
-        <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
-          :before-remove="beforeRemove" :on-remove="onRemove" :auto-upload="false" multiple :on-change="onChange"
-          :limit="limit" :file-list="fileList" accept="*">
+        <el-upload 
+          ref="uploadImage" 
+          action="#" 
+          :http-request="httpRequest" 
+          :before-upload="beforeAvatarUpload"
+          :before-remove="confirmRemoveFile" 
+          :on-remove="onRemove" 
+          :auto-upload="false" 
+          multiple 
+          :file-list="fileList" 
+          accept="*"
+          :on-change="handleFileChange">
           <div style="text-align: left;">
             <el-button size="small" icon="el-icon-upload" type="primary">选择文件</el-button>
           </div>
         </el-upload>
-        <el-button size="small" type="success" @click="submitUpload" :disabled="!hasPendingFiles || uploading"
-          :loading="uploading" style="margin-top:10px">
-          <i class="el-icon-upload2"></i>
-          {{ uploading ? '上传中...' : '开始上传' }}
-        </el-button>
         <div class="el-upload__tip">
           单个文件大小不超过20M，最多可上传{{ limit }}个文件
         </div>
       </div>
     </div>
-
-    <!-- 已上传文件的显示区域 -->
-    <!-- <div v-if="fileList.length > 0" class="files-display">
-      <div v-for="(file, index) in fileList" :key="index" class="file-item">
-        <div class="file-info">
-
-          <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName : getFileName(imageUrl)) }}</span>
-          <el-button-group>
-            <el-button size="mini" type="text" @click="beforeRemove">
-              <i class="el-icon-delete" />
-            </el-button>
-          </el-button-group>
-
-          <i v-if="isImageFile(file.name)" class="el-icon-picture-outline mr-2" />
-          <i v-else class="el-icon-document-outline mr-2" />
-          <span class="file-name">{{ file.name || file }}</span>
-
-          <el-button-group>
-            <el-button size="mini" type="text" @click="handlePreview(file)">
-              <i class="el-icon-view" />
-            </el-button>
-            <el-button size="mini" type="text" @click="confirmRemoveFile(index)">
-              <i class="el-icon-delete" />
-            </el-button>
-          </el-button-group>
-        </div>
-      </div>
-    </div> -->
-
-    <!-- 预览对话框 -->
-    <!-- <el-dialog :visible.sync="dialogVisible" title="文件预览">
-      <img v-if="previewImageUrl" width="100%" :src="previewImageUrl" alt="">
-      <div v-else-if="previewFileUrl" class="non-image-file">
-        <p>文件名：{{ getFileName(previewFileUrl) }}</p>
-        <p>类型：{{ getFileType(previewFileUrl) }}</p>
-        <el-button type="primary" @click="downloadFile(previewFileUrl)">下载文件</el-button>
-      </div>
-    </el-dialog> -->
   </div>
 </template>
 <script>
@@ -79,25 +45,23 @@ export default {
       dialogVisible: false,
       previewImageUrl: '',
       previewFileUrl: '',
-      uploading: false
+      uploading: false,
+      // 标记是否正在上传过程中
+      isUploading: false,
+      // 存储待上传的文件队列
+      pendingFiles: []
     }
   },
   computed: {
-    // 计算是否有待上传的文件
     hasPendingFiles() {
-      return this.fileList.some(file => !file.url && file.status !== 'success' && file.raw)
+      return this.fileList.some(file => file.status === 'ready' && file.raw)
     }
   },
   watch: {
     value: {
       handler(newVal) {
         if (newVal && Array.isArray(newVal)) {
-          // this.fileList = newVal.map(file => ({
-          //   name: this.getFileName(file.url || file),
-          //   url: file.url || file
-          // }))
           this.fileList = newVal.map(item => {
-            // 如果本身就是对象且已有 url，直接用；否则把字符串当 url
             const url = typeof item === 'string' ? item : (item?.name || '')
             return {
               name: this.getFileName(url),
@@ -110,14 +74,12 @@ export default {
     }
   },
   methods: {
-    // 获取文件名
     getFileName(url) {
       if (!url) return ''
       const parts = url.split('/')
       return parts[parts.length - 1]
     },
 
-    // 获取文件类型
     getFileType(url) {
       if (!url) return ''
       const parts = url.split('.')
@@ -127,7 +89,6 @@ export default {
       return '未知类型'
     },
 
-    // 判断是否为图片文件
     isImageFile(fileName) {
       if (!fileName) return false
       const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
@@ -135,7 +96,6 @@ export default {
       return imageExtensions.includes(extension)
     },
 
-    // 预览文件
     handlePreview(file) {
       const fileUrl = file.url
       if (this.isImageFile(file.name)) {
@@ -148,7 +108,6 @@ export default {
       this.dialogVisible = true
     },
 
-    // 下载文件
     downloadFile(url) {
       const link = document.createElement('a')
       link.href = url
@@ -158,81 +117,109 @@ export default {
       document.body.removeChild(link)
     },
 
-    onChange(file, fileList) {
-      this.fileList = fileList
-      // 取消自动上传，改为手动点击上传按钮
-    },
-
-    // 批量上传入口
-    submitUpload() {
-      if (!this.$refs.uploadImage) return;
-      const files = this.fileList.filter(f => !f.url && f.status !== 'success' && f.raw);
-      if (!files.length) {
-        this.$message.warning('请先选择未上传的文件');
-        return;
+    // 处理文件选择，收集所有文件后自动批量上传
+    handleFileChange(file, fileList) {
+      this.fileList = fileList;
+      
+      // 收集所有新选择的待上传文件
+      if (file.status === 'ready' && file.raw) {
+        // 检查是否有正在进行的上传，如果没有，则触发上传
+        if (!this.isUploading) {
+          // 收集所有状态为ready的文件
+          const readyFiles = this.fileList.filter(f => f.status === 'ready' && f.raw);
+          if (readyFiles.length > 0) {
+            // 延迟一小段时间确保所有文件都被添加到列表中
+            setTimeout(() => {
+              this.performBatchUpload();
+            }, 100);
+          }
+        }
       }
-      this.batchUploadFiles(files);
     },
-
-    // 批量上传实现
-    async batchUploadFiles(fileObjects) {
-      if (!fileObjects || !fileObjects.length) return;
-
-      // 更新文件状态为上传中
-      fileObjects.forEach(file => {
-        file.status = 'uploading';
-      });
-
+    
+    // 执行批量上传
+    async performBatchUpload() {
+      // 收集所有待上传的文件
+      const filesToUpload = this.fileList.filter(file => file.status === 'ready' && file.raw);
+      
+      if (filesToUpload.length === 0) return;
+      
+      this.isUploading = true;
       this.uploading = true;
-      const formData = new FormData();
-      const files = fileObjects.map(file => file.raw);
-
-      // 批量添加所有文件到FormData
-      files.forEach(file => {
-        formData.append('files', file);
+      
+      // 更新所有待上传文件的状态为上传中
+      filesToUpload.forEach(file => {
+        const index = this.fileList.findIndex(f => f.uid === file.uid);
+        if (index !== -1) {
+          this.$set(this.fileList, index, { ...this.fileList[index], status: 'uploading' });
+        }
       });
-
+      
+      // 创建FormData并添加所有文件
+      const formData = new FormData();
+      filesToUpload.forEach(file => {
+        formData.append('files', file.raw);
+      });
+      
       try {
+        // 调用上传接口
         const result = await uploads(formData);
+        
         if (result.code === 200 && Array.isArray(result.data)) {
-          // result.data为后端返回的文件url数组
-          // 更新已上传文件的状态
-          fileObjects.forEach((file, idx) => {
+          // 更新已上传文件的状态和URL
+          filesToUpload.forEach((file, idx) => {
             if (result.data[idx]) {
-              file.url = result.data[idx];
-              file.status = 'success';
+              const index = this.fileList.findIndex(f => f.uid === file.uid);
+              if (index !== -1) {
+                this.$set(this.fileList, index, {
+                  ...this.fileList[index],
+                  url: result.data[idx],
+                  status: 'success'
+                });
+              }
             }
           });
-
+          
           this.updateParentValue();
           this.$message.success(`成功上传 ${result.data.length} 个文件！`);
         } else {
           // 重置上传失败的文件状态
-          fileObjects.forEach(file => {
-            file.status = 'ready';
+          filesToUpload.forEach(file => {
+            const index = this.fileList.findIndex(f => f.uid === file.uid);
+            if (index !== -1) {
+              this.$set(this.fileList, index, { ...this.fileList[index], status: 'ready' });
+            }
           });
           this.$message.error('上传失败: ' + (result.msg || '未知错误'));
         }
       } catch (error) {
         // 重置上传失败的文件状态
-        fileObjects.forEach(file => {
-          file.status = 'ready';
+        filesToUpload.forEach(file => {
+          const index = this.fileList.findIndex(f => f.uid === file.uid);
+          if (index !== -1) {
+            this.$set(this.fileList, index, { ...this.fileList[index], status: 'ready' });
+          }
         });
         this.$message.error('上传异常: ' + (error.message || '网络错误'));
       } finally {
+        this.isUploading = false;
         this.uploading = false;
+        
+        // 检查是否还有其他待上传文件
+        const remainingFiles = this.fileList.filter(f => f.status === 'ready' && f.raw);
+        if (remainingFiles.length > 0) {
+          // 如果还有待上传文件，继续上传
+          this.performBatchUpload();
+        }
       }
     },
 
-    // 自定义httpRequest实现
+    // 兼容原有的httpRequest
     httpRequest({ file }) {
-      // 为保持兼容性，仍然允许单文件上传逻辑
-      if (file && file.raw) {
-        this.batchUploadFiles([{ raw: file.raw, name: file.name, status: 'ready' }]);
-      }
+      // 这个方法会在el-upload组件内部调用，但我们主要通过handleFileChange控制上传
+      // 这里可以保留作为兼容，但不做实际处理
     },
 
-    // 上传前校验
     beforeAvatarUpload(file) {
       if (file.size >= 21943040) {
         this.$message.warning('文件大小不超过20M')
@@ -241,42 +228,31 @@ export default {
       return true
     },
 
-    // 文件移除前确认
-    confirmRemoveFile(index) {
-      this.$confirm('此操作将移除文件, 是否继续?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        this.fileList.splice(index, 1)
-        this.updateParentValue()
-        this.$message({
-          type: 'success',
-          message: '删除成功!'
-        })
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '已取消删除'
+    confirmRemoveFile(file, fileList) {
+      return new Promise((resolve, reject) => {
+        this.$confirm('此操作将移除文件, 是否继续?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          resolve(true)
+        }).catch(() => {
+          reject(false)
+          this.$message({
+            type: 'info',
+            message: '已取消删除'
+          })
         })
       })
     },
 
-    // 文件移除时调用
     onRemove(file, fileList) {
       this.fileList = fileList
       this.updateParentValue()
     },
 
-    // 用于el-upload组件的before-remove钩子
-    beforeRemove(file, fileList) {
-      // 这里返回true允许组件处理移除，具体的确认逻辑在confirmRemoveFile中
-      return true
-    },
-
-    // 更新父组件的值
     updateParentValue() {
-      const urls = this.fileList.map(file => file.url)
+      const urls = this.fileList.filter(file => file.url).map(file => file.url)
       this.$emit('input', urls)
       this.$emit('change', urls)
     }
@@ -335,12 +311,10 @@ export default {
   margin-right: 8px;
 }
 
-/* 确保按钮样式一致 */
 .el-upload {
   display: inline-block;
 }
 
-/* 调整文件列表样式 */
 .el-upload-list--text .el-upload-list__item {
   margin-top: 10px;
 }
