@@ -215,8 +215,8 @@ export default {
             })
         },
         // 查看详情
-        handleView(row) {
-            console.log(row, '=======查看详情')
+        handleView(type,row) {
+            console.log(type,row, '=======查看详情')
             this.$router.push({
                 path: '/salesOthers/returnApproval',
                 query: {

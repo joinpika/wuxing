@@ -48,7 +48,8 @@
         <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
-            <!-- 1-待审核 2-审核通过 3-审核驳回 -->
+            <!-- 0-未审核 1-待审核 2-审核通过 3-审核驳回 -->
+            <span v-if="scope.row.auditStatus === 0">未审核</span>
             <span v-if="scope.row.auditStatus === 1" class="primary">待审核</span>
             <span v-if="scope.row.auditStatus === 2" class="success">审核通过</span>
             <span v-if="scope.row.auditStatus === 3" class="danger">审核驳回</span>
@@ -78,6 +79,8 @@
           <template slot-scope="scope">
             <el-button v-hasPermi="['finance:acceptance:query']" size="mini" type="text" icon="el-icon-view"
               @click="handleAdd('check', scope.row)">查看</el-button>
+            <el-button type="text" v-if="scope.row.auditStatus == 0" @click="handleApproval(scope.row)"
+              class="form-btn-function" v-preventReClick>发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>

@@ -77,9 +77,9 @@
                 <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
                 <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
                 <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
-                 <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
+                <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
                     <template slot-scope="scope">
-                        <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入"/>
+                        <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
                     </template>
                 </el-table-column>
                 <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
@@ -89,7 +89,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="订单总重量/T" align="center" prop="totalWeight" width="150" />
-                <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150"/>
+                <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
                 <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
                 <el-table-column label="操作" align="center" fixed="right">
                     <template slot-scope="scope">
@@ -132,8 +132,8 @@
                     </el-select>
                 </el-form-item>
                 <el-form-item label=" ">
-                    <el-button type="primary" @click="getUnshippedList">查询</el-button>
-                    <el-button type="primary" @click="handleReset">重置</el-button>
+                    <el-button type="primary" icon="el-icon-search" @click="getUnshippedList">查询</el-button>
+                    <el-button type="primary" icon="el-icon-refresh" @click="handleReset">重置</el-button>
                 </el-form-item>
             </el-form>
             <el-button type="primary" icon="el-icon-plus" @click="handleAdd">加入发货</el-button>
@@ -198,7 +198,7 @@ export default {
                 specifications: null,
                 steelMillId: null,
                 warehouseId: null,
-                salesOrderId: 6,
+                salesOrderId: null,
                 pageNum: 1,
                 pageSize: 10,
             },
@@ -221,7 +221,6 @@ export default {
         this.getMill()
         this.getCustomerList()
         this.getLogistics()
-        // this.getUnshippedList()  // 未发货明细
         // this.getSalenum()
         this.getlistProductType()
         this.getlistProductMaterial()
@@ -364,10 +363,14 @@ export default {
         // 先选择销售单号再查询未发货明细
         changeOrder($event) {
             console.log($event, '======$event')
-            this.getUnshippedList($event)
+            this.getUnshippedList()
         },
         // 未发货明细查询
-        getUnshippedList(val) {
+        getUnshippedList() {
+            if (!this.searchForm.salesOrderNo) {
+                this.$message.error('请选择销售单号！')
+                return
+            }
             let params = {
                 productType: this.unshippedForm.productType,
                 inventoryMaterial: this.unshippedForm.inventoryMaterial,
@@ -376,7 +379,7 @@ export default {
                 warehouseId: this.unshippedForm.warehouseId,
                 pageNum: this.unshippedForm.pageNum,
                 pageSize: this.unshippedForm.pageSize,
-                salesOrderId: val, // 假设这是订单ID
+                salesOrderId: this.searchForm.salesOrderNo, // 假设这是订单ID
             }
             listUnDeliveredSalesOrder(params).then(res => {
                 console.log(res, '========未发货明细')
@@ -393,7 +396,7 @@ export default {
                 specifications: null,
                 steelMillId: null,
                 warehouseId: null,
-                salesOrderId: 6, // 假设这是订单ID
+                salesOrderId: null, // 假设这是订单ID
                 pageNum: 1,
                 pageSize: 10,
             }
@@ -433,7 +436,7 @@ export default {
                 })
                 return
             }
-             if (!this.searchForm.settlementFreightAddress) {
+            if (!this.searchForm.settlementFreightAddress) {
                 this.$message({
                     type: 'warning',
                     message: '请输入结算运费地址！'
@@ -498,20 +501,20 @@ export default {
             // 使用Vue的$set确保响应式更新
             this.$set(row, 'freightTotal', unitPrice * weight);
         },
-      
+
         // 确认发货
         handleSubmit() {
             console.log(this.shipData, '======发货明细', this.unshipData)
-            
+
             // 计算订单总重量和订单件数的总和
             const totalWeight = this.shipData.reduce((sum, item) => {
                 return sum + Number(item.weight || 0);
             }, 0);
-            
+
             const totalQuantity = this.shipData.reduce((sum, item) => {
                 return sum + Number(item.quantity || 0);
             }, 0);
-            
+
             let params = {
                 delivery: {
                     salesOrderId: this.searchForm.salesOrderNo,  // 销售单号id

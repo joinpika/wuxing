@@ -79,8 +79,8 @@
                     <el-button @click="handleCollapse" :icon="isCollapsed ? 'el-icon-arrow-down' : 'el-icon-arrow-up'">
                         {{ isCollapsed ? '收起' : '展开' }}
                     </el-button>
-                    <el-button type="primary" @click="getList">查询</el-button>
-                    <el-button @click="handleReset">重置</el-button>
+                    <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
+                    <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
                 </el-form-item>
             </el-form>
         </div>

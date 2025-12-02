@@ -162,7 +162,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-table :data="addedItems" style="width: 100%">
+          <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" />
             <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
@@ -228,7 +228,7 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div class="form-head mb-20">
+    <div class="form-head mb-20" style="margin-bottom: 60px;">
       <el-tabs v-model="activeNameNew" @tab-click="handleClickNew">
         <el-tab-pane label="自有库存" name="first">
           <el-row>
@@ -291,7 +291,7 @@
             style="width: 100%"
             class="mt-10"
             @selection-change="handleOwnedSelectionChange"
-          >
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
@@ -339,7 +339,7 @@
       </el-tabs>
     </div>
 
-    <div class="form-bottom">
+    <div class="form-submit">
       <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
       <el-button type="primary" @click="handleSubmitReview">保存并提交审核</el-button>
       <el-button @click="returnBack">返回</el-button>

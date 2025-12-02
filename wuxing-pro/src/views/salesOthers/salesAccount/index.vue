@@ -36,9 +36,9 @@
             <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange"
                 :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column prop="settlNo" align="center" label="结算单编号" width="190" />
+                <el-table-column prop="settlNo" align="center" label="结算单编号" width="220" :show-overflow-tooltip="true" />
                 <el-table-column prop="customerName" align="center" label="客户名称" width="100" />
-                <el-table-column prop="projectName" align="center" label="项目名称" width="150" />
+                <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
                 <el-table-column prop="settleDate" align="center" label="结算时间" width="170" />
                 <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" />
                 <el-table-column prop="settleAmount" align="center" label="结算总金额" width="100" />
@@ -47,9 +47,9 @@
                         {{ scope.row.settleType === 1 ? '蓝字结算' : '红字结算' }}
                     </template>
                 </el-table-column>
-                <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="150" />
+                <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="220" :show-overflow-tooltip="true" />
                 <el-table-column prop="initiatorName" align="center" label="结算发起人" width="100" />
-                <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="190" />
+                <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="220" :show-overflow-tooltip="true" />
                 <el-table-column label="操作" fixed="right" align="center" width="200">
                     <template slot-scope="scope">
                         <el-button @click="handleDetail(scope.row)" type="text">查看</el-button>
