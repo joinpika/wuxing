@@ -131,7 +131,7 @@ export default {
         },
         handleDetail(row) {
             this.$router.push({
-                path: '/salesOthers/registration',
+                path: '/salesManagement/registration',
                 query: {
                     row: JSON.stringify(row)
                 }
