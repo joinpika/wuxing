@@ -411,8 +411,10 @@
             <el-table-column prop="createTime" align="center" label="创建时间" />
             <el-table-column prop="createByName" align="center" label="创建人" width="140px" />
             <el-table-column prop="address" align="center" label="操作">
-              <el-button type="text">下载</el-button>
-              <el-button type="text">打印</el-button>
+              <template slot-scope="scope">
+                <el-button size="small" type="text" @click="handleDownload(scope.row)">下载</el-button>
+                <el-button size="small" type="text" @click="printContract(scope.row)">打印</el-button>
+              </template>
             </el-table-column>
           </el-table>
           <div class="text-right mt-10">
@@ -429,7 +431,7 @@
         </el-tab-pane>
         <el-tab-pane label="发货记录" name="third">
           <div class="detail-form mt-10 mb-10">
-            <el-button type="primary" class="mr-10">发货</el-button>
+            <el-button type="primary" class="mr-10" @click="sendGo">发货</el-button>
           </div>
           <el-table :data="tableContractData" style="width: 100%">
             <el-table-column type="index" align="center" label="序号" width="55" />
@@ -448,9 +450,11 @@
             <el-table-column prop="deliveryDate" align="center" label="发货时间" />
             <el-table-column prop="createByName" align="center" label="发货人" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
-              <el-button type="text">发货明细</el-button>
-              <el-button type="text">提货记录</el-button>
-              <el-button type="text">编辑</el-button>
+              <template slot-scope="scope">
+                <el-button type="text" @click="handleDetail(scope.row)">发货明细</el-button>
+                <el-button type="text" @click="handleDetailGo(scope.row)">提货记录</el-button>
+                <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
+              </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
@@ -468,9 +472,9 @@
             <el-table-column prop="warehouse" align="center" label="仓库" />
             <el-table-column prop="settleQuantity" align="center" label="结算件数" />
             <el-table-column prop="settleWeight" align="center" label="结算重量/T" width="120px" />
-            <el-table-column prop="salesUnitPrice" align="center" label="销售单价" />
+            <el-table-column prop="saleUnitPrice" align="center" label="销售单价" />
             <el-table-column prop="deliveryDetailId" align="center" label="发货编号" />
-            <el-table-column prop="deliveryDate" align="center" label="发货时间" width="190px" />
+            <el-table-column prop="deliveryTime" align="center" label="发货时间" width="190px" />
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="five">
@@ -627,11 +631,20 @@
             <el-table-column prop="createByName" align="center" label="发起人" />
             <el-table-column prop="createTime" align="center" label="发起时间" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
-              <el-button type="text">查看</el-button>
+              <template slot-scope="scope">
+                <el-button type="text" @click="handleView('check',scope.row)">查看</el-button>
+              </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
       </el-tabs>
+    </div>
+    <div class="action-buttons">
+      <el-button type="primary" @click="sendGo">发货</el-button>
+      <el-button type="primary" @click="settleGo">结算</el-button>
+      <el-button type="primary" @click="openGo">开票</el-button>
+      <el-button>订单编辑</el-button>
+      <el-button>项目编辑</el-button>
     </div>
 
     <!-- 新增合同 -->
@@ -846,20 +859,7 @@ export default {
           shippingFee: '4000元'
         }
       ],
-      tableContractData: [{
-        date: '2016-05-02',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄',
-        weight: '1000kg',
-        amount: '10000元'
-      }, {
-        date: '2016-05-04',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1517 弄',
-        weight: '1000kg',
-        amount: '10000元'
-      }, {
-      }],
+      tableContractData: [],
       // 历史合同
       restContracts: [],
       itemHistory: [],
@@ -879,6 +879,104 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 查看详情
+    handleView(type, row) {
+      console.log(type, row, '=======查看详情')
+      this.$router.push({
+        path: '/salesOthers/returnApproval',
+        query: {
+          id: row.id
+        }
+      })
+    },
+    // 提货记录
+    handleDetailGo(row) {
+      console.log(row, '========发货详情')
+      this.$router.push({
+        path: '/salesOthers/shipped',
+        query: {
+          id: row.id,
+          deliveryNo: row.deliveryNo,
+          customerId: row.customerId
+        }
+      })
+    },
+    // 发货明细
+    handleDetail(row) {
+      console.log(row, '========发货详情')
+      this.$router.push({
+        path: '/salesOthers/shipped',
+        query: {
+          id: row.id,
+          deliveryNo: row.deliveryNo,
+          customerId: row.customerId
+        }
+      })
+    },
+    // 发货编辑
+    handleEdit(row) {
+      console.log('row :>> ', row)
+      this.$router.push({
+        path: '/salesOthers/shipped',
+        query: {
+          id: row.id,
+          deliveryNo: row.deliveryNo,
+          customerId: row.customerId
+        }
+      })
+    },
+    // 发货跳转
+    sendGo() {
+      this.$router.push({
+        name: 'SalesDelivery',
+        query: {
+          id: this.id
+        }
+      })
+    },
+    // 结算跳转
+    settleGo() {
+      console.log('this.detailData :>> ', this.detailData)
+      this.$router.push({
+        name: 'SalesAccount',
+        query: {
+          projectId: this.detailData.projectId,
+          customerId: this.detailData.customerId
+        }
+      })
+    },
+    // 开票跳转
+    openGo() {
+      console.log('this.detailData :>> ', this.detailData)
+      this.$router.push({
+        name: 'OrderInvoicing',
+        query: {
+          deptId: this.detailData.deptId,
+          customerId: this.detailData.customerId
+        }
+      })
+    },
+    // 下载
+    handleDownload(row) {
+      console.log('row :>> ', row)
+      if (!row.fileName) return this.$message.warning('暂无文件路径')
+      // 如果后端直接返回了可访问的 url
+      const link = document.createElement('a')
+      link.href = row.fileName // 或者 /api/contract/download/${row.id}
+      link.download = row.fileName
+      link.click()
+    },
+
+    /* 打印合同 */
+    printContract(row) {
+      if (!row.fileName) return this.$message.warning('暂无文件路径')
+      // 图片 / PDF 可直接在新窗口打开再调用打印
+      const win = window.open(row.fileName, '_blank')
+      win.onload = () => {
+        win.print()
+      // 如想自动关闭可加 win.close()
+      }
+    },
 
     interestRuleText(type) {
       const map = {
@@ -1242,19 +1340,9 @@ export default {
         unDeliveryWeight: data.unDeliveryWeight || 0 // 未发货重量
       }
       this.detailData = {
-        orderSerialNo: data.orderSerialNo, // 销售流水号
-        empName: data.empName, // 业务员
-        departmentName: data.departmentName, // 部门
-        orderCreatorName: data.orderCreatorName, // 开单人
-        orderDate: data.orderDate, // 开单日期
-        freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
+        ...data,
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
-        contractId: data.contractId, // 框架合同
-        shippingAddress: data.shippingAddress, // 收货地址
-        deliveryRequirements: data.deliveryRequirements, // 发货要求
-        orderNotes: data.orderNotes, // 备注
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
-        guarantorName: data.guarantorName, // 担保人
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
       }
@@ -1596,6 +1684,19 @@ bars{
 }
 .btn-group {
   margin-left: auto;
+}
+.action-buttons {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center; /* 水平居中 */
+  align-items: center; /* 垂直居中 */
+  gap: 15px; /* 按钮间距 */
+  padding: 20px 0;
+}
+
+.action-buttons .el-button {
+  min-width: 100px;
+  padding: 12px 24px;
 }
 
 </style>
