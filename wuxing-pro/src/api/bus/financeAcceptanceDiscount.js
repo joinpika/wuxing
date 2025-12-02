@@ -42,3 +42,13 @@ export function delFinanceAcceptanceDiscount(id) {
     method: 'delete'
   })
 }
+
+
+// 发起承兑贴息审批
+export function approvalDiscount(data, discountId) {
+  return request({
+    url: '/processer/acceptanceDiscount/' + discountId,
+    method: 'post',
+    data: data
+  })
+}

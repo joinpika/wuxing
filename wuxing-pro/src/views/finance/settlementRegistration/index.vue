@@ -67,11 +67,13 @@
     <div class="form-table">
       <el-table v-loading="loading" :data="tableData" style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column label="物流运费结算单据" align="center" prop="registrationNo" />
+        <el-table-column label="物流运费结算单据" align="center" prop="registrationNo" width="200"
+          :show-overflow-tooltip="true" />
         <el-table-column label="物流公司主体" align="center" prop="logisticsCompanyName" />
         <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
         <el-table-column label="审核状态" align="center" prop="registrationStatus">
           <template slot-scope="scope">
+            <span v-if="scope.row.registrationStatus === 0" class="info">未审核</span>
             <span v-if="scope.row.registrationStatus === 1" class="primary">待审核</span>
             <span v-else-if="scope.row.registrationStatus === 2" class="success">审核通过</span>
             <span v-else-if="scope.row.registrationStatus === 3" class="danger">审核驳回</span>
@@ -80,9 +82,14 @@
         <el-table-column label="备注" align="center" prop="remark" />
         <el-table-column label="发起时间" align="center" prop="createdTime" />
         <el-table-column label="发起人" align="center" prop="createdBy" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" fixed="right" width="200" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
+            <el-button size="mini" icon="el-icon-view" type="text" @click="handleViewDetail(scope.row)"
+              class="detail-link">查看</el-button>
+            <!-- v-if="scope.row.registrationStatus == 0" -->
+            <!-- 0-未审核 状态下可以发起审核 -->
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -144,7 +151,7 @@
 </template>
 
 <script>
-import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
+import { listBusLogisticsCompany, approvalFeeSettle } from '@/api/bus/busLogisticsCompany.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
@@ -275,6 +282,23 @@ export default {
       this.$router.push({
         path: '/finance/finance/settlementRegistration/details',
         query: { id: row.id }
+      });
+    },
+    handleApproval(row) {
+      this.$confirm('确认对该条数据发起审批吗?', '审批', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        console.log(row, '=======发起审批')
+        approvalFeeSettle({}, row.id).then(res => {
+          if (res.code == 200) {
+            this.$message.success('发起审批成功!')
+            this.getList()
+          }
+        })
+      }).catch(() => {
+        this.$message('已取消审批操作')
       });
     },
     /** 重置批量登记表单 */

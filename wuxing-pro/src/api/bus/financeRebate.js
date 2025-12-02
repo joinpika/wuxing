@@ -42,3 +42,12 @@ export function delFinanceRebate(id) {
     method: 'delete'
   })
 }
+
+// 发起返利登记审批
+export function approvalRebate(data, rebateId) {
+  return request({
+    url: '/processer/rebate/' + rebateId,
+    method: 'post',
+    data: data
+  })
+}

@@ -45,7 +45,7 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <!-- 0-未审核 1-待审核 2-审核通过 3-审核驳回 -->
@@ -75,12 +75,13 @@
             <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" fixed="right" width="220" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button v-hasPermi="['finance:acceptance:query']" size="mini" type="text" icon="el-icon-view"
               @click="handleAdd('check', scope.row)">查看</el-button>
-            <el-button type="text" v-if="scope.row.auditStatus == 0" @click="handleApproval(scope.row)"
-              class="form-btn-function" v-preventReClick>发起审核</el-button>
+            <!-- v-if="scope.row.auditStatus == 0" -->
+            <!-- 0-未审核 状态下可以发起审核 -->
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)" class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -197,7 +198,7 @@
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
-import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
+import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount, approvalDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
 export default {
   name: "Acceptance",
   components: {
@@ -334,6 +335,23 @@ export default {
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
+    handleApproval(row) {
+      this.$confirm('确认对该条数据发起审批吗?', '审批', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        console.log(row, '=======发起审批')
+        approvalDiscount({}, row.id).then(res => {
+          if (res.code == 200) {
+            this.$message.success('发起审批成功!')
+            this.getList()
+          }
+        })
+      }).catch(() => {
+        this.$message('已取消审批操作')
+      });
+    },
     handleAdd(type, row) {
       console.log(type, row, '========新增')
       this.isType = type;
@@ -342,7 +360,9 @@ export default {
         this.title = '新增承兑贴息';
       } else if (type === 'check') {
         this.form = row
-        this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
+        if (row.attachmentIds && row.attachmentIds.length > 0) {
+          this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
+        }
         // console.log(this.form, '========查看')
         this.title = '查看';
       }

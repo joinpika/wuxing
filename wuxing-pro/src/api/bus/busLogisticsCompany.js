@@ -42,3 +42,12 @@ export function delBusLogisticsCompany(id) {
     method: 'delete'
   })
 }
+
+// 发起物流运费结算审批
+export function approvalFeeSettle(data, logisticsFeeSettleId) {
+  return request({
+    url: '/processer/logisticsFeeSettle/' + logisticsFeeSettleId,
+    method: 'post',
+    data: data
+  })
+}

@@ -76,3 +76,12 @@ export function listContractTemplate(query) {
     params: query
   })
 }
+
+// 发起客户滞纳金审批
+export function approvalLateFee(data, lateFeeId) {
+  return request({
+    url: '/processer/customerLateFee/' + lateFeeId,
+    method: 'post',
+    data: data
+  })
+}

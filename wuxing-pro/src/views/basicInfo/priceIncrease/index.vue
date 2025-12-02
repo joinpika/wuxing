@@ -65,7 +65,13 @@
             <!-- <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
-        <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="130" />
+        <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="130">
+          <template slot-scope="scope">
+            <span>{{ scope.row.salesMarkupAmount }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.salesMarkupAmount }}</span> -->
+            <!-- <el-input v-else v-model="scope.row.salesMarkupAmount" placeholder="请输入" /> -->
+          </template>
+        </el-table-column>
         <el-table-column prop="salesShippingFee" label="销售发货运费" width="130" align="center">
           <template slot-scope="scope">
             <span>{{ scope.row.salesShippingFee }}</span>
@@ -83,7 +89,7 @@
         </el-table-column>
         <el-table-column label="操作" width="280" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" v-if="!isEdit" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>

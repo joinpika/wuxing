@@ -44,10 +44,11 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="120" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="返利金额" align="center" prop="rebateAmount" width="150" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
+            <span v-if="scope.row.auditStatus === 0" class="primary">未审核</span>
             <span v-if="scope.row.auditStatus === 1" class="primary">待审核</span>
             <span v-else-if="scope.row.auditStatus === 2" class="success">审核通过</span>
             <span v-else-if="scope.row.auditStatus === 3" class="danger">审核驳回</span>
@@ -74,9 +75,13 @@
             <span>{{ parseTime(scope.row.auditDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="120">
+        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="200">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>
+            <!-- v-if="scope.row.auditStatus == 0" -->
+            <!-- 0-未审核 状态下可以发起审核 -->
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -222,7 +227,7 @@
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import CustomUpload from '@/components/upload/upload.vue';
-import { listFinanceRebate, addFinanceRebate } from '@/api/bus/financeRebate.js'
+import { listFinanceRebate, addFinanceRebate, approvalRebate } from '@/api/bus/financeRebate.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 export default {
   name: 'FinanceRebate',
@@ -375,6 +380,23 @@ export default {
         this.title = '查看';
       }
       this.open = true;
+    },
+    handleApproval(row) {
+      this.$confirm('确认对该条数据发起审批吗?', '审批', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        console.log(row, '=======发起审批')
+        approvalRebate({}, row.id).then(res => {
+          if (res.code == 200) {
+            this.$message.success('发起审批成功!')
+            this.getList()
+          }
+        })
+      }).catch(() => {
+        this.$message('已取消审批操作')
+      });
     },
     /** 提交按钮 */
     submitForm() {

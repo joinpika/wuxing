@@ -90,12 +90,13 @@
                         <el-table-column prop="createdTime" label="发起时间" width="140" align="center" />
                         <el-table-column label="操作" width="200" fixed="right" align="center">
                             <template slot-scope="scope">
-                                <el-button type="text" size="mini" @click="handleView('check',scope.row)">查看</el-button>
+                                <el-button type="text" size="mini"
+                                    @click="handleView('check', scope.row)">查看</el-button>
                                 <el-button type="text" v-if="scope.row.auditStatus == 0"
                                     @click="handleApproval(scope.row)" class="form-btn-function"
                                     v-preventReClick>发起审核</el-button>
                                 <el-button type="text" v-if="scope.row.auditStatus == 1"
-                                    @click="handleView('review',scope.row)" class="form-btn-function"
+                                    @click="handleView('review', scope.row)" class="form-btn-function"
                                     v-preventReClick>审核中</el-button>
                             </template>
                         </el-table-column>
@@ -206,17 +207,25 @@ export default {
         },
         // 发起审批
         handleApproval(row) {
-            approvalSalesReturn(row.id).then(res => {
-                console.log(res, '=======发起审批')
-                if (res.code == 200) {
-                    this.$message.success('发起审批成功!')
-                    this.getList()
-                }
-            })
+            this.$confirm('确认对该条数据发起审批吗?', '审批', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(() => {
+                approvalSalesReturn(row.id).then(res => {
+                    console.log(res, '=======发起审批')
+                    if (res.code == 200) {
+                        this.$message.success('发起审批成功!')
+                        this.getList()
+                    }
+                })
+            }).catch(() => {
+                this.$message('已取消审批操作')
+            });
         },
         // 查看详情
-        handleView(type,row) {
-            console.log(type,row, '=======查看详情')
+        handleView(type, row) {
+            console.log(type, row, '=======查看详情')
             this.$router.push({
                 path: '/salesOthers/returnApproval',
                 query: {

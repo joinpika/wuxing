@@ -54,12 +54,23 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" />
-        <el-table-column label="本方公司" align="center" prop="deptName" />
-        <el-table-column label="滞纳金金额" align="center" prop="totalPenaltyAmount" />
-        <el-table-column label="备注" align="center" prop="remarks" :show-overflow-tooltip="true" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="滞纳金金额" align="center" prop="totalPenaltyAmount" width="150" />
+        <el-table-column label="审核状态" align="center" prop="penaltyStatus">
+          <template slot-scope="scope">
+            <!-- 0-未审核 1-待审核 2-审核通过 3-审核驳回 -->
+            <span v-if="scope.row.penaltyStatus === 0">未审核</span>
+            <span v-if="scope.row.penaltyStatus === 1" class="primary">待审核</span>
+            <span v-if="scope.row.penaltyStatus === 2" class="success">审核通过</span>
+            <span v-if="scope.row.penaltyStatus === 3" class="danger">审核驳回</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remarks" :show-overflow-tooltip="true" width="200" />
         <el-table-column label="结算状态" align="center" prop="settleStatus">
           <template slot-scope="scope">
-            <dict-tag :options="settlementStatusOptions" :value="scope.row.settleStatus" />
+            <span v-if="scope.row.settleStatus == 0">未结算</span>
+            <span v-else-if="scope.row.settleStatus == 1">已结算</span>
+            <span v-else-if="scope.row.settleStatus == 2">冻结</span>
           </template>
         </el-table-column>
         <el-table-column label="附件" align="center" prop="attachmentIds">
@@ -69,18 +80,22 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createByName" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180"/>
+        <el-table-column label="创建人" align="center" prop="createByName" width="120" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
         <el-table-column label="审批人" align="center" prop="auditorName" />
         <el-table-column label="审批时间" align="center" prop="auditDate" width="180">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" fixed="right" width='200' class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button v-hasPermi="['finance:lateFee:query']" size="mini" type="text" icon="el-icon-view"
               @click="handleAdd('check', scope.row)">查看</el-button>
+            <!-- v-if="scope.row.auditStatus == 0" -->
+            <!-- 0-未审核 状态下可以发起审核 -->
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -211,7 +226,7 @@
 <script>
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
-import { listCustomerFeeDetail, addCustomerLateFee, listCustomerLateFee } from '@/api/bus/customerLateFee.js'
+import { listCustomerFeeDetail, addCustomerLateFee, listCustomerLateFee, approvalLateFee } from '@/api/bus/customerLateFee.js'
 export default {
   name: "LateFee",
   components: {
@@ -244,12 +259,6 @@ export default {
       customerOptions: [],
       // 本方公司选项
       ourCompanyOptions: [],
-      // 结算状态选项
-      settlementStatusOptions: [
-        { dictValue: "0", dictLabel: "未结算" },
-        { dictValue: "1", dictLabel: "已结算" },
-        { dictValue: "2", dictLabel: "冻结" },
-      ],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -396,6 +405,23 @@ export default {
           this.lateFeeDetails = res.data
         }
       })
+    },
+    handleApproval(row) {
+      this.$confirm('确认对该条数据发起审批吗?', '审批', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        console.log(row, '=======发起审批')
+        approvalLateFee({}, row.id).then(res => {
+          if (res.code == 200) {
+            this.$message.success('发起审批成功!')
+            this.getList()
+          }
+        })
+      }).catch(() => {
+        this.$message('已取消审批操作')
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
