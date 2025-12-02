@@ -6,14 +6,12 @@
       <div class="font-bold mb-20">单位信息</div>
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="本方公司：" disabled>
-          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.deptId" disabled placeholder="请选择" class="form-input" clearable>
             <el-option
-              v-for="item in companyOptions"
-              :key="item.deptId"
-              :label="item.deptName"
-              :value="item.deptId"
-            />
-          </el-select>
+
+              :label="headerInfo.deptName"
+              :value="headerInfo.deptId"
+            /></el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
           <el-select v-model="searchForm.projectId" clearable placeholder="请选择" class="form-input">
@@ -184,6 +182,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
+import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 
 export default {
   name: 'OrderEdit',
@@ -253,7 +252,8 @@ export default {
           settleAmount: '合计'
         }
       ],
-      id: null
+      id: null,
+      headerInfo: null
     }
   },
   created() {
@@ -274,14 +274,9 @@ export default {
 
       // 订单主表
       this.headerInfo = {
-        deptId: data.deptId, // 本方单位id
-        deptName: data.deptName, // 本方公司
-        customerName: data.customerName, // 客户名称
-        customerId: data.customerId, // 客户id
-        projectName: data.projectName, // 项目名称
-        orderSerialNo: data.orderSerialNo
-
+        ...data
       }
+      console.log('this.headerInfo :>> ', this.headerInfo)
       this.projectId = data.id
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
@@ -374,7 +369,14 @@ export default {
       this.tableData = result
       console.log('this.tableData :>> ', this.tableData)
     },
-
+    // 订单列表页的财务统计
+    getOrderFinance(getOrderFinance) {
+      return listOrderFinance(getOrderFinance).then(res => {
+        if (res.code === 200) {
+          return res.data
+        }
+      })
+    },
     // 获取客户财务信息
     getCustomerFinance(customerId) {
       return getCustomerFinanceStatus(customerId).then(res => {
