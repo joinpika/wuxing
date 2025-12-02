@@ -28,13 +28,14 @@
                         range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
                 </el-form-item>
                 <el-form-item label=" ">
-                    <el-button type="primary" @click="getList">查询</el-button>
-                    <el-button @click="handleReset">重置</el-button>
+                    <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
+                    <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
                 </el-form-item>
             </el-form>
         </div>
         <div class="form-function">
-            <el-button type="primary" icon="el-icon-plus" @click="handleSubmit" class="form-btn-function">新增发货</el-button>
+            <el-button type="primary" icon="el-icon-plus" @click="handleSubmit"
+                class="form-btn-function">新增发货</el-button>
             <el-button type="primary" icon="el-icon-download" @click="handleExport" class="form-btn">导出</el-button>
         </div>
         <div class="form-table">
@@ -45,7 +46,7 @@
                 <el-table-column prop="totalWeight" align="center" label="发货重量/T" width="100" />
                 <el-table-column prop="customerName" align="center" label="客户名称" width="150" />
                 <el-table-column prop="departmentName" align="center" label="本方单位" width="150" />
-                <el-table-column prop="projectName" align="center" label="项目名称" width="150" />
+                <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
                 <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
                 <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
                 <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
@@ -118,6 +119,14 @@ export default {
         },
         handleDetail(row) {
             console.log(row, '========发货详情')
+            this.$router.push({
+                path: '/salesOthers/shipped',
+                query: {
+                    id: row.id,
+                    deliveryNo: row.deliveryNo,
+                    customerId: row.customerId,
+                }
+            })
         },
         handleReset() {
             this.searchForm = {

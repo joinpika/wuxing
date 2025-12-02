@@ -44,7 +44,7 @@
       <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="180" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
