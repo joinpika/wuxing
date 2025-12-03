@@ -1,165 +1,137 @@
 <template>
-  <div class="approval-detail-container">
+  <div class="container">
     <!-- 订单头部信息 -->
-    <div class="order-header">
-      <div class="order-basic-info">
-        <div class="order-number">
-          <span class="label">销售订单编号：</span>
-          <span class="value">{{ headerInfo.orderSerialNo }}</span>
-        </div>
-        <!-- 基础信息 -->
-        <div class="order-headerInfo">
-          <div class="project-info">
-            <span class="label">本方公司：</span>
-            <span class="value">{{ headerInfo.deptName }}</span>
+    <!-- <div class="order-header"> -->
+    <div class="form-con">
+      <!-- 单位信息模块 -->
+      <p>单位信息</p>
+      <div class="form-desc">
+        <div class="mr-20"><el-avatar :size="40" :src="circleUrl" /></div>
+        <div style="width:100%">
+          <p class="form-bold p-title">销售订单流水：{{ headerInfo.orderSerialNo }}</p>
+          <el-row>
+            <el-col :span="8">
+              <span class="form-gray">本方公司：</span>{{ headerInfo.deptName }}
+            </el-col>
+            <el-col :span="8">
+              <span class="form-gray">客户名称：</span>{{ headerInfo.customerName }}
+            </el-col>
+            <el-col :span="8">
+              <span class="form-gray">项目名称：</span>{{ headerInfo.projectName }}
+            </el-col>
+          </el-row>
+          <div class="form-line mt-10">
+            <div class="mb-10 mr-10">已下单未发货 ：{{ financialSummary.orderNoDeliveryAmount }}元</div>
+            <div class="mb-10 mr-10">已发货未结算 ：{{ financialSummary.deliveryNoSettledAmount }}元</div>
+            <div class="mb-10 mr-10">已结算 ：{{ financialSummary.settledAmount }}元</div>
+            <div class="mb-10 mr-10">已开票 ：{{ financialSummary.invoicedAmount }}元</div>
+            <div class="mr-10">未开票 ：{{ financialSummary.unInvoicedAmount }}元</div>
+            <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
+            <div class="mr-10">应收款 ：<span style="color: #f30000;">{{ financialSummary.shouldReceiveAmount }}元</span></div>
+            <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
+            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}元</div>
           </div>
-          <div class="project-info">
-            <span class="label">客户名称：</span>
-            <span class="value">{{ headerInfo.customerName }}</span>
+        </div>
+      </div>
+
+      <!-- 订单详情信息 -->
+      <div class="form-info mt-10">
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">销售流水号：</span>
+            <span class="value"><span class="font-high">{{ detailData.orderSerialNo }}</span></span>
           </div>
-          <div class="project-info">
-            <span class="label">项目名称：</span>
-            <span class="value">{{ headerInfo.projectName }}</span>
+          <div class="detail-item">
+            <span class="label">业务员：</span>
+            <span class="value">{{ detailData.empName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">部门：</span>
+            <span class="value">{{ detailData.departmentName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">开单人：</span>
+            <span class="value">{{ detailData.orderCreatorName }}</span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">开单日期：</span>
+            <span class="value">{{ detailData.orderDate }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">运费结算路线：</span>
+            <span class="value">{{ detailData.freightSettlementRoute }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">是否有框架合同：</span>
+            <span class="value">{{ detailData.isFrameworkContract }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">框架合同：</span>
+            <span class="value"><span class="font-high">{{ detailData.contractNo }}</span></span>
           </div>
         </div>
 
-      </div>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">收货地址：</span>
+            <span class="value">{{ detailData.shippingAddress }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">发货要求：</span>
+            <span class="value">{{ detailData.deliveryRequirements }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">备注：</span>
+            <span class="value">{{ detailData.orderNotes }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">是否需要开票：</span>
+            <span class="value">{{ detailData.needInvoice }}</span>
+          </div>
+        </div>
 
-      <!-- 金额信息 -->
-      <div class="amount-info">
-        <div class="amount-item">
-          <span class="label">已下单未发货：</span>
-          <span class="value">{{ financialSummary.orderNoDeliveryAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">已发货未结算：</span>
-          <span class="value">{{ financialSummary.deliveryNoSettledAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">已结算：</span>
-          <span class="value">{{ financialSummary.settledAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">已开票：</span>
-          <span class="value">{{ financialSummary.invoicedAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">未开票：</span>
-          <span class="value">{{ financialSummary.unInvoicedAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">已收款：</span>
-          <span class="value">{{ financialSummary.receivedAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">应收款：</span>
-          <span class="value highlight-negative">{{ financialSummary.shouldReceiveAmount }}元</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">账期：</span>
-          <span class="value">{{ financialSummary.accountPeriod }}天</span>
-        </div>
-        <div class="amount-item">
-          <span class="label">额度：</span>
-          <span class="value">{{ financialSummary.financingLimit }}元</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 订单详情信息 -->
-    <div class="order-detail-section">
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">销售流水号：</span>
-          <span class="value">{{ detailData.orderSerialNo }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">业务员：</span>
-          <span class="value">{{ detailData.empName }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">部门：</span>
-          <span class="value">{{ detailData.departmentName }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">开单人：</span>
-          <span class="value">{{ detailData.orderCreatorName }}</span>
-        </div>
-      </div>
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">开单日期：</span>
-          <span class="value">{{ detailData.orderDate }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">运费结算路线：</span>
-          <span class="value">{{ detailData.freightSettlementRoute }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">是否有框架合同：</span>
-          <span class="value">{{ detailData.isFrameworkContract }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">框架合同：</span>
-          <span class="value">{{ detailData.contractNo }}</span>
-        </div>
-      </div>
-
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">收货地址：</span>
-          <span class="value">{{ detailData.shippingAddress }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">发货要求：</span>
-          <span class="value">{{ detailData.deliveryRequirements }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">备注：</span>
-          <span class="value">{{ detailData.orderNotes }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">是否需要开票：</span>
-          <span class="value">{{ detailData.needInvoice }}</span>
-        </div>
-      </div>
-
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">担保人：</span>
-          <span class="value">{{ detailData.guarantorName }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">附件：</span>
-          <div class="file-list">
-            <!-- <a href="#" class="file-link">{{ detailData.filePath }}</a> -->
-            <div v-for="(file, index) in detailData.filePath" :key="index" class="file-item">
-              <a :href="file" class="file-link" target="_blank">{{ file }}</a>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">担保人：</span>
+            <span class="value">{{ detailData.guarantorName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">附件：</span>
+            <div class="file-list">
+              <!-- <a href="#" class="file-link">{{ detailData.filePath }}</a> -->
+              <div v-for="(file, index) in detailData.filePath" :key="index" class="file-item">
+                <a :href="file" class="file-link" target="_blank">{{ file }}</a>
+              </div>
+              <div v-if="!detailData.filePath || detailData.filePath.length === 0">无附件</div>
             </div>
-            <div v-if="!detailData.filePath || detailData.filePath.length === 0">无附件</div>
           </div>
         </div>
-      </div>
 
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">销售加价规则：</span>
-          <span class="value">济南石桃400E,60元，极差《跟具体规格有关)，加价700，运费（运费要根据具体发货仓库）</span>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">销售加价规则：</span>
+            <span class="value">济南石桃400E,60元，极差《跟具体规格有关)，加价700，运费（运费要根据具体发货仓库）</span>
+          </div>
         </div>
-      </div>
 
-      <div class="detail-row">
-        <div class="detail-item">
-          <span class="label">采购成本结算规则：</span>
-          <span class="value">网价X,加价金额X,运费金额X</span>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="label">采购成本结算规则：</span>
+            <span class="value">网价X,加价金额X,运费金额X</span>
+          </div>
         </div>
-      </div>
 
+      </div>
     </div>
 
     <!-- 产品明细表格 -->
-    <div class="product-section">
-      <h3>产品明细</h3>
+    <div class="form-con">
+      <div class="ship-title mt-10 mb-10">
+        <div class="title-line" />
+        <div>产品明细</div>
+      </div>
       <div class="table-container">
         <el-table :data="productList" stripe border>
           <el-table-column type="index" label="序号" width="60" align="center" />
@@ -232,9 +204,9 @@
         <el-button type="primary" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
-  </div>
 
-</template>
+    <!-- </div> -->
+  </div></template>
 
 <script>
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
@@ -252,6 +224,7 @@ export default {
       financialSummary: {},
       id: '',
       projectId: '',
+      circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
       dialogVisible: false,
       dialogRejectVisible: false,
       currentAction: 'approve',
@@ -718,5 +691,70 @@ export default {
 
 .file-item {
   margin-bottom: 5px;
+}
+.form-con {
+  padding: 10px 20px;
+  background-color: #fff;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.form-desc {
+  padding: 0 10px;
+  display: flex;
+}
+
+.form-info {
+  background-color: #F1F4F9;
+  padding: 10px;
+  border-radius: 5px;
+}
+.form-gray {
+  color: #999;
+}
+.form-info {
+  background-color: #F1F4F9;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.form-line {
+  border-radius: 5px;
+  background-color: #f9f9f9;
+  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.font-high {
+  color: #4A6CE2;
+}
+
+.form-under-line {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.form-bold {
+  font-weight: bold;
+}
+
+.p-title {
+  margin: 0 0 10px;
+}
+
+.ship-title {
+  display: flex;
+  align-items: center;
+  color: #4A6CE2;
+}
+
+.title-line {
+  width: 3px;
+  height: 20px;
+  background-color: #4A6CE2;
+  border-radius: 5px;
+  margin-right: 10px;
 }
 </style>
