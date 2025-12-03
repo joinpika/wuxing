@@ -91,9 +91,6 @@
         <el-table-column prop="destinationFullAddress" label="结算运费地址（目的地）" align="center" width="200" />
         <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
         <el-table-column prop="remarks" label="备注" align="center" />
-        <el-table-column v-if="false" prop="destinationProvince" label="目的地省份" align="center" />
-        <el-table-column v-if="false" prop="destinationCity" label="目的地城市" align="center" />
-        <el-table-column v-if="false" prop="destinationDistrict" label="目的地区县" align="center" />
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
         <el-table-column label="操作" width="250" fixed="right" align="center">
           <template slot-scope="scope">

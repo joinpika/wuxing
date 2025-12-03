@@ -184,7 +184,64 @@
         </div>
       </div>
     </div>
-
+    <!-- <div v-if="isRowData.auditStatus !== 0 && flowRecordList.length > 0" class="form-function"> -->
+    <div class="form-function">
+      <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
+      <h4>审核记录</h4>
+      <el-timeline>
+        <el-timeline-item
+          v-for="(item, index) in flowRecordList"
+          :key="index"
+          :icon="uiUtil.setIcon(item.finishTime)"
+          :color="uiUtil.setColor(item.finishTime)"
+        >
+          <p style="font-weight: 700">{{ item.taskName }}</p>
+          <el-card :body-style="{ padding: '10px' }">
+            <el-descriptions class="margin-top" :column="1" size="small" border>
+              <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-user" />办理人</template>
+                {{ item.assigneeName }}
+                <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-user" />候选办理</template>
+                {{ item.candidate }}
+              </el-descriptions-item>
+              <el-descriptions-item label-class-name="my-label">
+                <template slot="label"><i class="el-icon-date" />接收时间</template>
+                {{ item.createTime }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-date" />处理时间</template>
+                {{ item.finishTime }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-time" />耗时</template>
+                {{ item.duration }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.comment" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-tickets" />
+                  处理意见
+                  <span v-if="item.comment.type === '1'">(正常意见)</span>
+                  <span v-if="item.comment.type === '2'">(退回意见)</span>
+                  <span v-if="item.comment.type === '3'">(驳回意见)</span>
+                  <span v-if="item.comment.type === '4'">(委派意见)</span>
+                  <span v-if="item.comment.type === '5'">(转办意见)</span>
+                  <span v-if="item.comment.type === '6'">(终止流程)</span>
+                  <!-- NORMAL("1", "正常意见"),
+                                        REBACK("2", "退回意见"),
+                                        REJECT("3", "驳回意见"),
+                                        DELEGATE("4", "委派意见"),
+                                        ASSIGN("5", "转办意见"),
+                                        STOP("6", "终止流程"); -->
+                </template>
+                {{ item.comment.comment }}
+              </el-descriptions-item>
+            </el-descriptions>
+          </el-card>
+        </el-timeline-item>
+      </el-timeline>
+    </div>
     <!-- 操作按钮 -->
     <div class="action-buttons">
       <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
@@ -213,11 +270,15 @@ import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
+import { uiUtil } from '@/utils/uiUtil.js'
+import { flowRecord } from '@/api/flowable/finished'
 
 export default {
   name: 'ApprovalDetail',
   data() {
     return {
+      uiUtil,
+      flowRecordList: [],
       dialogMessage: '您已选择审批同意，是否确认',
       detailData: {},
       headerInfo: {},
@@ -280,6 +341,26 @@ export default {
     this.getOrderDetail(this.$route.query.id)
   },
   methods: {
+    handlePictureSuccess(row) {
+      console.log('流程row :>> ', row)
+      if (row.auditStatus !== 0 && row.processInstanceId) {
+        this.getFlowRecordList(row.processInstanceId)
+      }
+      console.log(this.form, '========查看')
+    },
+
+    // 审核流程
+    getFlowRecordList(id) {
+      const params = { procInsId: id }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        if (res.code === 200) {
+          this.flowRecordList = res.data.flowList || []
+        }
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
+    },
     // 获取客户财务信息
     getCustomerFinance(customerId) {
       return getCustomerFinanceStatus(customerId).then(res => {
@@ -313,6 +394,7 @@ export default {
       // 处理返回的数据
       const data = res.rows[0]
       this.projectId = data.id
+      // this.handlePictureSuccess(data)
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
       const financeTerm = await this.getCustomerTerms(data.customerId)
