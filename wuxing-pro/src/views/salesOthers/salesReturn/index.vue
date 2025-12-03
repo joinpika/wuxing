@@ -93,11 +93,11 @@
                         <el-table-column label="操作" width="300" fixed="right" align="center">
                             <template slot-scope="scope">
                                 <el-button type="text" size="mini"
-                                    @click="handleView('check', scope.row)">查看</el-button>
+                                    @click="handleView(scope.row)">查看</el-button>
                                 <el-button v-if="scope.row.auditStatus == 0" type="text"
                                     @click="handleApproval(scope.row)" v-preventReClick>发起审核</el-button>
-                                <el-button v-if="scope.row.auditStatus == 1" type="text"
-                                    @click="handleView('review', scope.row)" v-preventReClick>审核中</el-button>
+                                <!-- <el-button type="text" v-if="scope.row.auditStatus == 1"
+                                    @click="handleView('review', scope.row)" v-preventReClick>审核中</el-button> -->
                             </template>
                         </el-table-column>
                     </el-table>
@@ -230,7 +230,6 @@ export default {
                 path: '/salesOthers/returnApproval',
                 query: {
                     id: row.id,
-                    type: type
                 }
             })
         },

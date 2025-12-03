@@ -81,7 +81,8 @@
               @click="handleAdd('check', scope.row)">查看</el-button>
             <!-- v-if="scope.row.auditStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
-            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)" class="form-btn-function">发起审核</el-button>
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -90,13 +91,12 @@
         @pagination="getList" />
     </div>
 
-    <!-- 新增承兑贴息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body :before-close="handleClose">
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+    <el-drawer :title="title" :visible.sync="drawer" :direction="direction" size="50%" :before-close="handleClose">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
         <el-row>
           <el-col :span="24">
             <el-form-item label="本方公司" prop="deptId">
-              <el-select v-model="form.deptId" :disabled="isType === 'check'" placeholder="请选择" style='width: 100%'
+              <el-select v-model="form.deptId" :disabled="isType === 'check'" placeholder="请选择" style='width: 90%'
                 clearable>
                 <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                   :value="item.deptId" />
@@ -107,17 +107,15 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="客户" prop="companyId">
-              <el-select v-model="form.companyId" :disabled="isType === 'check'" placeholder="请选择" style='width: 100%'>
+              <el-select v-model="form.companyId" :disabled="isType === 'check'" placeholder="请选择" style='width: 90%'>
                 <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
-
-
         <!-- 客户信息提示区域 -->
-        <div v-if="form.customerName" style="display: flex; justify-content: right; width: 100%">
+        <div v-if="form.customerName" style="display: flex; justify-content: right; width: 90%">
           <div class="customer-info-panel">
             <div class="info-row">
               <span class="info-label">已下单未发货：</span>
@@ -157,25 +155,22 @@
             </div>
           </div>
         </div>
-
         <el-row>
           <el-col :span="24">
             <el-form-item label="承兑贴息金额" prop="discountAmount">
               <el-input v-model="form.discountAmount" :disabled="isType === 'check'" placeholder="请输入"
-                style="width: 100%" />
+                style="width: 90%" />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remarks">
               <el-input v-model="form.remarks" :disabled="isType === 'check'" type="textarea" placeholder="请输入"
-                :rows="3" style="width: 100%" />
+                :rows="3" style="width: 90%" />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row>
           <el-col :span="24">
             <el-form-item label="附件" prop="attachmentIds">
@@ -185,19 +180,77 @@
             </el-form-item>
           </el-col>
         </el-row>
-
       </el-form>
-      <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
+      <div class="form-function" v-if="form.auditStatus !== 0 && flowRecordList.length > 0">
+        <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
+        <h4>审核记录</h4>
+        <el-timeline>
+          <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="setIcon(item.finishTime)"
+            :color="setColor(item.finishTime)">
+            <p style="font-weight: 700">{{ item.taskName }}</p>
+            <el-card :body-style="{ padding: '10px' }">
+              <el-descriptions class="margin-top" :column="1" size="small" border>
+                <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-user"></i>办理人</template>
+                  {{ item.assigneeName }}
+                  <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-user"></i>候选办理</template>
+                  {{ item.candidate }}
+                </el-descriptions-item>
+                <el-descriptions-item label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-date"></i>接收时间</template>
+                  {{ item.createTime }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-date"></i>处理时间</template>
+                  {{ item.finishTime }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-time"></i>耗时</template>
+                  {{ item.duration }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.comment" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-tickets"></i>
+                    处理意见
+                    <span v-if="item.comment.type === '1'">(正常意见)</span>
+                    <span v-if="item.comment.type === '2'">(退回意见)</span>
+                    <span v-if="item.comment.type === '3'">(驳回意见)</span>
+                    <span v-if="item.comment.type === '4'">(委派意见)</span>
+                    <span v-if="item.comment.type === '5'">(转办意见)</span>
+                    <span v-if="item.comment.type === '6'">(终止流程)</span>
+                    <!-- NORMAL("1", "正常意见"),
+                                        REBACK("2", "退回意见"),
+                                        REJECT("3", "驳回意见"),
+                                        DELEGATE("4", "委派意见"),
+                                        ASSIGN("5", "转办意见"),
+                                        STOP("6", "终止流程"); -->
+                  </template>
+                  {{ item.comment.comment }}
+                </el-descriptions-item>
+              </el-descriptions>
+            </el-card>
+          </el-timeline-item>
+        </el-timeline>
+      </div>
+      <div class="drawer-footer" v-if="isType === 'check' && form.auditStatus === 1">
+        <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
+        <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
+        <el-button class="mb-10 form-btn" @click="handleClose">返回</el-button>
+      </div>
+      <div class="drawer-footer" v-if="isType === 'add'">
         <el-button type="primary" @click="submitForm" class="form-btn">确 定</el-button>
         <el-button @click="handleClose" class="form-btn">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import { flowRecord } from "@/api/flowable/finished";
 import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount, approvalDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
 export default {
   name: "Acceptance",
@@ -222,8 +275,6 @@ export default {
       tableData: [],
       // 弹出层标题
       title: "",
-      // 是否显示弹出层
-      open: false,
       // 当前激活的Tab
       activeTab: "all",
       // 客户选项
@@ -268,6 +319,9 @@ export default {
       },
       isType: '',
       isRowData: {},
+      drawer: false,
+      direction: 'rtl',
+      flowRecordList: [],
     };
   },
   created() {
@@ -276,6 +330,20 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    setIcon(val) {
+      if (val) {
+        return "el-icon-check";
+      } else {
+        return "el-icon-time";
+      }
+    },
+    setColor(val) {
+      if (val) {
+        return "#2bc418";
+      } else {
+        return "#b3bdbb";
+      }
+    },
     /** 查询承兑贴息列表 */
     getList() {
       this.loading = true;
@@ -353,7 +421,7 @@ export default {
       });
     },
     handleAdd(type, row) {
-      console.log(type, row, '========新增')
+      console.log(type, row, '====handle====')
       this.isType = type;
       this.isRowData = row;
       if (type === 'add') {
@@ -363,10 +431,22 @@ export default {
         if (row.attachmentIds && row.attachmentIds.length > 0) {
           this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
         }
-        // console.log(this.form, '========查看')
+        if (row.auditStatus !== 0) {
+          this.getFlowRecordList(row.processInstanceId)
+        }
+        console.log(this.form, '========查看')
         this.title = '查看';
       }
-      this.open = true;
+      this.drawer = true;
+    },
+    getFlowRecordList(id) {
+      const params = { procInsId: id, }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        this.flowRecordList = res.data.flowList;
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -379,7 +459,7 @@ export default {
       );
     },
     handleClose() {
-      this.open = false;
+      this.drawer = false;
       this.form = {
         deptId: null,
         companyId: null,
@@ -404,7 +484,7 @@ export default {
             console.log(res, '========新增承兑贴息')
             if (res.code == 200) {
               this.$modal.msgSuccess("新增成功");
-              this.open = false;
+              this.drawer = false;
               this.getList();
             }
           })

@@ -126,10 +126,10 @@
                 </el-timeline-item>
             </el-timeline>
         </div>
-        <div class="form-submit" v-if="queryType === 'review'">
+        <div class="form-submit" v-if="basicInfo.auditStatus === 1">
             <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
             <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
-            <el-button class="mb-10" @click="onBack">返回</el-button>
+            <el-button class="mb-10 form-btn" @click="onBack">返回</el-button>
         </div>
     </div>
 </template>
@@ -142,7 +142,6 @@ export default {
     data() {
         return {
             queryId: Number(this.$route.query.id) || null,
-            queryType: this.$route.query.type || '',
             tableData: [],
             basicInfo: {},
             flowRecordList: [],
@@ -244,7 +243,9 @@ export default {
                 });
         },
         onBack() {
-
+            this.$router.push({
+                path: '/salesManagement/salesReturn',
+            })
         },
         getBasic() {
             getSalesReturn(this.queryId).then(res => {
