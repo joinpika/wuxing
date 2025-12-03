@@ -1,4 +1,5 @@
 import { parseTime } from './ruoyi'
+import { uiUtil } from './uiUtil'
 
 /**
  * 表格时间格式化
@@ -433,3 +434,5 @@ export function isObjectObject(t) {
   return toStr(t) === '[object Object]'
 }
 
+// 导出 UI 工具函数
+export { uiUtil }

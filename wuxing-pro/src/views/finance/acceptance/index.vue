@@ -81,8 +81,8 @@
               @click="handleAdd('check', scope.row)">查看</el-button>
             <!-- v-if="scope.row.auditStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
-            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
-              class="form-btn-function">发起审核</el-button>
+            <el-button type="text" v-if="scope.row.auditStatus == 0" icon="el-icon-chat-line-square"
+              @click="handleApproval(scope.row)" class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -181,12 +181,12 @@
           </el-col>
         </el-row>
       </el-form>
-      <div class="form-function" v-if="form.auditStatus !== 0 && flowRecordList.length > 0">
+      <div class="form-function" v-if="isRowData.auditStatus !== 0 && flowRecordList.length > 0">
         <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
         <h4>审核记录</h4>
         <el-timeline>
-          <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="setIcon(item.finishTime)"
-            :color="setColor(item.finishTime)">
+          <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="uiUtil.setIcon(item.finishTime)"
+            :color="uiUtil.setColor(item.finishTime)">
             <p style="font-weight: 700">{{ item.taskName }}</p>
             <el-card :body-style="{ padding: '10px' }">
               <el-descriptions class="margin-top" :column="1" size="small" border>
@@ -234,7 +234,7 @@
           </el-timeline-item>
         </el-timeline>
       </div>
-      <div class="drawer-footer" v-if="isType === 'check' && form.auditStatus === 1">
+      <div class="drawer-footer" v-if="isType === 'check' && isRowData.auditStatus === 1">
         <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
         <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
         <el-button class="mb-10 form-btn" @click="handleClose">返回</el-button>
@@ -252,6 +252,8 @@ import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { flowRecord } from "@/api/flowable/finished";
 import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount, approvalDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
+import { uiUtil } from '@/utils/uiUtil.js'
+import { passTask, rejectTask } from '@/api/bus/index.js'
 export default {
   name: "Acceptance",
   components: {
@@ -322,6 +324,7 @@ export default {
       drawer: false,
       direction: 'rtl',
       flowRecordList: [],
+      uiUtil,
     };
   },
   created() {
@@ -330,20 +333,6 @@ export default {
     this.getCompanyList()
   },
   methods: {
-    setIcon(val) {
-      if (val) {
-        return "el-icon-check";
-      } else {
-        return "el-icon-time";
-      }
-    },
-    setColor(val) {
-      if (val) {
-        return "#2bc418";
-      } else {
-        return "#b3bdbb";
-      }
-    },
     /** 查询承兑贴息列表 */
     getList() {
       this.loading = true;
@@ -356,6 +345,80 @@ export default {
           this.loading = false;
         }
       })
+    },
+    onReview(type) {
+      // 验证必要参数是否存在
+      // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+      //     this.$message.error('审批信息不完整，无法进行审批操作');
+      //     return;
+      // }
+      const approvalType = type === 'approve' ? '通过' : '拒绝';
+      this.$prompt(`流程审批 - ${approvalType}`, {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入审批意见',
+        inputValidator: (value) => {
+          if (!value || value.trim() === '') {
+            return '审批意见不能为空';
+          }
+          return true;
+        }
+      }).then(({ value }) => {
+        // 构建审批参数
+        const params = {
+          comment: value.trim(),
+          instanceId: this.isRowData.processInstanceId,
+          taskId: this.flowRecordList[0]?.taskId || '',
+          variables: {
+            id: this.isRowData.id
+          }
+        };
+        // 根据审批类型调用不同的处理方法
+        if (type === 'approve') {
+          this.taskComplete(params);
+        } else if (type === 'reject') {
+          this.taskReject(params);
+        }
+      }).catch(() => {
+        // 用户取消审批
+        this.$message({
+          type: 'info',
+          message: '已取消审批操作'
+        });
+      });
+    },
+    taskComplete(params) {
+      // 处理审批通过
+      passTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批通过!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '审批操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批通过失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
+    },
+    taskReject(params) {
+      // 处理审批拒绝
+      rejectTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批驳回!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '驳回操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批驳回失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
     },
     getCustomerList() {
       listCustomerAll().then(res => {
@@ -427,10 +490,13 @@ export default {
       if (type === 'add') {
         this.title = '新增承兑贴息';
       } else if (type === 'check') {
-        this.form = row
-        if (row.attachmentIds && row.attachmentIds.length > 0) {
-          this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
+        if (row.attachmentIds) {
+          this.form.attachmentIds = row.attachmentIds.split(',')
         }
+        this.form.deptId = row.deptId
+        this.form.companyId = row.companyId
+        this.form.discountAmount = row.discountAmount
+        this.form.remarks = row.remarks
         if (row.auditStatus !== 0) {
           this.getFlowRecordList(row.processInstanceId)
         }
@@ -443,7 +509,9 @@ export default {
       const params = { procInsId: id, }
       flowRecord(params).then(res => {
         console.log(res, '=====rex')
-        this.flowRecordList = res.data.flowList;
+        if (res.code == 200) {
+          this.flowRecordList = res.data.flowList || [];
+        }
       }).catch((res) => {
         this.$message.error(res.msg)
       })

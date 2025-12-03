@@ -77,8 +77,8 @@
             <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
             <h4>审核记录</h4>
             <el-timeline>
-                <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="setIcon(item.finishTime)"
-                    :color="setColor(item.finishTime)">
+                <el-timeline-item v-for="(item, index) in flowRecordList" :key="index"
+                    :icon="uiUtil.setIcon(item.finishTime)" :color="uiUtil.setColor(item.finishTime)">
                     <p style="font-weight: 700">{{ item.taskName }}</p>
                     <el-card :body-style="{ padding: '10px' }">
                         <el-descriptions class="margin-top" :column="1" size="small" border>
@@ -138,6 +138,7 @@ import { listSalesReturnDetail } from '@/api/bus/salesReturnDetail.js'
 import { getSalesReturn } from '@/api/bus/salesReturn.js'
 import { flowRecord } from "@/api/flowable/finished";
 import { passTask, rejectTask, processVariables } from '@/api/bus/index.js'
+import { uiUtil } from '@/utils/uiUtil.js'
 export default {
     data() {
         return {
@@ -146,6 +147,7 @@ export default {
             basicInfo: {},
             flowRecordList: [],
             variables: {},
+            uiUtil
         }
     },
     created() {
@@ -153,20 +155,6 @@ export default {
         this.getDetailTable()
     },
     methods: {
-        setIcon(val) {
-            if (val) {
-                return "el-icon-check";
-            } else {
-                return "el-icon-time";
-            }
-        },
-        setColor(val) {
-            if (val) {
-                return "#2bc418";
-            } else {
-                return "#b3bdbb";
-            }
-        },
         onReview(type) {
             // 验证必要参数是否存在
             // if (!this.basicInfo.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
@@ -225,7 +213,6 @@ export default {
                     this.$message.error('网络错误，请稍后重试');
                 });
         },
-
         taskReject(params) {
             // 处理审批拒绝
             rejectTask(params)
@@ -270,7 +257,9 @@ export default {
             const params = { procInsId: id, }
             flowRecord(params).then(res => {
                 console.log(res, '=====rex')
-                this.flowRecordList = res.data.flowList;
+                if (res.code == 200) {
+                    this.flowRecordList = res.data.flowList || [];
+                }
                 // this.getVariables(res.data.flowList[0].taskId)
             }).catch((res) => {
                 this.$message.error(res.msg)
