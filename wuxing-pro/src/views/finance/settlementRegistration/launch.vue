@@ -76,9 +76,9 @@
       </div>
     </el-form>
     <!-- 底部操作区域 -->
-    <div slot="footer" class="dialog-footer">
-      <el-button @click="handleBack">返回</el-button>
-      <el-button type="primary" @click="handleSubmit">提交</el-button>
+    <div class="form-submit">
+      <el-button @click="handleBack" class="form-btn">返回</el-button>
+      <el-button type="primary" class="form-btn" @click="handleSubmit">提交</el-button>
     </div>
   </div>
 </template>

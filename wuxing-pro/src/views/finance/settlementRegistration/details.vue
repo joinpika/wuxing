@@ -48,7 +48,8 @@
     <div class="tabs-section">
       <el-tabs v-model="activeTab" class="detail-tabs">
         <el-tab-pane label="物流结算明细" name="logistics">
-          <el-button type="primary" size="small" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
+          <el-button type="primary" size="small" class="form-btn" icon="el-icon-download" mini plain
+            @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 数据表格 -->
           <el-table v-loading="loading" :data="detailList" style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -68,7 +69,8 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="产品明细" name="product">
-          <el-button type="primary" size="small" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
+          <el-button type="primary" size="small" class="form-btn" icon="el-icon-download" mini plain
+            @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 数据表格 -->
           <el-table :data="productDetailList" style="width: 100%" class="detail-table" show-summary
             :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -94,12 +96,73 @@
         </el-tab-pane>
       </el-tabs>
     </div>
+    <div class="form-function" v-if="basicInfo.registrationStatus !== 0 && flowRecordList.length > 0">
+      <!-- registrationStatus 审核状态!==0（未审核）时， 展示审核记录-->
+      <h4>审核记录</h4>
+      <el-timeline>
+        <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="uiUtil.setIcon(item.finishTime)"
+          :color="uiUtil.setColor(item.finishTime)">
+          <p style="font-weight: 700">{{ item.taskName }}</p>
+          <el-card :body-style="{ padding: '10px' }">
+            <el-descriptions class="margin-top" :column="1" size="small" border>
+              <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-user"></i>办理人</template>
+                {{ item.assigneeName }}
+                <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-user"></i>候选办理</template>
+                {{ item.candidate }}
+              </el-descriptions-item>
+              <el-descriptions-item label-class-name="my-label">
+                <template slot="label"><i class="el-icon-date"></i>接收时间</template>
+                {{ item.createTime }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-date"></i>处理时间</template>
+                {{ item.finishTime }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-time"></i>耗时</template>
+                {{ item.duration }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="item.comment" label-class-name="my-label">
+                <template slot="label"><i class="el-icon-tickets"></i>
+                  处理意见
+                  <span v-if="item.comment.type === '1'">(正常意见)</span>
+                  <span v-if="item.comment.type === '2'">(退回意见)</span>
+                  <span v-if="item.comment.type === '3'">(驳回意见)</span>
+                  <span v-if="item.comment.type === '4'">(委派意见)</span>
+                  <span v-if="item.comment.type === '5'">(转办意见)</span>
+                  <span v-if="item.comment.type === '6'">(终止流程)</span>
+                  <!-- NORMAL("1", "正常意见"),
+                                        REBACK("2", "退回意见"),
+                                        REJECT("3", "驳回意见"),
+                                        DELEGATE("4", "委派意见"),
+                                        ASSIGN("5", "转办意见"),
+                                        STOP("6", "终止流程"); -->
+                </template>
+                {{ item.comment.comment }}
+              </el-descriptions-item>
+            </el-descriptions>
+          </el-card>
+        </el-timeline-item>
+      </el-timeline>
+    </div>
+    <div class="form-submit" v-if="basicInfo.registrationStatus === 1">
+      <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
+      <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
+      <el-button class="mb-10 form-btn" @click="onBack">返回</el-button>
+    </div>
   </div>
 </template>
 
 <script>
 import { listFinanceLogisticsFeeDetail } from '@/api/bus/financeLogisticsFeeDetail.js'
 import { getFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
+import { flowRecord } from "@/api/flowable/finished";
+import { passTask, rejectTask } from '@/api/bus/index.js'
+import { uiUtil } from '@/utils/uiUtil.js'
 export default {
   name: 'SettlementDetails',
   data() {
@@ -113,7 +176,9 @@ export default {
       productDetailList: [],
       // 详情列表数据
       detailList: [],
-      queryId: Number(this.$route.query.id) || null
+      queryId: Number(this.$route.query.id) || null,
+      flowRecordList: [],
+      uiUtil
     };
   },
   created() {
@@ -121,6 +186,80 @@ export default {
     this.getDetailData();
   },
   methods: {
+    onReview(type) {
+      // 验证必要参数是否存在
+      // if (!this.basicInfo.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+      //     this.$message.error('审批信息不完整，无法进行审批操作');
+      //     return;
+      // }
+      const approvalType = type === 'approve' ? '通过' : '拒绝';
+      this.$prompt(`流程审批 - ${approvalType}`, {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入审批意见',
+        inputValidator: (value) => {
+          if (!value || value.trim() === '') {
+            return '审批意见不能为空';
+          }
+          return true;
+        }
+      }).then(({ value }) => {
+        // 构建审批参数
+        const params = {
+          comment: value.trim(),
+          instanceId: this.basicInfo.processInstanceId,
+          taskId: this.flowRecordList[0]?.taskId,
+          variables: {
+            id: this.queryId
+          }
+        };
+        // 根据审批类型调用不同的处理方法
+        if (type === 'approve') {
+          this.taskComplete(params);
+        } else if (type === 'reject') {
+          this.taskReject(params);
+        }
+      }).catch(() => {
+        // 用户取消审批
+        this.$message({
+          type: 'info',
+          message: '已取消审批操作'
+        });
+      });
+    },
+    taskComplete(params) {
+      // 处理审批通过
+      passTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批通过!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '审批操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批通过失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
+    },
+    taskReject(params) {
+      // 处理审批拒绝
+      rejectTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批驳回!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '驳回操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批驳回失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
+    },
     getMainData() {
       this.loading = true;
       getFinanceLogisticsFeeSettle(this.queryId).then((res) => {
@@ -128,7 +267,27 @@ export default {
         if (res.code == 200) {
           this.basicInfo = res.data;
           this.loading = false;
+          if (res.data.processInstanceId) {
+            this.getFlowRecordList(res.data.processInstanceId)
+          }
         }
+      })
+    },
+    getFlowRecordList(id) {
+      const params = { procInsId: id, }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        if (res.code == 200) {
+          this.flowRecordList = res.data.flowList || [];
+        }
+        // this.getVariables(res.data.flowList[0].taskId)
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
+    },
+    onBack(){
+      this.$router.push({
+        path:'/finance/finance/settlementRegistration/index'
       })
     },
     getDetailData() {

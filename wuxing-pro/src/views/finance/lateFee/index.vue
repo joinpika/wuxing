@@ -449,7 +449,7 @@ export default {
         if (row.attachmentIds) {
           this.form.attachmentIds = row.attachmentIds.split(',')
         }
-        if (row.penaltyStatus !== 0) {
+        if (row.penaltyStatus !== 0 && row.processInstanceId) {
           this.getFlowRecordList(row.processInstanceId)
         }
         this.form.deptId = row.deptId
