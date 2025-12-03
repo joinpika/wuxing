@@ -92,10 +92,10 @@
                         <el-table-column prop="createdTime" label="发起时间" width="140" align="center" />
                         <el-table-column label="操作" width="300" fixed="right" align="center">
                             <template slot-scope="scope">
-                                <el-button type="text" size="mini"
-                                    @click="handleView(scope.row)">查看</el-button>
-                                <el-button v-if="scope.row.auditStatus == 0" type="text"
-                                    @click="handleApproval(scope.row)" v-preventReClick>发起审核</el-button>
+                                <el-button type="text" size="mini" @click="handleView(scope.row)">查看</el-button>
+                                <!-- v-if="scope.row.auditStatus == 0" -->
+                                <el-button type="text" @click="handleApproval(scope.row)"
+                                    v-preventReClick>发起审核</el-button>
                                 <!-- <el-button type="text" v-if="scope.row.auditStatus == 1"
                                     @click="handleView('review', scope.row)" v-preventReClick>审核中</el-button> -->
                             </template>
@@ -107,7 +107,6 @@
                             :page-sizes="[5, 10, 20, 50]" @size-change="handleSizeChange"
                             @current-change="handleCurrentChange" style="margin-top: 20px; text-align: right;" />
                     </div>
-
                 </div>
             </div>
         </div>

@@ -92,7 +92,7 @@
           <template slot-scope="scope">
             <el-button v-hasPermi="['finance:lateFee:query']" size="mini" type="text" icon="el-icon-view"
               @click="handleAdd('check', scope.row)">查看</el-button>
-            <!-- v-if="scope.row.auditStatus == 0" -->
+            <!-- v-if="scope.row.penaltyStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
             <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
               class="form-btn-function">发起审核</el-button>
@@ -105,18 +105,20 @@
     </div>
 
     <!-- 新增滞纳金对话框 -->
-    <el-dialog :title="title" :visible.sync="dialogVisible" width="800px" :before-close="handleClose" append-to-body>
+    <el-drawer :title="title" :visible.sync="dialogVisible" :direction="direction" size="60%"
+      :before-close="handleClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="本方公司" prop="deptId">
-          <el-select v-model="form.deptId" placeholder="请选择" clearable style="width: 100%">
+          <el-select v-model="form.deptId" placeholder="请选择" :disabled="isType === 'check'" clearable
+            style="width: 90%">
             <el-option v-for="item in ourCompanyOptions" :key="item.deptId" :label="item.deptName"
               :value="item.deptId" />
           </el-select>
         </el-form-item>
 
         <el-form-item label="客户" prop="companyId">
-          <el-select v-model="form.companyId" placeholder="请选择" clearable style="width: 100%"
-            @change="onChange($event)">
+          <el-select v-model="form.companyId" placeholder="请选择" :disabled="isType === 'check'" clearable
+            style="width: 90%" @change="onChange($event)">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
             </el-option>
           </el-select>
@@ -124,7 +126,7 @@
 
         <!-- 客户信息提示区域 -->
         <!-- v-if="form.companyId" -->
-        <div style="display: flex; justify-content: right; width: 100%">
+        <div style="display: flex; justify-content: right; width: 90%">
           <div class="customer-info-panel">
             <div class="info-row">
               <span class="info-label">已下单未发货：</span>
@@ -165,13 +167,13 @@
           </div>
         </div>
         <el-form-item label="违约金总额" prop="totalPenaltyAmount">
-          <el-input v-model="form.totalPenaltyAmount" placeholder="请输入" style="width: 100%" />
+          <el-input v-model="form.totalPenaltyAmount" :disabled="isType === 'check'" placeholder="请输入" style="width: 90%" />
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
-          <el-input v-model="form.remarks" type="textarea" placeholder="请输入" :rows="3" style="width: 100%" />
+          <el-input v-model="form.remarks" type="textarea" :disabled="isType === 'check'" placeholder="请输入" :rows="3" style="width: 90%" />
         </el-form-item>
         <el-form-item label="其他扣款" prop="otherDeductionAmount">
-          <el-input v-model="form.otherDeductionAmount" placeholder="请输入" style="width: 100%" />
+          <el-input v-model="form.otherDeductionAmount" :disabled="isType === 'check'" placeholder="请输入" style="width: 90%" />
         </el-form-item>
         <el-form-item label="附件" prop="attachmentIds">
           <div :class="{ 'disabled-upload': isType === 'check' }">
@@ -179,8 +181,8 @@
           </div>
         </el-form-item>
         <!-- 滞纳金明细表格 -->
-        <h4>滞纳金明细</h4>
-        <div class="latefee-details-table">
+        <h4 class="ml-20">滞纳金明细</h4>
+        <div class="form-table">
           <el-table :data="lateFeeDetails" size="small" @selection-change="handleDetailSelectionChange"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="selection" width="55" align="center" />
@@ -215,11 +217,69 @@
             </div> -->
         </div>
       </el-form>
-      <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
+      <div class="form-function" v-if="isRowData.penaltyStatus !== 0 && flowRecordList.length > 0">
+        <!-- penaltyStatus 审核状态!==0（未审核）时， 展示审核记录-->
+        <h4>审核记录</h4>
+        <el-timeline>
+          <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="uiUtil.setIcon(item.finishTime)"
+            :color="uiUtil.setColor(item.finishTime)">
+            <p style="font-weight: 700">{{ item.taskName }}</p>
+            <el-card :body-style="{ padding: '10px' }">
+              <el-descriptions class="margin-top" :column="1" size="small" border>
+                <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-user"></i>办理人</template>
+                  {{ item.assigneeName }}
+                  <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-user"></i>候选办理</template>
+                  {{ item.candidate }}
+                </el-descriptions-item>
+                <el-descriptions-item label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-date"></i>接收时间</template>
+                  {{ item.createTime }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-date"></i>处理时间</template>
+                  {{ item.finishTime }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-time"></i>耗时</template>
+                  {{ item.duration }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.comment" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-tickets"></i>
+                    处理意见
+                    <span v-if="item.comment.type === '1'">(正常意见)</span>
+                    <span v-if="item.comment.type === '2'">(退回意见)</span>
+                    <span v-if="item.comment.type === '3'">(驳回意见)</span>
+                    <span v-if="item.comment.type === '4'">(委派意见)</span>
+                    <span v-if="item.comment.type === '5'">(转办意见)</span>
+                    <span v-if="item.comment.type === '6'">(终止流程)</span>
+                    <!-- NORMAL("1", "正常意见"),
+                                        REBACK("2", "退回意见"),
+                                        REJECT("3", "驳回意见"),
+                                        DELEGATE("4", "委派意见"),
+                                        ASSIGN("5", "转办意见"),
+                                        STOP("6", "终止流程"); -->
+                  </template>
+                  {{ item.comment.comment }}
+                </el-descriptions-item>
+              </el-descriptions>
+            </el-card>
+          </el-timeline-item>
+        </el-timeline>
+      </div>
+      <div class="drawer-footer" v-if="isType === 'check' && isRowData.penaltyStatus === 1">
+        <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
+        <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
+        <el-button class="mb-10 form-btn" @click="handleClose">返回</el-button>
+      </div>
+      <div slot="footer" class="drawer-footer" v-if="isType === 'add'">
         <el-button type="primary" class="form-btn" @click="submitForm">确 定</el-button>
         <el-button @click="handleClose" class="form-btn">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -227,6 +287,9 @@
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerFeeDetail, addCustomerLateFee, listCustomerLateFee, approvalLateFee } from '@/api/bus/customerLateFee.js'
+import { uiUtil } from '@/utils/uiUtil.js'
+import { flowRecord } from "@/api/flowable/finished";
+import { passTask, rejectTask } from '@/api/bus/index.js'
 export default {
   name: "LateFee",
   components: {
@@ -304,6 +367,9 @@ export default {
       detailIds: [],
       isType: '',
       isRowData: {},
+      direction: 'rtl',
+      flowRecordList: [],
+      uiUtil,
     };
   },
   created() {
@@ -380,13 +446,33 @@ export default {
       if (type === 'add') {
         this.title = '新增违约金和其他扣款';
       } else if (type === 'check') {
-        this.form = row
-        this.getLatefeeDetail()
-        this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
+        if (row.attachmentIds) {
+          this.form.attachmentIds = row.attachmentIds.split(',')
+        }
+        if (row.penaltyStatus !== 0) {
+          this.getFlowRecordList(row.processInstanceId)
+        }
+        this.form.deptId = row.deptId
+        this.form.companyId = row.companyId
+        this.form.totalPenaltyAmount = row.totalPenaltyAmount
+        this.form.remarks = row.remarks
+        this.form.otherDeductionAmount = row.otherDeductionAmount
+        this.getLatefeeDetail()  // 滞纳金明细
         // console.log(this.form, '========查看')
         this.title = '查看';
       }
       this.dialogVisible = true;
+    },
+    getFlowRecordList(id) {
+      const params = { procInsId: id, }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        if (res.code == 200) {
+          this.flowRecordList = res.data.flowList || [];
+        }
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
     },
     onChange($event) {
       console.log($event, '========客户变化')
@@ -500,6 +586,81 @@ export default {
     /** 删除明细行 */
     handleDeleteDetail(index) {
       this.lateFeeDetails.splice(index, 1);
+    },
+
+    onReview(type) {
+      // 验证必要参数是否存在
+      // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+      //     this.$message.error('审批信息不完整，无法进行审批操作');
+      //     return;
+      // }
+      const approvalType = type === 'approve' ? '通过' : '拒绝';
+      this.$prompt(`流程审批 - ${approvalType}`, {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入审批意见',
+        inputValidator: (value) => {
+          if (!value || value.trim() === '') {
+            return '审批意见不能为空';
+          }
+          return true;
+        }
+      }).then(({ value }) => {
+        // 构建审批参数
+        const params = {
+          comment: value.trim(),
+          instanceId: this.isRowData.processInstanceId || "80017",
+          taskId: this.flowRecordList[0]?.taskId || "80031",
+          variables: {
+            id: this.isRowData.id
+          }
+        };
+        // 根据审批类型调用不同的处理方法
+        if (type === 'approve') {
+          this.taskComplete(params);
+        } else if (type === 'reject') {
+          this.taskReject(params);
+        }
+      }).catch(() => {
+        // 用户取消审批
+        this.$message({
+          type: 'info',
+          message: '已取消审批操作'
+        });
+      });
+    },
+    taskComplete(params) {
+      // 处理审批通过
+      passTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批通过!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '审批操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批通过失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
+    },
+    taskReject(params) {
+      // 处理审批拒绝
+      rejectTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批驳回!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '驳回操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批驳回失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
     },
 
     /** 提交表单 */

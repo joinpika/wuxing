@@ -81,8 +81,8 @@
               @click="handleAdd('check', scope.row)">查看</el-button>
             <!-- v-if="scope.row.auditStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
-            <el-button type="text" v-if="scope.row.auditStatus == 0" icon="el-icon-chat-line-square"
-              @click="handleApproval(scope.row)" class="form-btn-function">发起审核</el-button>
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">发起审核</el-button>
           </template>
         </el-table-column>
       </el-table>
