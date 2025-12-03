@@ -215,10 +215,15 @@
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="总价/元" width="120" align="center">
+            <el-table-column prop="amount" label="总价/元" width="170" align="center">
               <template slot-scope="scope">
-                <!-- 随着 lockWeight 变化实时计算 -->
-                <span>{{ getTotalAmount(scope.row) }}</span>
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getTotalAmount(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
               </template>
             </el-table-column>
             <el-table-column prop="unitPriceAfter" label="采购成本单价" width="120" align="center" />
@@ -730,6 +735,37 @@ export default {
       const p = Number(row.totalPriceChange) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
+    // 是否超过 10 位整数
+    isOverMax(row) {
+      const weight = Number(row.pieceWeightOn) || 0
+      const price = Number(row.totalPriceChange) || 0
+      const total = weight * price
+      // 取整数部分判断位数
+      const intPart = String(Math.floor(total))
+      return intPart.length > 8
+    },
+    validateTotalAmounts() {
+      const invalidItems = []
+
+      this.addedItems.forEach((item, index) => {
+        const weight = Number(item.pieceWeightOn)
+        const price = Number(item.totalPriceChange)
+        const total = weight * price
+
+        if (isNaN(total) || total < 0) {
+          invalidItems.push(`第 ${index + 1} 行总价为非法数值`)
+        } else if (Math.floor(total).toString().length > 8) {
+          invalidItems.push(`第 ${index + 1} 行总价超过8位整数`)
+        }
+      })
+
+      if (invalidItems.length) {
+        this.$message.error('总价校验不通过：\n' + invalidItems.join('；\n'))
+        return false
+      }
+
+      return true
+    },
     // 获取收获区域
     getRegion() {
       listReceiveRegion().then(response => {
@@ -791,6 +827,7 @@ export default {
         order: {
           orderSerialNo: this.searchForm.serialNo, // 流水号
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          empId: this.searchForm.salesman, // 业务员ID
           empName: this.salesmanNames, // 业务员
           projectId: this.searchForm.projectId || null, // 项目ID（可选）
           departmentId: this.searchForm.department || null, // 部门ID（可选）
@@ -1214,6 +1251,7 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
         return
       }
+      if (!this.validateTotalAmounts()) return
       // 如果流水号为空，先生成一个
       if (!this.searchForm.serialNo) {
         const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
@@ -1222,6 +1260,7 @@ export default {
       }
       // 构造新增/草稿 参数
       const params = this.buildOrderBase()
+      console.log('保存草稿参数 :>> ', params)
       params.order.orderStatus = 0
       params.order.auditStatus = 0
       addSalesOrder(params).then(res => {
@@ -1315,6 +1354,8 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
         return
       }
+      if (!this.validateTotalAmounts()) return
+
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
         item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
@@ -1487,5 +1528,17 @@ export default {
 :deep(.el-table th) {
   background-color: #f5f7fa;
   text-align: center;
+}
+
+/* 数值变红 */
+.amount-over {
+  /* color: #f56c6c; */
+  font-weight: bold;
+}
+/* 提示文字 */
+.over-tip {
+  font-size: 14px;
+  color: red;
+  margin-top: 2px;
 }
 </style>
