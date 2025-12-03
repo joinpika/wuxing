@@ -364,8 +364,43 @@ export default {
     },
     // 提交表单
     submitForm() {
+      // 先进行表单基本验证
       this.$refs.formRef.validate((valid) => {
-        if (valid) {
+        // 验证shipData数组中的字段
+        let shipDataValid = true;
+        let errorMessage = '';
+        
+        // 检查是否有发货数据
+        if (this.formData.shipData.length === 0) {
+          shipDataValid = false;
+          errorMessage = '请至少添加一条发货信息';
+        } else {
+          // 检查每条发货信息的字段是否为空
+          for (let i = 0; i < this.formData.shipData.length; i++) {
+            const item = this.formData.shipData[i];
+            // 检查地址是否为空
+            if (!item.shippingAddress || item.shippingAddress.trim() === '') {
+              shipDataValid = false;
+              errorMessage = `发货要求表格第${i + 1}行的地址不能为空`;
+              break;
+            }
+            // 检查项目名称是否为空
+            if (!item.projectId) {
+              shipDataValid = false;
+              errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`;
+              break;
+            }
+            // 检查发货要求是否为空
+            if (!item.shippingRequirements || item.shippingRequirements.trim() === '') {
+              shipDataValid = false;
+              errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`;
+              break;
+            }
+          }
+        }
+        
+        // 如果表单验证和shipData验证都通过
+        if (valid && shipDataValid) {
           const params = {
             customerCode: this.formData.customerCode,
             customerName: this.formData.customerName,
@@ -382,7 +417,6 @@ export default {
             empInterestRuleType: this.formData.empInterestRuleType,
             interestRate: this.formData.interestRate ? Number(this.formData.interestRate) : null,
             empInterestRate: this.formData.empInterestRate ? Number(this.formData.empInterestRate) : null
-            // shipData: this.formData.shipData,
           }
           params.shipData = this.formData.shipData.map(item => ({
             shippingAddress: item.shippingAddress,
@@ -409,7 +443,12 @@ export default {
           }
           this.handleClose()
         } else {
-          console.log('表单验证失败')
+          // 显示错误信息
+          if (!valid) {
+            console.log('表单验证失败')
+          } else if (!shipDataValid) {
+            this.$message.error(errorMessage)
+          }
           return false
         }
       })

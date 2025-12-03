@@ -49,7 +49,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="customerName" label="客户名称" align="center" width="150">
+        <el-table-column prop="customerName" label="客户名称" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
