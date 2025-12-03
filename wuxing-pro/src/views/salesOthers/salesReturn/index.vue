@@ -68,8 +68,10 @@
                     <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                         @selection-change="handleSelectionChange">
                         <el-table-column type="selection" width="55" align="center" />
-                        <el-table-column prop="returnNo" label="退货申请单号" width="170" align="center" />
-                        <el-table-column prop="settleNo" label="关联结算单号" width="170" align="center" />
+                        <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center"
+                            :show-overflow-tooltip="true" />
+                        <el-table-column prop="settleNo" label="关联结算单号" width="200" align="center"
+                            :show-overflow-tooltip="true" />
                         <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true"
                             align="center" />
                         <el-table-column prop="customerName" label="客户名称" width="120" align="center" />
@@ -88,16 +90,14 @@
                         <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
                         <el-table-column prop="createdBy" label="发起人" width="120" align="center" />
                         <el-table-column prop="createdTime" label="发起时间" width="140" align="center" />
-                        <el-table-column label="操作" width="200" fixed="right" align="center">
+                        <el-table-column label="操作" width="300" fixed="right" align="center">
                             <template slot-scope="scope">
                                 <el-button type="text" size="mini"
                                     @click="handleView('check', scope.row)">查看</el-button>
-                                <el-button type="text" v-if="scope.row.auditStatus == 0"
-                                    @click="handleApproval(scope.row)" class="form-btn-function"
-                                    v-preventReClick>发起审核</el-button>
-                                <el-button type="text" v-if="scope.row.auditStatus == 1"
-                                    @click="handleView('review', scope.row)" class="form-btn-function"
-                                    v-preventReClick>审核中</el-button>
+                                <el-button v-if="scope.row.auditStatus == 0" type="text"
+                                    @click="handleApproval(scope.row)" v-preventReClick>发起审核</el-button>
+                                <el-button v-if="scope.row.auditStatus == 1" type="text"
+                                    @click="handleView('review', scope.row)" v-preventReClick>审核中</el-button>
                             </template>
                         </el-table-column>
                     </el-table>
@@ -229,7 +229,8 @@ export default {
             this.$router.push({
                 path: '/salesOthers/returnApproval',
                 query: {
-                    id: row.id
+                    id: row.id,
+                    type: type
                 }
             })
         },

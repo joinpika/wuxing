@@ -73,7 +73,7 @@
                 <el-table-column label="运费结算总价" align="center" prop="deliveryFreightTotal" width="150" fixed="right" />
             </el-table>
         </div>
-        <div class="form-function" v-if="basicInfo.auditStatus !== 0">
+        <div class="form-function" v-if="basicInfo.auditStatus !== 0 && flowRecordList.length > 0">
             <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
             <h4>审核记录</h4>
             <el-timeline>
@@ -126,7 +126,7 @@
                 </el-timeline-item>
             </el-timeline>
         </div>
-        <div class="form-submit">
+        <div class="form-submit" v-if="queryType === 'review'">
             <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
             <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
             <el-button class="mb-10" @click="onBack">返回</el-button>
@@ -142,6 +142,7 @@ export default {
     data() {
         return {
             queryId: Number(this.$route.query.id) || null,
+            queryType: this.$route.query.type || '',
             tableData: [],
             basicInfo: {},
             flowRecordList: [],
@@ -168,57 +169,79 @@ export default {
             }
         },
         onReview(type) {
-            this.$prompt('流程审批', {
+            // 验证必要参数是否存在
+            // if (!this.basicInfo.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+            //     this.$message.error('审批信息不完整，无法进行审批操作');
+            //     return;
+            // }
+            const approvalType = type === 'approve' ? '通过' : '拒绝';
+            this.$prompt(`流程审批 - ${approvalType}`, {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 inputType: 'textarea',
                 inputPlaceholder: '请输入审批意见',
                 inputValidator: (value) => {
-                    if (!value) {
+                    if (!value || value.trim() === '') {
                         return '审批意见不能为空';
                     }
                     return true;
                 }
             }).then(({ value }) => {
-                let params = {
-                    comment: value,
+                // 构建审批参数
+                const params = {
+                    comment: value.trim(),
                     instanceId: this.basicInfo.processInstanceId,
-                    taskId: this.flowRecordList[0].taskId,
+                    taskId: this.flowRecordList[0]?.taskId || '',
                     variables: {
                         id: this.queryId
-                    },
-                }
+                    }
+                };
+                // 根据审批类型调用不同的处理方法
                 if (type === 'approve') {
-                    this.taskComplete(params)
+                    this.taskComplete(params);
                 } else if (type === 'reject') {
-                    this.taskReject(params)
+                    this.taskReject(params);
                 }
             }).catch(() => {
+                // 用户取消审批
                 this.$message({
                     type: 'info',
-                    message: '取消输入'
+                    message: '已取消审批操作'
                 });
             });
         },
         taskComplete(params) {
-            passTask(params).then(res => {
-                if (res.code === 200) {
-                    this.$message.success('审批通过!')
-                    this.$router.push('/index')
-                }
-            }).catch((res) => {
-                this.$message.error(res.msg)
-            })
+            // 处理审批通过
+            passTask(params)
+                .then(res => {
+                    if (res.code === 200) {
+                        this.$message.success('审批通过!');
+                        this.$router.push('/index');
+                    } else {
+                        this.$message.error(res.msg || '审批操作失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('审批通过失败:', error);
+                    this.$message.error('网络错误，请稍后重试');
+                });
         },
+
         taskReject(params) {
-            rejectTask(params).then(res => {
-                if (res.code === 200) {
-                    this.$message.success('审批驳回!')
-                    this.$router.push('/index')
-                }
-            }).catch((res) => {
-                this.$message.error(res.msg)
-            })
+            // 处理审批拒绝
+            rejectTask(params)
+                .then(res => {
+                    if (res.code === 200) {
+                        this.$message.success('审批驳回!');
+                        this.$router.push('/index');
+                    } else {
+                        this.$message.error(res.msg || '驳回操作失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('审批驳回失败:', error);
+                    this.$message.error('网络错误，请稍后重试');
+                });
         },
         onBack() {
 
