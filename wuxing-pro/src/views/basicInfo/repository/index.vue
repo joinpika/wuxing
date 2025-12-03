@@ -50,15 +50,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
-          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" @click="handleExport" icon="el-icon-download" mini plain class="form-btn">导出</el-button>
+      <el-button type="primary" icon="el-icon-download" mini plain class="form-btn" @click="handleExport">导出</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -67,6 +67,7 @@
         <el-table-column prop="companyName" label="公司名称" width="160" align="center" />
         <el-table-column prop="projectCode" label="项目编号" width="160" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="220" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="projectAlias" label="项目别称" width="180" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="productType" label="产品" width="160" align="center" />
         <el-table-column prop="projectCategory" label="项目分类" width="150" align="center" />
         <el-table-column prop="projectType" label="项目类型" align="center" />
@@ -76,6 +77,7 @@
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
+            <el-button size="small" type="text" @click="handleChange(scope.row)">修改别称</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -90,6 +92,18 @@
         />
       </div>
     </div>
+
+    <el-dialog title="修改项目别称" :visible.sync="changeDialogVisible" width="20%" :before-close="handleCloseTwo">
+      <el-form ref="formRefTwo" :model="formDataTwo" label-width="100px" :rules="formRulesTwo">
+        <el-form-item label="项目别称：" prop="projectAlias">
+          <el-input v-model="formDataTwo.projectAlias" placeholder="请输入" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="changeDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitFormTwo">确定</el-button>
+      </div>
+    </el-dialog>
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="35%" :before-close="handleClose">
@@ -112,7 +126,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+        <!-- <el-button type="primary" @click="submitForm">确定</el-button> -->
       </div>
     </el-dialog>
 
@@ -134,7 +148,7 @@
 </template>
 
 <script>
-import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listProjectLibrary, updateProjectLibrary } from '@/api/bus/projectLibrary.js'
 import Details from './details.vue'
 
 export default {
@@ -143,6 +157,11 @@ export default {
   },
   data() {
     return {
+      changeDialogVisible: false,
+      formDataTwo: {
+        projectAlias: '',
+        id: ''
+      },
       drawerDetailVisible: false,
       labelWidth: '120px',
       searchForm: {
@@ -189,6 +208,11 @@ export default {
         meters: '',
         steelMill: '',
         unitWeight: ''
+      },
+      formRulesTwo: {
+        projectAlias: [
+          { required: true, message: '请输入项目别称', trigger: 'blur' }
+        ]
       },
       formRules: {
         productCode: [
@@ -237,6 +261,20 @@ export default {
     // this.getProject()
   },
   methods: {
+    handleCloseTwo() {
+      this.formDataTwo = {
+        projectAlias: ''
+      }
+      this.changeDialogVisible = false
+    },
+    // 修改项目别称
+    handleChange(row) {
+      this.formDataTwo = {
+        projectAlias: row.projectAlias || '',
+        id: row.id // 保存项目ID
+      }
+      this.changeDialogVisible = true
+    },
 
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {
@@ -403,18 +441,21 @@ export default {
       this.$message.info('上传功能待实现')
     },
     // 提交表单
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
+    submitFormTwo() {
+      this.$refs.formRefTwo.validate((valid) => {
         if (valid) {
-          if (this.currentProduct) {
-            // 编辑模式
-
-            this.$message.success('编辑成功')
-          } else {
-            // 新增模式
-            this.$message.success('新增成功')
+          // 编辑模式
+          const params = {
+            id: this.formDataTwo.id,
+            projectAlias: this.formDataTwo.projectAlias
           }
-          this.dialogVisible = false
+          updateProjectLibrary(params).then(res => {
+            if (res.code === 200) {
+              this.$message.success('编辑成功')
+              this.getList()
+              this.changeDialogVisible = false
+            }
+          })
         } else {
           console.log('表单验证失败')
           return false

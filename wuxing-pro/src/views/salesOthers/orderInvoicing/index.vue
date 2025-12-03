@@ -3,9 +3,9 @@
   <div class="container">
     <div class="form-head">
       <el-form ref="searchFormRef" :model="searchForm" :inline="true" :label-width="labelWidth">
-        <el-form-item label="客户名称：" prop="customerId">
+        <el-form-item label="客户名称：" prop="companyId">
           <el-select
-            v-model="searchForm.customerId"
+            v-model="searchForm.companyId"
             :disabled="isDisabled"
             placeholder="请选择"
             class="form-input"
@@ -91,7 +91,7 @@ export default {
       labelWidth: '100px',
       searchForm: {
         deptId: '',
-        customerId: null,
+        companyId: null,
         pageNum: 1,
         pageSize: 10
       },
@@ -108,7 +108,7 @@ export default {
   created() {
     if (this.$route.query.deptId) {
       this.searchForm.deptId = this.$route.query.deptId
-      this.searchForm.customerId = this.$route.query.customerId
+      this.searchForm.companyId = this.$route.query.customerId
     }
     this.getCompanyList()
     this.getCustomerList()
@@ -144,7 +144,7 @@ export default {
     handleReset() {
       this.searchForm = {
         deptId: '',
-        customerId: null,
+        companyId: null,
         pageNum: 1,
         pageSize: 10
       }

@@ -30,9 +30,9 @@
           <el-select v-model="searchForm.department" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in departmentOptions"
-              :key="item.deptId"
-              :label="item.deptName"
-              :value="item.deptId"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
             />
           </el-select>
         </el-form-item>
@@ -306,8 +306,9 @@
             :data="ownInventory"
             style="width: 100%"
             class="mt-10"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleOwnedSelectionChange"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          >
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
@@ -434,9 +435,10 @@
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
-        <el-table-column prop="projectName" label="项目名称" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" />
-        <el-table-column prop="createTime" label="创建时间" />
+        <el-table-column prop="projectName" label="项目名称" align="center" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination
@@ -1147,8 +1149,21 @@ export default {
       }
 
       getProjectLibrary(projectId).then(res => {
+        console.log('业务员数组 :>> ', res.data)
         // 获取业务员数组
         if (res.code === 200) {
+          // 获取业务员数组
+          this.salesmanOptions = [{
+            label: res.data.projectMainEmp,
+            value: res.data.projectMainEmpId
+          }]
+          this.departmentOptions = [{
+            label: res.data.dept,
+            value: res.data.deptId
+          }]
+          this.searchForm.salesman = res.data.projectMainEmpId
+          this.searchForm.department = res.data.deptId
+
           const ddUserIds = [
             res.data.deputyEmp1Id,
             res.data.deputyEmp2Id,
@@ -1165,10 +1180,10 @@ export default {
       listUserNameByIds({ ddUserIds: ddUserIds }).then(res => {
         if (res.code === 200) {
           // 获取业务员数组
-          this.salesmanOptions = res.data.map(item => ({
-            label: item.nickName,
-            value: item.userId
-          }))
+          // this.salesmanOptions = res.data.map(item => ({
+          //   label: item.nickName,
+          //   value: item.userId
+          // }))
 
           this.salesmanNames = res.data.map(item => item.nickName).join(',')
         }

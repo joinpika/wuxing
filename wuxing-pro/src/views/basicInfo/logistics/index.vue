@@ -5,14 +5,15 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="物流公司：">
-          <el-select v-model="searchForm.logisticsCompany" class="form-input" placeholder="请选择">
+          <!-- <el-select v-model="searchForm.logisticsCompany" class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsCompany"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
+          </el-select> -->
+          <el-input v-model="searchForm.logisticsCompany" class="form-input" placeholder="请输入" />
         </el-form-item>
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMill" class="form-input" placeholder="请选择">
@@ -35,7 +36,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="目的地：">
-          <el-select v-model="searchForm.destination" class="form-input" placeholder="请选择">
+          <el-select v-model="searchForm.destinationFullAddress" class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsDestination"
               :key="item.value"
@@ -45,16 +46,16 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
-          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" icon="el-icon-plus" @click="handleAdd" plain mini class="form-btn">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" @click="handleExport" plain mini class="form-btn">导出</el-button>
+      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd">新增</el-button>
+      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" plain mini class="form-btn" @click="handleExport">导出</el-button>
       <el-upload
         v-loading="uploadLoading"
         action="none"
@@ -114,24 +115,18 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="70%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" :inline="true" label-width="120px" :rules="formRules">
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="物流公司" prop="logisticsCompanyId">
-              <el-select v-model="formData.logisticsCompanyId" placeholder="请选择" class="form-input" @change="onCompanyChange">
-                <el-option
-                  v-for="item in optionsCompany"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="30%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules" style="padding:0 30px">
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="物流公司" prop="logisticsCompany">
+              <el-input v-model="formData.logisticsCompany" placeholder="请输入" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+
+          <el-col :span="24">
             <el-form-item label="钢厂" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" class="form-input" placeholder="请选择">
+              <el-select v-model="formData.steelMillId" placeholder="请选择" style="width: 100%">
                 <el-option
                   v-for="item in optionsSteelMill"
                   :key="item.value"
@@ -141,11 +136,10 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
+
+          <el-col :span="24">
             <el-form-item label="仓库" prop="warehouseId">
-              <el-select v-model="formData.warehouseId" class="form-input" placeholder="请选择">
+              <el-select v-model="formData.warehouseId" placeholder="请选择" style="width: 100%">
                 <el-option
                   v-for="item in optionsWarehouse"
                   :key="item.value"
@@ -155,42 +149,33 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="目的地省份" prop="destinationProvince">
-              <el-input v-model="formData.destinationProvince" class="form-input"placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="目的地城市" prop="destinationCity">
-              <el-input v-model="formData.destinationCity" class="form-input" placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="目的地区县" prop="destinationDistrict">
-              <el-input v-model="formData.destinationDistrict" class="form-input" placeholder="请输入" />
+
+          <el-col :span="24">
+            <el-form-item label="运费结算路线：">
+              <el-cascader
+                :key="cascaderKey"
+                ref="cascader"
+                v-model="areaData"
+                :options="options"
+                style="width: 100%"
+                filterable
+                :props="{ multiple: false, checkStrictly: true }"
+                :show-all-levels="true"
+                placeholder="请选择省市区"
+                @change="handleChange($event)"
+              />
             </el-form-item>
           </el-col>
 
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="结算运费地址" prop="destinationFullAddress">
-              <el-input v-model="formData.destinationFullAddress" class="form-input" placeholder="请输入" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="结算运费单价" prop="freightUnitPrice">
-              <el-input v-model="formData.freightUnitPrice" class="form-input" placeholder="请输入" />
+          <el-col :span="24">
+            <el-form-item label="运费单价" prop="freightUnitPrice">
+              <el-input v-model="formData.freightUnitPrice" placeholder="请输入" />
             </el-form-item>
           </el-col>
 
-        </el-row>
-        <el-row>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="备注" prop="remarks">
-              <el-input v-model="formData.remarks" class="form-input" placeholder="请输入" />
+              <el-input v-model="formData.remarks" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -220,10 +205,13 @@ import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { getToken } from '@/utils/auth'
+import { regionData } from 'element-china-area-data'
 
 export default {
   data() {
     return {
+      areaData: [], // 地区数据
+      options: regionData,
       labelWidth: '120px',
       searchForm: {
         logisticsCompany: '',
@@ -271,6 +259,7 @@ export default {
       dialogVisible: false,
       dialogTitle: '新增模板',
       formData: {
+        settlementRoute: '', // 运费结算路线
         logisticsCompany: '',
         logisticsCompanyId: '',
         steelMillId: '',
@@ -284,7 +273,7 @@ export default {
         // createdBy: ''
       },
       formRules: {
-        logisticsCompanyId: [
+        logisticsCompany: [
           { required: true, message: '请选择物流公司', trigger: 'change' }
         ],
         steelMillId: [
@@ -337,7 +326,12 @@ export default {
         '备注': 'remark',
         '更新人': 'updateByName',
         '更新时间': 'updateTime'
-      }
+      },
+      // 省、市、区 文字 → code 的映射
+      provinceMap: {},
+      cityMap: {},
+      areaMap: {},
+      cascaderKey: 0
     }
   },
   created() {
@@ -348,6 +342,37 @@ export default {
     this.getDestination()
   },
   methods: {
+    // 根据 element-china-area-data 生成 文字→code 映射
+    pathToCodes(pathStr) {
+      if (!pathStr) return []
+      const names = pathStr.split(',').map(s => s.trim())
+      const codes = []
+
+      // 1. 省
+      const pv = regionData.find(n => n.label === names[0])
+      if (!pv) return []
+      codes.push(pv.value)
+
+      // 2. 市
+      const cv = pv.children?.find(n => n.label === names[1])
+      if (!cv) return codes
+      codes.push(cv.value)
+
+      // 3. 区
+      const av = cv.children?.find(n => n.label === names[2])
+      if (!av) return codes
+      codes.push(av.value)
+
+      return codes
+    },
+    handleChange(data) {
+      this.$nextTick(() => {
+        this.formData.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+        // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
+
+        // this.getList()
+      })
+    },
     beforeUpload(file) {
       const that = this
       this.$nextTick(function() {
@@ -480,7 +505,7 @@ export default {
         if (res.code === 200) {
           this.optionsDestination = res.rows.map(item => ({
             label: item.destinationFullAddress,
-            value: item.id
+            value: item.destinationFullAddress
           }))
         }
       })
@@ -521,6 +546,7 @@ export default {
       this.dialogTitle = '新增模板'
       this.$refs.formRef && this.$refs.formRef.resetFields()
       this.formData = {
+        settlementRoute: '', // 运费结算路线
         logisticsCompanyId: '',
         logisticsCompany: '',
         steelMillId: '',
@@ -533,6 +559,7 @@ export default {
         remarks: ''
         // createdBy: ''
       }
+      this.areaData = []
       this.currentProduct = null
       this.dialogVisible = true
     },
@@ -542,6 +569,17 @@ export default {
       this.formData = { ...row }
       this.currentProduct = row
       this.dialogVisible = true
+      console.log('row :>> ', row)
+
+      // 关键：清空 → 重建 → 赋值
+      this.areaData = []
+      this.cascaderKey += 1 // 强制重建
+      this.$nextTick(() => {
+        const codes = this.pathToCodes(row.destinationFullAddress)
+        this.areaData = codes
+        console.log('【验证】路径:', row.destinationFullAddress, '反解 codes:', codes)
+        console.log('【验证】级联显示文字:', this.$refs.cascader?.inputValue)
+      })
     },
     handlePreview(row) {
       this.$message.info('预览功能待实现')
@@ -591,13 +629,14 @@ export default {
         const params = {
           logisticsCompanyId: this.formData.logisticsCompanyId,
           logisticsCompany: this.formData.logisticsCompany,
+          destinationFullAddress: this.formData.settlementRoute,
           steelMillId: this.formData.steelMillId,
           warehouseId: this.formData.warehouseId,
-          destinationFullAddress: this.formData.destinationFullAddress,
-          destinationDistrict: this.formData.destinationDistrict,
+          // destinationFullAddress: this.formData.destinationFullAddress,
+          // destinationDistrict: this.formData.destinationDistrict,
           freightUnitPrice: Number(this.formData.freightUnitPrice) || null,
-          destinationProvince: this.formData.destinationProvince,
-          destinationCity: this.formData.destinationCity,
+          // destinationProvince: this.formData.destinationProvince,
+          // destinationCity: this.formData.destinationCity,
           remarks: this.formData.remarks
         }
         if (valid) {
