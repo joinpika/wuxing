@@ -497,7 +497,7 @@ export default {
         this.form.companyId = row.companyId
         this.form.discountAmount = row.discountAmount
         this.form.remarks = row.remarks
-        if (row.auditStatus !== 0) {
+        if (row.auditStatus !== 0 && row.processInstanceId) {
           this.getFlowRecordList(row.processInstanceId)
         }
         console.log(this.form, '========查看')

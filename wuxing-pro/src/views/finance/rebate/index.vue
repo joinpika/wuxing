@@ -90,9 +90,9 @@
         @pagination="getList" />
     </div>
 
+
     <!-- 新增查看返利对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body class="rebate-dialog"
-      :before-close="handleClose">
+    <el-drawer :title="title" :visible.sync="open" :direction="direction" size="50%" :before-close="handleClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="12">
@@ -116,7 +116,7 @@
         </el-row>
 
         <!-- 金额信息显示区域 -->
-        <div class="amount-info-section">
+        <div class="amount-info-section ml-20 mr-20">
           <div class="amount-item">
             <span class="amount-label">应收款:</span>
             <span class="amount-value red">200,000.00</span>
@@ -187,12 +187,72 @@
           </div>
         </el-form-item>
       </el-form>
-
-      <div slot="footer" class="dialog-footer" v-show="title == '新增返利'">
+      <div class="form-function" v-if="isRowData.auditStatus !== 0 && flowRecordList.length > 0">
+        <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
+        <h4>审核记录</h4>
+        <el-timeline>
+          <el-timeline-item v-for="(item, index) in flowRecordList" :key="index" :icon="uiUtil.setIcon(item.finishTime)"
+            :color="uiUtil.setColor(item.finishTime)">
+            <p style="font-weight: 700">{{ item.taskName }}</p>
+            <el-card :body-style="{ padding: '10px' }">
+              <el-descriptions class="margin-top" :column="1" size="small" border>
+                <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-user"></i>办理人</template>
+                  {{ item.assigneeName }}
+                  <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-user"></i>候选办理</template>
+                  {{ item.candidate }}
+                </el-descriptions-item>
+                <el-descriptions-item label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-date"></i>接收时间</template>
+                  {{ item.createTime }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-date"></i>处理时间</template>
+                  {{ item.finishTime }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.duration" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-time"></i>耗时</template>
+                  {{ item.duration }}
+                </el-descriptions-item>
+                <el-descriptions-item v-if="item.comment" label-class-name="my-label">
+                  <template slot="label"><i class="el-icon-tickets"></i>
+                    处理意见
+                    <span v-if="item.comment.type === '1'">(正常意见)</span>
+                    <span v-if="item.comment.type === '2'">(退回意见)</span>
+                    <span v-if="item.comment.type === '3'">(驳回意见)</span>
+                    <span v-if="item.comment.type === '4'">(委派意见)</span>
+                    <span v-if="item.comment.type === '5'">(转办意见)</span>
+                    <span v-if="item.comment.type === '6'">(终止流程)</span>
+                    <!-- NORMAL("1", "正常意见"),
+                                        REBACK("2", "退回意见"),
+                                        REJECT("3", "驳回意见"),
+                                        DELEGATE("4", "委派意见"),
+                                        ASSIGN("5", "转办意见"),
+                                        STOP("6", "终止流程"); -->
+                  </template>
+                  {{ item.comment.comment }}
+                </el-descriptions-item>
+              </el-descriptions>
+            </el-card>
+          </el-timeline-item>
+        </el-timeline>
+      </div>
+      <div class="drawer-footer" v-if="isType === 'check' && isRowData.auditStatus === 1">
+        <el-button class="mb-10 mr-10 form-btn" type="danger" @click="onReview('reject')">拒绝</el-button>
+        <el-button class="mb-10 mr-10 form-btn" type="primary" @click="onReview('approve')">通过</el-button>
+        <el-button class="mb-10 form-btn" @click="handleClose">返回</el-button>
+      </div>
+      <div class="drawer-footer" v-if="isType === 'add'">
         <el-button type="primary" class="form-btn" @click="submitForm">提交</el-button>
         <el-button @click="handleClose" class="form-btn">取消</el-button>
       </div>
-    </el-dialog>
+
+    </el-drawer>
+
+
 
     <!-- 查看详情对话框 -->
     <!-- <el-dialog title="返利详情" :visible.sync="detailVisible" width="800px" append-to-body>
@@ -229,6 +289,9 @@ import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import CustomUpload from '@/components/upload/upload.vue';
 import { listFinanceRebate, addFinanceRebate, approvalRebate } from '@/api/bus/financeRebate.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import { flowRecord } from "@/api/flowable/finished";
+import { uiUtil } from '@/utils/uiUtil.js'
+import { passTask, rejectTask } from '@/api/bus/index.js'
 export default {
   name: 'FinanceRebate',
   components: {
@@ -286,6 +349,9 @@ export default {
       companyOptions: [],
       isType: '',
       isRowData: {},
+      direction: 'rtl',
+      flowRecordList: [],
+      uiUtil,
     };
   },
   created() {
@@ -374,12 +440,107 @@ export default {
       if (type === 'add') {
         this.title = '新增返利';
       } else if (type === 'check') {
-        this.form = row
-        this.form.attachmentIds = row.attachmentIds ? row.attachmentIds.split(',') : []
+        if (row.attachmentIds) {
+          this.form.attachmentIds = row.attachmentIds.split(',')
+        }
+        this.form.deptId = row.deptId
+        this.form.companyId = row.companyId
+        this.form.rebateAmount = row.rebateAmount
+        this.form.rebateMonth = row.rebateMonth
+        this.form.remarks = row.remarks
+        this.title = '查看';
+        if (row.auditStatus !== 0 && row.processInstanceId) {
+          this.getFlowRecordList(row.processInstanceId)
+        }
         console.log(this.form, '========查看')
         this.title = '查看';
       }
       this.open = true;
+    },
+    getFlowRecordList(id) {
+      const params = { procInsId: id, }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        if (res.code == 200) {
+          this.flowRecordList = res.data.flowList || [];
+        }
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
+    },
+    onReview(type) {
+      // 验证必要参数是否存在
+      // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+      //     this.$message.error('审批信息不完整，无法进行审批操作');
+      //     return;
+      // }
+      const approvalType = type === 'approve' ? '通过' : '拒绝';
+      this.$prompt(`流程审批 - ${approvalType}`, {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入审批意见',
+        inputValidator: (value) => {
+          if (!value || value.trim() === '') {
+            return '审批意见不能为空';
+          }
+          return true;
+        }
+      }).then(({ value }) => {
+        // 构建审批参数
+        const params = {
+          comment: value.trim(),
+          instanceId: this.isRowData.processInstanceId,
+          taskId: this.flowRecordList[0]?.taskId || '',
+          variables: {
+            id: this.isRowData.id
+          }
+        };
+        // 根据审批类型调用不同的处理方法
+        if (type === 'approve') {
+          this.taskComplete(params);
+        } else if (type === 'reject') {
+          this.taskReject(params);
+        }
+      }).catch(() => {
+        // 用户取消审批
+        this.$message({
+          type: 'info',
+          message: '已取消审批操作'
+        });
+      });
+    },
+    taskComplete(params) {
+      // 处理审批通过
+      passTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批通过!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '审批操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批通过失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
+    },
+    taskReject(params) {
+      // 处理审批拒绝
+      rejectTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批驳回!');
+            this.$router.push('/index');
+          } else {
+            this.$message.error(res.msg || '驳回操作失败');
+          }
+        })
+        .catch(error => {
+          console.error('审批驳回失败:', error);
+          this.$message.error('网络错误，请稍后重试');
+        });
     },
     handleApproval(row) {
       this.$confirm('确认对该条数据发起审批吗?', '审批', {
