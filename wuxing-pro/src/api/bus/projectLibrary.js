@@ -42,3 +42,12 @@ export function delProjectLibrary(id) {
     method: 'delete'
   })
 }
+
+// 销售退款审批
+export function approvalDiscount(data, refundId) {
+  return request({
+    url: '/processer/refund/' + refundId,
+    method: 'post',
+    data: data
+  })
+}

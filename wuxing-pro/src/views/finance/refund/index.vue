@@ -29,47 +29,49 @@
     <div class="form-function btn-group">
       <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini" @click="handleAdd('add', '')"
         v-hasPermi="['finance:refund:add']">新增</el-button>
-      <el-button type="success" plain icon="el-icon-download" class="form-btn" size="mini" @click="handleExport"
+      <el-button type="primary" plain icon="el-icon-download" class="form-btn" size="mini" @click="handleExport"
         v-hasPermi="['finance:refund:export']">导出</el-button>
-      <el-button type="info" plain icon="el-icon-upload2" size="mini" class="form-btn" @click="handleImport"
+      <el-button type="primary" plain icon="el-icon-upload2" size="mini" class="form-btn" @click="handleImport"
         v-hasPermi="['finance:refund:import']">导入</el-button>
     </div>
 
     <div class="form-table">
       <el-table v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column label="客户名称" align="center" prop="customerName" />
+        <el-table-column label="客户名称" align="center" prop="companyName" width="180" />
         <el-table-column label="本方公司" align="center" prop="deptName" />
-        <el-table-column label="退款金额" align="center" prop="totalReturnAmount">
+        <el-table-column label="退款金额" align="center" prop="refundAmount">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.totalReturnAmount) }}</span>
+            <span>{{ formatAmount(scope.row.refundAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
+        <el-table-column label="备注" align="center" prop="remark" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="审批状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <!-- 1-待审核 2-审核通过 3-审核驳回 -->
+            <span v-if="scope.row.auditStatus === 0">未提交</span>
             <span v-if="scope.row.auditStatus === 1">待审核</span>
             <span v-else-if="scope.row.auditStatus === 2">审核通过</span>
             <span v-else-if="scope.row.auditStatus === 3">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column label="退款状态" align="center" prop="">
+        <el-table-column label="退款状态" align="center" prop="refundStatus">
           <template slot-scope="scope">
-            <!-- <el-tag :type="getRefundStatusType(scope.row.refundStatus)" effect="plain">
-              {{ getRefundStatusText(scope.row.refundStatus) }}
-            </el-tag> -->
+            <span v-if="scope.row.refundStatus === 1">已退款</span>
+            <span v-if="scope.row.refundStatus === 2">未退款</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createdBy" />
-        <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
+        <el-table-column label="创建人" align="center" prop="createByName" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
           <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.createdTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+            <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <el-table-column label="操作" fixed="right" align="center" width="200" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('edit', scope.row)"
+            <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)"
               v-hasPermi="['finance:refund:view']">查看</el-button>
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -81,25 +83,28 @@
     <el-dialog title="新增退款记录" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
       <!-- 弹窗内容 -->
       <el-form ref="addForm" :model="addForm" :rules="rules" label-width="100px">
-        <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="addForm.customerId" placeholder="请选择" style="width: 100%;">
+        <el-form-item label="客户名称：" prop="companyId">
+          <el-select v-model="addForm.companyId" :disabled="isType === 'check'" placeholder="请选择" style="width: 100%;">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="addForm.deptId" placeholder="请选择" style="width: 100%;" clearable>
+          <el-select v-model="addForm.deptId" :disabled="isType === 'check'" placeholder="请选择" style="width: 100%;"
+            clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
-        <el-form-item label="退款金额：" prop="totalReturnAmount">
-          <el-input v-model="addForm.totalReturnAmount" placeholder="请输入" style="width: 100%;" />
+        <el-form-item label="退款金额：" prop="refundAmount">
+          <el-input v-model="addForm.refundAmount" :disabled="isType === 'check'" placeholder="请输入"
+            style="width: 100%;" />
         </el-form-item>
         <el-form-item label="备注：" prop="remark">
-          <el-input v-model="addForm.remark" placeholder="请输入" type="textarea" style="width: 100%;" />
+          <el-input v-model="addForm.remark" :disabled="isType === 'check'" placeholder="请输入" type="textarea"
+            style="width: 100%;" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="handleClose">取 消</el-button>
       </div>
@@ -108,8 +113,9 @@
 </template>
 
 <script>
-import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listProjectLibrary, approvalDiscount } from '@/api/bus/projectLibrary.js'
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
+import { listBusFinanceRefund, addBusFinanceRefund } from '@/api/bus/financeRefund.js'
 export default {
   name: "Refund",
   data() {
@@ -127,9 +133,9 @@ export default {
       projectOptions: [],
       dateBackRange: [],
       addForm: {
-        customerId: null,
+        companyId: null,
         deptId: null,
-        totalReturnAmount: null,
+        refundAmount: null,
         remark: '',
       },
       activeTab: 'all',
@@ -139,18 +145,19 @@ export default {
         pageNum: 1,
         pageSize: 10,
         projectId: null,
-        startTime: '',
+        beginTime: '',
         endTime: '',
       },
       dialogVisible: false,
       customerOptions: [],
       companyOptions: [],
       rules: {
-        customerId: [{ required: true, message: '请选择客户名称', trigger: 'blur' }],
+        companyId: [{ required: true, message: '请选择客户名称', trigger: 'blur' }],
         deptId: [{ required: true, message: '请选择本方公司', trigger: 'blur' }],
-        totalReturnAmount: [{ required: true, message: '请输入退款金额', trigger: 'blur' }],
+        refundAmount: [{ required: true, message: '请输入退款金额', trigger: 'blur' }],
         remark: [{ required: true, message: '请输入备注', trigger: 'blur' }],
-      }
+      },
+      isType: '',
     };
   },
   created() {
@@ -204,8 +211,19 @@ export default {
     },
     /** 查询退款列表 */
     getList() {
-      // this.loading = true;
-
+      this.loading = true;
+      let params = {
+        projectId: this.queryParams.projectId,
+        beginTime: this.dateBackRange?.[0] || '',
+        endTime: this.dateBackRange?.[1] || '',
+      }
+      listBusFinanceRefund(params).then(res => {
+        if (res.code == 200) {
+          this.tableData = res.rows || []
+          this.total = res.total || 0
+          this.loading = false
+        }
+      })
     },
     handleTabClick(tab) {
       // this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name;
@@ -242,44 +260,64 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd(type, row) {
+      this.isType = type;
       if (type == 'add') {
         this.addForm = {
-          customerId: null,
+          companyId: null,
           deptId: null,
-          totalReturnAmount: null,
+          refundAmount: null,
           remark: '',
         }
-      } else if (type == 'edit') {
+      } else if (type == 'check') {
         this.addForm = {
           ...row
         }
       }
       this.dialogVisible = true;
     },
+    handleApproval(row) {
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+        }
+      })
+    },
     handleClose() {
       this.addForm = {
-        customerId: null,
+        companyId: null,
         deptId: null,
-        totalReturnAmount: null,
+        refundAmount: null,
         remark: '',
       }
       this.dialogVisible = false
     },
     submitForm() {
       let params = {
-        customerId: this.addForm.customerId,
+        companyId: this.addForm.companyId,
         deptId: this.addForm.deptId,
-        totalReturnAmount: this.addForm.totalReturnAmount,
+        refundAmount: this.addForm.refundAmount,
         remark: this.addForm.remark,
       }
-      // addApi(params).then(res => {
-      //   console.log(res, '========新增退款记录')
-      //   if (res.code == 200) {
-      //     this.$message.success('新增退款记录成功')
-      //     this.dialogVisible = false
-      //     this.getList()
-      //   }
-      // })
+      addBusFinanceRefund(params).then(res => {
+        console.log(res, '========新增退款记录')
+        if (res.code == 200) {
+          this.$message.success('新增退款记录成功')
+          if (res.data) {
+            this.getReview(res.data)
+          }
+          this.dialogVisible = false
+          this.getList()
+        }
+      })
+    },
+    getReview(id) {
+      approvalDiscount({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.getList()
+        }
+      })
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -291,11 +329,6 @@ export default {
       // 导入退款记录逻辑
       this.$message.info("导入退款记录功能待实现");
     },
-    /** 查看按钮操作 */
-    handleView(row) {
-      // 查看详情逻辑
-      this.$message.info(`查看退款记录：${row.id}`);
-    },
     /** 格式化金额 */
     formatAmount(amount) {
       if (!amount) return "0.00";
@@ -303,33 +336,6 @@ export default {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       }).format(amount);
-    },
-    /** 获取审批状态文本 */
-    getApprovalStatusText(status) {
-      const statusMap = {
-        "pending": "待审批",
-        "approved": "已通过",
-        "rejected": "已拒绝"
-      };
-      return statusMap[status] || "未知";
-    },
-    /** 获取退款状态类型 */
-    getRefundStatusType(status) {
-      const statusMap = {
-        "processing": "warning",
-        "completed": "success",
-        "failed": "danger"
-      };
-      return statusMap[status] || "info";
-    },
-    /** 获取退款状态文本 */
-    getRefundStatusText(status) {
-      const statusMap = {
-        "processing": "处理中",
-        "completed": "已完成",
-        "failed": "失败"
-      };
-      return statusMap[status] || "未知";
     },
   }
 };
