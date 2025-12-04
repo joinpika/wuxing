@@ -46,27 +46,27 @@
       <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
+        <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="业务员名称" align="center" prop="createdBy" width="120" />
-        <el-table-column label="部门" align="center" prop="departmentName" />
+        <el-table-column label="部门" align="center" prop="departmentName" width="150" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
-            <el-tag v-if="scope.row.auditStatus === 1" type="warning">待审核</el-tag>
-            <el-tag v-else-if="scope.row.auditStatus === 2" type="success">审核通过</el-tag>
-            <el-tag v-else-if="scope.row.auditStatus === 3" type="danger">已驳回</el-tag>
-            <el-tag v-else type="info">{{ scope.row.auditStatus }}</el-tag>
+            <span v-if="scope.row.auditStatus === 1" type="warning">待审核</span>
+            <span v-else-if="scope.row.auditStatus === 2" type="success">审核通过</span>
+            <span v-else-if="scope.row.auditStatus === 3" type="danger">已驳回</span>
+            <span v-else type="info">{{ scope.row.auditStatus }}</span>
           </template>
         </el-table-column>
         <el-table-column label="滞纳金总额" align="center" prop="lateFee" width="120" />
         <el-table-column label="其他扣款" align="center" prop="otherFee" />
-        <el-table-column label="备注" align="center" prop="remarks" width="100" />
+        <el-table-column label="备注" align="center" prop="remarks" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="结算状态" align="center" prop="settleStatus">
           <template slot-scope="scope">
-            <el-tag v-if="scope.row.settleStatus === 0" type="warning">未结算</el-tag>
-            <el-tag v-else-if="scope.row.settleStatus === 1" type="success">已结算</el-tag>
-            <el-tag v-else-if="scope.row.settleStatus === 2" type="info">冻结</el-tag>
-            <el-tag v-else type="info">{{ scope.row.settleStatus }}</el-tag>
+            <span v-if="scope.row.settleStatus === 0" type="warning">未结算</span>
+            <span v-else-if="scope.row.settleStatus === 1" type="success">已结算</span>
+            <span v-else-if="scope.row.settleStatus === 2" type="info">冻结</span>
+            <span v-else type="info">{{ scope.row.settleStatus }}</span>
           </template>
         </el-table-column>
         <el-table-column label="创建人" align="center" prop="createByName" />
@@ -83,9 +83,11 @@
             }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" width="200" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>
+            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
+              class="form-btn-function">审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -193,6 +195,14 @@ export default {
     /** 新增按钮操作 */
     handleAdd(type, row) {
       this.$refs.addLateFeeRef.getInit(type, row);
+    },
+    handleApproval(row) {
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+        }
+      })
     },
     /** 修改按钮操作 */
     handleExport() {

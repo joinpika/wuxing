@@ -142,7 +142,7 @@
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerAll, listOurCompanyAll, listSalesmanByName } from '@/api/bus/index.js'
-import { listLateFeeDetail, addSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
+import { listLateFeeDetail, addSalesmanLateFee, approveSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
 
 export default {
   name: "AddLatefeeDialog",
@@ -179,6 +179,9 @@ export default {
         ],
         lateFee: [
           { required: true, message: "请输入滞纳金总额", trigger: "blur" },
+        ],
+        otherFee: [
+          { required: true, message: "请输入其他扣款", trigger: "blur" },
         ],
       },
       detailList: [],
@@ -321,14 +324,23 @@ export default {
             // console.log(res, '========滞纳金明细')
             if (res.code == 200) {
               this.$message.success("提交成功");
+              if (res.data) {
+                this.getReview(res.data)
+              }
               this.$emit("success");
               this.handleClose();
             }
           })
-        } else {
-          this.$message.error("请完善必填信息");
         }
       });
+    },
+    getReview(id) {
+      approveSalesmanLateFee({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.getList()
+        }
+      })
     },
     resetForm() {
       // this.$refs.form.resetFields();

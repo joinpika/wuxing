@@ -59,3 +59,12 @@ export function getSalesmanLateFeeNo(orderId) {
     method: 'get'
   })
 }
+
+// 业务员滞纳金审批
+export function approveSalesmanLateFee(data, lateFeeId) {
+  return request({
+    url: '/processer/salesManLateFee/' + lateFeeId,
+    method: 'post',
+    data: data
+  })
+}
