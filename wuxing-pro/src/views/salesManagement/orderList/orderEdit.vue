@@ -16,7 +16,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select v-model="searchForm.projectId" clearable placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.projectId" disabled clearable placeholder="请选择" class="form-input">
             <el-option
               v-for="item in projectOptions"
               :key="item.id"
@@ -90,11 +90,11 @@
             <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货地址：" disabled>
+        <el-form-item label="收货地址：">
           <el-input v-model="searchForm.shippingAddress" disabled placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.receiveRegion" disabled placeholder="请选择" class="form-input">
             <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -102,6 +102,7 @@
           <el-input
             v-model="searchForm.deliveryRequirements"
             type="textarea"
+            disabled
             :rows="2"
             placeholder="请输入"
             class="form-input"
@@ -115,8 +116,8 @@
         </el-form-item>
         <el-form-item label="是否框架合同：">
           <el-radio-group v-model="searchForm.isFrameContract" disabled class="demo-radio-group">
-            <el-radio label="1">是</el-radio>
-            <el-radio label="0">否</el-radio>
+            <el-radio :label="1">是</el-radio>
+            <el-radio :label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="选择合同：">
@@ -130,13 +131,14 @@
           </el-select>
         </el-form-item>
         <el-form-item label="是否需要开票：">
-          <el-radio-group v-model="searchForm.isInvoice">
-            <el-radio label="1">是</el-radio>
-            <el-radio label="0">否</el-radio>
+          <el-radio-group v-model="searchForm.isInvoice" disabled>
+            <el-radio :label="1">是</el-radio>
+            <el-radio :label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="附件上传：" disabled>
-          <single-upload v-model="searchForm.filePath" accept=".jpg,.jpeg,.png,.pdf" />
+        <el-form-item label="附件上传：">
+          <multiple-upload v-model="searchForm.filePath" disabled />
+          <!-- <single-upload v-model="searchForm.filePath" disabled accept=".jpg,.jpeg,.png,.pdf" /> -->
         </el-form-item>
       </el-form>
     </div>
@@ -146,7 +148,7 @@
         <h3>产品明细</h3>
       </div>
       <el-table :data="tableData">
-        <el-table-column type="index" label="序号" width="60" />
+        <el-table-column type="index" label="序号" align="center" width="60" />
         <el-table-column prop="productType" align="center" label="品种" />
         <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" />
@@ -155,12 +157,16 @@
         <el-table-column prop="steelMill" align="center" label="钢厂" />
         <el-table-column prop="warehouse" align="center" label="仓库" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
-        <el-table-column prop="quantity" label="件数" width="180">
+        <el-table-column prop="quantity" align="center" label="件数" width="120px">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.quantity" size="small" style="width: 80px;" />
           </template>
         </el-table-column>
-        <el-table-column prop="weight" align="center" label="重量" />
+        <el-table-column prop="weight" align="center" label="重量" width="120px">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.weight" size="small" style="width: 80px;" />
+          </template>
+        </el-table-column>
         <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
         <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" width="150" />
         <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" width="150" />
@@ -205,7 +211,7 @@
 </template>
 
 <script>
-
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue'
@@ -219,7 +225,9 @@ export default {
   name: 'OrderEdit',
 
   components: {
-    SingleUpload
+    // SingleUpload,
+    MultipleUpload
+
   },
   data() {
     return {
@@ -239,7 +247,7 @@ export default {
         orderSerialNo: '',
         isFrameContract: 0,
         contractId: '',
-        filePath: ''
+        filePath: []
       },
       companyOptions: [],
       areaPlace: [],
@@ -307,6 +315,7 @@ export default {
       const res = await listSalesOrder(params)
       // 处理返回的数据
       const data = res.rows[0]
+      console.log('data123 :>> ', data)
 
       // 订单主表
       this.headerInfo = {
@@ -371,6 +380,8 @@ export default {
 
     initSearchForm(data) {
       // 根据详情页的数据结构映射字段
+      const path = (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
+      console.log('path :>> ', path)
       this.searchForm = {
         deptId: data.deptId || '',
         projectId: data.projectId || '',
@@ -385,10 +396,12 @@ export default {
         remark: data.remark || '',
         orderSerialNo: data.orderSerialNo || '',
         isFrameContract: data.isFrameworkContract || 0,
+        isInvoice: data.needInvoice || 0,
         contractId: data.contractId || '',
         receiveRegion: data.receiveRegion || '',
         deliveryRequirements: data.deliveryRequirements || '',
-        filePath: data.filePath || ''
+        // filePath: data.filePath || ''
+        filePath: path
       }
 
       // 初始化文件列表
@@ -426,6 +439,14 @@ export default {
         this.customerOptions = [{
           value: data.customerId,
           label: data.customerName
+        }]
+      }
+
+      // 合同
+      if (data.contractId && data.contractNo) {
+        this.contractOptions = [{
+          value: data.contractId,
+          label: data.contractNo
         }]
       }
 
@@ -526,7 +547,7 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -541,7 +562,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
