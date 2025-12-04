@@ -80,7 +80,7 @@
     </div>
 
     <!-- 新增弹窗 -->
-    <el-dialog title="新增退款记录" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
+    <el-dialog :title="title" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
       <!-- 弹窗内容 -->
       <el-form ref="addForm" :model="addForm" :rules="rules" label-width="100px">
         <el-form-item label="客户名称：" prop="companyId">
@@ -158,6 +158,7 @@ export default {
         remark: [{ required: true, message: '请输入备注', trigger: 'blur' }],
       },
       isType: '',
+      title: '',
     };
   },
   created() {
@@ -268,10 +269,12 @@ export default {
           refundAmount: null,
           remark: '',
         }
+        this.title = '新增'
       } else if (type == 'check') {
         this.addForm = {
           ...row
         }
+        this.title = '查看'
       }
       this.dialogVisible = true;
     },
@@ -293,21 +296,25 @@ export default {
       this.dialogVisible = false
     },
     submitForm() {
-      let params = {
-        companyId: this.addForm.companyId,
-        deptId: this.addForm.deptId,
-        refundAmount: this.addForm.refundAmount,
-        remark: this.addForm.remark,
-      }
-      addBusFinanceRefund(params).then(res => {
-        console.log(res, '========新增退款记录')
-        if (res.code == 200) {
-          this.$message.success('新增退款记录成功')
-          if (res.data) {
-            this.getReview(res.data)
+      this.$refs['addForm'].validate((valid) => {
+        if (valid) {
+          let params = {
+            companyId: this.addForm.companyId,
+            deptId: this.addForm.deptId,
+            refundAmount: this.addForm.refundAmount,
+            remark: this.addForm.remark,
           }
-          this.dialogVisible = false
-          this.getList()
+          addBusFinanceRefund(params).then(res => {
+            console.log(res, '========新增退款记录')
+            if (res.code == 200) {
+              this.$message.success('新增退款记录成功')
+              if (res.data) {
+                this.getReview(res.data)
+              }
+              this.dialogVisible = false
+              this.getList()
+            }
+          })
         }
       })
     },
