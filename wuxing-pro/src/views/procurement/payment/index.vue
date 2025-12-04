@@ -252,11 +252,11 @@
           <span>{{ paymentDialog.bankName }}</span>
         </el-form-item>
         <el-form-item label="本次申请金额：">
-          <span>{{ formatAmount(paymentDialog.applyAmount) }}</span>
+          <span>{{ formatAmount(paymentDialog.applyAmount) }} 元</span>
         </el-form-item>
         <!-- :max="paymentDialog.applyAmount" -->
         <el-form-item label="本次付款金额：">
-          <el-input-number
+          <!-- <el-input-number
             v-model="paymentDialog.paymentAmount"
             :min="0"
             :max="2000"
@@ -264,9 +264,10 @@
             controls-position="right"
             style="width: 200px"
           />
-          <span style="margin-left: 10px">元</span>
+          <span style="margin-left: 10px">元</span> -->
+           <span>{{ formatAmount(paymentDialog.paymentAmount) }} 元</span>
         </el-form-item>
-        <el-form-item label="上传回单1：" prop="receiptFiles1">
+        <el-form-item label="上传回单：" prop="receiptFiles1">
           <multiple-upload v-model="paymentDialog.receiptFiles1" />
           <!-- <uploadnew v-model="paymentDialog.receiptFiles1" multiple key="receiptFiles1" :limit="100"/> -->
         </el-form-item>
@@ -314,7 +315,16 @@
         <el-table-column prop="actualPaymentAmount" label="付款金额" align="center" />
         <el-table-column prop="payerAccountNo" label="付款账号" align="center" />
         <el-table-column prop="payeeAccountNo" label="收款账户" align="center" />
-        <el-table-column prop="paymentResult" label="付款结果" align="center" />
+        <el-table-column prop="paymentResult" label="付款结果" align="center">
+          <!-- 1-待付款 2-已付款 3-付款失败 4-已取消 -->
+          <template slot-scope="scope">
+            <span v-if="scope.row.paymentResult === 1">待付款</span>
+            <span v-else-if="scope.row.paymentResult === 2">已付款</span>
+            <span v-else-if="scope.row.paymentResult === 3">付款失败</span>
+            <span v-else-if="scope.row.paymentResult === 4">已取消</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <!-- <el-table-column prop="receiptIds" label="回单" align="center" /> -->
         <!-- <el-table-column label="回单1" align="center">
           <template slot-scope="scope">

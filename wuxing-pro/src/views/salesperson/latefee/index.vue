@@ -37,7 +37,7 @@
     <div class="form-function btn-group">
       <el-button type="primary" plain icon="el-icon-plus" size="mini" class="form-btn"
         @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="success" plain icon="el-icon-download" size="mini" class="form-btn"
+      <el-button type="primary" plain icon="el-icon-download" size="mini" class="form-btn"
         @click="handleExport">导出</el-button>
     </div>
 

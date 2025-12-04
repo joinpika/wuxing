@@ -224,8 +224,6 @@
             <el-input v-model="scope.row.pieceWeight" readonly size="small" />
           </template> -->
         </el-table-column>
-        <el-table-column v-if="true" prop="infoId" label="产品id" align="center" />
-
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
             <el-input
