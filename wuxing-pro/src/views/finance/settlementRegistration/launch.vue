@@ -84,8 +84,7 @@
 </template>
 <script>
 import SingleUpload from '@/components/upload/index.vue'
-import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
-import { getFinanceLogisticsFeeDetail } from '@/api/bus/financeLogisticsFee.js'
+import { listBusLogisticsCompany, approvalFeeSettle } from '@/api/bus/busLogisticsCompany.js'
 import { addFinanceLogisticsFeeSettle, unregisteredList } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   name: 'SettlementLaunch',
@@ -173,10 +172,19 @@ export default {
         console.log(res, '======res提交物流结算明细')
         if (res.code == 200) {
           this.$message.success('提交成功')
-          // this.handleBack()
+          if (res.data) {
+            this.getReview(res.data)
+          }
           this.$router.push({
             path: '/finance/finance/settlementRegistration/index'
           })
+        }
+      })
+    },
+    getReview(id) {
+      approvalFeeSettle({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
         }
       })
     },

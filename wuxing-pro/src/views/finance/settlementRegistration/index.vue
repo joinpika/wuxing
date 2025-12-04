@@ -151,8 +151,8 @@
 </template>
 
 <script>
-import { listBusLogisticsCompany, approvalFeeSettle } from '@/api/bus/busLogisticsCompany.js'
-import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   name: 'SettlementRegistration',
@@ -292,21 +292,6 @@ export default {
           row: JSON.stringify(row)
         }
       })
-      // this.$confirm('确认对该条数据发起审批吗?', '审批', {
-      //   confirmButtonText: '确定',
-      //   cancelButtonText: '取消',
-      //   type: 'warning'
-      // }).then(() => {
-      //   console.log(row, '=======发起审批')
-      //   approvalFeeSettle({}, row.id).then(res => {
-      //     if (res.code == 200) {
-      //       this.$message.success('发起审批成功!')
-      //       this.getList()
-      //     }
-      //   })
-      // }).catch(() => {
-      //   this.$message('已取消审批操作')
-      // });
     },
     /** 重置批量登记表单 */
     resetBatchForm() {
