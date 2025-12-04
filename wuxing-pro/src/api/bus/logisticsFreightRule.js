@@ -52,3 +52,12 @@ export function importLogisticsFreightRule(data) {
     headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
   })
 }
+
+// 根据完整目的地地址求平均运费单价
+export function listLogistics(query) {
+  return request({
+    url: '/bus/logisticsFreightRule/getLogisticsFreightRule',
+    method: 'get',
+    params: query
+  })
+}

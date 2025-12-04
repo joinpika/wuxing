@@ -199,13 +199,26 @@
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数" />
+                <el-input
+                  v-model.number="scope.row.lockQuantityOn"
+                  type="number"
+                  placeholder="请输入件数"
+                  @focus="clearZero(scope.row,'lockQuantityOn')"
+                  @blur="fillZero(scope.row,'lockQuantityOn')"
+                  @input="calcWeight(scope.row)"
+                />
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
             <el-table-column label="重量" align="center" width="130">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.pieceWeightOn" type="number" placeholder="请输入重量" />
+                <el-input
+                  v-model.number="scope.row.pieceWeightOn"
+                  type="number"
+                  placeholder="请输入重量"
+                  @focus="clearZero(scope.row,'pieceWeightOn')"
+                  @blur="fillZero(scope.row,'pieceWeightOn')"
+                />
               </template>
             </el-table-column>
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
@@ -482,6 +495,7 @@ import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
+import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -643,6 +657,7 @@ export default {
         pageSize: 10
       },
       sendQuirement: '',
+      logisticsPrice: '',
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
@@ -677,6 +692,20 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 根据件数 * 件重 自动算出总重量
+    calcWeight(row) {
+      const qty = Number(row.lockQuantityOn) || 0
+      const unit = Number(row.pieceWeight) || 0
+      row.pieceWeightOn = (qty * unit).toFixed(2) // 保留 2 位小数
+    },
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+    },
     // 获取发货要求
     getSendQuirement() {
       const { customerId, projectId } = this.searchForm
@@ -1090,10 +1119,23 @@ export default {
     },
 
     // 获取自有库数据
-    getList() {
+    async getList() {
+      const param = {
+        destinationFullAddress: this.searchForm.settlementRoute || '' // 目的地地址
+      }
+      // 获取参考运费单价
+      const price = await listLogistics(param)
+      const logisticsFee = price.code === 200 && price.data ? price.data : 0
+
+      // 获取自有库存列表
       listWarehouseSnapshot(this.searchFormData).then(res => {
         if (res.code === 200) {
-          this.ownInventory = res.rows
+          this.ownInventory = res.rows.map(item => {
+            return {
+              ...item,
+              logisticsFee: logisticsFee
+            }
+          })
           this.total = res.total
         }
       })
@@ -1129,9 +1171,10 @@ export default {
         console.log('newRow :>> ', newRow)
         // 深拷贝一份，避免引用同一对象
         newRow.contractMaterial = newRow.material // 合同材质
-        newRow.lockQuantityOn = newRow.quantityAfter // 件数
-        newRow.pieceWeightOn = newRow.weightAfter // 重量
-
+        // newRow.lockQuantityOn = newRow.quantityAfter // 件数
+        // newRow.pieceWeightOn = newRow.weightAfter // 重量
+        newRow.lockQuantityOn = 0 // 件数
+        newRow.pieceWeightOn = 0 // 重量
         // 将获取到的销售价格数据合并到新行中
         if (salesData) {
           Object.assign(newRow, salesData)
@@ -1378,7 +1421,7 @@ export default {
 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
-        item => Number(item.quantityAfter) < 0 || Number(item.weightAfter) < 0
+        item => Number(item.lockQuantityOn) < 0 || Number(item.pieceWeightOn) < 0
       )
       if (negativeRows.length) {
         this.negativeStockData = negativeRows // 关键赋值

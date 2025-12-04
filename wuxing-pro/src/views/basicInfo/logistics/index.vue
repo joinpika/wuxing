@@ -631,7 +631,6 @@ export default {
         companyName: this.formData.logisticsCompany
       }
       const data = await getbus(param)
-      console.log('物流id :>> ', data)
       // 新增物流模板
       const params = {
         logisticsCompanyId: data.data,

@@ -149,7 +149,7 @@
           <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="80" />
           <el-table-column prop="amount" align="center" label="总价(元)" width="100" />
           <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="100" />
-          <el-table-column prop="purchaseCost" align="center" label="采购成本" width="100" />
+          <el-table-column prop="purchaseAmount" align="center" label="采购成本" width="100" />
           <el-table-column prop="wlsjfjdj" align="center" label="物流结算运价" width="150" />
           <el-table-column prop="wlsjfzj" align="center" label="运价总金额" width="120" />
           <el-table-column prop="xsckj" align="center" label="销售参考利润单价" width="150" />
