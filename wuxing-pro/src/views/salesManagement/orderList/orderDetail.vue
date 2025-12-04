@@ -929,7 +929,7 @@ export default {
     // 发货跳转
     sendGo() {
       this.$router.push({
-        name: 'SalesDelivery',
+        path: '/salesManagement/salesDelivery',
         query: {
           id: this.id
         }
@@ -939,7 +939,7 @@ export default {
     settleGo() {
       console.log('this.detailData :>> ', this.detailData)
       this.$router.push({
-        name: 'SalesAccount',
+        path: '/salesManagement/salesAccount',
         query: {
           projectId: this.detailData.projectId,
           customerId: this.detailData.customerId
@@ -950,7 +950,7 @@ export default {
     openGo() {
       console.log('this.detailData :>> ', this.detailData)
       this.$router.push({
-        name: 'OrderInvoicing',
+        path: '/salesManagement/orderInvoicing',
         query: {
           deptId: this.detailData.deptId,
           customerId: this.detailData.customerId

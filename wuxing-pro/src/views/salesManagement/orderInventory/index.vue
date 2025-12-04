@@ -226,8 +226,18 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="unitPriceAfter" label="采购成本单价" width="120" align="center" />
-            <el-table-column prop="cgcbzj" label="采购成本总价" width="120" align="center" />
+            <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
+            <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getTotalSaleAmount(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column prop="kcjcdj" label="库存成本单价" width="120" align="center" />
             <el-table-column prop="kcjczj" label="库存成本总价" width="120" align="center" />
             <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
@@ -735,6 +745,12 @@ export default {
       const p = Number(row.totalPriceChange) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
+    // 实时计算采购总价
+    getTotalSaleAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const p = Number(row.purchaseCostPrice) || 0
+      return (w * p).toFixed(2) // 保留两位小数
+    },
     // 是否超过 10 位整数
     isOverMax(row) {
       const weight = Number(row.pieceWeightOn) || 0
@@ -1152,7 +1168,9 @@ export default {
             'salesMarkup': res.data.salesMarkup,
             'dailyFourEPrice': res.data.dailyFourEPrice,
             'priceGap': res.data.priceGap,
-            'salesShippingFee': res.data.salesShippingFee
+            'salesShippingFee': res.data.salesShippingFee,
+            'referenceRegionMill': res.data.referenceRegionMill,
+            'purchaseCostPrice': res.data.purchaseCostPrice
           }
           return datas
         }

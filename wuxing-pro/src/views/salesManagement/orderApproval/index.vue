@@ -272,6 +272,7 @@ import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
+import { passTask, rejectTask } from '@/api/bus/index.js'
 
 export default {
   name: 'ApprovalDetail',
@@ -341,6 +342,80 @@ export default {
     this.getOrderDetail(this.$route.query.id)
   },
   methods: {
+    onReview(type) {
+      // 验证必要参数是否存在
+      // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+      //     this.$message.error('审批信息不完整，无法进行审批操作');
+      //     return;
+      // }
+      const approvalType = type === 'approve' ? '通过' : '拒绝'
+      this.$prompt(`流程审批 - ${approvalType}`, {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入审批意见',
+        inputValidator: (value) => {
+          if (!value || value.trim() === '') {
+            return '审批意见不能为空'
+          }
+          return true
+        }
+      }).then(({ value }) => {
+        // 构建审批参数
+        const params = {
+          comment: value.trim(),
+          instanceId: this.isRowData.processInstanceId,
+          taskId: this.flowRecordList[0]?.taskId || '',
+          variables: {
+            id: this.isRowData.id
+          }
+        }
+        // 根据审批类型调用不同的处理方法
+        if (type === 'approve') {
+          this.taskComplete(params)
+        } else if (type === 'reject') {
+          this.taskReject(params)
+        }
+      }).catch(() => {
+        // 用户取消审批
+        this.$message({
+          type: 'info',
+          message: '已取消审批操作'
+        })
+      })
+    },
+    taskComplete(params) {
+      // 处理审批通过
+      passTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批通过!')
+            this.$router.push('/index')
+          } else {
+            this.$message.error(res.msg || '审批操作失败')
+          }
+        })
+        .catch(error => {
+          console.error('审批通过失败:', error)
+          this.$message.error('网络错误，请稍后重试')
+        })
+    },
+    taskReject(params) {
+      // 处理审批拒绝
+      rejectTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批驳回!')
+            this.$router.push('/index')
+          } else {
+            this.$message.error(res.msg || '驳回操作失败')
+          }
+        })
+        .catch(error => {
+          console.error('审批驳回失败:', error)
+          this.$message.error('网络错误，请稍后重试')
+        })
+    },
     handlePictureSuccess(row) {
       console.log('流程row :>> ', row)
       if (row.auditStatus !== 0 && row.processInstanceId) {

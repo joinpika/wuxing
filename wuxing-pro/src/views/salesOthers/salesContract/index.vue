@@ -48,22 +48,22 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="contractNo" label="合同编号" align="center" width="180" />
-        <el-table-column prop="deptName" label="本方公司" align="center" width="180"/>
-        <el-table-column prop="customerName" label="客户名称" width="150" align="center" />
-        <el-table-column prop="frameContract" label="是否框架合同" align="center" width="150">
+        <el-table-column prop="contractNo" label="合同编号" align="center" />
+        <el-table-column prop="deptName" label="本方公司" align="center" />
+        <el-table-column prop="customerName" label="客户名称" align="center" />
+        <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
             {{ scope.row.frameContract === 1 ? '是' : '否' }}
           </template>
         </el-table-column>
-        <el-table-column prop="effectiveStatus" label="是否在有效期内" align="center" width="150">
+        <el-table-column prop="effectiveStatus" label="是否在有效期内" align="center">
           <template slot-scope="scope">
             {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建日期" align="center" width="180" />
+        <el-table-column prop="createTime" label="创建日期" align="center" w />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column label="操作" width="350" fixed="right" align="center">
+        <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleEdit('edit', scope.row)">编辑</el-button>
@@ -347,9 +347,10 @@ export default {
           frameContract: '1' // 默认选中"是"
         }
       } else {
+        console.log('编辑row :>> ', row)
         this.dialogForm = { ...row }
         this.dialogForm.frameContract = String(row.frameContract)
-        this.dialogForm.fileContract = row.fileUrl
+        this.dialogForm.fileContract = row.fileName
       }
     },
     handleClose() {
