@@ -91,7 +91,7 @@
           <el-col :span="12">
             <el-form-item label="供应商：" prop="exclusiveSupplier">
               <el-select v-model="formData.exclusiveSupplier" placeholder="请选择">
-                <el-option v-for="item in optionsSteelMill" :key="item.supplierCode" :label="item.supplierName" :value="item.supplierCode" />
+                <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -183,7 +183,7 @@ export default {
     // 获取供应商全部数据
     getListSteelMill() {
       listSteelMill().then(res => {
-        console.log('res', res)
+        console.log('res======供应商', res)
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsSteelMill = res.rows
         }

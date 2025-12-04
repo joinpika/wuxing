@@ -5,7 +5,7 @@
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth" class="demo-form-inline">
         <el-form-item label="客户名称" prop="customerId">
           <el-select v-model="searchForm.customerId" placeholder="请选择" clearable class="form-input">
-            <el-option v-for="item in customerOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="材质：">
@@ -19,7 +19,7 @@
         </el-form-item>
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" class="form-input" placeholder="请选择">
-            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -99,7 +99,7 @@
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
             <el-select v-else v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small">
-              <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.label" :value="item.value" />
+              <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
           </template>
         </el-table-column>
@@ -163,10 +163,7 @@ export default {
         { value: '2', label: '中铁物流' },
         { value: '3', label: '中铁货运' }
       ],
-      optionsSteelMill: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
+      optionsSteelMill: [],
       optionsWarehouse: [
         { value: '1', label: '无锡' },
         { value: '2', label: '江阴' }
@@ -348,10 +345,7 @@ export default {
       // 这里可以添加搜索逻辑
       listCustomerAll().then(res => {
         if (res.code === 200) {
-          this.customerOptions = res.rows.map(item => ({
-            label: item.customerName,
-            value: item.id
-          }))
+          this.customerOptions = res.rows
         }
       })
     },
@@ -359,10 +353,7 @@ export default {
     getSteel() {
       listSteelMill().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          this.optionsSteelMill = res.rows.map(item => ({
-            label: item.supplierName,
-            value: item.id
-          }))
+          this.optionsSteelMill = res.rows
         }
       })
     },
@@ -377,7 +368,8 @@ export default {
         salesMarkupAmount: row.salesMarkupAmount ? Number(row.salesMarkupAmount) : null,
         dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
         salesShippingFee: row.salesShippingFee ? Number(row.salesShippingFee) : null,
-        steelMillId: row.steelMillId
+        steelMillId: row.steelMillId,
+        customerId: row.customerId
       }
       updateSalesMarkup(params).then(res => {
         if (res.code === 200) {

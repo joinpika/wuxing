@@ -89,7 +89,7 @@
             <!-- v-if="scope.row.registrationStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
             <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
-              class="form-btn-function">发起审核</el-button>
+              class="form-btn-function">审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -285,21 +285,28 @@ export default {
       });
     },
     handleApproval(row) {
-      this.$confirm('确认对该条数据发起审批吗?', '审批', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        console.log(row, '=======发起审批')
-        approvalFeeSettle({}, row.id).then(res => {
-          if (res.code == 200) {
-            this.$message.success('发起审批成功!')
-            this.getList()
-          }
-        })
-      }).catch(() => {
-        this.$message('已取消审批操作')
-      });
+      console.log(row, '=======发起审批')
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+        }
+      })
+      // this.$confirm('确认对该条数据发起审批吗?', '审批', {
+      //   confirmButtonText: '确定',
+      //   cancelButtonText: '取消',
+      //   type: 'warning'
+      // }).then(() => {
+      //   console.log(row, '=======发起审批')
+      //   approvalFeeSettle({}, row.id).then(res => {
+      //     if (res.code == 200) {
+      //       this.$message.success('发起审批成功!')
+      //       this.getList()
+      //     }
+      //   })
+      // }).catch(() => {
+      //   this.$message('已取消审批操作')
+      // });
     },
     /** 重置批量登记表单 */
     resetBatchForm() {

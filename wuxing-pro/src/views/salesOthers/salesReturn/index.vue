@@ -61,8 +61,6 @@
                 <div class="mb-10">
                     <el-button type="primary" icon="el-icon-plus" @click="handleReturn"
                         class="form-btn-function">发起退货</el-button>
-                    <!-- <el-button type="primary" icon="el-icon-plus" @click="handleApproval"
-                        class="form-btn-function">发起审批</el-button> -->
                 </div>
                 <div>
                     <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -94,10 +92,8 @@
                             <template slot-scope="scope">
                                 <el-button type="text" size="mini" @click="handleView(scope.row)">查看</el-button>
                                 <!-- v-if="scope.row.auditStatus == 0" -->
-                                <el-button type="text" @click="handleApproval(scope.row)"
-                                    v-preventReClick>发起审核</el-button>
-                                <!-- <el-button type="text" v-if="scope.row.auditStatus == 1"
-                                    @click="handleView('review', scope.row)" v-preventReClick>审核中</el-button> -->
+                                <!-- <el-button type="text" @click="handleApproval(scope.row)"
+                                    v-preventReClick>发起审核</el-button> -->
                             </template>
                         </el-table-column>
                     </el-table>
