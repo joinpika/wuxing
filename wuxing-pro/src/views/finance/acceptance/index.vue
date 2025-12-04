@@ -258,7 +258,6 @@ export default {
       isRowData: {},
       drawer: false,
       direction: 'rtl',
-      flowRecordList: [],
     }
   },
   created() {
@@ -333,7 +332,6 @@ export default {
           row: JSON.stringify(row)
         }
       })
-
     },
     handleAdd(type, row) {
       console.log(type, row, '====handle====')
