@@ -200,6 +200,7 @@
 import { listLogisticsFreightRule, addLogisticsFreightRule, updateLogisticsFreightRule, delLogisticsFreightRule, importLogisticsFreightRule } from '@/api/bus/logisticsFreightRule.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import { getbus } from '@/api/bus/index.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { getToken } from '@/utils/auth'
 import { regionData } from 'element-china-area-data'
@@ -621,47 +622,56 @@ export default {
       this.$message.info('上传功能待实现')
     },
     // 提交表单
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        const params = {
-          logisticsCompanyId: this.formData.logisticsCompanyId,
-          logisticsCompany: this.formData.logisticsCompany,
-          destinationFullAddress: this.formData.settlementRoute,
-          steelMillId: this.formData.steelMillId,
-          warehouseId: this.formData.warehouseId,
-          // destinationFullAddress: this.formData.destinationFullAddress,
-          // destinationDistrict: this.formData.destinationDistrict,
-          freightUnitPrice: Number(this.formData.freightUnitPrice) || null,
-          // destinationProvince: this.formData.destinationProvince,
-          // destinationCity: this.formData.destinationCity,
-          remarks: this.formData.remarks
-        }
-        if (valid) {
-          if (this.currentProduct) {
-            // 编辑模式
-            params.id = this.currentProduct.id
-            // 编辑模式
-            updateLogisticsFreightRule(params).then(res => {
-              if (res.code === 200) {
-                this.$message.success('编辑成功')
-                this.getList()
-              }
-            })
-          } else {
-            // 新增模式
-            addLogisticsFreightRule(params).then(res => {
-              if (res.code === 200) {
-                this.$message.success('新增成功')
-                this.getList()
-              }
-            })
+    async submitForm() {
+      // this.$refs.formRef.validate((valid) => {
+      const valid = await this.$refs.formRef.validate().catch(() => false)
+      if (!valid) return
+      // 调用物流公司接口
+      const param = {
+        companyName: this.formData.logisticsCompany
+      }
+      const data = await getbus(param)
+      console.log('物流id :>> ', data)
+      // 新增物流模板
+      const params = {
+        logisticsCompanyId: data.data,
+        logisticsCompany: this.formData.logisticsCompany,
+        destinationFullAddress: this.formData.settlementRoute,
+        steelMillId: this.formData.steelMillId,
+        warehouseId: this.formData.warehouseId,
+        // destinationFullAddress: this.formData.destinationFullAddress,
+        // destinationDistrict: this.formData.destinationDistrict,
+        freightUnitPrice: Number(this.formData.freightUnitPrice) || null,
+        // destinationProvince: this.formData.destinationProvince,
+        // destinationCity: this.formData.destinationCity,
+        remarks: this.formData.remarks
+      }
+      // if (valid) {
+      if (this.currentProduct) {
+        // 编辑模式
+        params.id = this.currentProduct.id
+        // 编辑模式
+        updateLogisticsFreightRule(params).then(res => {
+          if (res.code === 200) {
+            this.$message.success('编辑成功')
+            this.getList()
           }
-          this.dialogVisible = false
-        } else {
-          console.log('表单验证失败')
-          return false
-        }
-      })
+        })
+      } else {
+        // 新增模式
+        addLogisticsFreightRule(params).then(res => {
+          if (res.code === 200) {
+            this.$message.success('新增成功')
+            this.getList()
+          }
+        })
+      }
+      this.dialogVisible = false
+      // } else {
+      //   console.log('表单验证失败')
+      //   return false
+      // }
+      // })
     }
   }
 }

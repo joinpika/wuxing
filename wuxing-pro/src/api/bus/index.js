@@ -203,3 +203,21 @@ export function listSalesOrderItemHistory(query) {
     params: query
   })
 }
+
+// 获取产品销售价格，根据客户id、材质、收获区域
+export function getProcesser(orderId) {
+  return request({
+    url: '/processer/order/' + orderId,
+    method: 'post'
+    // data: orderId
+  })
+}
+
+// 物流公司添加
+export function getbus(orderId) {
+  return request({
+    url: '/bus/busLogisticsCompany',
+    method: 'post',
+    data: orderId
+  })
+}

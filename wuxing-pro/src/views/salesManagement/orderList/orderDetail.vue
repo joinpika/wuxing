@@ -931,7 +931,8 @@ export default {
       this.$router.push({
         path: '/salesManagement/salesDelivery',
         query: {
-          id: this.id
+          id: this.id,
+          orderSerialNo: this.headerInfo.orderSerialNo
         }
       })
     },

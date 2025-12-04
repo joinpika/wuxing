@@ -135,36 +135,36 @@
       <div class="table-container">
         <el-table :data="productList" stripe border>
           <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column prop="productType" label="品种" width="80" />
-          <el-table-column prop="inventoryMaterial" label="库存材质" width="100" />
-          <el-table-column prop="contractMaterial" label="合同材质" width="100" />
-          <el-table-column prop="specification" label="规格" width="80" />
-          <el-table-column prop="length" label="米数" width="60" />
-          <el-table-column prop="steelMill" label="钢厂" width="80" />
-          <el-table-column prop="warehouse" label="仓库" width="80" />
-          <el-table-column prop="pieceWeight" label="件重" width="80" />
-          <el-table-column prop="quantity" label="件数" width="80" />
-          <el-table-column prop="weight" label="重量" width="80" />
-          <el-table-column prop="salesReferencePrice" label="销售参考单价(元)" width="140" />
-          <el-table-column prop="salesUnitPrice" label="销售单价" width="80" />
-          <el-table-column prop="amount" label="总价(元)" width="100" />
-          <el-table-column prop="purchaseUnitPrice" label="采购成本单价" width="100" />
-          <el-table-column prop="purchaseCost" label="采购成本" width="100" />
-          <el-table-column prop="wlsjfjdj" label="物流结算运价" width="150" align="center" />
-          <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
-          <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
-          <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
-          <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
-          <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
-          <el-table-column prop="priceGap" label="极差" align="center" />
-          <el-table-column prop="salesMarkup" label="销售加价" align="center" />
-          <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" fixed="right" />
+          <el-table-column prop="productType" align="center" label="品种" width="80" />
+          <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
+          <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
+          <el-table-column prop="specification" align="center" label="规格" width="80" />
+          <el-table-column prop="length" align="center" label="米数" width="60" />
+          <el-table-column prop="steelMill" align="center" label="钢厂" width="80" />
+          <el-table-column prop="warehouse" align="center" label="仓库" width="80" />
+          <el-table-column prop="pieceWeight" align="center" label="件重" width="80" />
+          <el-table-column prop="quantity" align="center" label="件数" width="80" />
+          <el-table-column prop="weight" align="center" label="重量" width="80" />
+          <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价(元)" width="140" />
+          <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="80" />
+          <el-table-column prop="amount" align="center" label="总价(元)" width="100" />
+          <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="100" />
+          <el-table-column prop="purchaseCost" align="center" label="采购成本" width="100" />
+          <el-table-column prop="wlsjfjdj" align="center" label="物流结算运价" width="150" />
+          <el-table-column prop="wlsjfzj" align="center" label="运价总金额" width="120" />
+          <el-table-column prop="xsckj" align="center" label="销售参考利润单价" width="150" />
+          <el-table-column prop="xscklr" align="center" label="销售参考利润" width="150" />
+          <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
+          <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
+          <el-table-column prop="priceGap" align="center" label="极差" />
+          <el-table-column prop="salesMarkup" align="center" label="销售加价" />
+          <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" width="150" fixed="right" />
         </el-table>
       </div>
     </div>
 
     <!-- 审批流程 -->
-    <div class="approval-flow-section">
+    <!-- <div class="approval-flow-section">
       <h3>审批流程</h3>
       <div class="approval-steps">
         <div class="step completed">
@@ -183,11 +183,11 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
     <!-- <div v-if="isRowData.auditStatus !== 0 && flowRecordList.length > 0" class="form-function"> -->
-    <div class="form-function">
-      <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
-      <h4>审核记录</h4>
+    <!-- <div class="form-function"> -->
+    <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
+    <!-- <h4>审核记录</h4>
       <el-timeline>
         <el-timeline-item
           v-for="(item, index) in flowRecordList"
@@ -227,27 +227,27 @@
                   <span v-if="item.comment.type === '3'">(驳回意见)</span>
                   <span v-if="item.comment.type === '4'">(委派意见)</span>
                   <span v-if="item.comment.type === '5'">(转办意见)</span>
-                  <span v-if="item.comment.type === '6'">(终止流程)</span>
-                  <!-- NORMAL("1", "正常意见"),
+                  <span v-if="item.comment.type === '6'">(终止流程)</span> -->
+    <!-- NORMAL("1", "正常意见"),
                                         REBACK("2", "退回意见"),
                                         REJECT("3", "驳回意见"),
                                         DELEGATE("4", "委派意见"),
                                         ASSIGN("5", "转办意见"),
                                         STOP("6", "终止流程"); -->
-                </template>
+    <!-- </template>
                 {{ item.comment.comment }}
               </el-descriptions-item>
             </el-descriptions>
           </el-card>
         </el-timeline-item>
       </el-timeline>
-    </div>
+    </div> -->
     <!-- 操作按钮 -->
-    <div class="action-buttons">
+    <!-- <div class="action-buttons">
       <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
       <el-button type="primary" @click="saveOrder">通过</el-button>
       <el-button @click="cancelEdit">返回</el-button>
-    </div>
+    </div> -->
 
     <el-dialog title="审批" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
       <p>{{ dialogMessage }}</p>
@@ -516,6 +516,7 @@ export default {
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
       }
+      console.log('datas订单子表 :>> ', datas)
       const result = []
       datas.forEach((item, index) => {
         const object = {

@@ -58,16 +58,16 @@
         <el-table-column prop="specification" label="规格" align="center" />
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
           <template slot-scope="scope">
-            <span>{{ scope.row.referenceRegionMill }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
           <template slot-scope="scope">
-            <span>{{ scope.row.dailyFourEPrice }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="discountRate" label="下浮" align="center">

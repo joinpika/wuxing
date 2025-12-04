@@ -132,7 +132,7 @@ export default {
   },
   created() {
     if (this.$route.query.id) {
-      this.searchForm.salesOrderNo = this.$route.query.id
+      this.searchForm.salesOrderNo = this.$route.query.orderSerialNo
     }
     this.getCompanyList() // 本方单位
     this.getList()
@@ -141,7 +141,7 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -150,7 +150,7 @@ export default {
       console.log('his.searchForm :>> ', this.searchForm)
       listSalesDelivery(this.searchForm).then(res => {
         console.log(res, '========销售发货主列表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
         }
@@ -210,7 +210,7 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.projectOptions = res.rows || []
         } else {
           this.projectOptions = []

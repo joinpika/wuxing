@@ -487,6 +487,7 @@ import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameB
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
+import { getProcesser } from '@/api/bus/index.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -803,6 +804,7 @@ export default {
         // 从 addedItems 中移除该项
         const index = this.addedItems.indexOf(row)
         if (index > -1) {
+          this.addedItems.splice(index, 1)
           // const deletedItem = this.addedItems.splice(index, 1)[0]
 
           // 将删除的项恢复到自有库存中
@@ -1428,8 +1430,13 @@ export default {
       params.order.auditStatus = 1
       addSalesOrder(params).then(res => {
         if (res.code === 200) {
-          this.$message.success('销售订单已下单成功')
-          this.$router.push({ path: '/salesManagement/orderList' })
+          getProcesser(res.data).then(res => {
+            console.log('流程res :>> ', res)
+            if (res.code === 200) {
+              this.$message.success('销售订单已下单成功')
+              this.$router.push({ path: '/salesManagement/orderList' })
+            }
+          })
         }
       })
     }

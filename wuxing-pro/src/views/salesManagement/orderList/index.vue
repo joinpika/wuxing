@@ -128,6 +128,13 @@
         <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 1"
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >发起审核</el-button>
             <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
             <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
 
@@ -524,6 +531,15 @@ export default {
     }
   },
   methods: {
+    handleApproval(row) {
+      console.log(row, '=======发起审批')
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+        }
+      })
+    },
     handleSelectionChange(val) {
       this.selectedRows = val
     },

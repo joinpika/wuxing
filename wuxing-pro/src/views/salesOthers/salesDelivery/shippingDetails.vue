@@ -275,7 +275,9 @@ export default {
         receiverName: '',
         receiverContact: '',
         shippingRequirement: '',
-        settlementFreightAddress: ''
+        settlementFreightAddress: '',
+        settlementRoute: '' // 运费结算路线
+
       },
       loading: false,
       unshippedForm: {
@@ -301,7 +303,8 @@ export default {
       shipData: [],
       unshipData: [],
       selectingList: [],
-      freightSettlementRoute: ''
+      freightSettlementRoute: '',
+      destinationFullAddress: ''
     }
   },
   created() {
@@ -318,15 +321,15 @@ export default {
     handleChange(data) {
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
-        this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
-
+        this.destinationFullAddress = this.searchForm.settlementRoute
+        console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
         this.getList()
       })
     },
     getMill() {
       listSteelMillAll().then(res => {
         console.log(res, '======res钢厂')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.steelMillOptions = res.rows
         }
       })
@@ -413,7 +416,7 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.projectOptions = res.rows || []
         } else {
           this.projectOptions = []
@@ -427,7 +430,7 @@ export default {
     getLogistics() {
       listBusLogisticsCompany().then(res => {
         console.log(res, '======res物流公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.logisticsOptions = res.rows
         }
       })
@@ -469,8 +472,10 @@ export default {
           console.log('333 :>> ')
           this.searchForm.receiverAddress = res.data.shippingAddress // 收获地址
           this.searchForm.shippingRequirement = res.data.deliveryRequirements // 发货要求
-          this.freightSettlementRoute = res.data.freightSettlementRoute // 运费结算路线
-          this.getAreaData(this.freightSettlementRoute)
+          // this.freightSettlementRoute = res.data.freightSettlementRoute // 运费结算路线
+          this.searchForm.settlementRoute = res.data.freightSettlementRoute // 运费结算路线
+          // this.getAreaData(this.freightSettlementRoute)
+          this.getAreaData(this.searchForm.settlementRoute)
         }
         console.log('this.searchForm :>> ', this.searchForm)
       })
@@ -582,7 +587,7 @@ export default {
         })
         return
       }
-      if (!this.searchForm.settlementFreightAddress) {
+      if (!this.areaData) {
         this.$message({
           type: 'warning',
           message: '请输入结算运费地址！'
@@ -595,11 +600,12 @@ export default {
         logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
         steelMillId: this.selectingList[0].steelMillId, // 钢厂id
         warehouseId: this.selectingList[0].warehouseId, // 仓库id
-        destinationFullAddress: this.searchForm.settlementFreightAddress // 结算地址
+        // destinationFullAddress: this.searchForm.settlementFreightAddress // 结算地址
+        destinationFullAddress: this.searchForm.settlementRoute // 结算地址
       }
       await settleUnitPrice(params).then(res => {
         console.log(res, '======结算运费单价')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.selectingList[0].freightUnitPrice = res.data
         }
       })
