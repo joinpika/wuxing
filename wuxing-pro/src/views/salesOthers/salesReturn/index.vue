@@ -78,7 +78,7 @@
                         <el-table-column prop="auditStatus" label="状态" width="100" align="center">
                             <template slot-scope="scope">
                                 <span v-if="scope.row.auditStatus == 0">未审核</span>
-                                <span v-if="scope.row.auditStatus == 1">审核中</span>
+                                <span v-if="scope.row.auditStatus == 1">待审核</span>
                                 <span v-if="scope.row.auditStatus == 2">审核通过</span>
                                 <span v-if="scope.row.auditStatus == 3">审核驳回</span>
                             </template>
@@ -86,14 +86,14 @@
                         <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
                         <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
                         <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
-                        <el-table-column prop="createdBy" label="发起人" width="120" align="center" />
-                        <el-table-column prop="createdTime" label="发起时间" width="140" align="center" />
+                        <el-table-column prop="createByName" label="发起人" width="120" align="center" />
+                        <el-table-column prop="createTime" label="发起时间" width="140" align="center" />
                         <el-table-column label="操作" width="300" fixed="right" align="center">
                             <template slot-scope="scope">
-                                <el-button type="text" size="mini" @click="handleView(scope.row)">查看</el-button>
-                                <!-- v-if="scope.row.auditStatus == 0" -->
-                                <!-- <el-button type="text" @click="handleApproval(scope.row)"
-                                    v-preventReClick>发起审核</el-button> -->
+                                <el-button type="text" size="mini" icon="el-icon-view"
+                                    @click="handleView(scope.row)">查看</el-button>
+                                <el-button type="text" icon="el-icon-chat-line-square" @click="
+                                    handleApproval(scope.row)">审核流程</el-button>
                             </template>
                         </el-table-column>
                     </el-table>
@@ -111,7 +111,7 @@
 
 <script>
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listSalesReturn, getSalesReturnSum, approvalSalesReturn } from '@/api/bus/salesReturn.js'
+import { listSalesReturn, getSalesReturnSum } from '@/api/bus/salesReturn.js'
 export default {
     data() {
         return {
@@ -202,25 +202,16 @@ export default {
         },
         // 发起审批
         handleApproval(row) {
-            this.$confirm('确认对该条数据发起审批吗?', '审批', {
-                confirmButtonText: '确定',
-                cancelButtonText: '取消',
-                type: 'warning'
-            }).then(() => {
-                approvalSalesReturn(row.id).then(res => {
-                    console.log(res, '=======发起审批')
-                    if (res.code == 200) {
-                        this.$message.success('发起审批成功!')
-                        this.getList()
-                    }
-                })
-            }).catch(() => {
-                this.$message('已取消审批操作')
-            });
+            this.$router.push({
+                path: '/salesManagement/review',
+                query: {
+                    row: JSON.stringify(row)
+                }
+            })
         },
         // 查看详情
-        handleView(type, row) {
-            console.log(type, row, '=======查看详情')
+        handleView(row) {
+            console.log(row, '=======查看详情')
             this.$router.push({
                 path: '/salesOthers/returnApproval',
                 query: {
