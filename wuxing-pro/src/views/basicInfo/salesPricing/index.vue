@@ -50,16 +50,16 @@
         <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
-            <span>{{ scope.row.referenceRegionMill }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="130">
           <template slot-scope="scope">
-            <span>{{ scope.row.dailyFourEPrice }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="basePremium" label="基础加价" align="center">
@@ -85,7 +85,7 @@
         <el-table-column label="操作" width="300" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
-            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
             <el-button size="small" type="text" @click="handleHistoryPrice(scope.row)">历史价格</el-button>
@@ -368,12 +368,11 @@ export default {
     },
     handleSubmit(row) {
       const params = {
-        referenceRegionMill: row.referenceRegionMill,
+        ...row,
         dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : 0,
         basePremium: row.basePremium ? Number(row.basePremium) : 0,
         freightCost: row.freightCost ? Number(row.freightCost) : 0,
-        priceGap: Number(row.priceGap) || 0,
-        id: row.id
+        priceGap: Number(row.priceGap) || 0
       }
       updateDayPricing(params).then(res => {
         if (res.code === 200) {
