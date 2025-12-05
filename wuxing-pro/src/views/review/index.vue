@@ -3,7 +3,7 @@
         <el-card class="box-card">
             <div slot="header" class="clearfix">
                 <span>审核记录</span>
-                <div style="float: right;">
+                <div style="float: right;" v-if="Object.keys(itemData).length !== 0">
                     <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
                         @click="onReview('approve')">通过</el-button>
                     <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini

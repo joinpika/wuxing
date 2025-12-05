@@ -5,7 +5,7 @@
       <div class="dashboard-card">
         <div class="dashboard-card-header">
           <span>待办信息</span>
-          <el-badge :value="todoList.length" class="badge" type="danger"></el-badge>
+          <el-badge :value="totalPage" class="badge" type="danger"></el-badge>
           <span class="dashboard-card-more" @click="handleMore('todo')">更多</span>
         </div>
         <el-divider></el-divider>
@@ -54,8 +54,8 @@ export default {
   name: "Index",
   data() {
     return {
-      todoList: [
-      ],
+      todoList: [],
+      totalPage: 0,
       msgList: [
         { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
         { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
@@ -81,6 +81,7 @@ export default {
       listTodoTask(params).then(res => {
         if (res.code === 200) {
           this.todoList = res.data.records || []
+          this.totalPage = res.data.total
         }
       })
     },

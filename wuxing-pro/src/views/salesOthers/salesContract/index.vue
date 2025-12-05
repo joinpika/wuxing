@@ -48,9 +48,9 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="contractNo" label="合同编号" align="center" />
-        <el-table-column prop="deptName" label="本方公司" align="center" />
-        <el-table-column prop="customerName" label="客户名称" align="center" />
+        <el-table-column prop="contractNo" label="合同编号" align="center" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="deptName" label="本方公司" align="center" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="customerName" label="客户名称" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
             {{ scope.row.frameContract === 1 ? '是' : '否' }}
@@ -61,7 +61,7 @@
             {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建日期" align="center" w />
+        <el-table-column prop="createTime" label="创建日期" align="center" width="170" :show-overflow-tooltip="true" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
