@@ -134,7 +134,7 @@
               icon="el-icon-chat-line-square"
               class="form-btn-function"
               @click="handleApproval(scope.row)"
-            >发起审核</el-button>
+            >审批流程</el-button>
             <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
             <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
 

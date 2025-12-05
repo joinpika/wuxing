@@ -164,7 +164,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="供应商" align="center">
+        <el-table-column label="供应商" align="center" width="120px">
           <template #default="scope">
             <el-select
               v-model="scope.row.steelMillId"
@@ -182,35 +182,43 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="件重" align="center">
+        <el-table-column label="件重" align="center" width="100px">
           <template #default="scope">
-            <el-input-number
+            <el-input
               v-model="scope.row.pieceWeight"
+              type="number"
               :min="0"
-              :precision="2"
-              controls-position="right"
               size="small"
               @change="calculatePrice(scope.row)"
+              @focus="clearZero(scope.row,'pieceWeight')"
+              @blur="fillZero(scope.row,'pieceWeight')"
             />
           </template>
         </el-table-column>
-        <el-table-column label="采购件数" align="center">
+        <el-table-column label="采购件数" align="center" width="100px">
           <template #default="scope">
-            <el-input-number
+            <el-input
               v-model="scope.row.purchasePieces"
+              type="number"
               :min="0"
-              :precision="0"
-              controls-position="right"
               size="small"
+              @focus="clearZero(scope.row,'purchasePieces')"
+              @blur="fillZero(scope.row,'purchasePieces')"
+              @input="calculatePurchaseWeight(scope.row)"
             />
           </template>
         </el-table-column>
-        <el-table-column label="采购重量" align="center">
+        <el-table-column label="采购重量" align="center" width="100px">
           <template #default="scope">
-            <el-input v-model="scope.row.purchaseWeight" size="small" />
+            <el-input
+              v-model="scope.row.purchaseWeight"
+              size="small"
+              @focus="clearZero(scope.row,'purchaseWeight')"
+              @blur="fillZero(scope.row,'purchaseWeight')"
+            />
           </template>
         </el-table-column>
-        <el-table-column label="采购单价" align="center">
+        <el-table-column label="采购单价" align="center" width="100px">
           <template #default="scope">
             <el-input v-model="scope.row.purchasePrice" size="small" />
           </template>
@@ -357,6 +365,23 @@ export default {
     this.getInfo()
   },
   methods: {
+    // 计算入库重量
+    calculatePurchaseWeight(row) {
+      // 入库重量 = 入库件数 * 件重
+      this.$nextTick(() => {
+        const pieces = Number(row.purchasePieces) || 0
+        const pieceWeight = Number(row.pieceWeight) || 0
+        row.purchaseWeight = (pieces * pieceWeight).toFixed(2)
+      })
+    },
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+    },
     // 根据产品品种获取材质列表
     handleVarietyList(row) {
       // 清空后续字段

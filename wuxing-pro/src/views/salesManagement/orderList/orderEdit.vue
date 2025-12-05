@@ -163,14 +163,21 @@
               v-model.number="scope.row.quantity"
               size="small"
               style="width: 80px;"
-              @focus="clearZero(scope.row,'warehousingWeight')"
-              @blur="fillZero(scope.row,'warehousingWeight')"
+              @input="calculateWarehousingWeight(scope.row)"
+              @focus="clearZero(scope.row,'quantity')"
+              @blur="fillZero(scope.row,'quantity')"
             />
           </template>
         </el-table-column>
         <el-table-column prop="weight" align="center" label="重量" width="120px">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.weight" size="small" style="width: 80px;" />
+            <el-input
+              v-model.number="scope.row.weight"
+              size="small"
+              style="width: 80px;"
+              @focus="clearZero(scope.row,'weight')"
+              @blur="fillZero(scope.row,'weight')"
+            />
           </template>
         </el-table-column>
         <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
@@ -200,7 +207,7 @@
             <el-button
               type="danger"
               size="small"
-              :disabled="scope.row.shippedWeight > 0"
+              :disabled="scope.row.deliveryWeight > 0"
               @click="deleteProduct(scope.row.id)"
             >删除</el-button>
           </template>
@@ -210,7 +217,7 @@
 
     <!-- 操作按钮 -->
     <div class="action-buttons">
-      <el-button type="primary" @click="saveOrder">保存</el-button>
+      <el-button type="primary" @click="saveOrder">保存并提交审核</el-button>
       <el-button @click="cancelEdit">取消</el-button>
     </div>
   </div>
@@ -315,6 +322,24 @@ export default {
     this.getCustomerList() // 客户
   },
   methods: {
+    // 计算入库重量
+    calculateWarehousingWeight(row) {
+      // 入库重量 = 入库件数 * 件重
+      this.$nextTick(() => {
+        const pieces = Number(row.quantity) || 0
+        const pieceWeight = Number(row.pieceWeight) || 0
+        row.weight = (pieces * pieceWeight).toFixed(2)
+      })
+    },
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+    },
+
     // 获取销售订单明细
     async getOrderDetail(id) {
       const params = { id: id }

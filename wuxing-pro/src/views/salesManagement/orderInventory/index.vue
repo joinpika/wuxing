@@ -773,7 +773,10 @@ export default {
     getTotalAmount(row) {
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.totalPriceChange) || 0
-      return (w * p).toFixed(2) // 保留两位小数
+      const total = Number((w * p).toFixed(2))
+      // 关键：真正写回字段
+      row.amount = total
+      return total
     },
     // 实时计算采购总价
     getTotalSaleAmount(row) {
@@ -1321,6 +1324,7 @@ export default {
         const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
         this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
       }
+
       // 构造新增/草稿 参数
       const params = this.buildOrderBase()
       console.log('保存草稿参数 :>> ', params)
@@ -1468,6 +1472,8 @@ export default {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
+      console.log(' this.addedItems :>> ', this.addedItems)
+
       const params = this.buildOrderBase()
       params.order.orderStatus = 1
       params.order.auditStatus = 1
