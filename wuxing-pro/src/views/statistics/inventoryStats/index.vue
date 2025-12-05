@@ -14,18 +14,36 @@
         />
       </el-form-item>
       <el-form-item label="产品名称" prop="productName">
-        <el-input
+        <el-select
           v-model="queryParams.productName"
-          placeholder="请输入产品名称"
+          placeholder="请选择产品名称"
+          filterable
+          clearable
           @keyup.enter.native="handleQuery"
-        />
+        >
+          <el-option
+            v-for="item in productOptions"
+            :key="item.id"
+            :label="item.productType"
+            :value="item.productType"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="仓库名称" prop="waveName">
-        <el-input
+        <el-select
           v-model="queryParams.waveName"
-          placeholder="请输入仓库名称"
+          placeholder="请选择仓库名称"
+          filterable
+          clearable
           @keyup.enter.native="handleQuery"
-        />
+        >
+          <el-option
+            v-for="item in warehouseOptions"
+            :key="item.id"
+            :label="item.warehouseName"
+            :value="item.warehouseName"
+          />
+        </el-select>
       </el-form-item>
 
       <el-form-item>
@@ -90,6 +108,8 @@
 
 <script>
 // import { listInventory } from '@/api/statistics/inventory'
+import { listProduct } from "@/api/bus/product.js";
+import { listWarehouse } from "@/api/bus/warehouse.js";
 export default {
   // 收发存统计
   name: 'InventoryStats',
@@ -102,6 +122,10 @@ export default {
         productName: '',
         waveName: ''
       },
+      // 产品选项
+      productOptions: [],
+      // 仓库选项
+      warehouseOptions: [],
       // 日期范围
       dateRange: [],
       // 收发存统计表格数据
@@ -127,6 +151,8 @@ export default {
     }
   },
   created() {
+    this.getProductOptions();
+    this.getWarehouseOptions();
     // this.getList()
   },
   mounted() {
@@ -157,6 +183,58 @@ export default {
       this.download('system/post/export', {
         ...this.queryParams
       }, `post_${new Date().getTime()}.xlsx`)
+    },
+
+    /** 获取产品选项 */
+    getProductOptions() {
+      this.loading = true;
+      listProduct({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            console.log("产品数据 :>> ", response.rows);
+            this.productOptions = response.rows;
+          }
+          this.loading = false;
+        })
+        .catch(() => {
+          this.loading = false;
+          // 模拟数据，用于测试
+          this.productOptions = [
+            { id: 1, productType: "螺纹钢", productCode: "LSG001" },
+            { id: 2, productType: "线材", productCode: "XC001" },
+            { id: 3, productType: "型钢", productCode: "XG001" },
+            { id: 4, productType: "钢板", productCode: "GB001" },
+          ];
+        });
+    },
+
+    /** 获取仓库选项 */
+    getWarehouseOptions() {
+      this.loading = true;
+      listWarehouse({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            console.log("仓库数据 :>> ", response.rows);
+            this.warehouseOptions = response.rows;
+          }
+          this.loading = false;
+        })
+        .catch(() => {
+          this.loading = false;
+          // 模拟数据，用于测试
+          this.warehouseOptions = [
+            { id: 1, warehouseName: "上海沪东仓库" },
+            { id: 2, warehouseName: "北京朝阳仓库" },
+            { id: 3, warehouseName: "广州白云仓库" },
+            { id: 4, warehouseName: "深圳宝安仓库" },
+          ];
+        });
     }
 
   }
