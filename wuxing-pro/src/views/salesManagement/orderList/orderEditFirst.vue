@@ -468,7 +468,6 @@ export default {
       }
 
       getProjectLibrary(projectId).then(res => {
-        console.log('业务员数组 :>> ', res.data)
         // 获取业务员数组
         if (res.code === 200) {
           // 获取业务员数组
@@ -519,9 +518,7 @@ export default {
       }
       listCustomerShippingRequirement(param).then(res => {
         if (res.code === 200) {
-          console.log('发货要求res :>> ', res)
           this.deliveryRequirements = res.rows.length > 0 ? res.rows[0].shippingRequirements : ''
-          console.log('发货要求 :>> ', this.deliveryRequirements)
         } else {
           this.deliveryRequirements = ''
         }
@@ -898,14 +895,12 @@ export default {
       const res = await listSalesOrder(params)
       // 处理返回的数据
       const data = res.rows[0]
-      console.log('data123 :>> ', data)
 
       // 订单主表
       this.headerInfo = {
         ...data
       }
       // 初始化表单数据
-      console.log('this.headerInfo :>> ', this.headerInfo)
 
       this.initSearchForm(data)
       this.projectId = data.id
@@ -950,7 +945,6 @@ export default {
 
       }
       const result = []
-      console.log('datas :>> ', datas)
       datas.forEach((item, index) => {
         const object = {
           ...item
@@ -958,7 +952,6 @@ export default {
         result.push(object)
       })
       this.tableData = result
-      console.log('this.tableData :>> ', this.tableData)
     },
 
     initSearchForm(data) {
@@ -1130,7 +1123,7 @@ export default {
       // 运费地址 - 如果有的话，解析为级联选择器数据
       // if (data.freightSettlementRoute) {
       //   const codes = this.pathToCodes(data.freightSettlementRoute)
-      //   console.log('codes :>> ', codes)
+
       //   this.areaData = codes
       // }
     },
@@ -1181,7 +1174,6 @@ export default {
 
     getCompanyList() {
       listOurCompanyAll().then(res => {
-        console.log(res, '========所有本方公司')
         if (res.code === 200) {
           this.companyOptions = res.data.map(item => ({
             deptId: item.deptId,
@@ -1193,7 +1185,6 @@ export default {
 
     getCustomerList() {
       listCustomerAll().then(res => {
-        console.log(res, '========所有客户')
         if (res.code === 200) {
           this.customerNameOptions = res.rows.map(item => ({
             label: item.customerName,

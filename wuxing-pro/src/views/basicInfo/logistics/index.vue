@@ -455,7 +455,6 @@ export default {
     // 获取物流公司
     getLogisticsCompany() {
       listBusLogisticsCompany().then(res => {
-        console.log('物流公司接口', res)
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsCompany = res.rows.map(item => ({
             label: item.companyName,
@@ -499,7 +498,6 @@ export default {
 
     getDestination() {
       listLogisticsFreightRule().then(res => {
-        console.log('目的地接口 :>> ', res)
         if (res.code === 200) {
           this.optionsDestination = res.rows.map(item => ({
             label: item.destinationFullAddress,
@@ -567,7 +565,6 @@ export default {
       this.formData = { ...row }
       this.currentProduct = row
       this.dialogVisible = true
-      console.log('row :>> ', row)
 
       // 关键：清空 → 重建 → 赋值
       this.areaData = []
@@ -604,7 +601,6 @@ export default {
     },
     // 导出功能
     handleExport() {
-      console.log('this.tableData :>> ', this.tableData)
       this.download('bus/logisticsFreightRule/export', {
         ...this.searchForm
       }, `物流运费规则_${new Date().getTime()}.xlsx`)

@@ -417,18 +417,15 @@ export default {
         })
     },
     handlePictureSuccess(row) {
-      console.log('流程row :>> ', row)
       if (row.auditStatus !== 0 && row.processInstanceId) {
         this.getFlowRecordList(row.processInstanceId)
       }
-      console.log(this.form, '========查看')
     },
 
     // 审核流程
     getFlowRecordList(id) {
       const params = { procInsId: id }
       flowRecord(params).then(res => {
-        console.log(res, '=====rex')
         if (res.code === 200) {
           this.flowRecordList = res.data.flowList || []
         }
@@ -516,7 +513,6 @@ export default {
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
       }
-      console.log('datas订单子表 :>> ', datas)
       const result = []
       datas.forEach((item, index) => {
         const object = {

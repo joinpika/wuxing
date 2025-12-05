@@ -703,9 +703,7 @@ export default {
       }
       listCustomerShippingRequirement(param).then(res => {
         if (res.code === 200) {
-          console.log('发货要求res :>> ', res)
           this.deliveryRequirements = res.rows.length > 0 ? res.rows[0].shippingRequirements : ''
-          console.log('发货要求 :>> ', this.deliveryRequirements)
         } else {
           this.deliveryRequirements = ''
         }
@@ -1156,7 +1154,6 @@ export default {
         }
         const salesData = await this.getProductSales(params)
         const newRow = JSON.parse(JSON.stringify(row))
-        console.log('newRow :>> ', newRow)
         // 深拷贝一份，避免引用同一对象
         newRow.contractMaterial = newRow.material // 合同材质
         // newRow.lockQuantityOn = newRow.quantityAfter // 件数
@@ -1237,7 +1234,6 @@ export default {
       }
 
       getProjectLibrary(projectId).then(res => {
-        console.log('业务员数组 :>> ', res.data)
         // 获取业务员数组
         if (res.code === 200) {
           // 获取业务员数组
@@ -1312,7 +1308,6 @@ export default {
 
       // 构造新增/草稿 参数
       const params = this.buildOrderBase()
-      console.log('保存草稿参数 :>> ', params)
       params.order.orderStatus = 0
       params.order.auditStatus = 0
       addSalesOrder(params).then(res => {
@@ -1457,7 +1452,6 @@ export default {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
-      console.log(' this.addedItems :>> ', this.addedItems)
 
       const params = this.buildOrderBase()
       params.order.orderStatus = 1
@@ -1465,7 +1459,6 @@ export default {
       addSalesOrder(params).then(res => {
         if (res.code === 200) {
           getProcesser(res.data).then(res => {
-            console.log('流程res :>> ', res)
             if (res.code === 200) {
               this.$message.success('销售订单已下单成功')
               this.$router.push({ path: '/salesManagement/orderList' })

@@ -882,7 +882,6 @@ export default {
   methods: {
     // 查看详情
     handleView(type, row) {
-      console.log(type, row, '=======查看详情')
       this.$router.push({
         path: '/salesOthers/returnApproval',
         query: {
@@ -892,7 +891,6 @@ export default {
     },
     // 提货记录
     handleDetailGo(row) {
-      console.log(row, '========发货详情')
       this.$router.push({
         path: '/salesOthers/shipped',
         query: {
@@ -904,7 +902,6 @@ export default {
     },
     // 发货明细
     handleDetail(row) {
-      console.log(row, '========发货详情')
       this.$router.push({
         path: '/salesOthers/shipped',
         query: {
@@ -916,7 +913,6 @@ export default {
     },
     // 发货编辑
     handleEdit(row) {
-      console.log('row :>> ', row)
       this.$router.push({
         path: '/salesOthers/shipped',
         query: {
@@ -938,7 +934,6 @@ export default {
     },
     // 结算跳转
     settleGo() {
-      console.log('this.detailData :>> ', this.detailData)
       this.$router.push({
         path: '/salesManagement/salesAccount',
         query: {
@@ -949,7 +944,6 @@ export default {
     },
     // 开票跳转
     openGo() {
-      console.log('this.detailData :>> ', this.detailData)
       this.$router.push({
         path: '/salesManagement/orderInvoicing',
         query: {
@@ -968,7 +962,6 @@ export default {
     },
     // 下载
     handleDownload(row) {
-      console.log('row :>> ', row)
       if (!row.fileName) return this.$message.warning('暂无文件路径')
       // 如果后端直接返回了可访问的 url
       const link = document.createElement('a')
@@ -1000,7 +993,6 @@ export default {
     // 获取客户计息规则
     getCustomerInterest(id) {
       getCustomer(id).then(res => {
-        console.log('获取客户信息 :>> ', res)
         if (res.code === 200) {
           this.interest = res.data || res.rows
         }
@@ -1088,41 +1080,32 @@ export default {
     // 获取销售退货
     getSaleReject(params) {
       listSalesReturn(params).then(res => {
-        console.log('获取销售退货res :>> ', res)
         if (res.code === 200) {
           this.rejectData = res.rows
-          console.log('111 :>> ')
         }
       })
     },
     // 获取开票记录
     getInvoiceRecord(params) {
       listSalesInvoiceProductTwo(params).then(res => {
-        console.log('获取开票记录res :>> ', res)
         if (res.code === 200) {
           this.recordData = res.rows
-          console.log('111 :>> ')
         }
       })
     },
     // 获取发货记录
     getDeliveryRecord() {
       listSalesDeliveryTwo(this.id).then(res => {
-        console.log('获取发货记录res :>> ', res)
         if (res.code === 200) {
           this.tableContractData = res.rows
-          console.log('111 :>> ')
         }
       })
     },
     // 获取结算单记录
     getSettlementData(params) {
       listDetailBySettleId(params).then(res => {
-      // listSalesSettleDetail(params).then(res => {
-        console.log('获取结算单记录res :>> ', res)
         if (res.code === 200) {
           this.settlementData = res.rows
-          console.log('111 :>> ')
         }
       })
     },
@@ -1138,9 +1121,7 @@ export default {
         contractNo: this.dialogFormContact.contractNo// 合同编号
 
       }
-      console.log('1111', params)
       addBusSalesOrderContract(params).then(res => {
-        console.log('新增合同res :>> ', res)
         if (res.code === 200) {
           this.$message.success('上传成功')
           this.handleCloseDrawer()
@@ -1150,7 +1131,6 @@ export default {
     },
     // 销售转采购
     submitFormChange() {
-      console.log('this.addedItems :>> ', this.addedItems)
       this.dialogVisible = false
       const params = this.addedItems.map(item => {
         return {
@@ -1163,7 +1143,6 @@ export default {
           purchaseUnitPrice: item.purchaseUnitPrice // 采购单价
         }
       })
-      console.log('转采购params :>> ', params)
       saleChangePurchase(params).then(res => {
         if (res.code === 200) {
           this.$message.success('转采购成功')
@@ -1223,9 +1202,7 @@ export default {
     // 获取全部合同信息
     getOrderContract() {
       return listBusSalesOrderContract(this.searchFormContract).then(res => {
-        console.log('合同res :>> ', res)
         if (res.code === 200) {
-          console.log('合同信息 :>> ', res.rows)
           if (res.rows.length > 0) {
             this.contractList = res.rows
             this.contractTop = res.rows[0]
@@ -1233,8 +1210,6 @@ export default {
 
           // } else if (res.rows.length > 1) {
           //   [this.contractTop, ...this.restContracts] = res.rows
-          //   console.log('合同头', this.contractTop)
-          //   console.log('其余合同', this.restContracts)
           } else {
             this.restContracts = [] // 只有一条就置空
           }
@@ -1277,7 +1252,6 @@ export default {
     // 获取销售订单财务信息
     getSalesOrder(orderId) {
       return getSalesOrderFinance(orderId).then(res => {
-        console.log('销售订单财务信息 :>> ', res)
         if (res.code === 200) {
           return res.data
         }
@@ -1357,7 +1331,6 @@ export default {
 
       }
       const result = []
-      console.log('datas :>> ', datas)
       datas.forEach((item, index) => {
         const object = {
           ...item,
@@ -1390,10 +1363,8 @@ export default {
         result.push(object)
       })
       this.tableData = result
-      console.log('this.tableData :>> ', this.tableData)
     },
     handleClick(tab, event) {
-      console.log(tab, event)
       // 当切换到合同信息标签页时，加载合同数据
       if (tab.name === 'second' && this.projectId) {
         this.getOrderContract()
@@ -1445,7 +1416,6 @@ export default {
     },
     // 选中自有库存行变化
     handleOwnedSelectionChange(val) {
-      console.log('val :>> ', val)
       this.selectedOwnedRows = val || []
     },
     // 转采购
