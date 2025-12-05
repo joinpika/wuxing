@@ -159,7 +159,13 @@
         <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="quantity" align="center" label="件数" width="120px">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.quantity" size="small" style="width: 80px;" />
+            <el-input
+              v-model.number="scope.row.quantity"
+              size="small"
+              style="width: 80px;"
+              @focus="clearZero(scope.row,'warehousingWeight')"
+              @blur="fillZero(scope.row,'warehousingWeight')"
+            />
           </template>
         </el-table-column>
         <el-table-column prop="weight" align="center" label="重量" width="120px">

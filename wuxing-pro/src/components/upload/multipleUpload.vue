@@ -3,24 +3,25 @@
     <!-- 多文件上传区域 -->
     <div class="upload-button-wrapper">
       <div style="text-align: left; margin-bottom: 10px;">
-        <el-upload 
-          ref="uploadImage" 
-          action="#" 
-          :http-request="httpRequest" 
+        <el-upload
+          ref="uploadImage"
+          action="#"
+          :http-request="httpRequest"
           :before-upload="beforeAvatarUpload"
-          :before-remove="confirmRemoveFile" 
-          :on-remove="onRemove" 
-          :auto-upload="false" 
-          multiple 
-          :file-list="fileList" 
+          :before-remove="confirmRemoveFile"
+          :on-remove="onRemove"
+          :auto-upload="false"
+          multiple
+          :file-list="fileList"
           accept="*"
-          :on-change="handleFileChange">
+          :on-change="handleFileChange"
+        >
           <div style="text-align: left;">
             <el-button size="small" icon="el-icon-upload" type="primary">选择文件</el-button>
           </div>
         </el-upload>
         <div class="el-upload__tip">
-          单个文件大小不超过20M，最多可上传{{ limit }}个文件
+          单个文件大小不超过10M，最多可上传{{ limit }}个文件
         </div>
       </div>
     </div>
@@ -119,97 +120,97 @@ export default {
 
     // 处理文件选择，收集所有文件后自动批量上传
     handleFileChange(file, fileList) {
-      this.fileList = fileList;
-      
+      this.fileList = fileList
+
       // 收集所有新选择的待上传文件
       if (file.status === 'ready' && file.raw) {
         // 检查是否有正在进行的上传，如果没有，则触发上传
         if (!this.isUploading) {
           // 收集所有状态为ready的文件
-          const readyFiles = this.fileList.filter(f => f.status === 'ready' && f.raw);
+          const readyFiles = this.fileList.filter(f => f.status === 'ready' && f.raw)
           if (readyFiles.length > 0) {
             // 延迟一小段时间确保所有文件都被添加到列表中
             setTimeout(() => {
-              this.performBatchUpload();
-            }, 100);
+              this.performBatchUpload()
+            }, 100)
           }
         }
       }
     },
-    
+
     // 执行批量上传
     async performBatchUpload() {
       // 收集所有待上传的文件
-      const filesToUpload = this.fileList.filter(file => file.status === 'ready' && file.raw);
-      
-      if (filesToUpload.length === 0) return;
-      
-      this.isUploading = true;
-      this.uploading = true;
-      
+      const filesToUpload = this.fileList.filter(file => file.status === 'ready' && file.raw)
+
+      if (filesToUpload.length === 0) return
+
+      this.isUploading = true
+      this.uploading = true
+
       // 更新所有待上传文件的状态为上传中
       filesToUpload.forEach(file => {
-        const index = this.fileList.findIndex(f => f.uid === file.uid);
+        const index = this.fileList.findIndex(f => f.uid === file.uid)
         if (index !== -1) {
-          this.$set(this.fileList, index, { ...this.fileList[index], status: 'uploading' });
+          this.$set(this.fileList, index, { ...this.fileList[index], status: 'uploading' })
         }
-      });
-      
+      })
+
       // 创建FormData并添加所有文件
-      const formData = new FormData();
+      const formData = new FormData()
       filesToUpload.forEach(file => {
-        formData.append('files', file.raw);
-      });
-      
+        formData.append('files', file.raw)
+      })
+
       try {
         // 调用上传接口
-        const result = await uploads(formData);
-        
+        const result = await uploads(formData)
+
         if (result.code === 200 && Array.isArray(result.data)) {
           // 更新已上传文件的状态和URL
           filesToUpload.forEach((file, idx) => {
             if (result.data[idx]) {
-              const index = this.fileList.findIndex(f => f.uid === file.uid);
+              const index = this.fileList.findIndex(f => f.uid === file.uid)
               if (index !== -1) {
                 this.$set(this.fileList, index, {
                   ...this.fileList[index],
                   url: result.data[idx],
                   status: 'success'
-                });
+                })
               }
             }
-          });
-          
-          this.updateParentValue();
-          this.$message.success(`成功上传 ${result.data.length} 个文件！`);
+          })
+
+          this.updateParentValue()
+          this.$message.success(`成功上传 ${result.data.length} 个文件！`)
         } else {
           // 重置上传失败的文件状态
           filesToUpload.forEach(file => {
-            const index = this.fileList.findIndex(f => f.uid === file.uid);
+            const index = this.fileList.findIndex(f => f.uid === file.uid)
             if (index !== -1) {
-              this.$set(this.fileList, index, { ...this.fileList[index], status: 'ready' });
+              this.$set(this.fileList, index, { ...this.fileList[index], status: 'ready' })
             }
-          });
-          this.$message.error('上传失败: ' + (result.msg || '未知错误'));
+          })
+          this.$message.error('上传失败: ' + (result.msg || '未知错误'))
         }
       } catch (error) {
         // 重置上传失败的文件状态
         filesToUpload.forEach(file => {
-          const index = this.fileList.findIndex(f => f.uid === file.uid);
+          const index = this.fileList.findIndex(f => f.uid === file.uid)
           if (index !== -1) {
-            this.$set(this.fileList, index, { ...this.fileList[index], status: 'ready' });
+            this.$set(this.fileList, index, { ...this.fileList[index], status: 'ready' })
           }
-        });
-        this.$message.error('上传异常: ' + (error.message || '网络错误'));
+        })
+        this.$message.error('上传异常: ' + (error.message || '网络错误'))
       } finally {
-        this.isUploading = false;
-        this.uploading = false;
-        
+        this.isUploading = false
+        this.uploading = false
+
         // 检查是否还有其他待上传文件
-        const remainingFiles = this.fileList.filter(f => f.status === 'ready' && f.raw);
+        const remainingFiles = this.fileList.filter(f => f.status === 'ready' && f.raw)
         if (remainingFiles.length > 0) {
           // 如果还有待上传文件，继续上传
-          this.performBatchUpload();
+          this.performBatchUpload()
         }
       }
     },

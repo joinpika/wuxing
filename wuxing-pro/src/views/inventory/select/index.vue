@@ -59,8 +59,8 @@
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item label="产品名称：" prop="productId">
-                <el-select v-model="queryParams.productId" placeholder="请选择" class="form-input">
+              <el-form-item label="产品名称：" prop="productType">
+                <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
                   <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
@@ -390,7 +390,7 @@ export default {
         deptId: null,
         steelMillId: null,
         warehouseId: null,
-        productId: null,
+        productType: null,
         pageNum: 1,
         pageSize: 10
       },
@@ -710,7 +710,7 @@ export default {
         deptId: null,
         steelMillId: null,
         warehouseId: null,
-        productId: null,
+        productType: null,
         pageNum: 1,
         pageSize: 10
       }

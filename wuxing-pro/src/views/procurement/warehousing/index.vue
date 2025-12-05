@@ -333,7 +333,7 @@ export default {
     },
     // 查询采购入库详情
     getInboundList(id) {
-      return listInboundList({ id }).then((res) => {
+      return listInboundList({ purchaseOrderNo: id }).then((res) => {
         if (res.code === 200) {
           return res.rows
         }
@@ -342,7 +342,7 @@ export default {
     /** 查看明细按钮操作 */
     async handleView(row) {
       // 入库明细
-      const productList = await this.getInboundList(row.id)
+      const productList = await this.getInboundList(row.inboundNo)
       // 查询产品明细
 
       // 模拟产品明细数据

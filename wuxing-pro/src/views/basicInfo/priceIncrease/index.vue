@@ -68,9 +68,9 @@
         <el-table-column prop="deliveryAddress" label="收货地址" align="center" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center">
           <template slot-scope="scope">
-            <span>{{ scope.row.referenceRegionMill }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span> -->
-            <!-- <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
+            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="totalMarkup" label="销售加价总和" align="center" />
@@ -83,16 +83,16 @@
         </el-table-column>
         <el-table-column prop="salesMarkupAmount" label="销售加价" align="center">
           <template slot-scope="scope">
-            <span>{{ scope.row.salesMarkupAmount }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.salesMarkupAmount }}</span> -->
-            <!-- <el-input v-else v-model="scope.row.salesMarkupAmount" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.salesMarkupAmount }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.salesMarkupAmount }}</span>
+            <el-input v-else v-model="scope.row.salesMarkupAmount" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="salesShippingFee" label="销售发货运费" align="center">
           <template slot-scope="scope">
-            <span>{{ scope.row.salesShippingFee }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
-            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="steelMillId" label="钢厂" align="center">

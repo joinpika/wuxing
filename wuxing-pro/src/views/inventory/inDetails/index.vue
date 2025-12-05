@@ -8,9 +8,13 @@
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="入库单号:" prop="receiptDoc">
-          <el-input v-model="queryParams.receiptDoc" class="form-input" placeholder="请输入入库单号"
-            @keyup.enter.native="handleQuery" />
+        <el-form-item label="入库单号:" prop="purchaseOrderNo">
+          <el-input
+            v-model="queryParams.purchaseOrderNo"
+            class="form-input"
+            placeholder="请输入入库单号"
+            @keyup.enter.native="handleQuery"
+          />
         </el-form-item>
         <el-form-item label="产品名称:" prop="productType">
           <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
@@ -18,8 +22,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label="入库日期:">
-          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="dateRange"
+            class="form-input"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label="材质:">
           <el-select v-model="queryParams.material" class="form-input" placeholder="请选择材质">
@@ -34,12 +45,19 @@
     </div>
     <!-- 导出区域 -->
     <div class="form-function btn-group">
-      <el-button v-hasPermi="['system:post:export']" type="primary" class="form-btn" plain icon="el-icon-download"
-        size="mini" @click="handleExport">导出</el-button>
+      <el-button
+        v-hasPermi="['system:post:export']"
+        type="primary"
+        class="form-btn"
+        plain
+        icon="el-icon-download"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @body-scroll="onScroll">
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
@@ -56,8 +74,12 @@
         <el-table-column prop="unitPrice" align="center" label="入库单价" />
         <el-table-column prop="amount" align="center" label="总金额" width="100" fixed="right" />
       </el-table>
-      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
   </div>
 </template>
@@ -81,7 +103,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         steelMillId: '',
-        receiptDoc: '',
+        purchaseOrderNo: '',
         productType: '',
         material: ''
       },
@@ -120,7 +142,11 @@ export default {
 
   },
   methods: {
-
+    onScroll() {
+      this.$nextTick(() => {
+        this.$refs.myTable.doLayout() // 强制重新计算列位置
+      })
+    },
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
@@ -181,7 +207,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         steelMillId: '',
-        receiptDoc: '',
+        purchaseOrderNo: '',
         productType: '',
         material: ''
       }
@@ -230,4 +256,5 @@ export default {
 .form-input {
   width: 220px;
 }
+
 </style>

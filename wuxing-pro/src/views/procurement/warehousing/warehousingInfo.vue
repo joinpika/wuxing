@@ -14,12 +14,23 @@
         <el-descriptions-item label="账户余额">{{ finaData.accountBalance || 0 }}元</el-descriptions-item>
         <el-descriptions-item label="已收票">{{ finaData.receivedInvoiceAmount || 0 }}元</el-descriptions-item>
         <el-descriptions-item label="未收票">{{ finaData.unReceivedInvoiceAmount || 0 }}元</el-descriptions-item>
-        <el-descriptions-item label="是否是框架合同">{{
-          info.quantity || "0"
-        }}</el-descriptions-item>
-        <el-descriptions-item label="请选择合同">{{
-          info.quantity || "0"
-        }}</el-descriptions-item>
+        <el-descriptions-item label="是否是框架合同">
+          <span v-if="info.isFrameworkContract === 1">是</span>
+          <span v-else>否</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="合同">
+          <span v-if="info.isFrameworkContract === 1 && info.contractId">{{ info.contractId || "-" }}</span>
+          <!-- <span v-else-if="info.isFrameworkContract === 0 && info.contractUrl">{{ info.contractUrl || "-" }}</span> -->
+          <a
+            v-else-if="info.isFrameworkContract === 0 && info.contractUrl"
+            :href="info.contractUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: #409EFF; text-decoration: underline;"
+          >
+            查看合同
+          </a>
+        </el-descriptions-item>
         <el-descriptions-item
           label="备注"
         >{{ info.remark || "0" }} </el-descriptions-item>
@@ -36,9 +47,11 @@
       <el-table :data="info.productList || []" border stripe>
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column label="品种" prop="productType" align="center" />
+        <el-table-column label="材质" prop="material" align="center" />
         <el-table-column label="规格" prop="specification" align="center" />
         <el-table-column label="米数" prop="length" align="center" />
         <el-table-column label="钢厂" prop="steelMillName" align="center" />
+        <el-table-column label="仓库" prop="warehouseName" align="center" />
         <el-table-column label="件重" prop="pieceWeight" align="center" />
         <el-table-column
           label="入库件数"
@@ -50,12 +63,13 @@
           prop="weight"
           align="center"
         />
+        <el-table-column label="入库单价" prop="unitPrice" align="center" />
         <el-table-column label="入库总价" prop="amount" align="center" />
-        <el-table-column
+        <!-- <el-table-column
           label="采购参考成本价"
           prop="unitPrice"
           align="center"
-        />
+        /> -->
       </el-table>
 
       <!-- 合计信息 -->
@@ -130,6 +144,7 @@ export default {
     }
   },
   created() {
+    console.log('this.info :>> ', this.info)
     this.getSupplierFinance(this.info.supplierId)
   },
   methods: {

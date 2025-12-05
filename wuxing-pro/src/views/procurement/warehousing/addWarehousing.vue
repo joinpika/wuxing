@@ -219,11 +219,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="件重" align="center" prop="pieceWeight">
-          <!-- <template #default="scope">
-            <el-input v-model="scope.row.pieceWeight" readonly size="small" />
-          </template> -->
-        </el-table-column>
+        <el-table-column label="件重" align="center" prop="pieceWeight" />
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
             <el-input
@@ -233,6 +229,9 @@
               :precision="0"
               controls-position="right"
               size="small"
+              @input="calculateWarehousingWeight(scope.row)"
+              @focus="clearZero(scope.row,'warehousingPieces')"
+              @blur="fillZero(scope.row,'warehousingPieces')"
             />
           </template>
         </el-table-column>
@@ -246,6 +245,8 @@
               controls-position="right"
               size="small"
               @input="calculateTotalAmount(scope.row)"
+              @focus="clearZero(scope.row,'warehousingWeight')"
+              @blur="fillZero(scope.row,'warehousingWeight')"
             />
           </template>
         </el-table-column>
@@ -428,6 +429,14 @@ export default {
     this.getContractTemplate()
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+    },
     // 查询合同模板列表
     getContractTemplate() {
       listContractTemplate().then(res => {
@@ -889,6 +898,17 @@ export default {
         // 重新计算总金额
         this.calculateTotalAmount(row)
       }
+    },
+    // 计算入库重量
+    calculateWarehousingWeight(row) {
+      // 入库重量 = 入库件数 * 件重
+      this.$nextTick(() => {
+        const pieces = Number(row.warehousingPieces) || 0
+        const pieceWeight = Number(row.pieceWeight) || 0
+        row.warehousingWeight = (pieces * pieceWeight).toFixed(2)
+        // 重量变化后自动计算总价
+        this.calculateTotalAmount(row)
+      })
     },
     // 计算入库总价
     calculateTotalAmount(row) {

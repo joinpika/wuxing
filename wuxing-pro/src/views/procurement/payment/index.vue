@@ -265,7 +265,7 @@
             style="width: 200px"
           />
           <span style="margin-left: 10px">元</span> -->
-           <span>{{ formatAmount(paymentDialog.paymentAmount) }} 元</span>
+          <span>{{ formatAmount(paymentDialog.paymentAmount) }} 元</span>
         </el-form-item>
         <el-form-item label="上传回单：" prop="receiptFiles1">
           <multiple-upload v-model="paymentDialog.receiptFiles1" />
