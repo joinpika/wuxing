@@ -506,7 +506,7 @@ export default {
         case 'five':// 已完结
           return this.tableData.filter(order => order.orderStatus === 3)
         case 'six':// 审核驳回
-          return this.tableData.filter(order => order.auditStatus === 3)
+          return this.tableData.filter(order => order.orderStatus === 5)
         case 'seven':// 作废
           return this.tableData.filter(order => order.orderStatus === 4)
         default:
@@ -548,6 +548,13 @@ export default {
       console.log('查看详情 :>> ', row)
       if (row.auditStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
+      } else if (row.auditStatus === 0) {
+        this.$router.push({
+          path: '/salesManagement/orderEditFirst',
+          query: {
+            id: row.id
+          }
+        })
       } else {
         this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id, type: this.activeName }})
       }

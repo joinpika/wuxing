@@ -54,18 +54,6 @@
         </div>
         <el-form-item label="开单人：">
           <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input">
-            <!-- <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select> -->
-            <!-- <el-select
-            v-model="searchForm.invoicePerson"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loadingPer"
-          > -->
             <el-option
               v-for="item in invoicePersonOptions"
               :key="item.value"
@@ -148,9 +136,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="附件：" prop="fileContract">
-          <!-- <single-upload v-model="searchForm.fileContract" accept=".jpg,.jpeg,.png,.pdf" /> -->
           <multiple-upload v-model="searchForm.fileContract" />
-
         </el-form-item>
         <!-- <el-button size="small" @click="logFileContract">打印 fileContract</el-button> -->
         <!-- <el-form-item label="附件：">
@@ -1006,7 +992,6 @@ export default {
         }
       })
     },
-    // 345
     // 根据本方公司获取部门信息
     getDeptByCompanyId(companyId) {
       this.chooseCompanyName = this.companyOptions.find(item => item.deptId === companyId)?.deptName || ''
@@ -1486,6 +1471,8 @@ export default {
               this.$router.push({ path: '/salesManagement/orderList' })
             }
           })
+        } else {
+          this.$message.error('销售订单下单失败')
         }
       })
     }
