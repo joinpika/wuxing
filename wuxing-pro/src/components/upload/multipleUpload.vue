@@ -15,9 +15,10 @@
           :file-list="fileList"
           accept="*"
           :on-change="handleFileChange"
+          :disabled="disabled"
         >
           <div style="text-align: left;">
-            <el-button size="small" icon="el-icon-upload" type="primary">选择文件</el-button>
+            <el-button size="small" icon="el-icon-upload" type="primary" :disabled="disabled">选择文件</el-button>
           </div>
         </el-upload>
         <div class="el-upload__tip">
@@ -38,7 +39,8 @@ export default {
     limit: {
       type: Number,
       default: 10
-    }
+    },
+    disabled: { type: Boolean, default: false }
   },
   data() {
     return {

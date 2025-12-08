@@ -233,13 +233,30 @@
         </p>
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column prop="inventoryMaterial" label="库存材质" align="center" />
+          <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
+          <el-table-column prop="productType" label="品种" align="center" />
+          <el-table-column prop="material" label="库存材质" align="center" />
           <el-table-column prop="contractMaterial" label="合同材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
-          <el-table-column prop="steelMill" label="钢厂" align="center" />
-          <el-table-column prop="warehouse" label="仓库" align="center" />
-          <el-table-column prop="quantity" label="件数" align="center" />
-          <el-table-column prop="weight" label="重量" align="center" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column prop="steelMillName" label="钢厂" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" align="center" />
+          <el-table-column prop="quantityAfter" label="库存可用件数" align="center" width="120">
+            <template slot-scope="scope">
+              <span :class="{ 'negative-number': scope.row.quantityAfter < 0 }">
+                {{ scope.row.quantityAfter }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="weightAfter" label="库存可用重量" align="center" width="120">
+            <template slot-scope="scope">
+              <span :class="{ 'negative-number': scope.row.weightAfter < 0 }">
+                {{ scope.row.weightAfter }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="pieceWeightOn" label="件重" align="center" />
+          <el-table-column prop="lockQuantityOn" label="件数" align="center" />
         </el-table>
       </div>
       <div slot="footer" class="dialog-footer">
@@ -550,15 +567,6 @@ export default {
       } else {
         this.confirmDialogVisible = true
       }
-
-      /* 生成流水号（参考原逻辑，不覆盖你已有流水号） */
-      if (!this.searchForm.orderSerialNo) {
-        const seriaName = pinyin(this.companyOptions.find(c => c.value === this.searchForm.deptId)?.label || '',
-          { pattern: 'first', separator: '' }).toUpperCase()
-        const seriaUserName = pinyin(this.$store.state.user.name,
-          { pattern: 'first', separator: '' }).toUpperCase()
-        this.searchForm.orderSerialNo = seriaName + seriaUserName + this.$moment().format('YYYYMMDDHHmmss') + this.generateRandomString5()
-      }
     },
 
     /* 2. 总价校验 */
@@ -609,54 +617,60 @@ export default {
     /* 5. 构造提交参数（字段映射到你的表单 & tableData） */
     buildOrderBase() {
       return {
+        /* ---------- 1. 订单主表（公共部分） ---------- */
         order: {
-          orderSerialNo: this.searchForm.orderSerialNo,
-          deptId: this.searchForm.deptId,
-          empId: this.searchForm.salesmanId,
-          projectId: this.searchForm.projectId || null,
-          departmentId: this.searchForm.departmentId || null,
-          customerId: this.searchForm.customerId,
-          orderCreatorId: this.searchForm.orderCreatorId,
-          orderDate: this.searchForm.orderDate,
-          receiveRegion: this.searchForm.receiveRegion,
-          freightSettlementRoute: this.searchForm.freightSettlementRoute,
-          shippingAddress: this.searchForm.shippingAddress,
-          deliveryRequirements: this.searchForm.deliveryRequirements,
-          orderNotes: this.searchForm.remark,
-          isFrameworkContract: this.searchForm.isFrameContract,
-          contractId: this.searchForm.contractId || null,
-          needInvoice: this.searchForm.isInvoice,
-          guarantorId: this.searchForm.guarantorId || null,
-          guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantorId)?.label || '',
-          guaranteeStatus: this.searchForm.guarantorId ? 1 : 0,
-          delFlag: 0
+          orderSerialNo: this.searchForm.serialNo, // 流水号
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          empId: this.searchForm.salesman, // 业务员ID
+          empName: this.salesmanNames, // 业务员
+          projectId: this.searchForm.projectId || null, // 项目ID（可选）
+          departmentId: this.searchForm.department || null, // 部门ID（可选）
+          customerId: this.searchForm.customerId, // 客户ID
+          orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
+          orderDate: this.searchForm.invoiceDate, // 开单日期
+          receiveRegion: this.searchForm.receiveRegion, // 收货区域
+          freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+          shippingAddress: this.searchForm.receiveAddress, // 收货地址
+          deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
+          orderNotes: this.searchForm.orderRemark, // 订单备注
+          isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
+          contractId: this.searchForm.contractId || null, // 合同ID（可选）
+          contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
+          needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
+          guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
+          guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
+          guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
+          delFlag: 0 // 删除标记：0正常 1删除
         },
-        details: this.tableData.map(item => ({
-          productId: item.productId || null,
-          warehouseDeptId: item.deptId || null,
-          deptId: this.searchForm.deptId,
-          steelMillId: item.steelMillId || null,
-          warehouseId: item.warehouseId || null,
-          warehouse: item.warehouse || '',
-          inventoryMaterial: item.inventoryMaterial,
-          contractMaterial: item.contractMaterial,
-          availableQuantity: item.availableQuantity ?? 0,
-          availableWeight: item.availableWeight ?? 0,
-          quantity: item.quantity ?? 0,
-          weight: item.weight ?? 0,
-          salesReferencePrice: item.salesReferencePrice ?? 0,
-          salesUnitPrice: item.salesUnitPrice ?? 0,
-          amount: (Number(item.quantity || 0) * Number(item.salesUnitPrice || 0)).toFixed(2),
-          inventorySource: 1
+
+        /* ---------- 2. 订单产品明细 ---------- */
+        details: this.addedItems.map(item => ({
+          productId: item.productId, // 产品ID
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          steelMillId: item.steelMillId || null, // 钢厂ID（可选）
+          warehouseId: item.warehouseId || null, // 仓库ID（可选）
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          contractMaterial: item.contractMaterial, // 合同材质（可编辑）
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
+          amount: item.amount ?? 0, // 总价 = 重量 * 单价
+          inventorySource: 1 // 1自有库存 2钢厂库存
         })),
-        files: (this.searchForm.filePath || []).map(file => ({
-          fileId: file.uid || file.id,
-          fileName: file.name,
-          filePath: file,
-          fileSize: file.size || 0,
-          attachmentType: 'other',
-          effectiveDate: new Date(),
-          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000)
+        /* ---------- 3. 附件 ---------- */
+        files: this.searchForm.fileContract.map(file => ({
+          fileId: file.uid || file.id, // 文件ID
+          fileName: file.name, // 文件名称
+          filePath: file, // 文件路径
+          fileSize: file.size || 0, // 文件大小 byte
+          attachmentType: file.attachmentType || 'other', // 附件类型
+          effectiveDate: new Date(), // 生效日期
+          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
         }))
       }
     },
@@ -1400,5 +1414,9 @@ export default {
     margin: 10px 40%;
     display: flex;
     justify-content: space-around;
+}
+.negative-number {
+  color: #F56C6C;
+  font-weight: bold;
 }
 </style>

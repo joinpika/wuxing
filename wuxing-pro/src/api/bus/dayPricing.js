@@ -50,3 +50,12 @@ export function listReceiveRegion() {
     method: 'get'
   })
 }
+
+// 通过材质和收货区域查询每日销售定价信息
+export function listReceiveMaterials(query) {
+  return request({
+    url: '/bus/dayPricing/selectByReceiveRegionMaterials',
+    method: 'get',
+    params: query
+  })
+}

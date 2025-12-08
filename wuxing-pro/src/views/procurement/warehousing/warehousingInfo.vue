@@ -19,17 +19,33 @@
           <span v-else>否</span>
         </el-descriptions-item>
         <el-descriptions-item label="合同">
-          <span v-if="info.isFrameworkContract === 1 && info.contractId">{{ info.contractId || "-" }}</span>
+          <!-- <span v-if="info.isFrameworkContract === 1 && info.contractId">
+            {{ info.contractTemplate.templateName || "-" }}
+          </span> -->
           <!-- <span v-else-if="info.isFrameworkContract === 0 && info.contractUrl">{{ info.contractUrl || "-" }}</span> -->
-          <a
-            v-else-if="info.isFrameworkContract === 0 && info.contractUrl"
-            :href="info.contractUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            style="color: #409EFF; text-decoration: underline;"
-          >
-            查看合同
-          </a>
+          <template v-if="info.isFrameworkContract === 1 && info.contractId">
+            <a
+              :href="encodeURI(info.contractTemplate.filePath)"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: #409EFF; text-decoration: underline;"
+            >
+              {{ info.contractTemplate.templateName || "-" }}
+            </a>
+          </template>
+
+          <template v-else-if="info.isFrameworkContract === 0 && info.contractUrl">
+            <a
+              :href="info.contractUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: #409EFF; text-decoration: underline;"
+            >
+              {{ info.contractName || "-" }}
+            </a>
+          </template>
+          <span v-else>-</span>
+
         </el-descriptions-item>
         <el-descriptions-item
           label="备注"

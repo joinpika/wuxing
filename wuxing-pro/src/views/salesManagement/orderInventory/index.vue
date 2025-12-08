@@ -154,12 +154,23 @@
           </el-upload>
         </el-form-item> -->
       </el-form>
-      <!-- <div class="mb-10 mt-10">
-        销售加价规则：济南石横400E,860元，极差（跟具体规格有关），加价700，运费（运费要根据具体发货仓库）
+      <div style="display:flex">
+        <div class="mb-10 mt-10 ml-20 m-flex" style="display: flex; gap:20px; align-items: flex-start;">
+          销售加价规则：
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div v-for="item in saleDatas" :key="item.id">
+              {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+              {{ item.material }}（{{ item.basePremium }}元）
+              运费{{ item.freightCost }}元；
+            </div>
+          </div>
+
+        <!-- 参考区域加钢厂+400e网价，产品材质+销售加价+运费+销售发货运费金额 -->
+        </div>
+        <div class="mb-10 mt-10 ml-20 m-flex">
+          采购成本价：出厂价加运费
+        </div>
       </div>
-      <div class="mb-10 mt-10">
-        采购成本结算规则：网价111，加价金额：111，运费金额：111，
-      </div> -->
     </div>
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
@@ -342,6 +353,16 @@
             <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
+          <div class="text-right mt-10">
+            <el-pagination
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              :page-size.sync="searchFormData.pageSize"
+              :current-page.sync="searchFormData.pageNum"
+              @size-change="handleSizeChangeOwn"
+              @current-change="handleCurrentChangeOwn"
+            />
+          </div>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
           <el-table :data="steelWareHouseList" style="width: 100%">
@@ -482,6 +503,7 @@ import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
+import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -576,7 +598,9 @@ export default {
         material: '', // 材质（对应模板 material）
         guige: '', // 规格（对应模板 guige）
         steelMillId: '', // 钢厂（对应模板 steelMillId）
-        warehouseId: '' // 仓库（对应模板 warehouseId）
+        warehouseId: '', // 仓库（对应模板 warehouseId）
+        pageNum: 1,
+        pageSize: 10
       },
       // 自有库存（用于“自有库存”表格）和已加入订单的数据（用于“新增库存物资信息”表格）
       ownInventory: [],
@@ -644,6 +668,7 @@ export default {
       },
       sendQuirement: '',
       logisticsPrice: '',
+      saleDatas: [],
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
@@ -678,6 +703,14 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 通过材质和收货区域查询每日销售定价信息
+    getreceiveRegion(params) {
+      listReceiveMaterials(params).then(res => {
+        this.saleDatas = [...this.saleDatas, ...res.data]
+        console.log('this.saleDatas :>> ', this.saleDatas)
+      })
+    },
+
     // 根据件数 * 件重 自动算出总重量
     calcWeight(row) {
       const qty = Number(row.lockQuantityOn) || 0
@@ -820,17 +853,37 @@ export default {
         // 从 addedItems 中移除该项
         const index = this.addedItems.indexOf(row)
         if (index > -1) {
-          this.addedItems.splice(index, 1)
-          // const deletedItem = this.addedItems.splice(index, 1)[0]
+          const deletedItem = this.addedItems.splice(index, 1)[0]
 
-          // 将删除的项恢复到自有库存中
-          // this.ownInventory.unshift(deletedItem)
+          // 删除对应的销售加价规则
+          this.removeSalePriceRule(deletedItem)
 
           this.$message.success('删除成功')
         }
       }).catch(() => {
         this.$message.info('已取消删除')
       })
+    },
+
+    // 删除对应的销售加价规则
+    removeSalePriceRule(deletedItem) {
+      if (!deletedItem || !deletedItem.material) return
+
+      // 检查是否还有其他项使用相同的材质
+      const hasSameMaterial = this.addedItems.some(item =>
+        item.material === deletedItem.material
+      )
+
+      // 如果没有其他项使用相同材质,则从销售加价规则中移除
+      if (!hasSameMaterial) {
+        const ruleIndex = this.saleDatas.findIndex(rule =>
+          rule.material === deletedItem.material
+        )
+
+        if (ruleIndex > -1) {
+          this.saleDatas.splice(ruleIndex, 1)
+        }
+      }
     },
     /** 查询钢厂库存列表 */
     getSteelList() {
@@ -1095,6 +1148,14 @@ export default {
       this.projectForm.pageNum = val
       this.getProject()
     },
+    handleSizeChangeOwn(val) {
+      this.searchFormData.pageSize = val
+      this.getList()
+    },
+    handleCurrentChangeOwn(val) {
+      this.searchFormData.pageNum = val
+      this.getList()
+    },
     // 返回上一级
     returnBack() {
       this.$router.push({ path: '/salesManagement/orderList' })
@@ -1136,61 +1197,115 @@ export default {
         this.$message.warning('请先选择要加入的库存项')
         return
       }
-      // 34
+
+      // 校验客户和收货区域
       if (!this.searchForm.customerId || !this.searchForm.receiveRegion) {
         this.$message.warning('请先选择客户和收获区域')
         return
       }
-      // const existIds = new Set(this.addedItems.map(i => i.id))
-      const toAdd = []
+
+      const toAdd = [] // 满足条件的项
+      const failedItems = [] // 不满足条件的项
+
       for (const row of this.selectedOwnedRows) {
-        // if (!existIds.has(row.id)) {
         const params = {
           'customerId': this.searchForm.customerId, // 客户id
           'material': row.material, // 材质
           'specification': row.specification, // 规格
           'receiveRegion': this.searchForm.receiveRegion, // 收货区域
-          'steelMillId': row.steelMillId// 钢厂id
-        }
-        const salesData = await this.getProductSales(params)
-        const newRow = JSON.parse(JSON.stringify(row))
-        // 深拷贝一份，避免引用同一对象
-        newRow.contractMaterial = newRow.material // 合同材质
-        // newRow.lockQuantityOn = newRow.quantityAfter // 件数
-        // newRow.pieceWeightOn = newRow.weightAfter // 重量
-        newRow.lockQuantityOn = 0 // 件数
-        newRow.pieceWeightOn = 0 // 重量
-        // 将获取到的销售价格数据合并到新行中
-        if (salesData) {
-          Object.assign(newRow, salesData)
+          'steelMillId': row.steelMillId // 钢厂id
         }
 
-        toAdd.push(newRow)
-        // existIds.add(row.id)
-        // }
+        try {
+          const salesData = await this.getProductSales(params)
+
+          // 检查是否获取到有效的销售价格数据
+          if (salesData && salesData.totalPrice) {
+            const newRow = JSON.parse(JSON.stringify(row))
+            // 深拷贝一份，避免引用同一对象
+            newRow.contractMaterial = newRow.material // 合同材质
+            newRow.lockQuantityOn = 0 // 件数
+            newRow.pieceWeightOn = 0 // 重量
+            // 将获取到的销售价格数据合并到新行中
+            Object.assign(newRow, salesData)
+
+            toAdd.push(newRow)
+          } else {
+            // 没有获取到有效数据，记录为失败项
+            failedItems.push({
+              material: row.material,
+              specification: row.specification,
+              steelMillName: row.steelMillName,
+              warehouseName: row.warehouseName
+            })
+          }
+        } catch (error) {
+          // 接口调用失败，记录为失败项
+          failedItems.push({
+            material: row.material,
+            specification: row.specification,
+            steelMillName: row.steelMillName,
+            warehouseName: row.warehouseName
+          })
+        }
       }
-      // if (toAdd.length > 0) {
-      //   // 将新项追加到表格顶部（可改为 push）
-      //   this.addedItems = toAdd.concat(this.addedItems)
-      //   this.$message.success(`${toAdd.length} 项已加入订单`)
-      // } else {
-      //   this.$message.info('所选项已存在于新增列表中')
-      // }
-      /* ---------- 2. 从“自有库存”里剔除已选行 ---------- */
-      // this.ownInventory = this.ownInventory.filter(it => !this.selectedOwnedRows.includes(it))
 
-      /* ---------- 3. 追加到“已加入订单”表格 ---------- */
-      this.addedItems = [...toAdd, ...this.addedItems]
+      // 追加满足条件的项到"已加入订单"表格
+      if (toAdd.length > 0) {
+        this.addedItems = [...toAdd, ...this.addedItems]
+
+        const materialsDatas = [...new Set(toAdd.map(item => item.material))]
+        // 2. 过滤掉本地已存在的材质
+        const needFetch = materialsDatas.filter(
+          m => !this.saleDatas.some(item => item.material === m)
+        )
+
+        // 3. 全是旧材质，直接跳过
+        if (!needFetch.length) return
+
+        const params = {
+          materials: materialsDatas, // 材质
+          receiveRegion: this.searchForm.receiveRegion // 收货区域
+        }
+        this.getreceiveRegion(params)
+      }
+
       // 清空选中
       this.$refs.ownTable && this.$refs.ownTable.clearSelection()
       this.selectedOwnedRows = []
-      this.$message.success(`${toAdd.length} 项已加入订单`)
+
+      // 根据结果显示不同的提示信息
+      if (failedItems.length === 0) {
+        this.$message.success(`成功加入 ${toAdd.length} 项到订单`)
+      } else if (toAdd.length === 0) {
+        this.$message.error('所选项均无法获取销售价格，无法加入订单')
+        // this.showFailedItemsDetails(failedItems)
+      } else {
+        this.$message.warning(`成功加入 ${toAdd.length} 项，${failedItems.length} 项无法加入`)
+        // this.showFailedItemsDetails(failedItems)
+      }
+    },
+
+    // 显示不满足条件的项详情
+    showFailedItemsDetails(failedItems) {
+      const details = failedItems.map((item, index) =>
+        `${index + 1}. ${item.material || ''} - ${item.specification || ''} (${item.steelMillName || ''}/${item.warehouseName || ''})`
+      ).join('\n')
+
+      this.$alert(
+        `以下 ${failedItems.length} 项无法获取销售价格，已跳过:\n\n${details}`,
+        '加入订单提示',
+        {
+          confirmButtonText: '确定',
+          type: 'warning'
+        }
+      )
     },
 
     // 获取产品销售价格，根据客户id、材质、收获区域
     getProductSales(params) {
       return getProductSalesPrice(params).then(res => {
-        if (res.code === 200) {
+        if (res.code === 200 && res.data) {
           // 处理返回的数据
           const datas = {
             'totalPrice': res.data.totalPrice,
@@ -1204,6 +1319,9 @@ export default {
           }
           return datas
         }
+        return null
+      }).catch(() => {
+        return null
       })
     },
 
@@ -1308,8 +1426,8 @@ export default {
 
       // 构造新增/草稿 参数
       const params = this.buildOrderBase()
-      params.order.orderStatus = 0
-      params.order.auditStatus = 0
+      // params.order.orderStatus = 0
+      // params.order.auditStatus = 0
       addSalesOrder(params).then(res => {
         if (res.code === 200) {
           this.$message.success('销售订单草稿保存成功')
@@ -1454,8 +1572,8 @@ export default {
       // 这里可以添加下单逻辑
 
       const params = this.buildOrderBase()
-      params.order.orderStatus = 1
-      params.order.auditStatus = 1
+      // params.order.orderStatus = 1
+      // params.order.auditStatus = 1
       addSalesOrder(params).then(res => {
         if (res.code === 200) {
           getProcesser(res.data).then(res => {
@@ -1594,5 +1712,8 @@ export default {
   font-size: 14px;
   color: red;
   margin-top: 2px;
+}
+.m-flex{
+  flex:1;
 }
 </style>

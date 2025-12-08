@@ -1,42 +1,34 @@
-<!-- 销售下单-订单编辑 -->
 <template>
   <div class="container">
-    <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
-      <el-form :inline="true" :model="searchForm" :label-width="labelWith">
-        <el-form-item label="本方公司：" disabled>
-          <el-select v-model="searchForm.deptId" disabled placeholder="请选择" class="form-input" clearable>
-            <el-option
-              v-for="item in companyOptions"
-              :key="item.id"
-              :label="item.label"
-              :value="item.value"
-            />
+      <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
+        <el-form-item label="流水号：">
+          <el-input v-model="searchForm.orderSerialNo" disabled placeholder="请输入" class="form-input" />
+          <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
+        </el-form-item>
+        <el-form-item label="本方公司：">
+          <el-select
+            v-model="searchForm.ownCompanyId"
+            placeholder="请选择"
+            class="form-input"
+            disabled
+            @change="getDeptByCompanyId"
+          >
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称：">
-          <el-select v-model="searchForm.projectId" disabled clearable placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.id"
-              :label="item.projectName"
-              :value="item.id"
-            />
-          </el-select>
+        <el-form-item label="项目名称" prop="projectName">
+          <!-- 只读输入框，点击触发弹窗 -->
+          <el-input v-model="searchForm.projectName" disabled placeholder="请选择项目" readonly @focus="openProjectDialog" />
         </el-form-item>
         <el-form-item label="业务员：">
           <el-select v-model="searchForm.salesman" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in salesmanOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+            <el-option v-for="item in salesmanOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="部门：">
-          <el-select v-model="searchForm.departmentId" disabled placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.department" disabled placeholder="请选择" class="form-input">
             <el-option
               v-for="item in departmentOptions"
               :key="item.value"
@@ -46,52 +38,69 @@
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.customerName"
-              :value="item.id"
-            />
+          <el-select v-model="searchForm.customerId" disabled placeholder="请选择" class="form-input" @change="onCustomerChange">
+            <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
+        <div class="form-line font-gray margin-form">
+          <!-- 使用 financialSummary 渲染统计项 -->
+          <div
+            v-for="(item, index) in financialSummary"
+            :key="index"
+            class="mr-20 mb-10"
+            :style="item.color ? { color: item.color } : null"
+          >
+            {{ item.label }}：{{ item.value }}
+          </div>
+        </div>
         <el-form-item label="开单人：">
-          <el-select v-model="searchForm.orderCreatorId" disabled placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.invoicePerson" disabled placeholder="请选择" class="form-input">
             <el-option
-              v-for="item in orderCreatorOptions"
+              v-for="item in invoicePersonOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="开单日期：">
+        <el-form-item label="开单人日期：">
           <el-date-picker
-            v-model="searchForm.orderDate"
+            v-model="searchForm.invoiceDate"
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="选择日期"
+            placeholder="请选择"
             class="form-input"
             disabled
           />
         </el-form-item>
-        <el-form-item label="运费地址：">
-          <el-select v-model="searchForm.freightSettlementRoute" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in freightAddressOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+        <el-form-item label="运费结算路线：">
+          <el-cascader
+            ref="cascader"
+            v-model="areaData"
+            class="form-input"
+            :options="options"
+            filterable
+            :props="{ multiple: false, checkStrictly: true }"
+            :show-all-levels="true"
+            placeholder="请选择省市区"
+            disabled
+            @change="handleChange($event)"
+          />
         </el-form-item>
         <el-form-item label="选择担保人：">
-          <el-select v-model="searchForm.guarantorId" disabled placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.guarantor" disabled placeholder="请选择" class="form-input">
             <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：">
-          <el-input v-model="searchForm.shippingAddress" disabled placeholder="请输入" class="form-input" />
+          <el-input
+            v-model="searchForm.receiveAddress"
+            type="textarea"
+            :rows="2"
+            placeholder="请输入"
+            class="form-input"
+            disabled
+          />
         </el-form-item>
         <el-form-item label="收货区域：">
           <el-select v-model="searchForm.receiveRegion" disabled placeholder="请选择" class="form-input">
@@ -102,141 +111,412 @@
           <el-input
             v-model="searchForm.deliveryRequirements"
             type="textarea"
-            disabled
             :rows="2"
             placeholder="请输入"
             class="form-input"
+            disabled
           />
         </el-form-item>
-        <el-form-item label="备注：">
-          <el-input v-model="searchForm.remark" disabled placeholder="请输入" class="form-input" />
-        </el-form-item>
-        <el-form-item label="流水号：">
-          <el-input v-model="searchForm.orderSerialNo" disabled placeholder="请输入" class="form-input" />
+        <el-form-item label="订单备注：">
+          <el-input v-model="searchForm.orderNotes" disabled type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="是否框架合同：">
-          <el-radio-group v-model="searchForm.isFrameContract" disabled class="demo-radio-group">
-            <el-radio :label="1">是</el-radio>
-            <el-radio :label="0">否</el-radio>
+          <el-radio-group
+            v-model="searchForm.isFrameContract"
+            disabled
+            @change="onFrameContractChange"
+          >
+            <el-radio label="1">是</el-radio>
+            <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="选择合同：">
+        <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：">
           <el-select v-model="searchForm.contractId" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in contractOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+            <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="是否需要开票：">
           <el-radio-group v-model="searchForm.isInvoice" disabled>
-            <el-radio :label="1">是</el-radio>
-            <el-radio :label="0">否</el-radio>
+            <el-radio label="1">是</el-radio>
+            <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="附件上传：">
-          <multiple-upload v-model="searchForm.filePath" disabled />
-          <!-- <single-upload v-model="searchForm.filePath" disabled accept=".jpg,.jpeg,.png,.pdf" /> -->
+        <el-form-item label="附件：" prop="fileContract">
+          <multiple-upload v-model="searchForm.fileContract" :disabled="true" />
+        </el-form-item>
+        <!-- <el-button size="small" @click="logFileContract">打印 fileContract</el-button> -->
+        <!-- <el-form-item label="附件：">
+          <el-upload
+            class="avatar-uploader"
+            multiple
+            accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
+            :file-list="uploadedFiles"
+            action="/api/upload"
+          >
+            <el-button size="small" type="primary">上传</el-button>
+            <div slot="tip" class="el-upload__tip">
+              可传多个，doc/docx/pdf/jpg/jpeg/png/xlsx，单文件不超过 5MB
+            </div>
+          </el-upload>
+        </el-form-item> -->
+      </el-form>
+      <div style="display:flex">
+        <div class="mb-10 mt-10 ml-20 m-flex" style="display: flex; gap:20px; align-items: flex-start;">
+          销售加价规则：
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div v-for="item in saleDatas" :key="item.id">
+              {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+              {{ item.material }}（{{ item.basePremium }}元）
+              运费{{ item.freightCost }}元；
+            </div>
+          </div>
+
+        <!-- 参考区域加钢厂+400e网价，产品材质+销售加价+运费+销售发货运费金额 -->
+        </div>
+        <div class="mb-10 mt-10 ml-20 m-flex">
+          采购成本价：出厂价加运费
+        </div>
+      </div>
+    </div>
+    <div class="form-head mb-10">
+      <el-tabs v-model="activeName">
+        <el-tab-pane label="新增库存物资信息" name="first">
+          <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table-column label="序号" align="center" type="index" />
+            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
+            <el-table-column prop="productType" label="品种" align="center" />
+            <el-table-column prop="material" label="库存材质" align="center" width="130px" />
+            <!-- 合同材质（可编辑） -->
+            <el-table-column label="合同材质" align="center" width="130px">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" />
+              </template>
+            </el-table-column>
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
+            <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
+            <el-table-column prop="pieceWeight" label="件重" align="center" />
+            <!-- 件数（可编辑） -->
+            <el-table-column label="件数" align="center" width="130px">
+              <template slot-scope="scope">
+                <el-input
+                  v-model.number="scope.row.lockQuantityOn"
+                  type="number"
+                  placeholder="请输入件数"
+                  @focus="clearZero(scope.row,'lockQuantityOn')"
+                  @blur="fillZero(scope.row,'lockQuantityOn')"
+                  @input="calcWeight(scope.row)"
+                />
+              </template>
+            </el-table-column>
+            <!-- 重量（可编辑） -->
+            <el-table-column label="重量" align="center" width="130">
+              <template slot-scope="scope">
+                <el-input
+                  v-model.number="scope.row.pieceWeightOn"
+                  type="number"
+                  placeholder="请输入重量"
+                  @focus="clearZero(scope.row,'pieceWeightOn')"
+                  @blur="fillZero(scope.row,'pieceWeightOn')"
+                />
+              </template>
+            </el-table-column>
+            <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
+            <!-- 销售单价（可编辑） -->
+            <el-table-column label="销售单价/元" width="120" align="center">
+              <template slot-scope="scope">
+                <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
+              </template>
+            </el-table-column>
+            <el-table-column prop="amount" label="总价/元" width="170" align="center">
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getTotalAmount(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
+            <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getTotalSaleAmount(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="kcjcdj" label="库存成本单价" width="120" align="center" />
+            <el-table-column prop="kcjczj" label="库存成本总价" width="120" align="center" />
+            <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
+            <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
+            <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
+            <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
+            <el-table-column prop="ml" label="毛利" align="center" />
+            <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
+            <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
+            <el-table-column prop="priceGap" label="极差" align="center" />
+            <el-table-column prop="salesMarkup" label="销售加价" align="center" />
+            <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
+            <el-table-column label="操作" width="150" fixed="right" align="center">
+              <template slot-scope="scope">
+                <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+    <div class="form-head mb-20" style="margin-bottom: 60px;">
+      <el-tabs v-model="activeNameNew" @tab-click="handleClickNew">
+        <el-tab-pane label="自有库存" name="first">
+          <el-row>
+            <el-col :span="3">
+              <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
+            </el-col>
+            <el-col :span="21">
+              <el-form :inline="true" :model="searchFormData" label-width="60px">
+                <el-form-item label="品种：">
+                  <el-select v-model="searchFormData.productType" placeholder="请选择" class="form-input">
+                    <el-option
+                      v-for="item in productTypeList"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="材质：">
+                  <el-select v-model="searchFormData.material" placeholder="请选择" class="form-input">
+                    <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="规格：">
+                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input">
+                    <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="钢厂：">
+                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input">
+                    <el-option
+                      v-for="item in steelMillIdList"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="仓库：">
+                  <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input">
+                    <el-option
+                      v-for="item in warehouseIdList"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label=" ">
+                  <el-button type="primary" @click="getList">搜索</el-button>
+                  <el-button @click="handleReset">重置</el-button>
+                </el-form-item>
+              </el-form>
+            </el-col>
+          </el-row>
+          <!-- 目标表格001 -->
+          <el-table
+            ref="ownTable"
+            :data="ownInventory"
+            style="width: 100%"
+            class="mt-10"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            @selection-change="handleOwnedSelectionChange"
+          >
+            <el-table-column type="selection" align="center" width="50" />
+            <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
+            <el-table-column prop="productType" label="品种" align="center" />
+            <el-table-column prop="material" label="材质" align="center" width="150" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" width="150" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="200" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" width="200" />
+            <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
+            <el-table-column prop="quantityAfter" label="可用件数" align="center" width="200" />
+            <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
+            <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
+            <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
+            <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
+            <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
+            <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
+            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
+            <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
+          </el-table>
+        </el-tab-pane>
+        <el-tab-pane label="钢厂库存" name="second">
+          <el-table :data="steelWareHouseList" style="width: 100%">
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="productType" label="品种" align="center" />
+            <el-table-column prop="material" label="材质" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="pieceWeight" label="件重" align="center" />
+            <el-table-column prop="quantity" label="件数" align="center" />
+            <el-table-column prop="weight" label="总重量" align="center" />
+            <el-table-column prop="plannedDate" label="计划生产日期" align="center" width="150" />
+            <el-table-column prop="plannedWeight" label="计划生产量" align="center" width="150" />
+            <el-table-column prop="actualWeight" label="已生产量" align="center" width="150" />
+            <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
+            <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
+          </el-table>
+          <pagination
+            :total="totalSteel"
+            :page.sync="queryParamsSteel.pageNum"
+            :limit.sync="queryParamsSteel.pageSize"
+            @pagination="getSteelList"
+          />
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+
+    <div class="form-submit">
+      <!-- <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button> -->
+      <el-button type="primary" @click="handleSubmitReview">保存并提交审核</el-button>
+      <el-button @click="returnBack">返回</el-button>
+    </div>
+    <!-- 确认下单弹框 -->
+    <el-dialog title="销售下单" :visible.sync="confirmDialogVisible" width="500px" :before-close="handleConfirmClose">
+      <div class="dialog-content">
+        <p>您即将提交下单申请，请确认是否下单？</p>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="handleCancelOrder">返回</el-button>
+        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 负库存提示弹框 -->
+    <el-dialog
+      title="销售下单"
+      :visible.sync="negativeStockDialogVisible"
+      width="900px"
+      :before-close="handleNegativeStockClose"
+    >
+      <div class="dialog-content">
+        <p style="text-align: left;" class="mb-20">
+          以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
+        </p>
+
+        <!-- 负库存表格 -->
+        <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
+          <el-table-column label="序号" type="index" width="60" align="center" />
+          <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
+          <el-table-column prop="productType" label="品种" align="center" />
+          <el-table-column prop="material" label="库存材质" align="center" />
+          <el-table-column prop="contractMaterial" label="合同材质" align="center" />
+          <el-table-column prop="specification" label="规格" align="center" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column prop="steelMillName" label="钢厂" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" align="center" />
+          <el-table-column prop="quantityAfter" label="库存可用件数" align="center" width="120">
+            <template slot-scope="scope">
+              <span :class="{ 'negative-number': scope.row.quantityAfter < 0 }">
+                {{ scope.row.quantityAfter }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="weightAfter" label="库存可用重量" align="center" width="120">
+            <template slot-scope="scope">
+              <span :class="{ 'negative-number': scope.row.weightAfter < 0 }">
+                {{ scope.row.weightAfter }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="pieceWeightOn" label="件重" align="center" />
+          <el-table-column prop="lockQuantityOn" label="件数" align="center" />
+        </el-table>
+      </div>
+
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="handleSubmitReviewClose">返回</el-button>
+        <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
+        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 选择项目对话框 -->
+    <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
+      <el-form :model="projectForm" label-width="80px">
+        <el-form-item label="选择项目" prop="projectName">
+          <el-input
+            v-model="projectForm.projectName"
+            class="form-input"
+            placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch"
+          />
         </el-form-item>
       </el-form>
-    </div>
-    <!-- 产品明细表格 -->
-    <el-card class="table-card">
-      <div class="table-header">
-        <h3>产品明细</h3>
-      </div>
-      <el-table :data="tableData">
-        <el-table-column type="index" label="序号" align="center" width="60" />
-        <el-table-column prop="productType" align="center" label="品种" />
-        <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
-        <el-table-column prop="specification" align="center" label="规格" />
-        <el-table-column prop="length" align="center" label="米数" />
-        <el-table-column prop="steelMill" align="center" label="钢厂" />
-        <el-table-column prop="warehouse" align="center" label="仓库" />
-        <el-table-column prop="pieceWeight" align="center" label="件重" />
-        <el-table-column prop="quantity" align="center" label="件数" width="120px">
-          <template slot-scope="scope">
-            <el-input
-              v-model.number="scope.row.quantity"
-              size="small"
-              style="width: 80px;"
-              @input="calculateWarehousingWeight(scope.row)"
-              @focus="clearZero(scope.row,'quantity')"
-              @blur="fillZero(scope.row,'quantity')"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="weight" align="center" label="重量" width="120px">
-          <template slot-scope="scope">
-            <el-input
-              v-model.number="scope.row.weight"
-              size="small"
-              style="width: 80px;"
-              @focus="clearZero(scope.row,'weight')"
-              @blur="fillZero(scope.row,'weight')"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
-        <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" width="150" />
-        <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" width="150" />
-        <el-table-column prop="settledTotalAmount" align="center" label="结算总金额" width="150" />
-        <el-table-column prop="invoicedWeight" align="center" label="已开票重量" width="150" />
-        <el-table-column prop="invoicedTotalAmount" align="center" label="已开票总金额" width="150" />
-        <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" width="150" />
-        <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" width="150" />
-        <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
-        <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
-        <el-table-column prop="amount" align="center" label="总价/元" width="150" />
-        <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="150" />
-        <el-table-column prop="purchaseCost" align="center" label="采购成本总价" width="150" />
-        <el-table-column prop="logisticsUnitPrice" align="center" label="物流结算运价" width="150" />
-        <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" />
-        <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" />
-        <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
-        <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
-        <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
-        <el-table-column prop="priceGap" align="center" label="极差" />
-        <el-table-column prop="salesMarkup" align="center" label="销售加价" />
-        <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
-        <el-table-column label="操作" width="80" fixed="right">
-          <template slot-scope="scope">
-            <el-button
-              type="danger"
-              size="small"
-              :disabled="scope.row.deliveryWeight > 0"
-              @click="deleteProduct(scope.row.id)"
-            >删除</el-button>
-          </template>
-        </el-table-column>
+      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+        <el-table-column type="selection" align="center" width="50" />
+        <el-table-column prop="projectName" label="项目名称" align="center" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
-    </el-card>
-
-    <!-- 操作按钮 -->
-    <div class="action-buttons">
-      <el-button type="primary" @click="saveOrder">保存并提交审核</el-button>
-      <el-button @click="cancelEdit">取消</el-button>
-    </div>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="projectTotal"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmProject">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
+
 </template>
 
 <script>
-import MultipleUpload from '@/components/upload/multipleUpload.vue'
-import { listReceiveRegion } from '@/api/bus/dayPricing.js'
-import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index.js'
-import SingleUpload from '@/components/upload/index.vue'
+// import { v4 as uuidv4 } from 'uuid'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { getCustomer } from '@/api/bus/customer.js'
-import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
+import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
+import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
+import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
+import { listCustomerAll } from '@/api/bus/index.js'
+import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
+import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
+import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
+import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
+import { listWarehouse } from '@/api/bus/warehouse.js'
+import { regionData } from 'element-china-area-data'
+import { addSalesOrder } from '@/api/bus/salesOrder.js'
+import { getProcesser } from '@/api/bus/index.js'
+import { listReceiveRegion } from '@/api/bus/dayPricing.js'
+import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import { pinyin } from 'pinyin-pro'
+import { mapState } from 'vuex'
+import SingleUpload from '@/components/upload/index.vue'
 
 export default {
-  name: 'OrderEdit',
-
+  name: '',
   components: {
     // SingleUpload,
     MultipleUpload
@@ -244,122 +524,205 @@ export default {
   },
   data() {
     return {
-      contractOptions: [],
-      labelWith: '120px',
+      projectOptions: [],
+      panelListSteel: [],
+      projectDialogVisible: false,
       searchForm: {
-        deptId: '',
-        projectId: '',
-        salesmanId: '',
-        departmentId: '',
-        customerId: '',
-        orderCreatorId: '',
-        orderDate: '',
-        freightSettlementRoute: '',
-        shippingAddress: '',
-        remark: '',
-        orderSerialNo: '',
-        isFrameContract: 0,
-        contractId: '',
-        filePath: []
+        serialNo: '', // 流水号
+        companyName: '',
+        ownCompanyId: '', // 本方公司
+        projectName: '', // 项目名称
+        projectId: '', // 项目id
+        salesman: '', // 业务员
+        department: '', // 部门
+        customerId: '', // 客户名称
+        invoicePerson: '', // 开单人
+        invoiceDate: new Date(), // 开单日期（yyyy-MM-dd）
+        settlementRoute: '', // 运费结算路线
+        guarantor: '', // 担保人
+        receiveAddress: '', // 收货地址
+        receiveRegion: '', // 收货区域
+        deliveryRequirements: '', // 发货要求
+        orderNotes: '', // 订单备注
+        isFrameContract: '', // 是否框架合同 1-是 0-否
+        contractId: '', // 选择合同
+        isInvoice: '', // 是否需要开票 1-是 0-否
+        fileContract: [] // 合同附件
       },
       companyOptions: [],
-      areaPlace: [],
-      projectOptions: [],
-      customerOptions: [],
       salesmanOptions: [],
-      freightAddressOptions: [],
       departmentOptions: [],
-      tableData: [],
-      // ======
-      productList: [
-        {
-          id: 1,
-          type: '螺纹',
-          stockMaterial: '马钢HRB400E/C',
-          contractMaterial: '马钢HRB400E/B',
-          spec: 'φ22',
-          length: 9,
-          steelMill: '马钢',
-          warehouse: '总仓',
-          pieceWeight: 2.1,
-          pieceCount: 1,
-          weight: 6300,
-          shippedWeight: 0,
-          remainingWeight: 6300,
-          settleWeight: 0,
-          settleAmount: 6300
-        },
-        {
-          id: 2,
-          type: '螺纹',
-          stockMaterial: '马钢HRB400E/C',
-          contractMaterial: '马钢HRB400E/B',
-          spec: 'φ22',
-          length: 9,
-          steelMill: '马钢',
-          warehouse: '总仓',
-          pieceWeight: 1.76,
-          pieceCount: 2,
-          weight: 1760,
-          shippedWeight: 0,
-          remainingWeight: 820,
-          settleWeight: '合计',
-          settleAmount: '合计'
-        }
+      customerNameOptions: [],
+      invoicePersonOptions: [],
+      settlementRouteOptions: [
+        { value: 1, label: '路线1' },
+        { value: 2, label: '路线2' }
       ],
-      id: null,
-      headerInfo: null,
-      guarantorOptions: [],
-      orderCreatorOptions: []
+      guarantorOptions: [
+        { value: 1, label: '担保人1' },
+        { value: 2, label: '担保人2' }
+      ],
+      contractOptions: [],
+      // 自有库查询
+      productTypeList: [
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
+      ],
+      materialList: [],
+      guigeList: [
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
+      ],
+      steelMillIdList: [
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
+      ],
+      warehouseIdList: [
+        { value: 1, label: '合同1' },
+        { value: 2, label: '合同2' }
+      ],
+      uploadUrl: '/api/upload',
+      activeName: 'first',
+      projectTotal: 0,
+      projectForm: {
+        projectName: '',
+        pageNum: 1,
+        pageSize: 10
+      }, // 弹窗内搜索条件
+      projectList: [],
+      // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
+      searchFormData: {
+        // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
+        productType: '', // 品种（对应模板 productType）
+        material: '', // 材质（对应模板 material）
+        guige: '', // 规格（对应模板 guige）
+        steelMillId: '', // 钢厂（对应模板 steelMillId）
+        warehouseId: '' // 仓库（对应模板 warehouseId）
+      },
+      // 自有库存（用于“自有库存”表格）和已加入订单的数据（用于“新增库存物资信息”表格）
+      ownInventory: [],
+      addedItems: [], // 加入订单后的目标表格数据
+      selectedOwnedRows: [], // 自有库存选中的行
+      feeGroup: [
+        { name: '账户余额合计（元）', num: 20493.03 },
+        { name: '已付金额合计（元）', num: 20493.03 },
+        { name: '已收票金额合计（元）', num: 20493.03 },
+        { name: '未收票金额合计（元）', num: 20493.03 },
+        { name: '入库金额（元）', num: 20493.03 }
+      ],
+
+      feeTableData: [
+        { name: '本方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
+        { name: '对方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 }
+      ],
+
+      orderTableData: [
+        { name: '销售单号1', khmc: '客户名称1', fzdy: '本方单位1', xmmc: '项目名称1', djsl: '10', dztz: '100', je: '1000', fzsl: '50', ztsl: '50', je: '500', kje: '500', weikje: '0', ywbm: '业务部门1', ywy: '业务员1', kdrq: '2023-01-01', fzjh: '是', zt: '已完成' },
+        { name: '销售单号2', khmc: '客户名称2', fzdy: '本方单位2', xmmc: '项目名称2', djsl: '20', dztz: '200', je: '2000', fzsl: '100', ztsl: '100', je: '1000', kje: '1000', weikje: '0', ywbm: '业务部门2', ywy: '业务员2', kdrq: '2023-02-01', fzjh: '是', zt: '已完成' }
+      ],
+      activeNameNew: 'first',
+      infoTableData: [
+        { name: '结算单编号1', fzdy: '2023-01-01', xmmc: '项目名称1', dztz: '订单编号1', pz: '品种1', kccz: '库存材质1', htcz: '合同材质1', fgbh: '钢厂1', ckbh: '仓库1', gg: '规格1', ms: '1000', jsl: '50', ztsl: '50', jsdj: '1000', jszje: '50000' }
+      ],
+      // 确认下单弹框
+      confirmDialogVisible: false,
+      loading: false,
+      loadingPer: false,
+      // 负库存提示弹框
+      negativeStockDialogVisible: false,
+      negativeStockData: [],
+
+      // 财务/统计展示数据（模板中 v-for 使用）
+      financialSummary: [
+        { label: '已下单未发货', value: '0元' },
+        { label: '已发货未结算', value: '0元' },
+        { label: '已结算', value: '0元' },
+        { label: '已开票', value: '0元' },
+        { label: '未开票', value: '0元' },
+        { label: '已收款', value: '0元' },
+        { label: '应收款', value: '0元', color: 'red' },
+        { label: '账期', value: '0天' },
+        { label: '额度', value: '0元' }
+      ],
+      salesmanNames: '', // 业务员名称
+      // 页面总数/统计（getList 中使用）
+      total: 0,
+      // 用于控制“提交审核”确认对话框显示（在 methods 中被赋值）
+      submitReviewDialogVisible: false,
+      options: regionData,
+      uploadedFiles: [],
+      areaData: [], // 地区数据
+      // 1. 接口返回的原始财务对象（键值对，提交时用）
+      financialRaw: {},
+      chooseCompanyName: '',
+      totalSteel: 0,
+      steelWareHouseList: [],
+      idOnly: '',
+      areaPlace: [],
+      // 查询参数
+      queryParamsSteel: {
+        pageNum: 1,
+        pageSize: 10
+      },
+      sendQuirement: '',
+      logisticsPrice: '',
+      saleDatas: [],
+      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
-  created() {
-    this.id = this.$route.query.id
-    this.getOrderDetail(this.id)
+  computed: {
 
-    this.getCompanyList() // 本方单位
-    this.getProject() // 项目
-    this.getCustomerList() // 客户
+    ...mapState({
+      id: state => state.user.id, // 从 user 模块里拿
+      name: state => state.user.name
+    })
+  },
+
+  created() {
+    this.idOnly = this.$route.query.id
+    this.getOrderDetail(this.idOnly)
+    // 回显
+    this.invoicePersonOptions = [{ label: this.name, value: this.id }]
+    this.getCustomerEmployees()
+    this.searchForm.invoicePerson = this.id
+
+    this.getCustomer()
+    this.getCompanyList()
+    // this.getProject()
+    this.getGuarantor()
+    this.getSteel()
+    this.getWarehouse()
+    this.getlistProductSpec()
+    this.getlistProductMaterial()
+    this.getlistProductType()
+    this.getList()
+    this.getSteelList()
+    this.getRegion()
+  },
+  mounted() {
+    console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
-    // 计算入库重量
-    calculateWarehousingWeight(row) {
-      // 入库重量 = 入库件数 * 件重
-      this.$nextTick(() => {
-        const pieces = Number(row.quantity) || 0
-        const pieceWeight = Number(row.pieceWeight) || 0
-        row.weight = (pieces * pieceWeight).toFixed(2)
-      })
-    },
-    // 聚焦时清掉 0
-    clearZero(row, key) {
-      if (Number(row[key]) === 0) row[key] = ''
-    },
-    // 失焦时补回 0
-    fillZero(row, key) {
-      if (row[key] === '' || row[key] == null) row[key] = 0
-    },
-
     // 获取销售订单明细
     async getOrderDetail(id) {
       const params = { id: id }
       const res = await listSalesOrder(params)
       // 处理返回的数据
       const data = res.rows[0]
-      console.log('data123 :>> ', data)
 
       // 订单主表
       this.headerInfo = {
         ...data
       }
       // 初始化表单数据
-      console.log('this.headerInfo :>> ', this.headerInfo)
 
       this.initSearchForm(data)
       this.projectId = data.id
       // 获取客户财务信息
-      const finance = await this.getCustomerFinance(data.customerId)
-      const financeTerm = await this.getCustomerTerms(data.customerId)
+      console.log('data.customerId :>> ', data.customerId)
+
+      this.getCustomerFinance(data.customerId)
+      this.getCustomerTerms(data.customerId)
 
       // const paramDetail = {
       //   orderSerialNo: id, // 销售单号
@@ -378,18 +741,19 @@ export default {
       }
       const datas = await this.getOrderItems(paramsOrder)
       // const saleData = await this.getSalesOrder(data.id)
+      console.log('datas :>> ', datas)
 
-      this.financialSummary = {
-        orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
-        deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算
-        settledAmount: finance.settledAmount || 0, // 已结算
-        invoicedAmount: finance.invoicedAmount || 0, // 已开发票
-        unInvoicedAmount: finance.unInvoicedAmount || 0, // 未开票
-        receivedAmount: finance.receivedAmount || 0, // 已收款
-        shouldReceiveAmount: finance.shouldReceiveAmount || 0, // 应收款
-        accountPeriod: financeTerm.accountPeriod || 0, // 账期
-        financingLimit: financeTerm.financingLimit || 0// 额度
-      }
+      // this.financialSummary = {
+      //   orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
+      //   deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算
+      //   settledAmount: finance.settledAmount || 0, // 已结算
+      //   invoicedAmount: finance.invoicedAmount || 0, // 已开发票
+      //   unInvoicedAmount: finance.unInvoicedAmount || 0, // 未开票
+      //   receivedAmount: finance.receivedAmount || 0, // 已收款
+      //   shouldReceiveAmount: finance.shouldReceiveAmount || 0, // 应收款
+      //   accountPeriod: financeTerm.accountPeriod || 0, // 账期
+      //   financingLimit: financeTerm.financingLimit || 0// 额度
+      // }
       this.detailData = {
         ...data,
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
@@ -398,42 +762,60 @@ export default {
 
       }
       const result = []
-      console.log('datas :>> ', datas)
       datas.forEach((item, index) => {
         const object = {
-          ...item
+          ...item,
+          material: item.inventoryMaterial, // 库存材质
+          warehouseName: item.warehouse,
+          quantityAfter: item.availableQuantity,
+          weightAfter: item.availableWeight,
+          lockQuantityOn: item.lockQuantity, // 件数
+          pieceWeightOn: item.lockWeight, // 重量
+          totalPrice: item.salesReferencePrice,
+          totalPriceChange: item.salesUnitPrice,
+          purchaseCostPrice: item.purchaseUnitPrice,
+          purchaseCostAmount: item.purchaseAmount,
+          deptName: item.warehouseDeptName
         }
         result.push(object)
       })
-      this.tableData = result
-      console.log('this.tableData :>> ', this.tableData)
+      console.log('result :>> ', result)
+
+      this.addedItems = result
+      console.log('this.addedItems :>> ', this.addedItems)
     },
 
     initSearchForm(data) {
       // 根据详情页的数据结构映射字段
       const path = (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
-      console.log('path :>> ', path)
+      const codes = this.pathToCodes(data.freightSettlementRoute)
+
       this.searchForm = {
-        deptId: data.deptId || '',
+        ownCompanyId: data.deptId || '',
         projectId: data.projectId || '',
-        salesmanId: data.empId || data.salesmanId || '',
-        departmentId: data.departmentId || '',
+        projectName: data.projectName || '',
+        salesman: data.empId || data.salesmanId || '',
+        department: data.departmentId || '',
         customerId: data.customerId || '',
-        orderCreatorId: data.orderCreatorId || '',
-        guarantorId: data.guarantorId || '',
-        orderDate: data.orderDate || '',
-        freightSettlementRoute: data.freightSettlementRoute || '',
-        shippingAddress: data.shippingAddress || '',
-        remark: data.remark || '',
-        orderSerialNo: data.orderSerialNo || '',
-        isFrameContract: data.isFrameworkContract || 0,
-        isInvoice: data.needInvoice || 0,
-        contractId: data.contractId || '',
+        invoicePerson: data.orderCreatorId || '',
+        guarantor: data.guarantorId || '',
+        invoiceDate: data.orderDate || '',
+        receiveAddress: data.shippingAddress || '',
         receiveRegion: data.receiveRegion || '',
         deliveryRequirements: data.deliveryRequirements || '',
-        // filePath: data.filePath || ''
-        filePath: path
+        orderNotes: data.orderNotes || '',
+        orderSerialNo: data.orderSerialNo || '',
+        isFrameContract: String(data.isFrameworkContract || 0),
+        isInvoice: String(data.needInvoice || 0),
+        contractId: data.contractId || '',
+        freightSettlementRoute: data.freightSettlementRoute || '',
+        fileContract: path
       }
+
+      // 设置级联选择器的值
+      this.$nextTick(() => {
+        this.areaData = codes
+      })
 
       // 初始化文件列表
       if (data.filePath) {
@@ -446,89 +828,135 @@ export default {
       // 设置下拉选项的默认值
       this.setDefaultOptions(data)
     },
+    pathToCodes(pathStr) {
+      if (!pathStr) return []
+      const names = pathStr.split(',').map(s => s.trim())
+      const codes = []
 
+      // 1. 省
+      const pv = regionData.find(n => n.label === names[0])
+      if (!pv) return []
+      codes.push(pv.value)
+
+      // 2. 市
+      const cv = pv.children?.find(n => n.label === names[1])
+      if (!cv) return codes
+      codes.push(cv.value)
+
+      // 3. 区
+      const av = cv.children?.find(n => n.label === names[2])
+      if (!av) return codes
+      codes.push(av.value)
+
+      return codes
+    },
     // 设置下拉选项的默认值
     setDefaultOptions(data) {
-      // 本方公司
+      // 本方公司 - 如果当前选项中没有，就添加进去
       if (data.deptId && data.deptName) {
-        this.companyOptions = [{
-          value: data.deptId,
-          label: data.deptName
-        }]
+        const exists = this.companyOptions.some(item => item.deptId === data.deptId)
+        if (!exists) {
+          this.companyOptions.unshift({
+            deptId: data.deptId,
+            deptName: data.deptName
+          })
+        }
       }
 
       // 项目
       if (data.projectId && data.projectName) {
-        this.projectOptions = [{
-          value: data.projectId,
-          label: data.projectName
-        }]
+        const exists = this.projectOptions.some(item => item.id === data.projectId)
+        if (!exists) {
+          this.projectOptions.unshift({
+            id: data.projectId,
+            projectName: data.projectName
+          })
+        }
       }
 
       // 客户
       if (data.customerId && data.customerName) {
-        this.customerOptions = [{
-          value: data.customerId,
-          label: data.customerName
-        }]
+        const exists = this.customerNameOptions.some(item => item.value === data.customerId)
+        if (!exists) {
+          this.customerNameOptions.unshift({
+            label: data.customerName,
+            value: data.customerId
+          })
+        }
       }
 
       // 合同
       if (data.contractId && data.contractNo) {
-        this.contractOptions = [{
-          value: data.contractId,
-          label: data.contractNo
-        }]
+        const exists = this.contractOptions.some(item => item.value === data.contractId)
+        if (!exists) {
+          this.contractOptions.unshift({
+            value: data.contractId,
+            label: data.contractNo
+          })
+        }
       }
 
       // 业务员
       if (data.empId && data.empName) {
-        this.salesmanOptions = [{
-          value: data.empId,
-          label: data.empName
-        }]
+        const exists = this.salesmanOptions.some(item => item.value === data.empId)
+        if (!exists) {
+          this.salesmanOptions.unshift({
+            value: data.empId,
+            label: data.empName
+          })
+        }
       }
 
       // 部门
       if (data.departmentId && data.departmentName) {
-        this.departmentOptions = [{
-          value: data.departmentId,
-          label: data.departmentName
-        }]
+        const exists = this.departmentOptions.some(item => item.value === data.departmentId)
+        if (!exists) {
+          this.departmentOptions.unshift({
+            value: data.departmentId,
+            label: data.departmentName
+          })
+        }
       }
 
       // 收获区域
       if (data.receiveRegion) {
-        this.departmentOptions = [{
-          value: data.receiveRegion,
-          label: data.receiveRegion
-        }]
+        const exists = this.areaPlace.some(item => item.value === data.receiveRegion)
+        if (!exists) {
+          this.areaPlace.unshift({
+            value: data.receiveRegion,
+            label: data.receiveRegion
+          })
+        }
       }
 
       // 开单人
       if (data.orderCreatorId && data.orderCreatorName) {
-        this.orderCreatorOptions = [{
-          value: data.orderCreatorId,
-          label: data.orderCreatorName
-        }]
+        const exists = this.invoicePersonOptions.some(item => item.value === data.orderCreatorId)
+        if (!exists) {
+          this.invoicePersonOptions.unshift({
+            value: data.orderCreatorId,
+            label: data.orderCreatorName
+          })
+        }
       }
 
       // 担保人
       if (data.guarantorId && data.guarantorName) {
-        this.guarantorOptions = [{
-          value: data.guarantorId,
-          label: data.guarantorName
-        }]
+        const exists = this.guarantorOptions.some(item => item.value === data.guarantorId)
+        if (!exists) {
+          this.guarantorOptions.unshift({
+            value: data.guarantorId,
+            label: data.guarantorName
+          })
+        }
       }
 
-      // 运费地址
-      if (data.freightSettlementRoute) {
-        this.freightAddressOptions = [{
-          id: 1,
-          address: data.freightSettlementRoute,
-          name: data.freightSettlementRoute
-        }]
-      }
+      // 运费地址 - 如果有的话，解析为级联选择器数据
+      // if (data.freightSettlementRoute) {
+      //   const codes = this.pathToCodes(data.freightSettlementRoute)
+
+      //   this.areaData = codes
+      // }
     },
     // 获取销售订单子表明细
     getOrderItems(params) {
@@ -538,6 +966,136 @@ export default {
           return res.rows
         }
       })
+    },
+
+    // 通过材质和收货区域查询每日销售定价信息
+    getreceiveRegion(params) {
+      listReceiveMaterials(params).then(res => {
+        this.saleDatas = [...this.saleDatas, ...res.data]
+        console.log('this.saleDatas :>> ', this.saleDatas)
+      })
+    },
+
+    // 根据件数 * 件重 自动算出总重量
+    calcWeight(row) {
+      const qty = Number(row.lockQuantityOn) || 0
+      const unit = Number(row.pieceWeight) || 0
+      row.pieceWeightOn = (qty * unit).toFixed(2) // 保留 2 位小数
+    },
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+    },
+    // 获取发货要求
+    getSendQuirement() {
+      const { customerId, projectId } = this.searchForm
+      this.deliveryRequirements = ''
+      if (!customerId || !projectId) return
+      const param = {
+        customerId: customerId,
+        projectId: projectId
+      }
+      listCustomerShippingRequirement(param).then(res => {
+        if (res.code === 200) {
+          this.deliveryRequirements = res.rows.length > 0 ? res.rows[0].shippingRequirements : ''
+        } else {
+          this.deliveryRequirements = ''
+        }
+      })
+    },
+    // 获取开单人
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.invoicePersonOptions = []
+        return
+      }
+      // 设置加载状态
+      this.loadingPer = true
+      // 调用项目库接口查询数据
+      listAllEmployees({
+        pageNum: 1,
+        pageSize: 100
+      }).then(res => {
+        if (res.code === 200) {
+          this.invoicePersonOptions = res.rows.map(item => {
+            return {
+              label: item.nickName,
+              value: item.userId
+            }
+          })
+        } else {
+          this.invoicePersonOptions = []
+        }
+      }).catch(() => {
+        this.invoicePersonOptions = []
+      }).finally(() => {
+        this.loadingPer = false
+      })
+    },
+    // 获取所有用户
+    getCustomerEmployees() {
+      listAllEmployees().then(res => {
+        if (res.code === 200) {
+          this.invoicePersonOptions = res.rows.map(item => {
+            return {
+              label: item.nickName,
+              value: item.userId
+            }
+          })
+          // this.invoicePersonOptions = this.guarantorOptions.concat(all)
+        }
+      })
+    },
+    // 实时计算总价
+    getTotalAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const p = Number(row.totalPriceChange) || 0
+      const total = Number((w * p).toFixed(2))
+      // 关键：真正写回字段
+      row.amount = total
+      return total
+    },
+    // 实时计算采购总价
+    getTotalSaleAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const p = Number(row.purchaseCostPrice) || 0
+      return (w * p).toFixed(2) // 保留两位小数
+    },
+    // 是否超过 10 位整数
+    isOverMax(row) {
+      const weight = Number(row.pieceWeightOn) || 0
+      const price = Number(row.totalPriceChange) || 0
+      const total = weight * price
+      // 取整数部分判断位数
+      const intPart = String(Math.floor(total))
+      return intPart.length > 8
+    },
+    validateTotalAmounts() {
+      const invalidItems = []
+
+      this.addedItems.forEach((item, index) => {
+        const weight = Number(item.pieceWeightOn)
+        const price = Number(item.totalPriceChange)
+        const total = weight * price
+
+        if (isNaN(total) || total < 0) {
+          invalidItems.push(`第 ${index + 1} 行总价为非法数值`)
+        } else if (Math.floor(total).toString().length > 8) {
+          invalidItems.push(`第 ${index + 1} 行总价超过8位整数`)
+        }
+      })
+
+      if (invalidItems.length) {
+        this.$message.error('总价校验不通过：\n' + invalidItems.join('；\n'))
+        return false
+      }
+
+      return true
     },
     // 获取收获区域
     getRegion() {
@@ -550,260 +1108,869 @@ export default {
         })
       })
     },
-    // 订单列表页的财务统计
-    getOrderFinance(getOrderFinance) {
-      return listOrderFinance(getOrderFinance).then(res => {
-        if (res.code === 200) {
-          return res.data
-        }
-      })
-    },
-    // 获取客户财务信息
-    getCustomerFinance(customerId) {
-      return getCustomerFinanceStatus(customerId).then(res => {
-        if (res.code === 200) {
-          return res.data
-        }
-      })
-    },
-    // 获取客户账期财务信息
-    getCustomerTerms(customerId) {
-      return getCustomer(customerId).then(res => {
-        if (res.code === 200) {
-          return res.data
-        }
-      })
-    },
-
-    getCompanyList() {
-      listOurCompanyAll().then(res => {
-        console.log(res, '========所有本方公司')
-        if (res.code === 200) {
-          this.companyOptions = res.data
-        }
-      })
-    },
-    getProject() {
-      listProjectAll().then(res => {
-        if (res.code === 200) {
-          this.projectOptions = res.rows
-        }
-      })
-    },
-    getCustomerList() {
-      listCustomerAll().then(res => {
-        console.log(res, '========所有客户')
-        if (res.code === 200) {
-          this.customerOptions = res.rows
-        }
-      })
-    },
-
-    deleteProduct(id) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+    // 添加删除方法
+    handleDelete(row) {
+      this.$confirm('确定要删除该项吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        const index = this.productList.findIndex(item => item.id === id)
-        if (index !== -1) {
-          this.productList.splice(index, 1)
+        // 从 addedItems 中移除该项
+        const index = this.addedItems.indexOf(row)
+        if (index > -1) {
+          const deletedItem = this.addedItems.splice(index, 1)[0]
+
+          // 删除对应的销售加价规则
+          this.removeSalePriceRule(deletedItem)
+
           this.$message.success('删除成功')
         }
       }).catch(() => {
         this.$message.info('已取消删除')
       })
     },
-    saveOrder() {
-      // 保存订单的逻辑
-      this.$message.success('订单保存成功')
+
+    // 删除对应的销售加价规则
+    removeSalePriceRule(deletedItem) {
+      if (!deletedItem || !deletedItem.material) return
+
+      // 检查是否还有其他项使用相同的材质
+      const hasSameMaterial = this.addedItems.some(item =>
+        item.material === deletedItem.material
+      )
+
+      // 如果没有其他项使用相同材质,则从销售加价规则中移除
+      if (!hasSameMaterial) {
+        const ruleIndex = this.saleDatas.findIndex(rule =>
+          rule.material === deletedItem.material
+        )
+
+        if (ruleIndex > -1) {
+          this.saleDatas.splice(ruleIndex, 1)
+        }
+      }
     },
-    cancelEdit() {
-      this.$confirm('确定要取消编辑吗？未保存的更改将丢失。', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        // 取消编辑的逻辑
-        this.$message.info('已取消编辑')
+    /** 查询钢厂库存列表 */
+    getSteelList() {
+      listStock(this.queryParamsSteel).then(response => {
+        this.steelWareHouseList = response.rows.map(item => ({
+          ...item,
+          Unproduced: item.plannedWeight - item.actualWeight
+        }))
+        this.totalSteel = response.total
+      })
+      // this.getSteelStatistics()
+    },
+    // 获取钢厂库存统计
+    getSteelStatistics() {
+      listStockStatistics(this.queryParamsSteel).then(res => {
+        if (res.code === 200) {
+          this.panelListSteel = res.data
+        }
+      })
+    },
+    logFileContract() {
+      console.log('this.searchForm.fileContract :>> ', this.searchForm.fileContract)
+    },
+    // 新增参数工厂：把 90% 重复的字段抽到一处，减少维护量
+    buildOrderBase() {
+      return {
+        /* ---------- 1. 订单主表（公共部分） ---------- */
+        order: {
+          orderSerialNo: this.searchForm.serialNo, // 流水号
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          empId: this.searchForm.salesman, // 业务员ID
+          empName: this.salesmanNames, // 业务员
+          projectId: this.searchForm.projectId || null, // 项目ID（可选）
+          departmentId: this.searchForm.department || null, // 部门ID（可选）
+          customerId: this.searchForm.customerId, // 客户ID
+          orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
+          orderDate: this.searchForm.invoiceDate, // 开单日期
+          receiveRegion: this.searchForm.receiveRegion, // 收货区域
+          freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+          shippingAddress: this.searchForm.receiveAddress, // 收货地址
+          deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
+          orderNotes: this.searchForm.orderRemark, // 订单备注
+          isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
+          contractId: this.searchForm.contractId || null, // 合同ID（可选）
+          contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
+          needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
+          guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
+          guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
+          guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
+          delFlag: 0 // 删除标记：0正常 1删除
+        },
+
+        /* ---------- 2. 订单产品明细 ---------- */
+        details: this.addedItems.map(item => ({
+          productId: item.productId, // 产品ID
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          steelMillId: item.steelMillId || null, // 钢厂ID（可选）
+          warehouseId: item.warehouseId || null, // 仓库ID（可选）
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          contractMaterial: item.contractMaterial, // 合同材质（可编辑）
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
+          amount: item.amount ?? 0, // 总价 = 重量 * 单价
+          inventorySource: 1 // 1自有库存 2钢厂库存
+        })),
+        /* ---------- 3. 附件 ---------- */
+        files: this.searchForm.fileContract.map(file => ({
+          fileId: file.uid || file.id, // 文件ID
+          fileName: file.name, // 文件名称
+          filePath: file, // 文件路径
+          fileSize: file.size || 0, // 文件大小 byte
+          attachmentType: file.attachmentType || 'other', // 附件类型
+          effectiveDate: new Date(), // 生效日期
+          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
+        }))
+      }
+    },
+    // 打开项目选择弹窗
+    openProjectDialog() {
+      this.projectDialogVisible = true
+      this.getProject() // 拉最新数据
+    },
+    handleChange(data) {
+      this.$nextTick(() => {
+        this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+        this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
+
+        this.getList()
+      })
+    },
+    // 获取产品规格
+    getlistProductSpec() {
+      listProductSpec().then(res => {
+        if (res.code === 200) {
+          this.guigeList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 获取产品材质
+    getlistProductMaterial() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.materialList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 获取产品品种
+    getlistProductType() {
+      listProductType().then(res => {
+        if (res.code === 200) {
+          this.productTypeList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 获取钢厂全部数据
+    getSteel() {
+      listSteelMillAll().then(res => {
+        if (res.code === 200) {
+          this.steelMillIdList = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.warehouseIdList = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取本方公司
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.companyOptions = res.data
+        }
+      })
+    },
+    // 根据本方公司获取部门信息
+    getDeptByCompanyId(companyId) {
+      this.chooseCompanyName = this.companyOptions.find(item => item.deptId === companyId)?.deptName || ''
+      listDeptByCompanyId(companyId).then(res => {
+        if (res.code === 200) {
+          this.departmentOptions = res.data
+        }
+      })
+      if (this.searchForm.isFrameContract !== '') {
+        this.loadContractByCustomer()
+      }
+    },
+    // 获取客户信息
+    getCustomer() {
+      // 这里可以添加搜索逻辑
+      listCustomerAll().then(res => {
+        if (res.code === 200) {
+          this.customerNameOptions = res.rows.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    getCustomerTerms(customerId) {
+      getCustomer(customerId).then(res => {
+        if (res.code === 200) {
+          const { accountPeriod, financingLimit } = res.data
+          // ① 写进原始对象
+          this.financialRaw.accountPeriod = accountPeriod
+          this.financialRaw.financingLimit = financingLimit
+          // ② 重新生成展示数组（保持顺序）
+          this.buildFinancialSummary()
+        }
+      })
+    },
+
+    getCustomerFinance(customerId) {
+      getCustomerFinanceStatus(customerId).then(res => {
+        if (res.code === 200) {
+          // 1. 先保存财务主数据
+          this.financialRaw = { ...this.financialRaw, ...res.data }
+          // 2. 再统一生成展示
+          this.buildFinancialSummary()
+        }
+      })
+    },
+
+    /* 统一生成展示数据 */
+    buildFinancialSummary() {
+      const r = this.financialRaw
+      this.financialSummary = [
+        { label: '已下单未发货', value: (r.orderNoDeliveryAmount || 0) + '元' },
+        { label: '已发货未结算', value: (r.deliveredUnsettledAmount || 0) + '元' },
+        { label: '已结算', value: (r.settledAmount || 0) + '元' },
+        { label: '已开票', value: (r.invoicedAmount || 0) + '元' },
+        { label: '未开票', value: (r.unInvoicedAmount || 0) + '元' },
+        { label: '已收款', value: (r.receivedAmount || 0) + '元' },
+        { label: '应收款', value: (r.shouldReceiveAmount || 0) + '元', color: 'red' },
+        { label: '账期', value: (r.accountPeriod || 0) + '天' },
+        { label: '额度', value: (r.financingLimit || 0) + '元' }
+      ]
+    },
+    // 获取项目名称
+    getProject() {
+      // 这里可以添加搜索逻辑
+      listProjectLibrary(this.projectForm).then(res => {
+        if (res.code === 200) {
+          this.projectList = res.rows.map(item => ({
+            ...item,
+            projectMainEmp: item.projectMainEmp.replace(/[\[\]]/g, '') // 去掉中括号
+          }))
+          this.projectTotal = res.total
+        }
+      }).catch(error => {
+        console.error('获取项目列表失败:', error)
+      })
+    },
+    handleSearch() {
+      this.projectForm.pageNum = 1
+      this.getProject()
+    },
+    // 点击“确定”把整条数据回填
+    confirmProject() {
+      const selected = this.$refs.projectTable.selection
+      if (!selected || selected.length === 0) {
+        this.$message.warning('请选择一条项目')
+        return
+      }
+      // 只取第一条（单选场景）
+      this.searchForm.projectName = selected[0].projectName
+      this.searchForm.projectId = selected[0].id
+      this.projectDialogVisible = false
+      // 获取业务员列表
+      this.getSalesmanOptions(selected[0].id)
+      this.getSendQuirement()
+    },
+    handleSizeChange(val) {
+      this.projectForm.pageSize = val
+      this.getProject()
+    },
+    handleCurrentChange(val) {
+      this.projectForm.pageNum = val
+      this.getProject()
+    },
+    // 返回上一级
+    returnBack() {
+      this.$router.push({ path: '/salesManagement/orderList' })
+    },
+    // 保存到草稿
+    saveDraft() {
+
+    },
+
+    // 获取自有库数据
+    async getList() {
+      const param = {
+        destinationFullAddress: this.searchForm.settlementRoute || '' // 目的地地址
+      }
+      // 获取参考运费单价
+      const price = await listLogistics(param)
+      const logisticsFee = price.code === 200 && price.data ? price.data : 0
+
+      // 获取自有库存列表
+      listWarehouseSnapshot(this.searchFormData).then(res => {
+        if (res.code === 200) {
+          this.ownInventory = res.rows.map(item => {
+            return {
+              ...item,
+              logisticsFee: logisticsFee
+            }
+          })
+          this.total = res.total
+        }
+      })
+    },
+    // 自有库存选择变化回调
+    handleOwnedSelectionChange(selection) {
+      this.selectedOwnedRows = selection || []
+    },
+    // 将已选自有库存加入新增库存物资信息表格
+    async handleAddToOrder() {
+      if (!this.selectedOwnedRows || this.selectedOwnedRows.length === 0) {
+        this.$message.warning('请先选择要加入的库存项')
+        return
+      }
+
+      // 校验客户和收货区域
+      if (!this.searchForm.customerId || !this.searchForm.receiveRegion) {
+        this.$message.warning('请先选择客户和收获区域')
+        return
+      }
+
+      const toAdd = [] // 满足条件的项
+      const failedItems = [] // 不满足条件的项
+
+      for (const row of this.selectedOwnedRows) {
+        const params = {
+          'customerId': this.searchForm.customerId, // 客户id
+          'material': row.material, // 材质
+          'specification': row.specification, // 规格
+          'receiveRegion': this.searchForm.receiveRegion, // 收货区域
+          'steelMillId': row.steelMillId // 钢厂id
+        }
+
+        try {
+          const salesData = await this.getProductSales(params)
+
+          // 检查是否获取到有效的销售价格数据
+          if (salesData && salesData.totalPrice) {
+            const newRow = JSON.parse(JSON.stringify(row))
+            // 深拷贝一份，避免引用同一对象
+            newRow.contractMaterial = newRow.material // 合同材质
+            newRow.lockQuantityOn = 0 // 件数
+            newRow.pieceWeightOn = 0 // 重量
+            // 将获取到的销售价格数据合并到新行中
+            Object.assign(newRow, salesData)
+
+            toAdd.push(newRow)
+          } else {
+            // 没有获取到有效数据，记录为失败项
+            failedItems.push({
+              material: row.material,
+              specification: row.specification,
+              steelMillName: row.steelMillName,
+              warehouseName: row.warehouseName
+            })
+          }
+        } catch (error) {
+          // 接口调用失败，记录为失败项
+          failedItems.push({
+            material: row.material,
+            specification: row.specification,
+            steelMillName: row.steelMillName,
+            warehouseName: row.warehouseName
+          })
+        }
+      }
+
+      // 追加满足条件的项到"已加入订单"表格
+      if (toAdd.length > 0) {
+        this.addedItems = [...toAdd, ...this.addedItems]
+
+        const materialsDatas = [...new Set(toAdd.map(item => item.material))]
+        // 2. 过滤掉本地已存在的材质
+        const needFetch = materialsDatas.filter(
+          m => !this.saleDatas.some(item => item.material === m)
+        )
+
+        // 3. 全是旧材质，直接跳过
+        if (!needFetch.length) return
+
+        const params = {
+          materials: materialsDatas, // 材质
+          receiveRegion: this.searchForm.receiveRegion // 收货区域
+        }
+        this.getreceiveRegion(params)
+      }
+
+      // 清空选中
+      this.$refs.ownTable && this.$refs.ownTable.clearSelection()
+      this.selectedOwnedRows = []
+
+      // 根据结果显示不同的提示信息
+      if (failedItems.length === 0) {
+        this.$message.success(`成功加入 ${toAdd.length} 项到订单`)
+      } else if (toAdd.length === 0) {
+        this.$message.error('所选项均无法获取销售价格，无法加入订单')
+        // this.showFailedItemsDetails(failedItems)
+      } else {
+        this.$message.warning(`成功加入 ${toAdd.length} 项，${failedItems.length} 项无法加入`)
+        // this.showFailedItemsDetails(failedItems)
+      }
+    },
+
+    // 显示不满足条件的项详情
+    showFailedItemsDetails(failedItems) {
+      const details = failedItems.map((item, index) =>
+        `${index + 1}. ${item.material || ''} - ${item.specification || ''} (${item.steelMillName || ''}/${item.warehouseName || ''})`
+      ).join('\n')
+
+      this.$alert(
+        `以下 ${failedItems.length} 项无法获取销售价格，已跳过:\n\n${details}`,
+        '加入订单提示',
+        {
+          confirmButtonText: '确定',
+          type: 'warning'
+        }
+      )
+    },
+
+    // 获取产品销售价格，根据客户id、材质、收获区域
+    getProductSales(params) {
+      return getProductSalesPrice(params).then(res => {
+        if (res.code === 200 && res.data) {
+          // 处理返回的数据
+          const datas = {
+            'totalPrice': res.data.totalPrice,
+            'totalPriceChange': res.data.totalPrice,
+            'salesMarkup': res.data.salesMarkup,
+            'dailyFourEPrice': res.data.dailyFourEPrice,
+            'priceGap': res.data.priceGap,
+            'salesShippingFee': res.data.salesShippingFee,
+            'referenceRegionMill': res.data.referenceRegionMill,
+            'purchaseCostPrice': res.data.purchaseCostPrice
+          }
+          return datas
+        }
+        return null
       }).catch(() => {
-        this.$message.info('继续编辑')
+        return null
+      })
+    },
+
+    handleClickNew(tab, event) {
+      console.log(tab, event)
+    },
+    handleNegativeStockClose(tab, event) {
+      this.negativeStockDialogVisible = false
+    },
+    handleReset() {
+      this.searchFormData = {
+        // destinationFullAddress:''
+        productType: '', // 品种（对应模板 productType）
+        material: '', // 材质（对应模板 material）
+        guige: '', // 规格（对应模板 guige）
+        steelMillId: '', // 钢厂（对应模板 steelMillId）
+        warehouseId: '' // 仓库（对应模板 warehouseId）
+      }
+      this.getList()
+    },
+
+    // 获取业务员
+    getSalesmanOptions(projectId) {
+      if (!projectId) {
+        this.$message.warning('请先选择项目')
+        this.salesmanOptions = []
+        return
+      }
+
+      getProjectLibrary(projectId).then(res => {
+        // 获取业务员数组
+        if (res.code === 200) {
+          // 获取业务员数组
+          this.salesmanOptions = [{
+            label: res.data.projectMainEmp,
+            value: res.data.projectMainEmpId
+          }]
+          this.departmentOptions = [{
+            label: res.data.dept,
+            value: res.data.deptId
+          }]
+          this.searchForm.salesman = res.data.projectMainEmpId
+          this.searchForm.department = res.data.deptId
+
+          const ddUserIds = [
+            res.data.deputyEmp1Id,
+            res.data.deputyEmp2Id,
+            res.data.deputyEmp3Id,
+            res.data.projectMainEmpId
+          ].filter(Boolean) // 去掉 null / undefined / 空字符串
+          this.getUserNamesByIds(ddUserIds)
+        }
+      })
+    },
+
+    // 根据用户ids获取用户名
+    getUserNamesByIds(ddUserIds) {
+      listUserNameByIds({ ddUserIds: ddUserIds }).then(res => {
+        if (res.code === 200) {
+          // 获取业务员数组
+          // this.salesmanOptions = res.data.map(item => ({
+          //   label: item.nickName,
+          //   value: item.userId
+          // }))
+
+          this.salesmanNames = res.data.map(item => item.nickName).join(',')
+        }
+      })
+    },
+    // 获取担保人
+    getGuarantor() {
+      listAllEmployees().then(res => {
+        // 获取担保人数组
+        if (res.code === 200) {
+          this.guarantorOptions = res.rows.map(item => ({
+            label: item.nickName,
+            value: item.userId
+          }))
+        }
+      })
+    },
+    // 保存为草稿：收集单位信息和新增库存物资信息并调用保存接口（接口代码为示例注释）
+    handleSaveDraft() {
+      // 准备要保存的 payload
+      const payload = {
+        unitInfo: { ...this.searchForm }, // 单位信息
+        items: (this.addedItems || []).map(i => ({ ...i })) // 新增入库的物资信息
+      }
+
+      // 简单校验
+      if (!payload.items || payload.items.length === 0) {
+        this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
+        return
+      }
+      if (!this.validateTotalAmounts()) return
+      // 如果流水号为空，先生成一个
+      if (!this.searchForm.serialNo) {
+        const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
+        const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
+        this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
+      }
+
+      // 构造新增/草稿 参数
+      const params = this.buildOrderBase()
+      // params.order.orderStatus = 0
+      // params.order.auditStatus = 0
+      addSalesOrder(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('销售订单草稿保存成功')
+          this.$router.push({ path: '/salesManagement/orderList' })
+        }
+      })
+    },
+
+    // 打开确认下单弹框
+    openConfirmDialog() {
+      this.confirmDialogVisible = true
+    },
+    /* 1. 客户变化也要重新拉合同 */
+    onCustomerChange(customerId) {
+      this.searchForm.contractId = '' // 先清空已选合同
+      this.contractOptions = [] // 清空下拉
+
+      this.getCustomerFinance(customerId)
+      this.getCustomerTerms(customerId)
+      if (this.searchForm.isFrameContract !== '') {
+        this.loadContractByCustomer()
+      }
+      this.getSendQuirement()
+    },
+    /* 2. 框架合同切换回调 */
+    onFrameContractChange(value) {
+      const { customerId, ownCompanyId } = this.searchForm
+
+      if (!customerId || !ownCompanyId) {
+        this.$message.warning('请先选择本方公司和客户')
+        this.contractOptions = []
+        this.searchForm.isFrameContract = null
+        return
+      }
+      this.loadContractByCustomer() // 拉合同
+    },
+
+    loadContractByCustomer() {
+      const { customerId, ownCompanyId, isFrameContract } = this.searchForm
+
+      this.searchForm.contractId = '' // 先清空已选
+      this.contractOptions = [] // 清空下拉
+
+      if (isFrameContract === '1') {
+        const params = {
+          customerId: customerId,
+          deptId: ownCompanyId
+        }
+        // 框架合同
+        this.loadFrameContract(params)
+      } else if (isFrameContract === '0') {
+        // 普通/专属合同
+        this.contractOptions = []
+        return
+      }
+    },
+    // 根据客户、本方公司、 查询未绑定销售订单的 框架合同
+    loadFrameContract(params) {
+      listFrameContract(params).then(res => {
+      // listFrameContract().then(res => {
+        if (res.code === 200) {
+          this.contractOptions = res.data.map(item => ({
+            label: item.contractNo,
+            value: item.id
+          }))
+
+          // const contractOptions2 = res.data.filter(item => item.frameContract === 1).map(item => ({
+          //   label: item.contractNo,
+          //   value: item.id
+          // }))
+        }
+      })
+    },
+    // 根据客户id，查询通用合同 和 专属合同
+    loadNormalContract(customerId) {
+      listContractAll({ customerId }).then(res => {
+        if (res.code === 200) {
+          this.contractOptions = res.data.map(item => ({
+            label: item.templateName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取流水号
+    // 保存并提交审核 → 直接弹出已有确认下单弹窗
+    handleSubmitReview() {
+      if (!this.addedItems || this.addedItems.length === 0) {
+        this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
+        return
+      }
+      if (!this.validateTotalAmounts()) return
+
+      /* 1. 找出负库存行（用 addedItems 里的字段） */
+      const negativeRows = this.addedItems.filter(
+        item => Number(item.lockQuantityOn) < 0 || Number(item.pieceWeightOn) < 0
+      )
+      if (negativeRows.length) {
+        this.negativeStockData = negativeRows // 关键赋值
+        this.negativeStockDialogVisible = true
+      } else {
+        this.confirmDialogVisible = true
+      }
+
+      // const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
+      // const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
+
+      // this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
+    },
+
+    // 检查负库存
+    checkNegativeStock() {
+      return this.addedItems.some(item =>
+        (item.kyjs && item.kyjs < 0) || (item.kyzl && item.kyzl < 0)
+      )
+    },
+
+    // 关闭提交审核/负库存弹窗（模板中部分按钮共用此方法，故同时处理两种弹窗）
+    handleSubmitReviewClose() {
+      this.submitReviewDialogVisible = false
+      this.negativeStockDialogVisible = false
+    },
+
+    // 取消提交审核
+    handleCancelReview() {
+      this.submitReviewDialogVisible = false
+      this.$message.info('已取消提交审核')
+    },
+    handleConfirmClose() {
+      this.confirmDialogVisible = false
+    },
+    // 取消下单
+    handleCancelOrder() {
+      this.confirmDialogVisible = false
+      this.$message.info('已取消下单')
+    },
+
+    // 确认下单
+    handleConfirmOrder() {
+      this.confirmDialogVisible = false
+      this.negativeStockDialogVisible = false
+      // 这里可以添加下单逻辑
+
+      const params = this.buildOrderBase()
+      // params.order.orderStatus = 1
+      // params.order.auditStatus = 1
+      addSalesOrder(params).then(res => {
+        if (res.code === 200) {
+          getProcesser(res.data).then(res => {
+            if (res.code === 200) {
+              this.$message.success('销售订单已下单成功')
+              this.$router.push({ path: '/salesManagement/orderList' })
+            }
+          })
+        } else {
+          this.$message.error('销售订单下单失败')
+        }
       })
     }
   }
 }
+
 </script>
 
 <style scoped>
-.order-edit-container {
-    padding: 20px;
-    background-color: #f5f7fa;
-    min-height: 100vh;
-}
-
-.page-header {
-    margin-bottom: 20px;
-}
-
-.page-header h2 {
-    color: #303133;
-    margin: 0;
-}
-
-.form-card,
-.table-card {
-    margin-bottom: 20px;
-}
-
-.form-row {
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-    align-items: center;
-}
-
-.table-header {
-    margin-bottom: 15px;
-}
-
-.table-header h3 {
-    margin: 0;
-    color: #303133;
-    font-size: 16px;
-}
-
-.instructions-section {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-}
-
-.warning-popover {
-    max-width: 400px;
-}
-
-.warning-popover .el-popover__content {
-    color: #f56c6c;
-    line-height: 1.8;
-    white-space: pre-wrap;
-}
-
-.action-buttons {
-    margin-top: 30px;
-    text-align: center;
-}
-
-.action-buttons .el-button {
-    margin: 0 10px;
-    min-width: 120px;
-}
-
-/* 响应式设计 */
-@media (max-width: 1200px) {
-    .form-row {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .form-row .el-form-item {
-        margin-bottom: 15px;
-    }
-
-    .instructions-section {
-        flex-direction: column;
-        gap: 10px;
-    }
-}
-
-/* 数量和单价修改提示的特殊样式 */
-.el-table .cell {
-    font-size: 14px;
-}
-
-.el-table .el-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-</style>
-
-<style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 
 .container {
-    padding: 10px 15px;
-    background-color: #F3F3F3;
+  padding: 10px 15px;
+  background-color: #F3F3F3;
 }
 
 .form-head {
-    border-radius: 10px;
-    background-color: #fff;
-    padding: 10px;
+  border-radius: 10px;
+  background-color: #fff;
+  padding: 10px;
 }
 
 .form-line {
-    border-radius: 5px;
-    padding: 10px 10px 0;
-    background-color: #F3F3F3;
-    display: flex;
-    justify-content: flex-start;
-    flex-wrap: wrap;
+  border-radius: 5px;
+  padding: 10px 10px 0;
+  background-color: #F3F3F3;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
 }
 
 .mr-20 {
-    margin-right: 20px;
+  margin-right: 20px;
 }
 
 .font-gray {
-    color: #909399;
+  color: #909399;
 }
 
 .font-blue {
-    color: #409eff;
+  color: #409eff;
 }
 
 .card-font {
-    text-align: center;
-    margin: 0 15px 15px 0;
-    width: 250px;
+  text-align: center;
+  margin: 0 15px 15px 0;
+  width: 250px;
 }
 
 .card-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
 .font-bold {
-    font-weight: bold;
-    font-size: 16px;
+  font-weight: bold;
+  font-size: 16px;
 }
 
 .mt-20 {
-    margin-top: 20px;
+  margin-top: 20px;
 }
 
 .mb-10 {
-    margin-bottom: 10px;
+  margin-bottom: 10px;
 }
 
 .mt-10 {
-    margin-top: 10px;
+  margin-top: 10px;
 }
 
 .mb-20 {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .margin-form {
-    margin: 0 5% 20px 2%;
+  margin: 0 5% 20px 2%;
 }
 
 .form-bottom {
-    margin: 10px 40%;
-    display: flex;
-    justify-content: space-around;
+  margin: 10px 40%;
+  display: flex;
+  justify-content: space-around;
+}
+
+.dialog-content {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.dialog-content p {
+  margin-bottom: 0;
+  font-size: 14px;
+  color: #606266;
+}
+
+.dialog-footer {
+  text-align: center;
+}
+
+.negative-number {
+  color: #F56C6C;
+  font-weight: bold;
+}
+
+/* 表格样式优化 */
+:deep(.el-table .cell) {
+  text-align: center;
+}
+
+:deep(.el-table th) {
+  background-color: #f5f7fa;
+  text-align: center;
+}
+
+/* 数值变红 */
+.amount-over {
+  /* color: #f56c6c; */
+  font-weight: bold;
+}
+/* 提示文字 */
+.over-tip {
+  font-size: 14px;
+  color: red;
+  margin-top: 2px;
+}
+.m-flex{
+  flex:1;
 }
 </style>

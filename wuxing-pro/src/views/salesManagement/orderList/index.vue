@@ -537,6 +537,7 @@ export default {
         path: '/salesManagement/review',
         query: {
           row: JSON.stringify(row)
+          // row: row
         }
       })
     },
@@ -550,7 +551,7 @@ export default {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
       } else if (row.auditStatus === 0) {
         this.$router.push({
-          path: '/salesManagement/orderEditFirst',
+          path: '/salesManagement/orderEditThree',
           query: {
             id: row.id
           }
