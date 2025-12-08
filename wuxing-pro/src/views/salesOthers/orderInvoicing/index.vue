@@ -106,15 +106,30 @@ export default {
     }
   },
   created() {
-    if (this.$route.query.deptId) {
-      this.searchForm.deptId = this.$route.query.deptId
-      this.searchForm.companyId = this.$route.query.customerId
-    }
-    this.getCompanyList()
-    this.getCustomerList()
+  // 1. 先拉下拉数据
+    Promise.all([this.getCompanyList(), this.getCustomerList()]).then(() => {
+    // 2. 数据到位后再处理回显
+      if (this.$route.query.deptId || this.$route.query.customerId) {
+        this.getOpenData()
+      }
+    })
     this.getList()
   },
   methods: {
+    getOpenData() {
+      const { deptId, customerId, customerName, deptName } = this.$route.query
+      // 补本公司
+      if (deptId && !this.companyOptions.some(c => c.deptId === deptId)) {
+        this.companyOptions.unshift({ deptId, deptName })
+      }
+      // 补客户
+      if (customerId && !this.customerOptions.some(c => c.id === customerId)) {
+        this.customerOptions.unshift({ id: customerId, customerName })
+      }
+      // 最后再赋值，保证能匹配到 label
+      this.searchForm.deptId = deptId || ''
+      this.searchForm.companyId = customerId || null
+    },
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')

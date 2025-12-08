@@ -775,7 +775,8 @@ export default {
           totalPriceChange: item.salesUnitPrice,
           purchaseCostPrice: item.purchaseUnitPrice,
           purchaseCostAmount: item.purchaseAmount,
-          deptName: item.warehouseDeptName
+          deptName: item.warehouseDeptName,
+          steelMillName: item.steelMill
         }
         result.push(object)
       })

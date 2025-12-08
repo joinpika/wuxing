@@ -948,7 +948,9 @@ export default {
         path: '/salesManagement/orderInvoicing',
         query: {
           deptId: this.detailData.deptId,
-          customerId: this.detailData.customerId
+          customerId: this.detailData.customerId,
+          deptName: this.detailData.deptName,
+          customerName: this.detailData.customerName
         }
       })
     },

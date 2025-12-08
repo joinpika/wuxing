@@ -144,9 +144,9 @@
               @click="handleGenerateContract(scope.row)"
             >生成合同</el-button>
             <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handlePurchase(scope.row)">转采购</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleDelivery(scope.row)">发货</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleSettlement(scope.row)">结算</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleInvoice(scope.row)">开票</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="sendGo(scope.row)">发货</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="settleGo(scope.row)">结算</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="openGo(scope.row)">开票</el-button>
 
           </template>
         </el-table-column>
@@ -531,6 +531,42 @@ export default {
     }
   },
   methods: {
+    // 开票跳转
+    openGo(row) {
+      this.$router.push({
+        path: '/salesManagement/orderInvoicing',
+        query: {
+          deptId: row.deptId,
+          deptName: row.deptName,
+          customerId: row.customerId,
+          customerName: row.customerName
+
+        }
+      })
+    },
+    // 结算跳转
+    settleGo(row) {
+      this.$router.push({
+        path: '/salesManagement/salesAccount',
+        query: {
+          projectId: row.projectId,
+          customerId: row.customerId,
+          customerName: row.customerName,
+          projectName: row.projectName
+
+        }
+      })
+    },
+    // 发货跳转
+    sendGo(row) {
+      this.$router.push({
+        path: '/salesManagement/salesDelivery',
+        query: {
+          id: row.id,
+          orderSerialNo: row.orderSerialNo
+        }
+      })
+    },
     handleApproval(row) {
       console.log(row, '=======发起审批')
       this.$router.push({
