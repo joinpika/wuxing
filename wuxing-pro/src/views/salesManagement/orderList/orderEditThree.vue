@@ -508,6 +508,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
+import { updateAttachment } from '@/api/bus/salesOrderAttachment.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -1858,19 +1859,31 @@ export default {
         guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
         guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
         delFlag: 0, // 删除标记：0正常 1删除
-        files: this.searchForm.fileContract.map(file => ({
-          fileId: file.uid || file.id, // 文件ID
-          fileName: file.name, // 文件名称
-          filePath: file, // 文件路径
-          fileSize: file.size || 0, // 文件大小 byte
-          attachmentType: file.attachmentType || 'other', // 附件类型
-          effectiveDate: new Date(), // 生效日期
-          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
-        })) || null
+        auditStatus: 1,
+        orderStatus: 1
       }
       return updateSalesOrder(params).then(res => {
         if (res.code === 200) {
           this.$message.success('订单主表更新成功')
+        }
+        return res
+      })
+    },
+    // 更新订单附件
+    updateFile() {
+      const files = this.searchForm.fileContract.map(file => ({
+        orderId: this.idOnly,
+        // fileId: file.uid || file.id, // 文件ID
+        // fileName: file.name, // 文件名称
+        filePath: file, // 文件路径
+        fileSize: file.size || 0, // 文件大小 byte
+        attachmentType: file.attachmentType || 'other', // 附件类型
+        effectiveDate: new Date(), // 生效日期
+        expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
+      })) || null
+      return updateAttachment(files).then(res => {
+        if (res.code === 200) {
+          this.$message.success('订单附件更新成功')
         }
         return res
       })
@@ -1906,6 +1919,7 @@ export default {
       // 这里可以添加下单逻辑
       try {
         await this.updateMain()
+        await this.updateFile()
         await this.updateItem()
 
         // 3. 都成功后，再提交审批流
@@ -1915,6 +1929,7 @@ export default {
           this.$router.push({ path: '/salesManagement/orderList' })
         }
       } catch (e) {
+        console.error('catch到的完整错误：', e)
         this.$message.error(e.msg || '提交失败，请检查')
       }
     }

@@ -183,6 +183,7 @@
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" />
+            <el-table-column prop="id" width="200" label="id" align="center" />
             <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />
@@ -510,13 +511,14 @@
 <script>
 // import { v4 as uuidv4 } from 'uuid'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateBatchUpdate } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateBatchUpdate, updateSalesOrderBatch } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
+import { updateAttachment } from '@/api/bus/salesOrderAttachment.js'
 import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
@@ -686,7 +688,19 @@ export default {
       sendQuirement: '',
       logisticsPrice: '',
       saleDatas: [],
-      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
+      updateList: [],
+      addList: [],
+      deleteList: [],
+      updatePriceList: [],
+
+      // 修改为使用Set或Map来避免重复，或者使用数组但要处理去重
+      updateSet: new Map(), // 用于存储需要更新的数据，key为行id
+      addSet: new Map(), // 用于存储新增的数据，key为行id
+      deleteSet: new Set(), // 用于存储删除的数据id
+      updatePriceSet: new Map(), // 用于存储单价更新的数据
+      // 记录原始数据快照，用于对比变化
+      originalAddedItems: []
     }
   },
   computed: {
@@ -722,6 +736,108 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 生成唯一id
+    generateUniqueId() {
+      return 'temp_' + Date.now() + '_' + this.generateRandomString5()
+    },
+    // 对比数据变化
+    trackDataChanges() {
+      // 清空临时存储
+      this.updateSet.clear()
+      this.updatePriceSet.clear()
+
+      // 遍历当前所有行
+      this.addedItems.forEach(currentRow => {
+        const rowId = currentRow.id
+
+        // 查找原始数据中对应的行
+        const originalRow = this.originalAddedItems.find(item => item.id === rowId)
+
+        // 如果没找到，说明是新增行，存储到新增集合中
+        if (!originalRow) {
+          if (!this.addSet.has(rowId)) {
+            this.addSet.set(rowId, { ...currentRow })
+            // 从删除Set中移除（如果之前标记为删除）
+            this.deleteSet.delete(rowId)
+          } else {
+          // 已经存在数组里了
+            if (this.addSet.has(rowId)) {
+            // 更新新增Set中的数据为最新状态
+              this.addSet.set(rowId, { ...currentRow })
+            } else {
+            // 检查件数或重量是否变化
+              const lockQuantityOnChanged = currentRow.lockQuantityOn !== originalRow.lockQuantityOn
+              const pieceWeightOnChanged = currentRow.pieceWeightOn !== originalRow.pieceWeightOn
+
+              if (lockQuantityOnChanged || pieceWeightOnChanged) {
+                // 记录更新，包括原始值和当前值
+                this.updateSet.set(rowId, {
+                  ...JSON.parse(JSON.stringify(currentRow)),
+                  _originalLockQuantityOn: originalRow.lockQuantityOn,
+                  _originalPieceWeightOn: originalRow.pieceWeightOn
+                })
+              }
+
+              // 检查销售单价是否变化
+              const totalPriceChangeChanged = currentRow.totalPriceChange !== originalRow.totalPriceChange
+              if (totalPriceChangeChanged) {
+                // 记录单价更新
+                this.updatePriceSet.set(rowId, {
+                  ...JSON.parse(JSON.stringify(currentRow)),
+                  _originalTotalPriceChange: originalRow.totalPriceChange
+                })
+              }
+            }
+          }
+        }
+      })
+
+      // 检查哪些行被删除了（在originalAddedItems中但不在当前addedItems中）
+      const currentIds = new Set(this.addedItems.map(row => row.id))
+      this.originalAddedItems.forEach(originalRow => {
+        const rowId = originalRow.id
+        if (!currentIds.has(rowId) && !this.deleteSet.has(rowId)) {
+        // 标记为删除
+          this.deleteSet.add(rowId)
+          // 如果这行之前是新增的，现在要删除，则从addSet中移除
+          this.addSet.delete(rowId)
+        }
+      })
+
+      // 清理：移除已不存在于当前列表的更新记录
+      this.cleanupMaps(currentIds)
+
+      // 调试信息
+      console.log('数据变化追踪：')
+      console.log('新增行:', Array.from(this.addSet.keys()))
+      console.log('更新行:', Array.from(this.updateSet.keys()))
+      console.log('删除行:', Array.from(this.deleteSet))
+      console.log('单价更新行:', Array.from(this.updatePriceSet.keys()))
+    },
+
+    // 清理不再存在的行的记录
+    cleanupMaps(currentIds) {
+    // 清理updateSet
+      Array.from(this.updateSet.keys()).forEach(key => {
+        if (!currentIds.has(key)) {
+          this.updateSet.delete(key)
+        }
+      })
+
+      // 清理updatePriceSet
+      Array.from(this.updatePriceSet.keys()).forEach(key => {
+        if (!currentIds.has(key)) {
+          this.updatePriceSet.delete(key)
+        }
+      })
+
+      // 清理addSet（如果行被删除了）
+      Array.from(this.addSet.keys()).forEach(key => {
+        if (!currentIds.has(key)) {
+          this.addSet.delete(key)
+        }
+      })
+    },
     // 实时校验
     validateWeight(row) {
       const input = Number(row.pieceWeightOn) || 0
@@ -823,6 +939,9 @@ export default {
 
       this.addedItems = result
       console.log('this.addedItems :>> ', this.addedItems)
+
+      // 深拷贝原始数据
+      this.originalAddedItems = JSON.parse(JSON.stringify(this.addedItems))
     },
 
     initSearchForm(data) {
@@ -1565,7 +1684,14 @@ export default {
 
       // 追加满足条件的项到"已加入订单"表格
       if (toAdd.length > 0) {
+        toAdd.forEach(row => {
+        // 为新行生成唯一ID
+          row.tempId = this.generateUniqueId()
+          // 如果有原ID，保留；没有就用tempId
+          row.id = row.tempId
+        })
         this.addedItems = [...toAdd, ...this.addedItems]
+        this.trackDataChanges()
 
         const materialsDatas = [...new Set(toAdd.map(item => item.material))]
         // 2. 过滤掉本地已存在的材质
@@ -1877,66 +2003,29 @@ export default {
       this.confirmDialogVisible = false
       this.$message.info('已取消下单')
     },
-    // 更新订单主表
-    updateMain() {
-      // listSalesOrder//订单主表接口
-      const params = {
-        id: this.idOnly,
-        deptId: this.searchForm.ownCompanyId, // 本方公司ID
-        empId: this.searchForm.salesman, // 业务员ID
-        empName: this.salesmanNames, // 业务员
-        projectId: this.searchForm.projectId || null, // 项目ID（可选）
-        departmentId: this.searchForm.department || null, // 部门ID（可选）
-        customerId: this.searchForm.customerId, // 客户ID
-        orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
-        orderDate: this.searchForm.invoiceDate, // 开单日期
-        receiveRegion: this.searchForm.receiveRegion, // 收货区域
-        freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
-        shippingAddress: this.searchForm.receiveAddress, // 收货地址
-        deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
-        orderNotes: this.searchForm.orderRemark, // 订单备注
-        isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
-        contractId: this.searchForm.contractId || null, // 合同ID（可选）
-        contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
-        needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
-        guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
-        guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
-        guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
-        delFlag: 0, // 删除标记：0正常 1删除
-        files: this.searchForm.fileContract.map(file => ({
-          fileId: file.uid || file.id, // 文件ID
-          fileName: file.name, // 文件名称
-          filePath: file, // 文件路径
-          fileSize: file.size || 0, // 文件大小 byte
-          attachmentType: file.attachmentType || 'other', // 附件类型
-          effectiveDate: new Date(), // 生效日期
-          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
-        })) || null
-      }
-      return updateSalesOrder(params).then(res => {
-        if (res.code === 200) {
-          this.$message.success('订单主表更新成功')
-        }
-        return res
-      })
-    },
+
     // 更新订单子表
     updateItem() {
-      const details = this.addedItems.map(item => ({
-        id: item.id,
-        salesOrderId: this.idOnly, // 销售订单ID
-        updateBy: this.id, // 更新人ID
-        productId: item.productId, // 产品ID
-        warehouseDeptId: item.deptId, // 仓库本方公司ID
-        steelMillId: item.steelMillId || null, // 钢厂ID（可选）
-        warehouseId: item.warehouseId || null, // 仓库ID（可选）
-        quantity: item.lockQuantityOn ?? 0, // 订单件数
-        weight: item.pieceWeightOn ?? 0, // 订单重量
-        salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
-        amount: item.amount ?? 0 // 总价 = 重量 * 单价
-      }))
+      const params2 = {
+        'updateList': this.addedItems.map(item => ({
 
-      return updateBatchUpdate(details).then(res => {
+          ...item,
+          'salesOrderId': this.idOnly,
+          'deptId': this.searchForm.ownCompanyId // 本方公司ID
+
+        })),
+        'addList': [
+          {}
+        ],
+        'deleteList': [
+          {}
+        ],
+        'updatePriceList': [
+          {}
+        ]
+      }
+
+      return updateSalesOrderBatch(params2).then(res => {
         if (res.code === 200) {
           this.$message.success('订单子表更新成功')
         }
@@ -1950,7 +2039,6 @@ export default {
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       try {
-        await this.updateMain()
         await this.updateItem()
 
         // 3. 都成功后，再提交审批流

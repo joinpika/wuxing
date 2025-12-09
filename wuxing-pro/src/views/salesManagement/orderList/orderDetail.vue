@@ -1479,6 +1479,7 @@ export default {
         result.push(object)
       })
       this.tableData = result
+      console.log('this.tableData :>> ', this.tableData)
     },
     handleClick(tab, event) {
       // 当切换到合同信息标签页时，加载合同数据

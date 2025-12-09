@@ -35,6 +35,15 @@ export function updateSalesOrderAttachment(data) {
   })
 }
 
+// 修改销售订单附件
+export function updateAttachment(data) {
+  return request({
+    url: '/bus/salesOrderAttachment/batch',
+    method: 'post',
+    data: data
+  })
+}
+
 // 删除销售订单附件
 export function delSalesOrderAttachment(id) {
   return request({
