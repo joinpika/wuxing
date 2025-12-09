@@ -31,13 +31,13 @@
         <el-col :span="6">
           <div class="info-item">
             <span class="info-label">总重量：</span>
-            <span class="info-value">{{ basicInfo.weight }}</span>
+            <span class="info-value">{{ basicInfo.totalWeight }}</span>
           </div>
         </el-col>
         <el-col :span="6">
           <div class="info-item">
             <span class="info-label">运费总金额：</span>
-            <span class="info-value">{{ basicInfo.freightAmount }}</span>
+            <span class="info-value">{{ basicInfo.totalAmount }}</span>
           </div>
         </el-col>
       </el-row>
@@ -60,12 +60,14 @@
               :show-overflow-tooltip="true" />
             <el-table-column label="发货单" align="center" prop="deliveryNo" width="180" :show-overflow-tooltip="true" />
             <el-table-column label="结算单号" align="center" prop="settleNo" width="180" :show-overflow-tooltip="true" />
-            <el-table-column label="结算件数" align="center" prop="settleQuantity" />
-            <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="120" />
+            <el-table-column label="结算件数" align="center" prop="quantity" />
+            <el-table-column label="结算重量/T" align="center" prop="weight" width="120" />
             <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
-            <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="120" />
-            <el-table-column label="结算时间" align="center" prop="deliveryDate" fixed="right" width="170" />
+            <el-table-column label="运费总金额" align="center" prop="freightAmount" width="120" />
+            <el-table-column label="结算时间" align="center" prop="settleDate" fixed="right" width="170" />
           </el-table>
+          <pagination v-show="totalDetail > 0" :total="totalDetail" :page.sync="queryParams.pageNum"
+            :limit.sync="queryParams.pageSize" @pagination="getDetailData" />
         </el-tab-pane>
         <el-tab-pane label="产品明细" name="product">
           <el-button type="primary" size="small" class="form-btn" icon="el-icon-download" mini plain
@@ -74,23 +76,23 @@
           <el-table :data="productDetailList" style="width: 100%" class="detail-table" show-summary
             :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="50" align="center" />
-            <el-table-column label="发货单号" align="center" prop="salesOrderNumber" width="100" />
-            <el-table-column label="品种" align="center" prop="brand" width="80" />
-            <el-table-column label="库存材质" align="center" prop="vehicleNumber" width="100" />
-            <el-table-column label="合同材质" align="center" prop="plateNumber" width="100" />
-            <el-table-column label="钢厂" align="center" prop="material" width="80" />
-            <el-table-column label="仓库" align="center" prop="color" width="80" />
-            <el-table-column label="规格" align="center" prop="model" width="80" />
-            <el-table-column label="米数" align="center" prop="specification" width="80" />
-            <el-table-column label="结算件数" align="center" prop="businessWeight" width="100" />
-            <el-table-column label="结算重量/T" align="center" prop="businessQuantity" width="100" />
-            <el-table-column label="运费单价" align="center" prop="businessAmount" width="100" />
+            <el-table-column label="发货单号" align="center" prop="deliveryNo" width="100" />
+            <el-table-column label="品种" align="center" prop="productType" width="80" />
+            <el-table-column label="库存材质" align="center" prop="material" width="100" />
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" />
+            <el-table-column label="钢厂" align="center" prop="steelMill" width="80" />
+            <el-table-column label="仓库" align="center" prop="warehouse" width="80" />
+            <el-table-column label="规格" align="center" prop="specification" width="80" />
+            <el-table-column label="米数" align="center" prop="length" width="80" />
+            <el-table-column label="结算件数" align="center" prop="quantity" width="100" />
+            <el-table-column label="结算重量/T" align="center" prop="weight" width="100" />
+            <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="100" />
             <el-table-column label="运费总金额" align="center" prop="freightAmount" width="100" />
-            <el-table-column label="结算时间" align="center" prop="deliveryTime" width="140" />
-            <el-table-column label="本方公司" align="center" prop="ourCompany" width="100" />
-            <el-table-column label="客户名称" align="center" prop="customerName" width="120" />
+            <el-table-column label="结算时间" align="center" prop="settleDate" width="140" />
+            <el-table-column label="本方公司" align="center" prop="deptName" width="100" />
+            <el-table-column label="客户名称" align="center" prop="companyName" width="120" />
             <el-table-column label="项目名称" align="center" prop="projectName" width="100" />
-            <el-table-column label="销售订单编号" align="center" prop="salesOrderNumber2" fixed="right" width="120" />
+            <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" fixed="right" width="120" />
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -100,7 +102,7 @@
 
 <script>
 import { listFinanceLogisticsFeeDetail } from '@/api/bus/financeLogisticsFeeDetail.js'
-import { getFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
+import { getFinanceLogisticsFeeSettle, getDetailProducts } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   name: 'SettlementDetails',
   data() {
@@ -111,9 +113,14 @@ export default {
       activeTab: 'logistics',
       // 基础信息
       basicInfo: {},
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+      },
       productDetailList: [],
       // 详情列表数据
       detailList: [],
+      totalDetail: 0,
       queryId: Number(this.$route.query.id) || null,
       flowRecordList: [],
     };
@@ -121,6 +128,7 @@ export default {
   created() {
     this.getMainData()
     this.getDetailData();
+    this.getProData()
   },
   methods: {
     getMainData() {
@@ -140,9 +148,23 @@ export default {
     },
     getDetailData() {
       this.loading = true;
-      listFinanceLogisticsFeeDetail({ id: this.queryId }).then((res) => {
+      let params = {
+        logisticsFeeId: this.queryId,
+        ...this.queryParams
+      }
+      listFinanceLogisticsFeeDetail(params).then((res) => {
+        console.log(res, '=======res33')
         this.detailList = res.rows;
+        this.totalDetail = res.total;
         this.loading = false;
+      })
+    },
+    getProData() {
+      getDetailProducts(this.queryId).then((res) => {
+        console.log(res, '=======res222777')
+        if (res.code == 200) {
+          this.productDetailList = res.rows;
+        }
       })
     },
     /** 打印按钮操作 */

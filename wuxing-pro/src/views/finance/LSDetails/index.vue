@@ -75,13 +75,14 @@
             <span v-if="scope.row.settleStatus === 1">待结算</span>
             <span v-else-if="scope.row.settleStatus === 2">已结算</span>
             <span v-else-if="scope.row.settleStatus === 3">结算中</span>
+
           </template>
         </el-table-column>
         <el-table-column label="结算件数" align="center" prop="settleQuantity" />
         <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="130" />
         <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="130" />
         <el-table-column label="结算时间" align="center" prop="settleDate" width="180" />
-        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" width="120" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
           </template>
@@ -197,6 +198,7 @@ export default {
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryForm.pageNum = 1;
+      this.getStatistics()
       this.getList();
     },
     /** 重置按钮操作 */
@@ -209,7 +211,13 @@ export default {
       // this.detailData = { ...row };
       // this.detailVisible = true;
       // this.getDetailData(row.id);
-      this.$router.push({ path: '/finance/finance/LSDetails/details' });
+
+      this.$router.push({
+        path: '/finance/finance/LSDetails/details',
+        query: {
+          id: row.id
+        }
+      });
     },
 
   }

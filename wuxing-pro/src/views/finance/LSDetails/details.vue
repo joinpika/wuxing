@@ -6,20 +6,20 @@
       <el-row>
         <div class="info-item">
           <span class="info-label">物流主体公司:</span>
-          <span class="info-value">{{ detailInfo.basicInfo.logisticsCompany }}</span>
+          <span class="info-value">{{ detailInfo.basicInfo.logisticsCompanyName }}</span>
         </div>
       </el-row>
       <el-row>
         <el-col :span="8">
-          <div >
-            <span class="info-label">合计:</span>
-            <span class="info-value">{{ detailInfo.basicInfo.totalAmount }}</span>
+          <div>
+            <span class="info-label">合计重量:</span>
+            <span class="info-value">{{ detailInfo.basicInfo.weight }}</span>
           </div>
         </el-col>
         <el-col :span="8">
-          <div >
+          <div>
             <span class="info-label">运费总金额:</span>
-            <span class="info-value">{{ detailInfo.basicInfo.totalFreightAmount }}</span>
+            <span class="info-value">{{ detailInfo.basicInfo.totalAmount }}</span>
           </div>
         </el-col>
       </el-row>
@@ -31,30 +31,33 @@
         <el-tab-pane label="产品明细" name="product">
           <el-button type="primary" size="mini" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 详细数据表格 -->
-          <el-table :data="detailInfo.detailList" border style="width: 100%" class="detail-table" show-summary :summary-method="getDetailSummaries">
+          <el-table :data="detailInfo.detailList" style="width: 100%" class="detail-table" show-summary
+            :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="50" align="center" />
-            <el-table-column label="发货单号" align="center" prop="salesOrderNumber" width="100" />
-            <el-table-column label="品种" align="center" prop="brand" width="80" />
-            <el-table-column label="库存材质" align="center" prop="vehicleNumber" width="100" />
-            <el-table-column label="合同材质" align="center" prop="plateNumber" width="100" />
-            <el-table-column label="钢厂" align="center" prop="material" width="80" />
-            <el-table-column label="仓库" align="center" prop="color" width="80" />
-            <el-table-column label="规格" align="center" prop="model" width="80" />
-            <el-table-column label="米数" align="center" prop="specification" width="80" />
-            <el-table-column label="结算件数" align="center" prop="businessWeight" width="100" />
-            <el-table-column label="结算重量/T" align="center" prop="businessQuantity" width="100" />
-            <el-table-column label="运费单价" align="center" prop="businessAmount" width="100" />
-            <el-table-column label="运费总金额" align="center" prop="freightAmount" width="100" />
-            <el-table-column label="结算时间" align="center" prop="deliveryTime" width="140" />
-            <el-table-column label="本方公司" align="center" prop="ourCompany" width="100" />
-            <el-table-column label="客户名称" align="center" prop="customerName" width="120" />
-            <el-table-column label="项目名称" align="center" prop="projectName" width="100" />
-            <el-table-column label="销售订单编号" align="center" prop="salesOrderNumber2" width="120" />
+            <el-table-column label="发货单号" align="center" prop="deliveryNo" width="200" :show-overflow-tooltip="true" />
+            <el-table-column label="品种" align="center" prop="productType" width="100" />
+            <el-table-column label="库存材质" align="center" prop="material" width="100" />
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" />
+            <el-table-column label="钢厂" align="center" prop="steelMill" width="100" />
+            <el-table-column label="仓库" align="center" prop="warehouse" width="100" />
+            <el-table-column label="规格" align="center" prop="specification" width="100" />
+            <el-table-column label="米数" align="center" prop="length" width="100" />
+            <el-table-column label="结算件数" align="center" prop="settleQuantity" width="100" />
+            <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="100" />
+            <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="100" />
+            <el-table-column label="运费总金额" align="center" prop="freightTotal" width="100" />
+            <el-table-column label="结算时间" align="center" prop="settleDate" width="140" />
+            <el-table-column label="本方公司" align="center" prop="deptName" width="160" :show-overflow-tooltip="true" />
+            <el-table-column label="客户名称" align="center" prop="customerName" width="120"
+              :show-overflow-tooltip="true" />
+            <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+            <el-table-column label="销售订单编号" align="center" prop="orderNo" fixed="right" width="200"
+              :show-overflow-tooltip="true" />
           </el-table>
         </el-tab-pane>
       </el-tabs>
     </div>
-<!-- 
+    <!-- 
     <div slot="footer" class="dialog-footer">
       <el-button @click="goBack">返回</el-button>
     </div> -->
@@ -62,6 +65,8 @@
 </template>
 
 <script>
+import { listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
+import { getFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   data() {
     return {
@@ -69,10 +74,12 @@ export default {
         basicInfo: {},
         detailList: [],
       },
+      queryId: Number(this.$route.query.id) || null,
       activeDetailTab: 'product',
     };
   },
   created() {
+    this.getDetailInfo()
     this.getDetailData();
   },
   methods: {
@@ -80,79 +87,27 @@ export default {
     handleExport() {
       this.$message.info('导出功能待开发');
     },
-    /** 获取详细数据 */
-    getDetailData(id) {
-      // 模拟详细数据
-      this.detailInfo = {
-        basicInfo: {
-          logisticsCompany: 'CXXXXXX司',
-          totalAmount: '900.00',
-          totalFreightAmount: '900,000.00',
-        },
-        detailList: [
-          {
-            id: 1,
-            salesOrderNumber: '8839992',
-            brand: '德龙',
-            vehicleNumber: '马钢6546C',
-            plateNumber: '马钢6546C',
-            material: '钢筋',
-            color: '金色',
-            model: 'φ22*9',
-            specification: '米',
-            businessWeight: '2',
-            businessQuantity: '220.00',
-            businessAmount: '100',
-            freightAmount: '122.000',
-            deliveryTime: '2025-08-10 1 2:00:00',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber2: '8839992',
-          },
-          {
-            id: 2,
-            salesOrderNumber: '8839992',
-            brand: '德龙',
-            vehicleNumber: '马钢6546C',
-            plateNumber: '马钢6546C',
-            material: '钢筋',
-            color: '金色',
-            model: 'φ22*9',
-            specification: '米',
-            businessWeight: '2',
-            businessQuantity: '220.00',
-            businessAmount: '100',
-            freightAmount: '122.000',
-            deliveryTime: '2025-08-10 1 2:00:00',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber2: '8839992',
-          },
-          {
-            id: 3,
-            salesOrderNumber: '8839992',
-            brand: '德龙',
-            vehicleNumber: '马钢6546C',
-            plateNumber: '马钢6546C',
-            material: '钢筋',
-            color: '金色',
-            model: 'φ22*9',
-            specification: '米',
-            businessWeight: '2',
-            businessQuantity: '220.00',
-            businessAmount: '166',
-            freightAmount: '122.000',
-            deliveryTime: '2025-08-10 1 2:00:00',
-            ourCompany: '青兴',
-            customerName: 'XX建设工程有限公司',
-            projectName: 'XXX',
-            salesOrderNumber2: '8839992',
-          },
-        ],
-      };
+    getDetailInfo() {
+      getFinanceLogisticsFeeSettle(this.queryId).then(res => {
+        console.log(res,'=======rekkkkk')
+        if (res.code == 200) {
+          this.detailInfo.basicInfo = res.data || {}
+        }
+      })
     },
+    /** 获取详细数据 */
+    getDetailData() {
+      let params = {
+        id: this.queryId
+      }
+      listDetailBySettleId(params).then(res => {
+        console.log(res, '========产品明细')
+        if (res.code == 200) {
+          this.detailInfo.detailList = res.rows
+        }
+      })
+    },
+
     /** 详情表格合计方法 */
     getDetailSummaries(param) {
       const { columns, data } = param;
@@ -236,7 +191,7 @@ export default {
 
 <style scoped>
 .section-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: bold;
   color: #333;
   margin-bottom: 10px;
@@ -250,6 +205,7 @@ export default {
   font-weight: bold;
   color: #333;
   font-size: 14px;
+  text-align: right;
 }
 
 .info-value {
@@ -284,6 +240,7 @@ export default {
   font-weight: bold;
   color: #409eff;
 }
+
 .dialog-footer {
   text-align: center;
   margin-top: 30px;

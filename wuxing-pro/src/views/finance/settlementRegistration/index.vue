@@ -13,37 +13,37 @@
         <el-col :span="8">
           <div class="stat-card">
             <div class="stat-title">待结算运费合计（元）</div>
-            <div class="stat-value">20493.03</div>
+            <div class="stat-value">{{ infoData.pendingTotalFreightAmount || 0 }}</div>
           </div>
         </el-col>
         <el-col :span="8">
           <div class="stat-card">
             <div class="stat-title">待结算运费产品重量合计（吨）</div>
-            <div class="stat-value">20493.03</div>
+            <div class="stat-value">{{ infoData.pendingTotalWeight || 0 }}</div>
           </div>
         </el-col>
         <el-col :span="8">
           <div class="stat-card">
             <div class="stat-title">已结算运费合计（元）</div>
-            <div class="stat-value">20493.03</div>
+            <div class="stat-value">{{ infoData.settledTotalFreightAmount || 0 }}</div>
           </div>
         </el-col>
       </el-row>
       <!-- 搜索表单 -->
-      <el-form :model="queryParams" ref="queryParams" size="small" :inline="true" v-show="showSearch"
+      <el-form :model="queryForm" ref="queryForm" size="small" :inline="true" v-show="showSearch"
         :label-width="labelWidth">
         <el-form-item label="物流公司主体:" prop="logisticsCompanyId">
-          <el-select v-model="queryParams.logisticsCompanyId" placeholder="请选择" class="form-input">
+          <el-select v-model="queryForm.logisticsCompanyId" placeholder="请选择" class="form-input" clearable>
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
         <!-- <el-form-item label="本方公司:" prop="deptId">
-          <el-select v-model="queryParams.deptId" placeholder="请选择" style="width: 100%" clearable>
+          <el-select v-model="queryForm.deptId" placeholder="请选择" style="width: 100%" clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item> -->
         <el-form-item label="物流运费结算单号:" prop="registrationNo">
-          <el-input v-model="queryParams.registrationNo" placeholder="请输入" clearable class="form-input" />
+          <el-input v-model="queryForm.registrationNo" placeholder="请输入" clearable class="form-input" />
         </el-form-item>
         <el-form-item label="发起时间:">
           <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="yyyy-MM-dd HH:mm:ss"
@@ -70,7 +70,7 @@
         <el-table-column label="物流运费结算单据" align="center" prop="registrationNo" width="200"
           :show-overflow-tooltip="true" />
         <el-table-column label="物流公司主体" align="center" prop="logisticsCompanyName" />
-        <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
+        <el-table-column label="运费总金额" align="center" prop="totalAmount" />
         <el-table-column label="审核状态" align="center" prop="registrationStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.registrationStatus === 0" class="info">未审核</span>
@@ -80,8 +80,8 @@
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
-        <el-table-column label="发起时间" align="center" prop="createdTime" />
-        <el-table-column label="发起人" align="center" prop="createdBy" />
+        <el-table-column label="发起时间" align="center" prop="createTime" />
+        <el-table-column label="发起人" align="center" prop="createByName" />
         <el-table-column label="操作" align="center" fixed="right" width="200" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" icon="el-icon-view" type="text" @click="handleViewDetail(scope.row)"
@@ -94,7 +94,7 @@
         </el-table-column>
       </el-table>
       <!-- 分页 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
         @pagination="getList" />
     </div>
 
@@ -153,6 +153,7 @@
 <script>
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import { getFinanceLogistics } from '@/api/bus/financeLogisticsFee.js'
 import { listFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
 export default {
   name: 'SettlementRegistration',
@@ -178,7 +179,7 @@ export default {
       logisticsOptions: [],
       companyOptions: [],
       // 查询参数
-      queryParams: {
+      queryForm: {
         pageNum: 1,
         pageSize: 10,
         logisticsCompanyId: null,
@@ -193,7 +194,6 @@ export default {
         settlementTimeRange: null,
         remark: '',
       },
-
       // 批量登记表单验证
       batchRules: {
         logisticsCompany: [{ required: true, message: '请选择物流公司主体', trigger: 'change' }],
@@ -201,14 +201,32 @@ export default {
         settlementTimeRange: [{ required: true, message: '请选择结算时间范围', trigger: 'change' }],
       },
       dateRangeTime: [],
+      infoData: {},
     };
   },
   created() {
     this.getList();
+    this.getStatistics()
     this.getLogistics()
     this.getCompanyList()
   },
   methods: {
+    getStatistics() {
+      let params = {
+        logisticsCompanyId: this.queryForm.logisticsCompanyId,
+        settleNo: this.queryForm.registrationNo,
+        beginTime: this.dateRangeTime?.[0],
+        endTime: this.dateRangeTime?.[1],
+        pageNum: this.queryForm.pageNum,
+        pageSize: this.queryForm.pageSize,
+      }
+      getFinanceLogistics(params).then(res => {
+        console.log(res, '========LS明细统计')
+        if (res.code == 200) {
+          this.infoData = res.data || {}
+        }
+      })
+    },
     getLogistics() {
       listBusLogisticsCompany().then(res => {
         console.log(res, '======res物流公司')
@@ -229,13 +247,13 @@ export default {
     getList() {
       this.loading = true;
       let params = {
-        pageNum: this.queryParams.pageNum,
-        pageSize: this.queryParams.pageSize,
-        logisticsCompanyId: this.queryParams.logisticsCompanyId,
-        registrationNo: this.queryParams.registrationNo,
+        pageNum: this.queryForm.pageNum,
+        pageSize: this.queryForm.pageSize,
+        logisticsCompanyId: this.queryForm.logisticsCompanyId,
+        registrationNo: this.queryForm.registrationNo,
         beginTime: this.dateRangeTime?.[0],
         endTime: this.dateRangeTime?.[1],
-        registrationStatus: this.queryParams.registrationStatus,
+        registrationStatus: this.queryForm.registrationStatus,
       }
       listFinanceLogisticsFeeSettle(params).then(res => {
         console.log(res, '========结算登记列表')
@@ -248,24 +266,26 @@ export default {
     handleTabClick(tab) {
       // 1-待审核 2-审核通过 3-审核驳回 
       if (tab.name === 'all') {
-        this.queryParams.registrationStatus = null
+        this.queryForm.registrationStatus = null
       } else if (tab.name === 'pending') {
-        this.queryParams.registrationStatus = 1
+        this.queryForm.registrationStatus = 1
       } else if (tab.name === 'completed') {
-        this.queryParams.registrationStatus = 2
+        this.queryForm.registrationStatus = 2
       } else if (tab.name === 'rejected') {
-        this.queryParams.registrationStatus = 3
+        this.queryForm.registrationStatus = 3
       }
       this.getList();
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
+      this.queryForm.pageNum = 1;
+      this.getStatistics()
       this.getList();
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryParams');
+      this.resetForm('queryForm');
+      this.dateRangeTime = []
       this.handleQuery();
     },
     /** 运费结算发起 */

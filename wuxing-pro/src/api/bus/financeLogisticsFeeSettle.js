@@ -52,3 +52,11 @@ export function unregisteredList(query) {
     params: query
   })
 }
+
+// 物流运费结算详情产品明细
+export function getDetailProducts(logisticsFeeId) {
+  return request({
+    url: '/bus/financeLogisticsFeeDetail/products/' + logisticsFeeId,
+    method: 'get',
+  })
+}
