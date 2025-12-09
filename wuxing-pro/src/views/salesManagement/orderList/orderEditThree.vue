@@ -1868,10 +1868,11 @@ export default {
           expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
         })) || null
       }
-      updateSalesOrder(params).then(res => {
+      return updateSalesOrder(params).then(res => {
         if (res.code === 200) {
           this.$message.success('订单主表更新成功')
         }
+        return res
       })
     },
     // 更新订单子表
@@ -1882,43 +1883,40 @@ export default {
         updateBy: this.id, // 更新人ID
         productId: item.productId, // 产品ID
         warehouseDeptId: item.deptId, // 仓库本方公司ID
-        // deptId: this.searchForm.ownCompanyId, // 本方公司ID
         steelMillId: item.steelMillId || null, // 钢厂ID（可选）
         warehouseId: item.warehouseId || null, // 仓库ID（可选）
-        // warehouse: item.warehouseName || '', // 仓库名称
-        // inventoryMaterial: item.material, // 库存材质
-        // contractMaterial: item.contractMaterial, // 合同材质（可编辑）
-        // availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
-        // availableWeight: item.weightAfter ?? 0, // 库存可用重量
         quantity: item.lockQuantityOn ?? 0, // 订单件数
         weight: item.pieceWeightOn ?? 0, // 订单重量
-        // salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
         salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
         amount: item.amount ?? 0 // 总价 = 重量 * 单价
-        // inventorySource: 1 // 1自有库存 2钢厂库存
       }))
 
-      updateBatchUpdate(details).then(res => {
+      return updateBatchUpdate(details).then(res => {
         if (res.code === 200) {
           this.$message.success('订单子表更新成功')
         }
+        return res
       })
     },
 
     // 确认下单
-    handleConfirmOrder() {
+    async handleConfirmOrder() {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
-      this.updateMain()
-      this.updateItem()
+      try {
+        await this.updateMain()
+        await this.updateItem()
 
-      // getProcesser(this.idOnly).then(res => {
-      //   if (res.code === 200) {
-      //     this.$message.success('销售订单已下单成功')
-      //     this.$router.push({ path: '/salesManagement/orderList' })
-      //   }
-      // })
+        // 3. 都成功后，再提交审批流
+        const res = await getProcesser(this.idOnly)
+        if (res.code === 200) {
+          this.$message.success('销售订单已下单成功')
+          this.$router.push({ path: '/salesManagement/orderList' })
+        }
+      } catch (e) {
+        this.$message.error(e.msg || '提交失败，请检查')
+      }
     }
   }
 }

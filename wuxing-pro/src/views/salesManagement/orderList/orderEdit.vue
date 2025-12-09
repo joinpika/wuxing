@@ -118,7 +118,7 @@
           />
         </el-form-item>
         <el-form-item label="订单备注：">
-          <el-input v-model="searchForm.orderNotes" disabled type="textarea" :rows="2" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.orderRemark" disabled type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="是否框架合同：">
           <el-radio-group
@@ -187,11 +187,7 @@
             <el-table-column prop="productType" label="品种" align="center" />
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" width="130px">
-              <template slot-scope="scope">
-                <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" />
-              </template>
-            </el-table-column>
+            <el-table-column prop="contractMaterial" label="合同材质" align="center" width="130px" />
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
@@ -213,7 +209,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center" width="130">
+            <el-table-column label="重量" align="center" width="150">
               <template slot-scope="scope">
                 <el-input
                   v-model.number="scope.row.pieceWeightOn"
@@ -221,9 +217,20 @@
                   placeholder="请输入重量"
                   @focus="clearZero(scope.row,'pieceWeightOn')"
                   @blur="fillZero(scope.row,'pieceWeightOn')"
+                  @input="validateWeight(scope.row)"
                 />
+                <!-- 实时提示 -->
+                <div
+                  v-if="scope.row.weightError"
+                  style="color:red;font-size:13px;line-height:1.3;margin-top: 2px;"
+                >
+                  不能小于已发货重量 {{ scope.row.deliveryedWeight || 0 }}
+                </div>
               </template>
+              <!-- @blur="validateWeight(scope.row)" -->
             </el-table-column>
+            <el-table-column prop="deliveryedWeight" label="已发货重量" width="120" align="center" />
+            <el-table-column prop="unDeliveredWeight" label="未发货重量" width="120" align="center" />
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <!-- 销售单价（可编辑） -->
             <el-table-column label="销售单价/元" width="120" align="center">
@@ -268,7 +275,7 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+                <el-button v-if="scope.row.deliveryedWeight ===0" size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -359,6 +366,16 @@
             <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
+          <div class="text-right mt-10">
+            <el-pagination
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              :page-size.sync="searchFormData.pageSize"
+              :current-page.sync="searchFormData.pageNum"
+              @size-change="handleSizeChangeOwn"
+              @current-change="handleCurrentChangeOwn"
+            />
+          </div>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
           <el-table :data="steelWareHouseList" style="width: 100%">
@@ -493,7 +510,7 @@
 <script>
 // import { v4 as uuidv4 } from 'uuid'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateBatchUpdate } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
@@ -543,7 +560,7 @@ export default {
         receiveAddress: '', // 收货地址
         receiveRegion: '', // 收货区域
         deliveryRequirements: '', // 发货要求
-        orderNotes: '', // 订单备注
+        orderRemark: '', // 订单备注
         isFrameContract: '', // 是否框架合同 1-是 0-否
         contractId: '', // 选择合同
         isInvoice: '', // 是否需要开票 1-是 0-否
@@ -597,7 +614,9 @@ export default {
         material: '', // 材质（对应模板 material）
         guige: '', // 规格（对应模板 guige）
         steelMillId: '', // 钢厂（对应模板 steelMillId）
-        warehouseId: '' // 仓库（对应模板 warehouseId）
+        warehouseId: '', // 仓库（对应模板 warehouseId）
+        pageNum: 1,
+        pageSize: 10
       },
       // 自有库存（用于“自有库存”表格）和已加入订单的数据（用于“新增库存物资信息”表格）
       ownInventory: [],
@@ -703,6 +722,26 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 实时校验
+    validateWeight(row) {
+      const input = Number(row.pieceWeightOn) || 0
+      const delivered = Number(row.deliveryedWeight) || 0
+      // 给个错误标记，用来显隐提示文字
+      row.weightError = input < delivered
+      // 可选：自动修正
+      // if (row.weightError) {
+      // row.pieceWeightOn = delivered
+      // row.weightError = false
+      // }
+    },
+    handleSizeChangeOwn(val) {
+      this.searchFormData.pageSize = val
+      this.getList()
+    },
+    handleCurrentChangeOwn(val) {
+      this.searchFormData.pageNum = val
+      this.getList()
+    },
     // 获取销售订单明细
     async getOrderDetail(id) {
       const params = { id: id }
@@ -769,8 +808,8 @@ export default {
           warehouseName: item.warehouse,
           quantityAfter: item.availableQuantity,
           weightAfter: item.availableWeight,
-          lockQuantityOn: item.lockQuantity, // 件数
-          pieceWeightOn: item.lockWeight, // 重量
+          lockQuantityOn: item.quantity, // 件数
+          pieceWeightOn: item.weight, // 重量
           totalPrice: item.salesReferencePrice,
           totalPriceChange: item.salesUnitPrice,
           purchaseCostPrice: item.purchaseUnitPrice,
@@ -804,7 +843,7 @@ export default {
         receiveAddress: data.shippingAddress || '',
         receiveRegion: data.receiveRegion || '',
         deliveryRequirements: data.deliveryRequirements || '',
-        orderNotes: data.orderNotes || '',
+        orderRemark: data.orderNotes || '',
         orderSerialNo: data.orderSerialNo || '',
         isFrameContract: String(data.isFrameworkContract || 0),
         isInvoice: String(data.needInvoice || 0),
@@ -991,6 +1030,21 @@ export default {
     fillZero(row, key) {
       if (row[key] === '' || row[key] == null) row[key] = 0
     },
+    // 验证重量不能小于已发货重量
+    // validateWeight(row) {
+    //   // 先补零
+    //   if (row.pieceWeightOn === '' || row.pieceWeightOn == null) {
+    //     row.pieceWeightOn = 0
+    //   }
+    //   const inputWeight = Number(row.pieceWeightOn) || 0
+    //   const deliveryedWeight = Number(row.deliveryedWeight) || 0
+
+    //   if (inputWeight < deliveryedWeight) {
+    //     this.$modal.msgWarning(`重量不能小于已发货重量${deliveryedWeight}`)
+    //     // this.$message.warning(`重量不能小于已发货重量${deliveryedWeight}`)
+    //     row.pieceWeightOn = deliveryedWeight
+    //   }
+    // },
     // 获取发货要求
     getSendQuirement() {
       const { customerId, projectId } = this.searchForm
@@ -1484,6 +1538,7 @@ export default {
             newRow.contractMaterial = newRow.material // 合同材质
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
+            newRow.deliveryedWeight = 0 // 已发货重量
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 
@@ -1822,28 +1877,91 @@ export default {
       this.confirmDialogVisible = false
       this.$message.info('已取消下单')
     },
+    // 更新订单主表
+    updateMain() {
+      // listSalesOrder//订单主表接口
+      const params = {
+        id: this.idOnly,
+        deptId: this.searchForm.ownCompanyId, // 本方公司ID
+        empId: this.searchForm.salesman, // 业务员ID
+        empName: this.salesmanNames, // 业务员
+        projectId: this.searchForm.projectId || null, // 项目ID（可选）
+        departmentId: this.searchForm.department || null, // 部门ID（可选）
+        customerId: this.searchForm.customerId, // 客户ID
+        orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
+        orderDate: this.searchForm.invoiceDate, // 开单日期
+        receiveRegion: this.searchForm.receiveRegion, // 收货区域
+        freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+        shippingAddress: this.searchForm.receiveAddress, // 收货地址
+        deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
+        orderNotes: this.searchForm.orderRemark, // 订单备注
+        isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
+        contractId: this.searchForm.contractId || null, // 合同ID（可选）
+        contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
+        needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
+        guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
+        guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
+        guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
+        delFlag: 0, // 删除标记：0正常 1删除
+        files: this.searchForm.fileContract.map(file => ({
+          fileId: file.uid || file.id, // 文件ID
+          fileName: file.name, // 文件名称
+          filePath: file, // 文件路径
+          fileSize: file.size || 0, // 文件大小 byte
+          attachmentType: file.attachmentType || 'other', // 附件类型
+          effectiveDate: new Date(), // 生效日期
+          expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
+        })) || null
+      }
+      return updateSalesOrder(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('订单主表更新成功')
+        }
+        return res
+      })
+    },
+    // 更新订单子表
+    updateItem() {
+      const details = this.addedItems.map(item => ({
+        id: item.id,
+        salesOrderId: this.idOnly, // 销售订单ID
+        updateBy: this.id, // 更新人ID
+        productId: item.productId, // 产品ID
+        warehouseDeptId: item.deptId, // 仓库本方公司ID
+        steelMillId: item.steelMillId || null, // 钢厂ID（可选）
+        warehouseId: item.warehouseId || null, // 仓库ID（可选）
+        quantity: item.lockQuantityOn ?? 0, // 订单件数
+        weight: item.pieceWeightOn ?? 0, // 订单重量
+        salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
+        amount: item.amount ?? 0 // 总价 = 重量 * 单价
+      }))
+
+      return updateBatchUpdate(details).then(res => {
+        if (res.code === 200) {
+          this.$message.success('订单子表更新成功')
+        }
+        return res
+      })
+    },
 
     // 确认下单
-    handleConfirmOrder() {
+    async handleConfirmOrder() {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
+      try {
+        await this.updateMain()
+        await this.updateItem()
 
-      const params = this.buildOrderBase()
-      // params.order.orderStatus = 1
-      // params.order.auditStatus = 1
-      addSalesOrder(params).then(res => {
+        // 3. 都成功后，再提交审批流
+        const res = await getProcesser(this.idOnly)
         if (res.code === 200) {
-          getProcesser(res.data).then(res => {
-            if (res.code === 200) {
-              this.$message.success('销售订单已下单成功')
-              this.$router.push({ path: '/salesManagement/orderList' })
-            }
-          })
-        } else {
-          this.$message.error('销售订单下单失败')
+          this.$message.success('销售订单已下单成功')
+          this.$router.push({ path: '/salesManagement/orderList' })
         }
-      })
+      } catch (e) {
+        this.$message.error(e.msg || '提交失败，请检查')
+      }
     }
   }
 }

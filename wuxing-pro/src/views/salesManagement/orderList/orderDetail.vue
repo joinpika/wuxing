@@ -644,7 +644,7 @@
       <el-button type="primary" @click="settleGo">结算</el-button>
       <el-button type="primary" @click="openGo">开票</el-button>
       <el-button v-if="type='second'" @click="orderEdit">订单编辑</el-button>
-      <el-button>项目编辑</el-button>
+      <el-button @click="projectEdit">项目编辑</el-button>
     </div>
 
     <!-- 新增合同 -->
@@ -714,6 +714,53 @@
         <el-button type="primary" @click="submitFormChange">确定</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="项目编辑" :visible.sync="projectDialogFirstVisible" width="30%">
+      <el-form :model="formDialog" label-width="80px">
+        <el-form-item label="项目名称" prop="projectName">
+          <!-- 只读输入框，点击触发弹窗 -->
+          <el-input v-model="formDialog.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogFirstVisible = false">返回</el-button>
+        <el-button type="primary" @click="handleConfirmOrder">提交审核</el-button>
+      </div>
+    </el-dialog>
+
+    <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
+      <el-form :model="projectForm" label-width="80px">
+        <el-form-item label="选择项目" prop="projectName">
+          <el-input
+            v-model="projectForm.projectName"
+            class="form-input"
+            placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch"
+          />
+        </el-form-item>
+      </el-form>
+      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+        <el-table-column type="selection" align="center" width="50" />
+        <el-table-column prop="projectName" label="项目名称" align="center" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+      </el-table>
+      <div class="text-right mt-10">
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="projectTotal"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChangePro"
+          @current-change="handleCurrentChangePro"
+        />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="projectDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmProject">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -736,6 +783,7 @@ import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
+import { listProjectLibrary } from '@/api/bus/projectLibrary'
 
 export default {
   components: {
@@ -743,6 +791,17 @@ export default {
   },
   data() {
     return {
+      projectTotal: 0,
+      projectForm: {
+        projectName: '',
+        pageNum: 1,
+        pageSize: 10
+      }, // 弹窗内搜索条件
+      projectList: [],
+      formDialog: {
+        projectName: '',
+        projectId: ''
+      },
       type: '',
       searchFormContract: {
         orderId: this.id,
@@ -869,7 +928,9 @@ export default {
       salespersonLateFee: [],
       customerLateFeeDetail: [],
       salespersonLateFeeDetail: [],
-      interest: []
+      interest: [],
+      projectDialogVisible: false,
+      projectDialogFirstVisible: false
     }
   },
 
@@ -880,6 +941,59 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    handleConfirmOrder() {
+      console.log('项目编辑 :>> ')
+    },
+    handleSizeChangePro(val) {
+      this.projectForm.pageSize = val
+      this.getProject()
+    },
+    handleCurrentChangePro(val) {
+      this.projectForm.pageNum = val
+      this.getProject()
+    },
+
+    // 点击“确定”把整条数据回填
+    confirmProject() {
+      const selected = this.$refs.projectTable.selection
+      if (!selected || selected.length === 0) {
+        this.$message.warning('请选择一条项目')
+        return
+      }
+      // 只取第一条（单选场景）
+      this.formDialog.projectName = selected[0].projectName
+      this.formDialog.projectId = selected[0].id
+      this.projectDialogVisible = false
+    },
+
+    handleSearch() {
+      this.projectForm.pageNum = 1
+      this.getProject()
+    },
+    // 项目编辑
+    projectEdit() {
+      this.projectDialogFirstVisible = true
+    },
+    // 打开项目选择弹窗
+    openProjectDialog() {
+      this.projectDialogVisible = true
+      this.getProject() // 拉最新数据
+    },
+    // 获取项目名称
+    getProject() {
+      // 这里可以添加搜索逻辑
+      listProjectLibrary(this.projectForm).then(res => {
+        if (res.code === 200) {
+          this.projectList = res.rows.map(item => ({
+            ...item,
+            projectMainEmp: item.projectMainEmp.replace(/[\[\]]/g, '') // 去掉中括号
+          }))
+          this.projectTotal = res.total
+        }
+      }).catch(error => {
+        console.error('获取项目列表失败:', error)
+      })
+    },
     // 查看详情
     handleView(type, row) {
       this.$router.push({
@@ -1680,5 +1794,7 @@ bars{
   min-width: 100px;
   padding: 12px 24px;
 }
-
+.dialog-footer {
+  text-align: center;
+}
 </style>
