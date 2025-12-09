@@ -260,12 +260,20 @@
               controls-position="right"
               size="small"
               @input="calculateTotalAmount(scope.row)"
+              @focus="clearZero(scope.row,'unitPrice')"
+              @blur="fillZero(scope.row,'unitPrice')"
             />
           </template>
         </el-table-column>
         <el-table-column label="入库总价" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.totalAmount" readonly size="small" />
+            <el-input
+              v-model="scope.row.totalAmount"
+              readonly
+              size="small"
+              @focus="clearZero(scope.row,'totalAmount')"
+              @blur="fillZero(scope.row,'totalAmount')"
+            />
             <!-- <el-input v-model="scope.row.totalAmount" size="small" /> -->
           </template>
         </el-table-column>
