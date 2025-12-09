@@ -35,6 +35,15 @@ export function updateSalesOrderItem(data) {
   })
 }
 
+// 批量修改销售订单明细
+export function updateBatchUpdate(data) {
+  return request({
+    url: '/bus/salesOrderItem/batchUpdate',
+    method: 'put',
+    data: data
+  })
+}
+
 // 删除销售订单明细
 export function delSalesOrderItem(id) {
   return request({

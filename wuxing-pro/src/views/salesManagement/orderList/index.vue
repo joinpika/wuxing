@@ -143,10 +143,10 @@
               type="text"
               @click="handleGenerateContract(scope.row)"
             >生成合同</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handlePurchase(scope.row)">转采购</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="sendGo(scope.row)">发货</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="settleGo(scope.row)">结算</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="openGo(scope.row)">开票</el-button>
+            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleToBuy(scope.row)">转采购</el-button>
+            <el-button v-if="scope.row.orderStatus === 2 && ifshow" type="text" @click="sendGo(scope.row)">发货</el-button>
+            <el-button v-if="scope.row.orderStatus === 2 && ifshow" type="text" @click="settleGo(scope.row)">结算</el-button>
+            <el-button v-if="scope.row.orderStatus === 2 && ifshow" type="text" @click="openGo(scope.row)">开票</el-button>
 
           </template>
         </el-table-column>
@@ -372,18 +372,56 @@
         <el-button @click="visible = false">关闭</el-button>
       </span>
     </el-dialog>
+
+    <el-dialog title="选择产品转采购申请" :visible.sync="dialogSaleOrderVisible" width="75%" :before-close="handleSaleOrderClose">
+      <el-table :data="saleOrderItems" style="width: 100%" border>
+
+        <el-table-column prop="productType" label="品种" align="center" />
+        <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="length" label="米数" align="center" />
+        <el-table-column prop="steelMill" label="钢厂" align="center" />
+        <el-table-column prop="warehouse" label="仓库" align="center" />
+        <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
+        <el-table-column prop="quantity" label="件数" width="120" align="center" />
+        <el-table-column prop="weight" label="重量" width="120" align="center" />
+        <!-- 件数（可编辑） -->
+        <el-table-column label="需采购件数" align="center" width="140px">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" />
+          </template>
+        </el-table-column>
+        <!-- 重量（可编辑） -->
+        <el-table-column label="需采购重量" align="center" width="140px">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.lockWeight" type="number" placeholder="请输入重量" />
+          </template>
+        </el-table-column>
+
+      </el-table>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="dialogSaleOrderVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitFormChange">确定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listSalesOrder, updateSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+
 export default {
   name: '',
   data() {
     return {
+      ifshow: true,
+      saleOrderItems: [],
+      dialogSaleOrderVisible: false,
       selectedRows: [], // 当前勾选的行
       // 当前激活的tab
       activeTab: 'all',
@@ -531,6 +569,67 @@ export default {
     }
   },
   methods: {
+    // 获取销售订单子表明细
+    getOrderItems(params) {
+      // 处理返回的数据
+      return listSalesOrderPrice(params).then(res => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
+    // 销售转采购
+    submitFormChange() {
+      this.dialogVisible = false
+      const params = this.saleOrderItems.map(item => {
+        return {
+          productId: item.productId, // 产品ID
+          salesOrderId: item.salesOrderId, // 订单ID
+          steelMillId: item.steelMillId, // 钢厂id
+          needPurchaseQuantity: item.lockQuantity, // 需采购件数
+          needPurchaseWeight: item.lockWeight, // 需采购重量
+          customerId: item.customerId, // 客户id
+          purchaseUnitPrice: item.purchaseUnitPrice // 采购单价
+        }
+      })
+      saleChangePurchase(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('转采购成功')
+          this.$router.push({ path: '/procurement/procurement/apply' })
+        } else {
+          this.$message.error(res.message)
+        }
+      })
+    },
+    // 转采购
+    async handleToBuy(row) {
+      const paramsOrder = {
+        orderId: row.id, // id
+        customerId: row.customerId, // 客户id
+        receiveRegion: row.receiveRegion// 收货区域
+      }
+      const datas = await this.getOrderItems(paramsOrder)
+
+      const result = []
+      datas.forEach((item, index) => {
+        const object = {
+          ...item,
+          index: index + 1 // 序号
+        }
+        result.push(object)
+      })
+      this.saleOrderItems = result.map(res => ({
+        ...res, // 先完整复制
+        lockQuantity: res.quantity, // 需采购件数默认=件数
+        lockWeight: res.weight, // 需采购重量默认=重量
+        customerId: row.customerId // 客户id
+      }))
+      /* 2. 打开弹窗 */
+      this.dialogSaleOrderVisible = true
+    },
+    handleSaleOrderClose() {
+      this.dialogSaleOrderVisible = false
+    },
     // 开票跳转
     openGo(row) {
       this.$router.push({
