@@ -113,7 +113,7 @@
           />
         </el-form-item>
         <el-form-item label="订单备注：">
-          <el-input v-model="searchForm.orderNotes" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="是否框架合同：">
           <el-radio-group
@@ -543,7 +543,7 @@ export default {
         receiveAddress: '', // 收货地址
         receiveRegion: '', // 收货区域
         deliveryRequirements: '', // 发货要求
-        orderNotes: '', // 订单备注
+        orderRemark: '', // 订单备注
         isFrameContract: '', // 是否框架合同 1-是 0-否
         contractId: '', // 选择合同
         isInvoice: '', // 是否需要开票 1-是 0-否
@@ -779,8 +779,8 @@ export default {
           warehouseName: item.warehouse,
           quantityAfter: item.availableQuantity,
           weightAfter: item.availableWeight,
-          lockQuantityOn: item.lockQuantity, // 件数
-          pieceWeightOn: item.lockWeight, // 重量
+          lockQuantityOn: item.quantity, // 件数
+          pieceWeightOn: item.weight, // 重量
           totalPrice: item.salesReferencePrice,
           totalPriceChange: item.salesUnitPrice,
           purchaseCostPrice: item.purchaseUnitPrice,
@@ -814,7 +814,7 @@ export default {
         receiveAddress: data.shippingAddress || '',
         receiveRegion: data.receiveRegion || '',
         deliveryRequirements: data.deliveryRequirements || '',
-        orderNotes: data.orderNotes || '',
+        orderRemark: data.orderNotes || '',
         orderSerialNo: data.orderSerialNo || '',
         isFrameContract: String(data.isFrameworkContract || 0),
         isInvoice: String(data.needInvoice || 0),
@@ -1912,20 +1912,12 @@ export default {
       // 这里可以添加下单逻辑
       this.updateMain()
       this.updateItem()
-      // const params = this.buildOrderBase()
-      // params.order.orderStatus = 1
-      // params.order.auditStatus = 1
-      // addSalesOrder(params).then(res => {
-      // if (res.code === 200) {
-      //   getProcesser(res.data).then(res => {
-      //     if (res.code === 200) {
-      //       this.$message.success('销售订单已下单成功')
-      //       this.$router.push({ path: '/salesManagement/orderList' })
-      //     }
-      //   })
-      // } else {
-      //   this.$message.error('销售订单下单失败')
-      // }
+
+      // getProcesser(this.idOnly).then(res => {
+      //   if (res.code === 200) {
+      //     this.$message.success('销售订单已下单成功')
+      //     this.$router.push({ path: '/salesManagement/orderList' })
+      //   }
       // })
     }
   }
