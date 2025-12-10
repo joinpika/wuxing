@@ -15,8 +15,7 @@
         </el-form-item>
         <el-form-item label="客户名称：" prop="customerId">
           <el-select v-model="queryParams.customerId" class="form-input" placeholder="请选择" clearable filterable>
-            <el-option v-for="item in clientOptions" :key="item.id" :label="item.customerName" :value="item.id" />label"
-            />
+            <el-option v-for="item in clientOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">

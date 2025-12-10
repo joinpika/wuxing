@@ -52,3 +52,21 @@ export function salesmanRegistDetail(query) {
     params: query
   })
 }
+
+// 业务提成登记前期推送
+export function salesmanRegistDetailPush(data) {
+  return request({
+    url: '/bus/salesmanCommissionRegistDetail/push/early',
+    method: 'post',
+    data: data
+  })
+}
+
+// 业务提成登记后期推送
+export function salesmanRegistDetailPushLate(data) {
+  return request({
+    url: '/bus/salesmanCommissionRegistDetail/push/late',
+    method: 'post',
+    data: data
+  })
+}

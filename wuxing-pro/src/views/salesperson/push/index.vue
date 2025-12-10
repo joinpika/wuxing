@@ -14,8 +14,8 @@
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="月份" prop="ownDate">
-          <el-date-picker v-model="queryParams.ownDate" type="month" placeholder="请选择" value-format="yyyy-MM"
+        <el-form-item label="月份" prop="registrationMonth">
+          <el-date-picker v-model="queryParams.registrationMonth" type="month" placeholder="请选择" value-format="yyyy-MM"
             class="form-input" clearable />
         </el-form-item>
         <el-form-item label="前期提成是否推送" prop="earlyPush">
@@ -51,8 +51,9 @@
     <div class="form-table">
       <el-table v-loading="loading" :data="tableData" style="width: 100%" :scroll="{ x: 2000 }"
         @selection-change="handleSelectionChange">
-        <el-table-column label="月份" align="center" prop="month" width="100" fixed="left" />
-        <el-table-column label="业务员姓名" align="center" prop="salespersonName" width="120" fixed="left" />
+        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column label="月份" align="center" prop="month" width="100" />
+        <el-table-column label="业务员姓名" align="center" prop="salespersonName" width="120" />
         <el-table-column label="滞纳金和其他扣款" align="center" prop="lateFeeAndDeduction" width="150">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.lateFeeAndDeduction) }}</span>
@@ -137,7 +138,7 @@
 <script>
 import { listSalesmanByName } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-import { salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
+import { salesmanRegistDetail, salesmanRegistDetailPush, salesmanRegistDetailPushLate } from "@/api/bus/salesmanCommissionRegistDetail.js";
 
 export default {
   name: "Push",
@@ -165,11 +166,12 @@ export default {
         pageSize: 10,
         salesmanId: null,
         projectId: null,
-        ownDate: '',
+        registrationMonth: this.$moment().format('YYYY-MM'),   // 当前月
         earlyPush: null,
         latePush: null,
       },
       selectList: [],
+      queryId: this.$route.query.id,  // 
     };
   },
   created() {
@@ -181,83 +183,14 @@ export default {
     /** 查询推送列表 */
     getList() {
       // this.loading = true;
-      // 模拟数据，实际项目中需要调用API
-      // setTimeout(() => {
-      //   this.tableData = [
-      //     {
-      //       id: 1,
-      //       month: "2024-01",
-      //       salespersonName: "张三",
-      //       lateFeeAndDeduction: 500.0,
-      //       company: "本公司",
-      //       project: "项目A",
-      //       deliveryQuantity: 1000,
-      //       preCommissionPrice: 10.0,
-      //       preAmount: 10000.0,
-      //       totalAmount: 15000.0,
-      //       prePushStatus: "pushed",
-      //       postCommissionPrice: 5.0,
-      //       postAmount: 5000.0,
-      //       postPushStatus: "not_pushed",
-      //       preConfirmStatus: "confirmed",
-      //       postConfirmStatus: "not_confirmed",
-      //     },
-      //     {
-      //       id: 2,
-      //       month: "2024-01",
-      //       salespersonName: "李四",
-      //       lateFeeAndDeduction: 300.0,
-      //       company: "本公司",
-      //       project: "项目B",
-      //       deliveryQuantity: 800,
-      //       preCommissionPrice: 8.0,
-      //       preAmount: 6400.0,
-      //       totalAmount: 9600.0,
-      //       prePushStatus: "pushed",
-      //       postCommissionPrice: 4.0,
-      //       postAmount: 3200.0,
-      //       postPushStatus: "pushed",
-      //       preConfirmStatus: "confirmed",
-      //       postConfirmStatus: "confirmed",
-      //     },
-      //     {
-      //       id: 3,
-      //       month: "2024-02",
-      //       salespersonName: "王五",
-      //       lateFeeAndDeduction: 200.0,
-      //       company: "本公司",
-      //       project: "项目A",
-      //       deliveryQuantity: 1200,
-      //       preCommissionPrice: 12.0,
-      //       preAmount: 14400.0,
-      //       totalAmount: 21600.0,
-      //       prePushStatus: "not_pushed",
-      //       postCommissionPrice: 6.0,
-      //       postAmount: 7200.0,
-      //       postPushStatus: "not_pushed",
-      //       preConfirmStatus: "not_confirmed",
-      //       postConfirmStatus: "not_confirmed",
-      //     },
-      //   ];
-      //   this.total = this.tableData.length;
-      //   this.loading = false;
-      // }, 500);
       salesmanRegistDetail(this.queryParams).then(res => {
         console.log(res, '========查询推送结果')
-        //   if (res.code == 200) {
-        //     this.tableData = res.data || [];
-        //     this.total = this.tableData.length;
-        //     this.loading = false;
-        //   } else {
-        //     this.tableData = [];
-        //     this.total = 0;
-        //     this.loading = false;
-        //   }
-        // }).catch(error => {
-        //   this.tableData = [];
-        //   this.total = 0;
-        //   this.loading = false;
-      });
+        if (res.code == 200) {
+          this.tableData = res.data || [];
+          this.total = this.tableData.length;
+          this.loading = false;
+        }
+      })
     },
     handlePrePush(row) {
       if (!this.selectList.length) {
@@ -267,6 +200,20 @@ export default {
         })
         return
       }
+      let params = {
+        registrationMonth: this.queryParams.registrationMonth,
+        salesmanId: this.selectList[0].salesmanId,
+      }
+      salesmanRegistDetailPush(params).then(res => {
+        console.log(res, '========前期提成推送结果')
+        if (res.code == 200) {
+          this.$message({
+            message: '前期提成推送成功',
+            type: 'success'
+          })
+          this.getList();
+        }
+      })
     },
     handlePostPush(row) {
       if (!this.selectList.length) {
@@ -276,7 +223,20 @@ export default {
         })
         return
       }
-
+      let params = {
+        registrationMonth: this.queryParams.registrationMonth,
+        salesmanId: this.selectList[0].salesmanId,
+      }
+      salesmanRegistDetailPushLate(params).then(res => {
+        console.log(res, '========后期提成推送结果')
+        if (res.code == 200) {
+          this.$message({
+            message: '后期提成推送成功',
+            type: 'success'
+          })
+          this.getList();
+        }
+      })
     },
     handleSelectionChange(selection) {
       this.selectList = selection

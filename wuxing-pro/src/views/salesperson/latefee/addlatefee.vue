@@ -143,7 +143,7 @@
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerAll, listOurCompanyAll, listSalesmanByName } from '@/api/bus/index.js'
 import { listLateFeeDetail, addSalesmanLateFee, approveSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
-
+import { listSalesmanLateFeeDetail } from "@/api/bus/salesmanLateFeeDetail.js";
 export default {
   name: "AddLatefeeDialog",
   components: {
@@ -165,6 +165,10 @@ export default {
         remarks: '',
         otherFee: null,
         fileUrls: [],
+      },
+      page: {
+        pageNum: 1,
+        pageSize: 10,
       },
       loadingUser: false,
       rules: {
@@ -248,20 +252,35 @@ export default {
       })
     },
     getLatefeeDetail() {
-      let params = {
-        salesmanId: this.form.salesmanId,
-        deptId: this.form.deptId,
-        customerId: this.form.companyId,
-      }
-      console.log(params, '========查询参数')
-      listLateFeeDetail(params).then(res => {
-        console.log(res, '========滞纳金明细')
-        if (res.code == 200) {
-          this.detailList = res.data
-          // 获取明细后重新计算滞纳金总额
-          this.calculateTotalLateFee()
+      if (this.isType === 'check') {
+        let params = {
+          lateFeeId: this.isRowData.id,
+          pageNum: this.page.pageNum,
+          pageSize: this.page.pageSize,
         }
-      })
+        listSalesmanLateFeeDetail(params).then(res => {
+          console.log(res, '========查看滞纳金明细')
+          if (res.code == 200) {
+            this.detailList = res.data
+            // 获取明细后重新计算滞纳金总额
+            this.calculateTotalLateFee()
+          }
+        })
+      } else { // 新增
+        let params = {
+          salesmanId: this.form.salesmanId,
+          deptId: this.form.deptId,
+          customerId: this.form.companyId,
+        }
+        listLateFeeDetail(params).then(res => {
+          console.log(res, '========新增滞纳金明细')
+          if (res.code == 200) {
+            this.detailList = res.data
+            // 获取明细后重新计算滞纳金总额
+            this.calculateTotalLateFee()
+          }
+        })
+      }
     },
     remoteUser(query) {
       // 如果查询条件为空，清空选项
@@ -305,6 +324,10 @@ export default {
       this.$refs.form.resetFields();
     },
     handleSubmit() {
+      if (!this.detailList.length) {
+        this.$message.error('请添加滞纳金明细')
+        return
+      }
       this.$refs.form.validate((valid) => {
         if (valid) {
           let params = {
