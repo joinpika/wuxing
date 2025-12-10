@@ -1426,8 +1426,8 @@ export default {
 
       // 构造新增/草稿 参数
       const params = this.buildOrderBase()
-      // params.order.orderStatus = 0
-      // params.order.auditStatus = 0
+      params.order.orderStatus = 0
+      params.order.auditStatus = 0
       addSalesOrder(params).then(res => {
         if (res.code === 200) {
           this.$message.success('销售订单草稿保存成功')
@@ -1572,8 +1572,8 @@ export default {
       // 这里可以添加下单逻辑
 
       const params = this.buildOrderBase()
-      // params.order.orderStatus = 1
-      // params.order.auditStatus = 1
+      params.order.orderStatus = 1
+      params.order.auditStatus = 1
       addSalesOrder(params).then(res => {
         if (res.code === 200) {
           getProcesser(res.data).then(res => {

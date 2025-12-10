@@ -17,6 +17,14 @@ export function getContractTemplate(id) {
   })
 }
 
+// 根据客户id，查询通用合同 和 专属合同
+export function getContractTemplateQuery(customerId) {
+  return request({
+    url: '/bus/contractTemplate/query/' + customerId,
+    method: 'get'
+  })
+}
+
 // 新增合同模板
 export function addContractTemplate(data) {
   return request({

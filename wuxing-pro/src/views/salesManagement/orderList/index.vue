@@ -139,14 +139,28 @@
             <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
 
             <el-button
-              v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2"
+              v-if="scope.row.isFrameworkContract === 0 && scope.row.auditStatus === 2"
               type="text"
               @click="handleGenerateContract(scope.row)"
             >生成合同</el-button>
             <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleToBuy(scope.row)">转采购</el-button>
-            <el-button v-if="scope.row.orderStatus === 2 && ifshow" type="text" @click="sendGo(scope.row)">发货</el-button>
-            <el-button v-if="scope.row.orderStatus === 2 && ifshow" type="text" @click="settleGo(scope.row)">结算</el-button>
-            <el-button v-if="scope.row.orderStatus === 2 && ifshow" type="text" @click="openGo(scope.row)">开票</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 2 &&
+                scope.row.deliveryWeight < scope.row.totalOrderWeight"
+              type="text"
+              @click="sendGo(scope.row)"
+            >发货</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 2 &&
+                Number(scope.row.deliveryWeight || 0) < Number(scope.row.totalOrderWeight || 0)"
+              @click="settleGo(scope.row)"
+            >结算</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 2 &&
+                Number(scope.row.deliveryWeight || 0) < Number(scope.row.totalOrderWeight || 0)"
+              type="text"
+              @click="openGo(scope.row)"
+            >开票</el-button>
 
           </template>
         </el-table-column>
@@ -338,34 +352,52 @@
     <el-dialog
       title="生成合同"
       :visible.sync="visible"
-      width="700px"
+      width="800px"
     >
       <!-- 基础合同模板 -->
       <div class="section">
         <div class="section-title">基础合同模板</div>
-        <el-table :data="baseList" size="mini" border>
-          <el-table-column prop="name" label="模板名称" />
-          <el-table-column label="操作" width="160" align="center">
-            <template slot-scope="scope">
-              <el-button size="mini" @click="onPreview(scope.row.id)">预览</el-button>
-              <el-button type="primary" size="mini" @click="onUse(scope.row.id)">使用</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+        <div class="picAll">
+          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
       </div>
 
       <!-- 特定合同模板 -->
       <div class="section">
         <div class="section-title">特定合同模板</div>
-        <el-table :data="specialList" size="mini" border>
-          <el-table-column prop="name" label="模板名称" />
-          <el-table-column label="操作" width="160" align="center">
-            <template slot-scope="scope">
-              <el-button size="mini" @click="onPreview(scope.row.id)">预览</el-button>
-              <el-button type="primary" size="mini" @click="onUse(scope.row.id)">使用</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+        <div class="picAll">
+          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
       </div>
 
       <span slot="footer" class="dialog-footer">
@@ -409,6 +441,8 @@
 
 <script>
 import { saleChangePurchase } from '@/api/bus/purchase.js'
+import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
+import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 import { listSalesOrder, updateSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index'
@@ -419,7 +453,7 @@ export default {
   name: '',
   data() {
     return {
-      ifshow: true,
+      // ifshow: true,
       saleOrderItems: [],
       dialogSaleOrderVisible: false,
       selectedRows: [], // 当前勾选的行
@@ -522,10 +556,19 @@ export default {
       },
       projectOptions: [],
       loading: false,
+      templateList: [],
+      specialList: [],
       type: ''
     }
   },
   computed: {
+    // 是否显示整批发货/结算/开票按钮
+    ifshow() {
+      return this.tableData.some(row =>
+        row.auditStatus === 2 && // 已审核
+      Number(row.deliveryWeight || 0) < Number(row.totalOrderWeight || 0)
+      )
+    },
     // 能否做“订单完结”
     allowFinish() {
       return (
@@ -569,6 +612,30 @@ export default {
     }
   },
   methods: {
+
+    // 获取合同模板
+    getTemplateQuery(customerId) {
+      getContractTemplateQuery(customerId).then(res => {
+        console.log('res', res)
+        if (res.code === 200) {
+          const list = res.rows.map(item => ({ ...item, hover: false }))
+          this.templateList = list.filter(item => item.templateType === 1)
+          this.specialList = list.filter(item => item.templateType === 2)
+        }
+      })
+    },
+    // 获取合同模板
+    getTemplate() {
+      listContractTemplate().then(res => {
+        if (res.code === 200) {
+          this.templateList = res.rows.map(item => ({
+            ...item,
+            hover: false
+          }))
+          console.log('this.templateList', this.templateList)
+        }
+      })
+    },
     // 获取销售订单子表明细
     getOrderItems(params) {
       // 处理返回的数据
@@ -851,6 +918,7 @@ export default {
     },
     // 打开生成合同弹框
     handleGenerateContract(row) {
+      this.getTemplateQuery(row.customerId)
       this.visible = true
     },
     // 打开项目选择弹窗
@@ -975,7 +1043,15 @@ export default {
       this.dialogVisible = true
     },
     handlePreview(row) {
-      this.$message.info('预览功能待实现')
+      console.log('预览', row)
+      const filePath = row.filePath || ''
+      if (!filePath) {
+        this.$message.warning('该模板没有文件路径')
+        return
+      }
+      // 直接打开：浏览器自动处理 pdf、图片、office 等
+      const url = filePath.startsWith('http') ? filePath : window.location.origin + filePath
+      window.open(url, '_blank')
     },
     handleDownload(row) {
       this.$message.info('下载模板功能待实现')
@@ -1113,5 +1189,60 @@ export default {
 
 .form-input {
   width: 220px;
+}
+.picAll{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 20px;
+  justify-content: space-between;
+  margin: 20px 15px 0 15px;
+}
+.tem-pic{
+  /* width: 128px;
+  height: 163px; */
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* margin-bottom: 10px; */
+   /* border-radius: 4px; */
+}
+.tem-item {
+  width: 120px;     /* 固定宽度，不放大不缩小 */
+  text-align: center;
+  overflow: hidden;
+}
+
+.img-box {
+ position: relative;
+  width: 120px;
+  aspect-ratio: 120 / 139;       /* 固定宽度，不放大不缩小 */
+  margin: 0 auto;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.mask {
+  position: absolute;
+  inset: 0;                  /* 上下左右 0，铺满容器 */
+  background: rgba(0,0,0,.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+/* 让两个按钮同宽，看起来绝对居中 */
+.mask .el-button {
+  width: 60px;      /* 统一宽度，可按需调 */
+  margin: 0;        /* 去掉按钮默认外边距 */
+}
+.title {
+  margin-top: 8px;   /* 与图片留点间距 */
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

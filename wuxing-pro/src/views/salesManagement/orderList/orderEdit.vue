@@ -743,7 +743,6 @@ export default {
     // 对比数据变化
     trackDataChanges() {
       // 清空临时存储
-      // 清空临时存储
       this.updateSet.clear()
       this.addSet.clear()
       this.deleteSet.clear()
@@ -1986,20 +1985,61 @@ export default {
       const paramsEdit = {
         'updateList': this.updateList.map(item => ({
           ...item,
-          'salesOrderId': this.idOnly
+          salesOrderId: this.idOnly,
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? 0 // 销售单价（手工改）
+
         })),
         'addList': this.addList.map(item => ({
           ...item,
-          'salesOrderId': this.idOnly,
+          salesOrderId: this.idOnly,
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
           id: null
         })),
         'deleteList': this.deleteList.map(item => ({
           ...item,
-          'salesOrderId': this.idOnly
+          salesOrderId: this.idOnly,
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? 0 // 销售单价（手工改）
         })),
         'updatePriceList': this.updatePriceList.map(item => ({
           ...item,
-          'salesOrderId': this.idOnly
+          salesOrderId: this.idOnly,
+          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          deptId: this.searchForm.ownCompanyId, // 本方公司ID
+          warehouse: item.warehouseName || '', // 仓库名称
+          inventoryMaterial: item.material, // 库存材质
+          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
+          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
+          salesUnitPrice: item.totalPriceChange ?? 0 // 销售单价（手工改）
         }))
       }
       console.log('提交参数:', paramsEdit)
