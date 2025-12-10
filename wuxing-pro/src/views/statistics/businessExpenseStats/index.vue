@@ -9,24 +9,50 @@
       label-width="68px"
     >
       <el-form-item label="项目名称" prop="projectName">
-        <el-input
-          v-model="queryParams.productName"
-          placeholder="请输入项目名称"
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select
+          v-model="queryParams.projectName"
+          placeholder="请选择项目名称"
+          clearable
+          filterable
+        >
+          <el-option
+            v-for="item in projectOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+            style="max-width: 250px"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="业务员" prop="salesperson">
-        <el-select v-model="queryParams.salesperson" placeholder="请选择业务员">
-          <el-option label="1号" value="one" />
-          <el-option label="2号" value="two" />
+        <el-select
+          v-model="queryParams.salesperson"
+          placeholder="请选择业务员"
+          clearable
+          style="width: 200px"
+        >
+          <el-option
+            v-for="item in salespersonOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.userId"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="公司" prop="company">
-        <el-input
-          v-model="queryParams.brand"
-          placeholder="请输入公司"
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select
+          v-model="queryParams.company"
+          placeholder="请选择公司"
+          clearable
+          style="width: 200px"
+        >
+          <el-option
+            v-for="item in companyOptions"
+            :key="item.deptId"
+            :label="item.deptName"
+            :value="item.deptId"
+          />
+        </el-select>
       </el-form-item>
 
       <el-form-item>
@@ -114,6 +140,8 @@
 
 <script>
 // import { listBusinessExpen } from '@/api/statistics/businessExpen'
+import { listProjectAll, listOurCompanyAll } from "@/api/bus/index.js";
+import { listUser } from "@/api/system/user.js";
 export default {
   // 业务费统计
   name: "BusinessExpenseStats",
@@ -129,6 +157,12 @@ export default {
       },
       // 日期范围
       dateRange: [],
+      // 项目选项
+      projectOptions: [],
+      // 业务员选项
+      salespersonOptions: [],
+      // 公司选项
+      companyOptions: [],
       // 客户结算开票表格数据
       businessList: [
         {
@@ -147,6 +181,9 @@ export default {
   },
   created() {
     // this.getList()
+    this.getProjectOptions();
+    this.getSalespersonOptions();
+    this.getCompanyOptions();
   },
   mounted() {},
   methods: {
@@ -178,6 +215,68 @@ export default {
         },
         `post_${new Date().getTime()}.xlsx`
       );
+    },
+    /** 获取项目选项 */
+    getProjectOptions() {
+      listProjectAll()
+        .then((response) => {
+          this.projectOptions = response.rows.map((item) => ({
+            label: item.projectName,
+            value: item.id,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取项目列表失败:", error);
+          // 备用模拟数据
+          this.projectOptions = [];
+        });
+    },
+
+    /** 获取业务员选项 */
+    getSalespersonOptions() {
+      this.loading = true;
+      listUser({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            this.salespersonOptions = response.rows.map((user) => ({
+              userId: user.userId,
+              nickName: user.nickName,
+            }));
+          }
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取用户列表失败:", error);
+          this.loading = false;
+          // 模拟数据，用于测试
+          this.salespersonOptions = [
+            { userId: 1, nickName: "张三" },
+            { userId: 2, nickName: "李四" },
+            { userId: 3, nickName: "王五" },
+            { userId: 4, nickName: "赵六" },
+          ];
+        });
+    },
+
+    /** 获取公司选项 */
+    getCompanyOptions() {
+      this.loading = true;
+      listOurCompanyAll()
+        .then((response) => {
+          if (response.code === 200) {
+            this.companyOptions = response.data;
+          }
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取公司列表失败:", error);
+          this.loading = false;
+          // 模拟数据，用于测试
+          this.companyOptions = [];
+        });
     },
   },
 };

@@ -1,21 +1,42 @@
 <template>
   <div class="app-container">
     <!-- 搜索区域 -->
-    <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
-
+    <el-form
+      ref="queryForm"
+      :inline="true"
+      :model="queryParams"
+      size="small"
+      label-width="68px"
+    >
       <el-form-item label="本方公司" prop="company">
-        <el-input
+        <el-select
           v-model="queryParams.company"
-          placeholder="请输入本方公司"
-          @keyup.enter.native="handleQuery"
-        />
+          placeholder="请选择本方公司"
+          clearable
+          filterable
+        >
+          <el-option
+            v-for="item in companyOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="客户名称" prop="client">
-        <el-input
+        <el-select
           v-model="queryParams.client"
-          placeholder="请输入客户名称"
-          @keyup.enter.native="handleQuery"
-        />
+          placeholder="请选择客户名称"
+          clearable
+          filterable
+        >
+          <el-option
+            v-for="item in clientOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="时间段">
         <el-date-picker
@@ -29,8 +50,16 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -43,104 +72,213 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-        >导出</el-button>
+          >导出</el-button
+        >
       </el-col>
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
     <el-table
-
       :data="receiptList"
       border
       show-summary
       :span-method="objectSpanMethod"
       style="width: 100%"
     >
-      <el-table-column align="center" prop="ourCompany" label="本方公司" width="180" />
-      <el-table-column align="center" prop="customerName" label="客户名称" width="180" />
-      <el-table-column align="center" prop="receivedAmount" label="已收金额" />
-      <el-table-column align="center" prop="settlementAmount" label="结算金额" />
-      <el-table-column align="center" prop="acceptanceDiscount" label="承兑贴息" />
-      <el-table-column align="center" prop="rebate" label="返利" />
-      <el-table-column align="center" prop="lateFee" label="滞纳金" />
-      <el-table-column align="center" prop="receivableAmount" label="应收金额" />
-      <el-table-column align="center" prop="invoiced" label="已开票" />
-      <el-table-column align="center" prop="uninvoiced" label="未开票" />
-      <el-table-column align="center" prop="externalAccountBalance" label="外账核对余额" fixed="right" width="180" />
+      <el-table-column
+        align="center"
+        prop="deptName"
+        label="本方公司"
+        width="180"
+      />
+      <el-table-column
+        align="center"
+        prop="customerName"
+        label="客户名称"
+        width="180"
+      />
+      <el-table-column align="center" prop="receiveAmount" label="已收金额" />
+      <el-table-column align="center" prop="settleAmount" label="结算金额" />
+      <el-table-column
+        align="center"
+        prop="acceptanceDiscountAmount"
+        label="承兑贴息"
+      />
+      <el-table-column align="center" prop="rebateAmount" label="返利" />
+      <el-table-column align="center" prop="lateFeeAmount" label="滞纳金" />
+      <el-table-column align="center" prop="dueAmount" label="应收金额" />
+      <el-table-column align="center" prop="invoiceAmount" label="已开票" />
+      <el-table-column align="center" prop="unInvoiceAmount" label="未开票" />
+      <el-table-column
+        align="center"
+        prop="externalBalance"
+        label="外账核对余额"
+        fixed="right"
+        width="180"
+      />
     </el-table>
-
   </div>
 </template>
 
 <script>
-// import { listReceipt } from '@/api/statistics/receipt'
+import { listCustomerReceiptStats } from "@/api/statistics/customerReceiptStats";
+import { listOurCompanyAll } from "@/api/bus/index.js";
+import { listCustomer } from "@/api/bus/customer.js";
 export default {
   // 客户收款开票统计表
-  name: 'CustomerReceiptStats',
+  name: "CustomerReceiptStats",
   data() {
     return {
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        company: '',
-        client: '',
-        project: ''
+        company: "",
+        client: "",
+        project: "",
       },
       // 日期范围
       dateRange: [],
+      // 本方公司选项
+      companyOptions: [],
+      // 客户选项
+      clientOptions: [],
       // 收款表格数据
-      receiptList: [{
-        ourCompany: '华东钢铁贸易有限公司',
-        customerName: '鑫盛机械制造厂',
-        receivedAmount: 500000.00,
-        settlementAmount: 750000.00,
-        acceptanceDiscount: 12500.00,
-        rebate: 15000.00,
-        lateFee: 0.00,
-        receivableAmount: 250000.00,
-        invoiced: 600000.00,
-        uninvoiced: 150000.00,
-        externalAccountBalance: 745000.00
-      }]
-    }
+      receiptList: [],
+      // 合并单元格信息
+      spanArr: [],
+    };
   },
   created() {
-    // this.getList()
+    this.getList();
+    this.getCompanyOptions();
+    this.getClientOptions();
   },
-  mounted() {
-
-  },
+  mounted() {},
   methods: {
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   listReceipt(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
+    getList() {
+      this.loading = true;
+      // 处理日期范围参数
+      const params = {
+        ...this.queryParams,
+        beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : "",
+        endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : "",
+      };
+      listCustomerReceiptStats(params).then((response) => {
+        if (response.code === 200) {
+          // 处理分组数据，将groupByDept转换为扁平数组
+          const flatData = [];
+          this.spanArr = []; // 存储合并信息
+
+          // 遍历groupByDept对象
+          Object.keys(response.data.groupByDept).forEach((deptId) => {
+            const deptData = response.data.groupByDept[deptId];
+            if (deptData && deptData.length > 0) {
+              // 添加部门数据
+              flatData.push(...deptData);
+              // 记录每个部门的行数，用于合并单元格
+              this.spanArr.push(deptData.length);
+            }
+          });
+
+          // 添加总计行
+          // if (response.data.total) {
+          //   flatData.push(response.data.total);
+          //   this.spanArr.push(1); // 总计行不合并
+          // }
+
+          this.receiptList = flatData;
+          this.total = response.data.total;
+        }
+        this.loading = false;
+      });
+    },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
+      this.queryParams.pageNum = 1;
+      this.getList();
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
+      this.resetForm("queryForm");
+      this.dateRange = [];
+      this.handleQuery();
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('system/post/export', {
-        ...this.queryParams
-      }, `post_${new Date().getTime()}.xlsx`)
-    }
+      this.download(
+        "system/post/export",
+        {
+          ...this.queryParams,
+        },
+        `post_${new Date().getTime()}.xlsx`
+      );
+    },
+    /** 获取本方公司选项 */
+    getCompanyOptions() {
+      listOurCompanyAll()
+        .then((response) => {
+          this.companyOptions = response.data.map((item) => ({
+            label: item.deptName,
+            value: item.deptId,
+          }));
+        })
+        .catch((error) => {
+          console.error("获取本方公司列表失败:", error);
+          // 备用模拟数据
+          this.companyOptions = [];
+        });
+    },
+    /** 获取客户选项 */
+    getClientOptions() {
+      listCustomer({ pageNum: 1, pageSize: 1000 })
+        .then((response) => {
+          if (response.code === 200) {
+            this.clientOptions = response.rows.map((item) => ({
+              label: item.customerName,
+              value: item.customerName,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error("获取客户列表失败:", error);
+          // 备用模拟数据
+          this.clientOptions = [];
+        });
+    },
+    /** 合并单元格方法 */
+    objectSpanMethod({ row, column, rowIndex, columnIndex }) {
+      // 只对第一列（本方公司）进行合并
+      if (columnIndex === 0) {
+        // 查找当前行所属的部门组
+        let currentSpan = 0;
+        let accumulatedRows = 0;
 
-  }
-}
+        for (let i = 0; i < this.spanArr.length; i++) {
+          accumulatedRows += this.spanArr[i];
+          if (rowIndex < accumulatedRows) {
+            currentSpan = this.spanArr[i];
+            break;
+          }
+        }
+
+        // 如果是部门组的第一行，则合并该组的所有行
+        const startRow = accumulatedRows - currentSpan;
+        if (rowIndex === startRow) {
+          return {
+            rowspan: currentSpan,
+            colspan: 1,
+          };
+        } else {
+          return {
+            rowspan: 0,
+            colspan: 0,
+          };
+        }
+      }
+    },
+  },
+};
 </script>
-<style scoped>
-
-</style>
+<style scoped></style>

@@ -8,26 +8,53 @@
       size="small"
       label-width="68px"
     >
-      <el-form-item label="产品名称" prop="productName">
-        <el-input
-          v-model="queryParams.productName"
-          placeholder="请输入产品名称"
+      <el-form-item label="品种" prop="variety">
+        <el-select
+          v-model="queryParams.variety"
+          placeholder="请选择品种"
+          filterable
+          clearable
           @keyup.enter.native="handleQuery"
-        />
+        >
+          <el-option
+            v-for="item in varietyOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="品牌" prop="brand">
-        <el-input
-          v-model="queryParams.brand"
-          placeholder="请输入品牌"
+      <el-form-item label="材质" prop="material">
+        <el-select
+          v-model="queryParams.material"
+          placeholder="请选择材质"
+          filterable
+          clearable
           @keyup.enter.native="handleQuery"
-        />
+        >
+          <el-option
+            v-for="item in materialOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="产品型号" prop="productModel">
-        <el-input
-          v-model="queryParams.productModel"
-          placeholder="请输入产品型号"
+      <el-form-item label="规格" prop="specification">
+        <el-select
+          v-model="queryParams.specification"
+          placeholder="请选择规格"
+          filterable
+          clearable
           @keyup.enter.native="handleQuery"
-        />
+        >
+          <el-option
+            v-for="item in specificationOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="日期搜索">
         <el-date-picker
@@ -41,9 +68,18 @@
         />
       </el-form-item>
       <el-form-item label="业务员" prop="salesperson">
-        <el-select v-model="queryParams.salesperson" placeholder="请选择业务员">
-          <el-option label="1号" value="one" />
-          <el-option label="2号" value="two" />
+        <el-select
+          v-model="queryParams.salesperson"
+          placeholder="请选择业务员"
+          clearable
+          style="width: 200px"
+        >
+          <el-option
+            v-for="item in salespersonOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.userId"
+          />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -76,9 +112,9 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="ledgerList" border show-summary style="width: 100%">
-      <el-table-column prop="date" align="center" label="日期" width="130" />
+      <!-- <el-table-column prop="date" align="center" label="日期" width="130" /> -->
       <el-table-column
-        prop="ourCompany"
+        prop="deptName"
         align="center"
         label="本方公司"
         width="180"
@@ -89,8 +125,13 @@
         label="客户名称"
         width="180"
       />
-      <el-table-column prop="project" align="center" label="项目" width="160" />
-      <el-table-column prop="salesperson" align="center" label="业务员" />
+      <el-table-column
+        prop="projectName"
+        align="center"
+        label="项目"
+        width="160"
+      />
+      <el-table-column prop="salesmanName" align="center" label="业务员" />
       <el-table-column
         prop="deliveryDate"
         align="center"
@@ -110,20 +151,20 @@
         width="130"
       />
       <el-table-column
-        prop="salesOrderNumber"
+        prop="orderNo"
         align="center"
         label="销售订单编号"
         width="160"
       />
       <el-table-column
-        prop="settlementStatement"
+        prop="settleNo"
         align="center"
         label="结算单"
         width="160"
       />
-      <el-table-column prop="variety" align="center" label="品种" />
+      <el-table-column prop="material" align="center" label="品种" />
       <el-table-column
-        prop="inventoryMaterial"
+        prop="material"
         align="center"
         label="库存材质"
         width="130"
@@ -140,21 +181,21 @@
         label="规格"
         width="130"
       />
-      <el-table-column prop="meterCount" align="center" label="米数" />
+      <el-table-column prop="length" align="center" label="米数" />
       <el-table-column
-        prop="settlementPieceCount"
+        prop="settleQuantity"
         align="center"
         label="结算件数"
         width="100"
       />
       <el-table-column
-        prop="settlementWeight"
+        prop="settleWeight"
         align="center"
         label="结算重量"
         width="100"
       />
       <el-table-column
-        prop="totalSettlementAmount"
+        prop="settleAmout"
         align="center"
         label="结算总金额"
         width="100"
@@ -166,33 +207,33 @@
         label="开票单价"
       />
       <el-table-column
-        prop="totalInvoiceAmount"
+        prop="invoiceAmout"
         align="center"
         label="开票总金额"
         width="130"
       />
       <el-table-column
-        prop="salesFreightUnitPrice"
+        prop="freightUnitPrice"
         align="center"
         label="销售运费单价"
         width="100"
       />
       <el-table-column
-        prop="totalSalesFreight"
+        prop="freightAmount"
         align="center"
         label="销售运费合计"
         width="100"
       />
-      <el-table-column prop="receipt" align="center" label="收款" />
-      <el-table-column prop="lateFee" align="center" label="滞纳金" />
-      <el-table-column prop="rebate" align="center" label="返利" />
+      <el-table-column prop="collectionAmount" align="center" label="收款" />
+      <el-table-column prop="rebateAmount" align="center" label="滞纳金" />
+      <el-table-column prop="rebateAmount" align="center" label="返利" />
       <el-table-column
-        prop="acceptanceDiscount"
+        prop="acceptanceDiscountAmount"
         align="center"
         label="承兑贴息"
       />
       <el-table-column
-        prop="amountReceivable"
+        prop="shouldReceive"
         align="center"
         label="应收金额"
         fixed="right"
@@ -202,20 +243,61 @@
 </template>
 
 <script>
+import { listProduct } from "@/api/bus/product.js";
+import { listUser } from "@/api/system/user.js";
 // import { listLedger } from '@/api/statistics/ledger'
+import { listCustomerLedger } from "@/api/statistics/customerLedger.js";
+
 export default {
   // 客户台账
   name: "CustomerLedger",
   data() {
     return {
+      // 遮罩层
+      loading: false,
+      // 品种选项
+      varietyOptions: [
+        { label: "螺纹钢", value: "螺纹钢" },
+        { label: "线材", value: "线材" },
+        { label: "型钢", value: "型钢" },
+        { label: "钢板", value: "钢板" },
+        { label: "圆钢", value: "圆钢" },
+        { label: "角钢", value: "角钢" },
+        { label: "槽钢", value: "槽钢" },
+        { label: "工字钢", value: "工字钢" },
+      ],
+      // 材质选项
+      materialOptions: [
+        { label: "HRB400E", value: "HRB400E" },
+        { label: "HRB500E", value: "HRB500E" },
+        { label: "Q235B", value: "Q235B" },
+        { label: "Q345B", value: "Q345B" },
+        { label: "45#", value: "45#" },
+        { label: "20#", value: "20#" },
+        { label: "16Mn", value: "16Mn" },
+        { label: "304不锈钢", value: "304不锈钢" },
+      ],
+      // 规格选项
+      specificationOptions: [
+        { label: "Φ6-8mm", value: "Φ6-8mm" },
+        { label: "Φ10-12mm", value: "Φ10-12mm" },
+        { label: "Φ14-16mm", value: "Φ14-16mm" },
+        { label: "Φ18-25mm", value: "Φ18-25mm" },
+        { label: "Φ28-32mm", value: "Φ28-32mm" },
+        { label: "40*40mm", value: "40*40mm" },
+        { label: "50*50mm", value: "50*50mm" },
+        { label: "100*100mm", value: "100*100mm" },
+      ],
+      // 业务员选项
+      salespersonOptions: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        productName: "",
-        brand: "",
-        productModel: "",
-        salesperson: "",
+        variety: "",
+        material: "",
+        specification: "",
+        salesperson: null,
         dateSearch: "",
         timePeriod: "",
       },
@@ -257,20 +339,26 @@ export default {
     };
   },
   created() {
-    // this.getList()
+    this.getSalespersonOptions();
+    this.getList();
   },
   mounted() {},
   methods: {
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   console.log('this.queryParams :>> ', this.queryParams)
-    //   listLedger(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
+    getList() {
+      this.loading = true;
+      // 处理日期范围参数
+      const params = {
+        ...this.queryParams,
+        beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : "",
+        endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : "",
+      };
+      listCustomerLedger(params).then((response) => {
+        this.ledgerList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+    },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1;
@@ -279,8 +367,74 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10,
+        variety: "",
+        material: "",
+        specification: "",
+        salesperson: "",
+        dateSearch: "",
+        timePeriod: "",
+      };
+      this.dateRange = [];
       this.handleQuery();
     },
+    /** 获取产品选项 */
+    getProductOptions() {
+      this.loading = true;
+      listProduct({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            console.log("产品数据 :>> ", response.rows);
+            this.productOptions = response.rows;
+          }
+          this.loading = false;
+        })
+        .catch(() => {
+          this.loading = false;
+          // 模拟数据，用于测试
+          this.productOptions = [
+            { id: 1, productType: "螺纹钢", productCode: "LSG001" },
+            { id: 2, productType: "线材", productCode: "XC001" },
+            { id: 3, productType: "型钢", productCode: "XG001" },
+            { id: 4, productType: "钢板", productCode: "GB001" },
+          ];
+        });
+    },
+
+    /** 获取业务员选项 */
+    getSalespersonOptions() {
+      this.loading = true;
+      listUser({
+        pageNum: 1,
+        pageSize: 1000,
+      })
+        .then((response) => {
+          if (response.code === 200) {
+            this.salespersonOptions = response.rows.map((user) => ({
+              userId: user.userId,
+              nickName: user.nickName,
+            }));
+          }
+          this.loading = false;
+        })
+        .catch((error) => {
+          console.error("获取用户列表失败:", error);
+          this.loading = false;
+          // 模拟数据，用于测试
+          this.salespersonOptions = [
+            { userId: 1, nickName: "张三" },
+            { userId: 2, nickName: "李四" },
+            { userId: 3, nickName: "王五" },
+            { userId: 4, nickName: "赵六" },
+          ];
+        });
+    },
+
     /** 导出按钮操作 */
     handleExport() {
       this.download(
