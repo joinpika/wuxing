@@ -3,46 +3,21 @@
     <!-- 搜索区域 -->
     <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" label-width="68px">
       <el-form-item label="时间段">
-        <el-date-picker
-          v-model="dateRange"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
+        <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="产品名称" prop="productName">
-        <el-select
-          v-model="queryParams.productName"
-          placeholder="请选择产品名称"
-          filterable
-          clearable
-          @keyup.enter.native="handleQuery"
-        >
-          <el-option
-            v-for="item in productOptions"
-            :key="item.id"
-            :label="item.productType"
-            :value="item.productType"
-          />
+        <el-select v-model="queryParams.productName" placeholder="请选择产品名称" filterable clearable
+          @keyup.enter.native="handleQuery">
+          <el-option v-for="item in productOptions" :key="item.id" :label="item.productType"
+            :value="item.productType" />
         </el-select>
       </el-form-item>
       <el-form-item label="仓库名称" prop="waveName">
-        <el-select
-          v-model="queryParams.waveName"
-          placeholder="请选择仓库名称"
-          filterable
-          clearable
-          @keyup.enter.native="handleQuery"
-        >
-          <el-option
-            v-for="item in warehouseOptions"
-            :key="item.id"
-            :label="item.warehouseName"
-            :value="item.warehouseName"
-          />
+        <el-select v-model="queryParams.waveName" placeholder="请选择仓库名称" filterable clearable
+          @keyup.enter.native="handleQuery">
+          <el-option v-for="item in warehouseOptions" :key="item.id" :label="item.warehouseName"
+            :value="item.warehouseName" />
         </el-select>
       </el-form-item>
 
@@ -54,25 +29,14 @@
     <!-- 导出区域 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          v-hasPermi="['system:post:export']"
-          type="primary"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-        >导出</el-button>
+        <el-button v-hasPermi="['system:post:export']" type="primary" plain icon="el-icon-download" size="mini"
+          @click="handleExport">导出</el-button>
       </el-col>
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
     <!-- 表格区域 -->
-    <el-table
-      :data="inventoryList"
-      border
-      show-summary
-      :header-cell-style="{'text-align': 'center'}"
-      style="width: 100%"
-    >
+    <el-table :data="inventoryList" border show-summary :header-cell-style="{ 'text-align': 'center' }"
+      style="width: 100%">
       <el-table-column label="产品信息">
         <el-table-column align="center" type="index" label="品种" width="100" />
         <el-table-column align="center" prop="material" label="材质" width="160" />
@@ -240,6 +204,4 @@ export default {
   }
 }
 </script>
-<style scoped>
-
-</style>
+<style scoped></style>
