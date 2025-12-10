@@ -86,7 +86,7 @@
               </el-select>
             </el-form-item>
             <el-form-item v-if="form.relatedContract === 'no'" label="合同附件：" prop="fileContract">
-              <single-upload v-model="form.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+              <single-upload v-model="form.fileContract" />
             </el-form-item>
           </el-col>
           <el-col :span="8">

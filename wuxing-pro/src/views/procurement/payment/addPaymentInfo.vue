@@ -65,12 +65,15 @@
           <el-col :span="8">
             <el-form-item label="本次付款申请金额" prop="actualPaymentAmount">
               <el-input-number
-                v-model="form.actualPaymentAmount"
+                v-model="actualPaymentAmount"
+                :disabled="form.selectProduct === 'yes'"
                 :min="0.00"
                 :precision="2"
                 controls-position="right"
                 style="width: 100%"
                 placeholder="请输入付款金额"
+                @focus="clearZero2"
+                @blur.native="fillZero2"
               />
             </el-form-item>
           </el-col>
@@ -186,6 +189,7 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.pieceWeight"
+              :disabled="!scope.row.steelMillId"
               type="number"
               :min="0"
               size="small"
@@ -199,6 +203,7 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.purchasePieces"
+              :disabled="!scope.row.steelMillId"
               type="number"
               :min="0"
               size="small"
@@ -212,18 +217,28 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.purchaseWeight"
+              :disabled="!scope.row.steelMillId"
               size="small"
               @focus="clearZero(scope.row,'purchaseWeight')"
               @blur="fillZero(scope.row,'purchaseWeight')"
+              @input="calculatePurchasePieces(scope.row)"
             />
           </template>
         </el-table-column>
         <el-table-column label="采购单价" align="center" width="100px">
           <template #default="scope">
-            <el-input v-model="scope.row.purchasePrice" size="small" />
+            <el-input
+              v-model="scope.row.purchasePrice"
+              :disabled="!scope.row.steelMillId"
+              size="small"
+              @focus="clearZero(scope.row,'purchasePrice')"
+              @blur="fillZero(scope.row,'purchasePrice')"
+              @input="calculatePurchasePieces(scope.row)"
+            />
           </template>
         </el-table-column>
-        <el-table-column v-if="true" prop="infoId" label="产品id" align="center" />
+        <el-table-column prop="purchaseAmount" label="采购总价" align="center" />
+        <!-- <el-table-column v-if="true" prop="infoId" label="产品id" align="center" /> -->
         <el-table-column prop="totalMarkup" label="采购成本单价" align="center" />
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" />
         <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" align="center" />
@@ -353,6 +368,33 @@ export default {
       infoList: []
     }
   },
+  computed: {
+  // 付款金额：自动 or 手动
+    actualPaymentAmount: {
+      get() {
+      // 如果选择了产品，自动计算
+        if (this.form.selectProduct === 'yes') {
+          return this.totalAmount
+        }
+        // 否则用用户输入的值
+        return this.form.actualPaymentAmount
+      },
+      set(val) {
+      // 只有没选择产品时才能手动修改
+        if (this.form.selectProduct !== 'yes') {
+          this.form.actualPaymentAmount = val
+        }
+      // 如果选择了产品，这个setter不会生效
+      }
+    },
+
+    totalAmount() {
+      return this.productList.reduce((sum, row) => {
+        const amount = Number(row.purchaseAmount) || 0
+        return sum + amount
+      }, 0).toFixed(2)
+    }
+  },
   created() {
     // 组件创建时获取产品数据
     // this.getProductData()
@@ -365,6 +407,14 @@ export default {
     this.getInfo()
   },
   methods: {
+    calculatePurchasePieces(row) {
+      // 入库件数 = 入库重量 * 件重
+      this.$nextTick(() => {
+        const weight = Number(row.purchaseWeight) || 0
+        const price = Number(row.purchasePrice) || 0
+        row.purchaseAmount = (weight * price).toFixed(2)
+      })
+    },
     // 计算入库重量
     calculatePurchaseWeight(row) {
       // 入库重量 = 入库件数 * 件重
@@ -372,6 +422,8 @@ export default {
         const pieces = Number(row.purchasePieces) || 0
         const pieceWeight = Number(row.pieceWeight) || 0
         row.purchaseWeight = (pieces * pieceWeight).toFixed(2)
+
+        this.calculatePurchasePieces(row)
       })
     },
     // 聚焦时清掉 0
@@ -381,6 +433,16 @@ export default {
     // 失焦时补回 0
     fillZero(row, key) {
       if (row[key] === '' || row[key] == null) row[key] = 0
+    },
+    clearZero2() {
+      if (this.actualPaymentAmount === 0.00) {
+        this.actualPaymentAmount = '' // 触发 setter
+      }
+    },
+    fillZero2() {
+      if (this.actualPaymentAmount === '' || this.actualPaymentAmount == null) {
+        this.actualPaymentAmount = 0.00 // 触发 setter
+      }
     },
     // 根据产品品种获取材质列表
     handleVarietyList(row) {
@@ -511,8 +573,8 @@ export default {
     },
 
     handleProductChange(value) {
-      if (value === 'yes') {
-        // 查询产品信息
+      if (value) {
+        this.form.actualPaymentAmount = 0.00
       }
     },
     // 查询产品信息
@@ -682,6 +744,7 @@ export default {
         purchasePieces: 0,
         purchaseWeight: 0,
         purchasePrice: 0,
+        purchaseAmount: 0,
         materialOptions: [],
         specificationOptions: [],
         meterLengthOptions: [],

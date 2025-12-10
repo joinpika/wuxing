@@ -9,9 +9,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="材质：">
-          <el-select v-model="searchForm.material" class="form-input" placeholder="请选择">
-            <el-option label="合同材质" value="合同材质" />
-            <el-option label="库存材质" value="库存材质" />
+          <el-select v-model="searchForm.material" placeholder="请选择" class="form-input">
+            <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：">
@@ -145,6 +144,7 @@ import { listSalesMarkup, updateSalesMarkup, delSalesMarkup, importSalesMarkup }
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
+import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 
 export default {
   name: 'ProductBasicInfo',
@@ -238,6 +238,7 @@ export default {
       // 导入
       uploadLoading: false,
       fileList: [],
+      materialList: [],
       headersObj: {
         Authorization: 'Bearer ' + getToken()
       },
@@ -263,8 +264,20 @@ export default {
     this.getList()
     this.getSteel()
     this.getCustomer()
+    this.getlistProductMaterial()
   },
   methods: {
+    // 获取产品材质
+    getlistProductMaterial() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.materialList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
 
     beforeUpload(file) {
       const that = this
