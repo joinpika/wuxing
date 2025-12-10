@@ -9,6 +9,16 @@ export function inventoryStats(query) {
   })
 }
 
+// 项目毛利
+export function projectGrossProfit(query) {
+  return request({
+    url: '/statistics/inventory/project/profit',
+    method: 'get',
+    params: query
+  })
+}
+
+
 // // 查询发货提货模板详细
 // export function getShippingTemplate(id) {
 //   return request({

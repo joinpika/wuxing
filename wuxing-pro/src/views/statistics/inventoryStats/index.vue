@@ -4,21 +4,19 @@
     <div class="form-head mb-10">
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="时间段：">
-          <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
             range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item label="产品名称：" prop="productId">
-          <el-select v-model="queryParams.productId" placeholder="请选择产品名称" filterable clearable
+          <el-select v-model="queryParams.productId" class="form-input" placeholder="请选择" filterable clearable
             @keyup.enter.native="handleQuery">
-            <el-option v-for="item in productOptions" :key="item.id" :label="item.productType"
-              :value="item.id" />
+            <el-option v-for="item in productOptions" :key="item.id" :label="item.productType" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库名称：" prop="warehouseId">
-          <el-select v-model="queryParams.warehouseId" placeholder="请选择仓库名称" filterable clearable
+          <el-select v-model="queryParams.warehouseId" class="form-input" placeholder="请选择" filterable clearable
             @keyup.enter.native="handleQuery">
-            <el-option v-for="item in warehouseOptions" :key="item.id" :label="item.warehouseName"
-              :value="item.id" />
+            <el-option v-for="item in warehouseOptions" :key="item.id" :label="item.warehouseName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -87,8 +85,8 @@ export default {
         pageSize: 10,
         productId: null,
         warehouseId: null,
-        beginTime:'',
-        endTime:'',
+        beginTime: '',
+        endTime: '',
       },
       // 产品选项
       productOptions: [],
