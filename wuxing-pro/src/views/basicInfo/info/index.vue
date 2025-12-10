@@ -28,8 +28,7 @@
               v-for="item in steelMillOptions"
               :key="item.id"
               :label="item.supplierName"
-              :value="item.id
-              "
+              :value="item.id"
             />
           </el-select>
         </el-form-item>
