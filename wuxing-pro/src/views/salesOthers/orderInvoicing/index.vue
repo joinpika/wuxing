@@ -111,6 +111,7 @@ export default {
     // 2. 数据到位后再处理回显
       if (this.$route.query.deptId || this.$route.query.customerId) {
         this.getOpenData()
+        this.getList()
       }
     })
     this.getList()

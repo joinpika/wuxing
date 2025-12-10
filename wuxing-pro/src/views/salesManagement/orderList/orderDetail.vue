@@ -1052,7 +1052,9 @@ export default {
         path: '/salesManagement/salesAccount',
         query: {
           projectId: this.detailData.projectId,
-          customerId: this.detailData.customerId
+          customerId: this.detailData.customerId,
+          customerName: this.detailData.customerName,
+          projectName: this.detailData.projectName
         }
       })
     },
@@ -1479,7 +1481,6 @@ export default {
         result.push(object)
       })
       this.tableData = result
-      console.log('this.tableData :>> ', this.tableData)
     },
     handleClick(tab, event) {
       // 当切换到合同信息标签页时，加载合同数据

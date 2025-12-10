@@ -79,7 +79,7 @@
         <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
         <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="100" />
         <el-table-column prop="departmentName" align="center" label="业务部门" width="100" />
-        <el-table-column prop="salesman" align="center" label="业务员" width="100" />
+        <el-table-column prop="orderCreatorName" align="center" label="业务员" width="100" />
         <el-table-column prop="createByName" align="center" label="操作人" width="100" />
         <el-table-column label="操作" fixed="right" align="center" width="250">
           <template slot-scope="scope">
