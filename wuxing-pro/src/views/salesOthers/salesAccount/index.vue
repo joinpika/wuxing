@@ -148,18 +148,36 @@ export default {
     }
   },
   created() {
-    if (this.$route.query.projectId) {
-      this.searchForm.projectId = this.$route.query.projectId
-      this.searchForm.customerId = this.$route.query.customerId
-    }
+    // 1. 先拉下拉数据
+    Promise.all([this.getCustomerList()]).then(() => {
+    // 2. 数据到位后再处理回显
+      if (this.$route.query.projectId || this.$route.query.customerId) {
+        this.getOpenData()
+        this.getList()
+      }
+    })
     this.getList()
-    this.getCustomerList()
   },
   methods: {
+    getOpenData() {
+      const { projectId, customerId, customerName, projectName } = this.$route.query
+      // 补项目
+      if (projectId && !this.projectOptions.some(c => c.deptId === projectId)) {
+        this.projectOptions.unshift({ id: projectId, projectName })
+      }
+      // 补客户
+      if (customerId && !this.customerOptions.some(c => c.id === customerId)) {
+        this.customerOptions.unshift({ id: customerId, customerName })
+      }
+      // 最后再赋值，保证能匹配到 label
+      this.searchForm.projectId = projectId || null
+      this.searchForm.customerId = customerId || null
+    },
+
     getList() {
       listSalesSettle(this.searchForm).then(res => {
         console.log(res, '========订单结算单主列表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows || []
           this.total = res.total || 0
         }
@@ -168,7 +186,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -188,7 +206,7 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.projectOptions = res.rows || []
         } else {
           this.projectOptions = []

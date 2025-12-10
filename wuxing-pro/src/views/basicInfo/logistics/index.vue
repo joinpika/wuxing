@@ -623,13 +623,13 @@ export default {
       const valid = await this.$refs.formRef.validate().catch(() => false)
       if (!valid) return
       // 调用物流公司接口
-      const param = {
-        companyName: this.formData.logisticsCompany
-      }
-      const data = await getbus(param)
+      // const param = {
+      //   companyName: this.formData.logisticsCompany
+      // }
+      // const data = await getbus(param)
       // 新增物流模板
       const params = {
-        logisticsCompanyId: data.data,
+        // logisticsCompanyId: data.data,
         logisticsCompany: this.formData.logisticsCompany,
         destinationFullAddress: this.formData.settlementRoute,
         steelMillId: this.formData.steelMillId,

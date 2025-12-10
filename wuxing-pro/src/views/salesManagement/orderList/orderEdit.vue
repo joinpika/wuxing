@@ -697,7 +697,7 @@ export default {
       // 修改为使用Set或Map来避免重复，或者使用数组但要处理去重
       updateSet: new Map(), // 用于存储需要更新的数据，key为行id
       addSet: new Map(), // 用于存储新增的数据，key为行id
-      deleteSet: new Set(), // 用于存储删除的数据id
+      deleteSet: new Map(), // 用于存储删除的数据id
       updatePriceSet: new Map(), // 用于存储单价更新的数据
       // 记录原始数据快照，用于对比变化
       originalAddedItems: []
@@ -743,101 +743,79 @@ export default {
     // 对比数据变化
     trackDataChanges() {
       // 清空临时存储
+      // 清空临时存储
       this.updateSet.clear()
+      this.addSet.clear()
+      this.deleteSet.clear()
       this.updatePriceSet.clear()
 
-      // 遍历当前所有行
+      // 获取所有ID
+      const currentIds = new Set(this.addedItems.map(row => row.id))
+
+      // 1. 处理删除：找出在originalAddedItems中但不在当前数据中的行
+      this.originalAddedItems.forEach(originalRow => {
+        const rowId = originalRow.id
+        if (!currentIds.has(rowId)) {
+          // 这条原始数据被删除了
+          this.deleteSet.set(rowId, { ...originalRow })
+        }
+      })
+      // 2. 处理当前所有行
       this.addedItems.forEach(currentRow => {
         const rowId = currentRow.id
 
-        // 查找原始数据中对应的行
+        // 查找这条数据是否在原始数据中
         const originalRow = this.originalAddedItems.find(item => item.id === rowId)
-
-        // 如果没找到，说明是新增行，存储到新增集合中
         if (!originalRow) {
-          if (!this.addSet.has(rowId)) {
-            this.addSet.set(rowId, { ...currentRow })
-            // 从删除Set中移除（如果之前标记为删除）
-            this.deleteSet.delete(rowId)
-          } else {
-          // 已经存在数组里了
-            if (this.addSet.has(rowId)) {
-            // 更新新增Set中的数据为最新状态
-              this.addSet.set(rowId, { ...currentRow })
-            } else {
-            // 检查件数或重量是否变化
-              const lockQuantityOnChanged = currentRow.lockQuantityOn !== originalRow.lockQuantityOn
-              const pieceWeightOnChanged = currentRow.pieceWeightOn !== originalRow.pieceWeightOn
+        // 情况1：新增的行（不在原始数据中）
+          this.addSet.set(rowId, { ...currentRow })
+        } else {
+        // 情况2：已有的行（在原始数据中）
+        // 检查件数/重量是否有变化
+          const isQuantityChanged = currentRow.lockQuantityOn !== originalRow.lockQuantityOn
+          const isWeightChanged = currentRow.pieceWeightOn !== originalRow.pieceWeightOn
 
-              if (lockQuantityOnChanged || pieceWeightOnChanged) {
-                // 记录更新，包括原始值和当前值
-                this.updateSet.set(rowId, {
-                  ...JSON.parse(JSON.stringify(currentRow)),
-                  _originalLockQuantityOn: originalRow.lockQuantityOn,
-                  _originalPieceWeightOn: originalRow.pieceWeightOn
-                })
-              }
+          // 检查单价是否有变化
+          const isPriceChanged = currentRow.totalPriceChange !== originalRow.totalPriceChange
 
-              // 检查销售单价是否变化
-              const totalPriceChangeChanged = currentRow.totalPriceChange !== originalRow.totalPriceChange
-              if (totalPriceChangeChanged) {
-                // 记录单价更新
-                this.updatePriceSet.set(rowId, {
-                  ...JSON.parse(JSON.stringify(currentRow)),
-                  _originalTotalPriceChange: originalRow.totalPriceChange
-                })
-              }
-            }
+          if (isQuantityChanged || isWeightChanged) {
+            this.updateSet.set(rowId, { ...currentRow })
+          }
+
+          if (isPriceChanged) {
+            this.updatePriceSet.set(rowId, { ...currentRow })
           }
         }
       })
 
-      // 检查哪些行被删除了（在originalAddedItems中但不在当前addedItems中）
-      const currentIds = new Set(this.addedItems.map(row => row.id))
-      this.originalAddedItems.forEach(originalRow => {
-        const rowId = originalRow.id
-        if (!currentIds.has(rowId) && !this.deleteSet.has(rowId)) {
-        // 标记为删除
-          this.deleteSet.add(rowId)
-          // 如果这行之前是新增的，现在要删除，则从addSet中移除
-          this.addSet.delete(rowId)
-        }
+      // 3. 确保新增的行不会出现在更新列表中
+      Array.from(this.addSet.keys()).forEach(addId => {
+        this.updateSet.delete(addId)
+        this.updatePriceSet.delete(addId)
       })
 
-      // 清理：移除已不存在于当前列表的更新记录
-      this.cleanupMaps(currentIds)
-
-      // 调试信息
-      console.log('数据变化追踪：')
-      console.log('新增行:', Array.from(this.addSet.keys()))
-      console.log('更新行:', Array.from(this.updateSet.keys()))
-      console.log('删除行:', Array.from(this.deleteSet))
-      console.log('单价更新行:', Array.from(this.updatePriceSet.keys()))
+      // 输出结果
+      this.logTrackingResult()
     },
 
-    // 清理不再存在的行的记录
-    cleanupMaps(currentIds) {
-    // 清理updateSet
-      Array.from(this.updateSet.keys()).forEach(key => {
-        if (!currentIds.has(key)) {
-          this.updateSet.delete(key)
-        }
-      })
-
-      // 清理updatePriceSet
-      Array.from(this.updatePriceSet.keys()).forEach(key => {
-        if (!currentIds.has(key)) {
-          this.updatePriceSet.delete(key)
-        }
-      })
-
-      // 清理addSet（如果行被删除了）
-      Array.from(this.addSet.keys()).forEach(key => {
-        if (!currentIds.has(key)) {
-          this.addSet.delete(key)
-        }
-      })
+    // 输出追踪结果
+    logTrackingResult() {
+      console.log('=== 追踪结果 ===')
+      console.log(`新增: ${this.addSet.size} 行`, Array.from(this.addSet.keys()))
+      console.log(`更新(件数/重量): ${this.updateSet.size} 行`, Array.from(this.updateSet.keys()))
+      console.log(`删除: ${this.deleteSet.size} 行`, Array.from(this.deleteSet))
+      console.log(`更新(单价): ${this.updatePriceSet.size} 行`, Array.from(this.updatePriceSet.keys()))
     },
+    // 准备提交数据
+    prepareSubmissionData() {
+      this.addList = Array.from(this.addSet.values())
+      this.updateList = Array.from(this.updateSet.values())
+      this.deleteList = Array.from(this.deleteSet.values())
+      this.updatePriceList = Array.from(this.updatePriceSet.values())
+      console.log('新增', this.addSet.values())
+      console.log('新增', this.addList)
+    },
+
     // 实时校验
     validateWeight(row) {
       const input = Number(row.pieceWeightOn) || 0
@@ -1691,7 +1669,6 @@ export default {
           row.id = row.tempId
         })
         this.addedItems = [...toAdd, ...this.addedItems]
-        this.trackDataChanges()
 
         const materialsDatas = [...new Set(toAdd.map(item => item.material))]
         // 2. 过滤掉本地已存在的材质
@@ -2006,30 +1983,32 @@ export default {
 
     // 更新订单子表
     updateItem() {
-      const params2 = {
-        'updateList': this.addedItems.map(item => ({
-
+      const paramsEdit = {
+        'updateList': this.updateList.map(item => ({
+          ...item,
+          'salesOrderId': this.idOnly
+        })),
+        'addList': this.addList.map(item => ({
           ...item,
           'salesOrderId': this.idOnly,
-          'deptId': this.searchForm.ownCompanyId // 本方公司ID
-
+          id: null
         })),
-        'addList': [
-          {}
-        ],
-        'deleteList': [
-          {}
-        ],
-        'updatePriceList': [
-          {}
-        ]
+        'deleteList': this.deleteList.map(item => ({
+          ...item,
+          'salesOrderId': this.idOnly
+        })),
+        'updatePriceList': this.updatePriceList.map(item => ({
+          ...item,
+          'salesOrderId': this.idOnly
+        }))
       }
-
-      return updateSalesOrderBatch(params2).then(res => {
+      console.log('提交参数:', paramsEdit)
+      return updateSalesOrderBatch(paramsEdit).then(res => {
         if (res.code === 200) {
           this.$message.success('订单子表更新成功')
         }
         return res
+      // return paramsEdit
       })
     },
 
@@ -2039,6 +2018,10 @@ export default {
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       try {
+        console.log('=== 确认下单，计算数据变化 ===')
+        this.trackDataChanges() // 计算变化
+        this.prepareSubmissionData() // 准备数据
+
         await this.updateItem()
 
         // 3. 都成功后，再提交审批流
