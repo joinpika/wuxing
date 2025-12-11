@@ -118,7 +118,7 @@
             <el-button type="primary" size="small" icon="el-icon-plus" mini plain @click="onAdd">新增一项</el-button>
           </el-col>
         </el-row>
-        <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;"
+        <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;" v-loading="loading"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column prop="shippingAddress" label="地址">
             <template slot-scope="scope">
@@ -313,6 +313,7 @@ export default {
       const params = {
         customerId: val
       }
+      this.loading = true
       listCustomerShippingRequirement(params).then(res => {
         if (res.code === 200) {
           this.formData.shipData = res.rows.map(item => ({
@@ -323,7 +324,13 @@ export default {
             id: item.id,
             editingProject: false // 添加编辑状态标记，初始为false
           }))
+          this.loading = false
+        } else {
+          this.loading = false
+          this.formData.shipData = []
         }
+      }).catch(error => {
+        this.loading = false
       })
     },
     onAdd() {
