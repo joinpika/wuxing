@@ -135,9 +135,6 @@
               class="form-btn-function"
               @click="handleApproval(scope.row)"
             >审批流程</el-button>
-            <!-- 只有当非框架合同（选择“否”）时才显示生成合同 -->
-            <!-- v-if="scope.row.isFrameworkContract === '否' && scope.row.auditStatus === 2" -->
-
             <el-button
               v-if="scope.row.isFrameworkContract === 0 && scope.row.auditStatus === 2"
               type="text"
@@ -145,19 +142,20 @@
             >生成合同</el-button>
             <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleToBuy(scope.row)">转采购</el-button>
             <el-button
-              v-if="scope.row.auditStatus === 2 &&
-                scope.row.deliveryWeight < scope.row.totalOrderWeight"
+              v-if="scope.row.orderStatus == 2 &&
+                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
               type="text"
               @click="sendGo(scope.row)"
             >发货</el-button>
             <el-button
-              v-if="scope.row.auditStatus === 2 &&
-                Number(scope.row.deliveryWeight || 0) < Number(scope.row.totalOrderWeight || 0)"
+              v-if="scope.row.orderStatus == 2 &&
+                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
+              type="text"
               @click="settleGo(scope.row)"
             >结算</el-button>
             <el-button
-              v-if="scope.row.auditStatus === 2 &&
-                Number(scope.row.deliveryWeight || 0) < Number(scope.row.totalOrderWeight || 0)"
+              v-if="scope.row.orderStatus == 2 &&
+                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
               type="text"
               @click="openGo(scope.row)"
             >开票</el-button>

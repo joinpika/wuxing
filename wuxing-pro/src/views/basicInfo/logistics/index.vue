@@ -16,21 +16,54 @@
           <el-input v-model="searchForm.logisticsCompany" class="form-input" placeholder="请输入" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" clearable class="form-input" placeholder="请选择">
-            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="searchForm.steelMillId" class="form-input" placeholder="请选择">
+            <el-option
+              v-for="item in optionsSteelMill"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouseId" clearable class="form-input" placeholder="请选择">
-            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="searchForm.warehouseId" class="form-input" placeholder="请选择">
+            <el-option
+              v-for="item in optionsWarehouse"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="目的地：">
-          <el-select v-model="searchForm.destinationFullAddress" filterable clearable class="form-input" placeholder="请选择">
-            <el-option v-for="item in optionsDestination" :key="item.destinationFullAddress"
-              :label="item.destinationFullAddress" :value="item.destinationFullAddress" />
+          <el-select
+            v-model="searchForm.destinationFullAddress"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod1"
+            :loading="loading"
+          >
+            <el-option
+              v-for="(item,index) in optionsDestination"
+              :key="index"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
+        <!-- <el-form-item label="目的地：">
+          <el-select v-model="searchForm.destinationFullAddress" class="form-input" placeholder="请选择">
+            <el-option
+              v-for="item in optionsDestination"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item> -->
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
@@ -41,11 +74,27 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" plain mini class="form-btn"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-button
+        type="primary"
+        icon="el-icon-download"
+        style="margin-right: 18px;"
+        plain
+        mini
+        class="form-btn"
+        @click="handleExport"
+      >导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -78,9 +127,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -112,9 +166,18 @@
 
           <el-col :span="24">
             <el-form-item label="运费结算路线：">
-              <el-cascader :key="cascaderKey" ref="cascader" v-model="areaData" :options="options" style="width: 100%"
-                filterable :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true"
-                placeholder="请选择省市区" @change="handleChange($event)" />
+              <el-cascader
+                :key="cascaderKey"
+                ref="cascader"
+                v-model="areaData"
+                :options="options"
+                style="width: 100%"
+                filterable
+                :props="{ multiple: false, checkStrictly: true }"
+                :show-all-levels="true"
+                placeholder="请选择省市区"
+                @change="handleChange($event)"
+              />
             </el-form-item>
           </el-col>
 
@@ -138,8 +201,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -220,7 +290,7 @@ export default {
       currentPage: 1,
       pageSize: 10,
       total: 0,
-
+      loading: false,
       // 导入
       uploadLoading: false,
       fileList: [],
@@ -254,7 +324,7 @@ export default {
     this.getLogisticsCompany()
     this.getSteel()
     this.getWarehouse()
-    this.getDestination()
+    // this.getDestination()
   },
   methods: {
     // 根据 element-china-area-data 生成 文字→code 映射
@@ -290,13 +360,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -305,7 +375,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -343,13 +413,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -412,6 +482,36 @@ export default {
       })
     },
     // 获取目的地全部数据
+    remoteMethod1(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.optionsDestination = []
+        return
+      }
+      // 设置加载状态
+      this.loading = true
+      // 调用项目库接口查询数据
+      listLogisticsFreightRule({
+        pageNum: 1,
+        pageSize: 100,
+        destinationFullAddress: query
+      }).then(res => {
+        console.log('目的地res', res)
+        if (res.code === 200) {
+          this.optionsDestination = res.rows.map(item => ({
+            label: item.destinationFullAddress,
+            value: item.destinationFullAddress
+          }))
+        } else {
+          this.optionsDestination = []
+        }
+      }).catch(() => {
+        this.optionsDestination = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
+
     getDestination() {
       listLogisticsFreightRule().then(res => {
         if (res.code === 200) {
@@ -431,8 +531,8 @@ export default {
       })
     },
     handleQuery() {
-      this.searchForm.pageNum = 1;
-      this.getList();
+      this.searchForm.pageNum = 1
+      this.getList()
     },
     // 重置搜索条件
     handleReset() {

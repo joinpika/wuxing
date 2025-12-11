@@ -21,9 +21,9 @@
       :disabled="disabled"
       :show-file-list="showFileList"
     >
-      <el-button 
-        type="primary" 
-        size="small" 
+      <el-button
+        type="primary"
+        size="small"
         :disabled="disabled"
         class="upload-button"
         :loading="uploading"
@@ -62,7 +62,7 @@ export default {
     // 接受的文件类型
     accept: {
       type: String,
-      default: '.jpg,.jpeg,.png,.pdf'
+      default: '.jpg,.jpeg,.png,.pdf,.word,.excel'
     },
     // 是否支持多选
     multiple: {
@@ -123,15 +123,15 @@ export default {
   watch: {
     value: {
       handler(val) {
-        this.fileList = val || [];
+        this.fileList = val || []
       },
       immediate: true,
       deep: true
     },
     fileList: {
       handler(val) {
-        this.$emit('input', val);
-        this.$emit('change', val);
+        this.$emit('input', val)
+        this.$emit('change', val)
       },
       deep: true
     }
@@ -139,30 +139,30 @@ export default {
   methods: {
     // 自定义上传方法
     async customUpload(options) {
-      const { file, onProgress, onSuccess, onError } = options;
-      
+      const { file, onProgress, onSuccess, onError } = options
+
       try {
-        this.uploading = true;
-        
+        this.uploading = true
+
         // 创建FormData
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('businessType', this.businessType);
-        
+        const formData = new FormData()
+        formData.append('file', file)
+        formData.append('businessType', this.businessType)
+
         // 添加额外参数
         Object.keys(this.uploadData).forEach(key => {
-          formData.append(key, this.uploadData[key]);
-        });
-        
+          formData.append(key, this.uploadData[key])
+        })
+
         // 调用上传接口
         const response = await uploadFile(formData, {
           onUploadProgress: (progressEvent) => {
-            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-            onProgress({ percent: percentCompleted });
+            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+            onProgress({ percent: percentCompleted })
           }
-        });
-        console.log('response',response);
-        
+        })
+        console.log('response', response)
+
         // 处理响应
         if (response.code === 200) {
           const fileInfo = {
@@ -171,197 +171,197 @@ export default {
             uid: file.uid,
             status: 'success',
             response: response
-          };
-          
+          }
+
           // 更新文件列表
-          const newFileList = [...this.fileList, fileInfo];
-          this.fileList = newFileList;
-          
-          onSuccess(response.data, file);
-          this.$message.success('文件上传成功');
-          this.$emit('success', response, file, newFileList);
+          const newFileList = [...this.fileList, fileInfo]
+          this.fileList = newFileList
+
+          onSuccess(response.data, file)
+          this.$message.success('文件上传成功')
+          this.$emit('success', response, file, newFileList)
         } else {
-          throw new Error(response.msg || '上传失败');
+          throw new Error(response.msg || '上传失败')
         }
       } catch (error) {
-        console.error('上传失败:', error);
-        onError(error);
-        this.$message.error(error.message || '文件上传失败');
-        this.$emit('error', error, file);
+        console.error('上传失败:', error)
+        onError(error)
+        this.$message.error(error.message || '文件上传失败')
+        this.$emit('error', error, file)
       } finally {
-        this.uploading = false;
+        this.uploading = false
       }
     },
-    
+
     // 文件预览
     handlePreview(file) {
-      console.log('预览文件:', file);
-      this.$emit('preview', file);
-      
+      console.log('预览文件:', file)
+      this.$emit('preview', file)
+
       // 如果是图片，可以直接预览
       if (this.isImage(file)) {
-        this.previewImage(file);
+        this.previewImage(file)
       } else {
         // 其他文件类型可以下载或打开
-        this.downloadFile(file);
+        this.downloadFile(file)
       }
     },
-    
+
     // 文件删除
     handleRemove(file, fileList) {
-      console.log('删除文件:', file);
-      this.fileList = fileList;
-      this.$emit('remove', file, fileList);
-      
+      console.log('删除文件:', file)
+      this.fileList = fileList
+      this.$emit('remove', file, fileList)
+
     //   // 如果需要调用删除接口
     //   if (file.response && file.response.fileId) {
     //     this.deleteFile(file.response.fileId);
     //   }
     },
-    
+
     // 删除服务器文件
     async deleteFile(fileId) {
       try {
-        const response = await deleteFile(fileId);
+        const response = await deleteFile(fileId)
         if (response.code === 200) {
-          console.log('删除服务器文件成功:', fileId);
+          console.log('删除服务器文件成功:', fileId)
         }
       } catch (error) {
-        console.error('删除文件失败:', error);
-        this.$message.error('删除文件失败');
+        console.error('删除文件失败:', error)
+        this.$message.error('删除文件失败')
       }
     },
-    
+
     // 上传成功（兼容默认上传）
     handleSuccess(response, file, fileList) {
-      console.log('上传成功:', response, file);
-      this.fileList = fileList;
-      this.$emit('success', response, file, fileList);
+      console.log('上传成功:', response, file)
+      this.fileList = fileList
+      this.$emit('success', response, file, fileList)
     //   if (!this.uploading) {
     //     this.$message.success('文件上传成功');
     //   }
     },
-    
+
     // 上传失败（兼容默认上传）
     handleError(err, file, fileList) {
-      console.error('上传失败:', err);
-      this.$emit('error', err, file, fileList);
+      console.error('上传失败:', err)
+      this.$emit('error', err, file, fileList)
       if (!this.uploading) {
-        this.$message.error('文件上传失败');
+        this.$message.error('文件上传失败')
       }
     },
-    
+
     // 上传进度
     handleProgress(event, file, fileList) {
-      this.$emit('progress', event, file, fileList);
+      this.$emit('progress', event, file, fileList)
     },
-    
+
     // 上传前校验
     beforeUpload(file) {
-      console.log('上传前校验:', file);
-      
+      console.log('上传前校验:', file)
+
       // 检查文件类型
       if (!this.checkFileType(file)) {
-        this.$message.error(`不支持的文件类型，请上传 ${this.accept} 格式的文件`);
-        return false;
+        this.$message.error(`不支持的文件类型，请上传 ${this.accept} 格式的文件`)
+        return false
       }
-      
+
       // 检查文件大小
       if (!this.checkFileSize(file)) {
-        this.$message.error(`文件大小不能超过 ${this.maxSize}MB`);
-        return false;
+        this.$message.error(`文件大小不能超过 ${this.maxSize}MB`)
+        return false
       }
-      
-      this.$emit('before-upload', file);
-      return true;
+
+      this.$emit('before-upload', file)
+      return true
     },
-    
+
     // 文件数量超出限制
     handleExceed(files, fileList) {
-      this.$message.warning(`最多只能上传 ${this.limit} 个文件`);
-      this.$emit('exceed', files, fileList);
+      this.$message.warning(`最多只能上传 ${this.limit} 个文件`)
+      this.$emit('exceed', files, fileList)
     },
-    
+
     // 检查文件类型
     checkFileType(file) {
-      if (!this.accept) return true;
-      
-      const acceptTypes = this.accept.split(',').map(type => type.trim().toLowerCase());
-      const fileName = file.name.toLowerCase();
-      
+      if (!this.accept) return true
+
+      const acceptTypes = this.accept.split(',').map(type => type.trim().toLowerCase())
+      const fileName = file.name.toLowerCase()
+
       return acceptTypes.some(type => {
         if (type.startsWith('.')) {
-          return fileName.endsWith(type);
+          return fileName.endsWith(type)
         }
-        return fileName.includes(type);
-      });
+        return fileName.includes(type)
+      })
     },
-    
+
     // 检查文件大小
     checkFileSize(file) {
-      const size = file.size / 1024 / 1024; // 转换为MB
-      return size <= this.maxSize;
+      const size = file.size / 1024 / 1024 // 转换为MB
+      return size <= this.maxSize
     },
-    
+
     // 判断是否为图片
     isImage(file) {
-      const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
-      const fileName = file.name.toLowerCase();
-      return imageTypes.some(type => fileName.endsWith(`.${type}`));
+      const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
+      const fileName = file.name.toLowerCase()
+      return imageTypes.some(type => fileName.endsWith(`.${type}`))
     },
-    
+
     // 预览图片
     previewImage(file) {
-      const url = file.url || file.response?.url || URL.createObjectURL(file.raw);
-      
+      const url = file.url || file.response?.url || URL.createObjectURL(file.raw)
+
       // 创建图片预览对话框
       this.$alert(`<img src="${url}" style="width: 100%; max-width: 500px;">`, '图片预览', {
         dangerouslyUseHTMLString: true,
         showConfirmButton: false,
         showClose: true
-      });
+      })
     },
-    
+
     // 下载文件
     downloadFile(file) {
-      const url = file.url || file.response?.url;
+      const url = file.url || file.response?.url
       if (url) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = file.name;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const link = document.createElement('a')
+        link.href = url
+        link.download = file.name
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
       }
     },
-    
+
     // 清空文件列表
     clearFiles() {
-      this.fileList = [];
-      this.$refs.upload && this.$refs.upload.clearFiles();
+      this.fileList = []
+      this.$refs.upload && this.$refs.upload.clearFiles()
     },
-    
+
     // 手动上传
     submit() {
-      this.$refs.upload && this.$refs.upload.submit();
+      this.$refs.upload && this.$refs.upload.submit()
     },
-    
+
     // 获取文件列表
     getFileList() {
-      return this.fileList;
+      return this.fileList
     },
-    
+
     // 设置文件列表
     setFileList(fileList) {
-      this.fileList = fileList;
+      this.fileList = fileList
     },
-    
+
     // 批量上传
     async batchUpload(files) {
       try {
-        this.uploading = true;
-        const response = await batchUploadFiles(files, this.businessType);
-        
+        this.uploading = true
+        const response = await batchUploadFiles(files, this.businessType)
+
         if (response.code === 200) {
           const newFileList = response.data.map(item => ({
             name: item.originalName,
@@ -369,37 +369,37 @@ export default {
             uid: Date.now() + Math.random(),
             status: 'success',
             response: item
-          }));
-          
-          this.fileList = [...this.fileList, ...newFileList];
-          this.$message.success('批量上传成功');
-          this.$emit('batch-success', response.data, newFileList);
+          }))
+
+          this.fileList = [...this.fileList, ...newFileList]
+          this.$message.success('批量上传成功')
+          this.$emit('batch-success', response.data, newFileList)
         }
       } catch (error) {
-        console.error('批量上传失败:', error);
-        this.$message.error('批量上传失败');
-        this.$emit('batch-error', error);
+        console.error('批量上传失败:', error)
+        this.$message.error('批量上传失败')
+        this.$emit('batch-error', error)
       } finally {
-        this.uploading = false;
+        this.uploading = false
       }
     },
-    
+
     // 下载文件
     async downloadFileById(fileId, fileName) {
       try {
-        const response = await downloadFile(fileId, fileName);
-        const blob = new Blob([response]);
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
+        const response = await downloadFile(fileId, fileName)
+        const blob = new Blob([response])
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
       } catch (error) {
-        console.error('下载文件失败:', error);
-        this.$message.error('下载文件失败');
+        console.error('下载文件失败:', error)
+        this.$message.error('下载文件失败')
       }
     }
   }

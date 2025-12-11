@@ -64,16 +64,15 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="本次付款申请金额" prop="actualPaymentAmount">
-              <el-input-number
-                v-model="actualPaymentAmount"
+              <el-input
+                v-model.number="actualPaymentAmount"
+                type="number"
                 :disabled="form.selectProduct === 'yes'"
-                :min="0.00"
-                :precision="2"
-                controls-position="right"
+                step="0.01"
                 style="width: 100%"
                 placeholder="请输入付款金额"
                 @focus="clearZero2"
-                @blur.native="fillZero2"
+                @blur="fillZero2"
               />
             </el-form-item>
           </el-col>
@@ -435,13 +434,13 @@ export default {
       if (row[key] === '' || row[key] == null) row[key] = 0
     },
     clearZero2() {
-      if (this.actualPaymentAmount === 0.00) {
+      if (this.actualPaymentAmount === 0) {
         this.actualPaymentAmount = '' // 触发 setter
       }
     },
     fillZero2() {
       if (this.actualPaymentAmount === '' || this.actualPaymentAmount == null) {
-        this.actualPaymentAmount = 0.00 // 触发 setter
+        this.actualPaymentAmount = 0 // 触发 setter
       }
     },
     // 根据产品品种获取材质列表
@@ -573,8 +572,16 @@ export default {
     },
 
     handleProductChange(value) {
-      if (value) {
-        this.form.actualPaymentAmount = 0.00
+      // if (value) {
+      //   this.form.actualPaymentAmount = 0.00
+      // }
+      this.form.actualPaymentAmount = 0
+      if (value === 'yes') {
+        // 清掉金额字段的校验痕迹
+        this.$nextTick(() => this.$refs.form.clearValidate(['actualPaymentAmount']))
+      } else {
+        // 切回“否”时重新校验一次
+        this.$nextTick(() => this.$refs.form.validateField('actualPaymentAmount'))
       }
     },
     // 查询产品信息

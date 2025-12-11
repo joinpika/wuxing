@@ -2,12 +2,16 @@
   <div class="container">
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
-      <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
-        <el-form-item label="流水号：">
+      <el-form ref="searchFormRef" :inline="true" :rules="formRules" :model="searchForm" label-width="110px" class="demo-form-inline">
+        <el-form-item label="流水号：" required>
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
           <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
         </el-form-item>
-        <el-form-item label="本方公司：">
+        <el-form-item
+          prop="ownCompanyId"
+          label="本方公司："
+          required
+        >
           <el-select
             v-model="searchForm.ownCompanyId"
             placeholder="请选择"
@@ -36,7 +40,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="客户名称：">
+        <el-form-item label="客户名称：" required prop="customerId">
           <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" @change="onCustomerChange">
             <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -52,7 +56,7 @@
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
-        <el-form-item label="开单人：">
+        <el-form-item label="开单人：" required prop="invoicePerson">
           <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in invoicePersonOptions"
@@ -62,7 +66,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="开单人日期：">
+        <el-form-item label="开单人日期：" required prop="invoiceDate">
           <el-date-picker
             v-model="searchForm.invoiceDate"
             type="date"
@@ -71,7 +75,8 @@
             class="form-input"
           />
         </el-form-item>
-        <el-form-item label="运费结算路线：">
+        <el-form-item label="运费结算路线：" required prop="settlementRoute">
+          <!-- <el-form-item label="运费结算路线：" required prop="areaData"> -->
           <el-cascader
             ref="cascader"
             v-model="areaData"
@@ -89,7 +94,7 @@
             <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货地址：">
+        <el-form-item label="收货地址：" required prop="receiveAddress">
           <el-input
             v-model="searchForm.receiveAddress"
             type="textarea"
@@ -115,7 +120,7 @@
         <el-form-item label="订单备注：">
           <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
-        <el-form-item label="是否框架合同：">
+        <el-form-item label="是否框架合同：" required prop="isFrameContract">
           <el-radio-group
             v-model="searchForm.isFrameContract"
             @change="onFrameContractChange"
@@ -124,12 +129,12 @@
             <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：">
+        <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：" required prop="contractId">
           <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input">
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="是否需要开票：">
+        <el-form-item label="是否需要开票：" required prop="isInvoice">
           <el-radio-group v-model="searchForm.isInvoice">
             <el-radio label="1">是</el-radio>
             <el-radio label="0">否</el-radio>
@@ -539,7 +544,7 @@ export default {
         customerId: '', // 客户名称
         invoicePerson: '', // 开单人
         invoiceDate: new Date(), // 开单日期（yyyy-MM-dd）
-        settlementRoute: '', // 运费结算路线
+        settlementRoute: null, // 运费结算路线
         guarantor: '', // 担保人
         receiveAddress: '', // 收货地址
         receiveRegion: '', // 收货区域
@@ -549,6 +554,41 @@ export default {
         contractId: '', // 选择合同
         isInvoice: '', // 是否需要开票 1-是 0-否
         fileContract: [] // 合同附件
+      },
+      // 新增表单引用
+      searchFormRef: null,
+      // 新增校验规则
+      formRules: {
+        ownCompanyId: [
+          { required: true, message: '请选择本方公司', trigger: 'change' }
+        ],
+        customerId: [
+          { required: true, message: '请选择客户名称', trigger: 'change' }
+        ],
+        invoicePerson: [
+          { required: true, message: '请选择开单人', trigger: 'change' }
+        ],
+        invoiceDate: [
+          { required: true, message: '请选择开单日期', trigger: 'change' }
+        ],
+        settlementRoute: [
+          { required: true, message: '请选择运费结算路线', trigger: 'blur' }
+        ],
+        // areaData: [
+        //   { required: true, message: '请选择运费结算路线', trigger: 'change' }
+        // ],
+        receiveAddress: [
+          { required: true, message: '请输入收货地址', trigger: 'blur' }
+        ],
+        isFrameContract: [
+          { required: true, message: '请选择是否框架合同', trigger: 'change' }
+        ],
+        isInvoice: [
+          { required: true, message: '请选择是否需要开票', trigger: 'change' }
+        ],
+        contractId: [
+          { validator: this.validateContractId, trigger: 'change' }
+        ]
       },
       companyOptions: [],
       salesmanOptions: [],
@@ -703,6 +743,14 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 新增：合同ID校验规则（条件性验证）
+    validateContractId(rule, value, callback) {
+      if (this.searchForm.isFrameContract === '1' && !value) {
+        callback(new Error('请选择合同'))
+      } else {
+        callback()
+      }
+    },
     // 通过材质和收货区域查询每日销售定价信息
     getreceiveRegion(params) {
       listReceiveMaterials(params).then(res => {
@@ -976,7 +1024,10 @@ export default {
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
         this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
+        console.log('【赋值后】settlementRoute =', this.searchForm.settlementRoute)
 
+        // 关键：手动触发该字段的校验
+        this.$refs.searchFormRef.validateField('settlementRoute')
         this.getList()
       })
     },
@@ -1405,34 +1456,45 @@ export default {
     },
     // 保存为草稿：收集单位信息和新增库存物资信息并调用保存接口（接口代码为示例注释）
     handleSaveDraft() {
-      // 准备要保存的 payload
-      const payload = {
-        unitInfo: { ...this.searchForm }, // 单位信息
-        items: (this.addedItems || []).map(i => ({ ...i })) // 新增入库的物资信息
-      }
-
-      // 简单校验
-      if (!payload.items || payload.items.length === 0) {
-        this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
+      // 先检查级联选择器是否有值
+      if (!this.areaData || this.areaData.length === 0) {
+        this.$message.error('请选择运费结算路线')
         return
       }
-      if (!this.validateTotalAmounts()) return
-      // 如果流水号为空，先生成一个
-      if (!this.searchForm.serialNo) {
-        const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
-        const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
-        this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
-      }
-
-      // 构造新增/草稿 参数
-      const params = this.buildOrderBase()
-      params.order.orderStatus = 0
-      params.order.auditStatus = 0
-      addSalesOrder(params).then(res => {
-        if (res.code === 200) {
-          this.$message.success('销售订单草稿保存成功')
-          this.$router.push({ path: '/salesManagement/orderList' })
+      this.$refs.searchFormRef.validate((valid) => {
+        if (!valid) {
+          this.$message.error('请填写完整表单信息')
+          return
         }
+        // 准备要保存的 payload
+        // const payload = {
+        //   unitInfo: { ...this.searchForm }, // 单位信息
+        //   items: (this.addedItems || []).map(i => ({ ...i })) // 新增入库的物资信息
+        // }
+
+        // 简单校验
+        // if (!payload.items || payload.items.length === 0) {
+        //   this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
+        //   return
+        // }
+        if (!this.validateTotalAmounts()) return
+        // 如果流水号为空，先生成一个
+        if (!this.searchForm.serialNo) {
+          const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
+          const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
+          this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
+        }
+
+        // 构造新增/草稿 参数
+        const params = this.buildOrderBase()
+        params.order.orderStatus = 0
+        params.order.auditStatus = 0
+        addSalesOrder(params).then(res => {
+          if (res.code === 200) {
+            this.$message.success('销售订单草稿保存成功')
+            this.$router.push({ path: '/salesManagement/orderList' })
+          }
+        })
       })
     },
 
@@ -1570,21 +1632,28 @@ export default {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
-
-      const params = this.buildOrderBase()
-      params.order.orderStatus = 1
-      params.order.auditStatus = 1
-      addSalesOrder(params).then(res => {
-        if (res.code === 200) {
-          getProcesser(res.data).then(res => {
-            if (res.code === 200) {
-              this.$message.success('销售订单已下单成功')
-              this.$router.push({ path: '/salesManagement/orderList' })
-            }
-          })
-        } else {
-          this.$message.error('销售订单下单失败')
+      // 再次验证表单（虽然前面已经验证过，但确保安全）
+      this.$refs.searchFormRef.validate((valid) => {
+        if (!valid) {
+          this.$message.error('表单信息不完整')
+          return
         }
+
+        const params = this.buildOrderBase()
+        params.order.orderStatus = 1
+        params.order.auditStatus = 1
+        addSalesOrder(params).then(res => {
+          if (res.code === 200) {
+            getProcesser(res.data).then(res => {
+              if (res.code === 200) {
+                this.$message.success('销售订单已下单成功')
+                this.$router.push({ path: '/salesManagement/orderList' })
+              }
+            })
+          } else {
+            this.$message.error('销售订单下单失败')
+          }
+        })
       })
     }
   }
