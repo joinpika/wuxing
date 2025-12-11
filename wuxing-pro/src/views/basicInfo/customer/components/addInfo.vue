@@ -127,10 +127,13 @@
           </el-table-column>
           <el-table-column prop="projectId" label="项目名称">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.projectName" v-if="isType === 'edit'"
-                @input="onEditInput(scope.row)"></el-input>
-              <el-select v-model="scope.row.projectId" placeholder="请输入查询" v-if="isType === 'add'"
-                clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading">
+              <el-input v-model="scope.row.projectName" v-if="isType === 'edit' && !scope.row.editingProject" style="width: 100%"
+                @click="scope.row.editingProject = true" @input="onEditInput(scope.row)"></el-input>
+              <el-select v-model="scope.row.projectId" placeholder="请输入查询" style="width: 100%"
+                v-else
+                clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
+                @change="onProjectChange(scope.row)"
+                @visible-change="onProjectVisibleChange(scope.row, $event)">
                 <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
               </el-select>
             </template>
@@ -276,8 +279,25 @@ export default {
       this.dialogVisible = true
     },
     onEditInput(row) {
-      console.log('======点击了输入框',row.projectName)
+      console.log('======点击了输入框', row.projectName)
+      // 用户开始编辑，切换到下拉选择框
+      row.editingProject = true;
+      // 调用远程搜索方法
       this.remoteMethod(row.projectName)
+    },
+    onProjectChange(row) {
+      // 当下拉选择改变时，更新项目名称
+      const selectedProject = this.projectOptions.find(item => item.id === row.projectId);
+      if (selectedProject) {
+        row.projectName = selectedProject.projectName;
+      }
+    },
+    onProjectVisibleChange(row, visible) {
+      // 当下拉框关闭时，如果没有选择任何项目，保留原来的项目名称
+      if (!visible && !row.projectId) {
+        // 如果下拉框关闭且没有选择项目，恢复显示输入框
+        row.editingProject = false;
+      }
     },
     getRequire(val) {
       const params = {
@@ -288,9 +308,10 @@ export default {
           this.formData.shipData = res.rows.map(item => ({
             shippingAddress: item.shippingAddress,
             projectName: item.projectName,
-            projectId: item.projectId ? Number(item.projectId) : null,
+            // projectId: item.projectId ? Number(item.projectId) : null,
             shippingRequirements: item.shippingRequirements,
             id: item.id,
+            editingProject: false // 添加编辑状态标记，初始为false
           }))
         }
       })
@@ -299,7 +320,8 @@ export default {
       this.formData.shipData.push({
         shippingAddress: '',
         projectId: null,
-        shippingRequirements: ''
+        shippingRequirements: '',
+        editingProject: false // 添加编辑状态标记
       })
     },
     handleDeleteForm(row) {
@@ -352,7 +374,8 @@ export default {
           {
             shippingAddress: '',
             projectId: null,
-            shippingRequirements: ''
+            shippingRequirements: '',
+            editingProject: false
           }
         ]
       }
