@@ -174,7 +174,8 @@ export default {
           { required: true, message: '请选择联系人', trigger: 'change' }
         ],
         contactPhone: [
-          { required: true, message: '请输入电话', trigger: 'blur' }
+          { required: true, message: '请输入电话', trigger: 'blur' },
+          { pattern: /^1[3456789]\d{9}$/, message: '请输入正确的电话', trigger: 'blur' }
         ]
       },
       currentProduct: null,

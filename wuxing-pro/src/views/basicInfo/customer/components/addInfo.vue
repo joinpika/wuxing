@@ -12,9 +12,6 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerName">
-              <!-- <el-select v-model="formData.customerName" placeholder="请选择" class="form-input">
-                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
-              </el-select> -->
               <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input>
             </el-form-item>
           </el-col>
@@ -130,8 +127,10 @@
           </el-table-column>
           <el-table-column prop="projectId" label="项目名称">
             <template slot-scope="scope">
-              <el-select v-model="scope.row.projectId" placeholder="请输入查询" clearable filterable :remote="true"
-                :remote-method="remoteMethod" :loading="loading">
+              <el-input v-model="scope.row.projectName" v-if="isType === 'edit'"
+                @input="onEditInput(scope.row)"></el-input>
+              <el-select v-model="scope.row.projectId" placeholder="请输入查询" v-if="isType === 'add'"
+                clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading">
                 <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
               </el-select>
             </template>
@@ -157,9 +156,8 @@
 </template>
 <script>
 import { addCustomer, updateCustomer } from '@/api/bus/customer.js'
-import { listCustomerAll } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-import { listCustomerShippingRequirement, updateCustomerShippingRequirement, delCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
+import { listCustomerShippingRequirement, delCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 export default {
   data() {
     return {
@@ -194,7 +192,6 @@ export default {
       ],
       isType: false,
       dialogTitle: '',
-      customerOptions: [],
       formRules: {
         customerCode: [
           { required: true, message: '请输入客户编码', trigger: 'blur' }
@@ -238,7 +235,6 @@ export default {
     }
   },
   created() {
-    this.getCustomerList()
   },
   methods: {
     remoteMethod(query) {
@@ -266,13 +262,6 @@ export default {
         this.loading = false
       })
     },
-    getCustomerList() {
-      listCustomerAll().then(res => {
-        if (res.code === 200) {
-          this.customerOptions = res.rows
-        }
-      })
-    },
     open(type, row) {
       this.isType = type
       if (type === 'add') {
@@ -286,6 +275,10 @@ export default {
       }
       this.dialogVisible = true
     },
+    onEditInput(row) {
+      console.log('======点击了输入框',row.projectName)
+      this.remoteMethod(row.projectName)
+    },
     getRequire(val) {
       const params = {
         customerId: val
@@ -294,9 +287,10 @@ export default {
         if (res.code === 200) {
           this.formData.shipData = res.rows.map(item => ({
             shippingAddress: item.shippingAddress,
+            projectName: item.projectName,
             projectId: item.projectId ? Number(item.projectId) : null,
             shippingRequirements: item.shippingRequirements,
-            id: item.id
+            id: item.id,
           }))
         }
       })
@@ -335,6 +329,7 @@ export default {
     // 关闭对话框
     handleClose() {
       this.dialogVisible = false
+      this.isChange = false
       this.$refs.formRef && this.$refs.formRef.resetFields()
       this.isType = false
       this.formData = {
@@ -369,7 +364,7 @@ export default {
         // 验证shipData数组中的字段
         let shipDataValid = true;
         let errorMessage = '';
-        
+
         // 检查是否有发货数据
         if (this.formData.shipData.length === 0) {
           shipDataValid = false;
@@ -398,7 +393,7 @@ export default {
             }
           }
         }
-        
+
         // 如果表单验证和shipData验证都通过
         if (valid && shipDataValid) {
           const params = {

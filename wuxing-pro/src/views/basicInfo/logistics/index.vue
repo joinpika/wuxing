@@ -16,37 +16,23 @@
           <el-input v-model="searchForm.logisticsCompany" class="form-input" placeholder="请输入" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMill" class="form-input" placeholder="请选择">
-            <el-option
-              v-for="item in optionsSteelMill"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="searchForm.steelMillId" clearable class="form-input" placeholder="请选择">
+            <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouse" class="form-input" placeholder="请选择">
-            <el-option
-              v-for="item in optionsWarehouse"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="searchForm.warehouseId" clearable class="form-input" placeholder="请选择">
+            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="目的地：">
-          <el-select v-model="searchForm.destinationFullAddress" class="form-input" placeholder="请选择">
-            <el-option
-              v-for="item in optionsDestination"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="searchForm.destinationFullAddress" filterable clearable class="form-input" placeholder="请选择">
+            <el-option v-for="item in optionsDestination" :key="item.destinationFullAddress"
+              :label="item.destinationFullAddress" :value="item.destinationFullAddress" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -55,19 +41,11 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" plain mini class="form-btn" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" plain mini class="form-btn"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -100,20 +78,15 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules" style="padding:0 30px">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="40%" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules" style="padding:0 30px">
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="物流公司" prop="logisticsCompany">
@@ -123,44 +96,25 @@
 
           <el-col :span="24">
             <el-form-item label="钢厂" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" placeholder="请选择" style="width: 100%">
-                <el-option
-                  v-for="item in optionsSteelMill"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-model="formData.steelMillId" clearable placeholder="请选择" style="width: 100%">
+                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
 
           <el-col :span="24">
             <el-form-item label="仓库" prop="warehouseId">
-              <el-select v-model="formData.warehouseId" placeholder="请选择" style="width: 100%">
-                <el-option
-                  v-for="item in optionsWarehouse"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-model="formData.warehouseId" clearable placeholder="请选择" style="width: 100%">
+                <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
 
           <el-col :span="24">
             <el-form-item label="运费结算路线：">
-              <el-cascader
-                :key="cascaderKey"
-                ref="cascader"
-                v-model="areaData"
-                :options="options"
-                style="width: 100%"
-                filterable
-                :props="{ multiple: false, checkStrictly: true }"
-                :show-all-levels="true"
-                placeholder="请选择省市区"
-                @change="handleChange($event)"
-              />
+              <el-cascader :key="cascaderKey" ref="cascader" v-model="areaData" :options="options" style="width: 100%"
+                filterable :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true"
+                placeholder="请选择省市区" @change="handleChange($event)" />
             </el-form-item>
           </el-col>
 
@@ -184,15 +138,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -213,47 +160,17 @@ export default {
       labelWidth: '120px',
       searchForm: {
         logisticsCompany: '',
-        steelMill: '',
-        warehouse: '',
+        steelMillId: null,
+        warehouseId: null,
         destination: '',
         pageNum: 1,
         pageSize: 10
       },
-      optionsCompany: [
-        { value: '1', label: '中铁快运' },
-        { value: '2', label: '中铁物流' },
-        { value: '3', label: '中铁货运' }
-      ],
-      optionsSteelMill: [
-        { value: 1, label: '无锡' },
-        { value: 2, label: '江阴' }
-      ],
-      optionsWarehouse: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsDestination: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsType: [
-        { value: 1, label: '通用' },
-        { value: 2, label: '专属' }
-      ],
-      tableData: [
-        {
-          logisticsCompany: '顺丰速运',
-          steelMillId: '宝钢集团',
-          warehouseId: '上海一号仓',
-          destinationFullAddress: '星海街168号',
-          destinationDistrict: '白水县',
-          freightUnitPrice: 350,
-          remarks: '易碎品，轻拿轻放',
-          destinationProvince: '11',
-          destinationCity: '11'
-          // createdBy: '11'
-        }
-      ],
+      optionsCompany: [],
+      optionsSteelMill: [],
+      optionsWarehouse: [],
+      optionsDestination: [],
+      tableData: [],
       dialogVisible: false,
       dialogTitle: '新增模板',
       formData: {
@@ -373,13 +290,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -388,7 +305,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -426,13 +343,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -495,14 +412,11 @@ export default {
       })
     },
     // 获取目的地全部数据
-
     getDestination() {
       listLogisticsFreightRule().then(res => {
         if (res.code === 200) {
-          this.optionsDestination = res.rows.map(item => ({
-            label: item.destinationFullAddress,
-            value: item.destinationFullAddress
-          }))
+          console.log(res, '=====rowssss')
+          this.optionsDestination = res.rows
         }
       })
     },
@@ -515,14 +429,17 @@ export default {
           this.total = res.total
         }
       })
-      // 实际应用中，这里应该调用API获取数据
+    },
+    handleQuery() {
+      this.searchForm.pageNum = 1;
+      this.getList();
     },
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
         logisticsCompany: '',
-        steelMill: '',
-        warehouse: '',
+        steelMillId: null,
+        warehouseId: null,
         destination: '',
         pageNum: 1,
         pageSize: 10
@@ -673,28 +590,29 @@ export default {
 </script>
 
 <style scoped>
-.form-input{
+.form-input {
   width: 220px;
 }
+
 .form-input-all {
-    width: 565px;
+  width: 565px;
 }
 
 .product-info-container {
-    padding: 20px;
-    background-color: #fff;
+  padding: 20px;
+  background-color: #fff;
 }
 
 .search-section {
-    padding: 15px;
-    border-radius: 4px;
+  padding: 15px;
+  border-radius: 4px;
 }
 
 .el-button {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 
 .upload-button {
-    width: 100px;
+  width: 100px;
 }
 </style>

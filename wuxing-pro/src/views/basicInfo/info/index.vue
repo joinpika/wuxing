@@ -223,7 +223,7 @@ export default {
         ],
         pieceWeight: [
           { required: true, message: '请输入件重', trigger: 'blur' },
-          { pattern: /^\d+$/, message: '件重必须为整数', trigger: 'blur' }
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '件重最多保留两位小数', trigger: 'blur' }
         ]
       },
       currentProduct: null,

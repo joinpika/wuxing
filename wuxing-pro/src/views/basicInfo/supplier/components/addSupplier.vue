@@ -103,7 +103,8 @@ export default {
           { required: true, message: '请输入联系人', trigger: 'blur' }
         ],
         contactPhone: [
-          { required: true, message: '请输入联系电话', trigger: 'blur' }
+          { required: true, message: '请输入联系电话', trigger: 'blur' },
+          { pattern: /^1[3456789]\d{9}$/, message: '请输入正确的联系电话', trigger: 'blur' }
         ],
         bankName: [
           { required: true, message: '请输入开户行', trigger: 'blur' }
