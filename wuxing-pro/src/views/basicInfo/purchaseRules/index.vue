@@ -65,9 +65,9 @@
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
           <template slot-scope="scope">
-            <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
-            <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+            <span>{{ scope.row.dailyFourEPrice }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="discountRate" label="下浮" align="center">
