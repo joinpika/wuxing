@@ -127,15 +127,17 @@
           </el-table-column>
           <el-table-column prop="projectId" label="项目名称">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.projectName" v-if="isType === 'edit' && !scope.row.editingProject" style="width: 100%"
-                @click="scope.row.editingProject = true" @input="onEditInput(scope.row)"></el-input>
-              <el-select v-model="scope.row.projectId" placeholder="请输入查询" style="width: 100%"
-                v-else
-                clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-                @change="onProjectChange(scope.row)"
-                @visible-change="onProjectVisibleChange(scope.row, $event)">
-                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+              <!-- <el-input v-model="scope.row.projectName" v-if="isType === 'edit' && !scope.row.editingProject" style="width: 100%"
+                @click="scope.row.editingProject = true" @input="onEditInput(scope.row)"></el-input> -->
+              <el-select v-model="scope.row.projectId" placeholder="请输入" style="width: 220px" clearable filterable>
+                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
+                  style="width:220px" />
               </el-select>
+              <!-- <el-select v-model="scope.row.projectId" placeholder="请输入查询" style="width: 100%" v-else clearable
+                filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
+                @change="onProjectChange(scope.row)" @visible-change="onProjectVisibleChange(scope.row, $event)">
+                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+              </el-select> -->
             </template>
           </el-table-column>
           <el-table-column prop="shippingRequirements" label="发货要求">
@@ -160,6 +162,7 @@
 <script>
 import { addCustomer, updateCustomer } from '@/api/bus/customer.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listProjectAll } from "@/api/bus/index.js";
 import { listCustomerShippingRequirement, delCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 export default {
   data() {
@@ -273,10 +276,17 @@ export default {
         this.dialogTitle = '新增客户'
       } else if (type === 'edit') {
         this.getRequire(row.id)
+        this.getProjectOptions()
         this.dialogTitle = '编辑客户'
         this.formData = row
       }
       this.dialogVisible = true
+    },
+    getProjectOptions() {
+      listProjectAll()
+        .then((res) => {
+          this.projectOptions = res.rows
+        })
     },
     onEditInput(row) {
       console.log('======点击了输入框', row.projectName)
@@ -307,8 +317,8 @@ export default {
         if (res.code === 200) {
           this.formData.shipData = res.rows.map(item => ({
             shippingAddress: item.shippingAddress,
-            projectName: item.projectName,
-            // projectId: item.projectId ? Number(item.projectId) : null,
+            // projectName: item.projectName,
+            projectId: item.projectId ? Number(item.projectId) : null,
             shippingRequirements: item.shippingRequirements,
             id: item.id,
             editingProject: false // 添加编辑状态标记，初始为false
