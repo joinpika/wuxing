@@ -161,13 +161,15 @@
         label="采购申请单编号"
         align="center"
         prop="applicationNo"
-        width="190"
+        width="220"
+        :show-overflow-tooltip="true"
       />
       <el-table-column
         label="销售订单编号"
         align="center"
         prop="salesOrderNo"
-        width="160"
+        width="220"
+        :show-overflow-tooltip="true"
       />
       <el-table-column label="审核状态" align="center" prop="auditStatus">
         <template slot-scope="scope">

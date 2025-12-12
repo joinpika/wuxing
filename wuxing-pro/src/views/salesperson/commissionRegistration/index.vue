@@ -54,7 +54,7 @@
     </div>
 
     <!-- 新增提成登记对话框 -->
-    <AddCommissionRegDialog ref="openAddCommissionDialog" @success="getList" />
+    <AddCommissionRegDialog ref="openAddCommissionDialog" @isRowData = "isRowData" @success="getList" />
 
     <!-- 确认提成登记对话框 -->
     <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body
@@ -65,10 +65,9 @@
             :filter-node-method="filterNode" ref="tree" node-key="id" highlight-current @node-click="handleNodeClick" />
         </el-form-item>
         <el-form-item label="业务员:" prop="salesmanIds">
-          <el-select v-model="confirmForm.salesmanIds" placeholder="全部" style="width: 100%" multiple>
-            <el-option label="全部" value="全部"></el-option>
-            <el-option label="张三" value="张三"></el-option>
-            <el-option label="李四" value="李四"></el-option>
+          <el-select v-model="confirmForm.salesmanIds" placeholder="请输入查询" clearable style="width: 100%" filterable
+            multiple :remote="true" :remote-method="remoteUser" :loading="loadingUser">
+            <el-option v-for="item in salesmanOptions" :key="item.userId" :label="item.nickName" :value="item.userId" />
           </el-select>
         </el-form-item>
         <el-form-item label="月份:" prop="registrationMonth">
@@ -86,7 +85,7 @@
 
 <script>
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
-import AddCommissionRegDialog from './addCommissionReg.vue';
+import AddCommissionRegDialog from "@/views/salesperson/commissionRegistration/addCommissionReg.vue"
 import { listSalesmanCommissionRegist, addSalesmanCommissionRegist } from "@/api/bus/salesmanCommissionRegist.js";
 import { listSalesmanCommissionRegistDetail, salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
 import { listSalesmanByName } from '@/api/bus/index.js'
@@ -118,7 +117,8 @@ export default {
       salesmanOptions: [],
       // 批量登记表单验证
       rules: {
-        // salesmanIds: [{ required: true, message: '请选择业务员', trigger: 'change' }],
+        deptId: [{ required: true, message: '请选择公司', trigger: 'change' }],
+        salesmanIds: [{ required: true, message: '请选择业务员', trigger: 'change' }],
         registrationMonth: [{ required: true, message: '请选择月份', trigger: 'change' }],
       },
       dateRangeTime: [],
@@ -139,12 +139,11 @@ export default {
       userOptions: [],
       // 公司选项数据
       companyOptions: [],
+      isRowData: {},
     };
   },
   created() {
     this.getList();
-    this.getUserOptions();
-    this.getCompanyOptions();
   },
   methods: {
     /** 查询提成登记列表 */
@@ -241,18 +240,21 @@ export default {
     },
     /** 查看按钮操作 */
     handleView(row) {
+      this.$refs.openAddCommissionDialog.dialogVisible = true;
+      this.isRowData = row;
+      // this.$refs.openAddCommissionDialog.commissionData = row || [];
       // 调用详情接口获取提成登记明细
-      salesmanRegistDetail({ registId: row.id })
-        .then(res => {
-          console.log(res, '======提成登记明细')
-          // 将详情数据传递给对话框组件
-          // this.$refs.openAddCommissionDialog.dialogVisible = true;
-          // this.$refs.openAddCommissionDialog.commissionData = res.rows || [];
-        })
-        .catch((error) => {
-          console.error("获取提成登记明细失败:", error);
-          this.$message.error("获取提成登记明细失败");
-        });
+      // salesmanRegistDetail({ registId: row.id })
+      //   .then(res => {
+      //     console.log(res, '======提成登记明细')
+      //     // 将详情数据传递给对话框组件
+      //     this.$refs.openAddCommissionDialog.dialogVisible = true;
+      //     this.$refs.openAddCommissionDialog.commissionData = res.rows || [];
+      //   })
+      //   .catch((error) => {
+      //     console.error("获取提成登记明细失败:", error);
+      //     this.$message.error("获取提成登记明细失败");
+      //   });
     },
     /** 确认提交提成登记 */
     handleConfirmSubmit() {
