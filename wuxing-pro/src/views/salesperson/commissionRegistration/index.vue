@@ -40,8 +40,8 @@
             <span v-else>{{ scope.row.registrationStatus }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作时间" align="center" prop="updatedTime" />
-        <el-table-column label="操作人" align="center" prop="updatedBy" />
+        <el-table-column label="操作时间" align="center" prop="createTime" />
+        <el-table-column label="操作人" align="center" prop="createByName" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- 新增提成登记对话框 -->
-    <AddCommissionRegDialog ref="openAddCommissionDialog" :isRowData = "isRowData" @success="getList" />
+    <AddCommissionRegDialog ref="openAddCommissionDialog" :isRowData="isRowData" @success="getList" />
 
     <!-- 确认提成登记对话框 -->
     <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body
@@ -84,10 +84,9 @@
 </template>
 
 <script>
-import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
+import { deptTreeSelect } from "@/api/system/user";
 import AddCommissionRegDialog from "@/views/salesperson/commissionRegistration/addCommissionReg.vue"
 import { listSalesmanCommissionRegist, addSalesmanCommissionRegist } from "@/api/bus/salesmanCommissionRegist.js";
-import { listSalesmanCommissionRegistDetail, salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
 import { listSalesmanByName } from '@/api/bus/index.js'
 export default {
   name: "CommissionRegistration",

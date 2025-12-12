@@ -59,8 +59,8 @@
             <span>{{ formatAmount(scope.row.deductionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="公司" align="center" prop="companyName" width="120" />
-        <el-table-column label="项目" align="center" prop="projectName" width="120" />
+        <el-table-column label="公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="项目" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="发货量" align="center" prop="" width="100">
           <template slot-scope="scope">
             <!-- <span>{{ formatQuantity(scope.row.deliveryQuantity) }}</span> -->
@@ -83,7 +83,7 @@
         </el-table-column>
         <el-table-column label="前期提成是否推送" align="center" prop="earlyPush" width="140">
           <template slot-scope="scope">
-           <!-- 0 未推送，1 已推送 -->
+            <!-- 0 未推送，1 已推送 -->
             <span>{{ scope.row.earlyPush === 0 ? '未推送' : '已推送' }}</span>
           </template>
         </el-table-column>
@@ -103,26 +103,20 @@
             <span>{{ scope.row.latePush === 0 ? '未推送' : '已推送' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员是否确认（前期）" align="center" prop="earlyComfirm" width="160">
+        <el-table-column label="业务员是否确认（前期）" align="center" prop="earlyComfirm" width="220">
           <template slot-scope="scope">
             <!-- ：0 否，1 是 -->
             <span>{{ scope.row.earlyComfirm === 0 ? '否' : '是' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员是否确认（后期）" align="center" prop="lateComfirm" width="160">
+        <el-table-column label="业务员是否确认（后期）" align="center" prop="lateComfirm" width="220">
           <template slot-scope="scope">
             <!-- ：0 否，1 是 -->
             <span>{{ scope.row.lateComfirm === 0 ? '否' : '是' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150" fixed="right">
-          <template slot-scope="scope">
-            <el-button v-hasPermi="['salesperson:push:edit']" size="mini" type="text" icon="el-icon-edit"
-              @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button v-hasPermi="['salesperson:push:view']" size="mini" type="text" icon="el-icon-view"
-              @click="handleView(scope.row)">查看</el-button>
-          </template>
-        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark" width="220" fixed="right"
+          :show-overflow-tooltip="true" />
       </el-table>
       <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
         @pagination="getList" />
@@ -182,9 +176,11 @@ export default {
       salesmanRegistDetail(this.queryParams).then(res => {
         console.log(res, '========查询推送结果')
         if (res.code == 200) {
-          this.tableData = res.data || [];
-          this.total = this.tableData.length;
-          this.loading = false;
+          if (res.data.length > 0) {
+            this.tableData = res.data[0]?.registDetailList || []
+            this.total = this.tableData.length;
+            this.loading = false;
+          }
         }
       })
     },
@@ -328,16 +324,6 @@ export default {
     handleImport() {
       // 导入推送记录逻辑
       this.$message.info("导入推送记录功能待实现");
-    },
-    /** 编辑按钮操作 */
-    handleEdit(row) {
-      // 编辑推送记录逻辑
-      this.$message.info(`编辑推送记录：${row.id}`);
-    },
-    /** 查看按钮操作 */
-    handleView(row) {
-      // 查看详情逻辑
-      this.$message.info(`查看推送记录：${row.id}`);
     },
     /** 格式化金额 */
     formatAmount(amount) {

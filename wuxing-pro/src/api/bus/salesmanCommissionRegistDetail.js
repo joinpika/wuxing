@@ -26,7 +26,8 @@ export function addSalesmanCommissionRegistDetail(data) {
   })
 }
 
-// 修改业务员提成登记明细
+
+// 修改业务员提成登记明细  --  单条修改
 export function updateSalesmanCommissionRegistDetail(data) {
   return request({
     url: '/bus/salesmanCommissionRegistDetail',

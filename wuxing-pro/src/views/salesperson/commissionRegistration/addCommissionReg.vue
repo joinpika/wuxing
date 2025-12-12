@@ -26,7 +26,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="客户公司" align="center" prop="companyName" />
+      <el-table-column label="客户公司" align="center" prop="deptName" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="结算重量(T)" align="center" prop="settleWeight" />
       <el-table-column label="前期单价" align="center" prop="earlyStagePrice" width="200">
@@ -50,6 +50,11 @@
             || "0.00" }}
         </template>
       </el-table-column>
+      <el-table-column label="操作" align="center" prop="" width="120">
+        <template slot-scope="scope">
+          <el-button type="text" size="mini" @click="handleSubmit(scope.row)">保存</el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <!-- 提示信息 -->
@@ -60,15 +65,16 @@
     </div> -->
     <!-- 底部按钮 -->
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" size="small" @click="handleSave">暂存</el-button>
-      <el-button type="primary" size="small" @click="handleConfirm">确认</el-button>
+      <el-button type="primary" size="small" @click="handleConfirm(0)">暂存</el-button>
+      <el-button type="primary" size="small" @click="handleConfirm(1)">确认</el-button>
       <el-button size="small" @click="handleClose">返回</el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
-import { salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
+import { updateSalesmanCommissionRegistDetail, salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
+import { updateSalesmanCommissionRegist } from "@/api/bus/salesmanCommissionRegist.js";
 export default {
   //   name: 'AddCommissionRegDialog',
   props: {
@@ -220,8 +226,46 @@ export default {
       this.getSpanArr();
     },
 
+    // 滞纳金跳转
     handleLateFee(row) {
 
+    },
+
+    // 单条保存
+    handleSubmit(row) {
+      let params = {
+        earlyStagePrice: Number(row.earlyStagePrice),
+        lateStagePrice: Number(row.lateStagePrice),
+        id: row.id
+      }
+      updateSalesmanCommissionRegistDetail(params)
+        .then(res => {
+          console.log(res, '======提成登记明细')
+          if (res.code == 200) {
+            this.$message.success("保存成功");
+            this.initData();
+          }
+        })
+        .catch((error) => {
+          console.error("保存提成登记明细失败:", error);
+          this.$message.error("保存提成登记明细失败");
+        });
+    },
+
+    /** 确认 */
+    handleConfirm(type) {
+      // 0 未确认 1 已确认
+      let params = {
+        ...this.commissionData,
+        registrationStatus: type
+      }
+      updateSalesmanCommissionRegist(params).then(res => {
+        if (res.code == 200) {
+          this.$message.success("确认成功");
+          this.$emit("success");
+          this.handleClose();
+        }
+      })
     },
 
     /** 计算合并单元格 */
@@ -324,18 +368,6 @@ export default {
     /** 导出 */
     handleExport() {
       this.$message.info("导出功能待开发");
-    },
-
-    /** 暂存 */
-    handleSave() {
-      this.$message.success("暂存成功");
-    },
-
-    /** 确认 */
-    handleConfirm() {
-      this.$message.success("确认成功");
-      this.$emit("success");
-      this.handleClose();
     },
 
     /** 关闭 */
