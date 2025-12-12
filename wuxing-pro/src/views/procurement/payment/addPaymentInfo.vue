@@ -334,10 +334,14 @@ export default {
         ],
         actualPaymentAmount: [
           { required: true, message: '请输入付款金额', trigger: 'blur' },
+          // {
+          //   type: 'number',
+          //   min: 0.01,
+          //   message: '付款金额必须大于0',
+          //   trigger: 'blur'
+          // }
           {
-            type: 'number',
-            min: 0.01,
-            message: '付款金额必须大于0',
+            validator: this.validatePaymentAmount,
             trigger: 'blur'
           }
         ]
@@ -381,7 +385,8 @@ export default {
       set(val) {
       // 只有没选择产品时才能手动修改
         if (this.form.selectProduct !== 'yes') {
-          this.form.actualPaymentAmount = val
+          const num = Number(val)
+          this.form.actualPaymentAmount = isNaN(num) ? 0 : num
         }
       // 如果选择了产品，这个setter不会生效
       }
@@ -406,6 +411,17 @@ export default {
     this.getInfo()
   },
   methods: {
+    validatePaymentAmount(rule, value, callback) {
+    // 使用 computed 的实际值进行验证
+      const amount = this.actualPaymentAmount
+      if (amount === '' || amount === null || amount === undefined) {
+        callback(new Error('请输入付款金额'))
+      } else if (Number(amount) <= 0) {
+        callback(new Error('付款金额必须大于0'))
+      } else {
+        callback()
+      }
+    },
     calculatePurchasePieces(row) {
       // 入库件数 = 入库重量 * 件重
       this.$nextTick(() => {

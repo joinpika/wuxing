@@ -1665,7 +1665,7 @@ export default {
         // destinationFullAddress:''
         productType: '', // 品种（对应模板 productType）
         material: '', // 材质（对应模板 material）
-        guige: '', // 规格（对应模板 guige）
+        specification: '', // 规格（对应模板 guige）
         steelMillId: '', // 钢厂（对应模板 steelMillId）
         warehouseId: '' // 仓库（对应模板 warehouseId）
       }

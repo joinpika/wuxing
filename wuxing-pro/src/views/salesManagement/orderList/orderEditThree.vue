@@ -275,6 +275,26 @@
             <el-col :span="21">
               <el-form :inline="true" :model="searchFormData" label-width="60px">
                 <el-form-item label="品种：">
+                  <el-select
+                    v-model="searchFormData.productType"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod1"
+                    :loading="loadingProduct"
+                    @change="handleVarietyList"
+                  >
+                    <el-option
+                      v-for="(item,index) in productTypeList"
+                      :key="index"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <!-- <el-form-item label="品种：">
                   <el-select v-model="searchFormData.productType" placeholder="请选择" class="form-input">
                     <el-option
                       v-for="item in productTypeList"
@@ -283,18 +303,76 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="材质：">
+                  <el-select
+                    v-model="searchFormData.material"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod2"
+                    :loading="loadingMaterial"
+                    @change="handleMaterialChange"
+                  >
+                    <el-option
+                      v-for="item in materialList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    />
+                  </el-select>
+                </el-form-item>
+                <!-- <el-form-item label="材质：">
                   <el-select v-model="searchFormData.material" placeholder="请选择" class="form-input">
                     <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="规格：">
+                  <el-select
+                    v-model="searchFormData.specification"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod3"
+                    :loading="loadingSpecification"
+                  >
+                    <el-option
+                      v-for="item in guigeList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    />
+                  </el-select>
+                </el-form-item>
+                <!-- <el-form-item label="规格：">
                   <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input">
                     <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="钢厂：">
+                  <el-select
+                    v-model="searchFormData.steelMillId"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod4"
+                    :loading="loadingSteelMillId"
+                  >
+                    <el-option
+                      v-for="(item,index) in steelMillIdList"
+                      :key="index"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <!-- <el-form-item label="钢厂：">
                   <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input">
                     <el-option
                       v-for="item in steelMillIdList"
@@ -303,8 +381,27 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label="仓库：">
+                  <el-select
+                    v-model="searchFormData.warehouseId"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod5"
+                    :loading="loadingWarehouseId"
+                  >
+                    <el-option
+                      v-for="(item,index) in warehouseIdList"
+                      :key="index"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <!-- <el-form-item label="仓库：">
                   <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input">
                     <el-option
                       v-for="item in warehouseIdList"
@@ -313,7 +410,7 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item>
+                </el-form-item> -->
                 <el-form-item label=" ">
                   <el-button type="primary" @click="getList">搜索</el-button>
                   <el-button @click="handleReset">重置</el-button>
@@ -492,6 +589,7 @@
 
 <script>
 // import { v4 as uuidv4 } from 'uuid'
+import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateBatchUpdate } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
@@ -525,6 +623,11 @@ export default {
   },
   data() {
     return {
+      loadingProduct: false,
+      loadingMaterial: false,
+      loadingSpecification: false,
+      loadingSteelMillId: false,
+      loadingWarehouseId: false,
       projectOptions: [],
       panelListSteel: [],
       projectDialogVisible: false,
@@ -565,23 +668,11 @@ export default {
       ],
       contractOptions: [],
       // 自有库查询
-      productTypeList: [
-        { value: 1, label: '合同1' },
-        { value: 2, label: '合同2' }
-      ],
+      productTypeList: [],
       materialList: [],
-      guigeList: [
-        { value: 1, label: '合同1' },
-        { value: 2, label: '合同2' }
-      ],
-      steelMillIdList: [
-        { value: 1, label: '合同1' },
-        { value: 2, label: '合同2' }
-      ],
-      warehouseIdList: [
-        { value: 1, label: '合同1' },
-        { value: 2, label: '合同2' }
-      ],
+      guigeList: [],
+      steelMillIdList: [],
+      warehouseIdList: [],
       uploadUrl: '/api/upload',
       activeName: 'first',
       projectTotal: 0,
@@ -596,7 +687,7 @@ export default {
         // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
         productType: '', // 品种（对应模板 productType）
         material: '', // 材质（对应模板 material）
-        guige: '', // 规格（对应模板 guige）
+        specification: '', // 规格（对应模板 guige）
         steelMillId: '', // 钢厂（对应模板 steelMillId）
         warehouseId: '', // 仓库（对应模板 warehouseId）
         pageNum: 1,
@@ -693,11 +784,11 @@ export default {
     this.getCompanyList()
     // this.getProject()
     this.getGuarantor()
-    this.getSteel()
-    this.getWarehouse()
-    this.getlistProductSpec()
-    this.getlistProductMaterial()
-    this.getlistProductType()
+    // this.getSteel()
+    // this.getWarehouse()
+    // this.getlistProductSpec()
+    // this.getlistProductMaterial()
+    // this.getlistProductType()
     this.getList()
     this.getSteelList()
     this.getRegion()
@@ -706,6 +797,173 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 获取品种全部数据
+    remoteMethod1(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.productTypeList = []
+        return
+      }
+      // 设置加载状态
+      this.loadingProduct = true
+      // 调用项目库接口查询数据
+      listProductType({
+        pageNum: 1,
+        pageSize: 100,
+        productType: query
+      }).then(res => {
+        if (res.code === 200) {
+          this.productTypeList = res.rows.map(item => ({
+            label: item,
+            value: item
+          }))
+        } else {
+          this.productTypeList = []
+        }
+      }).catch(() => {
+        this.productTypeList = []
+      }).finally(() => {
+        this.loadingProduct = false
+      })
+    },
+
+    handleVarietyList(value) {
+      this.searchFormData.material = '' // 清空旧值
+      this.materialList = [] // 清空旧列表
+      this.searchFormData.specification = ''
+      this.guigeList = []
+      if (!value) return
+      // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
+      this.remoteMethod2('') // 空关键字，拉全量
+    },
+    // 获取材质全部数据
+    remoteMethod2(query) {
+      // 如果查询条件为空，清空选项
+      const { productType } = this.searchFormData
+      // 没选品种直接拒绝
+      if (!productType) {
+        this.$message.warning('请先选择品种')
+        this.materialList = []
+        return
+      }
+      // 设置加载状态
+      this.loadingMaterial = true
+      // 调用项目库接口查询数据
+      listProductMaterList({
+        pageNum: 1,
+        pageSize: 100,
+        material: query,
+        productType
+      }).then(res => {
+        if (res.code === 200) {
+          this.materialList = res.rows
+        } else {
+          this.materialList = []
+        }
+      }).catch(() => {
+        this.materialList = []
+      }).finally(() => {
+        this.loadingMaterial = false
+      })
+    },
+
+    handleMaterialChange(value) {
+      this.searchFormData.specification = '' // 清空旧值
+      this.guigeList = [] // 清空旧列表
+      if (!value) return
+      // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
+      this.remoteMethod3('') // 空关键字，拉全量
+    },
+    // 获取规格全部数据
+    remoteMethod3(query) {
+      const { productType, material } = this.searchFormData
+      // 没选品种直接拒绝
+      if (!productType || !material) {
+        this.$message.warning('请先选择品种和材质')
+        this.guigeList = []
+        return
+      }
+      // 设置加载状态
+      this.loadingSpecification = true
+      // 调用项目库接口查询数据
+      listProductSpec({
+        pageNum: 1,
+        pageSize: 100,
+        specification: query,
+        productType,
+        material
+      }).then(res => {
+        if (res.code === 200) {
+          this.guigeList = res.rows
+        } else {
+          this.guigeList = []
+        }
+      }).catch(() => {
+        this.guigeList = []
+      }).finally(() => {
+        this.loadingSpecification = false
+      })
+    },
+
+    // 获取钢厂全部数据
+    remoteMethod4(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.steelMillIdList = []
+        return
+      }
+      // 设置加载状态
+      this.loadingSteelMillId = true
+      // 调用项目库接口查询数据
+      listSteelMillAll({
+        pageNum: 1,
+        pageSize: 100,
+        steelMillName: query
+      }).then(res => {
+        if (res.code === 200) {
+          this.steelMillIdList = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        } else {
+          this.steelMillIdList = []
+        }
+      }).catch(() => {
+        this.steelMillIdList = []
+      }).finally(() => {
+        this.loadingSteelMillId = false
+      })
+    },
+
+    // 获取仓库全部数据
+    remoteMethod5(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.warehouseIdList = []
+        return
+      }
+      // 设置加载状态
+      this.loadingWarehouseId = true
+      // 调用项目库接口查询数据
+      listWarehouse({
+        pageNum: 1,
+        pageSize: 100,
+        warehouseName: query
+      }).then(res => {
+        if (res.code === 200) {
+          this.warehouseIdList = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        } else {
+          this.warehouseIdList = []
+        }
+      }).catch(() => {
+        this.warehouseIdList = []
+      }).finally(() => {
+        this.loadingWarehouseId = false
+      })
+    },
     handleSizeChangeOwn(val) {
       this.searchFormData.pageSize = val
       this.getList()
@@ -730,7 +988,6 @@ export default {
       this.initSearchForm(data)
       this.projectId = data.id
       // 获取客户财务信息
-      console.log('data.customerId :>> ', data.customerId)
 
       this.getCustomerFinance(data.customerId)
       this.getCustomerTerms(data.customerId)
@@ -752,7 +1009,6 @@ export default {
       }
       const datas = await this.getOrderItems(paramsOrder)
       // const saleData = await this.getSalesOrder(data.id)
-      console.log('datas :>> ', datas)
 
       // this.financialSummary = {
       //   orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
@@ -791,10 +1047,8 @@ export default {
         }
         result.push(object)
       })
-      console.log('result :>> ', result)
 
       this.addedItems = result
-      console.log('this.addedItems :>> ', this.addedItems)
       if (this.addedItems.length === 0) return
       const materialsDa = this.addedItems.map(item => item.inventoryMaterial)
       const paramsRegion = {
@@ -992,7 +1246,6 @@ export default {
     getreceiveRegion(params) {
       listReceiveMaterials(params).then(res => {
         this.saleDatas = [...this.saleDatas, ...res.data]
-        console.log('this.saleDatas :>> ', this.saleDatas)
       })
     },
 
@@ -1618,6 +1871,11 @@ export default {
         steelMillId: '', // 钢厂（对应模板 steelMillId）
         warehouseId: '' // 仓库（对应模板 warehouseId）
       }
+      this.productTypeList = []
+      this.materialList = []
+      this.guigeList = []
+      this.steelMillIdList = []
+      this.warehouseIdList = []
       this.getList()
     },
 
