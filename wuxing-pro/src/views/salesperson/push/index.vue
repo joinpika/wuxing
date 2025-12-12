@@ -52,71 +52,67 @@
       <el-table v-loading="loading" :data="tableData" style="width: 100%" :scroll="{ x: 2000 }"
         @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="月份" align="center" prop="month" width="100" />
-        <el-table-column label="业务员姓名" align="center" prop="salespersonName" width="120" />
-        <el-table-column label="滞纳金和其他扣款" align="center" prop="lateFeeAndDeduction" width="150">
+        <el-table-column label="月份" align="center" prop="" width="100" />
+        <el-table-column label="业务员姓名" align="center" prop="salesmanName" width="120" />
+        <el-table-column label="滞纳金和其他扣款" align="center" prop="deductionAmount" width="150">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.lateFeeAndDeduction) }}</span>
+            <span>{{ formatAmount(scope.row.deductionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="公司" align="center" prop="company" width="120" />
-        <el-table-column label="项目" align="center" prop="project" width="120" />
-        <el-table-column label="发货量" align="center" prop="deliveryQuantity" width="100">
+        <el-table-column label="公司" align="center" prop="companyName" width="120" />
+        <el-table-column label="项目" align="center" prop="projectName" width="120" />
+        <el-table-column label="发货量" align="center" prop="" width="100">
           <template slot-scope="scope">
-            <span>{{ formatQuantity(scope.row.deliveryQuantity) }}</span>
+            <!-- <span>{{ formatQuantity(scope.row.deliveryQuantity) }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="提成前期单价" align="center" prop="preCommissionPrice" width="120">
+        <el-table-column label="提成前期单价" align="center" prop="earlyStagePrice" width="120">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.preCommissionPrice) }}</span>
+            <span>{{ formatAmount(scope.row.earlyStagePrice) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="前期金额" align="center" prop="preAmount" width="120">
+        <el-table-column label="前期金额" align="center" prop="earlyCommissionAmount" width="120">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.preAmount) }}</span>
+            <span>{{ formatAmount(scope.row.earlyCommissionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="总金额" align="center" prop="totalAmount" width="120">
+        <el-table-column label="总金额" align="center" prop="commissionAmount" width="120">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.totalAmount) }}</span>
+            <span>{{ formatAmount(scope.row.commissionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="前期提成是否推送" align="center" prop="prePushStatus" width="140">
+        <el-table-column label="前期提成是否推送" align="center" prop="earlyPush" width="140">
           <template slot-scope="scope">
-            <el-tag :type="getPushStatusType(scope.row.prePushStatus)" effect="plain">
-              {{ getPushStatusText(scope.row.prePushStatus) }}
-            </el-tag>
+           <!-- 0 未推送，1 已推送 -->
+            <span>{{ scope.row.earlyPush === 0 ? '未推送' : '已推送' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="提成后期单价" align="center" prop="postCommissionPrice" width="120">
+        <el-table-column label="提成后期单价" align="center" prop="lateStagePrice" width="120">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.postCommissionPrice) }}</span>
+            <span>{{ formatAmount(scope.row.lateStagePrice) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="后期金额" align="center" prop="postAmount" width="120">
+        <el-table-column label="后期金额" align="center" prop="lateCommissionAmount" width="120">
           <template slot-scope="scope">
-            <span>{{ formatAmount(scope.row.postAmount) }}</span>
+            <span>{{ formatAmount(scope.row.lateCommissionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="后期提成是否推送" align="center" prop="postPushStatus" width="140">
+        <el-table-column label="后期提成是否推送" align="center" prop="latePush" width="140">
           <template slot-scope="scope">
-            <el-tag :type="getPushStatusType(scope.row.postPushStatus)" effect="plain">
-              {{ getPushStatusText(scope.row.postPushStatus) }}
-            </el-tag>
+            <!-- 0 未推送，1 已推送 -->
+            <span>{{ scope.row.latePush === 0 ? '未推送' : '已推送' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员是否确认（前期）" align="center" prop="preConfirmStatus" width="160">
+        <el-table-column label="业务员是否确认（前期）" align="center" prop="earlyComfirm" width="160">
           <template slot-scope="scope">
-            <el-tag :type="getConfirmStatusType(scope.row.preConfirmStatus)" effect="plain">
-              {{ getConfirmStatusText(scope.row.preConfirmStatus) }}
-            </el-tag>
+            <!-- ：0 否，1 是 -->
+            <span>{{ scope.row.earlyComfirm === 0 ? '否' : '是' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员是否确认（后期）" align="center" prop="postConfirmStatus" width="160">
+        <el-table-column label="业务员是否确认（后期）" align="center" prop="lateComfirm" width="160">
           <template slot-scope="scope">
-            <el-tag :type="getConfirmStatusType(scope.row.postConfirmStatus)" effect="plain">
-              {{ getConfirmStatusText(scope.row.postConfirmStatus) }}
-            </el-tag>
+            <!-- ：0 否，1 是 -->
+            <span>{{ scope.row.lateComfirm === 0 ? '否' : '是' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150" fixed="right">

@@ -1,46 +1,27 @@
 <template>
-  <el-dialog
-    title="业务员提成登记明细"
-    :visible.sync="dialogVisible"
-    width="1200px"
-    :before-close="handleClose"
-    append-to-body
-    class="commission-dialog"
-  >
+  <el-dialog title="业务员提成登记明细" :visible.sync="dialogVisible" width="1200px" :before-close="handleClose" append-to-body
+    class="commission-dialog">
     <!-- 导出按钮 -->
     <div class="dialog-header">
-      <el-button type="primary" size="small" @click="handleExport"
-        >导出</el-button
-      >
+      <el-button type="primary" plain size="small" @click="handleExport" class="form-btn"
+        icon="el-icon-download">导出</el-button>
     </div>
 
     <!-- 提成明细表格 -->
-    <el-table
-      :data="commissionData"
-      border
-      style="width: 100%"
-      :span-method="arraySpanMethod"
-      show-summary
-      :summary-method="getSummaries"
-      class="commission-table"
-    >
+    <el-table :data="commissionData" border style="width: 100%" :span-method="arraySpanMethod" show-summary
+      :summary-method="getSummaries" class="commission-table">
       <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
-      <el-table-column
-        label="扣款（滞纳金）"
-        align="center"
-        prop="deductionAmount"
-        width="120"
-      >
+      <el-table-column label="扣款（滞纳金）" align="center" prop="deductionAmount" width="120">
         <template slot-scope="scope">
           <div>
-            <span
-              :style="{
-                color: scope.row.deductionAmount > 0 ? '#409EFF' : '#606266',
-                fontSize: '14px',
-                fontWeight: 'bold',
-              }"
-            >
-              {{ scope.row.deductionAmount || 0 }}
+            <span :style="{
+              color: '#3167E0',
+              fontSize: '14px',
+              fontWeight: 'bold',
+              textDecoration: 'underline',
+              cursor: 'pointer',
+            }" @click="handleLateFee(scope.row)">
+              {{ scope.row.deductionAmount }}
             </span>
           </div>
         </template>
@@ -48,45 +29,25 @@
       <el-table-column label="客户公司" align="center" prop="companyName" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="结算重量(T)" align="center" prop="settleWeight" />
-      <el-table-column label="前期单价" align="center" prop="earlyStagePrice">
+      <el-table-column label="前期单价" align="center" prop="earlyStagePrice" width="200">
         <template slot-scope="scope">
-          <el-input
-            v-model="scope.row.earlyStagePrice"
-            size="mini"
-            placeholder="请输入"
-            @input="calculateAmount(scope.row)"
-          />
+          <el-input v-model="scope.row.earlyStagePrice" size="mini" placeholder="请输入"
+            @input="calculateAmount(scope.row)" />
         </template>
       </el-table-column>
-      <el-table-column
-        label="后期单价"
-        align="center"
-        prop="lateStagePrice"
-        width="100"
-      >
+      <el-table-column label="后期单价" align="center" prop="lateStagePrice" width="200">
         <template slot-scope="scope">
-          <el-input
-            v-model="scope.row.lateStagePrice"
-            size="mini"
-            placeholder="请输入"
-            @input="calculateAmount(scope.row)"
-          />
+          <el-input v-model="scope.row.lateStagePrice" size="mini" placeholder="请输入"
+            @input="calculateAmount(scope.row)" />
         </template>
       </el-table-column>
-      <el-table-column
-        label="金额"
-        align="center"
-        prop="commissionAmount"
-        width="120"
-      >
+      <el-table-column label="金额" align="center" prop="" width="120">
         <template slot-scope="scope">
-          <span
-            :style="{
-              color: scope.row.commissionAmount > 0 ? '#f56c6c' : '#606266',
-            }"
-          >
-            {{ scope.row.commissionAmount || "0.00" }}
-          </span>
+          <!-- 结算重量*前期单价+结算重量*后期单价 -->
+          {{
+            scope.row.settleWeight * scope.row.earlyStagePrice + scope.row.settleWeight *
+            scope.row.lateStagePrice
+            || "0.00" }}
         </template>
       </el-table-column>
     </el-table>
@@ -99,18 +60,15 @@
     </div> -->
     <!-- 底部按钮 -->
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" size="small" @click="handleSave"
-        >暂存</el-button
-      >
-      <el-button type="primary" size="small" @click="handleConfirm"
-        >确认</el-button
-      >
+      <el-button type="primary" size="small" @click="handleSave">暂存</el-button>
+      <el-button type="primary" size="small" @click="handleConfirm">确认</el-button>
       <el-button size="small" @click="handleClose">返回</el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
+import { salesmanRegistDetail } from "@/api/bus/salesmanCommissionRegistDetail.js";
 export default {
   //   name: 'AddCommissionRegDialog',
   props: {
@@ -120,11 +78,7 @@ export default {
     },
     isRowData: {
       type: Object,
-      default: () => {},
-    },
-    commissionData: {
-      type: Array,
-      default: () => [],
+      default: () => { },
     },
   },
   data() {
@@ -132,6 +86,7 @@ export default {
       dialogVisible: false,
       spanArr: [],
       pos: 0,
+      commissionData: [],
     };
   },
   watch: {
@@ -147,13 +102,26 @@ export default {
   methods: {
     /** 初始化数据 */
     initData() {
-      console.log(this.isRowData,'=======90909090')
+      console.log(this.isRowData, '=======90909090')
+      salesmanRegistDetail({ registId: this.isRowData.id })
+        .then(res => {
+          console.log(res, '======提成登记明细')
+          if (res.code == 200) {
+            if (res.data.length > 0) {
+              this.commissionData = res.data[0]?.registDetailList || []
+            }
+          }
+        })
+        .catch((error) => {
+          console.error("获取提成登记明细失败:", error);
+          this.$message.error("获取提成登记明细失败");
+        });
       // 模拟数据
       // this.commissionData = [
       //   {
       //     id: 1,
       //     salespersonName: "张三",
-      //     deduction: "1000",
+      //     lateFeeAndDeduction: "1000",
       //     material: "青兴",
       //     company: "项目1",
       //     projectName: "400",
@@ -167,7 +135,7 @@ export default {
       //   {
       //     id: 2,
       //     salespersonName: "张三",
-      //     deduction: "1000",
+      //     lateFeeAndDeduction: "1000",
       //     material: "青兴",
       //     company: "项目1",
       //     projectName: "400",
@@ -181,7 +149,7 @@ export default {
       //   {
       //     id: 3,
       //     salespersonName: "张三",
-      //     deduction: "1000",
+      //     lateFeeAndDeduction: "1000",
       //     material: "青兴",
       //     company: "项目2",
       //     projectName: "400",
@@ -195,7 +163,7 @@ export default {
       //   {
       //     id: 4,
       //     salespersonName: "张三",
-      //     deduction: "1000",
+      //     lateFeeAndDeduction: "1000",
       //     material: "青兴",
       //     company: "项目3",
       //     projectName: "400",
@@ -209,7 +177,7 @@ export default {
       //   {
       //     id: 5,
       //     salespersonName: "张三",
-      //     deduction: "1000",
+      //     lateFeeAndDeduction: "1000",
       //     material: "青兴",
       //     company: "项目4",
       //     projectName: "400",
@@ -223,7 +191,7 @@ export default {
       //   {
       //     id: 6,
       //     salespersonName: "张三",
-      //     deduction: "1000",
+      //     lateFeeAndDeduction: "1000",
       //     material: "青兴",
       //     company: "项目5",
       //     projectName: "400",
@@ -237,7 +205,7 @@ export default {
       //   {
       //     id: 7,
       //     salespersonName: "李四",
-      //     deduction: "1",
+      //     lateFeeAndDeduction: "1",
       //     material: "",
       //     company: "",
       //     projectName: "",
@@ -250,6 +218,10 @@ export default {
       //   },
       // ];
       this.getSpanArr();
+    },
+
+    handleLateFee(row) {
+
     },
 
     /** 计算合并单元格 */
@@ -265,9 +237,9 @@ export default {
           // 判断当前元素与上一个元素是否相同
           if (
             this.commissionData[i].salespersonName ===
-              this.commissionData[i - 1].salespersonName &&
-            this.commissionData[i].deduction ===
-              this.commissionData[i - 1].deduction
+            this.commissionData[i - 1].salespersonName &&
+            this.commissionData[i].lateFeeAndDeduction ===
+            this.commissionData[i - 1].lateFeeAndDeduction
           ) {
             // 两个字段都相同，则增加合并行数
             this.spanArr[this.pos][0] += 1;

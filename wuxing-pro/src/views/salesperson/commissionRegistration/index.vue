@@ -54,7 +54,7 @@
     </div>
 
     <!-- 新增提成登记对话框 -->
-    <AddCommissionRegDialog ref="openAddCommissionDialog" @isRowData = "isRowData" @success="getList" />
+    <AddCommissionRegDialog ref="openAddCommissionDialog" :isRowData = "isRowData" @success="getList" />
 
     <!-- 确认提成登记对话框 -->
     <el-dialog title="请确认是否发起提成登记" :visible.sync="confirmDialogVisible" width="500px" append-to-body
@@ -242,19 +242,6 @@ export default {
     handleView(row) {
       this.$refs.openAddCommissionDialog.dialogVisible = true;
       this.isRowData = row;
-      // this.$refs.openAddCommissionDialog.commissionData = row || [];
-      // 调用详情接口获取提成登记明细
-      // salesmanRegistDetail({ registId: row.id })
-      //   .then(res => {
-      //     console.log(res, '======提成登记明细')
-      //     // 将详情数据传递给对话框组件
-      //     this.$refs.openAddCommissionDialog.dialogVisible = true;
-      //     this.$refs.openAddCommissionDialog.commissionData = res.rows || [];
-      //   })
-      //   .catch((error) => {
-      //     console.error("获取提成登记明细失败:", error);
-      //     this.$message.error("获取提成登记明细失败");
-      //   });
     },
     /** 确认提交提成登记 */
     handleConfirmSubmit() {
