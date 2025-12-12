@@ -439,6 +439,7 @@
 
 <script>
 import { saleChangePurchase } from '@/api/bus/purchase.js'
+import { generateContract, generateContractPDF } from '@/api/bus/contractTemplate.js'
 import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
 import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 import { listSalesOrder, updateSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
@@ -612,11 +613,11 @@ export default {
   methods: {
 
     // 获取合同模板
-    getTemplateQuery(customerId) {
+    getTemplateQuery(customerId, id) {
       getContractTemplateQuery(customerId).then(res => {
         console.log('res', res)
         if (res.code === 200) {
-          const list = res.rows.map(item => ({ ...item, hover: false }))
+          const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
           this.templateList = list.filter(item => item.templateType === 1)
           this.specialList = list.filter(item => item.templateType === 2)
         }
@@ -916,7 +917,7 @@ export default {
     },
     // 打开生成合同弹框
     handleGenerateContract(row) {
-      this.getTemplateQuery(row.customerId)
+      this.getTemplateQuery(row.customerId, row.id)
       this.visible = true
     },
     // 打开项目选择弹窗
@@ -1047,9 +1048,34 @@ export default {
         this.$message.warning('该模板没有文件路径')
         return
       }
+      generateContractPDF(row.id, row.orderId).then(res => {
+        if (res.code === 200) {
+          const url = res.msg
+          window.open(url, '_blank')
+        }
+      })
+
       // 直接打开：浏览器自动处理 pdf、图片、office 等
-      const url = filePath.startsWith('http') ? filePath : window.location.origin + filePath
-      window.open(url, '_blank')
+      // const url = filePath.startsWith('http') ? filePath : window.location.origin + filePath
+      // window.open(url, '_blank')
+    },
+    handleUse(row) {
+      console.log('使用', row)
+      const filePath = row.filePath || ''
+      if (!filePath) {
+        this.$message.warning('该模板没有文件路径')
+        return
+      }
+      generateContract(row.id, row.orderId).then(res => {
+        console.log('res2', res)
+        if (res.code === 200) {
+          const url = res.msg
+          window.open(url, '_blank')
+        }
+      })
+      // 直接打开：浏览器自动处理 pdf、图片、office 等
+      // const url = filePath.startsWith('http') ? filePath : window.location.origin + filePath
+      // window.open(url, '_blank')
     },
     handleDownload(row) {
       this.$message.info('下载模板功能待实现')

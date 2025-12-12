@@ -144,6 +144,8 @@ import { listSalesMarkup, updateSalesMarkup, delSalesMarkup, importSalesMarkup }
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
+import { listSalesPricing } from '@/api/bus/salesPricing'
+
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 
 export default {
@@ -269,7 +271,7 @@ export default {
   methods: {
     // 获取产品材质
     getlistProductMaterial() {
-      listProductMaterial().then(res => {
+      listSalesPricing().then(res => {
         if (res.code === 200) {
           this.materialList = res.data.map(item => ({
             label: item,

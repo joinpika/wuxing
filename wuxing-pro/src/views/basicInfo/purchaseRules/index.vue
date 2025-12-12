@@ -448,8 +448,9 @@ export default {
     // 查询产品规格
     getSpecification() {
       listProductSpec().then(res => {
+        console.log('规格', res)
         if (res.code === 200) {
-          this.specificationOptions = res.data.map(item => ({
+          this.specificationOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))

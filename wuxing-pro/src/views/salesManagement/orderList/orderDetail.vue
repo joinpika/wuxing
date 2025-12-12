@@ -167,15 +167,6 @@
               <div v-if="!detailData.filePath || detailData.filePath.length === 0">无附件</div>
             </div>
           </el-col>
-          <el-col :span="12">
-            <span class="form-gray">销售加价规则:</span>济南石横400E，860元，极差（跟具体规格有关），加价700，运费（运费要根据具体发货仓库）
-          </el-col>
-        </el-row>
-        <el-row class="mb-10" type="flex" justify="end">
-          <el-col :span="12" />
-          <el-col :span="12">
-            <span class="form-gray">采购成本结算规则:</span>网价XX，加价金额XX，运费金额XX
-          </el-col>
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12">
@@ -185,6 +176,25 @@
             <span class="form-gray">是否需要开票:</span>{{ detailData.needInvoice }}
           </el-col>
         </el-row>
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="form-gray">销售加价规则：</span>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div v-for="item in saleDatas" :key="item.id">
+                {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                运费{{ item.salesShippingFee }}元；
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-item">
+            <span class="form-gray">采购成本价：</span>
+            <span class="value">出厂价加运费</span>
+          </div>
+        </div>
       </div>
     </div>
     <div>
@@ -784,6 +794,7 @@ import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderIte
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 
 export default {
   components: {
@@ -791,6 +802,7 @@ export default {
   },
   data() {
     return {
+      saleDatas: [],
       projectTotal: 0,
       projectForm: {
         projectName: '',
@@ -941,6 +953,21 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 通过材质和收货区域查询每日销售定价信息
+    getreceiveRegion() {
+      const materialsDatas = this.tableData.map(item => item.inventoryMaterial)
+      const params = {
+        materials: materialsDatas, // 材质
+        customerId: this.headerInfo.customerId, // 客户id
+        receiveRegion: this.headerInfo.receiveRegion // 收货区域
+      }
+      listReceiveMaterials(params).then(res => {
+        if (res.code === 200) {
+          this.saleDatas = [...this.saleDatas, ...res.data]
+          console.log('this.saleDatas :>> ', this.saleDatas)
+        }
+      })
+    },
     handleConfirmOrder() {
       console.log('项目编辑 :>> ')
     },
@@ -1384,12 +1411,13 @@ export default {
 
       // 订单主表
       this.headerInfo = {
-        deptId: data.deptId, // 本方单位id
-        deptName: data.deptName, // 本方公司
-        customerName: data.customerName, // 客户名称
-        customerId: data.customerId, // 客户id
-        projectName: data.projectName, // 项目名称
-        orderSerialNo: data.orderSerialNo
+        ...data
+        // deptId: data.deptId, // 本方单位id
+        // deptName: data.deptName, // 本方公司
+        // customerName: data.customerName, // 客户名称
+        // customerId: data.customerId, // 客户id
+        // projectName: data.projectName, // 项目名称
+        // orderSerialNo: data.orderSerialNo
 
       }
       this.projectId = data.id
@@ -1481,6 +1509,7 @@ export default {
         result.push(object)
       })
       this.tableData = result
+      this.getreceiveRegion()
     },
     handleClick(tab, event) {
       // 当切换到合同信息标签页时，加载合同数据
@@ -1670,7 +1699,27 @@ export default {
   gap:20px;
   width: 100%;
 }
+.detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+    gap: 20px;
+}
 
+.detail-item {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+}
+
+.detail-item .label {
+    color: #606266;
+    margin-right: 8px;
+}
+
+.detail-item .value {
+    color: #303133;
+}
 .ship-item {
   margin: 10px 0;
 }

@@ -464,7 +464,7 @@ export default {
       }
       listProductMaterList(params).then(res => {
         if (res.code === 200) {
-          row.materialOptions = res.data.map(item => ({
+          row.materialOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -490,7 +490,7 @@ export default {
       }
       listProductSpecificationList(params).then(res => {
         if (res.code === 200) {
-          row.specificationOptions = res.data.map(item => ({
+          row.specificationOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -669,7 +669,7 @@ export default {
     getSpecification() {
       listProductSpec().then(res => {
         if (res.code === 200) {
-          this.specificationOptions = res.data.map(item => ({
+          this.specificationOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -680,7 +680,7 @@ export default {
     getMaterial() {
       listProductMaterial().then(res => {
         if (res.code === 200) {
-          this.materialOptions = res.data.map(item => ({
+          this.materialOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -691,7 +691,7 @@ export default {
     getProductType() {
       listProductType().then(res => {
         if (res.code === 200) {
-          this.productDataList = res.data.map(item => ({
+          this.productDataList = res.rows.map(item => ({
             label: item,
             value: item
           }))

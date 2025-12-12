@@ -18,10 +18,11 @@ export function uploadMultiple(data) {
 }
 
 // 查询所有钢厂
-export function listSteelMillAll() {
+export function listSteelMillAll(query) {
   return request({
     url: '/bus/steelMill/all',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

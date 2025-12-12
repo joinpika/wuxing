@@ -112,14 +112,20 @@
         <div class="detail-row">
           <div class="detail-item">
             <span class="label">销售加价规则：</span>
-            <span class="value">济南石桃400E,60元，极差《跟具体规格有关)，加价700，运费（运费要根据具体发货仓库）</span>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div v-for="item in saleDatas" :key="item.id">
+                {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                运费{{ item.salesShippingFee }}元；
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="detail-row">
           <div class="detail-item">
-            <span class="label">采购成本结算规则：</span>
-            <span class="value">网价X,加价金额X,运费金额X</span>
+            <span class="label">采购成本价：</span>
+            <span class="value">出厂价加运费</span>
           </div>
         </div>
 
@@ -273,11 +279,13 @@ import { getCustomer } from '@/api/bus/customer.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
+import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 
 export default {
   name: 'ApprovalDetail',
   data() {
     return {
+      saleDatas: [],
       uiUtil,
       flowRecordList: [],
       dialogMessage: '您已选择审批同意，是否确认',
@@ -340,8 +348,24 @@ export default {
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.$route.query.id)
+    // this.getreceiveRegion()
   },
   methods: {
+    // 通过材质和收货区域查询每日销售定价信息
+    getreceiveRegion() {
+      const materialsDatas = this.productList.map(item => item.inventoryMaterial)
+      const params = {
+        materials: materialsDatas, // 材质
+        customerId: this.headerInfo.customerId, // 客户id
+        receiveRegion: this.headerInfo.receiveRegion // 收货区域
+      }
+      listReceiveMaterials(params).then(res => {
+        if (res.code === 200) {
+          this.saleDatas = [...this.saleDatas, ...res.data]
+          console.log('this.saleDatas :>> ', this.saleDatas)
+        }
+      })
+    },
     onReview(type) {
       // 验证必要参数是否存在
       // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
@@ -479,10 +503,11 @@ export default {
       const datas = await this.getOrderItems(paramsOrder)
       // 订单主表
       this.headerInfo = {
-        deptName: data.deptName, // 本方公司
-        customerName: data.customerName, // 客户名称
-        projectName: data.projectName, // 项目名称
-        orderSerialNo: data.orderSerialNo
+        ...data
+        // deptName: data.deptName, // 本方公司
+        // customerName: data.customerName, // 客户名称
+        // projectName: data.projectName, // 项目名称
+        // orderSerialNo: data.orderSerialNo
 
       }
       this.financialSummary = {
@@ -545,6 +570,7 @@ export default {
         result.push(object)
       })
       this.productList = result
+      this.getreceiveRegion()
     },
     handleClose() {
       this.dialogVisible = false
@@ -690,6 +716,7 @@ export default {
 .detail-item {
     flex: 1;
     min-width: 200px;
+    display: flex;
 }
 
 .detail-item .label {

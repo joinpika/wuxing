@@ -44,34 +44,39 @@ export function delProduct(id) {
 }
 
 // 查询产品品种
-export function listProductType() {
+export function listProductType(query) {
   return request({
     url: '/bus/product/productType/all',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 
 // 查询产品规格
-export function listProductSpec() {
+export function listProductSpec(query) {
   return request({
     url: '/bus/product/specification/all',
-    method: 'get'
+    method: 'get',
+    params: query
+
   })
 }
 
 // 查询产品材质
-export function listProductMaterial() {
+export function listProductMaterial(query) {
   return request({
     url: '/bus/product/material/all',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 
 // 查询产品米数
-export function listProductLength() {
+export function listProductLength(query) {
   return request({
     url: '/bus/product/length/all',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

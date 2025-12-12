@@ -50,3 +50,19 @@ export function delContractTemplate(id) {
     method: 'delete'
   })
 }
+
+// 生成合同
+export function generateContract(templateId, orderId) {
+  return request({
+    url: `/bus/contractTemplate/generate/${templateId}/${orderId}`,
+    method: 'post'
+  })
+}
+
+// 预览合同，返回PDF url
+export function generateContractPDF(templateId, orderId) {
+  return request({
+    url: `/bus/contractTemplate/generatePDF/${templateId}/${orderId}`,
+    method: 'post'
+  })
+}

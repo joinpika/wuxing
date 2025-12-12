@@ -160,8 +160,8 @@
           <div style="display: flex; flex-direction: column; gap: 4px;">
             <div v-for="item in saleDatas" :key="item.id">
               {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-              {{ item.material }}（{{ item.basePremium }}元）
-              运费{{ item.freightCost }}元；
+              {{ item.material }}（{{ item.salesMarkupAmount }}元）
+              运费{{ item.salesShippingFee }}元；
             </div>
           </div>
 
@@ -795,6 +795,14 @@ export default {
 
       this.addedItems = result
       console.log('this.addedItems :>> ', this.addedItems)
+      if (this.addedItems.length === 0) return
+      const materialsDa = this.addedItems.map(item => item.inventoryMaterial)
+      const paramsRegion = {
+        materials: materialsDa, // 材质
+        customerId: this.headerInfo.customerId, // 客户id
+        receiveRegion: this.headerInfo.receiveRegion // 收货区域
+      }
+      this.getreceiveRegion(paramsRegion)
     },
 
     initSearchForm(data) {
@@ -1534,6 +1542,7 @@ export default {
 
         const params = {
           materials: materialsDatas, // 材质
+          customerId: this.searchForm.customerId, // 客户id
           receiveRegion: this.searchForm.receiveRegion // 收货区域
         }
         this.getreceiveRegion(params)
