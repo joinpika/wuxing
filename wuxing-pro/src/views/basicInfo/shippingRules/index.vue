@@ -29,12 +29,28 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" @click="handleAdd" class="form-btn" mini plain icon="el-icon-plus">新增</el-button>
-      <el-button type="primary" style="margin-right: 18px;" class="form-btn" plain mini icon="el-icon-download"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-button type="primary" class="form-btn" mini plain icon="el-icon-plus" @click="handleAdd">新增</el-button>
+      <el-button
+        type="primary"
+        style="margin-right: 18px;"
+        class="form-btn"
+        plain
+        mini
+        icon="el-icon-download"
+        @click="handleExport"
+      >导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -55,29 +71,51 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="30%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
-        <el-form-item label="物流公司" prop="logisticsCompanyId">
+      <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" style="padding: 0 20px 0 20px">
+        <!-- <el-form-item label="物流公司" prop="logisticsCompanyId">
           <el-select v-model="formData.logisticsCompanyId" class="dialog-width" placeholder="请选择">
             <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
+        </el-form-item> -->
+        <el-form-item label="物流公司" prop="logisticsCompany">
+          <el-input v-model="formData.logisticsCompany" placeholder="请输入" />
         </el-form-item>
         <el-form-item label="钢厂：" prop="steelMillId">
           <el-select v-model="formData.steelMillId" class="dialog-width" placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货区域：" prop="receiveRegion">
+        <!-- <el-form-item label="收货区域：" prop="receiveRegion">
           <el-select v-model="formData.receiveRegion" class="dialog-width" placeholder="请选择">
             <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
+        </el-form-item> -->
+        <el-form-item label="收货区域：">
+          <el-cascader
+            :key="cascaderKey"
+            ref="cascader"
+            v-model="areaData"
+            :options="options"
+            style="width: 100%"
+            filterable
+            :props="{ multiple: false, checkStrictly: true }"
+            :show-all-levels="true"
+            placeholder="请选择省市区"
+            @change="handleChange($event)"
+          />
         </el-form-item>
         <el-form-item label="运费价格：" prop="shippingFee">
           <el-input v-model="formData.shippingFee" class="dialog-width" placeholder="请输入" />
@@ -90,8 +128,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -101,11 +146,14 @@ import { listBusSalesShippingFeeRule, listReceiveRegionList, updateBusSalesShipp
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
+import { regionData } from 'element-china-area-data'
 
 export default {
   name: 'ProductBasicInfo',
   data() {
     return {
+      options: regionData,
+      areaData: [], // 地区数据
       receiveRegionList: [],
       searchForm: {
         logisticsCompanyId: '',
@@ -135,22 +183,17 @@ export default {
         { value: 1, label: '通用' },
         { value: 2, label: '专属' }
       ],
-      productData: [
-        {
-          productCode: '01',
-          brand: '江苏',
-          address: 'HUB/C',
-          addre: 'φ9'
-
-        }
-      ],
+      productData: [],
       dialogVisible: false,
       dialogTitle: '新增客户',
       formData: {
+        settlementRoute: '', // 运费结算路线
+        logisticsCompany: '',
         logisticsCompanyId: '',
+        steelMillId: '',
         steelMill: '',
         receiveRegion: '',
-        addre: ''
+        shippingFee: ''
       },
       optionsInterest: [
         { value: '3', label: '按年' },
@@ -162,7 +205,7 @@ export default {
         logisticsCompanyId: [{ required: true, message: '请选择物流公司', trigger: 'change' }],
         steelMillId: [{ required: true, message: '请选择钢厂', trigger: 'change' }],
         receiveRegion: [{ required: true, message: '请选择收货区域', trigger: 'change' }],
-        shippingFee: [{ required: true, message: '请输入运费价格', trigger: 'blur' }],
+        shippingFee: [{ required: true, message: '请输入运费价格', trigger: 'blur' }]
       },
       currentProduct: null,
       currentPage: 1,
@@ -194,7 +237,12 @@ export default {
         '钢厂': 'steelMillName',
         '收货区域': 'receiveRegion',
         '运费价格': 'shippingFee'
-      }
+      },
+      // 省、市、区 文字 → code 的映射
+      provinceMap: {},
+      cityMap: {},
+      areaMap: {},
+      cascaderKey: 0
     }
   },
   computed: {
@@ -220,15 +268,46 @@ export default {
     this.getSteel()
   },
   methods: {
+    // 根据 element-china-area-data 生成 文字→code 映射
+    pathToCodes(pathStr) {
+      if (!pathStr) return []
+      const names = pathStr.split(',').map(s => s.trim())
+      const codes = []
+
+      // 1. 省
+      const pv = regionData.find(n => n.label === names[0])
+      if (!pv) return []
+      codes.push(pv.value)
+
+      // 2. 市
+      const cv = pv.children?.find(n => n.label === names[1])
+      if (!cv) return codes
+      codes.push(cv.value)
+
+      // 3. 区
+      const av = cv.children?.find(n => n.label === names[2])
+      if (!av) return codes
+      codes.push(av.value)
+
+      return codes
+    },
+    handleChange(data) {
+      this.$nextTick(() => {
+        this.formData.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+        // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
+
+        // this.getList()
+      })
+    },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -237,7 +316,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -275,13 +354,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -375,12 +454,17 @@ export default {
     // 新增客户
     handleAdd() {
       this.dialogTitle = '新增客户'
+      this.$refs.formRef && this.$refs.formRef.resetFields()
       this.formData = {
-        productCode: '',
-        brand: '',
-        address: '',
-        addre: ''
+        settlementRoute: '', // 运费结算路线
+        logisticsCompany: '',
+        logisticsCompanyId: '',
+        steelMillId: '',
+        steelMill: '',
+        receiveRegion: '',
+        shippingFee: ''
       }
+      this.areaData = []
       this.getList()
       this.currentProduct = null
       this.dialogVisible = true
@@ -395,6 +479,16 @@ export default {
       this.formData = { ...row }
       this.currentProduct = row
       this.dialogVisible = true
+
+      // 关键：清空 → 重建 → 赋值
+      this.areaData = []
+      this.cascaderKey += 1 // 强制重建
+      this.$nextTick(() => {
+        const codes = this.pathToCodes(row.receiveRegion)
+        this.areaData = codes
+        console.log('【验证】路径:', row.receiveRegion, '反解 codes:', codes)
+        console.log('【验证】级联显示文字:', this.$refs.cascader?.inputValue)
+      })
     },
     handlePreview(row) {
       this.$message.info('预览功能待实现')
@@ -438,40 +532,44 @@ export default {
       this.$message.info('上传功能待实现')
     },
     // 提交表单
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        const params = {
-          logisticsCompanyId: this.formData.logisticsCompanyId,
-          steelMillId: this.formData.steelMillId,
-          receiveRegion: this.formData.receiveRegion,
-          shippingFee: this.formData.shippingFee
-        }
-        if (valid) {
-          if (this.currentProduct) {
-            // 编辑模式
-            params.id = this.currentProduct.id
-            // 编辑模式
-            updateBusSalesShippingFeeRule(params).then(res => {
-              if (res.code === 200) {
-                this.$message.success('编辑成功')
-                this.getList()
-              }
-            })
-          } else {
-            // 新增模式
-            addBusSalesShippingFeeRule(params).then(res => {
-              if (res.code === 200) {
-                this.$message.success('新增成功')
-                this.getList()
-              }
-            })
-          }
-          this.dialogVisible = false
+    async submitForm() {
+      // this.$refs.formRef.validate((valid) => {
+      const valid = await this.$refs.formRef.validate().catch(() => false)
+      if (!valid) return
+      const params = {
+        logisticsCompany: this.formData.logisticsCompany,
+        // logisticsCompanyId: this.formData.logisticsCompanyId,
+        // destinationFullAddress: this.formData.settlementRoute,
+        steelMillId: this.formData.steelMillId,
+        receiveRegion: this.formData.settlementRoute,
+        shippingFee: this.formData.shippingFee
+      }
+      if (valid) {
+        if (this.currentProduct) {
+          // 编辑模式
+          params.id = this.currentProduct.id
+          // 编辑模式
+          updateBusSalesShippingFeeRule(params).then(res => {
+            if (res.code === 200) {
+              this.$message.success('编辑成功')
+              this.getList()
+            }
+          })
         } else {
-          console.log('表单验证失败')
-          return false
+          // 新增模式
+          addBusSalesShippingFeeRule(params).then(res => {
+            if (res.code === 200) {
+              this.$message.success('新增成功')
+              this.getList()
+            }
+          })
         }
-      })
+        this.dialogVisible = false
+      } else {
+        console.log('表单验证失败')
+        return false
+      }
+      // })
     },
     handleCurrentChange(page) {
       this.currentPage = page

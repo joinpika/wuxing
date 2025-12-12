@@ -384,7 +384,7 @@
 
           <el-row class="mt-10 mb-10 file-form">
             <el-col :span="3">
-              <el-button>生成合同模板</el-button>
+              <el-button @click="handleGenerateContract">生成合同模板</el-button>
             </el-col>
             <el-col :span="6">
               <div class="upload-container">
@@ -771,10 +771,69 @@
         <el-button type="primary" @click="confirmProject">确定</el-button>
       </div>
     </el-dialog>
+
+    <!-- 生成合同对话框 -->
+    <el-dialog
+      title="生成合同"
+      :visible.sync="visible"
+      width="800px"
+    >
+      <!-- 基础合同模板 -->
+      <div class="section">
+        <div class="section-title">基础合同模板</div>
+        <div class="picAll">
+          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 特定合同模板 -->
+      <div class="section">
+        <div class="section-title">特定合同模板</div>
+        <div class="picAll">
+          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div>
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="visible = false">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
+import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 import { uploadFile } from '@/api/upload.js'
 import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
@@ -802,6 +861,7 @@ export default {
   },
   data() {
     return {
+      visible: false,
       saleDatas: [],
       projectTotal: 0,
       projectForm: {
@@ -942,7 +1002,9 @@ export default {
       salespersonLateFeeDetail: [],
       interest: [],
       projectDialogVisible: false,
-      projectDialogFirstVisible: false
+      projectDialogFirstVisible: false,
+      templateList: [],
+      specialList: []
     }
   },
 
@@ -953,6 +1015,34 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 获取合同模板
+    getTemplateQuery(customerId, id) {
+      getContractTemplateQuery(customerId).then(res => {
+        console.log('合同模板res', res)
+        if (res.code === 200) {
+          const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
+          this.templateList = list.filter(item => item.templateType === 1)
+          this.specialList = list.filter(item => item.templateType === 2)
+        }
+      })
+    },
+    // 获取合同模板
+    getTemplate() {
+      listContractTemplate().then(res => {
+        if (res.code === 200) {
+          this.templateList = res.rows.map(item => ({
+            ...item,
+            hover: false
+          }))
+          console.log('this.templateList', this.templateList)
+        }
+      })
+    },
+    handleGenerateContract() {
+      const customerId = this.headerInfo.customerId
+      this.getTemplateQuery(customerId, this.id)
+      this.visible = true
+    },
     // 通过材质和收货区域查询每日销售定价信息
     getreceiveRegion() {
       const materialsDatas = this.tableData.map(item => item.inventoryMaterial)
@@ -1847,5 +1937,59 @@ bars{
 }
 .dialog-footer {
   text-align: center;
+}
+
+.picAll{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 20px;
+  justify-content: space-between;
+  margin: 20px 15px 0 15px;
+}
+.tem-pic{
+  /* width: 128px;
+  height: 163px; */
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* margin-bottom: 10px; */
+   /* border-radius: 4px; */
+}
+.tem-item {
+  width: 120px;     /* 固定宽度，不放大不缩小 */
+  text-align: center;
+  overflow: hidden;
+}
+.img-box {
+ position: relative;
+  width: 120px;
+  aspect-ratio: 120 / 139;       /* 固定宽度，不放大不缩小 */
+  margin: 0 auto;
+  overflow: hidden;
+  line-height: 0;
+}
+.mask {
+  position: absolute;
+  inset: 0;                  /* 上下左右 0，铺满容器 */
+  background: rgba(0,0,0,.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+/* 让两个按钮同宽，看起来绝对居中 */
+.mask .el-button {
+  width: 60px;      /* 统一宽度，可按需调 */
+  margin: 0;        /* 去掉按钮默认外边距 */
+}
+.title {
+  margin-top: 8px;   /* 与图片留点间距 */
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

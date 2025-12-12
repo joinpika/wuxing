@@ -475,9 +475,6 @@ export default {
         { id: 3, name: '合同模板3' },
         { id: 4, name: '合同模板4' }
       ],
-      specialList: [
-        { id: 5, name: '合同模板5' }
-      ],
       feeGroup: [
         { name: '重量合计（吨）', num: 20493.03 },
         { name: '订单金额合计（元）', num: 20493.03 },
