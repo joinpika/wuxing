@@ -11,44 +11,19 @@
         </el-form-item>
         <el-form-item label="本方单位：">
           <el-select v-model="searchForm.ourCompany" placeholder="请选择" class="form-input" clearable>
-            <el-option
-              v-for="item in companyOptions"
-              :key="item.deptId"
-              :label="item.deptName"
-              :value="item.deptId"
-            />
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select
-            v-model="searchForm.projectName"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loading"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.id"
-              :label="item.projectName"
-              :value="item.id"
-            />
+          <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货日期：">
           <!-- :default-time="['00:00:00', '23:59:59']" -->
-          <el-date-picker
-            v-model="searchForm.deliveryDate"
-            type="daterange"
-            value-format="yyyy-MM-dd"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="form-input"
-          />
+          <el-date-picker v-model="deliveryDate" type="daterange" value-format="yyyy-MM-dd" range-separator="-"
+            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
@@ -57,12 +32,7 @@
       </el-form>
     </div>
     <div class="form-function">
-      <el-button
-        type="primary"
-        icon="el-icon-plus"
-        class="form-btn-function"
-        @click="handleSubmit"
-      >新增发货</el-button>
+      <el-button type="primary" icon="el-icon-plus" class="form-btn-function" @click="handleSubmit">新增发货</el-button>
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
@@ -77,7 +47,7 @@
         <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
         <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
         <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
-        <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="100" />
+        <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="departmentName" align="center" label="业务部门" width="100" />
         <el-table-column prop="orderCreatorName" align="center" label="业务员" width="100" />
         <el-table-column prop="createByName" align="center" label="操作人" width="100" />
@@ -91,17 +61,10 @@
         </el-table-column>
       </el-table>
       <div class="mt-10">
-        <el-pagination
-          background
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size="searchForm.pageSize"
-          :current-page="searchForm.pageNum"
-          :page-sizes="[5, 10, 20, 50]"
-          style="margin-top: 20px; text-align: right;"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size="searchForm.pageSize" :current-page="searchForm.pageNum" :page-sizes="[5, 10, 20, 50]"
+          style="margin-top: 20px; text-align: right;" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
   </div>
@@ -118,10 +81,10 @@ export default {
         customerName: '',
         ourCompany: null,
         projectName: null,
-        deliveryDate: [],
         pageSize: 10,
         pageNum: 1
       },
+      deliveryDate: [],
       loading: false,
       total: 0,
       companyOptions: [],
@@ -147,8 +110,13 @@ export default {
       })
     },
     getList() {
+      let params = {
+        ...this.searchForm,
+        beginTime: this.deliveryDate?.[0] || '',
+        endTime: this.deliveryDate?.[1] || '',
+      }
       console.log('his.searchForm :>> ', this.searchForm)
-      listSalesDelivery(this.searchForm).then(res => {
+      listSalesDelivery(params).then(res => {
         console.log(res, '========销售发货主列表')
         if (res.code === 200) {
           this.tableData = res.rows
@@ -173,10 +141,10 @@ export default {
         customerName: '',
         ourCompany: null,
         projectName: null,
-        deliveryDate: [],
         pageSize: 10,
         pageNum: 1
       }
+      this.deliveryDate = []
       this.getList()
     },
     handleSizeChange(val) {
@@ -255,6 +223,6 @@ export default {
 </script>
 <style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 </style>

@@ -8,8 +8,8 @@
     </div>
 
     <!-- 提成明细表格 -->
-    <el-table :data="commissionData" border style="width: 100%" :span-method="arraySpanMethod" show-summary
-      :summary-method="getSummaries" class="commission-table">
+    <el-table :data="commissionData" style="width: 100%" :span-method="arraySpanMethod" show-summary
+      :summary-method="getSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
       <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
       <el-table-column label="扣款（滞纳金）" align="center" prop="deductionAmount" width="120">
         <template slot-scope="scope">

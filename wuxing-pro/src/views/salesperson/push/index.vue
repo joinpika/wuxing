@@ -40,19 +40,20 @@
     <div class="form-function btn-group">
       <el-button v-hasPermi="['salesperson:push:prePush']" type="primary" plain icon="el-icon-s-promotion" size="mini"
         @click="handlePrePush">前期提成推送</el-button>
-      <el-button v-hasPermi="['salesperson:push:postPush']" type="success" plain icon="el-icon-s-promotion" size="mini"
+      <el-button v-hasPermi="['salesperson:push:postPush']" type="primary" plain icon="el-icon-s-promotion" size="mini"
         @click="handlePostPush">后期提成推送</el-button>
-      <el-button v-hasPermi="['salesperson:push:export']" type="warning" plain icon="el-icon-download" size="mini"
-        @click="handleExport">导出</el-button>
-      <el-button v-hasPermi="['salesperson:push:import']" type="info" plain icon="el-icon-upload2" size="mini"
-        @click="handleImport">导入</el-button>
+      <el-button v-hasPermi="['salesperson:push:export']" type="primary" plain icon="el-icon-download" size="mini"
+        class="form-btn" @click="handleExport">导出</el-button>
+      <el-button v-hasPermi="['salesperson:push:import']" type="primary" plain icon="el-icon-upload2" size="mini"
+        class="form-btn" @click="handleImport">导入</el-button>
     </div>
 
     <div class="form-table">
       <el-table v-loading="loading" :data="tableData" style="width: 100%" :scroll="{ x: 2000 }"
-        @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="月份" align="center" prop="" width="100" />
+        @selection-change="handleSelectionChange" :span-method="arraySpanMethod" show-summary
+        :summary-method="getSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column type="selection" width="100" align="center" />
+        <el-table-column label="月份" align="center" pro. p="" width="100" />
         <el-table-column label="业务员姓名" align="center" prop="salesmanName" width="120" />
         <el-table-column label="滞纳金和其他扣款" align="center" prop="deductionAmount" width="150">
           <template slot-scope="scope">
@@ -184,7 +185,8 @@ export default {
         }
       })
     },
-    handlePrePush(row) {
+    // 前期提成推送
+    handlePrePush() {
       if (!this.selectList.length) {
         this.$message({
           message: '请选择前期要推送的记录',
@@ -207,7 +209,8 @@ export default {
         }
       })
     },
-    handlePostPush(row) {
+    // 后期提成推送
+    handlePostPush() {
       if (!this.selectList.length) {
         this.$message({
           message: '请选择后期要推送的记录',
@@ -229,6 +232,60 @@ export default {
           this.getList();
         }
       })
+    },
+    /** 合并单元格方法 */
+    arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+      // 确保 spanArr[rowIndex] 存在
+      if (!this.spanArr || !this.spanArr[rowIndex]) {
+        return {
+          rowspan: 1,
+          colspan: 1,
+        };
+      }
+      if (columnIndex === 0) {
+        // 业务员姓名列
+        const _row = this.spanArr[rowIndex][0];
+        const _col = _row > 0 ? 1 : 0;
+        return {
+          rowspan: _row,
+          colspan: _col,
+        };
+      } else if (columnIndex === 1) {
+        // 扣款（滞纳金）列
+        const _row = this.spanArr[rowIndex][1];
+        const _col = _row > 0 ? 1 : 0;
+        return {
+          rowspan: _row,
+          colspan: _col,
+        };
+      }
+    },
+    /** 自定义合计行 */
+    getSummaries(param) {
+      const { columns, data } = param;
+      const sums = [];
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = "合计";
+          return;
+        }
+        if (index === 4) {
+          // 结算重量列
+          const values = data.map((item) => Number(item.settleWeight) || 0);
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0);
+          return;
+        }
+        if (index === 7) {
+          // 提成总金额列
+          const values = data.map((item) => Number(item.commissionAmount) || 0);
+          sums[index] = values
+            .reduce((prev, curr) => prev + curr, 0)
+            .toFixed(2);
+          return;
+        }
+        sums[index] = "";
+      });
+      return sums;
     },
     handleSelectionChange(selection) {
       this.selectList = selection
