@@ -90,8 +90,8 @@
             <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item> -->
-        <el-form-item label="物流公司" prop="logisticsCompany">
-          <el-input v-model="formData.logisticsCompany" placeholder="请输入" />
+        <el-form-item label="物流公司" prop="logisticsCompanyName">
+          <el-input v-model="formData.logisticsCompanyName" placeholder="请输入" />
         </el-form-item>
         <el-form-item label="钢厂：" prop="steelMillId">
           <el-select v-model="formData.steelMillId" class="dialog-width" placeholder="请选择">
@@ -188,7 +188,7 @@ export default {
       dialogTitle: '新增客户',
       formData: {
         settlementRoute: '', // 运费结算路线
-        logisticsCompany: '',
+        logisticsCompanyName: '',
         logisticsCompanyId: '',
         steelMillId: '',
         steelMill: '',
@@ -457,7 +457,7 @@ export default {
       this.$refs.formRef && this.$refs.formRef.resetFields()
       this.formData = {
         settlementRoute: '', // 运费结算路线
-        logisticsCompany: '',
+        logisticsCompanyName: '',
         logisticsCompanyId: '',
         steelMillId: '',
         steelMill: '',
@@ -537,7 +537,7 @@ export default {
       const valid = await this.$refs.formRef.validate().catch(() => false)
       if (!valid) return
       const params = {
-        logisticsCompany: this.formData.logisticsCompany,
+        logisticsCompanyName: this.formData.logisticsCompanyName,
         // logisticsCompanyId: this.formData.logisticsCompanyId,
         // destinationFullAddress: this.formData.settlementRoute,
         steelMillId: this.formData.steelMillId,
