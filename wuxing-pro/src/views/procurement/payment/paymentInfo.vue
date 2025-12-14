@@ -72,7 +72,7 @@
     </div>
 
     <!-- 操作按钮 -->
-    <div v-if="detailData.auditStatus=== 1" class="action-buttons">
+    <div v-if="detailData.auditStatus === 1" class="action-buttons">
       <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
       <el-button type="primary" @click="saveOrder">通过</el-button>
       <el-button @click="cancelEdit">返回</el-button>
@@ -175,12 +175,16 @@ export default {
 :deep(.el-descriptions__content) {
   width: 150px;
 }
+
 .action-buttons {
   margin-top: 30px;
   display: flex;
-  justify-content: center; /* 水平居中 */
-  align-items: center; /* 垂直居中 */
-  gap: 15px; /* 按钮间距 */
+  justify-content: center;
+  /* 水平居中 */
+  align-items: center;
+  /* 垂直居中 */
+  gap: 15px;
+  /* 按钮间距 */
   padding: 20px 0;
 }
 </style>

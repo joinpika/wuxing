@@ -18,7 +18,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable>
             <el-option
               v-for="item in customerOptions"
               :key="item.id"
@@ -113,7 +113,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerId">
-              <el-select v-model="dialogForm.customerId" placeholder="请选择" class="form-input">
+              <el-select v-model="dialogForm.customerId" placeholder="请选择" class="form-input" clearable>
                 <el-option
                   v-for="item in customerOptions"
                   :key="item.id"

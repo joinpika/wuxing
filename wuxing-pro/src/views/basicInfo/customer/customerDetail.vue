@@ -91,7 +91,8 @@
     <div class="padding-form mb-10">
       <div class="font-bold mb-10 mt-20">发货要求</div>
       <el-table :data="yaoqiuTableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="projectName" label="项目名称" align="center" />
+        <el-table-column prop="shippingAddress" label="地址" align="center" />
+        <el-table-column prop="projectName" label="项目名称" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="shippingRequirements" label="发货要求" align="center" />
       </el-table>
     </div>
@@ -207,14 +208,8 @@ export default {
       //     { name: '已结算承兑贴息（元）', num: 20493.03 },
       // ],
       feeList: {},
-      feeTableData: [
-        // { name: '本方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
-        // { name: '对方公司', jine: 20493.03, yijine: 20493.03, kje: 20493.03, weikje: 20493.03, yijine: 20493.03, jine: 20493.03, yijine: 20493.03 },
-      ],
-      yaoqiuTableData: [
-        // { adress: '地址1', xmmc: '项目名称1', fhrq: '2023-01-01' },
-        // { adress: '地址2', xmmc: '项目名称2', fhrq: '2023-02-01' },
-      ],
+      feeTableData: [],
+      yaoqiuTableData: [],
       formData: {
         interestRuleType: 1,
         interestRate: null,
@@ -276,6 +271,7 @@ export default {
       }
       listCustomerShippingRequirement(params).then(res => {
         if (res.code === 200) {
+          console.log("需求数据9999 :>> ", res.rows);
           this.yaoqiuTableData = res.rows
         }
       })

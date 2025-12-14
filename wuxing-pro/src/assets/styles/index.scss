@@ -346,3 +346,25 @@ aside {
   text-align: center;
   margin-top: 10%;
 }
+
+
+
+
+
+
+
+
+/* 在全局或组件样式中添加 */
+.el-table__fixed-right {
+  background-color: #FFFFFF; /* 使用表格背景色 */
+}
+
+.el-table__fixed-right .el-table__fixed-body-wrapper,
+.el-table__fixed-right .el-table__fixed-header-wrapper {
+  background-color: inherit;
+}
+
+/* 确保表头也有背景色 */
+.el-table__fixed-header-wrapper thead {
+  background-color: #FFFFFF;
+}

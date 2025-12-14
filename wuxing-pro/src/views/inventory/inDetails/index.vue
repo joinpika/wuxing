@@ -67,7 +67,7 @@
         <el-table-column prop="material" align="center" label="材质" width="100" />
         <el-table-column prop="specification" align="center" label="规格" width="130" />
         <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="warehouseName" align="center" label="仓库" />
+        <el-table-column prop="warehouseName" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="quantity" align="center" label="入库件数" />
         <el-table-column prop="weight" align="center" label="入库重量" />
