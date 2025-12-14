@@ -64,7 +64,8 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleEdit('add', '')">新增</el-button>
+      <!-- <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd('add', '')">新增</el-button> -->
+      <el-button type="primary" icon="el-icon-plus" class="form-btn" @click="handleAdd">新增</el-button>
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
       <el-button icon="el-icon-upload" class="form-btn" @click="handleCancel">作废</el-button>
     </div>
@@ -85,7 +86,7 @@
         <el-table-column prop="deptName" label="创建时间" align="center" />
         <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
-            <el-button type="text" @click="handleChack(scope.row)">查看详情</el-button>
+            <el-button type="text" @click="handleView(scope.row)">查看详情</el-button>
             <el-button type="text" @click="handleChack(scope.row)">开票</el-button>
           </template>
         </el-table-column>
@@ -111,15 +112,43 @@ export default {
         projectName: '',
         customerName: '',
         orderNo: '',
-        createTime: ''
+        createTime: '',
+        pageNum: 1,
+        pageSize: 10
       },
-      tableData: []
+      tableData: [
+        {
+          contractNo: 'NDD-20251214001',
+          relContractNo: 'SDD-20251213002',
+          projectName: '上海虹桥枢纽项目',
+          status: '待审核',
+          saleUnit: '江苏钢铁销售有限公司',
+          buyUnit: '上海建工集团',
+          saleQty: 100,
+          saleWeight: 256.35,
+          saleAmount: 1281750.00,
+          invoiceAmount: 0,
+          unInvoiceAmount: 1281750.00,
+          createTime: '2025-12-14 10:20:33'
+        }
+      ]
     }
   },
   created() {
     this.getCompanyList()
   },
   methods: {
+    handleView(row) {
+      console.log('查看详情 :>> ', row)
+      this.$router.push({
+        path: '/salesOthers/internalDetail',
+        query: {
+        //   id: row.id,
+          id: 12,
+          ...row
+        }
+      })
+    },
     // 获取本方单位
     getCompanyList() {
       listOurCompanyAll().then(res => {
@@ -174,6 +203,10 @@ export default {
     handleClick(tab, event) {
       console.log(tab, event)
     },
+    handleAdd() {
+      this.$router.push({ path: '/salesOthers/addInternal' })
+    },
+
     handleEdit(type, row) {
       console.log(type, row)
       this.$router.push({
