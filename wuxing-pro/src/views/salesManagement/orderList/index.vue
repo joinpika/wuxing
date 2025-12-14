@@ -1045,7 +1045,8 @@ export default {
         this.$message.warning('该模板没有文件路径')
         return
       }
-      generateContractPDF(row.id, row.orderId).then(res => {
+      // generateContractPDF(row.id, row.orderId).then(res => {
+      generateContract(row.id, row.orderId).then(res => {
         if (res.code === 200) {
           const url = res.msg
           window.open(url, '_blank')

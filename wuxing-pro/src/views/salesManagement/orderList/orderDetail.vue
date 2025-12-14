@@ -832,6 +832,7 @@
 </template>
 
 <script>
+import { generateContract, generateContractPDF } from '@/api/bus/contractTemplate.js'
 import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
 import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 import { uploadFile } from '@/api/upload.js'
@@ -1015,6 +1016,36 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    handlePreview(row) {
+      console.log('预览', row)
+      const filePath = row.filePath || ''
+      if (!filePath) {
+        this.$message.warning('该模板没有文件路径')
+        return
+      }
+      // generateContractPDF(row.id, row.orderId).then(res => {
+      generateContract(row.id, row.orderId).then(res => {
+        if (res.code === 200) {
+          const url = res.msg
+          window.open(url, '_blank')
+        }
+      })
+    },
+    handleUse(row) {
+      console.log('使用', row)
+      const filePath = row.filePath || ''
+      if (!filePath) {
+        this.$message.warning('该模板没有文件路径')
+        return
+      }
+      generateContract(row.id, row.orderId).then(res => {
+        console.log('res2', res)
+        if (res.code === 200) {
+          const url = res.msg
+          window.open(url, '_blank')
+        }
+      })
+    },
     // 获取合同模板
     getTemplateQuery(customerId, id) {
       getContractTemplateQuery(customerId).then(res => {
