@@ -17,7 +17,7 @@
         <el-form-item label="项目名称：">
           <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable filterable
             :remote="true" :remote-method="remoteMethod" :loading="loading">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" style="width:300px"/>
           </el-select>
         </el-form-item>
         <el-form-item label="发货日期：">
