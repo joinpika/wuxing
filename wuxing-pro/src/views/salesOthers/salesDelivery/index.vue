@@ -55,8 +55,8 @@
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
             <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button type="text">订单详情</el-button>
             <el-button type="text">打印</el-button>
+            <el-button type="text">订单详情</el-button>
           </template>
         </el-table-column>
       </el-table>

@@ -33,6 +33,7 @@
               :key="item.id"
               :label="item.projectName"
               :value="item.id"
+              style="width:300px"
             />
           </el-select>
         </el-form-item>
@@ -97,7 +98,7 @@
           <el-cascader
             ref="cascader"
             v-model="areaData"
-            class="form-input"
+            class="form-input-plus"
             :options="options"
             filterable
             :props="{ multiple: false, checkStrictly: true }"
@@ -118,7 +119,7 @@
         <el-table-column label="规格" align="center" prop="specifications" />
         <el-table-column label="米数" align="center" prop="meterage" />
         <el-table-column label="钢厂" align="center" prop="steelMill" />
-        <el-table-column label="仓库" align="center" prop="warehouse" />
+        <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
         <el-table-column label="订单重量" align="center" prop="weight" width="150" />
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
@@ -138,7 +139,6 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="订单总重量/T" align="center" prop="totalWeight" width="150" />
         <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
         <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
         <el-table-column label="操作" align="center" fixed="right">
@@ -155,9 +155,9 @@
           <el-select v-model="unshippedForm.productType" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in productTypeList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              :key="item"
+              :label="item"
+              :value="item"
             />
           </el-select>
         </el-form-item>
@@ -165,9 +165,9 @@
           <el-select v-model="unshippedForm.inventoryMaterial" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in materialList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              :key="item"
+              :label="item"
+              :value="item"
             />
           </el-select>
         </el-form-item>
@@ -175,9 +175,9 @@
           <el-select v-model="unshippedForm.specification" placeholder="请选择" class="form-input">
             <el-option
               v-for="item in guigeList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              :key="item"
+              :label="item"
+              :value="item"
             />
           </el-select>
         </el-form-item>
@@ -220,7 +220,7 @@
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
         <el-table-column label="钢厂" align="center" prop="steelMill" />
-        <el-table-column label="仓库" align="center" prop="warehouse" />
+        <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
         <el-table-column label="订单总重量/T" align="center" prop="weight" width="150" />
         <el-table-column label="库存重量" align="center" prop="availableWeight" width="150" />
@@ -323,7 +323,7 @@ export default {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
         this.destinationFullAddress = this.searchForm.settlementRoute
         console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
-        this.getList()
+        // this.getList()
       })
     },
     getMill() {
@@ -363,10 +363,7 @@ export default {
       listProductType().then(res => {
         console.log('res :>> =====品种', res)
         if (res.code === 200) {
-          this.productTypeList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.productTypeList = res.data || []
         }
       })
     },
@@ -375,10 +372,7 @@ export default {
       listProductMaterial().then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
-          this.materialList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.materialList = res.data || []
         }
       })
     },
@@ -387,10 +381,7 @@ export default {
       listProductSpec().then(res => {
         console.log(res, '======res规格')
         if (res.code === 200) {
-          this.guigeList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.guigeList = res.data || []
         }
       })
     },
