@@ -22,8 +22,15 @@
         </el-form-item>
 
         <el-form-item label="时间：">
-          <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="dateRange"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -33,7 +40,8 @@
     </div>
     <!-- 导出区域 -->
     <div class="form-function btn-group">
-      <el-button type="primary" plain @click="handleInit" class="form-btn" icon="el-icon-plus">发起</el-button>
+      <!-- <el-button type="primary" plain @click="handleInit" class="form-btn" icon="el-icon-plus" @click="handleAdd">发起</el-button> -->
+      <el-button type="primary" plain class="form-btn" icon="el-icon-plus" @click="handleAdd">发起</el-button>
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
@@ -46,25 +54,29 @@
             <span v-if="scope.row.auditStatus === 2">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column prop="outDeptName" align="center" label="调出公司" width="180"/>
-        <el-table-column prop="inDeptName" align="center" label="调入公司" width="180"/>
+        <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />
+        <el-table-column prop="inDeptName" align="center" label="调入公司" width="180" />
         <el-table-column prop="totalQuantity" align="center" label="总件数" />
         <el-table-column prop="totalWeight" align="center" label="总重量" />
         <el-table-column prop="createBy" align="center" label="发起人" />
-        <el-table-column prop="createTime" align="center" label="发起时间" width="180"/>
+        <el-table-column prop="createTime" align="center" label="发起时间" width="180" />
         <el-table-column fixed="right" align="center" label="操作">
           <template slot-scope="scope">
             <el-button type="text" size="small" @click="handleView(scope.row)">查看</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 发起对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body @close="cancel">
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" label-width="80px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="调拨单号" prop="num">
@@ -117,10 +129,19 @@
     </el-dialog>
 
     <!-- 查看明细抽屉 -->
-    <el-drawer title="库存调拨详情" :visible.sync="drawerVisible" direction="rtl" size="90%"
-      :before-close="handleDrawerClose">
-      <check :detail-data="currentDetail" @close="drawerVisible = false" @aggree="handleDetailAgree"
-        @reject="handleDetailReject" />
+    <el-drawer
+      title="库存调拨详情"
+      :visible.sync="drawerVisible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleDrawerClose"
+    >
+      <check
+        :detail-data="currentDetail"
+        @close="drawerVisible = false"
+        @aggree="handleDetailAgree"
+        @reject="handleDetailReject"
+      />
     </el-drawer>
   </div>
 </template>
@@ -190,6 +211,16 @@ export default {
 
   },
   methods: {
+    handleAdd() {
+      this.$router.push({
+        path: '/inventory/addAllocation'
+      })
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1
+      this.getList()
+    },
     /** 查询列表 */
     getList() {
       this.loading = true
