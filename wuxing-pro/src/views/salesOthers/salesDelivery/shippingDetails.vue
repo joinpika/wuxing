@@ -130,15 +130,15 @@
             <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
-          <template slot-scope="scope">
-            <el-input
-              v-model="scope.row.deliveryWeight"
-              placeholder="请输入"
-              @change="onChangeWeight($event, scope.row)"
-            />
-          </template>
-        </el-table-column>
+            <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
+              <template slot-scope="scope">
+                <el-input
+                  v-model="scope.row.deliveryWeight"
+                  placeholder="请输入"
+                  @input="onChangeWeight($event, scope.row)"
+                />
+              </template>
+            </el-table-column>
         <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
         <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
         <el-table-column label="操作" align="center" fixed="right">
@@ -634,14 +634,17 @@ export default {
       console.log(this.shipData, '======加入发货', this.unshipData)
       // this.selectingList = []
     },
-    // 编辑发货重量
-    onChangeWeight($event, row) {
-      console.log($event, '======编辑发货重量', row)
-      // 实时计算结算运费总价 = 结算运费单价 * 发货重量
+    // 编辑发货重量（实时）
+    onChangeWeight(value, row) {
+      // value 为输入的新值（字符串或数字）
+      const weight = Number(value || 0)
+      // 保证 row 的 deliveryWeight 为数值或字符串一致
+      this.$set(row, 'deliveryWeight', value)
+      // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
       const unitPrice = Number(row.freightUnitPrice || 0)
-      const weight = Number($event || 0)
-      // 使用Vue的$set确保响应式更新
       this.$set(row, 'freightTotal', unitPrice * weight)
+      // 可选：打印调试信息
+      // console.log('onChangeWeight:', { weight, unitPrice, freightTotal: row.freightTotal })
     },
 
     // 确认发货
