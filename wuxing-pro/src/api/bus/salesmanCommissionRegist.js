@@ -42,3 +42,12 @@ export function delSalesmanCommissionRegist(id) {
     method: 'delete'
   })
 }
+
+// 重新计算拒绝的提成登记
+export function reCalcSalesmanRegist(data, id) {
+  return request({
+    url: '/bus/salesmanCommissionRegist/reCalculate/' + id,
+    method: 'put',
+    data: data
+  })
+}

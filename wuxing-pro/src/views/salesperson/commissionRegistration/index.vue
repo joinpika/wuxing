@@ -45,6 +45,7 @@
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
+            <el-button size="mini" type="text" icon="el-icon-s-order" @click="handleCalc(scope.row)">重计算</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -86,8 +87,9 @@
 <script>
 import { deptTreeSelect } from "@/api/system/user";
 import AddCommissionRegDialog from "@/views/salesperson/commissionRegistration/addCommissionReg.vue"
-import { listSalesmanCommissionRegist, addSalesmanCommissionRegist } from "@/api/bus/salesmanCommissionRegist.js";
+import { listSalesmanCommissionRegist, addSalesmanCommissionRegist, reCalcSalesmanRegist } from "@/api/bus/salesmanCommissionRegist.js";
 import { listSalesmanByName } from '@/api/bus/index.js'
+
 export default {
   name: "CommissionRegistration",
   components: {
@@ -241,6 +243,27 @@ export default {
     handleView(row) {
       this.$refs.openAddCommissionDialog.dialogVisible = true;
       this.isRowData = row;
+    },
+    handleCalc(row) {
+      this.$confirm('是否确定重新计算拒绝状态的提成登记?', '重计算', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        reCalcSalesmanRegist({}, row.id).then(res => {
+          if (res.code == 200) {
+            this.$message.success(res.msg);
+            this.getList();
+          } else {
+            this.$message.error(res.msg);
+          }
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消该操作'
+        });
+      });
     },
     /** 确认提交提成登记 */
     handleConfirmSubmit() {
