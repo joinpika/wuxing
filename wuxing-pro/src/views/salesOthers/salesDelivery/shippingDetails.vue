@@ -127,7 +127,8 @@
         <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
         <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
+            <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" 
+            @input="onChangeQuantity($event, scope.row)"/>
           </template>
         </el-table-column>
             <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
@@ -208,6 +209,7 @@
       </el-form>
       <el-button type="primary" icon="el-icon-plus" @click="handleAdd">加入发货</el-button>
       <el-table
+        ref="unshipTable"
         :data="unshipData"
         style="width: 100%;margin:10px 0 80px;"
         :header-cell-style="{ background: '#f5f7fa' }"
@@ -632,7 +634,18 @@ export default {
 
       this.shipData.push(this.selectingList[0])
       console.log(this.shipData, '======加入发货', this.unshipData)
-      // this.selectingList = []
+      // 清空未发货列表的选择（视觉上取消选中）并清空 selectingList
+      if (this.$refs.unshipTable && typeof this.$refs.unshipTable.clearSelection === 'function') {
+        this.$refs.unshipTable.clearSelection()
+      }
+      this.selectingList = []
+    },
+    onChangeQuantity(value, row) {
+      const quantity = Number(value || 0)
+      this.$set(row, 'deliveryQuantity', value)
+      const pieceWeight = Number(row.pieceWeight || 0)
+      // 发货重量 = 发货件数 * 件重
+      this.$set(row, 'deliveryWeight', quantity * pieceWeight )
     },
     // 编辑发货重量（实时）
     onChangeWeight(value, row) {
@@ -644,7 +657,6 @@ export default {
       const unitPrice = Number(row.freightUnitPrice || 0)
       this.$set(row, 'freightTotal', unitPrice * weight)
       // 可选：打印调试信息
-      // console.log('onChangeWeight:', { weight, unitPrice, freightTotal: row.freightTotal })
     },
 
     // 确认发货
