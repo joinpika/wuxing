@@ -63,8 +63,8 @@
 
     <!-- 操作按钮 -->
     <div v-if="detailData.auditStatus=== 1" class="action-buttons">
-      <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
-      <el-button type="primary" @click="saveOrder">通过</el-button>
+      <!-- <el-button type="danger" class="form-btn" @click="rejectOrder">拒绝</el-button>
+      <el-button type="primary" class="form-btn" @click="saveOrder">通过</el-button> -->
       <el-button @click="cancelEdit">返回</el-button>
     </div>
   </div>
@@ -126,10 +126,12 @@ export default {
       console.log('点击返回 :>> ')
       this.$emit('close')
     },
+    // 通过
     saveOrder() {
       console.log('保存 :>> ')
       this.$emit('aggree', this.detailData.id)
     },
+    // 拒绝
     rejectOrder() {
       console.log('拒绝 :>> ')
       this.$emit('reject', this.detailData.id)

@@ -263,8 +263,8 @@
 
     <!-- 操作按钮 -->
     <div style="text-align: center; margin-top: 20px">
-      <el-button type="primary" @click="submitForm">提交</el-button>
-      <el-button @click="cancel">取消</el-button>
+      <el-button type="primary" class="form-btn" @click="submitForm">提交</el-button>
+      <el-button class="form-btn" @click="cancel">取消</el-button>
     </div>
   </div>
 </template>
@@ -275,7 +275,7 @@ import { addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
-
+import { purchasePayAudit } from '@/api/bus/purchaseDetail.js'
 export default {
   name: 'AddPaymentInfo',
   props: {
@@ -978,10 +978,14 @@ export default {
               }
               // 调用API提交数据
               addPurchasePaymentAdd(submitData)
-                .then((response) => {
-                  this.$modal.msgSuccess('提交成功')
-                  // 成功后关闭抽屉并刷新父组件列表
-                  this.$emit('success')
+                .then((res) => {
+                  if(res.code ==200){
+                      if (res.data) {
+                        this.getReview(res.data)
+                      }
+                      this.$modal.msgSuccess('提交成功')
+                      this.$emit('success')
+                  }
                 })
                 .catch((error) => {
                   console.error('提交付款申请失败:', error)
@@ -989,6 +993,14 @@ export default {
                 })
             })
             .catch(() => {})
+        }
+      })
+    },
+    getReview(id) {
+      purchasePayAudit({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.$parent.getList()
         }
       })
     },

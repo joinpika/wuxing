@@ -192,7 +192,7 @@
           label="操作"
           align="center"
           class-name="small-padding fixed-width"
-          width="180"
+          width="300"
           fixed="right"
         >
           <template slot-scope="scope">
@@ -221,6 +221,8 @@
               icon="el-icon-money"
               @click="handlePaymentDetails(scope.row)"
             >付款记录</el-button>
+            <el-button type="text" icon="el-icon-chat-line-square"
+              @click="handleApproval(scope.row)">审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -550,7 +552,14 @@ export default {
       const typeName = fileTypes[extension] || '文件'
       return `${typeName}${index + 1}`
     },
-
+    handleApproval(row) {
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+        }
+      })
+    },
     /** 处理回单查看 */
     handleReceiptView(url, index, allUrls) {
       const extension = url.split('.').pop().toLowerCase()

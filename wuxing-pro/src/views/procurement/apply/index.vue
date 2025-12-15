@@ -223,7 +223,7 @@
           label="操作"
           align="center"
           class-name="small-padding fixed-width"
-          width="180"
+          width="300"
           fixed="right"
         >
           <template slot-scope="scope">
@@ -245,7 +245,8 @@
             >下推付款</el-button>
           <!-- @click="handlePushWarehouse(scope.row)" -->
           <!-- :disabled="scope.row.auditStatus !== '2'" -->
-
+           <el-button type="text" icon="el-icon-chat-line-square" class="form-btn-function"
+              @click="handleApproval(scope.row)">审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -626,6 +627,14 @@ export default {
         items: details
       }
       this.drawerVisible = true
+    },
+    handleApproval(row) {
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+        }
+      })
     },
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {

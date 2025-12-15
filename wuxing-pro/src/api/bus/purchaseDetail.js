@@ -59,3 +59,30 @@ export function getPurchaseDetailExport(id) {
     responseType: 'blob'
   })
 }
+
+// 采购付款审批
+export function purchasePayAudit(data, purchasePaymentId) {
+  return request({
+    url: '/processer/purchasePayment/' + purchasePaymentId,
+    method: 'post',
+    data: data
+  })
+}
+
+// 发起采购申请审批
+export function purchaseAudit(data, purchaseId) {
+  return request({
+    url: '/processer/purchase/' + purchaseId,
+    method: 'post',
+    data: data
+  })
+}
+
+// 发起库存调拨审批
+export function inventoryTransferAudit(data, inventoryTransferId) {
+  return request({
+    url: '/processer/inventoryTransfer/' + inventoryTransferId,
+    method: 'post',
+    data: data
+  })
+}

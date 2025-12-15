@@ -64,7 +64,7 @@
 
     <!-- 发起对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body @close="cancel">
-      <el-form ref="form" :model="form" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="调拨单号" prop="num">
@@ -130,6 +130,7 @@
 import Check from './check.vue'
 import { listTransfer } from '@/api/bus/transfer.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import { inventoryTransferAudit } from '@/api/bus/purchaseDetail.js'
 
 export default {
   // 仓库调拨
@@ -163,39 +164,7 @@ export default {
       // 日期范围
       dateRange: [],
       // 出库表格数据
-      allocationList: [
-        {
-          'allocationNumber': 'TRX20241027001',
-          'auditStatus': '待审核',
-          'outgoingCompany': '华东仓储中心',
-          'incomingCompany': '华南分销中心',
-          'totalPieces': 150,
-          'totalWeight': 28.5,
-          'initiator': '张伟',
-          'initiationTime': '2024-10-27 10:30:00'
-        },
-        {
-          'allocationNumber': 'TRX20241027002',
-          'auditStatus': '审核通过',
-          'outgoingCompany': '北方物流基地',
-          'incomingCompany': '东部配送枢纽',
-          'totalPieces': 80,
-          'totalWeight': 15.75,
-          'initiator': '李静',
-          'initiationTime': '2024-10-27 14:15:22'
-        },
-        {
-          'allocationNumber': 'TRX20241027003',
-          'auditStatus': '审核驳回',
-          'outgoingCompany': '西部中心仓库',
-          'incomingCompany': '中部转运站',
-          'totalPieces': 200,
-          'totalWeight': 42.0,
-          'initiator': '王涛',
-          'initiationTime': '2024-10-27 16:45:10'
-        }
-      ]
-
+      allocationList: []
     }
   },
   computed: {
@@ -229,9 +198,9 @@ export default {
         beginCreateTime: this.dateRange[0],
         endCreateTime: this.dateRange[1]
       }
-      listTransfer(params).then(response => {
-        this.allocationList = response.rows
-        this.total = response.total
+      listTransfer(params).then(res => {
+        this.allocationList = res.rows
+        this.total = res.total
         this.loading = false
       })
     },
@@ -246,17 +215,50 @@ export default {
     /** 查看明细按钮操作 */
     handleView(row) {
       // 调用API获取详细数据
-      // const responseTwo = await this.getPurchaseDetailEcho(row.id)
+      // const resTwo = await this.getPurchaseDetailEcho(row.id)
 
       this.currentDetail = {
-        // ...response.data,
+        // ...res.data,
         ...row
-        // item: responseTwo
+        // item: resTwo
       }
       this.drawerVisible = true
     },
     submitForm() {
       console.log('111 :>> ')
+      this.$refs.form.validate(valid => {
+        if (valid) {
+          // const params = {
+          //   deptId: this.form.deptId,
+          //   companyId: this.form.companyId,
+          //   discountAmount: this.form.discountAmount,
+          //   remarks: this.form.remarks,
+          //   attachmentIds: this.form.attachmentIds ? this.form.attachmentIds.join(',') : ''
+          // }
+          // addFinanceAcceptanceDiscount(params).then(res => {
+          //   console.log(res, '========新增库存调拨')
+          //   if (res.code == 200) {
+          //     this.$modal.msgSuccess('新增成功')
+          //     if (res.data) {
+          //       this.getReview(res.data)
+          //     }
+          //     this.drawer = false
+          //     this.getList()
+          //   }
+          // })
+        } else {
+          console.log('111 :>> 校验失败')
+          return false
+        }
+      })
+    },
+    getReview(id) {
+      inventoryTransferAudit({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.getList()
+        }
+      })
     },
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {
