@@ -447,6 +447,7 @@ import { listCustomer } from '@/api/bus/customer.js'
 import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 
 export default {
   name: '',
@@ -658,9 +659,20 @@ export default {
       saleChangePurchase(params).then(res => {
         if (res.code === 200) {
           this.$message.success('转采购成功')
+          if (res.data) {
+            this.getReview(res.data)
+          }
           this.$router.push({ path: '/procurement/procurement/apply' })
         } else {
           this.$message.error(res.message)
+        }
+      })
+    },
+    getReview(id) {
+      purchaseAudit({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.getList()
         }
       })
     },

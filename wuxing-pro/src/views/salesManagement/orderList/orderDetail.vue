@@ -832,15 +832,12 @@
 </template>
 
 <script>
-import { generateContract, generateContractPDF } from '@/api/bus/contractTemplate.js'
-import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
-import { listContractTemplate } from '@/api/bus/contractTemplate.js'
+import { generateContract, generateContractPDF,listContractTemplate,getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
 import { uploadFile } from '@/api/upload.js'
 import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
 import { listCustomerLateFeeDetails } from '@/api/bus/customerLateFeeDetail.js'
-import { listSalesOrderItemHistory } from '@/api/bus/index.js'
-import { addBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
+import { addBusSalesOrderContract,listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
@@ -848,13 +845,13 @@ import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSett
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
-import { listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
-import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
+import { listOrderFinance, getSalesOrderFinance,listSalesOrderItemHistory } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
+import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 
 export default {
   components: {
@@ -921,76 +918,7 @@ export default {
       selectedOwnedRows: [], // 自有库存选中的行
       circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
       activeName: 'first',
-      tableData: [
-        {
-          productType: '螺纹',
-          inventoryMaterial: 'HRB400E',
-          contractMaterial: '合同材质A',
-          specification: 'Φ20',
-          lengthMeters: 9,
-          steelMill: '宝武集团',
-          warehouse: '仓库1',
-          pieceWeight: 2.2,
-          pieceCount: 100,
-          weight: 220,
-          shippedWeight: 150,
-          remainingShippedWeight: 70,
-          settledTotalWeight: 200,
-          settledTotalAmount: '200000元',
-          invoicedWeight: 180,
-          invoicedTotalAmount: '180000元',
-          remainingInvoicedWeight: 20,
-          remainingInvoicedAmount: '20000元',
-          salesRefPrice: 1200,
-          salesPrice: 1250,
-          totalPrice: '125000元',
-          purchaseCostUnit: 950,
-          purchaseCostTotal: '95000元',
-          logisticsUnitPrice: 50,
-          logisticsTotalAmount: '5000元',
-          salesRefProfitUnit: 250,
-          salesRefProfit: '25000元',
-          refRegionSteelMill: '华东/宝武',
-          daily400EPrice: 860,
-          priceGap: 10,
-          salesMarkup: 700,
-          shippingFee: '3000元'
-        },
-        {
-          productType: '盘螺',
-          inventoryMaterial: 'HRB400',
-          contractMaterial: '合同材质B',
-          specification: 'Φ8',
-          lengthMeters: 100,
-          steelMill: '沙钢',
-          warehouse: '仓库2',
-          pieceWeight: 1.5,
-          pieceCount: 200,
-          weight: 300,
-          shippedWeight: 200,
-          remainingShippedWeight: 100,
-          settledTotalWeight: 280,
-          settledTotalAmount: '280000元',
-          invoicedWeight: 260,
-          invoicedTotalAmount: '260000元',
-          remainingInvoicedWeight: 20,
-          remainingInvoicedAmount: '20000元',
-          salesRefPrice: 1100,
-          salesPrice: 1150,
-          totalPrice: '230000元',
-          purchaseCostUnit: 900,
-          purchaseCostTotal: '180000元',
-          logisticsUnitPrice: 60,
-          logisticsTotalAmount: '12000元',
-          salesRefProfitUnit: 200,
-          salesRefProfit: '40000元',
-          refRegionSteelMill: '华南/沙钢',
-          daily400EPrice: 850,
-          priceGap: 8,
-          salesMarkup: 600,
-          shippingFee: '4000元'
-        }
-      ],
+      tableData: [],
       tableContractData: [],
       // 历史合同
       restContracts: [],
@@ -1412,9 +1340,20 @@ export default {
       saleChangePurchase(params).then(res => {
         if (res.code === 200) {
           this.$message.success('转采购成功')
+          if (res.data) {
+            this.getReview(res.data)
+          }
           this.$router.push({ path: '/procurement/procurement/apply' })
         } else {
           this.$message.error(res.message)
+        }
+      })
+    },
+    getReview(id) {
+      purchaseAudit({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.getList()
         }
       })
     },
