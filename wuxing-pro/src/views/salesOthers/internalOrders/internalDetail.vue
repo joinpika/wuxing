@@ -33,7 +33,7 @@
         </el-row>
       </div>
       <h3 style="font-weight: bold; margin-top:30px">产品基础信息</h3>
-      <el-button type="primary" class="mt-10 mb-10">编辑</el-button>
+      <el-button type="primary" class="mt-10 mb-10" @click="isEdit = !isEdit">编辑</el-button>
       <div class="form-table">
         <el-table
           :data="tableData"
@@ -42,19 +42,24 @@
           :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         >
           <el-table-column type="index" label="序号" align="center" width="50" />
-          <el-table-column prop="" label="品种" align="center" />
-          <el-table-column prop="" label="库存材质" align="center" />
-          <el-table-column prop="" label="规格" align="center" />
-          <el-table-column prop="" label="米数" align="center" />
-          <el-table-column prop="" label="钢厂" align="center" />
-          <el-table-column prop="" label="仓库" align="center" />
-          <el-table-column prop="" label="件重" align="center" />
-          <el-table-column prop="" label="结算件数" align="center" />
-          <el-table-column prop="" label="结算重量" align="center" />
-          <el-table-column prop="" label="销售单价/元" align="center" width="120" />
-          <el-table-column prop="" label="总价/元" align="center" width="100" />
-          <el-table-column prop="" label="结算单号" align="center" width="180" />
-          <el-table-column prop="" label="结算时间" align="center" fixed="right" width="100" />
+          <el-table-column prop="variety" label="品种" align="center" />
+          <el-table-column prop="material" label="库存材质" align="center" />
+          <el-table-column prop="specification" label="规格" align="center" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column prop="mill" label="钢厂" align="center" />
+          <el-table-column prop="warehouse" label="仓库" align="center" />
+          <el-table-column prop="pieceWeight" label="件重" align="center" />
+          <el-table-column prop="settlementPieceCount" label="结算件数" align="center" />
+          <el-table-column prop="settlementWeight" label="结算重量" align="center" />
+          <el-table-column prop="unitPrice" label="销售单价/元" align="center" width="120">
+            <template slot-scope="scope">
+              <span v-if="!isEdit">{{ scope.row.unitPrice }}</span>
+              <el-input v-else v-model="scope.row.unitPrice" placeholder="请输入" />
+            </template>
+          </el-table-column>
+          <el-table-column prop="totalPrice" label="总价/元" align="center" width="100" />
+          <el-table-column prop="settlementNumber" label="结算单号" align="center" width="180" />
+          <el-table-column prop="settlementTime" label="结算时间" align="center" fixed="right" width="100" />
         </el-table>
       </div>
       <div class="action-buttons">
@@ -69,24 +74,22 @@
 export default {
   data() {
     return {
+      isEdit: false,
       tableData: [
         {
-          品种: '1001',
-          库存材质: '1001',
-          规格: '1001',
-          米数: '1001',
-          钢厂: '1001',
-          仓库: '1001',
-          件重: '1001',
-          件数: '1001',
-          重量: '1001',
-          销售参考单价: '1001',
-          销售单价: '1001',
-          总价: '1001',
-          参考区域钢厂: '1001',
-          每日400E网价: '1001',
-          极差: '1001',
-          销售加价: '1001'
+          variety: '螺纹钢',
+          material: 'HRB400E',
+          specification: 'Φ25mm',
+          length: 120,
+          mill: '宝钢',
+          warehouse: '上海一号库',
+          pieceWeight: 2.5,
+          settlementPieceCount: 50,
+          settlementWeight: 125.00,
+          unitPrice: 3850.00,
+          totalPrice: 481250.00,
+          settlementNumber: 'JS202411150001',
+          settlementTime: '2025-12-15 10:30:00'
         }
       ],
       id: '',

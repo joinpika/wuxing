@@ -4,12 +4,12 @@
     <div class="form-head mb-10">
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="销售方：">
-          <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input">
             <el-option v-for="item in buyUnitList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="购买方：">
-          <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.buyerDeptId" placeholder="请选择" class="form-input">
             <el-option v-for="item in buyUnitList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -31,19 +31,6 @@
       </el-form>
     </div>
 
-    <!-- 导出区域 -->
-    <!-- <div class="form-function btn-group">
-      <el-button
-        v-hasPermi="['system:post:export']"
-        type="primary"
-        class="form-btn"
-        plain
-        icon="el-icon-download"
-        size="mini"
-        @click="handleExport"
-      >导出</el-button>
-    </div> -->
-
     <!-- 表格区域 -->
     <div class="form-con">
       <div class="ship-title mt-10 mb-10">
@@ -53,20 +40,25 @@
       <div class="form-table">
         <el-table :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" align="center" label="序号" width="50" />
-          <el-table-column prop="deptName" align="center" label="品种" width="200" />
-          <el-table-column prop="customerName" align="center" label="库存材质" width="160" />
-          <el-table-column prop="projectName" align="center" label="规格" width="210" :show-overflow-tooltip="true" />
-          <el-table-column prop="createTime" align="center" label="米数" width="200" />
-          <el-table-column prop="productType" align="center" label="钢厂" />
-          <el-table-column prop="material" align="center" label="仓库" width="130" />
-          <el-table-column prop="material" align="center" label="件重" width="130" />
-          <el-table-column prop="specification" align="center" label="件数" width="130" />
-          <el-table-column prop="length" align="center" label="重量" width="100" />
-          <el-table-column prop="steelMillName" align="center" label="结算单价/元" width="130" />
-          <el-table-column prop="warehouse" align="center" label="总价/元" width="130" />
-          <el-table-column prop="deliveryQuantity" align="center" label="类型" />
-          <el-table-column prop="deliveryWeight" align="center" label="结算单号" width="130" />
-          <el-table-column prop="deliveryNo" align="center" label="创建时间" width="200" fixed="right" />
+          <el-table-column prop="productType" align="center" label="品种" />
+          <el-table-column prop="material" align="center" label="库存材质" />
+          <el-table-column prop="specification" align="center" label="规格" />
+          <el-table-column prop="length" align="center" label="米数" />
+          <el-table-column prop="steelMill" align="center" label="钢厂" />
+          <el-table-column prop="warehouse" align="center" label="仓库" />
+          <el-table-column prop="pieceWeight" align="center" label="件重" />
+          <el-table-column prop="settleQuantity" align="center" label="件数" />
+          <el-table-column prop="settleWeight" align="center" label="重量" />
+          <el-table-column prop="settleUnitPrice" align="center" label="结算单价/元" />
+          <el-table-column prop="settlementAmount" align="center" label="总价/元" />
+          <el-table-column prop="settleType" align="center" label="类型">
+            <template slot-scope="scope">
+              <span v-if="scope.row.settleType === 1">蓝字结算单</span>
+              <span v-if="scope.row.settleType === 2">红字结算单</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="settleId" align="center" label="结算单号" />
+          <el-table-column prop="createTime" align="center" label="创建时间" fixed="right" />
         </el-table>
         <pagination
           :total="total"
@@ -96,6 +88,8 @@
 </template>
 
 <script>
+import { listByKeys } from '@/api/bus/salesSettleDetail'
+
 // import { listLedger } from '@/api/statistics/ledger'
 import { listSalesDeliveryDetail, getSalesDeliveryDetailExport } from '@/api/bus/salesDeliveryDetail.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -109,6 +103,8 @@ export default {
   name: 'Send',
   data() {
     return {
+      isEdit: false,
+      buyUnitList: [],
       specificationOptions: [],
       materialOptions: [],
       projectOptions: [],
@@ -124,11 +120,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        deptId: undefined, // 本方公司
-        customerId: undefined, // 客户
-        projectId: undefined // 项目
-        // beginTime: undefined,       // 发货开始时间
-        // endTime: undefined          // 发货结束时间
+        buyerDeptId: undefined, // 购买方
+        warehouseDeptId: undefined // 销售方
       },
       // 日期范围
       dateRange: [],
@@ -175,17 +168,31 @@ export default {
   },
   created() {
     this.getList()
-    this.getMaterial()
-    this.getCustomer()
-    this.getWarehouse()
-    this.getProductList()
+    // this.getMaterial()
+    // this.getCustomer()
+    // this.getWarehouse()
+    // this.getProductList()
     this.getCompanyList()
-    this.getSpecification()
+    // this.getSpecification()
   },
   mounted() {
 
   },
   methods: {
+    settleGo() {
+      this.$router.push({ path: '/salesManagement/internalOrders' })
+    },
+    getList() {
+      this.loading = true
+      listByKeys(this.queryParams).then(response => {
+        this.sendList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
+    // 查询销售方
+    getWarehouse() {
+    },
     returnBack() {
       this.$router.push({ path: '/salesManagement/internalOrders' })
     },
@@ -271,7 +278,7 @@ export default {
         beginTime: this.dateRange[0],
         endTime: this.dateRange[1]
       }
-      listSalesDeliveryDetail(params).then(response => {
+      listByKeys(params).then(response => {
         this.sendList = response.rows
         this.total = response.total
         this.loading = false
@@ -357,6 +364,7 @@ export default {
             label: item.deptName,
             value: item.deptId
           }))
+          console.log('this.buyUnitList', this.buyUnitList)
         }
       })
     },
@@ -382,13 +390,8 @@ export default {
       this.queryParams = {
         pageNum: 1,
         pageSize: 10,
-        deptId: undefined,
-        customerId: undefined,
-        projectId: undefined,
-        productType: undefined,
-        material: undefined,
-        warehouseId: undefined,
-        specification: undefined
+        buyerDeptId: undefined,
+        warehouseDeptId: undefined
       }
       this.$nextTick(() => {
         this.getList()

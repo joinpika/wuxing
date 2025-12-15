@@ -29,13 +29,21 @@
               <el-col :span="6">
                 购买方：同力
               </el-col>
-              <!-- <el-col :span="6">
-            合同附件：
-          </el-col> -->
+            </el-row>
+          </div>
+          <div class="mb-10 mt-10">
+            <el-row>
+              <el-col :span="6">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>合同附件： </span>
+                  <single-upload v-model="formData.filePath" />
+                  <el-button type="text" style="color: #409EFF;" @click="handleGenerateContract">下载合同模板</el-button>
+                </div>
+              </el-col>
             </el-row>
           </div>
           <h3 style="font-weight: bold; margin-top:30px">产品基础信息</h3>
-          <el-button type="primary" class="mt-10 mb-10">编辑</el-button>
+          <el-button type="primary" class="mt-10 mb-10" @click="isEdit = !isEdit">编辑销售价格</el-button>
           <div class="form-table">
             <el-table
               :data="tableData"
@@ -44,61 +52,228 @@
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column type="index" label="序号" align="center" width="50" />
-              <el-table-column prop="" label="品种" align="center" />
-              <el-table-column prop="" label="库存材质" align="center" />
-              <el-table-column prop="" label="规格" align="center" />
-              <el-table-column prop="" label="米数" align="center" />
-              <el-table-column prop="" label="钢厂" align="center" />
-              <el-table-column prop="" label="仓库" align="center" />
-              <el-table-column prop="" label="件重" align="center" />
-              <el-table-column prop="" label="结算件数" align="center" />
-              <el-table-column prop="" label="结算重量" align="center" />
-              <el-table-column prop="" label="销售单价/元" align="center" width="120" />
-              <el-table-column prop="" label="总价/元" align="center" width="100" />
-              <el-table-column prop="" label="结算单号" align="center" width="180" />
-              <el-table-column prop="" label="结算时间" align="center" fixed="right" width="100" />
+              <el-table-column prop="variety" label="品种" align="center" />
+              <el-table-column prop="material" label="库存材质" align="center" />
+              <el-table-column prop="specification" label="规格" align="center" />
+              <el-table-column prop="length" label="米数" align="center" />
+              <el-table-column prop="mill" label="钢厂" align="center" />
+              <el-table-column prop="warehouse" label="仓库" align="center" />
+              <el-table-column prop="pieceWeight" label="件重" align="center" />
+              <el-table-column prop="settlementPieceCount" label="结算件数" align="center" />
+              <el-table-column prop="settlementWeight" label="结算重量" align="center" />
+              <el-table-column prop="unitPrice" label="销售单价/元" align="center" width="120">
+                <template slot-scope="scope">
+                  <span v-if="!isEdit">{{ scope.row.unitPrice }}</span>
+                  <el-input v-else v-model="scope.row.unitPrice" placeholder="请输入" />
+                </template>
+              </el-table-column>
+              <el-table-column prop="totalPrice" label="总价/元" align="center" width="100" />
+              <el-table-column prop="settlementNumber" label="结算单号" align="center" width="180" />
+              <el-table-column prop="settlementTime" label="结算时间" align="center" fixed="right" width="100" />
             </el-table>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="开票记录" name="second">123</el-tab-pane>
-      </el-tabs></div>
+        <el-tab-pane label="开票记录" name="second">
+          <div class="mb-20 mt-20 add-button">
+            <el-button type="primary" @click="handleView">新增发票</el-button>
+          </div>
+
+          <div class="mb-10 mt-10">
+            <el-row>
+              <el-col :span="6">
+                购买方：424324234324234
+              </el-col>
+            </el-row>
+          </div>
+          <div class="mb-10 mt-10">
+            <el-row>
+              <el-col :span="6">
+                发票抬头：424324234324234
+              </el-col>
+              <el-col :span="6">
+                税号：2023-08-01
+              </el-col>
+              <el-col :span="6">
+                开户行：李四
+              </el-col>
+              <el-col :span="6">
+                银行账户：424324234324234
+              </el-col>
+            </el-row>
+          </div>
+
+          <div class="form-table">
+            <el-table
+              :data="tableData"
+              style="width: 100%"
+              :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            >
+              <el-table-column prop="variety" label="发票号" align="center" />
+              <el-table-column prop="material" label="发票金额" align="center" />
+              <el-table-column prop="specification" label="附件" align="center">
+                <template slot-scope="scope">
+                  <el-button type="text" size="small">查看</el-button>
+                  <el-button type="text" size="small">下载</el-button>
+                </template>
+              </el-table-column>
+              <el-table-column prop="specification" label="操作人" align="center" />
+              <el-table-column prop="specification" label="操作时间" align="center" />
+            </el-table>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+
+    <!-- 生成合同对话框 -->
+    <el-dialog
+      title="生成合同"
+      :visible.sync="visible"
+      width="800px"
+    >
+      <!-- 基础合同模板 -->
+      <div class="section">
+        <div class="section-title">基础合同模板</div>
+        <div class="picAll">
+          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 特定合同模板 -->
+      <div class="section">
+        <div class="section-title">特定合同模板</div>
+        <div class="picAll">
+          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div>
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="visible = false">关闭</el-button>
+      </span>
+    </el-dialog>
+
+    <el-drawer
+      title="开票记录"
+      :visible.sync="tableVisible"
+      direction="rtl"
+      size="90%"
+      :before-close="handleClose"
+    >
+      <InternalInvoicing
+        v-if="tableVisible"
+        :info="currentDetail"
+        @close="tableVisible = false"
+        @success="handleAgree"
+      />
+    </el-drawer>
   </div>
 </template>
 <script>
+import InternalInvoicing from './internalInvoicing.vue'
+import SingleUpload from '@/components/upload/index.vue'
+import { listContractTemplate } from '@/api/bus/contractTemplate.js'
+
 export default {
+  components: {
+    InternalInvoicing,
+    SingleUpload
+  },
   data() {
     return {
+      visible: false,
+      formData: {
+        filePath: ''
+      },
+      isEdit: false,
+      tableVisible: false,
       activeNameNew: 'first',
       tableData: [
         {
-          品种: '1001',
-          库存材质: '1001',
-          规格: '1001',
-          米数: '1001',
-          钢厂: '1001',
-          仓库: '1001',
-          件重: '1001',
-          件数: '1001',
-          重量: '1001',
-          销售参考单价: '1001',
-          销售单价: '1001',
-          总价: '1001',
-          参考区域钢厂: '1001',
-          每日400E网价: '1001',
-          极差: '1001',
-          销售加价: '1001'
+          variety: '螺纹钢',
+          material: 'HRB400E',
+          specification: 'Φ25mm',
+          length: 120,
+          mill: '宝钢',
+          warehouse: '上海一号库',
+          pieceWeight: 2.5,
+          settlementPieceCount: 50,
+          settlementWeight: 125.00,
+          unitPrice: 3850.00,
+          totalPrice: 481250.00,
+          settlementNumber: 'JS202411150001',
+          settlementTime: '2025-12-15 10:30:00'
         }
       ],
       id: '',
-      row: {}
+      row: {},
+      type: null,
+      currentDetail: {}
     }
   },
   created() {
     this.id = this.$route.query.id
+    this.type = this.$route.query.type
     this.row = this.$route.query.row
-    console.log('first', this.row)
+    console.log('first', this.$route.query)
+    if (this.type === '1') {
+      this.activeNameNew = 'first'
+    } else if (this.type === '2') {
+      this.activeNameNew = 'second'
+    }
   },
   methods: {
+    handleGenerateContract() {
+      // const customerId = this.headerInfo.customerId
+      // this.listContractTemplate(customerId, this.id)
+      this.visible = true
+    },
+    handleAgree() {
+      this.tableVisible = false
+    },
+    handleView(row) {
+      this.tableVisible = true
+      this.currentDetail = {
+        ...row
+      }
+
+      // this.$router.push({
+      //   path: '/salesOthers/internalInvoicing',
+      //   query: {
+      //   //   id: row.id,
+      //     id: 12,
+      //     ...row
+      //   }
+      // })
+    },
     returnBack() {
       this.$router.push({ path: '/salesManagement/internalOrders' })
     }
@@ -118,5 +293,56 @@ export default {
 .action-buttons .el-button {
   min-width: 100px;
   padding: 12px 24px;
+}
+.picAll{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 20px;
+  justify-content: space-between;
+  margin: 20px 15px 0 15px;
+}
+.tem-pic{
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tem-item {
+  width: 120px;     /* 固定宽度，不放大不缩小 */
+  text-align: center;
+  overflow: hidden;
+}
+
+.img-box {
+ position: relative;
+  width: 120px;
+  aspect-ratio: 120 / 139;       /* 固定宽度，不放大不缩小 */
+  margin: 0 auto;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.mask {
+  position: absolute;
+  inset: 0;                  /* 上下左右 0，铺满容器 */
+  background: rgba(0,0,0,.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+/* 让两个按钮同宽，看起来绝对居中 */
+.mask .el-button {
+  width: 60px;      /* 统一宽度，可按需调 */
+  margin: 0;        /* 去掉按钮默认外边距 */
+}
+.title {
+  margin-top: 8px;   /* 与图片留点间距 */
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

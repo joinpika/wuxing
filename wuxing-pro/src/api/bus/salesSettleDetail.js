@@ -51,3 +51,12 @@ export function delSalesSettleDetail(id) {
     method: 'delete'
   })
 }
+
+// 内部销售订单新增-结算单明细
+export function listByKeys(query) {
+  return request({
+    url: '/bus/salesSettleDetail/listByKeys',
+    method: 'get',
+    params: query
+  })
+}

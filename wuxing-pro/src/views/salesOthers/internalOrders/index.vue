@@ -75,7 +75,14 @@
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="contractNo" label="内部订单编号" align="center" width="180" />
-        <el-table-column prop="status" label="状态" align="center" />
+        <el-table-column prop="auditStatus" label="状态" align="center">
+          <template slot-scope="scope">
+            <span v-if="scope.row.auditStatus === 0">待审核</span>
+            <span v-else-if="scope.row.auditStatus === 1">审核通过</span>
+            <span v-else-if="scope.row.auditStatus === 2">审核驳回</span>
+            <span v-else-if="scope.row.auditStatus === 3">作废</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="saleUnit" label="销售方" align="center" />
         <el-table-column prop="buyUnit" label="购买方" align="center" />
         <el-table-column prop="saleQty" label="销售件数" align="center" />
@@ -87,7 +94,7 @@
         <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看详情</el-button>
-            <el-button type="text" @click="handleChack(scope.row)">开票</el-button>
+            <el-button type="text" @click="handleInvoice(scope.row)">开票记录</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -121,7 +128,21 @@ export default {
           contractNo: 'NDD-20251214001',
           relContractNo: 'SDD-20251213002',
           projectName: '上海虹桥枢纽项目',
-          status: '待审核',
+          auditStatus: 0,
+          saleUnit: '江苏钢铁销售有限公司',
+          buyUnit: '上海建工集团',
+          saleQty: 100,
+          saleWeight: 256.35,
+          saleAmount: 1281750.00,
+          invoiceAmount: 0,
+          unInvoiceAmount: 1281750.00,
+          createTime: '2025-12-14 10:20:33'
+        },
+        {
+          contractNo: 'NDD-20251214001',
+          relContractNo: 'SDD-20251213002',
+          projectName: '上海虹桥枢纽项目',
+          auditStatus: 1,
           saleUnit: '江苏钢铁销售有限公司',
           buyUnit: '上海建工集团',
           saleQty: 100,
@@ -140,15 +161,21 @@ export default {
   methods: {
     handleView(row) {
       console.log('查看详情 :>> ', row)
-      this.$router.push({
-        path: '/salesOthers/internalDetail',
-        query: {
-        //   id: row.id,
-          id: 12,
-          ...row
-        }
-      })
+      if (row.auditStatus === 1) {
+        this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 1 }})
+      } else if (row.auditStatus === 0) {
+        this.$router.push({
+          path: '/salesOthers/internalDetail',
+          query: {
+            id: row.id
+          }
+        })
+      }
     },
+    handleInvoice(row) {
+      this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 2 }})
+    },
+
     // 获取本方单位
     getCompanyList() {
       listOurCompanyAll().then(res => {
