@@ -97,3 +97,12 @@ export function penaltyUninvoicedList(query) {
     params: query
   })
 }
+
+// 开票登记，客户 其他开票统计
+export function uninvoicedSummary(query, customerId) {
+  return request({
+    url: '/bus/salesInvoiceOther/uninvoicedSummary/' + customerId,
+    method: 'get',
+    params: query
+  })
+}

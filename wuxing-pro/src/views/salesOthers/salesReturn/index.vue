@@ -220,6 +220,7 @@ export default {
                 path: '/salesOthers/returnApproval',
                 query: {
                     id: row.id,
+                    customerId: row.customerId
                 }
             })
         },

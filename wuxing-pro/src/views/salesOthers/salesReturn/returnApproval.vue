@@ -21,30 +21,30 @@
                 </el-row>
                 <el-row class="mb-10">
                     <el-col :span="6">
-                        退货总重量：{{ basicInfo.totalWeight || '--' }}
+                        退货总重量：{{ basicInfo.totalWeight || 0 }}
                     </el-col>
                     <el-col :span="6">
-                        退货总金额：{{ basicInfo.totalReturnAmount || '--' }}
+                        退货总金额：{{ basicInfo.totalReturnAmount || 0 }}
                     </el-col>
                     <el-col :span="6">
-                        退货运费总金额：{{ basicInfo.totalFreightAmount || '--' }}
+                        退货运费总金额：{{ basicInfo.totalFreightAmount || 0 }}
                     </el-col>
                     <el-col :span="6">
-                        结算金额：{{ basicInfo.settleAmount || '--' }}
+                        结算金额：{{ basicInfo.settleAmount || 0 }}
                     </el-col>
                 </el-row>
                 <el-row class="mb-10">
                     <el-col :span="6">
-                        收款金额：{{ basicInfo.receiveAmount || '--' }}
+                        收款金额：{{ basicInfo.receiveAmount || 0 }}
                     </el-col>
                     <el-col :span="6">
-                        应收款：{{ basicInfo.receivableAmount || '--' }}
+                        应收款：{{ basicInfo.receivableAmount || 0 }}
                     </el-col>
                     <el-col :span="6">
-                        未开票：200000
+                        未开票：{{ infoStatic.unInvoicedAmount || 0 }}
                     </el-col>
                     <el-col :span="6">
-                        账期：30天
+                        账期：{{ info.accountPeriod || 0 }}
                     </el-col>
                 </el-row>
             </div>
@@ -78,18 +78,23 @@
 <script>
 import { listSalesReturnDetail } from '@/api/bus/salesReturnDetail.js'
 import { getSalesReturn } from '@/api/bus/salesReturn.js'
+import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
 export default {
     data() {
         return {
             queryId: Number(this.$route.query.id) || null,
+            customerId: Number(this.$route.query.customerId) || null,
             tableData: [],
             basicInfo: {},
-            variables: {},
+            infoStatic: {},
+            info: {}
         }
     },
     created() {
         this.getBasic()
         this.getDetailTable()
+        this.getDetail()
+        this.getCustomerFinance()
     },
     methods: {
         getBasic() {
@@ -105,6 +110,24 @@ export default {
                 console.log(res, '========退货明细')
                 if (res.code === 200) {
                     this.tableData = res.rows || []
+                }
+            })
+        },
+        // 账期
+        getDetail() {
+            getCustomer(this.queryId).then(res => {
+                console.log(res, '========客户信息')
+                if (res.code === 200) {
+                    this.info = res.data
+                }
+            })
+        },
+        // 未开票金额
+        getCustomerFinance() {
+            getCustomerFinanceStatus(this.customerId).then(res => {
+                console.log(res, '========客户财务信息')
+                if (res.code === 200) {
+                    this.infoStatic = res.data || {}
                 }
             })
         },

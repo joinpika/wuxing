@@ -2,46 +2,44 @@
 <template>
     <div class="container">
         <div class="form-table">
-            <h4 class="mb-10">开票信息</h4>
-            <el-form :inline="true" :model="billsForm" :label-width="labelWidth">
-                <el-form-item label="本方单位：">
-                    <!-- disabled -->
-                    <el-select v-model="billsForm.deptId" placeholder="请选择" class="form-input" clearable>
+            <h4 class="mb-10">本次开票信息</h4>
+            <el-form :inline="true" :rules="rules" ref="billsFormRef" :model="billsForm" :label-width="labelWidth">
+                <el-form-item label="本方公司：">
+                    <el-select v-model="billsForm.deptId" placeholder="请选择" disabled class="form-input" clearable>
                         <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                             :value="item.deptId" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="客户名称：">
-                    <!-- disabled -->
-                    <el-select v-model="billsForm.companyId" placeholder="请选择" class="form-input">
+                    <el-select v-model="billsForm.companyId" placeholder="请选择" disabled class="form-input">
                         <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
                             :value="item.id">
                         </el-option>
                     </el-select>
                 </el-form-item>
-                <el-form-item label="发票抬头：">
+                <el-form-item label="发票抬头：" prop="invoiceTitle">
                     <el-input v-model="billsForm.invoiceTitle" placeholder="请输入" class="form-input" />
                 </el-form-item>
-                <el-form-item label="税号：">
+                <el-form-item label="税号：" prop="taxNumber">
                     <el-input v-model="billsForm.taxNumber" placeholder="请输入" class="form-input" />
                 </el-form-item>
-                <el-form-item label="开户行：">
+                <el-form-item label="开户行：" prop="bankName">
                     <el-input v-model="billsForm.bankName" placeholder="请输入" class="form-input" />
                 </el-form-item>
-                <el-form-item label="银行账户：">
+                <el-form-item label="银行账户：" prop="bankAccount">
                     <el-input v-model="billsForm.bankAccount" placeholder="请输入" class="form-input" />
                 </el-form-item>
             </el-form>
             <div class="form-desc">
                 <el-row class="mb-10">
                     <el-col :span="6">
-                        结算金额：20000元
+                        结算金额：{{ infoStatic.settledAmount || 0 }}元
                     </el-col>
                     <el-col :span="6">
-                        收款金额：200元
+                        收款金额：{{ infoStatic.receivedAmount || 0 }}元
                     </el-col>
                     <el-col :span="6">
-                        应收款：222元
+                        应收款：<span class="num-color">{{ infoStatic.shouldReceiveAmount || 0 }}元</span>
                     </el-col>
                     <el-col :span="6">
                         已开票：2200元
@@ -49,13 +47,13 @@
                 </el-row>
                 <el-row>
                     <el-col :span="6">
-                        未开票：222元
+                        未开票：<span class="num-color">{{ infoStatic.unInvoicedAmount || 0 }}元</span>
                     </el-col>
                     <el-col :span="6">
-                        账期：20天
+                        账期：{{ info.accountPeriod || 0 }}天
                     </el-col>
                     <el-col :span="6">
-                        额度：0元
+                        额度：{{ info.financingLimit || 0 }}元
                     </el-col>
                 </el-row>
             </div>
@@ -63,13 +61,13 @@
             <div class="form-desc">
                 <el-row>
                     <el-col :span="6">
-                        未开票返利金额：222元
+                        未开票返利金额：<span class="num-color">{{ infoOthers.unInvoicedRebateAmount || 0 }}元</span>
                     </el-col>
                     <el-col :span="6">
-                        未开票承兑贴息金额：20天
+                        未开票承兑贴息金额：<span class="num-color">{{infoOthers.unInvoicedAcceptanceDiscountAmount || 0 }}元</span>
                     </el-col>
                     <el-col :span="6">
-                        未开票滞纳金金额：0元
+                        未开票滞纳金金额：<span class="num-color">{{infoOthers.unInvoicedLateFeeAmount || 0 }}元</span>
                     </el-col>
                 </el-row>
             </div>
@@ -77,7 +75,7 @@
         <div class="form-table">
             <h4>发票票据</h4>
             <div class="mt-10 mb-10">
-                <el-button @click="onAdd">新增一项</el-button>
+                <el-button @click="onAdd" type="primary" icon="el-icon-plus">新增一项</el-button>
             </div>
             <el-table :data="billsData" style="width: 100%" :header-cell-style="{ background: '#f5f7fa' }">
                 <el-table-column label="发票号" align="center" prop="">
@@ -111,41 +109,42 @@
                         </el-form-item> -->
                         <el-form-item label="销售订单编号：" prop="salesOrderId">
                             <!-- :disabled="isDisabled" -->
-                            <el-select v-model="productsForm.salesOrderId" placeholder="请选择" class="form-input">
+                            <el-select v-model="productsForm.salesOrderId" placeholder="请选择" class="form-input"
+                                clearable>
                                 <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
                                     :value="item.id" />
                             </el-select>
                         </el-form-item>
                         <el-form-item label="结算时间：">
                             <el-date-picker v-model="productsForm.settleDate" type="daterange" range-separator="-"
-                                value-format="yyyy-MM-dd" placeholder="请选择" start-placeholder="开始日期"
+                                clearable value-format="yyyy-MM-dd" placeholder="请选择" start-placeholder="开始日期"
                                 end-placeholder="结束日期" class="form-input" />
                         </el-form-item>
                         <el-form-item label="结算单号：">
-                            <el-input v-model="productsForm.settleNo" placeholder="请输入" class="form-input" />
+                            <el-input v-model="productsForm.settleNo" placeholder="请输入" class="form-input" clearable />
                         </el-form-item>
                         <el-form-item label="品种：">
-                            <el-select v-model="productsForm.productCategory" placeholder="请选择" class="form-input">
-                                <el-option v-for="item in productTypeList" :key="item.value" :label="item.label"
-                                    :value="item.value" />
+                            <el-select v-model="productsForm.productCategory" placeholder="请选择" class="form-input"
+                                clearable>
+                                <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
                             </el-select>
                         </el-form-item>
                         <el-form-item label="材质：">
-                            <el-select v-model="productsForm.inventoryMaterial" placeholder="请选择" class="form-input">
-                                <el-option v-for="item in materialList" :key="item.value" :label="item.label"
-                                    :value="item.value" />
+                            <el-select v-model="productsForm.inventoryMaterial" placeholder="请选择" class="form-input"
+                                clearable>
+                                <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
                             </el-select>
                         </el-form-item>
                         <el-form-item label="规格：">
-                            <el-select v-model="productsForm.specification" placeholder="请选择" class="form-input">
-                                <el-option v-for="item in guigeList" :key="item.value" :label="item.label"
-                                    :value="item.value" />
+                            <el-select v-model="productsForm.specification" placeholder="请选择" class="form-input"
+                                clearable>
+                                <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                             </el-select>
                         </el-form-item>
                     </el-form>
                     <div class="mt-10 mb-10">
-                        <el-button type="primary" @click="handleExport">导出</el-button>
-                        <el-button type="primary" @click="handleImport">导入开票</el-button>
+                        <el-button type="primary" icon="el-icon-download" plain @click="handleExport">导出</el-button>
+                        <el-button type="primary" icon="el-icon-upload" plain @click="handleImport">导入开票</el-button>
                     </div>
                     <div class="form-table">
                         <!-- 不开票状态不让选择，不让编辑 -->
@@ -273,13 +272,12 @@
     </div>
 </template>
 <script>
-import { listSalesDetails, addSalesDelivery } from "@/api/bus/salesDelivery";  // 未发货明细
 import { listSteelMillAll, listCustomerAll, listOurCompanyAll, listOrderNoAll } from '@/api/bus/index.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import SingleUpload from '@/components/upload/index.vue';
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
-import { unInvoiceList, addSalesInvoice, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList } from '@/api/bus/salesInvoiceBill.js'
-
+import { unInvoiceList, addSalesInvoice, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList, uninvoicedSummary } from '@/api/bus/salesInvoiceBill.js'
+import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
 export default {
     components: {
         SingleUpload,
@@ -302,6 +300,12 @@ export default {
                 pageNum: 1,
                 pageSize: 10,
             },
+            rules: {
+                invoiceTitle: [{ required: true, message: '请输入发票抬头', trigger: 'blur' }],
+                taxNumber: [{ required: true, message: '请输入税号', trigger: 'blur' }],
+                bankName: [{ required: true, message: '请输入开户行', trigger: 'blur' }],
+                bankAccount: [{ required: true, message: '请输入银行账户', trigger: 'blur' }],
+            },
             activeName: 'first',
             total: 0,
             customerOptions: [],
@@ -322,6 +326,9 @@ export default {
             productTypeList: [],
             queryData: JSON.parse(this.$route.query.row) || {},
             salesOrderOptions: [],
+            infoStatic: {},
+            info: {},
+            infoOthers: {},
         }
     },
     created() {
@@ -336,9 +343,11 @@ export default {
         console.log(this.queryData, '======this.queryData')
         this.billsForm.deptId = this.queryData.deptId
         this.billsForm.companyId = this.queryData.customerId
-
         this.getBillsDataList()
         this.getUninvoicedList()
+        this.getCustomerFinance()
+        this.getDetail()
+        this.getOtherSituation()
     },
     methods: {
         getMill() {
@@ -349,6 +358,7 @@ export default {
                 }
             })
         },
+        // 本次开票信息
         getCustomerList() {
             listCustomerAll().then(res => {
                 console.log(res, '========所有客户')
@@ -361,11 +371,36 @@ export default {
                 }
             })
         },
+        getOtherSituation() {
+            uninvoicedSummary({}, this.queryData.customerId).then(res => {
+                console.log(res, '========其他单据情况')
+                if (res.code === 200) {
+                    this.infoOthers = res.data || {}
+                }
+            })
+        },
+        getDetail() {
+            getCustomer(this.billsForm.companyId).then(res => {
+                console.log(res, '========客户信息')
+                if (res.code === 200) {
+                    this.info = res.data
+                }
+            })
+        },
         getCompanyList() {
             listOurCompanyAll().then(res => {
                 // console.log(res, '========所有本方公司')
                 if (res.code == 200) {
                     this.companyOptions = res.data
+                }
+            })
+        },
+        // 本次开票信息
+        getCustomerFinance() {
+            getCustomerFinanceStatus(this.queryData.customerId).then(res => {
+                console.log(res, '========客户财务信息')
+                if (res.code === 200) {
+                    this.infoStatic = res.data || {}
                 }
             })
         },
@@ -381,10 +416,7 @@ export default {
             listProductType().then(res => {
                 console.log('res :>> =====品种', res)
                 if (res.code === 200) {
-                    this.productTypeList = res.data.map(item => ({
-                        label: item,
-                        value: item
-                    }))
+                    this.productTypeList = res.data || []
                 }
             })
         },
@@ -392,10 +424,7 @@ export default {
             listProductMaterial().then(res => {
                 console.log(res, '======res材质')
                 if (res.code === 200) {
-                    this.materialList = res.data.map(item => ({
-                        label: item,
-                        value: item
-                    }))
+                    this.materialList = res.data || []
                 }
             })
         },
@@ -404,13 +433,11 @@ export default {
             listProductSpec().then(res => {
                 console.log(res, '======res规格')
                 if (res.code === 200) {
-                    this.guigeList = res.data.map(item => ({
-                        label: item,
-                        value: item
-                    }))
+                    this.guigeList = res.data || []
                 }
             })
         },
+        // 产品明细
         getBillsDataList() {
             let params = {
                 deptId: this.billsForm.deptId,
@@ -640,6 +667,10 @@ export default {
 
 .form-input {
     width: 220px;
+}
+
+.num-color {
+    color: #DC1716;
 }
 
 .form-submit {

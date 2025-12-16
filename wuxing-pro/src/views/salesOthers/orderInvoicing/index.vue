@@ -9,6 +9,7 @@
             :disabled="isDisabled"
             placeholder="请选择"
             class="form-input"
+            clearable
           >
             <el-option
               v-for="item in customerOptions"
@@ -35,22 +36,22 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList">查询</el-button>
-          <el-button @click="handleReset">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="deptName" align="center" label="本方公司" />
-        <el-table-column prop="customerName" align="center" label="客户名称" />
+        <el-table-column type="index" label="序号" width="55" align="center" />
+        <el-table-column prop="deptName" align="center" label="本方公司" width="220" :show-overflow-tooltip="true" />
+        <el-table-column prop="customerName" align="center" label="客户名称" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="settleAmount" align="center" label="已结算金额" />
         <el-table-column prop="invoiceAmount" align="center" label="已开票金额" />
         <el-table-column prop="unInvoiceAmount" align="center" label="未开票金额" />
         <el-table-column align="center" label="操作" width="190">
           <template slot-scope="scope">
-            <el-button type="text" @click="handleDetail(scope.row)">开票登记</el-button>
+            <el-button type="text" @click="handleDetail(scope.row)" class="font-color">开票登记</el-button>
             <el-button type="text" @click="handleRecord(scope.row)">开票记录</el-button>
           </template>
         </el-table-column>
@@ -192,4 +193,8 @@ export default {
   }
 }
 </script>
-<style scoped></style>
+<style scoped>
+  .font-color{
+    color:#E4792C;
+  }
+</style>
