@@ -745,7 +745,7 @@ export default {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
       } else if (row.orderStatus === 0) {
         this.$router.push({
-          path: '/salesManagement/orderEditThree',
+          path: '/salesManagement/orderEditDraft',
           query: {
             id: row.id
           }

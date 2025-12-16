@@ -6,7 +6,7 @@
       <el-form :inline="true" :model="searchForm" label-width="150px">
         <el-form-item label="客户名称：">
           <!-- disabled -->
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" @change="getProject($event)">
             <el-option
               v-for="item in customerOptions"
               :key="item.id"
@@ -127,19 +127,22 @@
         <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
         <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" 
-            @input="onChangeQuantity($event, scope.row)"/>
+            <el-input
+              v-model="scope.row.deliveryQuantity"
+              placeholder="请输入"
+              @input="onChangeQuantity($event, scope.row)"
+            />
           </template>
         </el-table-column>
-            <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
-              <template slot-scope="scope">
-                <el-input
-                  v-model="scope.row.deliveryWeight"
-                  placeholder="请输入"
-                  @input="onChangeWeight($event, scope.row)"
-                />
-              </template>
-            </el-table-column>
+        <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
+          <template slot-scope="scope">
+            <el-input
+              v-model="scope.row.deliveryWeight"
+              placeholder="请输入"
+              @input="onChangeWeight($event, scope.row)"
+            />
+          </template>
+        </el-table-column>
         <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
         <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
         <el-table-column label="操作" align="center" fixed="right">
@@ -345,7 +348,6 @@ export default {
       })
     },
     getProject($event) {
-      console.log($event, '======$event', this.searchForm.customerId)
       this.getSalenum()
     },
     getSalenum() {
@@ -645,7 +647,7 @@ export default {
       this.$set(row, 'deliveryQuantity', value)
       const pieceWeight = Number(row.pieceWeight || 0)
       // 发货重量 = 发货件数 * 件重
-      this.$set(row, 'deliveryWeight', quantity * pieceWeight )
+      this.$set(row, 'deliveryWeight', quantity * pieceWeight)
     },
     // 编辑发货重量（实时）
     onChangeWeight(value, row) {

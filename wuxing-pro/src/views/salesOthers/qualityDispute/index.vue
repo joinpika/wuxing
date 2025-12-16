@@ -65,46 +65,75 @@
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column
-          prop="receiveRegion"
+          prop="projectName"
           label="项目名称"
           align="center"
-          width="180"
+          width="200"
           :show-overflow-tooltip="true"
         />
-        <el-table-column prop="specification" label="客户名称" width="150" align="center" />
+        <el-table-column prop="customerName" label="客户名称" width="200" align="center" />
         <el-table-column
-          prop="dailyReferencePrice"
+          prop="supplierName"
           label="供应商"
           align="center"
           width="150"
           :show-overflow-tooltip="true"
         />
         <el-table-column
-          prop="referenceRegionMill"
+          prop="auditStatus"
           label="状态"
           align="center"
-          width="200"
           :show-overflow-tooltip="true"
-        />
-        <el-table-column prop="" label="问题类型" align="center" width="200" :show-overflow-tooltip="true" />
+        >
+          <template slot-scope="scope">
+            <span v-if="scope.row.auditStatus === 0">未提交</span>
+            <span v-if="scope.row.auditStatus === 1">未处理</span>
+            <span v-if="scope.row.auditStatus === 2">已处理</span>
+            <span v-if="scope.row.auditStatus === 3">审核驳回</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="problemType" label="问题类型" align="center" width="150" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <span v-if="scope.row.problemType === '1'">母材问题</span>
+            <span v-if="scope.row.problemType === '2'">机械连接件问题</span>
+            <span v-if="scope.row.problemType === '3'">检测问题</span>
+            <span v-if="scope.row.problemType === '4'">其他</span>
+          </template>
+        </el-table-column>
         <el-table-column
-          prop="referenceRegionMill"
+          prop="problemDesc"
           label="问题描述"
           align="center"
           width="200"
           :show-overflow-tooltip="true"
         />
         <el-table-column
-          prop="referenceRegionMill"
+          prop="siteContact"
           label="工地联系方式"
           align="center"
-          width="200"
+          width="180"
           :show-overflow-tooltip="true"
         />
-        <el-table-column prop="updatedBy" label="附件查看" width="150" align="center" />
-        <el-table-column prop="updatedTime" label="提交人" width="150" align="center" />
+        <el-table-column prop="attachmentUrl" label="附件查看" width="130" align="center">
+          <!-- <template slot-scope="scope">
+            <el-button type="text" @click="handleAttachment(scope.row.attachmentUrl)">查看</el-button>
+          </template> -->
+          <template slot-scope="scope">
+            <el-link
+              v-if="scope.row.attachmentUrl"
+              type="primary"
+              :href="scope.row.attachmentUrl"
+              target="_blank"
+              :underline="false"
+            >
+              查看
+            </el-link>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createByName" label="提交人" width="130" align="center" />
         <el-table-column
-          prop="updatedTime"
+          prop="createTime"
           label="提交时间"
           fixed="right"
           width="180"
@@ -132,7 +161,7 @@
       size="60%"
     >
       <!-- <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose"> -->
-      <el-form ref="qualityForm" :inline="true" :model="qualityForm" :rules="rules" label-width="120px">
+      <el-form ref="qualityForm" :inline="true" :model="qualityForm" :rules="rules" label-width="120px" style="padding:0 20px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerId">
@@ -147,9 +176,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="项目名称：" prop="projectName">
+            <el-form-item label="项目名称：" prop="projectId">
               <el-select
-                v-model="qualityForm.projectName"
+                v-model="qualityForm.projectId"
                 placeholder="请输入查询"
                 class="form-input"
                 clearable
@@ -171,9 +200,9 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="供应商：" prop="supplierName">
+            <el-form-item label="供应商：" prop="supplierId">
               <el-select
-                v-model="qualityForm.supplierName"
+                v-model="qualityForm.supplierId"
                 placeholder="请选择"
                 class="form-input"
                 clearable
@@ -207,9 +236,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="问题描述：" prop="problemDescription">
+            <el-form-item label="问题描述：" prop="problemDesc">
               <el-input
-                v-model="qualityForm.problemDescription"
+                v-model="qualityForm.problemDesc"
                 type="textarea"
                 placeholder="请输入"
                 class="form-input"
@@ -219,20 +248,20 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="联系人姓名：" prop="contactName"">
+            <el-form-item label="联系人姓名：" prop="contactName">
               <el-input v-model="qualityForm.contactName" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="联系方式：" prop="contactPhone">
-              <el-input v-model="qualityForm.contactPhone" placeholder="请输入" class="form-input" />
+            <el-form-item label="联系方式：" prop="siteContact">
+              <el-input v-model="qualityForm.siteContact" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="附件：" prop="fileContract">
-              <single-upload v-model="qualityForm.fileContract" />
+            <el-form-item label="附件：" prop="attachmentUrl">
+              <single-upload v-model="qualityForm.attachmentUrl" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -247,6 +276,7 @@
 
 <script>
 import { listCustomerAll } from '@/api/bus/index.js'
+import { listBusQualityObjection, addBusQualityObjection } from '@/api/bus/BusQualityObjection.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import SingleUpload from '@/components/upload/index.vue'
@@ -263,16 +293,20 @@ export default {
       loading: false,
       problemTypeOptions: [
         {
-          value: '1',
-          label: '质量问题'
+          value: 1,
+          label: '母材问题'
         },
         {
-          value: '2',
-          label: '价格问题'
+          value: 2,
+          label: '机械连接件问题'
         },
         {
-          value: '3',
-          label: '其他问题'
+          value: 3,
+          label: '检测问题'
+        },
+        {
+          value: 4,
+          label: '其他'
         }
       ],
       labelWithDialog: '130px',
@@ -283,15 +317,15 @@ export default {
         pageSize: 10 // 每页条数
       },
       qualityForm: {
+        projectId: null,
         customerId: null,
-        projectName: null,
-        supplierName: null,
-        projectAddress: null,
+        supplierId: null,
         problemType: null,
-        problemDescription: null,
-        contactName: null,
-        contactPhone: null,
-        file: null
+        problemDesc: null,
+        siteContact: null,
+        attachmentUrl: null,
+        projectAddress: null,
+        contactName: null
       },
       optionsSteelMill: [],
       productData: [],
@@ -322,10 +356,10 @@ export default {
         customerId: [
           { required: true, message: '请选择客户', trigger: 'change' }
         ],
-        projectName: [
+        projectId: [
           { required: true, message: '请选择项目', trigger: 'change' }
         ],
-        supplierName: [
+        supplierId: [
           { required: true, message: '请选择供应商', trigger: 'change' }
         ],
         projectAddress: [
@@ -334,13 +368,13 @@ export default {
         problemType: [
           { required: true, message: '请选择问题类型', trigger: 'change' }
         ],
-        problemDescription: [
+        problemDesc: [
           { required: true, message: '请输入问题描述', trigger: 'blur' }
         ],
         contactName: [
           { required: true, message: '请输入联系人姓名', trigger: 'blur' }
         ],
-        contactPhone: [
+        siteContact: [
           { required: true, message: '请输入联系方式', trigger: 'blur' }
         ]
       },
@@ -356,7 +390,7 @@ export default {
   created() {
     this.getCustomer()
     this.getSupplierOptions()
-    // this.getList()
+    this.getList()
   },
   methods: {
     getCustomer() {
@@ -387,6 +421,7 @@ export default {
           this.projectOptions = []
         }
       }).catch(error => {
+        console.error('查询项目失败:', error)
         this.projectOptions = []
       }).finally(() => {
         this.loading = false
@@ -408,7 +443,7 @@ export default {
     },
     // 搜索功能
     getList() {
-      listDayPricing(this.searchForm).then(res => {
+      listBusQualityObjection(this.searchForm).then(res => {
         // console.log(res, '=====777777')
         if (res.code === 200) {
           this.productData = res.rows
@@ -430,20 +465,23 @@ export default {
       this.$refs.qualityForm.validate((valid) => {
         if (valid) {
           const params = {
-
+            ...this.qualityForm
           }
-          // updateDayPricing(params).then(res => {
-          //     if (res.code === 200) {
-          //         this.$message.success('更新成功')
-          //         this.getList()
-          //     }
-          // })
+          addBusQualityObjection(params).then(res => {
+            if (res.code === 200) {
+              this.$message.success('新增成功')
+              this.getList()
+              this.drawer = false
+            }
+          })
         }
       })
     },
     handleAdd() {
       this.drawer = true
       this.dialogTitle = '新增'
+      // this.$refs.qualityForm && this.$refs.qualityForm.resetFields()
+      this.$refs.qualityForm && this.$refs.qualityForm.clearValidate()
     },
     handleClose() {
       this.drawer = false
@@ -451,12 +489,13 @@ export default {
     handleUpload() {
       this.$message.info('上传功能待实现')
     },
-    handleCurrentChange(page) {
-      this.currentPage = page
+    handleCurrentChange(val) {
+      this.searchForm.pageSize = val
+      this.getList()
     },
-    handleSizeChange(size) {
-      this.pageSize = size
-      this.currentPage = 1
+    handleSizeChange(val) {
+      this.searchForm.pageSize = val
+      this.getList()
     }
   }
 }

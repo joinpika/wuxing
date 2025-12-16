@@ -105,7 +105,7 @@
       :before-close="handleCloseEdit"
       size="91%"
     >
-      <account-edit />
+      <account-edit :id="detailId" />
     </el-drawer>
 
     <!-- 登记红字结算单 -->
@@ -212,6 +212,7 @@ export default {
           this.projectOptions = []
         }
       }).catch(error => {
+        console.error('查询项目失败:', error)
         this.projectOptions = []
       }).finally(() => {
         this.loading = false
@@ -278,6 +279,7 @@ export default {
     // 变更逻辑
     handleChange(row) {
       console.log(row)
+      this.detailId = row.id
       this.drawerEdit = true
     },
     // 修改记录逻辑
