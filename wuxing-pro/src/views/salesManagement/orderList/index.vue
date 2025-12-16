@@ -129,7 +129,7 @@
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button
-              v-if="scope.row.auditStatus === 1"
+              v-if="scope.row.orderStatus === 1"
               type="text"
               icon="el-icon-chat-line-square"
               class="form-btn-function"
@@ -497,26 +497,10 @@ export default {
         pageSize: 10,
         pageNum: 1
       },
-      customerNameList: [
-        { label: '客户A', value: '客户A' },
-        { label: '客户B', value: '客户B' },
-        { label: '客户C', value: '客户C' }
-      ],
-      ownUnitList: [
-        { label: '单位A', value: 1 },
-        { label: '单位B', value: 2 },
-        { label: '单位C', value: 3 }
-      ],
-      projectNameList: [
-        { label: '项目A', value: '项目A' },
-        { label: '项目B', value: '项目B' },
-        { label: '项目C', value: '项目C' }
-      ],
-      salesmanList: [
-        { label: '业务员A', value: '业务员A' },
-        { label: '业务员B', value: '业务员B' },
-        { label: '业务员C', value: '业务员C' }
-      ],
+      customerNameList: [],
+      ownUnitList: [],
+      projectNameList: [],
+      salesmanList: [],
       tableData: [],
       // 对话框及表单相关
       dialogVisible: false,
@@ -757,9 +741,9 @@ export default {
     // 审核跳转到查看详情页
     handleView(row) {
       console.log('查看详情 :>> ', row)
-      if (row.auditStatus === 1) {
+      if (row.orderStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
-      } else if (row.auditStatus === 0) {
+      } else if (row.orderStatus === 0) {
         this.$router.push({
           path: '/salesManagement/orderEditThree',
           query: {
@@ -817,7 +801,7 @@ export default {
           this.searchForm.orderStatus = 0
           break
         case 'third': // 待审核
-          this.searchForm.auditStatus = 1
+          this.searchForm.orderStatus = 1
           break
         case 'fourth': // 执行中
           this.searchForm.orderStatus = 2
@@ -826,7 +810,7 @@ export default {
           this.searchForm.orderStatus = 3
           break
         case 'six': // 审核驳回
-          this.searchForm.auditStatus = 3
+          this.searchForm.orderStatus = 5
           break
         case 'seven': // 作废
           this.searchForm.orderStatus = 4

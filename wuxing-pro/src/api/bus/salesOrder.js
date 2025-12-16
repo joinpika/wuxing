@@ -35,6 +35,15 @@ export function updateSalesOrder(data) {
   })
 }
 
+// 修改订单项目接口
+export function updateSalesOrderProject(data) {
+  return request({
+    url: '/bus/salesOrder/project',
+    method: 'put',
+    data: data
+  })
+}
+
 // 删除销售订单主
 export function delSalesOrder(id) {
   return request({

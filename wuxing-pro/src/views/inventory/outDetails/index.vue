@@ -14,8 +14,16 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称:">
-          <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
-            :remote="true" :remote-method="remoteMethod" :loading="loading">
+          <el-select
+            v-model="queryParams.projectId"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+          >
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -30,8 +38,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label="结算时间:">
-          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="dateRange"
+            class="form-input"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label="仓库:" prop="warehouseId">
           <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input">
@@ -51,8 +66,15 @@
     </div>
     <!-- 导出区域 -->
     <div class="form-function btn-group">
-      <el-button v-hasPermi="['system:post:export']" type="primary" plain icon="el-icon-download" class="form-btn"
-        size="mini" @click="handleExport">导出</el-button>
+      <el-button
+        v-hasPermi="['system:post:export']"
+        type="primary"
+        plain
+        icon="el-icon-download"
+        class="form-btn"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
@@ -80,8 +102,12 @@
         <el-table-column prop="unitPrice" align="center" label="结算单价" />
         <el-table-column prop="amount" align="center" label="结算总价" fixed="right" />
       </el-table>
-      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
   </div>
 </template>
@@ -178,7 +204,7 @@ export default {
     getSpecification() {
       listProductSpec().then(res => {
         if (res.code === 200) {
-          this.specificationOptions = res.data.map(item => ({
+          this.specificationOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -189,7 +215,7 @@ export default {
     getMaterial() {
       listProductMaterial().then(res => {
         if (res.code === 200) {
-          this.materialOptions = res.data.map(item => ({
+          this.materialOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -256,8 +282,8 @@ export default {
     // 获取产品品种
     getProductList() {
       listProductType().then(res => {
-        if (res.code === 200 && res.data.length > 0) {
-          this.optionsProduct = res.data.map(item => ({
+        if (res.code === 200) {
+          this.optionsProduct = res.rows.map(item => ({
             label: item,
             value: item
           }))

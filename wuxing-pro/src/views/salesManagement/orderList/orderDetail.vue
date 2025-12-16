@@ -726,7 +726,7 @@
     </el-dialog>
 
     <el-dialog title="项目编辑" :visible.sync="projectDialogFirstVisible" width="30%">
-      <el-form :model="formDialog" label-width="80px">
+      <el-form ref="projectFormRef" :model="formDialog" :rules="rulesDialog" label-width="80px">
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
           <el-input v-model="formDialog.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
@@ -832,12 +832,12 @@
 </template>
 
 <script>
-import { generateContract, generateContractPDF,listContractTemplate,getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
+import { generateContract, generateContractPDF, listContractTemplate, getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
 import { uploadFile } from '@/api/upload.js'
 import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
 import { listCustomerLateFeeDetails } from '@/api/bus/customerLateFeeDetail.js'
-import { addBusSalesOrderContract,listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
+import { addBusSalesOrderContract, listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
@@ -845,9 +845,9 @@ import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSett
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
-import { listOrderFinance, getSalesOrderFinance,listSalesOrderItemHistory } from '@/api/bus/index.js'
+import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
-import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder, updateSalesOrderProject } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
@@ -859,6 +859,14 @@ export default {
   },
   data() {
     return {
+      rulesDialog: {
+        //  projectId: [
+        //   { required: true, message: '请输入合同编号', trigger: 'change' }
+        // ],
+        projectName: [
+          { required: true, message: '请选择项目名称', trigger: 'change' }
+        ]
+      },
       visible: false,
       saleDatas: [],
       projectTotal: 0,
@@ -1018,7 +1026,27 @@ export default {
       })
     },
     handleConfirmOrder() {
-      console.log('项目编辑 :>> ')
+      this.$refs['projectFormRef'].validate(valid => {
+        if (valid) {
+          console.log('项目编辑66666 :>> ')
+          const params = {
+            id: this.id,
+            projectId: this.formDialog.projectId
+          }
+          updateSalesOrderProject(params).then(res => {
+            console.log('res', res)
+            if (res.code === 200) {
+              this.$message.success('编辑成功')
+              this.projectDialogFirstVisible = false
+              this.getOrderDetail(this.id)
+            } else {
+              this.$message.error('编辑失败')
+            }
+          })
+        } else {
+          return
+        }
+      })
     },
     handleSizeChangePro(val) {
       this.projectForm.pageSize = val
@@ -1048,7 +1076,12 @@ export default {
     },
     // 项目编辑
     projectEdit() {
+      this.formDialog.projectName = ''
+      this.formDialog.projectId = ''
       this.projectDialogFirstVisible = true
+      this.$nextTick(() => {
+        this.$refs.projectFormRef && this.$refs.projectFormRef.clearValidate()
+      })
     },
     // 打开项目选择弹窗
     openProjectDialog() {

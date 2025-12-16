@@ -4,7 +4,11 @@
       <!-- 模块1 -->
       <el-row>
         <el-col :span="3">
-          <div class="status-tag">待审核</div>
+          <div class="status-tag">
+            <span v-if="detailData.auditStatus === 1">待审核</span>
+            <span v-if="detailData.auditStatus === 2">已完成</span>
+            <span v-if="detailData.auditStatus === 3">审核驳回</span>
+          </div>
 
         </el-col>
         <el-col :span="18">
@@ -59,11 +63,11 @@
     </div>
 
     <!-- 操作按钮 -->
-    <div class="action-buttons">
+    <!-- <div class="action-buttons">
       <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
       <el-button type="primary" @click="saveOrder">通过</el-button>
       <el-button @click="cancelEdit">返回</el-button>
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -131,9 +135,8 @@ export default {
       // })
       const { rows } = await listDetailList(params)
       this.checkList = rows
-
-      this.outBalance = await this.getBalance(this.detailData.outDeptid)
-      this.inBalance = await this.getBalance(this.detailData.inDeptid)
+      this.outBalance = await this.getBalance(this.detailData.outDeptId)
+      this.inBalance = await this.getBalance(this.detailData.inDeptId)
     },
 
     // 返回

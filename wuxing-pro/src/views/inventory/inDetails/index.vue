@@ -151,7 +151,7 @@ export default {
     getMaterial() {
       listProductMaterial().then(res => {
         if (res.code === 200) {
-          this.materialOptions = res.data.map(item => ({
+          this.materialOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -161,8 +161,8 @@ export default {
     // 获取产品品种
     getProductList() {
       listProductType().then(res => {
-        if (res.code === 200 && res.data.length > 0) {
-          this.optionsProduct = res.data.map(item => ({
+        if (res.code === 200) {
+          this.optionsProduct = res.rows.map(item => ({
             label: item,
             value: item
           }))

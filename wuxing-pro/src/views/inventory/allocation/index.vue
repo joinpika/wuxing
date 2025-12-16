@@ -2,7 +2,7 @@
   <div class="container">
     <div class="padding-form">
       <!-- 搜索区域 -->
-      <el-tabs v-model="activeName">
+      <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="全部" name="first" />
         <el-tab-pane label="待审核" name="second" />
         <el-tab-pane label="已完成" name="third" />
@@ -45,13 +45,13 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table :data="filteredList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" />
+      <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="180" />
         <el-table-column prop="auditStatus" align="center" label="审核状态">
           <template slot-scope="scope">
-            <span v-if="scope.row.auditStatus === 0">待审核</span>
-            <span v-if="scope.row.auditStatus === 1">审核通过</span>
-            <span v-if="scope.row.auditStatus === 2">审核驳回</span>
+            <span v-if="scope.row.auditStatus === 1">待审核</span>
+            <span v-if="scope.row.auditStatus === 2">审核通过</span>
+            <span v-if="scope.row.auditStatus === 3">审核驳回</span>
           </template>
         </el-table-column>
         <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />
@@ -60,9 +60,16 @@
         <el-table-column prop="totalWeight" align="center" label="总重量" />
         <el-table-column prop="createBy" align="center" label="发起人" />
         <el-table-column prop="createTime" align="center" label="发起时间" width="180" />
-        <el-table-column fixed="right" align="center" label="操作">
+        <el-table-column fixed="right" align="center" label="操作" width="200">
           <template slot-scope="scope">
             <el-button type="text" size="small" @click="handleView(scope.row)">查看</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 1"
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审批流程</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -168,7 +175,7 @@ export default {
       // 当前详情数据
       currentDetail: {},
       total: 0,
-      loading: false,
+      loading: true,
       open: false,
       title: '',
       // 标签页
@@ -179,6 +186,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        auditStatus: '',
         outDeptid: '',
         inDeptid: ''
       },
@@ -188,21 +196,7 @@ export default {
       allocationList: []
     }
   },
-  computed: {
-    // 根据标签页自动过滤
-    filteredList() {
-      switch (this.activeName) {
-        case 'second': // 待审核
-          return this.allocationList.filter(item => item.auditStatus === 1)
-        case 'third': // 已完成
-          return this.allocationList.filter(item => item.auditStatus === 2)
-        case 'fourth': // 审核驳回
-          return this.allocationList.filter(item => item.auditStatus === 3)
-        default: // 全部
-          return this.allocationList
-      }
-    }
-  },
+
   created() {
     this.getList()
     this.getCompanyList()
@@ -211,6 +205,22 @@ export default {
 
   },
   methods: {
+    handleApproval(row) {
+      console.log(row, '=======发起审批')
+      this.$router.push({
+        path: '/salesManagement/review',
+        query: {
+          row: JSON.stringify(row)
+          // row: row
+        }
+      })
+    },
+    // 标签页切换
+    handleClick(tab) {
+      this.activeName = tab.name
+      this.queryParams.pageNum = 1
+      this.getList()
+    },
     handleAdd() {
       this.$router.push({
         path: '/inventory/addAllocation'
@@ -224,6 +234,21 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true
+      this.queryParams.auditStatus = null
+
+      switch (this.activeName) {
+        case 'second': // 草稿
+          this.queryParams.auditStatus = 1
+          break
+        case 'third': // 待审核
+          this.queryParams.auditStatus = 2
+          break
+        case 'fourth': // 执行中
+          this.queryParams.auditStatus = 3
+          break
+        default: // 全部
+          break
+      }
       const params = {
         ...this.queryParams,
         beginCreateTime: this.dateRange[0],
@@ -285,7 +310,7 @@ export default {
     },
     getReview(id) {
       inventoryTransferAudit({}, id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
           this.getList()
         }
@@ -331,11 +356,6 @@ export default {
       //   console.error('请求错误:', error)
       // })
     },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm('queryParams')
@@ -345,7 +365,9 @@ export default {
         pageSize: 10,
         outDeptid: '',
         inDeptid: ''
+        // auditStatus: ''
       }
+      this.dateRange = []
       this.getList()
     },
     // 取消按钮
