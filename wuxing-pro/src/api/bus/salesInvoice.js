@@ -52,7 +52,6 @@ export function listSalesInvoiceDetail(query) {
   })
 }
 
-
 // 查询内部销售订单主列表
 export function listSalesOrder(query) {
   return request({
@@ -74,8 +73,45 @@ export function exportSalesInvoiceBill(data) {
 // 内部销售订单新增
 export function addSalesOrderInternal(data) {
   return request({
-    url: '/bus/BusSalesOrderInternal/add',
+    url: '/bus/BusSalesOrderInternal/add', // 请求的API地址
+    method: 'post', // 请求方法为POST
+    data: data // 发送的请求数据
+  })
+}
+
+
+// 查询内部销售订单明细
+export function listInternalSalesOrderItem(query) {
+  return request({
+    url: '/bus/BusSalesOrderInternalItem/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 修改内部销售订单明细
+export function updateInternalSalesOrderItem(data) {
+  return request({
+    url: '/bus/BusSalesOrderInternalItem',
+    method: 'put',
+    data: data
+  })
+}
+
+// 新增内部销售订单开票信息
+export function addInternalSalesInvoice(data) {
+  return request({
+    url: '/bus/BusSalesOrderInternalInvoice/add',
     method: 'post',
     data: data
+  })
+}
+
+// 发起内部销售订单审批
+export function initiateInternalSalesOrderApproval(query, salesOrderInternalId) {
+  return request({
+    url: '/processer/salesOrderInternal/' + salesOrderInternalId,
+    method: 'get',
+    params: query
   })
 }
