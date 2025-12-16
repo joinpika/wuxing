@@ -14,7 +14,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="结算时间：">
-          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
+          <el-date-picker v-model="dateTimeRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
             range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item label=" ">
@@ -30,7 +30,7 @@
         <div>结算单明细</div>
       </div>
       <div class="form-table">
-        <el-table :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" align="center" label="序号" width="50" />
           <el-table-column prop="productType" align="center" label="品种" />
           <el-table-column prop="material" align="center" label="库存材质" />
@@ -39,25 +39,20 @@
           <el-table-column prop="steelMill" align="center" label="钢厂" />
           <el-table-column prop="warehouse" align="center" label="仓库" />
           <el-table-column prop="pieceWeight" align="center" label="件重" />
-          <el-table-column prop="settleQuantity" align="center" label="件数" />
-          <el-table-column prop="settleWeight" align="center" label="重量" />
-          <el-table-column prop="settleUnitPrice" align="center" label="结算单价/元" />
+          <el-table-column prop="settleQuantity" align="center" label="结算件数" width="120"
+            :show-overflow-tooltip="true" />
+          <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" :show-overflow-tooltip="true" />
+          <el-table-column prop="settleUnitPrice" align="center" label="销售单价/元" width="120"
+            :show-overflow-tooltip="true" />
           <el-table-column prop="settlementAmount" align="center" label="总价/元" />
-          <el-table-column prop="settleType" align="center" label="类型">
-            <template slot-scope="scope">
-              <span v-if="scope.row.settleType === 1">蓝字结算单</span>
-              <span v-if="scope.row.settleType === 2">红字结算单</span>
-            </template>
-          </el-table-column>
           <el-table-column prop="settleId" align="center" label="结算单号" />
-          <el-table-column prop="createTime" align="center" label="创建时间" fixed="right" />
+          <el-table-column prop="createTime" align="center" label="结算时间" width="180" fixed="right" />
         </el-table>
         <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
           @pagination="getList" />
-
         <div class="action-buttons">
           <el-button @click="returnBack">取消</el-button>
-          <el-button type="primary" @click="settleGo">提交审核</el-button>
+          <el-button type="primary" @click="submitForm">提交</el-button>
 
         </div>
       </div>
@@ -77,6 +72,9 @@ import { listOurCompanyAll, listCustomerAll, getProductAll } from '@/api/bus/ind
 import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { getToken } from '@/utils/auth'
+
+
+import { addSalesOrderInternal } from '@/api/bus/salesInvoice.js'
 
 export default {
   // 发库明细
@@ -100,29 +98,13 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        buyerDeptId: undefined, // 购买方
-        warehouseDeptId: undefined // 销售方
+        buyerDeptId: null, // 购买方
+        warehouseDeptId: null // 销售方
       },
       // 日期范围
-      dateRange: [],
+      dateTimeRange: [],
       // 出库表格数据
-      sendList: [{
-        serialNumber: 1,
-        ourCompany: '示例钢铁集团',
-        customerName: '某某建设有限公司',
-        projectName: '城市中心项目',
-        sendTime: '2024-10-27',
-        variety: '螺纹钢',
-        inventoryMaterial: 'HRB400E',
-        contractMaterial: 'HRB400E',
-        specification: 'Φ25mm*12m',
-        meterCount: 1200,
-        steelMill: '华东钢铁厂',
-        warehouse: '一号中心仓库',
-        sendPieceCount: 100,
-        sendWeight: 28.5,
-        sendNum: 3850.00
-      }],
+      tableData: [],
       // 导入
       uploadLoading: false,
       fileList: [],
@@ -159,15 +141,28 @@ export default {
 
   },
   methods: {
-    settleGo() {
-      this.$router.push({ path: '/salesManagement/internalOrders' })
+    submitForm() {
+      addSalesOrderInternal({}).then(res => {
+        if (res.code == 200) {
+          this.$message.success('提交成功')
+          this.$router.push({ path: '/salesManagement/internalOrders' })
+        }
+      })
     },
     getList() {
       this.loading = true
-      listByKeys(this.queryParams).then(response => {
-        this.sendList = response.rows
-        this.total = response.total
-        this.loading = false
+      let params = {
+        ...this.queryParams,
+        beginTime: this.dateTimeRange?.[0] || '',
+        endTime: this.dateTimeRange?.[1] || ''
+      }
+      listByKeys(params).then(res => {
+        if (res.code == 200) {
+          console.log(res, '=======主表')
+          this.tableData = res.rows || []
+          this.total = res.total
+          this.loading = false
+        }
       })
     },
     // 查询销售方
@@ -249,20 +244,6 @@ export default {
       } else {
         this.$message.error('导入失败')
       }
-    },
-    /** 查询列表 */
-    getList() {
-      this.loading = true
-      const params = {
-        ...this.queryParams,
-        beginTime: this.dateRange[0],
-        endTime: this.dateRange[1]
-      }
-      listByKeys(params).then(response => {
-        this.sendList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
     },
 
     // 查询产品规格
@@ -362,7 +343,7 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.dateRange = []
+      this.dateTimeRange = []
       this.queryParams = {
         pageNum: 1,
         pageSize: 10,
@@ -377,8 +358,8 @@ export default {
     async handleExport() {
       const params = {
         ...this.queryParams,
-        beginTime: this.dateRange[0],
-        endTime: this.dateRange[1]
+        beginTime: this.dateTimeRange[0],
+        endTime: this.dateTimeRange[1]
       }
       try {
         const res = await getSalesDeliveryDetailExport(params)
