@@ -946,6 +946,7 @@ export default {
   },
 
   created() {
+    console.log('first', this.detailData.filePath)
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.type = this.$route.query.type
@@ -1020,7 +1021,10 @@ export default {
       }
       listReceiveMaterials(params).then(res => {
         if (res.code === 200) {
-          this.saleDatas = [...this.saleDatas, ...res.data]
+          const merged = [...this.saleDatas, ...res.data]
+          const idMap = new Map()
+          merged.forEach(item => idMap.set(item.id, item))
+          this.saleDatas = Array.from(idMap.values())
           console.log('this.saleDatas :>> ', this.saleDatas)
         }
       })

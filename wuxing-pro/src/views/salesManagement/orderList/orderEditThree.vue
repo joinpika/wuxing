@@ -1245,7 +1245,14 @@ export default {
     // 通过材质和收货区域查询每日销售定价信息
     getreceiveRegion(params) {
       listReceiveMaterials(params).then(res => {
-        this.saleDatas = [...this.saleDatas, ...res.data]
+        if (res.code === 200) {
+          // this.saleDatas = [...this.saleDatas, ...res.data]
+
+          const merged = [...this.saleDatas, ...res.data]
+          const idMap = new Map()
+          merged.forEach(item => idMap.set(item.id, item))
+          this.saleDatas = Array.from(idMap.values())
+        }
       })
     },
 

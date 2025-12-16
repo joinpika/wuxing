@@ -62,7 +62,7 @@
         <el-table-column prop="createTime" align="center" label="发起时间" width="180" />
         <el-table-column fixed="right" align="center" label="操作" width="200">
           <template slot-scope="scope">
-            <el-button type="text" size="small" @click="handleView(scope.row)">查看</el-button>
+            <el-button type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button
               v-if="scope.row.auditStatus === 1"
               type="text"
