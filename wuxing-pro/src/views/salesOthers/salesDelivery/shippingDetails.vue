@@ -144,7 +144,7 @@
         <el-table-column label="冻结件数" align="center" prop="lockQuantity" width="150" />
         <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" width="150" />
         <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
-        <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
+        <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" fixed="right" width="150" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
@@ -254,12 +254,13 @@ export default {
     // 项目名称change事件
     getProject($event) {
       console.log('=======项目名称的change事件', $event)
+      // 只重置需要清空的字段，避免整体替换 searchForm（会导致 customerId/projectId 等丢失）
       this.searchForm.salesOrderNo = null
-      this.searchForm = {
-        receiverAddress: '',
-        shippingRequirement: '',
-        settlementRoute: '',
-      }
+      this.searchForm.receiverAddress = ''
+      this.searchForm.shippingRequirement = ''
+      this.searchForm.settlementRoute = ''
+      this.areaData = []
+      this.unshipData = []
       console.log($event, '======$event', this.searchForm.customerId)
       this.getSalenum()
     },
@@ -369,15 +370,16 @@ export default {
 
     // 先选择销售单号再查询未发货明细
     changeOrder($event) {
-      if (!$event) {
-        this.searchForm = {
-          receiverAddress: '',
-          shippingRequirement: '',
-          settlementRoute: '',
-        }
-        this.unshipData = []
-      }
       console.log($event, '======$event')
+      if (!$event) {
+        this.searchForm.salesOrderNo = null
+        this.searchForm.receiverAddress = ''
+        this.searchForm.shippingRequirement = ''
+        this.searchForm.settlementRoute = ''
+        this.areaData = []
+        this.unshipData = []
+        return
+      }
       this.getMain($event)
       this.getUnshippedList()   // 未发货明细
     },

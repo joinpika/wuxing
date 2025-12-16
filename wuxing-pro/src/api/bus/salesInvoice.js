@@ -51,3 +51,31 @@ export function listSalesInvoiceDetail(query) {
     params: query
   })
 }
+
+
+// 查询内部销售订单主列表
+export function listSalesOrder(query) {
+  return request({
+    url: '/bus/BusSalesOrderInternal/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 导出
+export function exportSalesInvoiceBill(data) {
+  return request({
+    url: '/bus/BusSalesOrderInternal/export',
+    method: 'post',
+    data: data
+  })
+}
+
+// 内部销售订单新增
+export function addSalesOrderInternal(data) {
+  return request({
+    url: '/bus/BusSalesOrderInternal/add',
+    method: 'post',
+    data: data
+  })
+}

@@ -4,12 +4,12 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="本方公司：">
-          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.companyId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.companyId" placeholder="请选择" class="form-input" clearable>
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>

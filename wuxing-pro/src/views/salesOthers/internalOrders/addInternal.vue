@@ -4,25 +4,18 @@
     <div class="form-head mb-10">
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="销售方：">
-          <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in buyUnitList" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input" clearable>
+            <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="购买方：">
-          <el-select v-model="queryParams.buyerDeptId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in buyUnitList" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="queryParams.buyerDeptId" placeholder="请选择" class="form-input" clearable>
+            <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="结算时间：">
-          <el-date-picker
-            v-model="dateRange"
-            class="form-input"
-            value-format=" yyyy-MM-dd"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          />
+          <el-date-picker v-model="dateRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
+            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
@@ -34,7 +27,6 @@
     <!-- 表格区域 -->
     <div class="form-con">
       <div class="ship-title mt-10 mb-10">
-        <!-- <div class="title-line" /> -->
         <div>结算单明细</div>
       </div>
       <div class="form-table">
@@ -60,12 +52,8 @@
           <el-table-column prop="settleId" align="center" label="结算单号" />
           <el-table-column prop="createTime" align="center" label="创建时间" fixed="right" />
         </el-table>
-        <pagination
-          :total="total"
-          :page.sync="queryParams.pageNum"
-          :limit.sync="queryParams.pageSize"
-          @pagination="getList"
-        />
+        <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+          @pagination="getList" />
 
         <div class="action-buttons">
           <el-button @click="returnBack">取消</el-button>
@@ -75,21 +63,13 @@
       </div>
     </div>
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
 <script>
 import { listByKeys } from '@/api/bus/salesSettleDetail'
-
 // import { listLedger } from '@/api/statistics/ledger'
 import { listSalesDeliveryDetail, getSalesDeliveryDetailExport } from '@/api/bus/salesDeliveryDetail.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -198,13 +178,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -213,7 +193,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -251,13 +231,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -360,11 +340,7 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         if (res.code === 200) {
-          this.buyUnitList = res.data.map(item => ({
-            label: item.deptName,
-            value: item.deptId
-          }))
-          console.log('this.buyUnitList', this.buyUnitList)
+          this.buyUnitList = res.data || []
         }
       })
     },
@@ -440,20 +416,26 @@ export default {
 .form-input {
   width: 220px;
 }
+
 .form-con {
   padding: 10px 20px;
   background-color: #fff;
   border-radius: 10px;
   margin-bottom: 10px;
 }
+
 .action-buttons {
   margin-top: 30px;
   display: flex;
-  justify-content: center; /* 水平居中 */
-  align-items: center; /* 垂直居中 */
-  gap: 15px; /* 按钮间距 */
+  justify-content: center;
+  /* 水平居中 */
+  align-items: center;
+  /* 垂直居中 */
+  gap: 15px;
+  /* 按钮间距 */
   padding: 20px 0;
 }
+
 .action-buttons .el-button {
   min-width: 100px;
   padding: 12px 24px;
