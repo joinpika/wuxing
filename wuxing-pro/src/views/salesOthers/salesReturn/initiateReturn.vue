@@ -3,7 +3,7 @@
         <div class="form-table">
             <el-form :inline="true" :model="returnForm" :label-width="labelWidth">
                 <el-form-item label="客户名称：" prop="customerId">
-                    <el-select v-model="returnForm.customerId" placeholder="请选择" class="form-input">
+                    <el-select v-model="returnForm.customerId" placeholder="请选择" class="form-input" clearable>
                         <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
                             :value="item.id">
                         </el-option>
@@ -12,34 +12,33 @@
                 <el-form-item label="项目名称：" prop="projectId">
                     <el-select v-model="returnForm.projectId" placeholder="请输入查询" class="form-input" clearable
                         filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-                        @change="getProject($event)">
+                        @change="projectChange($event)">
                         <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
                             :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="销售订单：" prop="salesOrderId">
-                    <!-- :disabled="!returnForm.customerId || !returnForm.projectId" -->
-                    <el-select v-model="returnForm.salesOrderId" placeholder="请选择" class="form-input"
-                        @change="changeOrder($event)">
+                    <el-select v-model="returnForm.salesOrderId" placeholder="请选择" class="form-input" clearable
+                        :disabled="!returnForm.customerId || !returnForm.projectId" @change="changeOrder($event)">
                         <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
                             :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="选择结算单：" prop="settleId">
-                    <el-select v-model="returnForm.settleId" placeholder="请选择" class="form-input"
-                        @change="changeSettlement($event)">
+                    <el-select v-model="returnForm.settleId" :disabled="!returnForm.salesOrderId" placeholder="请选择"
+                        class="form-input" clearable @change="changeSettlement($event)">
                         <el-option v-for="item in settlementOptions" :key="item.id" :label="item.settlNo"
                             :value="item.id" />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="物流公司：" prop="logisticsCompanyId">
-                    <el-select v-model="returnForm.logisticsCompanyId" placeholder="请选择" class="form-input">
+                    <el-select v-model="returnForm.logisticsCompanyId" placeholder="请选择" class="form-input" clearable>
                         <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName"
                             :value="item.id" />
                     </el-select>
                 </el-form-item>
             </el-form>
-            <div class="form-desc">
+            <!-- <div class="form-desc">
                 <el-row class="mb-10">
                     <el-col :span="6">
                         结算金额：20000元
@@ -65,7 +64,7 @@
                         滞纳金：222元
                     </el-col>
                 </el-row>
-            </div>
+            </div> -->
             <div class="form-table">
                 <h4 class="mb-10">本次退货明细</h4>
                 <el-table :data="returnData" style="width: 100%" show-summary
@@ -122,38 +121,36 @@
                 <h4 class="mb-10">结算明细</h4>
                 <el-form :inline="true" :model="settleForm" label-width="150px">
                     <el-form-item label="品种：">
-                        <el-select v-model="settleForm.productType" placeholder="请选择" class="form-input">
-                            <el-option v-for="item in productTypeList" :key="item.value" :label="item.label"
-                                :value="item.value" />
+                        <el-select v-model="settleForm.productType" placeholder="请选择" class="form-input" clearable>
+                            <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
                         </el-select>
                     </el-form-item>
                     <el-form-item label="材质：">
-                        <el-select v-model="settleForm.inventoryMaterial" placeholder="请选择" class="form-input">
-                            <el-option v-for="item in materialList" :key="item.value" :label="item.label"
-                                :value="item.value" />
+                        <el-select v-model="settleForm.inventoryMaterial" placeholder="请选择" class="form-input"
+                            clearable>
+                            <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
                         </el-select>
                     </el-form-item>
                     <el-form-item label="规格：">
-                        <el-select v-model="settleForm.specification" placeholder="请选择" class="form-input">
-                            <el-option v-for="item in guigeList" :key="item.value" :label="item.label"
-                                :value="item.value" />
+                        <el-select v-model="settleForm.specification" placeholder="请选择" class="form-input" clearable>
+                            <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                         </el-select>
                     </el-form-item>
                     <el-form-item label="钢厂：">
-                        <el-select v-model="settleForm.steelMillId" placeholder="请选择" class="form-input">
+                        <el-select v-model="settleForm.steelMillId" placeholder="请选择" class="form-input" clearable>
                             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName"
                                 :value="item.id" />
                         </el-select>
                     </el-form-item>
                     <el-form-item label="仓库：">
-                        <el-select v-model="settleForm.warehouseId" placeholder="请选择" class="form-input">
+                        <el-select v-model="settleForm.warehouseId" placeholder="请选择" class="form-input" clearable>
                             <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName"
                                 :value="item.id" />
                         </el-select>
                     </el-form-item>
                     <el-form-item label=" ">
-                        <el-button type="primary" @click="getUnshippedList">查询</el-button>
-                        <el-button type="primary" @click="handleReset">重置</el-button>
+                        <el-button type="primary" icon="el-icon-search" @click="getUnshippedList">查询</el-button>
+                        <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
                     </el-form-item>
                 </el-form>
                 <el-button type="primary" icon="el-icon-plus" @click="handleReturn">加入退货</el-button>
@@ -195,7 +192,7 @@ import { listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
-import { addSalesReturn,approvalSalesReturn } from '@/api/bus/salesReturn.js'
+import { addSalesReturn, approvalSalesReturn } from '@/api/bus/salesReturn.js'
 export default {
     data() {
         return {
@@ -205,7 +202,6 @@ export default {
                 settleId: null,
                 orderId: null,
                 logisticsCompanyId: null,
-
             },
             returnData: [],
             labelWidth: '120px',
@@ -262,6 +258,7 @@ export default {
                 }
             })
         },
+        // 物流公司
         getLogistics() {
             listBusLogisticsCompany().then(res => {
                 console.log(res, '======res物流公司')
@@ -270,10 +267,13 @@ export default {
                 }
             })
         },
-        getProject($event) {
+        // 项目名称change
+        projectChange($event) {
             console.log($event, '======$event', this.returnForm.customerId)
+            this.returnForm.salesOrderId = null
             this.getSalenum()
         },
+        // 根据项目名称查销售订单
         getSalenum() {
             let params = {
                 projectId: this.returnForm.projectId,
@@ -286,15 +286,16 @@ export default {
                 }
             })
         },
-        // 销售订单change
+        // 根据销售订单查结算单
         changeOrder($event) {
+            this.returnForm.settleId = null
             console.log($event, '======$event')
             let params = {
                 customerId: this.returnForm.customerId,
                 projectId: this.returnForm.projectId,
                 salesOrderId: this.returnForm.salesOrderId,
-                pageNum: 1,
-                pageSize: 500,
+                // pageNum: 1,
+                // pageSize: 500,
             }
             listSalesSettle(params).then(res => {
                 console.log(res, '========订单结算单主列表')
@@ -304,7 +305,7 @@ export default {
             })
 
         },
-        // 结算单change
+        // 结算单change 查结算明细
         changeSettlement($event) {
             console.log($event, '======$event')
             let params = {
@@ -322,10 +323,7 @@ export default {
             listProductType().then(res => {
                 console.log('res :>> =====品种', res)
                 if (res.code === 200) {
-                    this.productTypeList = res.data.map(item => ({
-                        label: item,
-                        value: item
-                    }))
+                    this.productTypeList = res.data || []
                 }
             })
         },
@@ -334,10 +332,7 @@ export default {
             listProductMaterial().then(res => {
                 console.log(res, '======res材质')
                 if (res.code === 200) {
-                    this.materialList = res.data.map(item => ({
-                        label: item,
-                        value: item
-                    }))
+                    this.materialList = res.data || []
                 }
             })
         },
@@ -346,10 +341,7 @@ export default {
             listProductSpec().then(res => {
                 console.log(res, '======res规格')
                 if (res.code === 200) {
-                    this.guigeList = res.data.map(item => ({
-                        label: item,
-                        value: item
-                    }))
+                    this.guigeList = res.data || []
                 }
             })
         },

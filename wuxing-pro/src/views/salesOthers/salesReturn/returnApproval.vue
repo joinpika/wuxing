@@ -4,17 +4,19 @@
             <h4>基础信息</h4>
             <div class="ml-20">
                 <el-row class="mb-10">
-                    <el-col :span="6">
+                    <el-col :span="12" class="pr-10 basic-info">
                         客户名称：{{ basicInfo.customerName || '--' }}
                     </el-col>
-                    <el-col :span="6">
-                        项目名称：{{ basicInfo.projectName || '--' }}
+                    <el-col :span="12" class="basic-info">
+                        项目名称： {{ basicInfo.projectName || '--' }}
                     </el-col>
-                    <el-col :span="6">
-                        选择订单：{{ basicInfo.returnNo || '--' }}
+                </el-row>
+                <el-row class="mb-10">
+                    <el-col :span="12" class="pr-10 basic-info">
+                        选择订单：<span class="choose-order">{{ basicInfo.returnNo || '--' }}</span>
                     </el-col>
-                    <el-col :span="6">
-                        选择结算单：{{ basicInfo.settleNo || '--' }}
+                    <el-col :span="12" class="basic-info">
+                        选择结算单：<span class="choose-order">{{ basicInfo.settleNo || '--' }}</span>
                     </el-col>
                 </el-row>
                 <el-row class="mb-10">
@@ -27,11 +29,11 @@
                     <el-col :span="6">
                         退货运费总金额：{{ basicInfo.totalFreightAmount || '--' }}
                     </el-col>
-                </el-row>
-                <el-row class="mb-10">
                     <el-col :span="6">
                         结算金额：{{ basicInfo.settleAmount || '--' }}
                     </el-col>
+                </el-row>
+                <el-row class="mb-10">
                     <el-col :span="6">
                         收款金额：{{ basicInfo.receiveAmount || '--' }}
                     </el-col>
@@ -41,18 +43,16 @@
                     <el-col :span="6">
                         未开票：200000
                     </el-col>
-                </el-row>
-                <el-row class="mb-10">
                     <el-col :span="6">
                         账期：30天
                     </el-col>
                 </el-row>
             </div>
-
         </div>
         <div class="form-function">
             <h4>退货明细</h4>
-            <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table :data="tableData" style="width: 100%" show-summary
+                :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column label="序号" width="60" align="center" type="index" />
                 <el-table-column label="品种" align="center" prop="productType" />
                 <el-table-column label="库存材质" align="center" prop="material" />
@@ -111,4 +111,15 @@ export default {
     }
 }
 </script>
-<style scoped></style>
+<style scoped>
+.choose-order {
+    cursor: pointer;
+    color: #409eff;
+}
+
+.basic-info {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+</style>

@@ -63,7 +63,7 @@
                         class="form-btn-function">发起退货</el-button>
                 </div>
                 <div>
-                    <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+                    <el-table v-loading="loadingTable" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                         @selection-change="handleSelectionChange">
                         <el-table-column type="selection" width="55" align="center" />
                         <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center"
@@ -118,6 +118,7 @@ export default {
             activeName: 'first',
             labelWith: '120px',
             loading: false,
+            loadingTable: true,
             customerOptions: [],
             projectOptions: [],
             searchForm: {
@@ -168,6 +169,9 @@ export default {
                 if (res.code == 200) {
                     this.tableData = res.rows || []
                     this.total = res.total || 0
+                    this.loadingTable = false
+                }else{
+                    this.loadingTable = false
                 }
             })
         },
