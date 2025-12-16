@@ -161,7 +161,7 @@
       size="60%"
     >
       <!-- <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose"> -->
-      <el-form ref="qualityForm" :inline="true" :model="qualityForm" :rules="rules" label-width="120px" style="padding:0 20px">
+      <el-form ref="qualityFormRef" :inline="true" :model="qualityForm" :rules="rules" label-width="120px" style="padding:0 20px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerId">
@@ -462,7 +462,7 @@ export default {
       this.getList()
     },
     handleSubmit() {
-      this.$refs.qualityForm.validate((valid) => {
+      this.$refs.qualityFormRef.validate((valid) => {
         if (valid) {
           const params = {
             ...this.qualityForm
@@ -478,10 +478,27 @@ export default {
       })
     },
     handleAdd() {
+      this.qualityForm = {
+        projectId: null,
+        customerId: null,
+        supplierId: null,
+        problemType: null,
+        problemDesc: null,
+        siteContact: null,
+        attachmentUrl: null,
+        projectAddress: null,
+        contactName: null
+      }
       this.drawer = true
       this.dialogTitle = '新增'
       // this.$refs.qualityForm && this.$refs.qualityForm.resetFields()
-      this.$refs.qualityForm && this.$refs.qualityForm.clearValidate()
+      // this.$refs.qualityFormRef && this.$refs.qualityFormRef.clearValidate()
+      this.$nextTick(() => {
+        if (this.$refs.qualityFormRef) {
+          // 使用 resetFields() 重置整个表单（包括验证状态）
+          this.$refs.qualityFormRef.resetFields()
+        }
+      })
     },
     handleClose() {
       this.drawer = false

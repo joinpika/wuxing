@@ -283,6 +283,7 @@ export default {
           this.total = res.total
         }
       })
+      this.getTotal()
     },
     // 重置搜索条件
     handleReset() {
