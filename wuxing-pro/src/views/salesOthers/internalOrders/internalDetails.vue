@@ -76,39 +76,39 @@
           <div class="mb-10 mt-10">
             <el-row>
               <el-col :span="6">
-                购买方：424324234324234
+                购买方：{{ basicInfo.buyerDeptName || '--' }}
               </el-col>
             </el-row>
           </div>
           <div class="mb-10 mt-10">
             <el-row>
               <el-col :span="6">
-                发票抬头：424324234324234
+                发票抬头：{{ recordsInfo.invoiceTitle || '--' }}
               </el-col>
               <el-col :span="6">
-                税号：2023-08-01
+                税号：{{ recordsInfo.taxNumber || '--' }}
               </el-col>
               <el-col :span="6">
-                开户行：李四
+                开户行：{{ recordsInfo.bankName || '--' }}
               </el-col>
               <el-col :span="6">
-                银行账户：424324234324234
+                银行账户：{{ recordsInfo.bankAccount || '--' }}
               </el-col>
             </el-row>
           </div>
 
           <div class="form-table">
             <el-table :data="tableDataRecords" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-              <el-table-column prop="variety" label="发票号" align="center" />
-              <el-table-column prop="material" label="发票金额" align="center" />
-              <el-table-column prop="specification" label="附件" align="center">
+              <el-table-column prop="invoiceNo" label="发票号" align="center" />
+              <el-table-column prop="invoiceAmount" label="发票金额" align="center" />
+              <el-table-column prop="invoiceAttachment" label="附件" align="center">
                 <template slot-scope="scope">
                   <el-button type="text" size="small">查看</el-button>
                   <el-button type="text" size="small">下载</el-button>
                 </template>
               </el-table-column>
-              <el-table-column prop="specification" label="操作人" align="center" />
-              <el-table-column prop="specification" label="操作时间" align="center" />
+              <el-table-column prop="createByName" label="操作人" align="center" />
+              <el-table-column prop="createTime" label="操作时间" align="center" />
             </el-table>
           </div>
         </el-tab-pane>
@@ -171,7 +171,7 @@
     </el-dialog>
 
     <el-drawer title="开票记录" :visible.sync="tableVisible" direction="rtl" size="90%" :before-close="handleClose">
-      <InternalInvoicing v-if="tableVisible" :info="currentDetail" @close="tableVisible = false"
+      <InternalInvoicing v-if="tableVisible" :info="basicInfo" :infoOther="recordsInfo" @close="tableVisible = false"
         @success="handleAgree" />
     </el-drawer>
   </div>
@@ -181,7 +181,7 @@ import InternalInvoicing from './internalInvoicing.vue'
 import SingleUpload from '@/components/upload/index.vue'
 import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 
-import { listInternalSalesOrderItem,getInternalSalesOrderInternal } from '@/api/bus/salesInvoice.js'
+import { listInternalSalesOrderItem,getInternalSalesOrderInternal,listInternalInvoiceDetail } from '@/api/bus/salesInvoice.js'
 
 export default {
   components: {
@@ -199,13 +199,13 @@ export default {
       activeNameNew: 'first',
       tableData: [],
       tableDataRecords: [],
-      queryId: Number(this.$route.query.queryId) || null,
+      queryId: Number(this.$route.query.id) || null,
       row: {},
       type: null,
-      currentDetail: {},
       templateList: [],
       specialList: [],
       basicInfo: {},
+      recordsInfo:{},
     }
   },
   created() {
@@ -219,6 +219,7 @@ export default {
     }
     this.getMainInfo()
     this.getList()
+    this.getRecordList()
   },
   methods: {
     getMainInfo() {
@@ -234,6 +235,15 @@ export default {
         console.log(res, '=======主表')
         if (res.code === 200) {
           this.tableData = res.rows || []
+        }
+      })
+    },
+    getRecordList(){
+      listInternalInvoiceDetail({ contractTableId: this.queryId }).then(res => {
+        console.log(res, '=======开票记录')
+        if (res.code === 200) {
+          this.recordsInfo = res.data.main || {}
+          this.tableDataRecords = res.data.details || []
         }
       })
     },
@@ -259,20 +269,8 @@ export default {
     handleAgree() {
       this.tableVisible = false
     },
-    handleView(row) {
+    handleView() {
       this.tableVisible = true
-      this.currentDetail = {
-        ...row
-      }
-
-      // this.$router.push({
-      //   path: '/salesOthers/internalInvoicing',
-      //   query: {
-      //   //   id: row.id,
-      //     id: 12,
-      //     ...row
-      //   }
-      // })
     },
     returnBack() {
       this.$router.push({ path: '/salesManagement/internalOrders' })

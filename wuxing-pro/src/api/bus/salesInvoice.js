@@ -124,3 +124,12 @@ export function getInternalSalesOrderInternal(query,id) {
     params: query
   })
 }
+
+// 根据开票主表Id查询开票记录明细及主表
+export function listInternalInvoiceDetail(query) {
+  return request({
+    url: '/bus/internalInvoiceDetail/listDetail',
+    method: 'get',
+    params: query
+  })
+}

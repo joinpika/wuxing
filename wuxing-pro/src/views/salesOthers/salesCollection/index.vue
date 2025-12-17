@@ -62,7 +62,7 @@
         <el-table-column prop="acceptanceSubject" label="承兑主体" align="center" />
         <el-table-column prop="maturityDate" label="到期日" width="170" align="center" />
         <el-table-column prop="remarks" label="备注" align="center" :overflow-tooltip="true" />
-        <el-table-column prop="collectionDate" label="收款时间" align="center" fixed="right" />
+        <el-table-column prop="collectionDate" label="收款时间" align="center" fixed="right" width="180" :show-overflow-tooltip="true" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination
