@@ -158,6 +158,13 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="备注：" prop="remarks">
+              <el-input v-model="dialogForm.remarks" placeholder="请输入" class="form-input" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div style="text-align: center;margin-top:50%;">
         <el-button class="form-btn" @click="handleClose">返回</el-button>
@@ -309,7 +316,8 @@ export default {
             isAcceptance: this.dialogForm.isAcceptance,
             acceptanceType: this.dialogForm.acceptanceType,
             acceptanceSubject: this.dialogForm.acceptanceSubject,
-            maturityDate: this.dialogForm.maturityDate
+            maturityDate: this.dialogForm.maturityDate,
+            remarks: this.dialogForm.remarks
           }
           console.log(params, '=====新增销售收款')
           addSalesCollection(params).then(res => {
