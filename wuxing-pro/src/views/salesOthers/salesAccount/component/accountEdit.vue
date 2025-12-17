@@ -97,7 +97,7 @@
           <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
         </el-table>
       </div>
-      <div class="form-table">
+      <!-- <div class="form-table">
         <el-table
           :data="tableDataTwo"
           show-summary
@@ -122,7 +122,7 @@
           <el-table-column prop="settlementAmount" align="center" label="结算总价" width="120" />
           <el-table-column prop="salesUnitPrice" align="center" fixed="right" label="销售单价" width="120" />
         </el-table>
-      </div>
+      </div> -->
     </div>
     <div class="form-foot">
       <el-button class="form-btn" @click="handleBack">返回</el-button>
