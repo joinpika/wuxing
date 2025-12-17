@@ -92,7 +92,7 @@ export function listInternalSalesOrderItem(query) {
 // 修改内部销售订单明细
 export function updateInternalSalesOrderItem(data) {
   return request({
-    url: '/bus/BusSalesOrderInternalItem',
+    url: '/bus/BusSalesOrderInternalItem/batch',
     method: 'put',
     data: data
   })
@@ -108,9 +108,18 @@ export function addInternalSalesInvoice(data) {
 }
 
 // 发起内部销售订单审批
-export function initiateInternalSalesOrderApproval(query, salesOrderInternalId) {
+export function initiateInternalSalesOrderApproval(data, salesOrderInternalId) {
   return request({
     url: '/processer/salesOrderInternal/' + salesOrderInternalId,
+    method: 'post',
+    data: data
+  })
+}
+
+// 内部销售订单详情--基础信息
+export function getInternalSalesOrderInternal(query,id) {
+  return request({
+    url: '/bus/BusSalesOrderInternal/' + id,
     method: 'get',
     params: query
   })

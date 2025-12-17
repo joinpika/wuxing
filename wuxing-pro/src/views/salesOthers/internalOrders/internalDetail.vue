@@ -6,30 +6,27 @@
       <div class="mb-10 mt-10">
         <el-row>
           <el-col :span="6">
-            内部订单编号：424324234324234
+            内部订单编号：{{ basicInfo.orderNo || '' }}
           </el-col>
           <el-col :span="6">
-            创建时间：2023-08-01
+            创建时间：{{ basicInfo.createTime || '' }}
           </el-col>
           <el-col :span="6">
-            创建人：李四
+            创建人：{{ basicInfo.createByName || '' }}
           </el-col>
           <el-col :span="6">
-            审核状态：待审核
+            审核状态：{{ statusType(basicInfo.auditStatus) }}
           </el-col>
         </el-row>
       </div>
       <div class="mb-10 mt-10">
         <el-row>
           <el-col :span="6">
-            销售方：吾兴
+            销售方：{{ basicInfo.salesDeptName || '--' }}
           </el-col>
           <el-col :span="6">
-            购买方：同力
+            购买方：{{ basicInfo.buyerDeptName || '--' }}
           </el-col>
-          <!-- <el-col :span="6">
-            合同附件：
-          </el-col> -->
         </el-row>
       </div>
       <h3 style="font-weight: bold; margin-top:30px">产品基础信息</h3>
@@ -45,7 +42,7 @@
           <el-table-column prop="steelMillName" label="钢厂" align="center" width="100" />
           <el-table-column prop="warehouseName" label="仓库" align="center" width="140" />
           <el-table-column prop="pieceWeight" label="件重" align="center" width="100" />
-          <el-table-column prop="" label="结算件数" align="center" width="120" />
+          <el-table-column prop="pieceCount" label="结算件数" align="center" width="120" />
           <el-table-column prop="totalWeight" label="结算重量" align="center" width="120" />
           <el-table-column prop="salesPrice" label="销售单价/元" align="center" width="120">
             <template slot-scope="scope">
@@ -54,33 +51,41 @@
             </template>
           </el-table-column>
           <el-table-column prop="totalPrice" label="总价/元" align="center" width="120" />
-          <el-table-column prop="settleNo" label="结算单号" align="center" width="200"
-            :show-overflow-tooltip="true" />
+          <el-table-column prop="settleNo" label="结算单号" align="center" width="200" :show-overflow-tooltip="true" />
           <el-table-column prop="settleTime" label="结算时间" align="center" fixed="right" width="180" />
         </el-table>
       </div>
       <div class="action-buttons">
-        <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
-        <el-button type="primary" @click="onSubmit">通过</el-button>
+        <el-button type="primary" @click="onSubmit">保存</el-button>
         <el-button @click="returnBack">返回</el-button>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { listInternalSalesOrderItem,updateInternalSalesOrderItem,initiateInternalSalesOrderApproval } from '@/api/bus/salesInvoice'
+import { listInternalSalesOrderItem, updateInternalSalesOrderItem, getInternalSalesOrderInternal } from '@/api/bus/salesInvoice'
 export default {
   data() {
     return {
       isEdit: false,
+      basicInfo: {},
       tableData: [],
       queryId: Number(this.$route.query.id) || null,
     }
   },
   created() {
+    this.getMainInfo()
     this.getList()
   },
   methods: {
+    getMainInfo() {
+      getInternalSalesOrderInternal({}, this.queryId).then(res => {
+        console.log(res, '=======基础信息')
+        if (res.code === 200) {
+          this.basicInfo = res.data || {}
+        }
+      })
+    },
     getList() {
       listInternalSalesOrderItem({
         mainOrderId: this.queryId
@@ -91,19 +96,36 @@ export default {
         }
       })
     },
-    // 通过订单
+    statusType(status) {
+      switch (status) {
+        case 0:
+          return '待审核'
+        case 1:
+          return '审核通过'
+        case 2:
+          return '审核驳回'
+        case 3:
+          return '作废'
+        default:
+          return '--'
+      }
+    },
+    // 编辑并进入审核
     onSubmit() {
-      updateInternalSalesOrderItem(this.tableData).then(res => {
+      let params = []
+      this.tableData.map(item => {
+        params.push({
+          id: item.id,
+          salesPrice: Number(item.salesPrice),
+        })
+      })
+      updateInternalSalesOrderItem(params).then(res => {
         console.log(res, '=======修改')
         if (res.code === 200) {
           this.$message.success('修改成功!')
           this.$router.push({ path: '/salesManagement/internalOrders' })
         }
       })
-    },
-    // 拒绝订单
-    rejectOrder(){
-
     },
     returnBack() {
       this.$router.push({ path: '/salesManagement/internalOrders' })

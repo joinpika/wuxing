@@ -2,13 +2,14 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
-        <el-form-item label="销售方：">
+      <el-form ref="queryForm" :inline="true" :rules="rules" :model="queryParams" size="small"
+        :label-width="labelWidth">
+        <el-form-item label="销售方：" prop="warehouseDeptId">
           <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input" clearable>
             <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
-        <el-form-item label="购买方：">
+        <el-form-item label="购买方：" prop="buyerDeptId">
           <el-select v-model="queryParams.buyerDeptId" placeholder="请选择" class="form-input" clearable>
             <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
@@ -18,7 +19,7 @@
             range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
@@ -57,9 +58,6 @@
         </div>
       </div>
     </div>
-    <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -74,7 +72,7 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { getToken } from '@/utils/auth'
 
 
-import { addSalesOrderInternal } from '@/api/bus/salesInvoice.js'
+import { addSalesOrderInternal,initiateInternalSalesOrderApproval } from '@/api/bus/salesInvoice.js'
 
 export default {
   // 发库明细
@@ -83,15 +81,7 @@ export default {
     return {
       isEdit: false,
       buyUnitList: [],
-      specificationOptions: [],
-      materialOptions: [],
-      projectOptions: [],
-      customerOptions: [],
-      optionsWarehouse: [],
-      companyOptions: [],
-      optionsProduct: [],
       loading: false,
-      loading2: false,
       total: 0,
       labelWidth: '120px',
       // 查询参数
@@ -101,54 +91,25 @@ export default {
         buyerDeptId: null, // 购买方
         warehouseDeptId: null // 销售方
       },
+      rules: {
+        warehouseDeptId: [
+          { required: true, message: '请选择销售方', trigger: 'blur' }
+        ],
+        buyerDeptId: [
+          { required: true, message: '请选择购买方', trigger: 'blur' }
+        ]
+      },
       // 日期范围
       dateTimeRange: [],
       // 出库表格数据
       tableData: [],
-      // 导入
-      uploadLoading: false,
-      fileList: [],
-      headersObj: {
-        Authorization: 'Bearer ' + getToken()
-      },
-      // 导出相关配置
-      showExcelExport: false,
-      exportData: [],
-      excelFields: {
-        '客户编码': 'customerCode',
-        '客户': 'customerName',
-        '材质': 'material',
-        '收货地址': 'deliveryAddress',
-        '参考区域+钢厂': 'referenceRegionMill',
-        '销售加价总和': 'salesMarkupAmount',
-        '每日400E网价': 'dailyFourEPrice',
-        '销售加价': 'salesMarkupAmount',
-        '销售发货运费': 'salesShippingFee',
-        '钢厂': 'steelMillName'
-      }
     }
   },
   created() {
     this.getList()
-    // this.getMaterial()
-    // this.getCustomer()
-    // this.getWarehouse()
-    // this.getProductList()
     this.getCompanyList()
-    // this.getSpecification()
-  },
-  mounted() {
-
   },
   methods: {
-    submitForm() {
-      addSalesOrderInternal({}).then(res => {
-        if (res.code == 200) {
-          this.$message.success('提交成功')
-          this.$router.push({ path: '/salesManagement/internalOrders' })
-        }
-      })
-    },
     getList() {
       this.loading = true
       let params = {
@@ -165,174 +126,53 @@ export default {
         }
       })
     },
-    // 查询销售方
-    getWarehouse() {
+    submitForm() {
+      this.$refs['queryForm'].validate((valid) => {
+        if (valid) {
+          let params = {
+            buyerDeptId: this.queryParams.buyerDeptId,
+            sellerDeptId: this.queryParams.warehouseDeptId
+          }
+          params.busSalesSettleDetailList = this.tableData.map(item => {
+            return {
+              id: item.id,
+              productId: item.productId,
+              steelMillId: item.steelMillId,
+              warehouseId: item.warehouseId,
+              settleQuantity: item.settleQuantity,
+              settleWeight: item.settleWeight,
+              settleUnitPrice: item.settleUnitPrice,
+              settlementWeight: item.settlementWeight,
+            }
+          })
+          addSalesOrderInternal(params).then(res => {
+            if (res.code == 200) {
+              this.$message.success('新增成功！')
+              if (res.data) {
+                this.getReview(res.data)
+              }
+              this.$router.push({ path: '/salesManagement/internalOrders' })
+            }
+          })
+        }
+      })
+    },
+    getReview(id) {
+      initiateInternalSalesOrderApproval({}, id).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+          this.getList()
+        }
+      })
     },
     returnBack() {
       this.$router.push({ path: '/salesManagement/internalOrders' })
-    },
-    beforeUpload(file) {
-      const that = this
-      this.$nextTick(function () {
-        that.uploadLoading = true
-      })
-
-      if (file.size >= 10971520) {
-        this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
-          that.uploadLoading = false
-        })
-        return false
-      }
-      const typeList = ['xls', 'xlsx']
-
-      if (!typeList.includes(file.name.split('.').pop())) {
-        this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
-          that.uploadLoading = false
-        })
-        return false
-      }
-    },
-    upLoadExcel(file) {
-      const that = this
-      const formData = new FormData()
-      formData.append('file', file.file)
-      if (file.file) {
-        const uploadPromise = importWarehouse(formData)
-        const timeoutPromise = new Promise(
-          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
-        )
-        Promise.race([uploadPromise, timeoutPromise])
-          .then((res) => {
-            if (res !== undefined) {
-              this.getList()
-              this.$message.success('导入数据成功！')
-
-              // 导入成功后将返回的数据导出到Excel
-              if (res.data && Array.isArray(res.data)) {
-                this.exportData = res.data
-                this.showExcelExport = true
-                this.$nextTick(() => {
-                  // 触发导出按钮的点击事件
-                  if (this.$refs.excelExport) {
-                    this.$refs.excelExport.$el.click()
-                  }
-                  // 重置导出状态
-                  setTimeout(() => {
-                    this.showExcelExport = false
-                    this.exportData = []
-                  }, 1000)
-                })
-              }
-
-              that.$nextTick(function () {
-                that.uploadLoading = false
-              })
-            }
-          })
-          .catch((error) => {
-            that.$nextTick(function () {
-              that.uploadLoading = false
-            })
-            if (error.message === '请求超时') {
-              this.$message.error('导入数据超时，请稍后重试。')
-            } else {
-              this.$message.error('导入失败')
-            }
-          })
-      } else {
-        this.$message.error('导入失败')
-      }
-    },
-
-    // 查询产品规格
-    getSpecification() {
-      listProductSpec().then(res => {
-        if (res.code === 200) {
-          this.specificationOptions = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
-    },
-    // 查询产品材质
-    getMaterial() {
-      listProductMaterial().then(res => {
-        if (res.code === 200) {
-          this.materialOptions = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
-    },
-    // 获取项目
-    remoteMethod(query) {
-      // 如果查询条件为空，清空选项
-      if (!query) {
-        this.projectOptions = []
-        return
-      }
-      // 设置加载状态
-      this.loading2 = true
-      // 调用项目库接口查询数据
-      listProjectLibrary({
-        pageNum: 1,
-        pageSize: 100,
-        projectName: query
-      }).then(res => {
-        if (res.code === 200) {
-          this.projectOptions = res.rows || []
-        } else {
-          this.projectOptions = []
-        }
-      }).catch(() => {
-        this.projectOptions = []
-      }).finally(() => {
-        this.loading2 = false
-      })
-    },
-    // 获取客户信息
-    getCustomer() {
-      // 这里可以添加搜索逻辑
-      listCustomerAll().then(res => {
-        if (res.code === 200) {
-          this.customerOptions = res.rows.map(item => ({
-            label: item.customerName,
-            value: item.id
-          }))
-        }
-      })
-    },
-    // 获取仓库全部数据
-    getWarehouse() {
-      listWarehouse().then(res => {
-        if (res.code === 200 && res.rows.length > 0) {
-          this.optionsWarehouse = res.rows.map(item => ({
-            label: item.warehouseName,
-            value: item.id
-          }))
-        }
-      })
     },
     // 本方公司
     getCompanyList() {
       listOurCompanyAll().then(res => {
         if (res.code === 200) {
           this.buyUnitList = res.data || []
-        }
-      })
-    },
-    // 获取产品品种
-    getProductList() {
-      listProductType().then(res => {
-        if (res.code === 200 && res.data.length > 0) {
-          this.optionsProduct = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
         }
       })
     },
@@ -347,49 +187,11 @@ export default {
       this.queryParams = {
         pageNum: 1,
         pageSize: 10,
-        buyerDeptId: undefined,
-        warehouseDeptId: undefined
+        buyerDeptId: null,
+        warehouseDeptId: null
       }
-      this.$nextTick(() => {
-        this.getList()
-      })
+      this.getList()
     },
-    /** 导出按钮操作 */
-    async handleExport() {
-      const params = {
-        ...this.queryParams,
-        beginTime: this.dateTimeRange[0],
-        endTime: this.dateTimeRange[1]
-      }
-      try {
-        const res = await getSalesDeliveryDetailExport(params)
-        this.downloadFile(res) // 复用上面的通用下载方法
-      } catch (e) {
-        console.error(e)
-        this.$message.error('导出失败')
-      }
-    },
-    downloadFile(axiosRes) {
-      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
-      const fileName = `发货明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
-
-      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-        // IE/Edge
-        window.navigator.msSaveOrOpenBlob(blob, fileName)
-      } else {
-        const url = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.style.display = 'none'
-        link.href = url
-        link.download = fileName
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(url)
-      }
-      this.$message.success('导出成功')
-    }
-
   }
 }
 </script>

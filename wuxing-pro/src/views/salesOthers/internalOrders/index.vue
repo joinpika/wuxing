@@ -59,10 +59,9 @@
         </el-table-column>
         <el-table-column prop="salesDeptName" label="销售方" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="buyerDeptName" label="购买方" align="center" />
-        <el-table-column prop="" label="销售件数" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="" label="销售重量(吨)" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" width="200"
-          :show-overflow-tooltip="true" />/>
+        <el-table-column prop="salesPieces" label="销售件数" align="center" width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="salesWeight" label="销售重量(吨)" align="center" width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="invoicedAmount" label="已开票金额(元)" align="center" width="200"
           :show-overflow-tooltip="true" />
         <el-table-column prop="uninvoicedAmount" label="未开票金额(元)" align="center" width="200"
@@ -75,9 +74,8 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-        :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-        @current-change="handleCurrentChange" />
+      <pagination v-show="total > 0" :total="total" :page.sync="searchForm.pageNum" :limit.sync="searchForm.pageSize"
+        @pagination="getList" />
     </div>
   </div>
 </template>
@@ -232,7 +230,7 @@ export default {
       })
     },
     handleExport() {
-        this.download('/bus/BusSalesOrderInternal/export', {
+      this.download('/bus/BusSalesOrderInternal/export', {
         ...this.searchForm
       }, `内部销售订单_${new Date().getTime()}.xlsx`)
     },
