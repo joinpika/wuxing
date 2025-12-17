@@ -296,7 +296,7 @@
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
 import { pinyin } from 'pinyin-pro'
 import Check from './check.vue'
 import { listTransfer, addTransfer } from '@/api/bus/transfer.js'
@@ -404,10 +404,26 @@ export default {
     }
   },
   created() {
+    // this.queryParams = {
+    //   outDeptid: '',
+    //   inDeptid: ''
+    // }
+    // this.addedItems = []
+    // this.selectedOwnedRows = []
+    // this.searchFormData = {
+    //   productType: '',
+    //   material: '',
+    //   specification: '',
+    //   steelMillId: '',
+    //   warehouseId: '',
+    //   pageNum: 1,
+    //   pageSize: 10
+    // }
     this.getList()
     this.getCompanyList()
-    this.getWarehouse()
+    // this.getWarehouse()
     this.getSerialNo()
+    this.getGoods()
   },
   mounted() {
 
@@ -513,6 +529,17 @@ export default {
     getWarehouse() {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
+          this.warehouseIdList2 = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取良品库全部数据
+    getGoods() {
+      listGoods().then(res => {
+        if (res.code === 200) {
           this.warehouseIdList2 = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id

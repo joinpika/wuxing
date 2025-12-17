@@ -52,3 +52,12 @@ export function importWarehouse(data) {
     headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
   })
 }
+
+// 查询良品库
+export function listGoods(query) {
+  return request({
+    url: '/bus/warehouse/listGoods',
+    method: 'get',
+    params: query
+  })
+}
