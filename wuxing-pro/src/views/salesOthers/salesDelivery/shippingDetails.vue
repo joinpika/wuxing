@@ -64,8 +64,8 @@
         <el-table-column label="品种" align="center" prop="productType" />
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-        <el-table-column label="规格" align="center" prop="specifications" />
-        <el-table-column label="米数" align="center" prop="meterage" />
+        <el-table-column label="规格" align="center" prop="specification" />
+        <el-table-column label="米数" align="center" prop="length" />
         <el-table-column label="钢厂" align="center" prop="steelMill" />
         <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
         <el-table-column label="订单件数" align="center" prop="quantity" />

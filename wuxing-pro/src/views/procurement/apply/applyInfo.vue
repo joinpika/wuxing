@@ -210,6 +210,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { addPushPayment } from '@/api/bus/purchasePayment.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
+import { batchPurchasePayApply } from '@/api/bus/purchaseDetail.js'
 
 export default {
   name: 'ApplyInfo',
@@ -229,28 +230,7 @@ export default {
       // 基本信息
       basicInfo: {},
       // 待采明细列表
-      pendingList: [
-        {
-          variety: '螺纹钢',
-          material: 'HRB400E',
-          specification: 'Φ12',
-          length: '12',
-          requiredPieces: 100,
-          requiredWeight: 12.5,
-          costPrice: 3800,
-          totalPrice: 47500
-        },
-        {
-          variety: '螺纹钢',
-          material: 'HRB400E',
-          specification: 'Φ16',
-          length: '12',
-          requiredPieces: 80,
-          requiredWeight: 15.2,
-          costPrice: 3750,
-          totalPrice: 57000
-        }
-      ],
+      pendingList: [],
       // 已采明细列表
       completedList: [],
       // 选中的供应商（全局）
@@ -261,16 +241,15 @@ export default {
         { label: '供应商B', value: '2' },
         { label: '供应商C', value: '3' }
       ],
-
       // 选中的待采明细行
       selectedPendingRows: []
     }
   },
   created() {
-    console.log('detailData :>> ', this.detailData)
+    console.log('detailData :>>', this.detailData)
     this.getSupplierOptions()
     this.pendingList = this.detailData.items
-    console.log('pendingList :>> ', this.pendingList)
+    console.log('=======:>> ', this.pendingList)
   },
   methods: {
     // 导出待采明细

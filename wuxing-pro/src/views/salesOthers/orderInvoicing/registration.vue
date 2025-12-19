@@ -100,7 +100,7 @@
                 </el-table-column>
             </el-table>
         </div>
-        <div class="form-function">
+        <div class="form-function" style="margin-bottom: 100px;">
             <el-tabs v-model="activeName" @tab-click="handleClick">
                 <el-tab-pane label="产品明细" name="first">
                     <el-form :inline="true" :model="productsForm" class="demo-form-inline" :label-width="labelWidth">

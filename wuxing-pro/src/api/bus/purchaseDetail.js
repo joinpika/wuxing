@@ -86,3 +86,12 @@ export function inventoryTransferAudit(data, inventoryTransferId) {
     data: data
   })
 }
+
+// 批量发起采购付款申请
+export function batchPurchasePayApply(data) {
+  return request({
+    url: '/processer/purchasePayment/batch',
+    method: 'post',
+    data: data
+  })
+}
