@@ -202,7 +202,7 @@ export default {
       total: 0,
       customerOptions: [],
       projectOptions: [],
-      salesOrderOptions: [],
+salesOrderOptions: [],
       logisticsOptions: [],
       productTypeList: [],
       materialList: [],
@@ -511,7 +511,7 @@ export default {
         })
         return
       }
-
+    
       // 计算结算明细单价并赋值
       const params = {
         logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
@@ -533,65 +533,50 @@ export default {
       })
       // console.log(this.selectingList[0].freightUnitPrice, '======运费单价', this.selectingList[0].deliveryWeight, '======发货重量')
       // this.selectingList[0].freightTotal = Number(this.selectingList[0].freightUnitPrice) * Number(this.selectingList[0].deliveryedWeight)
-
-      // 遍历选中的未发货明细
-      // this.selectingList.forEach(item => {
-      //     // 判断 shipData 中是否已存在该条数据（可根据唯一字段判断，这里假设用 productType+inventoryMaterial+specifications+steelMill+warehouse 组合判断）
-      //     const exists = this.shipData.some(row =>
-      //         row.productType === item.productType &&
-      //         row.inventoryMaterial === item.inventoryMaterial &&
-      //         row.specifications === item.specifications &&
-      //         row.steelMill === item.steelMill &&
-      //         row.warehouse === item.warehouse
-      //     );
-      //     if (exists) {
-      //         this.$message({
-      //             type: 'error',
-      //             message: '该条数据已存在！'
-      //         })
-      //         return
-      //     }
-      //     // 深拷贝，避免引用问题
-      //     const newRow = JSON.parse(JSON.stringify(item));
-      //     // 可初始化发货件数、发货重量等字段
-      //     newRow.orderDeliveryQuantity = 0;
-      //     newRow.orderDeliveryWeight = 0;
-      //     newRow.freightUnitPrice = 0;
-      //     newRow.freightTotal = 0;
-      //     this.shipData.push(newRow);
-      // });
-
+    
+      // 统计成功添加和已存在的数量
+      let addedCount = 0
+      let existsCount = 0
+    
       // 遍历所有选中的未发货明细，计算 freightTotal 并加入 shipData（深拷贝，避免引用问题）
       this.selectingList.forEach(item => {
-        // 判断是否已存在（根据 productType+inventoryMaterial+specification+steelMill+warehouse）
-        const exists = this.shipData.some(row =>
-          row.productType === item.productType &&
-          row.inventoryMaterial === item.inventoryMaterial &&
-          row.specification === item.specification &&
-          row.steelMill === item.steelMill &&
-          row.warehouse === item.warehouse
-        )
+        // 判断是否已存在（根据唯一id字段）
+        const exists = this.shipData.some(row => row.id === item.id)
         if (exists) {
-          // 跳过已存在的条目
+          existsCount++
           return
         }
-
+    
         // 使用条目自身的单价，如果没有则使用默认单价
         const unitPrice = Number(item.freightUnitPrice || defaultUnitPrice || 0)
         const weight = Number(item.deliveryWeight || item.deliveryedWeight || 0)
         // 计算总运费（保持现有规则，数值类型）
         const freightTotal = unitPrice * weight
-
+    
         const newRow = JSON.parse(JSON.stringify(item))
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal
         // 确保 deliveryQuantity/deliveryWeight 字段存在
         if (newRow.deliveryQuantity === undefined) newRow.deliveryQuantity = 0
         if (newRow.deliveryWeight === undefined) newRow.deliveryWeight = weight
-
+    
         this.shipData.push(newRow)
+        addedCount++
       })
-
+    
+      // 显示操作结果提示
+      if (addedCount > 0) {
+        this.$message({
+          type: 'success',
+          message: `成功添加 ${addedCount} 条发货明细！${existsCount > 0 ? `其中 ${existsCount} 条已存在。` : ''}`
+        })
+      } else if (existsCount > 0) {
+        this.$message({
+          type: 'warning',
+          message: '所有选中的数据都已存在于发货明细中！'
+        })
+      }
+    
       console.log(this.shipData, '======加入发货', this.unshipData)
       // 清空未发货列表的选择（视觉上取消选中）并清空 selectingList
       if (this.$refs.unshipTable && typeof this.$refs.unshipTable.clearSelection === 'function') {
