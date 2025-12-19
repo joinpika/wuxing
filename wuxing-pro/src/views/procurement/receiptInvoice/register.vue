@@ -555,11 +555,11 @@ export default {
     handleImport() {
       // this.$modal.msgSuccess('导入功能待实现')
     },
-    /** 计算开票总金额 */
+    /** 计算开票总金额：开票重量(row.weight) * 开票单价(row.invoiceUnitPrice) */
     calculateInvoiceTotalAmount(row) {
-      const weight = parseFloat(row.invoiceWeight) || 0
+      const weight = parseFloat(row.weight) || 0
       const unitPrice = parseFloat(row.invoiceUnitPrice) || 0
-      return (weight * unitPrice).toFixed(2)
+      return (weight * unitPrice).toFixed(2) || 0
     },
     /** 提交 */
     handleSubmit() {
