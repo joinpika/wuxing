@@ -2,15 +2,25 @@
   <div class="container">
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
-      <el-form ref="searchFormRef" :inline="true" :rules="formRules" :model="searchForm" label-width="120px"
-        class="demo-form-inline">
+      <el-form
+        ref="searchFormRef"
+        :inline="true"
+        :rules="formRules"
+        :model="searchForm"
+        label-width="120px"
+        class="demo-form-inline"
+      >
         <el-form-item label="流水号：" required>
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
           <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
         </el-form-item>
         <el-form-item prop="ownCompanyId" label="本方公司：" required>
-          <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input"
-            @change="getDeptByCompanyId">
+          <el-select
+            v-model="searchForm.ownCompanyId"
+            placeholder="请选择"
+            class="form-input"
+            @change="getDeptByCompanyId"
+          >
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
@@ -35,8 +45,12 @@
         </el-form-item>
         <div class="form-line font-gray margin-form">
           <!-- 使用 financialSummary 渲染统计项 -->
-          <div v-for="(item, index) in financialSummary" :key="index" class="mr-20 mb-10"
-            :style="item.color ? { color: item.color } : null">
+          <div
+            v-for="(item, index) in financialSummary"
+            :key="index"
+            class="mr-20 mb-10"
+            :style="item.color ? { color: item.color } : null"
+          >
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
@@ -46,14 +60,27 @@
           </el-select>
         </el-form-item>
         <el-form-item label="开单人日期：" required prop="invoiceDate">
-          <el-date-picker v-model="searchForm.invoiceDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择"
-            class="form-input" />
+          <el-date-picker
+            v-model="searchForm.invoiceDate"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择"
+            class="form-input"
+          />
         </el-form-item>
         <el-form-item label="运费结算路线：" required prop="settlementRoute">
           <!-- <el-form-item label="运费结算路线：" required prop="areaData"> -->
-          <el-cascader ref="cascader" v-model="areaData" class="form-input" :options="options" filterable
-            :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
-            @change="handleChange($event)" />
+          <el-cascader
+            ref="cascader"
+            v-model="areaData"
+            class="form-input"
+            :options="options"
+            filterable
+            :props="{ multiple: false, checkStrictly: true }"
+            :show-all-levels="true"
+            placeholder="请选择省市区"
+            @change="handleChange($event)"
+          />
         </el-form-item>
         <el-form-item label="选择担保人：">
           <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input">
@@ -61,8 +88,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：" required prop="receiveAddress">
-          <el-input v-model="searchForm.receiveAddress" type="textarea" :rows="2" placeholder="请输入"
-            class="form-input" />
+          <el-input
+            v-model="searchForm.receiveAddress"
+            type="textarea"
+            :rows="2"
+            placeholder="请输入"
+            class="form-input"
+          />
         </el-form-item>
         <el-form-item label="收货区域：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input">
@@ -70,8 +102,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="发货要求：">
-          <el-input v-model="searchForm.deliveryRequirements" type="textarea" :rows="2" placeholder="请输入"
-            class="form-input" />
+          <el-input
+            v-model="searchForm.deliveryRequirements"
+            type="textarea"
+            :rows="2"
+            placeholder="请输入"
+            class="form-input"
+          />
         </el-form-item>
         <el-form-item label="订单备注：">
           <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
@@ -154,16 +191,27 @@
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数"
-                  @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
-                  @input="calcWeight(scope.row)" />
+                <el-input
+                  v-model.number="scope.row.lockQuantityOn"
+                  type="number"
+                  placeholder="请输入件数"
+                  @focus="clearZero(scope.row, 'lockQuantityOn')"
+                  @blur="fillZero(scope.row, 'lockQuantityOn')"
+                  @input="calcWeight(scope.row)"
+                />
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
             <el-table-column label="重量" align="center" width="130">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.pieceWeightOn" type="number" placeholder="请输入重量"
-                  @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')" />
+                <el-input
+                  v-model.number="scope.row.pieceWeightOn"
+                  type="number"
+                  placeholder="请输入重量"
+                  @focus="clearZero(scope.row, 'pieceWeightOn')"
+                  @blur="fillZero(scope.row, 'pieceWeightOn')"
+                  @input="calcCostTotal(scope.row)"
+                />
               </template>
             </el-table-column>
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
@@ -187,17 +235,28 @@
             <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
             <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
               <template slot-scope="scope">
-                <span :class="{ 'amount-over': isOverMax(scope.row) }">
-                  {{ getTotalSaleAmount(scope.row) }}
-                </span>
+                <!-- <span :class="{ 'amount-over': isOverMax(scope.row) }">  -->
+                {{ getTotalSaleAmount(scope.row) }}
+                <!-- </span> -->
                 <!-- 超过 8 位红色提示 -->
-                <div v-if="isOverMax(scope.row)" class="over-tip">
+                <!-- <div v-if="isOverMax(scope.row)" class="over-tip">
                   不能超过8位整数！
-                </div>
+                </div> -->
               </template>
             </el-table-column>
-            <el-table-column prop="kcjcdj" label="库存成本单价" width="120" align="center" />
-            <el-table-column prop="kcjczj" label="库存成本总价" width="120" align="center" />
+            <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" />
+            <!-- <el-table-column prop="costTotalAmount" label="库存成本总价" width="120" align="center" /> -->
+            <el-table-column prop="costTotalAmount" label="库存成本总价" width="120" align="center">
+              <template slot-scope="scope">
+                {{ scope.row.costTotalAmount }}
+              </template>
+              <!-- <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                {{ scope.row.costTotalAmount }}
+              </span>
+              <div v-if="isOverMax(scope.row)" class="over-tip">
+                不能超过8位整数！
+              </div> -->
+            </el-table-column>
             <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
             <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
             <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
@@ -227,11 +286,23 @@
             <el-col :span="21">
               <el-form :inline="true" :model="searchFormData" label-width="60px">
                 <el-form-item label="品种：">
-                  <el-select v-model="searchFormData.productType" placeholder="请输入查询" class="form-input" clearable
-                    filterable :remote="true" :remote-method="remoteMethod1" :loading="loadingProduct"
-                    @change="handleVarietyList">
-                    <el-option v-for="(item, index) in productTypeList" :key="index" :label="item.label"
-                      :value="item.value" />
+                  <el-select
+                    v-model="searchFormData.productType"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod1"
+                    :loading="loadingProduct"
+                    @change="handleVarietyList"
+                  >
+                    <el-option
+                      v-for="(item, index) in productTypeList"
+                      :key="index"
+                      :label="item.label"
+                      :value="item.value"
+                    />
                   </el-select>
                 </el-form-item>
                 <!-- <el-form-item label="品种：">
@@ -245,9 +316,17 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="材质：">
-                  <el-select v-model="searchFormData.material" placeholder="请输入查询" class="form-input" clearable
-                    filterable :remote="true" :remote-method="remoteMethod2" :loading="loadingMaterial"
-                    @change="handleMaterialChange">
+                  <el-select
+                    v-model="searchFormData.material"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod2"
+                    :loading="loadingMaterial"
+                    @change="handleMaterialChange"
+                  >
                     <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
                   </el-select>
                 </el-form-item>
@@ -257,8 +336,16 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="规格：">
-                  <el-select v-model="searchFormData.specification" placeholder="请输入查询" class="form-input" clearable
-                    filterable :remote="true" :remote-method="remoteMethod3" :loading="loadingSpecification">
+                  <el-select
+                    v-model="searchFormData.specification"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod3"
+                    :loading="loadingSpecification"
+                  >
                     <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                   </el-select>
                 </el-form-item>
@@ -268,10 +355,22 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillId" placeholder="请输入查询" class="form-input" clearable
-                    filterable :remote="true" :remote-method="remoteMethod4" :loading="loadingSteelMillId">
-                    <el-option v-for="(item, index) in steelMillIdList" :key="index" :label="item.label"
-                      :value="item.value" />
+                  <el-select
+                    v-model="searchFormData.steelMillId"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod4"
+                    :loading="loadingSteelMillId"
+                  >
+                    <el-option
+                      v-for="(item, index) in steelMillIdList"
+                      :key="index"
+                      :label="item.label"
+                      :value="item.value"
+                    />
                   </el-select>
                 </el-form-item>
                 <!-- <el-form-item label="钢厂：">
@@ -285,10 +384,22 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="仓库：">
-                  <el-select v-model="searchFormData.warehouseId" placeholder="请输入查询" class="form-input" clearable
-                    filterable :remote="true" :remote-method="remoteMethod5" :loading="loadingWarehouseId">
-                    <el-option v-for="(item, index) in warehouseIdList" :key="index" :label="item.label"
-                      :value="item.value" />
+                  <el-select
+                    v-model="searchFormData.warehouseId"
+                    placeholder="请输入查询"
+                    class="form-input"
+                    clearable
+                    filterable
+                    :remote="true"
+                    :remote-method="remoteMethod5"
+                    :loading="loadingWarehouseId"
+                  >
+                    <el-option
+                      v-for="(item, index) in warehouseIdList"
+                      :key="index"
+                      :label="item.label"
+                      :value="item.value"
+                    />
                   </el-select>
                 </el-form-item>
                 <!-- <el-form-item label="仓库：">
@@ -309,8 +420,14 @@
             </el-col>
           </el-row>
           <!-- 目标表格001 -->
-          <el-table ref="ownTable" :data="ownInventory" style="width: 100%" class="mt-10"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleOwnedSelectionChange">
+          <el-table
+            ref="ownTable"
+            :data="ownInventory"
+            style="width: 100%"
+            class="mt-10"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            @selection-change="handleOwnedSelectionChange"
+          >
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
@@ -331,9 +448,14 @@
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
           <div class="text-right mt-10">
-            <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-              :page-size.sync="searchFormData.pageSize" :current-page.sync="searchFormData.pageNum"
-              @size-change="handleSizeChangeOwn" @current-change="handleCurrentChangeOwn" />
+            <el-pagination
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              :page-size.sync="searchFormData.pageSize"
+              :current-page.sync="searchFormData.pageNum"
+              @size-change="handleSizeChangeOwn"
+              @current-change="handleCurrentChangeOwn"
+            />
           </div>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
@@ -353,8 +475,12 @@
             <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
             <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
           </el-table>
-          <pagination :total="totalSteel" :page.sync="queryParamsSteel.pageNum" :limit.sync="queryParamsSteel.pageSize"
-            @pagination="getSteelList" />
+          <pagination
+            :total="totalSteel"
+            :page.sync="queryParamsSteel.pageNum"
+            :limit.sync="queryParamsSteel.pageSize"
+            @pagination="getSteelList"
+          />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -376,8 +502,12 @@
     </el-dialog>
 
     <!-- 负库存提示弹框 -->
-    <el-dialog title="销售下单" :visible.sync="negativeStockDialogVisible" width="900px"
-      :before-close="handleNegativeStockClose">
+    <el-dialog
+      title="销售下单"
+      :visible.sync="negativeStockDialogVisible"
+      width="900px"
+      :before-close="handleNegativeStockClose"
+    >
       <div class="dialog-content">
         <p style="text-align: left;" class="mb-20">
           以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
@@ -424,8 +554,12 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
-            @keyup.enter.native="handleSearch" />
+          <el-input
+            v-model="projectForm.projectName"
+            class="form-input"
+            placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch"
+          />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
@@ -436,9 +570,14 @@
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
-          :page-size.sync="projectForm.pageSize" :current-page.sync="projectForm.pageNum"
-          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="projectTotal"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
@@ -689,6 +828,11 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    calcCostTotal(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const unit = Number(row.unitPriceAfter) || 0
+      row.costTotalAmount = (w * unit).toFixed(2) // 写回字段
+    },
     onChange($event) {
       console.log($event, '======')
     },
@@ -897,6 +1041,8 @@ export default {
       const qty = Number(row.lockQuantityOn) || 0
       const unit = Number(row.pieceWeight) || 0
       row.pieceWeightOn = (qty * unit).toFixed(2) // 保留 2 位小数
+
+      this.calcCostTotal(row)
     },
     // 聚焦时清掉 0
     clearZero(row, key) {
@@ -967,13 +1113,28 @@ export default {
         }
       })
     },
+    // 实时计算库存总价
+    getTotalUnitAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
+      // 库存成本总价
+      const costTotal = Number((w * unit).toFixed(2))
+      // row.costTotalAmount = costTotal
+      return costTotal
+    },
     // 实时计算总价
     getTotalAmount(row) {
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.totalPriceChange) || 0
+      // const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
+      // 总价
       const total = Number((w * p).toFixed(2))
+      // 库存成本总价
+      // const costTotal = Number((w * unit).toFixed(2))
+
       // 关键：真正写回字段
       row.amount = total
+      // row.costTotalAmount = costTotal
       return total
     },
     // 实时计算采购总价
@@ -1405,6 +1566,7 @@ export default {
             const newRow = JSON.parse(JSON.stringify(row))
             // 深拷贝一份，避免引用同一对象
             newRow.contractMaterial = newRow.material // 合同材质
+            newRow.costTotalAmount = newRow.costTotalAmount || 0
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
             // 将获取到的销售价格数据合并到新行中

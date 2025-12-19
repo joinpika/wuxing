@@ -25,8 +25,15 @@
             <el-input v-model="searchForm.orderNo" placeholder="请输入" class="form-input" />
           </el-form-item>
           <el-form-item label="创建日期：">
-            <el-date-picker v-model="createDateRange" type="daterange" value-format="yyyy-MM-dd" range-separator="至"
-              start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
+            <el-date-picker
+              v-model="createDateRange"
+              type="daterange"
+              value-format="yyyy-MM-dd"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              class="form-input"
+            />
           </el-form-item>
           <el-form-item label=" ">
             <el-button icon="el-icon-search" type="primary" @click="getList">查询</el-button>
@@ -49,12 +56,13 @@
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="orderNo" label="内部订单编号" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="auditStatus" label="状态" align="center">
+        <el-table-column prop="auditStatus" label="状态" align="center" width="150">
           <template slot-scope="scope">
-            <span v-if="scope.row.auditStatus === 0">待审核</span>
-            <span v-else-if="scope.row.auditStatus === 1">审核通过</span>
-            <span v-else-if="scope.row.auditStatus === 2">审核驳回</span>
-            <span v-else-if="scope.row.auditStatus === 3">作废</span>
+            <span v-if="scope.row.auditStatus === 1">待审核</span>
+            <span v-else-if="scope.row.auditStatus === 2">审核通过</span>
+            <span v-else-if="scope.row.auditStatus === 3">审核驳回</span>
+            <span v-else-if="scope.row.auditStatus === 4">作废</span>
+            <span v-else-if="scope.row.auditStatus === 0">未发起审批</span>
           </template>
         </el-table-column>
         <el-table-column prop="salesDeptName" label="销售方" align="center" width="200" :show-overflow-tooltip="true" />
@@ -62,10 +70,20 @@
         <el-table-column prop="salesPieces" label="销售件数" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="salesWeight" label="销售重量(吨)" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="invoicedAmount" label="已开票金额(元)" align="center" width="200"
-          :show-overflow-tooltip="true" />
-        <el-table-column prop="uninvoicedAmount" label="未开票金额(元)" align="center" width="200"
-          :show-overflow-tooltip="true" />
+        <el-table-column
+          prop="invoicedAmount"
+          label="已开票金额(元)"
+          align="center"
+          width="200"
+          :show-overflow-tooltip="true"
+        />
+        <el-table-column
+          prop="uninvoicedAmount"
+          label="未开票金额(元)"
+          align="center"
+          width="200"
+          :show-overflow-tooltip="true"
+        />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column label="操作" align="center" fixed="right" width="250">
           <template slot-scope="scope">
@@ -74,8 +92,13 @@
           </template>
         </el-table-column>
       </el-table>
-      <pagination v-show="total > 0" :total="total" :page.sync="searchForm.pageNum" :limit.sync="searchForm.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="searchForm.pageNum"
+        :limit.sync="searchForm.pageSize"
+        @pagination="getList"
+      />
     </div>
   </div>
 </template>
@@ -96,47 +119,57 @@ export default {
       searchForm: {
         salesDeptId: null,
         buyerDeptId: null,
+        auditStatus: '',
         orderNo: '',
         beginTime: '',
         endTime: '',
         pageNum: 1,
-        pageSize: 10,
-        auditStatus: '' // 0待审核 1审核通过 2审核驳回 3作废
+        pageSize: 10
       },
       total: 0,
       createDateRange: [],
-      tableData: []
+      tableData: [],
+      activeTab: '全部'
+
     }
   },
   created() {
     this.getCompanyList()
     this.getList()
+    console.log('=====909090')
   },
   methods: {
     handleClick(tab, event) {
-      this.getList(tab.label)
+      console.log(tab, event)
+      this.activeTab = tab.label
+      // this.getList(tab.label)
+      this.getList()
     },
     getList(val) {
-      if (val == '全部') {
+      this.searchForm.auditStatus = ''
+
+      console.log('val', val)
+      if (this.activeTab === '全部') {
         this.searchForm.auditStatus = ''
-      } else if (val == '待审核') {
-        this.searchForm.auditStatus = 0
-      } else if (val == '审核通过') {
+      } else if (this.activeTab === '待审核') {
         this.searchForm.auditStatus = 1
-      } else if (val == '审核驳回') {
+      } else if (this.activeTab === '审核通过') {
         this.searchForm.auditStatus = 2
-      } else if (val == '作废') {
+      } else if (this.activeTab === '审核驳回') {
         this.searchForm.auditStatus = 3
+      } else if (this.activeTab === '作废') {
+        this.searchForm.auditStatus = 4
       }
-      let params = {
+      console.log('=======getList')
+      const params = {
         salesDeptId: this.searchForm.salesDeptId,
         buyerDeptId: this.searchForm.buyerDeptId,
+        auditStatus: this.searchForm.auditStatus,
         orderNo: this.searchForm.orderNo,
         beginTime: this.createDateRange?.[0] || '',
         endTime: this.createDateRange?.[1] || '',
         pageNum: this.searchForm.pageNum,
-        pageSize: this.searchForm.pageSize,
-        auditStatus: this.searchForm.auditStatus
+        pageSize: this.searchForm.pageSize
       }
       listSalesOrder(params).then(res => {
         console.log(res, '=======内部销售订单主表')
@@ -155,8 +188,9 @@ export default {
       this.getList()
     },
     handleView(row) {
+      console.log('查看详情 :>> ', row)
       if (row.auditStatus === 1) {
-        this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 1 } })
+        this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 1 }})
       } else if (row.auditStatus === 0) {
         this.$router.push({
           path: '/salesOthers/internalDetail',
@@ -167,7 +201,7 @@ export default {
       }
     },
     handleInvoice(row) {
-      this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 2 } })
+      this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 2 }})
     },
 
     // 获取本方单位
@@ -207,6 +241,7 @@ export default {
     onReset() {
       this.searchForm = {
         contractNo: '',
+        // auditStatus: '',
         projectName: '',
         saleUnit: '',
         buyUnit: '',
@@ -220,6 +255,7 @@ export default {
     },
 
     handleEdit(type, row) {
+      console.log(type, row)
       this.$router.push({
         path: '/salesOthers/internalAdd',
         query: {
