@@ -101,6 +101,7 @@ export default {
         endTime: '',
         pageNum: 1,
         pageSize: 10,
+        auditStatus: '' // 0待审核 1审核通过 2审核驳回 3作废
       },
       total: 0,
       createDateRange: [],
@@ -110,24 +111,23 @@ export default {
   created() {
     this.getCompanyList()
     this.getList()
-    console.log('=====909090')
   },
   methods: {
     handleClick(tab, event) {
-      console.log(tab, event)
       this.getList(tab.label)
     },
     getList(val) {
       if (val == '全部') {
         this.searchForm.auditStatus = ''
       } else if (val == '待审核') {
-        this.searchForm.auditStatus = 1
+        this.searchForm.auditStatus = 0
       } else if (val == '审核通过') {
-        this.searchForm.auditStatus = 2
+        this.searchForm.auditStatus = 1
       } else if (val == '审核驳回') {
+        this.searchForm.auditStatus = 2
+      } else if (val == '作废') {
         this.searchForm.auditStatus = 3
       }
-      console.log('=======getList')
       let params = {
         salesDeptId: this.searchForm.salesDeptId,
         buyerDeptId: this.searchForm.buyerDeptId,
@@ -135,7 +135,8 @@ export default {
         beginTime: this.createDateRange?.[0] || '',
         endTime: this.createDateRange?.[1] || '',
         pageNum: this.searchForm.pageNum,
-        pageSize: this.searchForm.pageSize
+        pageSize: this.searchForm.pageSize,
+        auditStatus: this.searchForm.auditStatus
       }
       listSalesOrder(params).then(res => {
         console.log(res, '=======内部销售订单主表')
@@ -154,7 +155,6 @@ export default {
       this.getList()
     },
     handleView(row) {
-      console.log('查看详情 :>> ', row)
       if (row.auditStatus === 1) {
         this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 1 } })
       } else if (row.auditStatus === 0) {
@@ -220,7 +220,6 @@ export default {
     },
 
     handleEdit(type, row) {
-      console.log(type, row)
       this.$router.push({
         path: '/salesOthers/internalAdd',
         query: {

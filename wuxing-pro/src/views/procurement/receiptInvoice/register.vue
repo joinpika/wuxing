@@ -102,9 +102,9 @@
           >
             <el-option
               v-for="item in productDataList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              :key="item"
+              :label="item"
+              :value="item"
             />
           </el-select>
         </el-form-item>
@@ -119,9 +119,9 @@
           >
             <el-option
               v-for="item in warehouseList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              :key="item.id"
+              :label="item.warehouseName"
+              :value="item.id"
             />
           </el-select>
         </el-form-item>
@@ -135,9 +135,9 @@
           >
             <el-option
               v-for="item in materialOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              :key="item"
+              :label="item"
+              :value="item"
             />
           </el-select>
         </el-form-item>
@@ -166,7 +166,7 @@
         </el-upload></div>
 
       <!-- 待收票明细表格 -->
-      <el-table :data="pendingReceiptList" border stripe>
+      <el-table :data="pendingReceiptList" stripe :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column label="入库单编号" prop="purchaseOrderNo" align="center" width="210px" />
         <el-table-column
@@ -192,7 +192,7 @@
             <el-input v-model="scope.row.invoiceUnitPrice" placeholder="请输入开票单价" />
           </template>
         </el-table-column>
-        <el-table-column label="开票总金额" prop="amount" align="center">
+        <el-table-column label="开票总金额" prop="amount" align="center" width="120">
           <template slot-scope="scope">
             {{ calculateInvoiceTotalAmount(scope.row) }}
           </template>
@@ -200,7 +200,7 @@
         <el-table-column label="件重" prop="pieceWeight" align="center" />
         <el-table-column label="入库件数" prop="quantity" align="center" />
         <el-table-column label="入库重量" prop="weight" align="center" />
-        <el-table-column label="入库单价" prop="unitPrice" align="center" />
+        <el-table-column label="入库单价" prop="unitPrice" align="center" fixed="right"/>
       </el-table>
 
       <pagination
@@ -309,40 +309,7 @@ export default {
         material: ''
       },
       // 待收票明细列表
-      pendingReceiptList: [
-        {
-          warehousingNo: 'WH20240001',
-          warehousingTime: '2024-01-15',
-          variety: '螺纹钢',
-          material: 'HRB400',
-          specification: 'Φ16',
-          meterLength: '12米',
-          steelMill: '宝钢',
-          warehouse: '仓库A',
-          invoicePieces: '',
-          invoiceWeight: '',
-          invoiceUnitPrice: '',
-          pieceWeight: '2.5',
-          warehousingPieces: 20,
-          warehousingWeight: 1000
-        },
-        {
-          warehousingNo: 'WH20240002',
-          warehousingTime: '2024-01-20',
-          variety: '线材',
-          material: 'Q235',
-          specification: 'Φ12',
-          meterLength: '9米',
-          steelMill: '鞍钢',
-          warehouse: '仓库B',
-          invoicePieces: '',
-          invoiceWeight: '',
-          invoiceUnitPrice: '',
-          pieceWeight: '1.8',
-          warehousingPieces: 30,
-          warehousingWeight: 1500
-        }
-      ]
+      pendingReceiptList: []
     }
   },
   watch: {
@@ -483,10 +450,7 @@ export default {
       listProductMaterial().then(res => {
         console.log('材质res :>> ', res)
         if (res.code === 200) {
-          this.materialOptions = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.materialOptions = res.data || []
         }
       })
     },
@@ -494,10 +458,7 @@ export default {
     getProductType() {
       listProductType().then(res => {
         if (res.code === 200) {
-          this.productDataList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.productDataList = res.data || []
         }
       })
     },
@@ -506,10 +467,7 @@ export default {
       listWarehouse().then(res => {
         console.log('仓库信息 :>> ', res)
         if (res.code === 200) {
-          this.warehouseList = res.rows.map(item => ({
-            label: item.warehouseName,
-            value: item.id
-          }))
+          this.warehouseList = res.rows || []
         }
       })
     },

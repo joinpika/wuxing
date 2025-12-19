@@ -88,8 +88,8 @@ export default {
         if (Object.keys(this.itemData).length !== 0) {
             console.log('======11111')
             console.log(JSON.parse(this.itemData) || {}, '=====接收的item')
-            this.infoData.processInstanceId = JSON.parse(this.itemData)?.variables?.saleOrder?.processInstanceId || ''
-            this.infoData.id = JSON.parse(this.itemData)?.variables?.saleOrder?.id || null
+            this.infoData.processInstanceId = JSON.parse(this.itemData)?.procInsId || ''
+            this.infoData.id = JSON.parse(this.itemData)?.id || null
             this.getFlowRecordList(this.infoData.processInstanceId)
         } else if (Object.keys(this.rowData).length !== 0) {
             console.log('======22222')
