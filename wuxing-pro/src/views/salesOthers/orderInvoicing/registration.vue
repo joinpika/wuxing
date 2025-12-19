@@ -563,12 +563,10 @@ export default {
         handleInvoiceUnitPriceChange(row) {
             // 转换为数字进行计算
             const unitPrice = parseFloat(row.invoiceUnitPrice) || 0;
-            const quantity = parseFloat(row.settleQuantity) || 0;
-            // 计算开票总金额：开票单价 * 结算件数
-            row.invoiceAmount = (unitPrice * quantity).toFixed(2);
-
+            const weight = parseFloat(row.settleWeight) || 0;
+            // 计算开票总金额：开票单价 * 结算重量
+            row.invoiceAmount = (unitPrice * weight).toFixed(2);
         },
-
         // 确认发货
         handleSubmit() {
             let params = {
@@ -645,7 +643,7 @@ export default {
                         type: 'success',
                         message: '发货成功！'
                     })
-                    this.$router.push('/salesOthers/orderInvoicing')
+                    this.$router.push('/salesManagement/orderInvoicing')
                 }
             })
         },
