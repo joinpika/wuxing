@@ -520,9 +520,14 @@ export default {
         // destinationFullAddress: this.searchForm.settlementFreightAddress // 结算地址
         destinationFullAddress: this.searchForm.settlementRoute // 结算地址
       }
+      // 请求一个默认的结算单价（用于没有单价的条目），注意不同钢厂/仓库可能单价不同，
+      // 这里先用第一条的查询结果作为默认单价
+      let defaultUnitPrice = 0
       await settleUnitPrice(params).then(res => {
         console.log(res, '======结算运费单价')
         if (res.code === 200) {
+          defaultUnitPrice = res.data
+          // 也设置到第一条（保持原逻辑兼容）
           this.selectingList[0].freightUnitPrice = res.data
         }
       })
@@ -556,7 +561,37 @@ export default {
       //     this.shipData.push(newRow);
       // });
 
-      this.shipData.push(this.selectingList[0])
+      // 遍历所有选中的未发货明细，计算 freightTotal 并加入 shipData（深拷贝，避免引用问题）
+      this.selectingList.forEach(item => {
+        // 判断是否已存在（根据 productType+inventoryMaterial+specification+steelMill+warehouse）
+        const exists = this.shipData.some(row =>
+          row.productType === item.productType &&
+          row.inventoryMaterial === item.inventoryMaterial &&
+          row.specification === item.specification &&
+          row.steelMill === item.steelMill &&
+          row.warehouse === item.warehouse
+        )
+        if (exists) {
+          // 跳过已存在的条目
+          return
+        }
+
+        // 使用条目自身的单价，如果没有则使用默认单价
+        const unitPrice = Number(item.freightUnitPrice || defaultUnitPrice || 0)
+        const weight = Number(item.deliveryWeight || item.deliveryedWeight || 0)
+        // 计算总运费（保持现有规则，数值类型）
+        const freightTotal = unitPrice * weight
+
+        const newRow = JSON.parse(JSON.stringify(item))
+        newRow.freightUnitPrice = unitPrice
+        newRow.freightTotal = freightTotal
+        // 确保 deliveryQuantity/deliveryWeight 字段存在
+        if (newRow.deliveryQuantity === undefined) newRow.deliveryQuantity = 0
+        if (newRow.deliveryWeight === undefined) newRow.deliveryWeight = weight
+
+        this.shipData.push(newRow)
+      })
+
       console.log(this.shipData, '======加入发货', this.unshipData)
       // 清空未发货列表的选择（视觉上取消选中）并清空 selectingList
       if (this.$refs.unshipTable && typeof this.$refs.unshipTable.clearSelection === 'function') {
