@@ -180,13 +180,13 @@
         </el-table-column>
         <el-table-column prop="settledWeight" align="center" label="本次结算重量/T" width="140">
           <template #default="{ row }">
-            <el-input v-model="row.settledWeight" placeholder="请输入" />
+            <el-input v-model="row.settledWeight" placeholder="请输入" @input="onSettledWeightInput($event, row)" />
           </template>
         </el-table-column>
         <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="100" />
-        <el-table-column prop="salesAmount" align="center" label="销售总金额" width="120" />
-        <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" width="120" />
-        <el-table-column prop="freightTotal" align="center" label="结算运费总价" width="120" />
+        <el-table-column prop="salesAmount" align="center" label="结算总金额" width="120" />
+        <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" width="120"/>
+        <el-table-column prop="freightTotal" align="center" label="结算运费总价" width="120"/>
         <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" width="200" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
       </el-table>
@@ -414,7 +414,6 @@ export default {
           deliveryReceipt: this.settleForm.deliveryReceipt,
           salesDeliveryId: 2, // 发货单号（对接发货单主表）
           settleType: 1 // 默认蓝字结算
-
         },
         details: []
       }
@@ -432,7 +431,7 @@ export default {
           settleQuantity: Number(item.settledQuantity),
           settleWeight: Number(item.settledWeight),
           // invoiceStatus: item.invoiceStatus,   // 开票状态
-          settleUnitPrice: Number(item.freightUnitPrice),
+          settleUnitPrice: Number(item.settleUnitPrice),
           settlementWeight: Number(item.settledWeight),
           settlementAmount: Number(item.freightTotal),
           salesOrderItemId: Number(item.salesOrderItemId),
@@ -445,7 +444,7 @@ export default {
         if (res.code == 200) {
           this.$message.success('结算成功！')
           this.$router.push({
-            path: '/salesOthers/salesAccount'
+            path: '/salesManagement/salesAccount'
             // query: {
             //     id: res.data.salesSettleId,
             // }
@@ -467,6 +466,24 @@ export default {
       const settledQuantity = parseFloat(row.settledQuantity) || 0
       const pieceWeight = parseFloat(row.pieceWeight) || 0
       row.settledWeight = (settledQuantity * pieceWeight).toFixed(3)
+      // 变更本次结算重量后，同时更新结算运费总价
+      this.updateFreightTotal(row)
+    },
+
+    // 当用户手动输入本次结算重量时触发，实时更新结算运费总价
+    onSettledWeightInput(value, row) {
+      // 保持 settledWeight 的值（字符串或数字）
+      this.$set(row, 'settledWeight', value)
+      this.updateFreightTotal(row)
+    },
+
+    // 计算并设置 freightTotal = freightUnitPrice * settledWeight
+    updateFreightTotal(row) {
+      const unit = parseFloat(row.freightUnitPrice) || 0
+      const weight = parseFloat(row.settledWeight) || 0
+      // 保留两位小数（字符串形式）。调用端在需要数值时会使用 Number(...)
+      const total = (unit * weight)
+      this.$set(row, 'freightTotal', total ? total.toFixed(2) : '0.00')
     }
   }
 }

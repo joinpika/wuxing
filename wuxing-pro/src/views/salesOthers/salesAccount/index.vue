@@ -61,7 +61,7 @@
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="settlNo" align="center" label="结算单编号" width="220" :show-overflow-tooltip="true" />
-        <el-table-column prop="customerName" align="center" label="客户名称" width="100" />
+        <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true"/>
         <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="settleDate" align="center" label="结算时间" width="170" />
         <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" />
