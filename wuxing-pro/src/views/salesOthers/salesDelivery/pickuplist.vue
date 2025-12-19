@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 提货说明部分 -->
     <el-card class="form-card">
-      <div class="form-section-title">提货说明</div>
+      <div class="form-section-title">提货明细</div>
       <div class="form-row">
         <el-form :model="deliveryInfo" :inline="true" ref="deliveryFormRef" :rules="rules" :label-width="labelWidth">
           <el-form-item label="提货时间" prop="pickupDate">
@@ -72,21 +72,22 @@
 
     <!-- 未提货明细部分 -->
     <el-card class="unloaded-products-card">
+      <div class="form-section-title">未提货明细</div>
       <div class="filter-section">
         <el-form :inline="true" :model="filterForm" class="filter-form" :label-width="labelWidth">
           <el-form-item label="品种">
-            <el-select v-model="filterForm.productId" placeholder="请选择" class="form-input">
-              <el-option v-for="item in productTypeList" :key="item.value" :label="item.label" :value="item.value" />
+            <el-select v-model="filterForm.productType" placeholder="请选择" class="form-input">
+              <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
           <el-form-item label="材质">
-            <el-select v-model="filterForm.inventoryMaterial" placeholder="请选择" class="form-input">
-              <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
+            <el-select v-model="filterForm.material" placeholder="请选择" class="form-input">
+              <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
           <el-form-item label="规格">
             <el-select v-model="filterForm.specification" placeholder="请选择" class="form-input">
-              <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
+              <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
           <el-form-item label="钢厂">
@@ -100,8 +101,8 @@
             </el-select>
           </el-form-item>
           <el-form-item label=" ">
-            <el-button type="primary" @click="search">搜索</el-button>
-            <el-button @click="resetFilter">重置</el-button>
+            <el-button type="primary" icon="el-icon-search" @click="getUnloaded">搜索</el-button>
+            <el-button icon="el-icon-refresh" @click="resetFilter">重置</el-button>
           </el-form-item>
         </el-form>
         <el-button type="primary" icon="el-icon-plus" @click="addVehicle">加入提货</el-button>
@@ -219,7 +220,7 @@ export default {
       })
     },
     getUnloaded() {
-      listUnPickupDetail({ deliveryId: this.queryPickId }).then(res => {
+      listUnPickupDetail({ deliveryId: this.queryPickId, ...this.filterForm }).then(res => {
         console.log(res, '=======查询未提货明细结果')
         if (res.code == 200) {
           this.unloadedProducts = res.rows
@@ -231,10 +232,7 @@ export default {
       listProductType().then(res => {
         console.log('res :>> =====品种', res)
         if (res.code === 200) {
-          this.productTypeList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.productTypeList = res.data || []
         }
       })
     },
@@ -243,10 +241,7 @@ export default {
       listProductSpec().then(res => {
         console.log(res, '======res规格')
         if (res.code === 200) {
-          this.guigeList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.guigeList = res.data || []
         }
       })
     },
@@ -269,10 +264,7 @@ export default {
       listProductMaterial().then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
-          this.materialList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.materialList = res.data || []
         }
       })
     },
@@ -368,22 +360,17 @@ export default {
       this.selectingList = selection;
     },
 
-    // 搜索
-    search() {
-      // 这里可以添加搜索逻辑
-      console.log('搜索条件:', this.filterForm);
-      this.$message.info('搜索功能已触发');
-    },
 
     // 重置筛选条件
     resetFilter() {
       this.filterForm = {
-        productName: '',
-        brand: '',
-        spec: '',
-        steelMill: '',
-        warehouse: ''
+        productType: null,
+        material: null,
+        specification: null,
+        steelMillId: null,
+        warehouseId: null,
       };
+      this.getUnloaded()
     },
 
     // 确认生成提货单
@@ -434,7 +421,10 @@ export default {
               this.$router.push({
                 path: '/salesOthers/shipped',
                 query: {
-                  type: 'second'
+                  type: 'second',
+                  id: this.queryPickId,
+                  deliveryNo: this.queryPickNo,
+                  customerId: this.queryCustomerId,
                 }
               })
             }
