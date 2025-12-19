@@ -23,11 +23,15 @@ export default {
   },
   data() {
     return {
+      queryType: this.$route.query.type || 'first',
       activeName: 'first',
       queryId: this.$route.query.id ? Number(this.$route.query.id) : null,
       queryPickNo: this.$route.query.deliveryNo || '',
       queryCustomerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : null
     }
+  },
+  created() {
+    this.activeName = this.queryType;
   },
   methods: {
     handleClick(tab, event) {
@@ -38,8 +42,8 @@ export default {
 </script>
 <style scoped>
 .con-form-detail {
-    border-radius: 10px;
-    background-color: #fff;
-    padding: 10px 20px;
+  border-radius: 10px;
+  background-color: #fff;
+  padding: 10px 20px;
 }
 </style>

@@ -4,25 +4,25 @@
     <el-card class="form-card">
       <div class="form-section-title">提货说明</div>
       <div class="form-row">
-        <el-form :model="deliveryInfo" :inline="true" ref="deliveryForm" :rules="rules" :label-width="labelWidth">
-          <el-form-item label="提货时间">
+        <el-form :model="deliveryInfo" :inline="true" ref="deliveryFormRef" :rules="rules" :label-width="labelWidth">
+          <el-form-item label="提货时间" prop="pickupDate">
             <el-date-picker v-model="deliveryInfo.pickupDate" type="date" placeholder="请选择日期"
               class="form-input"></el-date-picker>
           </el-form-item>
-          <el-form-item label="预计到货时间">
+          <el-form-item label="预计到货时间" prop="estimatedArrivalDate">
             <el-date-picker v-model="deliveryInfo.estimatedArrivalDate" type="date" placeholder="请选择日期"
               class="form-input"></el-date-picker>
           </el-form-item>
-          <el-form-item label="收货地址">
+          <el-form-item label="收货地址" prop="receiverAddress">
             <el-input v-model="deliveryInfo.receiverAddress" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
-          <el-form-item label="联系人">
+          <el-form-item label="联系人" prop="receiverContact">
             <el-input v-model="deliveryInfo.receiverContact" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
-          <el-form-item label="联系电话">
+          <el-form-item label="联系电话" prop="receiverPhone">
             <el-input v-model="deliveryInfo.receiverPhone" placeholder="请输入" class="form-input"></el-input>
           </el-form-item>
-          <el-form-item label="提货单位">
+          <el-form-item label="提货单位" prop="pickupCompanyId">
             <el-select v-model="deliveryInfo.pickupCompanyId" placeholder="请选择" class="form-input" clearable>
               <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                 :value="item.deptId" />
@@ -46,23 +46,22 @@
           </el-input>
           <el-table :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="60" />
-            <el-table-column type="selection" width="55" />
-            <el-table-column prop="productType" label="品种" width="100" />
-            <el-table-column prop="material" label="库存材质" width="120" />
-            <el-table-column prop="contractMaterial" label="合同材质" width="120" />
-            <el-table-column prop="specification" label="规格" width="100" />
-            <el-table-column prop="length" label="米数" width="100" />
-            <el-table-column prop="steelMillName" label="钢厂" width="80" />
-            <el-table-column prop="warehouse" label="仓库" width="80" />
-            <el-table-column prop="deliveryWeight" label="发货重量/T" width="100" />
-            <el-table-column prop="pickedWeight" label="已提单重量/T" width="120" />
-            <el-table-column prop="unPickupWeight" label="未提单重量/T" width="120" />
-            <el-table-column prop="pickQuantity" label="提单件数" width="100" />
-            <el-table-column pro="pieceWeight" label="件重吨/件" width="100" />
-            <el-table-column prop="pickupWeight" label="提单重量" width="100" />
-            <el-table-column label="操作" width="80" fixed="right">
+            <el-table-column prop="productType" label="品种" width="100" align="center" />
+            <el-table-column prop="material" label="库存材质" width="120" align="center" />
+            <el-table-column prop="contractMaterial" label="合同材质" width="120" align="center" />
+            <el-table-column prop="specification" label="规格" width="100" align="center" />
+            <el-table-column prop="length" label="米数" width="100" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" width="150" :show-overflow-tooltip="true" align="center" />
+            <el-table-column prop="warehouse" label="仓库" width="150" :show-overflow-tooltip="true" align="center" />
+            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="100" />
+            <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="120" />
+            <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="120" />
+            <el-table-column prop="pickQuantity" label="提单件数" align="center" width="100" />
+            <el-table-column prop="pieceWeight" label="件重吨/件" align="center" width="100" />
+            <el-table-column prop="pickupWeight" label="提单重量" align="center" width="100" />
+            <el-table-column label="操作" width="80" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button type="danger" size="small"
+                <el-button type="text" size="small" style="color:red"
                   @click="removeVehicleProduct(vehicle.id, scope.row.id)">删除</el-button>
               </template>
             </el-table-column>
@@ -110,31 +109,31 @@
       <el-table style="margin-bottom:100px" :data="unloadedProducts" @selection-change="handleSelectionChange"
         :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column prop="productType" label="品种" width="100"></el-table-column>
-        <el-table-column prop="material" label="库存材质" width="120"></el-table-column>
-        <el-table-column prop="contractMaterial" label="合同材质" width="120"></el-table-column>
-        <el-table-column prop="specification" label="规格" width="100"></el-table-column>
-        <el-table-column prop="length" label="米数" width="100"></el-table-column>
-        <el-table-column prop="steelMillName" label="钢厂" width="80"></el-table-column>
-        <el-table-column prop="warehouse" label="仓库" width="80"></el-table-column>
-        <el-table-column prop="deliveryWeight" label="发货重量/T" width="100"></el-table-column>
-        <el-table-column prop="pickedWeight" label="已提单重量/T" width="120"></el-table-column>
-        <el-table-column prop="unPickupWeight" label="未提单重量/T" width="120">
+        <el-table-column prop="productType" label="品种" width="100" align="center"></el-table-column>
+        <el-table-column prop="material" label="库存材质" width="120" align="center"></el-table-column>
+        <el-table-column prop="contractMaterial" label="合同材质" width="120" align="center"></el-table-column>
+        <el-table-column prop="specification" label="规格" width="100" align="center"></el-table-column>
+        <el-table-column prop="length" label="米数" width="100" align="center"></el-table-column>
+        <el-table-column prop="steelMillName" label="钢厂" width="150" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="warehouse" label="仓库" width="150" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="deliveryWeight" label="发货重量/T" width="100" align="center"></el-table-column>
+        <el-table-column prop="pickedWeight" label="已提单重量/T" width="120" align="center"></el-table-column>
+        <el-table-column prop="unPickupWeight" label="未提单重量/T" width="120" align="center">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickQuantity" label="提单件数" width="100">
+        <el-table-column prop="pickQuantity" label="提单件数" width="100" align="center">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.pickQuantity" size="small"></el-input>
           </template>
         </el-table-column>
-        <el-table-column label="件重吨/件" pro="pieceWeight" width="100">
+        <el-table-column label="件重吨/件" prop="pieceWeight" width="100" align="center">
           <template slot-scope="scope">
             {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickupWeight" label="提单重量" width="100" fixed="right">
+        <el-table-column prop="pickupWeight" label="提单重量" width="100" fixed="right" align="center">
           <template slot-scope="scope">
             {{ Number(scope.row.pickQuantity * scope.row.pieceWeight).toFixed(3) }}
           </template>
@@ -182,19 +181,14 @@ export default {
         { id: 3, supplierName: '钢厂3' },
       ],
       rules: {
-        // pickupDate: [{ required: true, message: '请选择发货时间', trigger: 'blur' }],
-        // estimatedArrivalDate: [{ required: true, message: '请选择预期到车时间', trigger: 'blur' }],
-        // receiverAddress: [{ required: true, message: '请输入接收地址', trigger: 'blur' }],
-        // receiverContact: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
-        // receiverPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
-        // pickupUnit: [{ required: true, message: '请输入提货单位', trigger: 'blur' }],
+        pickupDate: [{ required: true, message: '请选择提货时间', trigger: 'blur' }],
+        estimatedArrivalDate: [{ required: true, message: '请选择预计到货时间', trigger: 'blur' }],
+        receiverAddress: [{ required: true, message: '请输入接收地址', trigger: 'blur' }],
+        receiverContact: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
+        receiverPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
+        pickupCompanyId: [{ required: true, message: '请输入提货单位', trigger: 'blur' }],
       },
-      vehicles: [
-        // {
-        //   carInfo: '',
-        //   productsData: []
-        // }
-      ],
+      vehicles: [],
       filterForm: {
         productName: '',
         brand: '',
@@ -394,54 +388,57 @@ export default {
 
     // 确认生成提货单
     confirmGenerate() {
-      const params = {
-        pickup: {
-          deliveryId: this.queryPickId,
-          deliveryNo: this.queryPickNo,
-          customerId: this.queryCustomerId,
-          pickupDate: this.deliveryInfo.pickupDate,
-          estimatedArrivalDate: this.deliveryInfo.estimatedArrivalDate,
-          receiverAddress: this.deliveryInfo.receiverAddress,
-          receiverContact: this.deliveryInfo.receiverContact,
-          receiverPhone: this.deliveryInfo.receiverPhone,
-          pickupCompanyId: this.deliveryInfo.pickupCompanyId,
-        },
-        details: []
-      }
-      this.vehicles.map(item => {
-        item.productsData.map(i => {
-          i.carInfo = item.carInfo || ''
-        })
-      })
-      console.log(this.vehicles, '===== this.vehicles this.vehicles')
-
-      this.vehicles.map(item => {
-        item.productsData.map(item => {
-          params.details.push({
-            deliveryDetailId: item.id,
-            carInfo: item.carInfo,
-            productId: item.productId,
-            inventoryMaterial: item.material,
-            contractMaterial: item.contractMaterial,
-            specification: item.specification,
-            steelMillId: item.steelMillId,
-            warehouseId: item.warehouseId,
-            warehouseDeptId: item.warehouseDeptId,
-            pickupQuantity: item.pickQuantity || 2,
-            pickupWeight: item.pickupWeight || 2,
+      this.$refs.deliveryFormRef.validate(valid => {
+        if (valid) {
+          const params = {
+            pickup: {
+              deliveryId: this.queryPickId,
+              deliveryNo: this.queryPickNo,
+              customerId: this.queryCustomerId,
+              pickupDate: this.deliveryInfo.pickupDate,
+              estimatedArrivalDate: this.deliveryInfo.estimatedArrivalDate,
+              receiverAddress: this.deliveryInfo.receiverAddress,
+              receiverContact: this.deliveryInfo.receiverContact,
+              receiverPhone: this.deliveryInfo.receiverPhone,
+              pickupCompanyId: this.deliveryInfo.pickupCompanyId,
+            },
+            details: []
+          }
+          this.vehicles.map(item => {
+            item.productsData.map(i => {
+              i.carInfo = item.carInfo || ''
+            })
           })
-        })
-      })
-
-      console.log(params, '======确认提货参数')
-      addSalesPickup(params).then(res => {
-        console.log(res, '======确认提货')
-        if (res.code == 200) {
-          this.$message({
-            type: 'success',
-            message: '提货成功！'
+          console.log(this.vehicles, '===== this.vehicles this.vehicles')
+          this.vehicles.map(item => {
+            item.productsData.map(item => {
+              params.details.push({
+                deliveryDetailId: item.id,
+                carInfo: item.carInfo,
+                productId: item.productId,
+                inventoryMaterial: item.material,
+                contractMaterial: item.contractMaterial,
+                specification: item.specification,
+                steelMillId: item.steelMillId,
+                warehouseId: item.warehouseId,
+                warehouseDeptId: item.warehouseDeptId,
+                pickupQuantity: item.pickQuantity || 2,
+                pickupWeight: item.pickupWeight || 2,
+              })
+            })
           })
-          // this.$router.push('/salesOthers/salesDelivery')
+          console.log(params, '======确认提货参数')
+          addSalesPickup(params).then(res => {
+            if (res.code == 200) {
+              this.$message('提货成功!')
+              this.$router.push({
+                path: '/salesOthers/shipped',
+                query: {
+                  type: 'second'
+                }
+              })
+            }
+          })
         }
       })
     },
