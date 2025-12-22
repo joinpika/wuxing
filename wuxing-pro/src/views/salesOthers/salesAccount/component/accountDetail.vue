@@ -112,12 +112,25 @@ export default {
       total: 0
     }
   },
+  // 添加watch监听id属性的变化
+  watch: {
+    id: {
+      handler(newId, oldId) {
+        // 当id变化时，重新加载数据
+        if (newId) {
+          this.getMainJs()
+          this.getSubJs()
+        }
+      },
+      immediate: true // 立即执行，确保组件初始化时也会加载数据
+    }
+  },
   created() {
-    this.getMainJs()
-    this.getSubJs()
     this.getCompanyList()
     this.getCustomerList()
-    // this.getProjectList()
+    // 移除created钩子中的数据加载方法，由watch统一处理
+    // this.getMainJs()
+    // this.getSubJs()
   },
   methods: {
     getCompanyList() {

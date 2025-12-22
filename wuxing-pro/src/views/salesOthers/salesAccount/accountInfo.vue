@@ -11,6 +11,7 @@
             placeholder="请选择"
             class="form-input"
             clearable
+            filterable
           >
             <el-option
               v-for="item in companyOptions"
@@ -26,6 +27,7 @@
             :disabled="isDisabled"
             placeholder="请选择"
             clearable
+            filterable
             class="form-input"
             @change="getProject($event)"
           >
@@ -67,6 +69,8 @@
                 :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId"
                 placeholder="请选择"
                 class="form-input"
+                filterable
+                clearable
                 @change="changeOrder($event)"
               >
                 <el-option
@@ -93,7 +97,7 @@
               <el-input v-model="settleForm.deliveryNo" placeholder="请输入" class="form-input" />
             </el-form-item>
             <el-form-item label="品种：">
-              <el-select v-model="settleForm.productType" placeholder="请选择" class="form-input">
+              <el-select v-model="settleForm.productType" filterable clearable placeholder="请选择" class="form-input">
                 <el-option
                   v-for="item in productTypeList"
                   :key="item.value"
@@ -103,7 +107,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="材质：">
-              <el-select v-model="settleForm.inventoryMaterial" placeholder="请选择" class="form-input">
+              <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择" class="form-input">
                 <el-option
                   v-for="item in materialList"
                   :key="item.value"
@@ -113,7 +117,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="规格：">
-              <el-select v-model="settleForm.specification" placeholder="请选择" class="form-input">
+              <el-select v-model="settleForm.specification" filterable clearable placeholder="请选择" class="form-input">
                 <el-option
                   v-for="item in guigeList"
                   :key="item.value"
