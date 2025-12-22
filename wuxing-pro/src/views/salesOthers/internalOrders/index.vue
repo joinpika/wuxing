@@ -12,17 +12,17 @@
       <div>
         <el-form :inline="true" :model="searchForm" :label-width="labelWith">
           <el-form-item label="销售方：">
-            <el-select v-model="searchForm.salesDeptId" placeholder="请选择" class="form-input">
+            <el-select v-model="searchForm.salesDeptId" placeholder="请选择" class="form-input" filterable clearable>
               <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
             </el-select>
           </el-form-item>
           <el-form-item label="购买方：">
-            <el-select v-model="searchForm.buyerDeptId" placeholder="请选择" class="form-input">
+            <el-select v-model="searchForm.buyerDeptId" placeholder="请选择" class="form-input" filterable clearable>
               <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
             </el-select>
           </el-form-item>
           <el-form-item label="订单编号：">
-            <el-input v-model="searchForm.orderNo" placeholder="请输入" class="form-input" />
+            <el-input v-model="searchForm.orderNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
           </el-form-item>
           <el-form-item label="创建日期：">
             <el-date-picker

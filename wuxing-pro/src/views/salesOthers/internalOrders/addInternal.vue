@@ -2,21 +2,34 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form ref="queryForm" :inline="true" :rules="rules" :model="queryParams" size="small"
-        :label-width="labelWidth">
+      <el-form
+        ref="queryForm"
+        :inline="true"
+        :rules="rules"
+        :model="queryParams"
+        size="small"
+        :label-width="labelWidth"
+      >
         <el-form-item label="销售方：" prop="warehouseDeptId">
-          <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="购买方：" prop="buyerDeptId">
-          <el-select v-model="queryParams.buyerDeptId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryParams.buyerDeptId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="结算时间：">
-          <el-date-picker v-model="dateTimeRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="dateTimeRange"
+            class="form-input"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -40,17 +53,31 @@
           <el-table-column prop="steelMill" align="center" label="钢厂" />
           <el-table-column prop="warehouse" align="center" label="仓库" />
           <el-table-column prop="pieceWeight" align="center" label="件重" />
-          <el-table-column prop="settleQuantity" align="center" label="结算件数" width="120"
-            :show-overflow-tooltip="true" />
+          <el-table-column
+            prop="settleQuantity"
+            align="center"
+            label="结算件数"
+            width="120"
+            :show-overflow-tooltip="true"
+          />
           <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" :show-overflow-tooltip="true" />
-          <el-table-column prop="settleUnitPrice" align="center" label="销售单价/元" width="120"
-            :show-overflow-tooltip="true" />
+          <el-table-column
+            prop="settleUnitPrice"
+            align="center"
+            label="销售单价/元"
+            width="120"
+            :show-overflow-tooltip="true"
+          />
           <el-table-column prop="settlementAmount" align="center" label="总价/元" />
           <el-table-column prop="settleId" align="center" label="结算单号" />
           <el-table-column prop="createTime" align="center" label="结算时间" width="180" fixed="right" />
         </el-table>
-        <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-          @pagination="getList" />
+        <pagination
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
+        />
         <div class="action-buttons">
           <el-button @click="returnBack">取消</el-button>
           <el-button type="primary" @click="submitForm">提交</el-button>
@@ -71,8 +98,7 @@ import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { getToken } from '@/utils/auth'
 
-
-import { addSalesOrderInternal,initiateInternalSalesOrderApproval } from '@/api/bus/salesInvoice.js'
+import { addSalesOrderInternal, initiateInternalSalesOrderApproval } from '@/api/bus/salesInvoice.js'
 
 export default {
   // 发库明细
@@ -102,7 +128,7 @@ export default {
       // 日期范围
       dateTimeRange: [],
       // 出库表格数据
-      tableData: [],
+      tableData: []
     }
   },
   created() {
@@ -112,7 +138,7 @@ export default {
   methods: {
     getList() {
       this.loading = true
-      let params = {
+      const params = {
         ...this.queryParams,
         beginTime: this.dateTimeRange?.[0] || '',
         endTime: this.dateTimeRange?.[1] || ''
@@ -129,7 +155,7 @@ export default {
     submitForm() {
       this.$refs['queryForm'].validate((valid) => {
         if (valid) {
-          let params = {
+          const params = {
             buyerDeptId: this.queryParams.buyerDeptId,
             sellerDeptId: this.queryParams.warehouseDeptId
           }
@@ -142,7 +168,7 @@ export default {
               settleQuantity: item.settleQuantity,
               settleWeight: item.settleWeight,
               settleUnitPrice: item.settleUnitPrice,
-              settlementWeight: item.settlementWeight,
+              settlementWeight: item.settlementWeight
             }
           })
           addSalesOrderInternal(params).then(res => {
@@ -191,7 +217,7 @@ export default {
         warehouseDeptId: null
       }
       this.getList()
-    },
+    }
   }
 }
 </script>

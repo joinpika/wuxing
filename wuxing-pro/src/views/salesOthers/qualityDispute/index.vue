@@ -4,7 +4,7 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option
               v-for="item in customerOptions"
               :key="item.id"
@@ -34,7 +34,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="供应商：">
-          <el-select v-model="searchForm.supplierName" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.supplierName" placeholder="请选择" class="form-input" filterable clearable>
             <el-option
               v-for="item in supplierOptions"
               :key="item.value"
@@ -165,7 +165,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerId">
-              <el-select v-model="qualityForm.customerId" placeholder="请选择" class="form-input" clearable>
+              <el-select v-model="qualityForm.customerId" placeholder="请选择" class="form-input" filterable clearable>
                 <el-option
                   v-for="item in customerOptions"
                   :key="item.id"
@@ -205,6 +205,7 @@
                 v-model="qualityForm.supplierId"
                 placeholder="请选择"
                 class="form-input"
+                filterable
                 clearable
               >
                 <el-option
@@ -225,7 +226,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="问题类型：" prop="problemType">
-              <el-select v-model="qualityForm.problemType" placeholder="请选择" class="form-input" clearable>
+              <el-select v-model="qualityForm.problemType" placeholder="请选择" class="form-input" filterable clearable>
                 <el-option
                   v-for="item in problemTypeOptions"
                   :key="item.value"
