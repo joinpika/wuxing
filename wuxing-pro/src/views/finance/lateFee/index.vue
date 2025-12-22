@@ -12,9 +12,8 @@
       <!-- 搜索组件 -->
       <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="80px">
         <el-form-item label="客户名称:" prop="companyId">
-          <el-select v-model="queryParams.companyId" placeholder="请选择" clearable class="form-input">
-            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-            </el-option>
+          <el-select v-model="queryParams.companyId" placeholder="请选择" clearable class="form-input" filterable>
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <!-- <el-form-item label="审核状态:" prop="auditStatus">
@@ -26,7 +25,7 @@
         </el-select>
       </el-form-item> -->
         <el-form-item label="结算状态:" prop="settleStatus">
-          <el-select v-model="queryParams.settleStatus" placeholder="请选择" clearable class="form-input">
+          <el-select v-model="queryParams.settleStatus" placeholder="请选择" clearable class="form-input" filterable>
             <el-option label="全部" value="" />
             <el-option label="未结算" :value="0" />
             <el-option label="已结算" :value="1" />
@@ -42,16 +41,34 @@
 
     <!-- 表格上方按钮 -->
     <div class="form-function btn-group">
-      <el-button v-hasPermi="['finance:lateFee:add']" class="form-btn" type="primary" plain icon="el-icon-plus"
-        size="mini" @click="handleAdd('add', '')">新增</el-button>
-      <el-button v-hasPermi="['finance:lateFee:export']" class="form-btn" type="warning" plain icon="el-icon-download"
-        size="mini" @click="handleExport">导出</el-button>
+      <el-button
+        v-hasPermi="['finance:lateFee:add']"
+        class="form-btn"
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        size="mini"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        v-hasPermi="['finance:lateFee:export']"
+        class="form-btn"
+        type="warning"
+        plain
+        icon="el-icon-download"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
@@ -75,8 +92,12 @@
         </el-table-column>
         <el-table-column label="附件" align="center" prop="attachmentIds" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-            <el-button v-if="scope.row.attachmentIds" type="text" size="mini"
-              @click="handleDownload(scope.row.attachmentIds)">下载</el-button>
+            <el-button
+              v-if="scope.row.attachmentIds"
+              type="text"
+              size="mini"
+              @click="handleDownload(scope.row.attachmentIds)"
+            >下载</el-button>
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -88,39 +109,72 @@
             <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" width='200' class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" fixed="right" width="200" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button v-hasPermi="['finance:lateFee:query']" size="mini" type="text" icon="el-icon-view"
-              @click="handleAdd('check', scope.row)">查看</el-button>
+            <el-button
+              v-hasPermi="['finance:lateFee:query']"
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              @click="handleAdd('check', scope.row)"
+            >查看</el-button>
             <!-- v-if="scope.row.penaltyStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
-            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
-              class="form-btn-function">审核流程</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
       <!-- 分页组件 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 新增滞纳金对话框 -->
-    <el-drawer :title="title" :visible.sync="dialogVisible" :direction="direction" size="60%"
-      :before-close="handleClose">
+    <el-drawer
+      :title="title"
+      :visible.sync="dialogVisible"
+      :direction="direction"
+      size="60%"
+      :before-close="handleClose"
+    >
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="本方公司" prop="deptId">
-          <el-select v-model="form.deptId" placeholder="请选择" :disabled="isType === 'check'" clearable
-            style="width: 90%">
-            <el-option v-for="item in ourCompanyOptions" :key="item.deptId" :label="item.deptName"
-              :value="item.deptId" />
+          <el-select
+            v-model="form.deptId"
+            placeholder="请选择"
+            :disabled="isType === 'check'"
+            clearable
+            style="width: 90%"
+          >
+            <el-option
+              v-for="item in ourCompanyOptions"
+              :key="item.deptId"
+              :label="item.deptName"
+              :value="item.deptId"
+            />
           </el-select>
         </el-form-item>
 
         <el-form-item label="客户" prop="companyId">
-          <el-select v-model="form.companyId" placeholder="请选择" :disabled="isType === 'check'" clearable
-            style="width: 90%" @change="onChange($event)">
-            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-            </el-option>
+          <el-select
+            v-model="form.companyId"
+            placeholder="请选择"
+            :disabled="isType === 'check'"
+            clearable
+            style="width: 90%"
+            @change="onChange($event)"
+          >
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
 
@@ -167,16 +221,30 @@
           </div>
         </div>
         <el-form-item label="违约金总额" prop="totalPenaltyAmount">
-          <el-input v-model="form.totalPenaltyAmount" :disabled="isType === 'check'" placeholder="请输入"
-            style="width: 90%" />
+          <el-input
+            v-model="form.totalPenaltyAmount"
+            :disabled="isType === 'check'"
+            placeholder="请输入"
+            style="width: 90%"
+          />
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
-          <el-input v-model="form.remarks" type="textarea" :disabled="isType === 'check'" placeholder="请输入" :rows="3"
-            style="width: 90%" />
+          <el-input
+            v-model="form.remarks"
+            type="textarea"
+            :disabled="isType === 'check'"
+            placeholder="请输入"
+            :rows="3"
+            style="width: 90%"
+          />
         </el-form-item>
         <el-form-item label="其他扣款" prop="otherDeductionAmount">
-          <el-input v-model="form.otherDeductionAmount" :disabled="isType === 'check'" placeholder="请输入"
-            style="width: 90%" />
+          <el-input
+            v-model="form.otherDeductionAmount"
+            :disabled="isType === 'check'"
+            placeholder="请输入"
+            style="width: 90%"
+          />
         </el-form-item>
         <el-form-item label="附件" prop="attachmentIds">
           <div :class="{ 'disabled-upload': isType === 'check' }">
@@ -186,8 +254,12 @@
         <!-- 滞纳金明细表格 -->
         <h4 class="ml-20">滞纳金明细</h4>
         <div class="form-table">
-          <el-table :data="lateFeeDetails" size="small" @selection-change="handleDetailSelectionChange"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table
+            :data="lateFeeDetails"
+            size="small"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            @selection-change="handleDetailSelectionChange"
+          >
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="序号" type="index" width="60" align="center" />
             <el-table-column label="项目名称" prop="projectName" align="center" min-width="120" />
@@ -208,8 +280,12 @@
             </el-table-column>
             <el-table-column label="操作" align="center" width="80" fixed="right">
               <template slot-scope="scope">
-                <el-button size="mini" type="text" icon="el-icon-delete"
-                  @click="handleDeleteDetail(scope.$index)">删除</el-button>
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-delete"
+                  @click="handleDeleteDetail(scope.$index)"
+                >删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -219,9 +295,9 @@
             </div> -->
         </div>
       </el-form>
-      <div class="drawer-footer" v-if="isType === 'add'">
+      <div v-if="isType === 'add'" class="drawer-footer">
         <el-button type="primary" class="form-btn" @click="submitForm">确 定</el-button>
-        <el-button @click="handleClose" class="form-btn">取 消</el-button>
+        <el-button class="form-btn" @click="handleClose">取 消</el-button>
       </div>
     </el-drawer>
   </div>
@@ -232,9 +308,9 @@ import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerFeeDetail, addCustomerLateFee, listCustomerLateFee, approvalLateFee } from '@/api/bus/customerLateFee.js'
 export default {
-  name: "LateFee",
+  name: 'LateFee',
   components: {
-    MultipleUpload,
+    MultipleUpload
   },
   data() {
     return {
@@ -254,11 +330,11 @@ export default {
       // 滞纳金表格数据
       tableData: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 是否显示弹出层
       dialogVisible: false,
       // 当前激活的Tab
-      activeTab: "all",
+      activeTab: 'all',
       // 客户选项
       customerOptions: [],
       // 本方公司选项
@@ -269,7 +345,7 @@ export default {
         pageSize: 10,
         customerName: null,
         auditStatus: null,
-        settlementStatus: null,
+        settlementStatus: null
       },
       // 表单参数
       form: {},
@@ -280,27 +356,27 @@ export default {
       // 表单校验
       rules: {
         deptId: [
-          { required: true, message: "请选择本方公司", trigger: "change" },
+          { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         companyId: [
-          { required: true, message: "请选择客户", trigger: "change" },
+          { required: true, message: '请选择客户', trigger: 'change' }
         ],
         totalPenaltyAmount: [
-          { required: true, message: "请输入违约金金额", trigger: "blur" },
+          { required: true, message: '请输入违约金金额', trigger: 'blur' },
           {
             pattern: /^\d+(\.\d{1,2})?$/,
-            message: "请输入正确的金额格式",
-            trigger: "blur",
-          },
+            message: '请输入正确的金额格式',
+            trigger: 'blur'
+          }
         ],
         otherDeductionAmount: [
-          { required: true, message: "请输入其他扣款金额", trigger: "blur" },
+          { required: true, message: '请输入其他扣款金额', trigger: 'blur' },
           {
             pattern: /^\d+(\.\d{1,2})?$/,
-            message: "请输入正确的金额格式",
-            trigger: "blur",
-          },
-        ],
+            message: '请输入正确的金额格式',
+            trigger: 'blur'
+          }
+        ]
       },
       // 滞纳金明细数据
       lateFeeDetails: [],
@@ -308,11 +384,11 @@ export default {
       detailIds: [],
       isType: '',
       isRowData: {},
-      direction: 'rtl',
-    };
+      direction: 'rtl'
+    }
   },
   created() {
-    this.getList();
+    this.getList()
     this.getCustomerList()
     this.getOurCompanyOptions()
   },
@@ -333,13 +409,13 @@ export default {
           }
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
-          this.$message.error("获取本方公司列表失败");
-        });
+          console.error('获取本方公司列表失败:', error)
+          this.$message.error('获取本方公司列表失败')
+        })
     },
     /** 查询滞纳金列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       // 模拟数据，实际项目中需要调用API
       listCustomerLateFee(this.queryParams).then(res => {
         console.log(res, '========滞纳金列表')
@@ -347,43 +423,43 @@ export default {
           this.tableData = res.rows
           this.total = res.total
         }
-        this.loading = false;
+        this.loading = false
       })
     },
     handleClose() {
-      this.dialogVisible = false;
-      this.isType = '';
-      this.isRowData = {};
-      this.resetForm('form');
-      this.$refs.form.resetFields();
+      this.dialogVisible = false
+      this.isType = ''
+      this.isRowData = {}
+      this.resetForm('form')
+      this.$refs.form.resetFields()
     },
     // 标签页切换
     handleTabClick(tab) {
-      this.queryParams.auditStatus = tab.name === "all" ? null : tab.name;
-      this.getList();
+      this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name
+      this.getList()
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.id);
-      this.single = selection.length !== 1;
-      this.multiple = !selection.length;
+      this.ids = selection.map((item) => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
     },
     handleAdd(type, row) {
       console.log(type, row, '========新增')
-      this.isType = type;
-      this.isRowData = row;
+      this.isType = type
+      this.isRowData = row
       if (type === 'add') {
-        this.title = '新增违约金和其他扣款';
+        this.title = '新增违约金和其他扣款'
       } else if (type === 'check') {
         if (row.attachmentIds) {
           this.form.attachmentIds = row.attachmentIds.split(',')
@@ -393,22 +469,22 @@ export default {
         this.form.totalPenaltyAmount = row.totalPenaltyAmount
         this.form.remarks = row.remarks
         this.form.otherDeductionAmount = row.otherDeductionAmount
-        this.getLatefeeDetail()  // 滞纳金明细
+        this.getLatefeeDetail() // 滞纳金明细
         // console.log(this.form, '========查看')
-        this.title = '查看';
+        this.title = '查看'
       }
-      this.dialogVisible = true;
+      this.dialogVisible = true
     },
     onChange($event) {
       console.log($event, '========客户变化')
       // 根据选择的客户获取客户信息
-      this.getLatefeeDetail();
+      this.getLatefeeDetail()
     },
     // 查询客户滞纳金
     getLatefeeDetail() {
-      let params = {
+      const params = {
         deptId: this.form.deptId,
-        companyId: this.form.companyId,
+        companyId: this.form.companyId
       }
       listCustomerFeeDetail(params).then(res => {
         console.log(res, '========客户滞纳金明细')
@@ -424,30 +500,29 @@ export default {
           row: JSON.stringify(row)
         }
       })
-
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "finance/lateFee/export",
+        'finance/lateFee/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `lateFee_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     /** 下载附件 */
     handleDownload(fileName) {
       // 模拟下载附件
-      this.$message.success(`下载文件: ${fileName}`);
+      this.$message.success(`下载文件: ${fileName}`)
     },
     /** 客户选择变化 */
     handleCustomerChange(customerName) {
       if (customerName) {
         // 模拟根据客户名称获取客户信息
-        this.getCustomerInfo(customerName);
+        this.getCustomerInfo(customerName)
       } else {
-        this.customerInfo = {};
+        this.customerInfo = {}
       }
     },
     /** 获取客户信息 */
@@ -455,17 +530,17 @@ export default {
       // 模拟API调用，实际项目中需要调用真实接口
       setTimeout(() => {
         this.customerInfo = {
-          orderedNotShipped: "2,000.00",
-          shippedNotSettled: "2,000.00",
-          settled: "2,000.00",
-          accountPeriod: "30",
-          invoiced: "1,000.00",
-          notInvoiced: "1,000.00",
-          received: "3,020,900.00",
-          receivable: "830,100.00",
-          creditLimit: "30,000.00",
-        };
-      }, 300);
+          orderedNotShipped: '2,000.00',
+          shippedNotSettled: '2,000.00',
+          settled: '2,000.00',
+          accountPeriod: '30',
+          invoiced: '1,000.00',
+          notInvoiced: '1,000.00',
+          received: '3,020,900.00',
+          receivable: '830,100.00',
+          creditLimit: '30,000.00'
+        }
+      }, 300)
     },
     /** 表单重置 */
     reset() {
@@ -474,41 +549,41 @@ export default {
         customerName: null,
         lateFeeAmount: null,
         remark: null,
-        otherDeduction: null,
-      };
-      this.customerInfo = {};
-      this.fileList = [];
-      this.lateFeeDetails = [];
-      this.detailIds = [];
-      this.resetForm("form");
+        otherDeduction: null
+      }
+      this.customerInfo = {}
+      this.fileList = []
+      this.lateFeeDetails = []
+      this.detailIds = []
+      this.resetForm('form')
     },
 
     /** 明细表格选择变化 */
     handleDetailSelectionChange(selection) {
-      this.detailIds = selection.map((item, index) => index);
+      this.detailIds = selection.map((item, index) => index)
     },
 
     /** 添加明细行 */
     handleAddDetail() {
       this.lateFeeDetails.push({
-        projectName: "",
-        salesOrderNo: "",
-        orderDate: "",
-        interestRule: "",
-        interestRate: "",
-        penaltyAmount: "",
-      });
+        projectName: '',
+        salesOrderNo: '',
+        orderDate: '',
+        interestRule: '',
+        interestRate: '',
+        penaltyAmount: ''
+      })
     },
 
     /** 删除明细行 */
     handleDeleteDetail(index) {
-      this.lateFeeDetails.splice(index, 1);
+      this.lateFeeDetails.splice(index, 1)
     },
     /** 提交表单 */
     submitForm() {
-      this.$refs["form"].validate((valid) => {
+      this.$refs['form'].validate((valid) => {
         if (valid) {
-          let params = {
+          const params = {
             details: this.lateFeeDetails,
             lateFee: {
               deptId: this.form.deptId,
@@ -516,25 +591,25 @@ export default {
               totalPenaltyAmount: this.form.totalPenaltyAmount,
               remarks: this.form.remarks,
               otherDeductionAmount: this.form.otherDeductionAmount,
-              attachmentIds: this.form.attachmentIds ? this.form.attachmentIds.join(',') : '',
+              attachmentIds: this.form.attachmentIds ? this.form.attachmentIds.join(',') : ''
             }
           }
           console.log(params, '========提交参数')
           addCustomerLateFee(params).then(res => {
             // console.log(res, '========滞纳金明细')
             if (res.code == 200) {
-              this.$message.success("提交成功");
+              this.$message.success('提交成功')
               if (res.data) {
                 this.getReview(res.data)
               }
               this.getList()
-              this.handleClose();
+              this.handleClose()
             }
           })
         } else {
-          this.$message.error("请完善必填信息");
+          this.$message.error('请完善必填信息')
         }
-      });
+      })
     },
     getReview(id) {
       approvalLateFee({}, id).then(res => {
@@ -545,22 +620,22 @@ export default {
     },
     /** 文件上传相关方法 */
     handleRemove(file, fileList) {
-      console.log(file, fileList);
+      console.log(file, fileList)
     },
     handlePreview(file) {
-      console.log(file);
+      console.log(file)
     },
     handleExceed(files, fileList) {
       this.$message.warning(
         `当前限制选择 5 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length
         } 个文件`
-      );
+      )
     },
     beforeRemove(file, fileList) {
-      return this.$confirm(`确定移除 ${file.name}？`);
-    },
-  },
-};
+      return this.$confirm(`确定移除 ${file.name}？`)
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>

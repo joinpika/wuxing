@@ -2,11 +2,11 @@
   <div class="container">
     <!-- 标签页 -->
     <div class="padding-form" style="margin-top:0;">
-      <el-tabs v-model="activeTab" @tab-click="handleTabClick" class="settlement-tabs">
-        <el-tab-pane label="全部" name="all"></el-tab-pane>
-        <el-tab-pane label="待审核" name="pending"></el-tab-pane>
-        <el-tab-pane label="已完成" name="completed"></el-tab-pane>
-        <el-tab-pane label="审核驳回" name="rejected"></el-tab-pane>
+      <el-tabs v-model="activeTab" class="settlement-tabs" @tab-click="handleTabClick">
+        <el-tab-pane label="全部" name="all" />
+        <el-tab-pane label="待审核" name="pending" />
+        <el-tab-pane label="已完成" name="completed" />
+        <el-tab-pane label="审核驳回" name="rejected" />
       </el-tabs>
       <!-- 统计卡片区域 -->
       <el-row :gutter="20" class="stats-cards">
@@ -30,10 +30,16 @@
         </el-col>
       </el-row>
       <!-- 搜索表单 -->
-      <el-form :model="queryForm" ref="queryForm" size="small" :inline="true" v-show="showSearch"
-        :label-width="labelWidth">
+      <el-form
+        v-show="showSearch"
+        ref="queryForm"
+        :model="queryForm"
+        size="small"
+        :inline="true"
+        :label-width="labelWidth"
+      >
         <el-form-item label="物流公司主体:" prop="logisticsCompanyId">
-          <el-select v-model="queryForm.logisticsCompanyId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryForm.logisticsCompanyId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -43,12 +49,19 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="物流运费结算单号:" prop="registrationNo">
-          <el-input v-model="queryForm.registrationNo" placeholder="请输入" clearable class="form-input" />
+          <el-input v-model="queryForm.registrationNo" placeholder="请输入" clearable class="form-input" @keyup.enter.native="handleQuery" />
         </el-form-item>
         <el-form-item label="发起时间:">
-          <el-date-picker v-model="dateRangeTime" style="width: 240px" value-format="yyyy-MM-dd HH:mm:ss"
-            type="datetimerange" range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
-            :default-time="['00:00:00', '23:59:59']"></el-date-picker>
+          <el-date-picker
+            v-model="dateRangeTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            :default-time="['00:00:00', '23:59:59']"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -57,7 +70,6 @@
       </el-form>
     </div>
 
-
     <!-- 操作按钮 -->
     <div class="form-function btn-group">
       <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleFSInitiated">运费结算发起</el-button>
@@ -65,10 +77,19 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="tableData" style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column label="物流运费结算单据" align="center" prop="registrationNo" width="200"
-          :show-overflow-tooltip="true" />
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      >
+        <el-table-column
+          label="物流运费结算单据"
+          align="center"
+          prop="registrationNo"
+          width="200"
+          :show-overflow-tooltip="true"
+        />
         <el-table-column label="物流公司主体" align="center" prop="logisticsCompanyName" />
         <el-table-column label="运费总金额" align="center" prop="totalAmount" />
         <el-table-column label="审核状态" align="center" prop="registrationStatus">
@@ -84,18 +105,32 @@
         <el-table-column label="发起人" align="center" prop="createByName" />
         <el-table-column label="操作" align="center" fixed="right" width="200" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" icon="el-icon-view" type="text" @click="handleViewDetail(scope.row)"
-              class="detail-link">查看</el-button>
+            <el-button
+              size="mini"
+              icon="el-icon-view"
+              type="text"
+              class="detail-link"
+              @click="handleViewDetail(scope.row)"
+            >查看</el-button>
             <!-- v-if="scope.row.registrationStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
-            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
-              class="form-btn-function">审核流程</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
       <!-- 分页 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryForm.pageNum"
+        :limit.sync="queryForm.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 批量结算登记对话框 -->
@@ -112,13 +147,24 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="结算时间范围:" prop="settlementTimeRange">
-          <el-date-picker v-model="batchForm.settlementTimeRange" type="daterange" range-separator="至"
-            start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
-            style="width: 100%"></el-date-picker>
+          <el-date-picker
+            v-model="batchForm.settlementTimeRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            value-format="yyyy-MM-dd"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="备注:" prop="remark">
-          <el-input v-model="batchForm.remark" type="textarea" placeholder="请输入备注信息" :rows="3"
-            style="width: 100%"></el-input>
+          <el-input
+            v-model="batchForm.remark"
+            type="textarea"
+            placeholder="请输入备注信息"
+            :rows="3"
+            style="width: 100%"
+          />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -185,40 +231,40 @@ export default {
         logisticsCompanyId: null,
         registrationNo: '',
         beginTime: '',
-        endTime: '',
+        endTime: ''
       },
       // 批量登记表单
       batchForm: {
         logisticsCompany: null,
         ourCompany: null,
         settlementTimeRange: null,
-        remark: '',
+        remark: ''
       },
       // 批量登记表单验证
       batchRules: {
         logisticsCompany: [{ required: true, message: '请选择物流公司主体', trigger: 'change' }],
         ourCompany: [{ required: true, message: '请选择本方公司', trigger: 'change' }],
-        settlementTimeRange: [{ required: true, message: '请选择结算时间范围', trigger: 'change' }],
+        settlementTimeRange: [{ required: true, message: '请选择结算时间范围', trigger: 'change' }]
       },
       dateRangeTime: [],
-      infoData: {},
-    };
+      infoData: {}
+    }
   },
   created() {
-    this.getList();
+    this.getList()
     this.getStatistics()
     this.getLogistics()
     this.getCompanyList()
   },
   methods: {
     getStatistics() {
-      let params = {
+      const params = {
         logisticsCompanyId: this.queryForm.logisticsCompanyId,
         settleNo: this.queryForm.registrationNo,
         beginTime: this.dateRangeTime?.[0],
         endTime: this.dateRangeTime?.[1],
         pageNum: this.queryForm.pageNum,
-        pageSize: this.queryForm.pageSize,
+        pageSize: this.queryForm.pageSize
       }
       getFinanceLogistics(params).then(res => {
         console.log(res, '========LS明细统计')
@@ -245,26 +291,26 @@ export default {
     },
     /** 查询结算登记列表 */
     getList() {
-      this.loading = true;
-      let params = {
+      this.loading = true
+      const params = {
         pageNum: this.queryForm.pageNum,
         pageSize: this.queryForm.pageSize,
         logisticsCompanyId: this.queryForm.logisticsCompanyId,
         registrationNo: this.queryForm.registrationNo,
         beginTime: this.dateRangeTime?.[0],
         endTime: this.dateRangeTime?.[1],
-        registrationStatus: this.queryForm.registrationStatus,
+        registrationStatus: this.queryForm.registrationStatus
       }
       listFinanceLogisticsFeeSettle(params).then(res => {
         console.log(res, '========结算登记列表')
-        this.tableData = res.rows;
-        this.total = res.total;
-        this.loading = false;
+        this.tableData = res.rows
+        this.total = res.total
+        this.loading = false
       })
     },
     // 标签页切换
     handleTabClick(tab) {
-      // 1-待审核 2-审核通过 3-审核驳回 
+      // 1-待审核 2-审核通过 3-审核驳回
       if (tab.name === 'all') {
         this.queryForm.registrationStatus = null
       } else if (tab.name === 'pending') {
@@ -274,26 +320,26 @@ export default {
       } else if (tab.name === 'rejected') {
         this.queryForm.registrationStatus = 3
       }
-      this.getList();
+      this.getList()
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryForm.pageNum = 1;
+      this.queryForm.pageNum = 1
       this.getStatistics()
-      this.getList();
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm');
+      this.resetForm('queryForm')
       this.dateRangeTime = []
-      this.handleQuery();
+      this.handleQuery()
     },
     /** 运费结算发起 */
     handleFSInitiated() {
       //   this.resetBatchForm();
       //   this.batchDialogVisible = true;
       // this.$refs.launchDialog.showDialog();
-      this.$router.push({ path: '/finance/finance/settlementRegistration/launch' });
+      this.$router.push({ path: '/finance/finance/settlementRegistration/launch' })
     },
     /** 查看明细按钮操作 */
     handleViewDetail(row) {
@@ -302,7 +348,7 @@ export default {
       this.$router.push({
         path: '/finance/finance/settlementRegistration/details',
         query: { id: row.id }
-      });
+      })
     },
     handleApproval(row) {
       console.log(row, '=======发起审批')
@@ -319,25 +365,25 @@ export default {
         logisticsCompany: null,
         ourCompany: null,
         settlementTimeRange: null,
-        remark: '',
-      };
-      this.$refs.batchForm && this.$refs.batchForm.resetFields();
+        remark: ''
+      }
+      this.$refs.batchForm && this.$refs.batchForm.resetFields()
     },
     /** 提交批量登记表单 */
     submitBatchForm() {
       this.$refs.batchForm.validate(valid => {
         if (valid) {
           // 提交逻辑
-          this.$message.success('批量结算登记成功');
-          this.batchDialogVisible = false;
-          this.getList();
+          this.$message.success('批量结算登记成功')
+          this.batchDialogVisible = false
+          this.getList()
         } else {
-          this.$message.error('请完善必填信息');
+          this.$message.error('请完善必填信息')
         }
-      });
-    },
-  },
-};
+      })
+    }
+  }
+}
 </script>
 
 <style scoped>
@@ -388,7 +434,6 @@ export default {
 .mb8 {
   margin-bottom: 8px;
 }
-
 
 .detail-link {
   color: #409eff;

@@ -2,18 +2,25 @@
   <div class="container">
     <div class="form-function">
       <!-- 基础信息 -->
-      <el-form :model="basicForm" ref="basicForm" size="small" :rules="rules" :inline="true" label-width="120px">
+      <el-form ref="basicForm" :model="basicForm" size="small" :rules="rules" :inline="true" label-width="120px">
         <div class="basic-info-section">
           <h3 class="section-title">基础信息</h3>
           <el-form-item label="物流主体公司:" prop="logisticsCompanyId">
-            <el-select v-model="basicForm.logisticsCompanyId" placeholder="请选择" class="form-input">
+            <el-select v-model="basicForm.logisticsCompanyId" placeholder="请选择" class="form-input" filterable clearable>
               <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="发货时间:">
-            <el-date-picker v-model="dateRangeTime" class="form-input" value-format="yyyy-MM-dd HH:mm:ss" type="datetimerange"
-              range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
-              :default-time="['00:00:00', '23:59:59']"></el-date-picker>
+            <el-date-picker
+              v-model="dateRangeTime"
+              class="form-input"
+              value-format="yyyy-MM-dd HH:mm:ss"
+              type="datetimerange"
+              range-separator="-"
+              start-placeholder="开始时间"
+              end-placeholder="结束时间"
+              :default-time="['00:00:00', '23:59:59']"
+            />
           </el-form-item>
           <el-form-item label=" ">
             <el-button type="primary" size="mini" icon="el-icon-search" @click="getList">查询</el-button>
@@ -32,9 +39,16 @@
 
     <!-- 本次物流费结算明细 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="tableData" style="width: 100%" class="settlement-detail-table"
-        @selection-change="handleSelectionChange" show-summary :summary-method="getSummaries"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        style="width: 100%"
+        class="settlement-detail-table"
+        show-summary
+        :summary-method="getSummaries"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="150" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
@@ -69,14 +83,14 @@
         <el-table-column label="结算单号" align="center" prop="settleNo" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="120">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
+            <el-button size="mini" type="text" class="detail-link" @click="handleViewDetail(scope.row)">查看明细</el-button>
           </template>
         </el-table-column>
       </el-table>
     </div>
     <!-- 底部操作区域 -->
     <div class="form-submit">
-      <el-button @click="handleBack" class="form-btn">返回</el-button>
+      <el-button class="form-btn" @click="handleBack">返回</el-button>
       <el-button type="primary" class="form-btn" @click="handleSubmit">提交</el-button>
     </div>
   </div>
@@ -99,7 +113,7 @@ export default {
       basicForm: {
         logisticsCompanyId: null,
         beginTime: '',
-        endTime: '',
+        endTime: ''
       },
       // 时间范围选择器
       dateRangeTime: [],
@@ -113,15 +127,15 @@ export default {
       // detailData: {},
       // 上传表单
       uploadForm: {
-        remark: '',
+        remark: ''
       },
       logisticsOptions: [],
       rules: {
         logisticsCompanyId: [
-          { required: true, message: '请选择物流公司', trigger: 'change' },
-        ],
+          { required: true, message: '请选择物流公司', trigger: 'change' }
+        ]
       }
-    };
+    }
   },
   created() {
     this.getLogistics()
@@ -129,10 +143,10 @@ export default {
   },
   methods: {
     getList() {
-      let params = {
+      const params = {
         logisticsCompanyId: this.basicForm.logisticsCompanyId,
         beginTime: this.dateRangeTime[0] ? this.dateRangeTime[0] : '',
-        endTime: this.dateRangeTime[1] ? this.dateRangeTime[1] : '',
+        endTime: this.dateRangeTime[1] ? this.dateRangeTime[1] : ''
       }
       unregisteredList(params).then(res => {
         console.log(res, '======res未结算列表')
@@ -156,7 +170,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.selectList = selection;
+      this.selectList = selection
     },
     // 提交按钮操作
     handleSubmit() {
@@ -166,14 +180,14 @@ export default {
             this.$message.warning('请至少选择一条本次物流结算明细数据！')
             return
           }
-          let params = {
+          const params = {
             main: {
               logisticsCompanyId: this.basicForm.logisticsCompanyId,
               // startTime: this.dateRangeTime[0] ? this.dateRangeTime[0] : '',
               // endTime: this.dateRangeTime[1] ? this.dateRangeTime[1] : '',
               attachmentIds: this.basicForm.attachmentIds,
-              remark: this.basicForm.remark,
-            },
+              remark: this.basicForm.remark
+            }
           }
           params.details = this.selectList.map(item => ({
             logisticsFeeId: item.id,
@@ -182,7 +196,7 @@ export default {
             weight: item.settleWeight,
             freightUnitPrice: item.freightUnitPrice,
             freightAmount: item.totalFreightAmount,
-            logisticsFeeSettleId: item.settleId,
+            logisticsFeeSettleId: item.settleId
           }))
           addFinanceLogisticsFeeSettle(params).then(res => {
             console.log(res, '======res提交物流结算明细')
@@ -197,8 +211,7 @@ export default {
             }
           })
         }
-      });
-
+      })
     },
     getReview(id) {
       approvalFeeSettle({}, id).then(res => {
@@ -211,56 +224,56 @@ export default {
     handleViewDetail(row) {
       // this.detailData = { ...row };
       // this.detailVisible = true;
-      this.$router.push({ path: '/finance/finance/LSDetails/details' });
+      this.$router.push({ path: '/finance/finance/LSDetails/details' })
     },
     handleBack() {
-      this.$router.go(-1);
+      this.$router.go(-1)
     },
     /** 自定义合计行 */
     getSummaries(param) {
-      const { columns, data } = param;
-      const sums = [];
+      const { columns, data } = param
+      const sums = []
       columns.forEach((column, index) => {
         if (index === 0) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 1) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 2) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 3) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 5) {
           // 结算件数列
-          const values = data.map(item => Number(item.settlementQuantity) || 0);
-          sums[index] = values.reduce((prev, curr) => prev + curr, 0);
-          return;
+          const values = data.map(item => Number(item.settlementQuantity) || 0)
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0)
+          return
         }
         if (index === 6) {
           // 结算重量列
-          const values = data.map(item => Number(item.settlementWeight) || 0);
-          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2);
-          return;
+          const values = data.map(item => Number(item.settlementWeight) || 0)
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2)
+          return
         }
         if (index === 8) {
           // 运费总金额列
-          const values = data.map(item => Number(item.totalFreightAmount) || 0);
-          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2);
-          return;
+          const values = data.map(item => Number(item.totalFreightAmount) || 0)
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2)
+          return
         }
-        sums[index] = '';
-      });
-      return sums;
-    },
-  },
-};
+        sums[index] = ''
+      })
+      return sums
+    }
+  }
+}
 </script>
 
 <style scoped>

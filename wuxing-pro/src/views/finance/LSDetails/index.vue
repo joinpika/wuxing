@@ -24,32 +24,45 @@
       </el-row>
 
       <!-- 搜索表单 -->
-      <el-form :model="queryForm" ref="queryForm" size="small" :inline="true" v-show="showSearch"
-        :label-width="labelWidth">
+      <el-form
+        v-show="showSearch"
+        ref="queryForm"
+        :model="queryForm"
+        size="small"
+        :inline="true"
+        :label-width="labelWidth"
+      >
         <el-form-item label="客户名称:" prop="companyId">
-          <el-select v-model="queryForm.companyId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-            </el-option>
+          <el-select v-model="queryForm.companyId" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称:" prop="projectId">
-          <el-select v-model="queryForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
-            :remote="true" :remote-method="remoteMethod" :loading="loadingPro">
+          <el-select
+            v-model="queryForm.projectId"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loadingPro"
+          >
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="销售订单号:" prop="salesOrderNo">
-          <el-input v-model="queryForm.salesOrderNo" placeholder="请输入" class="form-input" clearable />
+          <el-input v-model="queryForm.salesOrderNo" placeholder="请输入" class="form-input" clearable @keyup.enter.native="handleQuery" />
         </el-form-item>
         <el-form-item label="结算单号:" prop="settleNo">
-          <el-input v-model="queryForm.settleNo" placeholder="请输入" class="form-input" clearable />
+          <el-input v-model="queryForm.settleNo" placeholder="请输入" class="form-input" clearable @keyup.enter.native="handleQuery" />
         </el-form-item>
         <el-form-item label="结算状态:" prop="settleStatus">
-          <el-select v-model="queryForm.settleStatus" placeholder="请选择" class="form-input" clearable>
-            <el-option label="全部" value=""></el-option>
-            <el-option label="待结算" value="1"></el-option>
-            <el-option label="已结算" value="2"></el-option>
-            <el-option label="结算中" value="3"></el-option>
+          <el-select v-model="queryForm.settleStatus" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option label="全部" value="" />
+            <el-option label="待结算" value="1" />
+            <el-option label="已结算" value="2" />
+            <el-option label="结算中" value="3" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -61,14 +74,23 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="lsDetailsList" style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        v-loading="loading"
+        :data="lsDetailsList"
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      >
         <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" width="120" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200px" :show-overflow-tooltip="true" />
         <el-table-column label="客户名称" align="center" prop="companyName" />
         <el-table-column label="项目名称" align="center" prop="projectName" width="200px" :show-overflow-tooltip="true" />
-        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="200px"
-          :show-overflow-tooltip="true" />
+        <el-table-column
+          label="销售订单编号"
+          align="center"
+          prop="salesOrderNo"
+          width="200px"
+          :show-overflow-tooltip="true"
+        />
         <el-table-column label="结算单号" align="center" prop="settleNo" width="200px" :show-overflow-tooltip="true" />
         <el-table-column label="物流结算状态" align="center" prop="settleStatus" width="120px">
           <template slot-scope="scope">
@@ -84,13 +106,18 @@
         <el-table-column label="结算时间" align="center" prop="settleDate" width="180" />
         <el-table-column label="操作" align="center" width="120" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" @click="handleViewDetail(scope.row)" class="detail-link">查看明细</el-button>
+            <el-button size="mini" type="text" class="detail-link" @click="handleViewDetail(scope.row)">查看明细</el-button>
           </template>
         </el-table-column>
       </el-table>
       <!-- 分页 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryForm.pageNum" :limit.sync="queryForm.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryForm.pageNum"
+        :limit.sync="queryForm.pageSize"
+        @pagination="getList"
+      />
     </div>
 
   </div>
@@ -129,14 +156,14 @@ export default {
         projectId: null,
         salesOrderNo: '',
         settleNo: '',
-        settleStatus: null,
+        settleStatus: null
       },
-      infoData: {},
-    };
+      infoData: {}
+    }
   },
   created() {
-    this.getList();
-    this.getStatistics()  // 统计
+    this.getList()
+    this.getStatistics() // 统计
     this.getCustomerList()
   },
   methods: {
@@ -159,11 +186,11 @@ export default {
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
-        this.projectOptions = [];
-        return;
+        this.projectOptions = []
+        return
       }
       // 设置加载状态
-      this.loadingPro = true;
+      this.loadingPro = true
       // 调用项目库接口查询数据
       listProjectLibrary({
         pageNum: 1,
@@ -172,39 +199,39 @@ export default {
       }).then(res => {
         console.log(res, '========查询项目结果')
         if (res.code == 200) {
-          this.projectOptions = res.rows || [];
+          this.projectOptions = res.rows || []
         } else {
-          this.projectOptions = [];
+          this.projectOptions = []
         }
       }).catch(error => {
-        this.projectOptions = [];
+        this.projectOptions = []
       }).finally(() => {
-        this.loadingPro = false;
-      });
+        this.loadingPro = false
+      })
     },
     /** 查询LS明细列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       listFinanceLogisticsFee(this.queryForm).then(res => {
         console.log(res, '========LS明细列表')
         if (res.code == 200) {
-          this.lsDetailsList = res.rows || [];
-          this.total = res.total || 0;
+          this.lsDetailsList = res.rows || []
+          this.total = res.total || 0
         }
       }).finally(() => {
-        this.loading = false;
+        this.loading = false
       })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryForm.pageNum = 1;
+      this.queryForm.pageNum = 1
       this.getStatistics()
-      this.getList();
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm');
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     /** 查看明细按钮操作 */
     handleViewDetail(row) {
@@ -217,11 +244,11 @@ export default {
         query: {
           id: row.id
         }
-      });
-    },
+      })
+    }
 
   }
-};
+}
 </script>
 
 <style scoped>
@@ -289,7 +316,7 @@ export default {
   padding: 20px 25px;
 }
 
-/* 
+/*
 .basic-info-section {
   margin-bottom: 20px;
   padding: 15px;

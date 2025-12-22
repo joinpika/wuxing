@@ -12,12 +12,12 @@
       <!-- 搜索组件 -->
       <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="80px">
         <el-form-item label="客户名称:" prop="companyId">
-          <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="结算状态:" prop="discountStatus">
-          <el-select v-model="queryParams.discountStatus" class="form-input" placeholder="全部" clearable>
+          <el-select v-model="queryParams.discountStatus" class="form-input" placeholder="全部" filterable clearable>
             <el-option label="全部" value="" />
             <el-option label="已结算" value="1" />
             <el-option label="未结算" value="0" />
@@ -32,16 +32,34 @@
 
     <!-- 表格上方按钮 -->
     <div class="form-function">
-      <el-button v-hasPermi="['finance:acceptance:add']" type="primary" plain icon="el-icon-plus" class="form-btn"
-        size="mini" @click="handleAdd('add', '')">新增</el-button>
-      <el-button v-hasPermi="['finance:acceptance:export']" type="warning" plain icon="el-icon-download"
-        class="form-btn" size="mini" @click="handleExport">导出</el-button>
+      <el-button
+        v-hasPermi="['finance:acceptance:add']"
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        class="form-btn"
+        size="mini"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        v-hasPermi="['finance:acceptance:export']"
+        type="warning"
+        plain
+        icon="el-icon-download"
+        class="form-btn"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        @selection-change="handleSelectionChange">
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
@@ -76,16 +94,30 @@
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right" width="220" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button v-hasPermi="['finance:acceptance:query']" size="mini" type="text" icon="el-icon-view"
-              @click="handleAdd('check', scope.row)">查看</el-button>
-            <el-button type="text" icon="el-icon-chat-line-square" class="form-btn-function"
-              @click="handleApproval(scope.row)">审核流程</el-button>
+            <el-button
+              v-hasPermi="['finance:acceptance:query']"
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              @click="handleAdd('check', scope.row)"
+            >查看</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
       <!-- 分页组件 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <el-drawer :title="title" :visible.sync="drawer" :direction="direction" size="50%" :before-close="handleClose">
@@ -93,10 +125,19 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="本方公司" prop="deptId">
-              <el-select v-model="form.deptId" :disabled="isType === 'check'" placeholder="请选择" style="width: 90%"
-                clearable>
-                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
-                  :value="item.deptId" />
+              <el-select
+                v-model="form.deptId"
+                :disabled="isType === 'check'"
+                placeholder="请选择"
+                style="width: 90%"
+                clearable
+              >
+                <el-option
+                  v-for="item in companyOptions"
+                  :key="item.deptId"
+                  :label="item.deptName"
+                  :value="item.deptId"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -154,16 +195,26 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="承兑贴息金额" prop="discountAmount">
-              <el-input v-model="form.discountAmount" :disabled="isType === 'check'" placeholder="请输入"
-                style="width: 90%" />
+              <el-input
+                v-model="form.discountAmount"
+                :disabled="isType === 'check'"
+                placeholder="请输入"
+                style="width: 90%"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注" prop="remarks">
-              <el-input v-model="form.remarks" :disabled="isType === 'check'" type="textarea" placeholder="请输入"
-                :rows="3" style="width: 90%" />
+              <el-input
+                v-model="form.remarks"
+                :disabled="isType === 'check'"
+                type="textarea"
+                placeholder="请输入"
+                :rows="3"
+                style="width: 90%"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -257,7 +308,7 @@ export default {
       isType: '',
       isRowData: {},
       drawer: false,
-      direction: 'rtl',
+      direction: 'rtl'
     }
   },
   created() {
