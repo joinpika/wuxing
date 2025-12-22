@@ -296,6 +296,7 @@ export default {
         ...row,
         invoiceList: invoiceList || []
       }
+      console.log(this.recordDrawer.info, 'row', row)
       this.recordDrawer.visible = true
     },
     /** 收票登记抽屉关闭 */

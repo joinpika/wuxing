@@ -158,7 +158,7 @@
       </div>
     </div>
     <div class="form-submit">
-      <el-button class="mb-10 mr-10 form-btn">返回</el-button>
+      <el-button class="mb-10 mr-10 form-btn" @click="onBack">返回</el-button>
       <el-button type="primary" class="mb-10" @click="handleSubmit">确认发货</el-button>
     </div>
   </div>
@@ -735,6 +735,10 @@ export default {
           this.$router.push('/salesManagement/salesDelivery')
         }
       })
+    },
+    // 返回
+    onBack() {
+      this.$router.push('/salesManagement/salesDelivery')
     },
     handleSizeChange(val) {
       this.unshippedForm.pageSize = val

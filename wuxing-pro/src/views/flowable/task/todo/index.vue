@@ -142,15 +142,22 @@ export default {
     },
     // 跳转到处理页面
     handleProcess(row){
-      this.$router.push({ path: '/flowable/task/todo/detail/index',
+      console.log(row,'========row')
+        this.$router.push({
+        path: '/salesManagement/review',
         query: {
-          procInsId: row.procInsId,
-          executionId: row.executionId,
-          deployId: row.deployId,
-          taskId: row.taskId,
-          taskName: row.taskName,
-          startUser: row.startUserName + '-' + row.startDeptName,
-        }})
+          item: JSON.stringify(row)
+        }
+      })
+      // this.$router.push({ path: '/flowable/task/todo/detail/index',
+      //   query: {
+      //     procInsId: row.procInsId,
+      //     executionId: row.executionId,
+      //     deployId: row.deployId,
+      //     taskId: row.taskId,
+      //     taskName: row.taskName,
+      //     startUser: row.startUserName + '-' + row.startDeptName,
+      //   }})
     },
     // 取消按钮
     cancel() {

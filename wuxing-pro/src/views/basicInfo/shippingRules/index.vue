@@ -312,7 +312,7 @@ export default {
     },
     handleChange(data) {
       this.$nextTick(() => {
-        this.formData.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+        this.formData.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join('')
         // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
         // this.getList()
       })

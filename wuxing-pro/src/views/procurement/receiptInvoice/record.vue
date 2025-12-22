@@ -224,8 +224,8 @@ export default {
   },
   created() {
     // this.getSupplierOptions()
-    console.log('info :>> ', this.info)
-    console.log('info :>> ', this.info.invoiceList)
+    console.log('111 :>> ', this.info)
+    console.log('222 :>> ', this.info.invoiceList)
     // this.getInvoiceList()
     this.getSpecification()
     this.getProductType()

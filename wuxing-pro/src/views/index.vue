@@ -87,14 +87,6 @@ export default {
     },
     handleClick(item) {
       console.log(item, '======item')
-      // if (item.variables.processType === 'salesReturn') {
-      //   this.$router.push({
-      //     path: '/salesOthers/returnApproval',
-      //     query: {
-      //       id: item.variables.saleOrder.id
-      //     }
-      //   })
-      // }
       this.$router.push({
         path: '/salesManagement/review',
         query: {
