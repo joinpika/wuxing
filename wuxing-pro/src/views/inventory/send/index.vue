@@ -4,12 +4,12 @@
     <div class="form-head mb-10">
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="queryParams.customerId" class="form-input" placeholder="请选择客户名称" clearable>
+          <el-select v-model="queryParams.customerId" class="form-input" placeholder="请选择客户名称" filterable clearable>
             <el-option v-for="item in customerOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -28,22 +28,22 @@
           </el-select>
         </el-form-item>
         <el-form-item label="品种：" prop="productType">
-          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="材质：">
-          <el-select v-model="queryParams.material" placeholder="请选择材质" class="form-input">
+          <el-select v-model="queryParams.material" placeholder="请选择材质" class="form-input" filterable clearable>
             <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：" prop="warehouseId">
-          <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="规格：" prop="specification">
-          <el-select v-model="queryParams.specification" placeholder="请选择规格" class="form-input">
+          <el-select v-model="queryParams.specification" placeholder="请选择规格" class="form-input" filterable clearable>
             <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>

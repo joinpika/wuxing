@@ -11,12 +11,12 @@
 
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="调出公司：" prop="outDeptid">
-          <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="调入公司：" prop="inDeptid">
-          <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>

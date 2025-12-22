@@ -4,12 +4,12 @@
     <div class="form-head mb-10">
       <el-form ref="queryForm" :rules="rules" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="调出公司：" prop="outDeptid">
-          <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" clearable @change="handleOutDeptChange">
+          <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable @change="handleOutDeptChange">
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="调入公司：" prop="inDeptid">
-          <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
@@ -62,7 +62,7 @@
             </el-table-column>
             <el-table-column prop="warehouseNameOn" label="调入仓库" width="150" align="center">
               <template slot-scope="scope">
-                <el-select v-model="scope.row.warehouseNameOn" placeholder="请选择仓库" size="small">
+                <el-select v-model="scope.row.warehouseNameOn" placeholder="请选择仓库" size="small" filterable clearable>
                   <el-option v-for="item in warehouseIdList2" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </template>

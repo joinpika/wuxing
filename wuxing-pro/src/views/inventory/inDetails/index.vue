@@ -4,7 +4,7 @@
       <!-- 搜索区域 -->
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
         <el-form-item label="供应商:" prop="steelMillId">
-          <el-select v-model="queryParams.steelMillId" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.steelMillId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -17,7 +17,7 @@
           />
         </el-form-item>
         <el-form-item label="产品名称:" prop="productType">
-          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input">
+          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -33,7 +33,7 @@
           />
         </el-form-item>
         <el-form-item label="材质:">
-          <el-select v-model="queryParams.material" class="form-input" placeholder="请选择材质">
+          <el-select v-model="queryParams.material" class="form-input" placeholder="请选择材质" filterable clearable>
             <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
