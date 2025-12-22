@@ -6,7 +6,8 @@
       <el-form :inline="true" :model="searchForm" label-width="150px">
         <el-form-item label="客户名称：">
           <!-- disabled -->
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" filterable clearable
+            @change="getProject($event)">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -21,8 +22,9 @@
         <el-form-item label="销售单号：">
           <!-- disabled -->
           <el-select v-model="searchForm.salesOrderNo" :disabled="!searchForm.customerId || !searchForm.projectId"
-            placeholder="请选择" class="form-input" @change="changeOrder($event)" clearable>
-            <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo" :value="item.id" />
+            placeholder="请选择" class="form-input" @change="changeOrder($event)" clearable filterable>
+            <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo" :value="item.id"
+              style="width:220px" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货时间：">
@@ -202,7 +204,7 @@ export default {
       total: 0,
       customerOptions: [],
       projectOptions: [],
-salesOrderOptions: [],
+      salesOrderOptions: [],
       logisticsOptions: [],
       productTypeList: [],
       materialList: [],
@@ -251,7 +253,7 @@ salesOrderOptions: [],
         }
       })
     },
-    // 项目名称change事件
+    // 客户/项目名称change事件
     getProject($event) {
       console.log('=======项目名称的change事件', $event)
       // 只重置需要清空的字段，避免整体替换 searchForm（会导致 customerId/projectId 等丢失）
@@ -511,7 +513,7 @@ salesOrderOptions: [],
         })
         return
       }
-    
+
       // 计算结算明细单价并赋值
       const params = {
         logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
@@ -533,11 +535,11 @@ salesOrderOptions: [],
       })
       // console.log(this.selectingList[0].freightUnitPrice, '======运费单价', this.selectingList[0].deliveryWeight, '======发货重量')
       // this.selectingList[0].freightTotal = Number(this.selectingList[0].freightUnitPrice) * Number(this.selectingList[0].deliveryedWeight)
-    
+
       // 统计成功添加和已存在的数量
       let addedCount = 0
       let existsCount = 0
-    
+
       // 遍历所有选中的未发货明细，计算 freightTotal 并加入 shipData（深拷贝，避免引用问题）
       this.selectingList.forEach(item => {
         // 判断是否已存在（根据唯一id字段）
@@ -546,24 +548,24 @@ salesOrderOptions: [],
           existsCount++
           return
         }
-    
+
         // 使用条目自身的单价，如果没有则使用默认单价
         const unitPrice = Number(item.freightUnitPrice || defaultUnitPrice || 0)
         const weight = Number(item.deliveryWeight || item.deliveryedWeight || 0)
         // 计算总运费（保持现有规则，数值类型）
         const freightTotal = unitPrice * weight
-    
+
         const newRow = JSON.parse(JSON.stringify(item))
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal
         // 确保 deliveryQuantity/deliveryWeight 字段存在
         if (newRow.deliveryQuantity === undefined) newRow.deliveryQuantity = 0
         if (newRow.deliveryWeight === undefined) newRow.deliveryWeight = weight
-    
+
         this.shipData.push(newRow)
         addedCount++
       })
-    
+
       // 显示操作结果提示
       if (addedCount > 0) {
         this.$message({
@@ -573,10 +575,10 @@ salesOrderOptions: [],
       } else if (existsCount > 0) {
         this.$message({
           type: 'warning',
-          message: '所有选中的数据都已存在于发货明细中！'
+          message: '所有选中的数据已存在于发货明细中！'
         })
       }
-    
+
       console.log(this.shipData, '======加入发货', this.unshipData)
       // 清空未发货列表的选择（视觉上取消选中）并清空 selectingList
       if (this.$refs.unshipTable && typeof this.$refs.unshipTable.clearSelection === 'function') {
@@ -667,7 +669,7 @@ salesOrderOptions: [],
             type: 'success',
             message: '发货成功！'
           })
-          this.$router.push('/salesOthers/salesDelivery')
+          this.$router.push('/salesManagement/salesDelivery')
         }
       })
     },
