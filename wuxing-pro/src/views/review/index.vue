@@ -2,8 +2,8 @@
     <div class="container-review">
         <el-card class="box-card">
             <div slot="header" class="clearfix">
-                <span>审核记录</span>
-                <div style="float: right;" v-if="Object.keys(itemData).length !== 0">
+                <span>审核记录 -- {{flowRecordList[0].assigneeId}}</span>
+                <div style="float: right;" v-if="Object.keys(itemData).length !== 0 || flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId">
                     <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
                         @click="onReview('approve')">通过</el-button>
                     <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -82,6 +82,7 @@ export default {
                 id: null,
             },
             uiUtil,
+            userId:localStorage.getItem('userInfo')?.userId || null,
         }
     },
     created() {

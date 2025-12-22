@@ -85,13 +85,10 @@
           <el-col :span="12">
             <div class="form-font">业务员计息规则</div>
             <el-form-item label="计息：" prop="empInterestRuleType">
-              <el-select v-model="formData.empInterestRuleType" filterable clearable placeholder="请选择" class="form-input">
-                <el-option
-                  v-for="item in optionsSalesperson"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+              <el-select v-model="formData.empInterestRuleType" filterable clearable placeholder="请选择"
+                class="form-input">
+                <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -100,12 +97,8 @@
           <el-col :span="12">
             <el-form-item label="利率：" prop="interestRate">
               <!-- disabled -->
-              <el-input
-                v-model="formData.interestRate"
-                placeholder="请输入"
-                :disabled="isType === 'edit'"
-                class="form-input"
-              >
+              <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isType === 'edit'"
+                class="form-input">
                 <template slot="append">%</template>
               </el-input>
             </el-form-item>
@@ -113,12 +106,8 @@
           <el-col :span="12">
             <el-form-item label="每日扣费：" prop="empInterestRate">
               <!-- disabled -->
-              <el-input
-                v-model="formData.empInterestRate"
-                placeholder="请输入"
-                :disabled="isType === 'edit'"
-                class="form-input"
-              >
+              <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isType === 'edit'"
+                class="form-input">
                 <template slot="append">元</template>
               </el-input>
             </el-form-item>
@@ -130,12 +119,8 @@
             <el-button type="primary" size="small" icon="el-icon-plus" mini plain @click="onAdd">新增一项</el-button>
           </el-col>
         </el-row>
-        <el-table
-          v-loading="loading"
-          :data="formData.shipData"
-          style="width: 100%;margin-top:10px;"
-          :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        >
+        <el-table v-loading="loading" :data="formData.shipData" style="width: 100%;margin-top:10px;"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column prop="shippingAddress" label="地址">
             <template slot-scope="scope">
               <el-input v-model="scope.row.shippingAddress" placeholder="请输入" />
@@ -146,13 +131,8 @@
               <!-- <el-input v-model="scope.row.projectName" v-if="isType === 'edit' && !scope.row.editingProject" style="width: 100%"
                 @click="scope.row.editingProject = true" @input="onEditInput(scope.row)"></el-input> -->
               <el-select v-model="scope.row.projectId" placeholder="请输入" style="width: 220px" clearable filterable>
-                <el-option
-                  v-for="item in projectOptions"
-                  :key="item.id"
-                  :label="item.projectName"
-                  :value="item.id"
-                  style="width:220px"
-                />
+                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
+                  style="width:220px" />
               </el-select>
               <!-- <el-select v-model="scope.row.projectId" placeholder="请输入查询" style="width: 100%" v-else clearable
                 filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
@@ -297,10 +277,10 @@ export default {
         this.dialogTitle = '新增客户'
       } else if (type === 'edit') {
         this.getRequire(row.id)
-        this.getProjectOptions()
         this.dialogTitle = '编辑客户'
         this.formData = row
       }
+      this.getProjectOptions()
       this.dialogVisible = true
     },
     getProjectOptions() {

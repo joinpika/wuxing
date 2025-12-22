@@ -36,7 +36,8 @@
             placeholder="请选择" class="form-input" />
         </el-form-item>
         <el-form-item label="物流公司：">
-          <el-select v-model="searchForm.logisticsCompany" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.logisticsCompany" placeholder="请选择" class="form-input"
+            @change="handleParamsChange">
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -114,12 +115,14 @@
           </el-select>
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="unshippedForm.steelMillId" placeholder="请选择" class="form-input">
+          <el-select v-model="unshippedForm.steelMillId" placeholder="请选择" class="form-input"
+            @change="handleParamsChange">
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select v-model="unshippedForm.warehouseId" placeholder="请选择" class="form-input">
+          <el-select v-model="unshippedForm.warehouseId" placeholder="请选择" class="form-input"
+            @change="handleParamsChange">
             <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -235,6 +238,8 @@ export default {
         this.destinationFullAddress = this.searchForm.settlementRoute
         console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
         // this.getList()
+        // 当结算路线变更，尝试更新 shipData 中的结算运费单价
+        this.handleParamsChange()
       })
     },
     getMill() {
@@ -271,6 +276,7 @@ export default {
       const params = {
         customerId: this.searchForm.customerId,
         projectId: this.searchForm.projectId,
+        orderStatus: 2,
       }
       listOrderNoAll(params).then(res => {
         console.log(res, '======res销售单号')
@@ -519,8 +525,7 @@ export default {
         logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
         steelMillId: this.selectingList[0].steelMillId, // 钢厂id
         warehouseId: this.selectingList[0].warehouseId, // 仓库id
-        // destinationFullAddress: this.searchForm.settlementFreightAddress // 结算地址
-        destinationFullAddress: this.searchForm.settlementRoute // 结算地址
+        destinationFullAddress: this.searchForm.settlementRoute // 运费结算路线
       }
       // 请求一个默认的结算单价（用于没有单价的条目），注意不同钢厂/仓库可能单价不同，
       // 这里先用第一条的查询结果作为默认单价
@@ -530,7 +535,10 @@ export default {
         if (res.code === 200) {
           defaultUnitPrice = res.data
           // 也设置到第一条（保持原逻辑兼容）
-          this.selectingList[0].freightUnitPrice = res.data
+          // this.selectingList[0].freightUnitPrice = res.data
+          this.selectingList.map(item => {
+            item.freightUnitPrice = res.data
+          })
         }
       })
       // console.log(this.selectingList[0].freightUnitPrice, '======运费单价', this.selectingList[0].deliveryWeight, '======发货重量')
@@ -585,6 +593,61 @@ export default {
         this.$refs.unshipTable.clearSelection()
       }
       this.selectingList = []
+    },
+
+    // 当物流公司 / 结算路线 / 钢厂 / 仓库 任一字段变更时调用
+    handleParamsChange() {
+      // 需要四个条件都有值才触发更新
+      const hasLogistics = !!this.searchForm.logisticsCompany
+      const hasRoute = !!this.searchForm.settlementRoute
+      const hasSteel = !!this.unshippedForm.steelMillId
+      const hasWarehouse = !!this.unshippedForm.warehouseId
+      if (hasLogistics && hasRoute && hasSteel && hasWarehouse) {
+        // 更新 shipData 中每条的结算运费单价与总价
+        this.updateShipDataFreightPrices()
+      }
+    },
+
+    // 为 shipData 中的不同 (steelMillId, warehouseId) 组合并行请求结算单价，更新对应行的 freightUnitPrice 与 freightTotal
+    async updateShipDataFreightPrices() {
+      if (!this.shipData || !this.shipData.length) return
+
+      // 以行的钢厂/仓库 id 为准，若行中没有，则回退到过滤条件中的值
+      const combos = new Map()
+      this.shipData.forEach(row => {
+        const steelId = row.steelMillId || this.unshippedForm.steelMillId
+        const warehouseId = row.warehouseId || this.unshippedForm.warehouseId
+        const key = `${steelId}||${warehouseId}`
+        if (!combos.has(key)) combos.set(key, { steelId, warehouseId, rows: [] })
+        combos.get(key).rows.push(row)
+      })
+
+      const promises = []
+      combos.forEach((info, key) => {
+        const params = {
+          logisticsCompanyId: this.searchForm.logisticsCompany,
+          steelMillId: info.steelId,
+          warehouseId: info.warehouseId,
+          destinationFullAddress: this.searchForm.settlementRoute
+        }
+        const p = settleUnitPrice(params).then(res => {
+          if (res && res.code === 200) {
+            const unit = Number(res.data || 0)
+            info.rows.forEach(r => {
+              // 设置单价与总价（总价基于当前 deliveryWeight 或 deliveryedWeight）
+              this.$set(r, 'freightUnitPrice', unit)
+              const weight = Number(r.deliveryWeight || r.deliveryedWeight || 0)
+              const total = unit * weight
+              this.$set(r, 'freightTotal', total)
+            })
+          }
+        }).catch(err => {
+          console.error('=======error', err)
+        })
+        promises.push(p)
+      })
+
+      await Promise.all(promises)
     },
     onChangeQuantity(value, row) {
       const quantity = Number(value || 0)
