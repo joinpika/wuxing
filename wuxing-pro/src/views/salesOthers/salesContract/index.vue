@@ -5,15 +5,15 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="合同编号：">
-          <el-input v-model="searchForm.contractNo" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.contractNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="本方公司：">
-          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -55,16 +55,26 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-drawer :title="dialogTitle" :visible.sync="drawer" :direction="direction" :before-close="handleClose"
-      size="60%">
-      <el-form :inline="true" ref="dialogFormRef" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
+    <el-drawer
+      :title="dialogTitle"
+      :visible.sync="drawer"
+      :direction="direction"
+      :before-close="handleClose"
+      size="60%"
+    >
+      <el-form ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
         <el-row>
           <el-col :span="24">
             <el-form-item label="合同编号：" prop="contractNo">
@@ -75,15 +85,19 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="本方公司：" prop="deptId">
-              <el-select v-model="dialogForm.deptId" placeholder="请选择" class="form-input" clearable>
-                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
-                  :value="item.deptId" />
+              <el-select v-model="dialogForm.deptId" placeholder="请选择" class="form-input" filterable clearable>
+                <el-option
+                  v-for="item in companyOptions"
+                  :key="item.deptId"
+                  :label="item.deptName"
+                  :value="item.deptId"
+                />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerId">
-              <el-select v-model="dialogForm.customerId" placeholder="请选择" class="form-input" clearable>
+              <el-select v-model="dialogForm.customerId" placeholder="请选择" class="form-input" filterable clearable>
                 <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
               </el-select>
             </el-form-item>
@@ -92,14 +106,22 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="合同开始日期：" prop="effectiveDate">
-              <el-date-picker v-model="dialogForm.effectiveDate" type="date" value-format="yyyy-MM-dd"
-                placeholder="请选择" />
+              <el-date-picker
+                v-model="dialogForm.effectiveDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合同结束日期：" prop="expirationDate">
-              <el-date-picker v-model="dialogForm.expirationDate" type="date" value-format="yyyy-MM-dd"
-                placeholder="请选择" />
+              <el-date-picker
+                v-model="dialogForm.expirationDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -121,8 +143,13 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="合同简介：" prop="introduction">
-              <el-input v-model="dialogForm.introduction" type="textarea" :rows="4" class="form-input-plus"
-                placeholder="请输入" />
+              <el-input
+                v-model="dialogForm.introduction"
+                type="textarea"
+                :rows="4"
+                class="form-input-plus"
+                placeholder="请输入"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -186,7 +213,7 @@ export default {
         ],
         frameContract: [
           { required: true, message: '请选择是否是框架合同', trigger: 'blur' }
-        ],
+        ]
       },
       dialogForm: {
         contractNo: '',
@@ -215,7 +242,7 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -223,7 +250,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -290,6 +317,8 @@ export default {
     handleEdit(type, row) {
       this.drawer = true
       this.dialogTitle = type === 'add' ? '新增' : '编辑'
+      this.$refs.dialogFormRef && this.$refs.dialogFormRef.resetFields()
+
       // 新增时重置为默认表单，但保留默认值
       if (type === 'add') {
         this.dialogForm = {

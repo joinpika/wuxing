@@ -1,9 +1,13 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="68px" @submit.native.prevent>
       <el-form-item label="月份" prop="ownMonth">
-        <el-input v-model="queryParams.ownMonth" placeholder="请输入月份(YYYY-MM)" clearable
-          @keyup.enter.native="handleQuery" />
+        <el-input
+          v-model="queryParams.ownMonth"
+          placeholder="请输入月份(YYYY-MM)"
+          clearable
+          @keyup.enter.native.prevent="handleQuery"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -37,16 +41,32 @@
       <el-table-column label="确认人" align="center" prop="confirmUserId" width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
-            v-if='scope.row.confirmFlag == 0' v-hasPermi="['bus:BusProjectFeeSummary:edit']">确认</el-button>
-          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
-            v-hasPermi="['bus:BusProjectFeeSummary:remove']">重新生成</el-button>
+          <el-button
+            v-if="scope.row.confirmFlag == 0"
+            v-hasPermi="['bus:BusProjectFeeSummary:edit']"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+          >确认</el-button>
+          <el-button
+            v-hasPermi="['bus:BusProjectFeeSummary:remove']"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+          >重新生成</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
 
     <!-- 添加或修改项目费用月度汇总对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
@@ -67,9 +87,13 @@
           <el-input v-model="form.confirmUserId" placeholder="请输入确认人ID" />
         </el-form-item>
         <el-form-item label="确认时间" prop="confirmTime">
-          <el-date-picker clearable v-model="form.confirmTime" type="date" value-format="yyyy-MM-dd"
-            placeholder="请选择确认时间">
-          </el-date-picker>
+          <el-date-picker
+            v-model="form.confirmTime"
+            clearable
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择确认时间"
+          />
         </el-form-item>
         <el-form-item label="删除标记：0-正常 1-删除" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标记：0-正常 1-删除" />
@@ -84,11 +108,11 @@
 </template>
 
 <script>
-import { listBusProjectFeeSummary, getBusProjectFeeSummary, resetBusProjectFeeSummary, delBusProjectFeeSummary, addBusProjectFeeSummary, updateBusProjectFeeSummary } from "@/api/bus/BusProjectFeeSummary";
-import { getProjectFeeStatement,updateProjectFeeStatement } from "@/api/bus/projectFeeStatement.js"
+import { listBusProjectFeeSummary, getBusProjectFeeSummary, resetBusProjectFeeSummary, delBusProjectFeeSummary, addBusProjectFeeSummary, updateBusProjectFeeSummary } from '@/api/bus/BusProjectFeeSummary'
+import { getProjectFeeStatement, updateProjectFeeStatement } from '@/api/bus/projectFeeStatement.js'
 // summaryId  详情传
 export default {
-  name: "BusProjectFeeSummary",
+  name: 'BusProjectFeeSummary',
   data() {
     return {
       // 遮罩层
@@ -106,7 +130,7 @@ export default {
       // 项目费用月度汇总表格数据
       BusProjectFeeSummaryList: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 是否显示弹出层
       open: false,
       // 查询参数
@@ -118,44 +142,44 @@ export default {
         statResult: null,
         confirmFlag: null,
         confirmUserId: null,
-        confirmTime: null,
+        confirmTime: null
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
         ownMonth: [
-          { required: true, message: "月份(YYYY-MM)不能为空", trigger: "blur" }
+          { required: true, message: '月份(YYYY-MM)不能为空', trigger: 'blur' }
         ],
         feeName: [
-          { required: true, message: "费用名称不能为空", trigger: "blur" }
+          { required: true, message: '费用名称不能为空', trigger: 'blur' }
         ],
         confirmFlag: [
-          { required: true, message: "是否确认：0-否 1-是不能为空", trigger: "blur" }
+          { required: true, message: '是否确认：0-否 1-是不能为空', trigger: 'blur' }
         ],
         delFlag: [
-          { required: true, message: "删除标记：0-正常 1-删除不能为空", trigger: "blur" }
+          { required: true, message: '删除标记：0-正常 1-删除不能为空', trigger: 'blur' }
         ]
       }
-    };
+    }
   },
   created() {
-    this.getList();
+    this.getList()
   },
   methods: {
     /** 查询项目费用月度汇总列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       listBusProjectFeeSummary(this.queryParams).then(res => {
-        this.BusProjectFeeSummaryList = res.rows;
-        this.total = res.total;
-        this.loading = false;
-      });
+        this.BusProjectFeeSummaryList = res.rows
+        this.total = res.total
+        this.loading = false
+      })
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      this.open = false
+      this.reset()
     },
     // 表单重置
     reset() {
@@ -172,18 +196,18 @@ export default {
         updateBy: null,
         updateTime: null,
         delFlag: null
-      };
-      this.resetForm("form");
+      }
+      this.resetForm('form')
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
@@ -193,23 +217,26 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加项目费用月度汇总";
+      this.reset()
+      this.open = true
+      this.title = '添加项目费用月度汇总'
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       // this.reset();
       const id = row.id || this.ids
-      let params = {
+      const params = {
         id: id,
-        confirmFlag: 1,  // 0 否 1 是
+        confirmFlag: 1 // 0 否 1 是
       }
       updateBusProjectFeeSummary(params).then(res => {
         // this.form = res.data;
         // this.open = true;
         // this.title = "修改项目费用月度汇总";
-      });
+      })
+    },
+    submitForm() {
+      console.log('first')
     },
     // /** 提交按钮 */
     // submitForm() {
@@ -241,9 +268,9 @@ export default {
       //   this.$modal.msgSuccess("删除成功");
       // }).catch(() => { });
       resetBusProjectFeeSummary(row.id).then(res => {
-        this.$modal.msgSuccess("重新生成成功");
-        this.getList();
-      });
+        this.$modal.msgSuccess('重新生成成功')
+        this.getList()
+      })
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -252,5 +279,5 @@ export default {
       }, `BusProjectFeeSummary_${new Date().getTime()}.xlsx`)
     }
   }
-};
+}
 </script>

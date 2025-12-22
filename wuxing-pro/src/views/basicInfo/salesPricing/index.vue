@@ -389,7 +389,7 @@ export default {
     },
     loadHistory() {
       const params = {
-        id: this.currentHistoryId,
+        dayPricingId: this.currentHistoryId,
         ...this.searchFormDetail
       }
       listBusDayPricingHistory(params).then(res => {

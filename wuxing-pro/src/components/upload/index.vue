@@ -3,8 +3,14 @@
     <div style="text-align: left;">
       <!-- 点击按钮上传样式 -->
       <div class="upload-button-wrapper">
-        <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
-          :show-file-list="false" :accept="formattedAccept">
+        <el-upload
+          ref="uploadImage"
+          action="#"
+          :http-request="httpRequest"
+          :before-upload="beforeAvatarUpload"
+          :show-file-list="false"
+          :accept="formattedAccept"
+        >
           <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
         </el-upload>
       </div>
@@ -44,8 +50,8 @@ export default {
     },
     accept: {
       type: [String, Array],
-      default: () => ['.jpg', '.jpeg', '.png', '.pdf']
-    },
+      default: () => ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx', '.xls', '.xlsx']
+    }
   },
   data() {
     return {
