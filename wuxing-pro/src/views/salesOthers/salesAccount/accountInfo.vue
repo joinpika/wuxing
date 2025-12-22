@@ -5,41 +5,83 @@
     <div class="form-head">
       <el-form ref="settleForm" :model="settleForm" :inline="true" :rules="rules" :label-width="labelWidth">
         <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="settleForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input" clearable
-            filterable @change="getProject($event)">
+          <el-select
+            v-model="settleForm.deptId"
+            :disabled="isDisabled"
+            placeholder="请选择"
+            class="form-input"
+            clearable
+            filterable
+            @change="getProject($event)"
+          >
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="settleForm.customerId" :disabled="isDisabled" placeholder="请选择" clearable filterable
-            class="form-input" @change="getProject($event)">
+          <el-select
+            v-model="settleForm.customerId"
+            :disabled="isDisabled"
+            placeholder="请选择"
+            clearable
+            filterable
+            class="form-input"
+            @change="getProject($event)"
+          >
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：" prop="projectId">
-          <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请输入查询" class="form-input"
-            clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-            @change="getProject($event)">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" style="width:270px;"/>
+          <el-select
+            v-model="settleForm.projectId"
+            :disabled="isDisabled"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+            @change="getProject($event)"
+          >
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" style="width:270px;" />
           </el-select>
         </el-form-item>
         <transition name="collapse-fade">
           <div v-show="isCollapsed" key="collapse">
             <el-form-item label="销售订单编号：" prop="salesOrderId">
               <!-- :disabled="isDisabled" -->
-              <el-select v-model="settleForm.salesOrderId"
-                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId" placeholder="请选择"
-                class="form-input" filterable clearable @change="changeOrder($event)">
-                <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo" style="width:270px;"
-                  :value="item.id" />
+              <el-select
+                v-model="settleForm.salesOrderId"
+                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId"
+                placeholder="请选择"
+                class="form-input"
+                filterable
+                clearable
+                @change="changeOrder($event)"
+              >
+                <el-option
+                  v-for="item in salesOrderOptions"
+                  :key="item.id"
+                  :label="item.orderSerialNo"
+                  style="width:270px;"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="发货时间：" prop="deliveryDate">
-              <el-date-picker v-model="deliveryDate" type="daterange" range-separator="-" value-format="yyyy-MM-dd"
-                placeholder="请选择" start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
+              <el-date-picker
+                v-model="deliveryDate"
+                type="daterange"
+                range-separator="-"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                class="form-input"
+              />
             </el-form-item>
             <el-form-item label="发货单号：" prop="deliveryNo">
-              <el-input v-model="settleForm.deliveryNo" placeholder="请输入" class="form-input" />
+              <el-input v-model="settleForm.deliveryNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
             </el-form-item>
             <el-form-item label="品种：">
               <el-select v-model="settleForm.productType" filterable clearable placeholder="请选择" class="form-input">
@@ -47,8 +89,13 @@
               </el-select>
             </el-form-item>
             <el-form-item label="材质：">
-              <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
-                class="form-input">
+              <el-select
+                v-model="settleForm.inventoryMaterial"
+                filterable
+                clearable
+                placeholder="请选择"
+                class="form-input"
+              >
                 <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -300,7 +347,7 @@ export default {
       const params = {
         deptId: this.settleForm.deptId,
         customerId: this.settleForm.customerId,
-        projectId: this.settleForm.projectId,
+        projectId: this.settleForm.projectId
       }
       listOrderNoAll(params).then(res => {
         console.log(res, '======res销售单号')

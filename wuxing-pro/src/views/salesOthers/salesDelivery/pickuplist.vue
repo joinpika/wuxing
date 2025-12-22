@@ -4,28 +4,40 @@
     <el-card class="form-card">
       <div class="form-section-title">提货明细</div>
       <div class="form-row">
-        <el-form :model="deliveryInfo" :inline="true" ref="deliveryFormRef" :rules="rules" :label-width="labelWidth">
+        <el-form ref="deliveryFormRef" :model="deliveryInfo" :inline="true" :rules="rules" :label-width="labelWidth">
           <el-form-item label="提货时间" prop="pickupDate">
-            <el-date-picker v-model="deliveryInfo.pickupDate" type="date" placeholder="请选择日期"
-              class="form-input"></el-date-picker>
+            <el-date-picker
+              v-model="deliveryInfo.pickupDate"
+              type="date"
+              placeholder="请选择日期"
+              class="form-input"
+            />
           </el-form-item>
           <el-form-item label="预计到货时间" prop="estimatedArrivalDate">
-            <el-date-picker v-model="deliveryInfo.estimatedArrivalDate" type="date" placeholder="请选择日期"
-              class="form-input"></el-date-picker>
+            <el-date-picker
+              v-model="deliveryInfo.estimatedArrivalDate"
+              type="date"
+              placeholder="请选择日期"
+              class="form-input"
+            />
           </el-form-item>
           <el-form-item label="收货地址" prop="receiverAddress">
-            <el-input v-model="deliveryInfo.receiverAddress" placeholder="请输入" class="form-input"></el-input>
+            <el-input v-model="deliveryInfo.receiverAddress" placeholder="请输入" class="form-input" />
           </el-form-item>
           <el-form-item label="联系人" prop="receiverContact">
-            <el-input v-model="deliveryInfo.receiverContact" placeholder="请输入" class="form-input"></el-input>
+            <el-input v-model="deliveryInfo.receiverContact" placeholder="请输入" class="form-input" />
           </el-form-item>
           <el-form-item label="联系电话" prop="receiverPhone">
-            <el-input v-model="deliveryInfo.receiverPhone" placeholder="请输入" class="form-input"></el-input>
+            <el-input v-model="deliveryInfo.receiverPhone" placeholder="请输入" class="form-input" />
           </el-form-item>
           <el-form-item label="提货单位" prop="pickupCompanyId">
             <el-select v-model="deliveryInfo.pickupCompanyId" placeholder="请选择" class="form-input" clearable>
-              <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
-                :value="item.deptId" />
+              <el-option
+                v-for="item in companyOptions"
+                :key="item.deptId"
+                :label="item.deptName"
+                :value="item.deptId"
+              />
             </el-select>
           </el-form-item>
         </el-form>
@@ -38,10 +50,14 @@
         <el-card>
           <div class="vehicle-header">
             <div class="vehicle-title">车辆信息{{ index + 1 }}</div>
-            <el-button type="text" size="small" @click="removeVehicle(item.id)"
-              class="remove-vehicle-btn">删除</el-button>
+            <el-button
+              type="text"
+              size="small"
+              class="remove-vehicle-btn"
+              @click="removeVehicle(item.id)"
+            >删除</el-button>
           </div>
-          <el-input class="mb-10" v-model="item.carInfo" placeholder="请输入" style="width: 500px;">
+          <el-input v-model="item.carInfo" class="mb-10" placeholder="请输入" style="width: 500px;">
             <template slot="prepend">车辆信息</template>
           </el-input>
           <el-table :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
@@ -61,8 +77,12 @@
             <el-table-column prop="pickupWeight" label="提单重量" align="center" width="100" />
             <el-table-column label="操作" width="80" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button type="text" size="small" style="color:red"
-                  @click="removeVehicleProduct(vehicle.id, scope.row.id)">删除</el-button>
+                <el-button
+                  type="text"
+                  size="small"
+                  style="color:red"
+                  @click="removeVehicleProduct(vehicle.id, scope.row.id)"
+                >删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -76,27 +96,27 @@
       <div class="filter-section">
         <el-form :inline="true" :model="filterForm" class="filter-form" :label-width="labelWidth">
           <el-form-item label="品种">
-            <el-select v-model="filterForm.productType" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.productType" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
           <el-form-item label="材质">
-            <el-select v-model="filterForm.material" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.material" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
           <el-form-item label="规格">
-            <el-select v-model="filterForm.specification" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.specification" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
           <el-form-item label="钢厂">
-            <el-select v-model="filterForm.steelMillId" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.steelMillId" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="仓库">
-            <el-select v-model="filterForm.warehouseId" placeholder="请选择" class="form-input">
+            <el-select v-model="filterForm.warehouseId" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName" :value="item.id" />
             </el-select>
           </el-form-item>
@@ -107,18 +127,22 @@
         </el-form>
         <el-button type="primary" icon="el-icon-plus" @click="addVehicle">加入提货</el-button>
       </div>
-      <el-table style="margin-bottom:100px" :data="unloadedProducts" @selection-change="handleSelectionChange"
-        :header-cell-style="{ background: '#f5f7fa' }">
-        <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column prop="productType" label="品种" width="100" align="center"></el-table-column>
-        <el-table-column prop="material" label="库存材质" width="120" align="center"></el-table-column>
-        <el-table-column prop="contractMaterial" label="合同材质" width="120" align="center"></el-table-column>
-        <el-table-column prop="specification" label="规格" width="100" align="center"></el-table-column>
-        <el-table-column prop="length" label="米数" width="100" align="center"></el-table-column>
+      <el-table
+        style="margin-bottom:100px"
+        :data="unloadedProducts"
+        :header-cell-style="{ background: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="55" />
+        <el-table-column prop="productType" label="品种" width="100" align="center" />
+        <el-table-column prop="material" label="库存材质" width="120" align="center" />
+        <el-table-column prop="contractMaterial" label="合同材质" width="120" align="center" />
+        <el-table-column prop="specification" label="规格" width="100" align="center" />
+        <el-table-column prop="length" label="米数" width="100" align="center" />
         <el-table-column prop="steelMillName" label="钢厂" width="150" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="warehouse" label="仓库" width="150" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="deliveryWeight" label="发货重量/T" width="100" align="center"></el-table-column>
-        <el-table-column prop="pickedWeight" label="已提单重量/T" width="120" align="center"></el-table-column>
+        <el-table-column prop="deliveryWeight" label="发货重量/T" width="100" align="center" />
+        <el-table-column prop="pickedWeight" label="已提单重量/T" width="120" align="center" />
         <el-table-column prop="unPickupWeight" label="未提单重量/T" width="120" align="center">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
@@ -126,7 +150,7 @@
         </el-table-column>
         <el-table-column prop="pickQuantity" label="提单件数" width="100" align="center">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.pickQuantity" size="small"></el-input>
+            <el-input v-model.number="scope.row.pickQuantity" size="small" />
           </template>
         </el-table-column>
         <el-table-column label="件重吨/件" prop="pieceWeight" width="100" align="center">
@@ -173,13 +197,13 @@ export default {
         receiverAddress: '',
         receiverContact: '',
         receiverPhone: '',
-        pickupCompanyId: null,
+        pickupCompanyId: null
       },
       companyOptions: [],
       pickupCompanyOptions: [
         { id: 1, supplierName: '钢厂1' },
         { id: 2, supplierName: '钢厂2' },
-        { id: 3, supplierName: '钢厂3' },
+        { id: 3, supplierName: '钢厂3' }
       ],
       rules: {
         pickupDate: [{ required: true, message: '请选择提货时间', trigger: 'blur' }],
@@ -187,7 +211,7 @@ export default {
         receiverAddress: [{ required: true, message: '请输入接收地址', trigger: 'blur' }],
         receiverContact: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
         receiverPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
-        pickupCompanyId: [{ required: true, message: '请输入提货单位', trigger: 'blur' }],
+        pickupCompanyId: [{ required: true, message: '请输入提货单位', trigger: 'blur' }]
       },
       vehicles: [],
       filterForm: {
@@ -197,7 +221,7 @@ export default {
         steelMill: '',
         warehouse: ''
       },
-      unloadedProducts: [],
+      unloadedProducts: []
     }
   },
   created() {
@@ -208,13 +232,12 @@ export default {
     this.getWarehouse()
     this.getQuality()
     this.getCompanyList()
-
   },
   methods: {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -222,7 +245,7 @@ export default {
     getUnloaded() {
       listUnPickupDetail({ deliveryId: this.queryPickId, ...this.filterForm }).then(res => {
         console.log(res, '=======查询未提货明细结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.unloadedProducts = res.rows
         }
       })
@@ -232,7 +255,7 @@ export default {
       listProductType().then(res => {
         console.log('res :>> =====品种', res)
         if (res.code === 200) {
-          this.productTypeList = res.data || []
+          this.productTypeList = res.rows || []
         }
       })
     },
@@ -241,14 +264,14 @@ export default {
       listProductSpec().then(res => {
         console.log(res, '======res规格')
         if (res.code === 200) {
-          this.guigeList = res.data || []
+          this.guigeList = res.rows || []
         }
       })
     },
     getMill() {
       listSteelMillAll().then(res => {
         console.log(res, '======res钢厂')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.steelMillOptions = res.rows
         }
       })
@@ -264,7 +287,7 @@ export default {
       listProductMaterial().then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
-          this.materialList = res.data || []
+          this.materialList = res.rows || []
         }
       })
     },
@@ -275,14 +298,14 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        const index = this.vehicles.findIndex(v => v.id === vehicleId);
+        const index = this.vehicles.findIndex(v => v.id === vehicleId)
         if (index !== -1) {
-          this.vehicles.splice(index, 1);
-          this.$message.success('车辆信息删除成功');
+          this.vehicles.splice(index, 1)
+          this.$message.success('车辆信息删除成功')
         }
       }).catch(() => {
-        this.$message.info('已取消删除');
-      });
+        this.$message.info('已取消删除')
+      })
     },
 
     // 移除车辆中的产品
@@ -292,17 +315,17 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        const vehicle = this.vehicles.find(v => v.id === vehicleId);
+        const vehicle = this.vehicles.find(v => v.id === vehicleId)
         if (vehicle) {
-          const index = vehicle.products.findIndex(p => p.id === productId);
+          const index = vehicle.products.findIndex(p => p.id === productId)
           if (index !== -1) {
-            vehicle.products.splice(index, 1);
-            this.$message.success('产品删除成功');
+            vehicle.products.splice(index, 1)
+            this.$message.success('产品删除成功')
           }
         }
       }).catch(() => {
-        this.$message.info('已取消删除');
-      });
+        this.$message.info('已取消删除')
+      })
     },
 
     // 添加车辆
@@ -340,7 +363,6 @@ export default {
         })) // 深拷贝选中的产品数据
       })
 
-
       // // 创建新的车辆对象
       // const newVehicle = {
       //   id: Date.now(), // 生成临时ID
@@ -357,9 +379,8 @@ export default {
 
     // 处理产品选择
     handleSelectionChange(selection) {
-      this.selectingList = selection;
+      this.selectingList = selection
     },
-
 
     // 重置筛选条件
     resetFilter() {
@@ -368,8 +389,8 @@ export default {
         material: null,
         specification: null,
         steelMillId: null,
-        warehouseId: null,
-      };
+        warehouseId: null
+      }
       this.getUnloaded()
     },
 
@@ -387,7 +408,7 @@ export default {
               receiverAddress: this.deliveryInfo.receiverAddress,
               receiverContact: this.deliveryInfo.receiverContact,
               receiverPhone: this.deliveryInfo.receiverPhone,
-              pickupCompanyId: this.deliveryInfo.pickupCompanyId,
+              pickupCompanyId: this.deliveryInfo.pickupCompanyId
             },
             details: []
           }
@@ -410,7 +431,7 @@ export default {
                 warehouseId: item.warehouseId,
                 warehouseDeptId: item.warehouseDeptId,
                 pickupQuantity: item.pickQuantity || 2,
-                pickupWeight: item.pickupWeight || 2,
+                pickupWeight: item.pickupWeight || 2
               })
             })
           })
@@ -424,7 +445,7 @@ export default {
                   type: 'second',
                   id: this.queryPickId,
                   deliveryNo: this.queryPickNo,
-                  customerId: this.queryCustomerId,
+                  customerId: this.queryCustomerId
                 }
               })
             }
@@ -441,11 +462,12 @@ export default {
         type: 'warning'
       }).then(() => {
         // 这里可以添加返回逻辑
-        console.log('返回');
-        this.$message.info('已返回');
+        console.log('返回')
+        this.$message.info('已返回')
+        this.$router.go(-1)
       }).catch(() => {
-        this.$message.info('继续编辑');
-      });
+        this.$message.info('继续编辑')
+      })
     }
   }
 }
@@ -508,7 +530,6 @@ export default {
   margin-bottom: 20px;
 }
 
-
 .filter-form {
   flex: 1;
   min-width: 500px;
@@ -531,7 +552,6 @@ export default {
   .form-row .el-form-item {
     margin-bottom: 15px;
   }
-
 
   .filter-form {
     width: 100%;

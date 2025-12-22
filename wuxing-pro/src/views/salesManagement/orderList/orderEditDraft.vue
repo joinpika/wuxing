@@ -12,6 +12,8 @@
             v-model="searchForm.ownCompanyId"
             placeholder="请选择"
             class="form-input"
+            clearable
+            filterable
             @change="getDeptByCompanyId"
           >
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
@@ -22,12 +24,12 @@
           <el-input v-model="searchForm.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
         </el-form-item>
         <el-form-item label="业务员：">
-          <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in salesmanOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="部门：">
-          <el-select v-model="searchForm.department" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.department" placeholder="请选择" class="form-input" clearable filterable>
             <el-option
               v-for="item in departmentOptions"
               :key="item.value"
@@ -37,7 +39,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" @change="onCustomerChange">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" clearable filterable class="form-input" @change="onCustomerChange">
             <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -53,7 +55,7 @@
           </div>
         </div>
         <el-form-item label="开单人：">
-          <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
             <el-option
               v-for="item in invoicePersonOptions"
               :key="item.value"
@@ -85,7 +87,7 @@
           />
         </el-form-item>
         <el-form-item label="选择担保人：">
-          <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -99,7 +101,7 @@
           />
         </el-form-item>
         <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -125,7 +127,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：">
-          <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>

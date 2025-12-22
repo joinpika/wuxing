@@ -22,15 +22,15 @@
       <div class="search-section">
         <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
           <el-form-item label="销售单号：">
-            <el-input v-model="searchForm.orderSerialNo" placeholder="请输入" class="form-input" />
+            <el-input v-model="searchForm.orderSerialNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
           </el-form-item>
           <el-form-item label="客户名称：">
-            <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input">
+            <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
           <el-form-item label="本方单位：">
-            <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input">
+            <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in ownUnitList" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>

@@ -9,6 +9,7 @@
             :disabled="isDisabled"
             placeholder="请选择"
             class="form-input"
+            filterable
             clearable
           >
             <el-option
@@ -25,6 +26,7 @@
             :disabled="isDisabled"
             placeholder="请选择"
             class="form-input"
+            filterable
             clearable
           >
             <el-option
@@ -51,7 +53,7 @@
         <el-table-column prop="unInvoiceAmount" align="center" label="未开票金额" />
         <el-table-column align="center" label="操作" width="190">
           <template slot-scope="scope">
-            <el-button type="text" @click="handleDetail(scope.row)" class="font-color">开票登记</el-button>
+            <el-button type="text" class="font-color" @click="handleDetail(scope.row)">开票登记</el-button>
             <el-button type="text" @click="handleRecord(scope.row)">开票记录</el-button>
           </template>
         </el-table-column>
