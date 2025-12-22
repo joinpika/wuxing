@@ -49,10 +49,16 @@
               />
             </el-form-item>
             <el-form-item label="入库单号">
-              <el-input v-model="searchForm.warehouseTransactionNo" placeholder="请输入入库单号" style="width: 180px;" />
+              <el-input v-model="searchForm.warehouseTransactionNo" placeholder="请输入入库单号" style="width: 180px;" @keyup.enter.native="handleSearch" />
             </el-form-item>
             <el-form-item label="产品名称">
-              <el-select v-model="searchForm.productType" placeholder="请选择产品名称" style="width: 180px;">
+              <el-select
+                v-model="searchForm.productType"
+                placeholder="请选择产品名称"
+                style="width: 180px;"
+                filterable
+                clearable
+              >
                 <el-option
                   v-for="item in productDataList"
                   :key="item.value"
@@ -62,7 +68,13 @@
               </el-select>
             </el-form-item>
             <el-form-item label="材质">
-              <el-select v-model="searchForm.material" placeholder="请选择材质" style="width: 180px;">
+              <el-select
+                v-model="searchForm.material"
+                placeholder="请选择材质"
+                style="width: 180px;"
+                filterable
+                clearable
+              >
                 <el-option
                   v-for="item in materialOptions"
                   :key="item.value"
@@ -72,7 +84,13 @@
               </el-select>
             </el-form-item>
             <el-form-item label="规格">
-              <el-select v-model="searchForm.specification" placeholder="请选择规格" style="width: 180px;">
+              <el-select
+                v-model="searchForm.specification"
+                placeholder="请选择规格"
+                style="width: 180px;"
+                filterable
+                clearable
+              >
                 <el-option
                   v-for="item in specificationOptions"
                   :key="item.value"

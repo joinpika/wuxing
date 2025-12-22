@@ -22,6 +22,7 @@
           <el-select
             v-model="queryParams.deptId"
             placeholder="请选择本方公司"
+            filterable
             clearable
             size="small"
             class="form-input"
@@ -38,6 +39,7 @@
           <el-select
             v-model="queryParams.supplierId"
             placeholder="请选择供应商"
+            filterable
             clearable
             size="small"
             class="form-input"

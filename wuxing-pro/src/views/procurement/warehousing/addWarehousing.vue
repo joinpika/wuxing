@@ -19,6 +19,8 @@
                 v-model="form.deptId"
                 placeholder="请选择本方公司"
                 style="width: 100%"
+                filterable
+                clearable
               >
                 <el-option
                   v-for="item in ourCompanyOptions"
@@ -35,6 +37,8 @@
                 v-model="form.supplierName"
                 placeholder="请选择供应商名称"
                 style="width: 100%"
+                filterable
+                clearable
                 @change="handleSupplierChange"
               >
                 <el-option
@@ -120,6 +124,8 @@
               v-model="scope.row.variety"
               placeholder="请选择品种"
               size="small"
+              filterable
+              clearable
               @change="handleVarietyList(scope.row)"
             >
               <el-option
@@ -138,6 +144,8 @@
               :disabled="!scope.row.variety"
               placeholder="请选择材质"
               size="small"
+              filterable
+              clearable
               @change="handleMaterialList(scope.row)"
             >
               <el-option
@@ -156,6 +164,8 @@
               placeholder="请选择规格"
               :disabled="!scope.row.material"
               size="small"
+              filterable
+              clearable
               @change="handleSpecList(scope.row)"
             >
               <el-option
@@ -174,6 +184,8 @@
               :disabled="!scope.row.specification"
               placeholder="请选择米数"
               size="small"
+              filterable
+              clearable
               @change="handleSupplierList(scope.row)"
             >
               <el-option
@@ -192,6 +204,8 @@
               :disabled="!scope.row.meterLength"
               placeholder="请选择钢厂"
               size="small"
+              filterable
+              clearable
               @change="handleProductInfo(scope.row)"
             >
               <el-option
@@ -209,6 +223,8 @@
               v-model="scope.row.warehouse"
               placeholder="请选择仓库"
               size="small"
+              filterable
+              clearable
             >
               <el-option
                 v-for="item in warehouseList"

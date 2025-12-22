@@ -90,12 +90,13 @@
           />
         </el-form-item>
         <el-form-item label="入库单号">
-          <el-input v-model="searchParams.purchaseOrderNo" placeholder="请输入入库单号" />
+          <el-input v-model="searchParams.purchaseOrderNo" placeholder="请输入入库单号" @keyup.enter.native="handleSearch" />
         </el-form-item>
         <el-form-item label="产品名称">
           <el-select
             v-model="searchParams.productType"
             placeholder="请选择产品名称"
+            filterable
             clearable
             size="small"
             style="width: 200px"
@@ -113,6 +114,7 @@
           <el-select
             v-model="searchParams.warehouseId"
             placeholder="请选择仓库"
+            filterable
             clearable
             size="small"
             style="width: 200px"
@@ -129,6 +131,7 @@
           <el-select
             v-model="searchParams.material"
             placeholder="请选择材质"
+            filterable
             clearable
             size="small"
             style="width: 200px"
@@ -200,7 +203,7 @@
         <el-table-column label="件重" prop="pieceWeight" align="center" />
         <el-table-column label="入库件数" prop="quantity" align="center" />
         <el-table-column label="入库重量" prop="weight" align="center" />
-        <el-table-column label="入库单价" prop="unitPrice" align="center" fixed="right"/>
+        <el-table-column label="入库单价" prop="unitPrice" align="center" fixed="right" />
       </el-table>
 
       <pagination
@@ -450,7 +453,7 @@ export default {
       listProductMaterial().then(res => {
         console.log('材质res :>> ', res)
         if (res.code === 200) {
-          this.materialOptions = res.data || []
+          this.materialOptions = res.rows || []
         }
       })
     },
@@ -458,7 +461,7 @@ export default {
     getProductType() {
       listProductType().then(res => {
         if (res.code === 200) {
-          this.productDataList = res.data || []
+          this.productDataList = res.rows || []
         }
       })
     },

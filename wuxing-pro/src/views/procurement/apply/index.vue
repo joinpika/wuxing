@@ -78,6 +78,7 @@
           <el-select
             v-model="queryParams.deptId"
             placeholder="请选择本方公司"
+            filterable
             clearable
             class="form-input"
           >
@@ -96,6 +97,7 @@
           <el-select
             v-model="queryParams.customerId"
             placeholder="请选择客户名称"
+            filterable
             clearable
             class="form-input"
           >
@@ -243,10 +245,15 @@
               icon="el-icon-sort"
               @click="handlePushView(scope.row)"
             >下推付款</el-button>
-          <!-- @click="handlePushWarehouse(scope.row)" -->
-          <!-- :disabled="scope.row.auditStatus !== '2'" -->
-           <el-button type="text" icon="el-icon-chat-line-square" class="form-btn-function"
-              @click="handleApproval(scope.row)">审核流程</el-button>
+            <!-- @click="handlePushWarehouse(scope.row)" -->
+            <!-- :disabled="scope.row.auditStatus !== '2'" -->
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>

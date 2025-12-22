@@ -96,6 +96,8 @@
           <span style="margin-right: 10px">选择供应商：</span>
           <el-select
             v-model="completedTable.selectedSupplier"
+            filterable
+            clearable
             placeholder="选择供应商"
             size="small"
             style="width: 200px"

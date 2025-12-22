@@ -51,6 +51,7 @@
           <el-select
             v-model="queryParams.deptId"
             placeholder="请选择本方公司"
+            filterable
             clearable
             class="form-input"
           >
@@ -69,6 +70,7 @@
           <el-select
             v-model="queryParams.steelMillId"
             placeholder="请选择供应商名称"
+            filterable
             clearable
             class="form-input"
           >
@@ -87,6 +89,7 @@
           <el-select
             v-model="queryParams.paymentStatus"
             placeholder="请选择付款状态"
+            filterable
             clearable
             class="form-input"
           >
@@ -221,8 +224,11 @@
               icon="el-icon-money"
               @click="handlePaymentDetails(scope.row)"
             >付款记录</el-button>
-            <el-button type="text" icon="el-icon-chat-line-square"
-              @click="handleApproval(scope.row)">审核流程</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
