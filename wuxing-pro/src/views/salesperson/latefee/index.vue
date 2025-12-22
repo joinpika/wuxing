@@ -2,16 +2,21 @@
   <div class="container">
     <!-- 搜索表单 -->
     <div class="form-head mb-10">
-      <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true"
-        :label-width="labelWidth">
+      <el-form
+        v-show="showSearch"
+        ref="queryForm"
+        :model="queryParams"
+        size="small"
+        :inline="true"
+        :label-width="labelWidth"
+      >
         <el-form-item label="客户名称:" prop="companyId">
-          <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-            </el-option>
+          <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="审核状态:" prop="auditStatus">
-          <el-select v-model="queryParams.auditStatus" class="form-input" placeholder="全部" clearable>
+          <el-select v-model="queryParams.auditStatus" class="form-input" placeholder="全部" filterable clearable>
             <el-option label="全部" value="" />
             <el-option label="待审核" :value="1" />
             <el-option label="审核通过" :value="2" />
@@ -19,7 +24,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="结算状态:" prop="settleStatus">
-          <el-select v-model="queryParams.settleStatus" class="form-input" placeholder="全部" clearable>
+          <el-select v-model="queryParams.settleStatus" class="form-input" placeholder="全部" filterable clearable>
             <el-option label="全部" value="" />
             <el-option label="未结算" :value="0" />
             <el-option label="已结算" :value="1" />
@@ -35,16 +40,32 @@
 
     <!-- 操作按钮 -->
     <div class="form-function btn-group">
-      <el-button type="primary" plain icon="el-icon-plus" size="mini" class="form-btn"
-        @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" plain icon="el-icon-download" size="mini" class="form-btn"
-        @click="handleExport">导出</el-button>
+      <el-button
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        size="mini"
+        class="form-btn"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        type="primary"
+        plain
+        icon="el-icon-download"
+        size="mini"
+        class="form-btn"
+        @click="handleExport"
+      >导出</el-button>
     </div>
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="tableData" @selection-change="handleSelectionChange"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
@@ -86,15 +107,24 @@
         <el-table-column label="操作" align="center" width="200" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>
-            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
-              class="form-btn-function">审核流程</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <!-- 分页 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 提示信息
@@ -109,14 +139,14 @@
 </template>
 
 <script>
-import AddLatefeeDialog from "./addlatefee.vue";
+import AddLatefeeDialog from './addlatefee.vue'
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
+import { listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 
 export default {
-  name: "SalespersonLatefee",
+  name: 'SalespersonLatefee',
   components: {
-    AddLatefeeDialog,
+    AddLatefeeDialog
   },
   data() {
     return {
@@ -141,60 +171,60 @@ export default {
         pageSize: 10,
         companyId: null,
         auditStatus: null,
-        settleStatus: null,
+        settleStatus: null
       },
       // 客户选项数据
       customerOptions: [],
       // 新增弹框显示状态
-      openAddDialog: false,
-    };
+      openAddDialog: false
+    }
   },
   created() {
-    this.getList();
+    this.getList()
     this.getCustomerList()
   },
   methods: {
     /** 查询滞纳金列表 */
     getList() {
-      let params = {
+      const params = {
         pageNum: this.queryParams.pageNum,
         pageSize: this.queryParams.pageSize,
         companyId: this.queryParams.companyId,
         auditStatus: this.queryParams.auditStatus,
-        settleStatus: this.queryParams.settleStatus,
+        settleStatus: this.queryParams.settleStatus
       }
-      this.loading = true;
+      this.loading = true
       listSalesmanLateFee(params)
         .then((res) => {
           console.log(res, '========滞纳金列表')
-          this.tableData = res.rows;
-          this.total = res.total;
-          this.loading = false;
+          this.tableData = res.rows
+          this.total = res.total
+          this.loading = false
         })
         .catch((error) => {
-          console.error("获取客户滞纳金列表失败:", error);
-          this.loading = false;
-        });
+          console.error('获取客户滞纳金列表失败:', error)
+          this.loading = false
+        })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.id);
-      this.single = selection.length !== 1;
-      this.multiple = !selection.length;
+      this.ids = selection.map((item) => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
     },
     /** 新增按钮操作 */
     handleAdd(type, row) {
-      this.$refs.addLateFeeRef.getInit(type, row);
+      this.$refs.addLateFeeRef.getInit(type, row)
     },
     handleApproval(row) {
       this.$router.push({
@@ -207,12 +237,12 @@ export default {
     /** 修改按钮操作 */
     handleExport() {
       this.download(
-        "bus/customerLateFee/export",
+        'bus/customerLateFee/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `latefee_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     getCustomerList() {
       listCustomerAll().then(res => {
@@ -221,9 +251,9 @@ export default {
           this.customerOptions = res.rows
         }
       })
-    },
-  },
-};
+    }
+  }
+}
 </script>
 
 <style scoped>
