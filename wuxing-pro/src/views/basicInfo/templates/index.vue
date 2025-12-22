@@ -4,16 +4,16 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="模板名称：">
-          <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="模板类型：">
-          <el-select v-model="searchForm.templateType" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.templateType" filterable clearable placeholder="请选择" class="form-input">
             <el-option v-for="item in optionsType" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
-          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -90,7 +90,7 @@
             </el-form-item></el-col>
           <el-col :span="12">
             <el-form-item label="供应商：" prop="exclusiveSupplier">
-              <el-select v-model="formData.exclusiveSupplier" placeholder="请选择">
+              <el-select v-model="formData.exclusiveSupplier" filterable clearable placeholder="请选择">
                 <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
               </el-select>
             </el-form-item>
@@ -208,6 +208,7 @@ export default {
         templateName: '',
         templateType: ''
       }
+      this.getList()
     },
     // 新增一个获取当前时间字符串的方法
     getCurrentTime() {

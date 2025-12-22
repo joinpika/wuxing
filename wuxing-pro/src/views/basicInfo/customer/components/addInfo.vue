@@ -12,7 +12,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerName">
-              <el-input v-model="formData.customerName" placeholder="请输入" class="form-input"></el-input>
+              <el-input v-model="formData.customerName" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -77,7 +77,7 @@
           <el-col :span="12">
             <div class="form-font">客户计息规则</div>
             <el-form-item label="利率规则：" prop="interestRuleType">
-              <el-select v-model="formData.interestRuleType" clearable placeholder="请选择" class="form-input">
+              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" class="form-input">
                 <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -85,9 +85,13 @@
           <el-col :span="12">
             <div class="form-font">业务员计息规则</div>
             <el-form-item label="计息：" prop="empInterestRuleType">
-              <el-select v-model="formData.empInterestRuleType" clearable placeholder="请选择" class="form-input">
-                <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
-                  :value="item.value" />
+              <el-select v-model="formData.empInterestRuleType" filterable clearable placeholder="请选择" class="form-input">
+                <el-option
+                  v-for="item in optionsSalesperson"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -96,8 +100,12 @@
           <el-col :span="12">
             <el-form-item label="利率：" prop="interestRate">
               <!-- disabled -->
-              <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isType === 'edit'"
-                class="form-input">
+              <el-input
+                v-model="formData.interestRate"
+                placeholder="请输入"
+                :disabled="isType === 'edit'"
+                class="form-input"
+              >
                 <template slot="append">%</template>
               </el-input>
             </el-form-item>
@@ -105,8 +113,12 @@
           <el-col :span="12">
             <el-form-item label="每日扣费：" prop="empInterestRate">
               <!-- disabled -->
-              <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isType === 'edit'"
-                class="form-input">
+              <el-input
+                v-model="formData.empInterestRate"
+                placeholder="请输入"
+                :disabled="isType === 'edit'"
+                class="form-input"
+              >
                 <template slot="append">元</template>
               </el-input>
             </el-form-item>
@@ -118,8 +130,12 @@
             <el-button type="primary" size="small" icon="el-icon-plus" mini plain @click="onAdd">新增一项</el-button>
           </el-col>
         </el-row>
-        <el-table :data="formData.shipData" style="width: 100%;margin-top:10px;" v-loading="loading"
-          :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table
+          v-loading="loading"
+          :data="formData.shipData"
+          style="width: 100%;margin-top:10px;"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        >
           <el-table-column prop="shippingAddress" label="地址">
             <template slot-scope="scope">
               <el-input v-model="scope.row.shippingAddress" placeholder="请输入" />
@@ -130,8 +146,13 @@
               <!-- <el-input v-model="scope.row.projectName" v-if="isType === 'edit' && !scope.row.editingProject" style="width: 100%"
                 @click="scope.row.editingProject = true" @input="onEditInput(scope.row)"></el-input> -->
               <el-select v-model="scope.row.projectId" placeholder="请输入" style="width: 220px" clearable filterable>
-                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
-                  style="width:220px" />
+                <el-option
+                  v-for="item in projectOptions"
+                  :key="item.id"
+                  :label="item.projectName"
+                  :value="item.id"
+                  style="width:220px"
+                />
               </el-select>
               <!-- <el-select v-model="scope.row.projectId" placeholder="请输入查询" style="width: 100%" v-else clearable
                 filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
@@ -162,7 +183,7 @@
 <script>
 import { addCustomer, updateCustomer } from '@/api/bus/customer.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-import { listProjectAll } from "@/api/bus/index.js";
+import { listProjectAll } from '@/api/bus/index.js'
 import { listCustomerShippingRequirement, delCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 export default {
   data() {
@@ -222,7 +243,7 @@ export default {
         ],
         financingLimit: [
           { required: true, message: '请输入垫资额度', trigger: 'blur' }
-        ],
+        ]
         // interestRuleType: [
         //   { required: true, message: '请选择利率规则', trigger: 'change' }
         // ],
@@ -291,22 +312,22 @@ export default {
     onEditInput(row) {
       console.log('======点击了输入框', row.projectName)
       // 用户开始编辑，切换到下拉选择框
-      row.editingProject = true;
+      row.editingProject = true
       // 调用远程搜索方法
       this.remoteMethod(row.projectName)
     },
     onProjectChange(row) {
       // 当下拉选择改变时，更新项目名称
-      const selectedProject = this.projectOptions.find(item => item.id === row.projectId);
+      const selectedProject = this.projectOptions.find(item => item.id === row.projectId)
       if (selectedProject) {
-        row.projectName = selectedProject.projectName;
+        row.projectName = selectedProject.projectName
       }
     },
     onProjectVisibleChange(row, visible) {
       // 当下拉框关闭时，如果没有选择任何项目，保留原来的项目名称
       if (!visible && !row.projectId) {
         // 如果下拉框关闭且没有选择项目，恢复显示输入框
-        row.editingProject = false;
+        row.editingProject = false
       }
     },
     getRequire(val) {
@@ -343,12 +364,12 @@ export default {
     },
     handleDeleteForm(row) {
       if (!row.id) {
-        const index = this.formData.shipData.findIndex(item => item === row);
+        const index = this.formData.shipData.findIndex(item => item === row)
         if (index !== -1) {
-          this.formData.shipData.splice(index, 1);
-          this.$message.success('删除成功');
+          this.formData.shipData.splice(index, 1)
+          this.$message.success('删除成功')
         }
-        return;
+        return
       }
       this.$confirm('确认删除该条数据吗?', '删除', {
         confirmButtonText: '确定',
@@ -363,7 +384,7 @@ export default {
         })
       }).catch(() => {
         this.$message.info('已取消删除')
-      });
+      })
     },
     // 关闭对话框
     handleClose() {
@@ -402,34 +423,34 @@ export default {
       // 先进行表单基本验证
       this.$refs.formRef.validate((valid) => {
         // 验证shipData数组中的字段
-        let shipDataValid = true;
-        let errorMessage = '';
+        let shipDataValid = true
+        let errorMessage = ''
 
         // 检查是否有发货数据
         if (this.formData.shipData.length === 0) {
-          shipDataValid = false;
-          errorMessage = '请至少添加一条发货信息';
+          shipDataValid = false
+          errorMessage = '请至少添加一条发货信息'
         } else {
           // 检查每条发货信息的字段是否为空
           for (let i = 0; i < this.formData.shipData.length; i++) {
-            const item = this.formData.shipData[i];
+            const item = this.formData.shipData[i]
             // 检查地址是否为空
             if (!item.shippingAddress || item.shippingAddress.trim() === '') {
-              shipDataValid = false;
-              errorMessage = `发货要求表格第${i + 1}行的地址不能为空`;
-              break;
+              shipDataValid = false
+              errorMessage = `发货要求表格第${i + 1}行的地址不能为空`
+              break
             }
             // 检查项目名称是否为空
             if (!item.projectId) {
-              shipDataValid = false;
-              errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`;
-              break;
+              shipDataValid = false
+              errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`
+              break
             }
             // 检查发货要求是否为空
             if (!item.shippingRequirements || item.shippingRequirements.trim() === '') {
-              shipDataValid = false;
-              errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`;
-              break;
+              shipDataValid = false
+              errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`
+              break
             }
           }
         }

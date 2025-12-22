@@ -14,16 +14,16 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="品种：">
-          <el-input v-model="searchForm.productType" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.productType" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="材质：">
-          <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="规格：">
-          <el-input v-model="searchForm.specification" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.specification" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.steelMillId" filterable clearable placeholder="请选择" class="form-input" @keyup.enter.native="getList">
             <el-option
               v-for="item in steelMillOptions"
               :key="item.id"
@@ -127,7 +127,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="钢厂：" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" placeholder="请选择钢厂" class="form-input">
+              <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择钢厂" class="form-input">
                 <el-option
                   v-for="item in steelMillOptions"
                   :key="item.id"

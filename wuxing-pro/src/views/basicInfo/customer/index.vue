@@ -5,10 +5,10 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.customerName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="应收款金额：">
-          <el-select v-model="searchForm.receiveAmount" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.receiveAmount" filterable clearable placeholder="请选择" class="form-input">
             <el-option v-for="item in receiveAmountType" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -27,7 +27,7 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" plain mini  style="margin-right: 18px;" class="form-btn" @click="handleExport">导出</el-button>
+      <el-button type="primary" icon="el-icon-download" plain mini style="margin-right: 18px;" class="form-btn" @click="handleExport">导出</el-button>
       <el-upload
         v-loading="uploadLoading"
         action="none"
@@ -40,7 +40,7 @@
         :headers="headersObj"
         accept=".xlsx,.xls"
       >
-        <el-button type="primary" class="form-btn" plain mini  icon="el-icon-upload">
+        <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
       </el-upload>
@@ -63,11 +63,11 @@
             <span v-else-if="scope.row.shouldReceiveAmount === 0">等于0</span>
           </template> -->
         </el-table-column>
-        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" width="120"/>
+        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" width="120" />
         <el-table-column prop="accountAge" label="账龄" align="center" />
-        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="120"/>
-        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center" width="160"/>
-        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" width="160"/>
+        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="120" />
+        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center" width="160" />
+        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" width="160" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180px" />
         <el-table-column label="操作" width="200" fixed="right" align="center">

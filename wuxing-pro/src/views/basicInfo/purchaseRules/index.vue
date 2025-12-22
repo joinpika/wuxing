@@ -4,16 +4,16 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth" class="demo-form-inline">
         <el-form-item label="供应商" prop="steelMillId">
-          <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouse" placeholder="请选择">
+        <!-- <el-form-item label="仓库：">
+          <el-select v-model="searchForm.warehouse" placeholder="请选择" filterable clearable>
             <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
-        <el-form-item label="规格" prop="specification">
+        </el-form-item> -->
+        <el-form-item label="规格" prop="specification" filterable clearable>
           <el-select v-model="searchForm.specification" placeholder="请选择规格" style="width: 180px;">
             <el-option
               v-for="item in specificationOptions"
@@ -476,6 +476,7 @@ export default {
         spec: '',
         steelMill: ''
       }
+      this.getList()
     },
     // 获取仓库全部数据
     getWarehouse() {

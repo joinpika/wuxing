@@ -72,11 +72,11 @@
     </div>
 
     <!-- 操作按钮 -->
-    <div v-if="detailData.auditStatus === 1" class="action-buttons">
+    <!-- <div v-if="detailData.auditStatus === 1" class="action-buttons">
       <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
       <el-button type="primary" @click="saveOrder">通过</el-button>
       <el-button @click="cancelEdit">返回</el-button>
-    </div>
+    </div> -->
   </div>
 </template>
 

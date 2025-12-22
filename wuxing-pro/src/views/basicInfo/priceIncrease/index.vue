@@ -4,20 +4,20 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth" class="demo-form-inline">
         <el-form-item label="客户名称" prop="customerId">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" clearable class="form-input">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" filterable clearable class="form-input">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="材质：">
-          <el-select v-model="searchForm.material" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
             <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：">
-          <el-input v-model="searchForm.deliveryAddress" class="form-input" placeholder="请输入" />
+          <el-input v-model="searchForm.deliveryAddress" class="form-input" placeholder="请输入" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" class="form-input" placeholder="请选择">
+          <el-select v-model="searchForm.steelMillId" filterable clearable class="form-input" placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -97,7 +97,7 @@
         <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
-            <el-select v-else v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small">
+            <el-select v-else v-model="scope.row.steelMillId" filterable clearable placeholder="请选择钢厂" size="small">
               <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
           </template>

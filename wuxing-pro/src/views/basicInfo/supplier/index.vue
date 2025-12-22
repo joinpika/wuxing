@@ -3,13 +3,13 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
+      <el-form :inline="true" :model="searchForm" :label-width="labelWidth" @submit.native.prevent>
         <el-form-item label="供应商名称：">
-          <el-input v-model="searchForm.supplierName" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.supplierName" placeholder="请输入" class="form-input" @keyup.enter.native.prevent="getList" />
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" @click="getList" icon="el-icon-search">搜索</el-button>
-          <el-button @click="handleReset" icon="el-icon-refresh">重置</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -119,6 +119,7 @@ export default {
         pageNum: 1,
         pageSize: 10
       }
+      this.getList()
     },
     handleDetail(row) {
       this.$router.push({

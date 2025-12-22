@@ -2,9 +2,9 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form :inline="true" :model="searchForm" :label-width="labelWith">
+      <el-form :inline="true" :model="searchForm" :label-width="labelWith" @submit.native.prevent>
         <el-form-item label="模板名称：">
-          <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input" @keyup.enter.native.prevent="getList" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button v-preventReClick type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
@@ -47,9 +47,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -65,7 +70,7 @@
             <el-radio :label="2" style="width: 90px;">专属</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="客户：" prop="exclusiveClientId" v-if="formData.templateType === 2">
+        <el-form-item v-if="formData.templateType === 2" label="客户：" prop="exclusiveClientId">
           <el-select v-model="formData.exclusiveClientId" placeholder="请选择" class="form-input">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
@@ -122,7 +127,7 @@ export default {
         exclusiveClientId: [{ required: true, message: '请选择客户', trigger: ['blur'] }],
         category: [{ required: true, message: '请选择分类', trigger: ['blur'] }],
         templateType: [{ required: true, message: '请选择模板类型', trigger: ['blur'] }],
-        filePath: [{ required: true, message: '请上传模板', trigger: ['blur'] }],
+        filePath: [{ required: true, message: '请上传模板', trigger: ['blur'] }]
       },
       currentProduct: null
     }

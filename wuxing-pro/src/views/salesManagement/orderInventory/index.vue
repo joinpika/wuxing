@@ -221,6 +221,11 @@
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
               </template>
             </el-table-column>
+            <!-- <el-table-column prop="amount" label="总价/元" width="170" align="center">
+              <template slot-scope="scope">
+                {{ scope.row.amount }}
+              </template>
+            </el-table-column> -->
             <el-table-column prop="amount" label="总价/元" width="170" align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row) }">
@@ -233,6 +238,7 @@
               </template>
             </el-table-column>
             <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
+            <!-- <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center" /> -->
             <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
               <template slot-scope="scope">
                 <!-- <span :class="{ 'amount-over': isOverMax(scope.row) }">  -->
@@ -244,8 +250,7 @@
                 </div> -->
               </template>
             </el-table-column>
-            <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" />
-            <!-- <el-table-column prop="costTotalAmount" label="库存成本总价" width="120" align="center" /> -->
+            <!-- <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" /> -->
             <el-table-column prop="costTotalAmount" label="库存成本总价" width="120" align="center">
               <template slot-scope="scope">
                 {{ scope.row.costTotalAmount }}
@@ -829,9 +834,12 @@ export default {
   },
   methods: {
     calcCostTotal(row) {
-      const w = Number(row.pieceWeightOn) || 0
-      const unit = Number(row.unitPriceAfter) || 0
+      const w = Number(row.pieceWeightOn) || 0 // 重量
+      const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
+      const p = Number(row.totalPriceChange) || 0 // 销售单价
+
       row.costTotalAmount = (w * unit).toFixed(2) // 写回字段
+      row.amount = Number((w * p).toFixed(2))
     },
     onChange($event) {
       console.log($event, '======')
@@ -1126,15 +1134,11 @@ export default {
     getTotalAmount(row) {
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.totalPriceChange) || 0
-      // const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
       // 总价
       const total = Number((w * p).toFixed(2))
-      // 库存成本总价
-      // const costTotal = Number((w * unit).toFixed(2))
 
       // 关键：真正写回字段
       row.amount = total
-      // row.costTotalAmount = costTotal
       return total
     },
     // 实时计算采购总价
@@ -1569,6 +1573,7 @@ export default {
             newRow.costTotalAmount = newRow.costTotalAmount || 0
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
+            newRow.amount = 0 // 总价
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 

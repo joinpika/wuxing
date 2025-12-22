@@ -5,7 +5,7 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="公司名称：">
-          <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
 
         <el-form-item label="项目编号：">
@@ -28,7 +28,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-input v-model="searchForm.projectName" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.projectName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="项目地址：">
           <el-select

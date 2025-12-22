@@ -939,6 +939,9 @@ export default {
     },
     // 提交表单
     submitForm() {
+      // ✅ 强制同步金额
+      this.form.actualPaymentAmount = Number(this.actualPaymentAmount)
+
       this.$refs.form.validate((valid) => {
         if (valid) {
           // 验证产品明细（如果选择了产品）
@@ -976,15 +979,16 @@ export default {
                 details:
                   this.form.selectProduct === 'yes' ? itemsData : []
               }
+              console.log('submitData', submitData)
               // 调用API提交数据
               addPurchasePaymentAdd(submitData)
                 .then((res) => {
-                  if(res.code ==200){
-                      if (res.data) {
-                        this.getReview(res.data)
-                      }
-                      this.$modal.msgSuccess('提交成功')
-                      this.$emit('success')
+                  if (res.code === 200) {
+                    if (res.data) {
+                      this.getReview(res.data)
+                    }
+                    this.$modal.msgSuccess('提交成功')
+                    this.$emit('success')
                   }
                 })
                 .catch((error) => {

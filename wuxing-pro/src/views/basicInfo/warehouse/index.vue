@@ -3,16 +3,16 @@
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
-        <el-form-item label="钢厂：">
+        <!-- <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="仓库地址：">
-          <el-input v-model="searchForm.warehouseAddress" placeholder="请输入" class="form-input" />
+          <el-input v-model="searchForm.warehouseAddress" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="仓库类型：">
-          <el-select v-model="searchForm.warehouseType" placeholder="请选择" class="form-input">
+          <el-select v-model="searchForm.warehouseType" filterable clearable placeholder="请选择" class="form-input">
             <el-option label="自有库" value="1" />
             <el-option label="钢厂库" value="2" />
           </el-select>
@@ -27,11 +27,27 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" class="form-btn" icon="el-icon-plus" mini plain @click="handleAdd">新增</el-button>
-      <el-button type="primary" class="form-btn" style="margin-right: 18px;" mini plain icon="el-icon-download"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-button
+        type="primary"
+        class="form-btn"
+        style="margin-right: 18px;"
+        mini
+        plain
+        icon="el-icon-download"
+        @click="handleExport"
+      >导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
@@ -67,9 +83,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -86,17 +107,17 @@
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="仓库类型：" prop="warehouseType">
-              <el-select v-model="formData.warehouseType" placeholder="请选择">
-                <el-option label="自有库" :value="1"></el-option>
-                <el-option label="钢厂库" :value="2"></el-option>
+              <el-select v-model="formData.warehouseType" filterable clearable placeholder="请选择">
+                <el-option label="自有库" :value="1" />
+                <el-option label="钢厂库" :value="2" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12">
             <el-form-item label="种类：" prop="categoryType">
-              <el-select v-model="formData.categoryType" placeholder="请选择">
-                <el-option label="良品库" :value="1"></el-option>
-                <el-option label="不良品库" :value="2"></el-option>
+              <el-select v-model="formData.categoryType" filterable clearable placeholder="请选择">
+                <el-option label="良品库" :value="1" />
+                <el-option label="不良品库" :value="2" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -121,8 +142,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -269,13 +297,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -284,7 +312,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -322,13 +350,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {

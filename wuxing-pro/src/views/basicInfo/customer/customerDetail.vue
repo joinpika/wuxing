@@ -84,8 +84,13 @@
         <el-table-column prop="unInvoiceAmount" label="未开票金额" align="center" />
         <el-table-column prop="unSettledLatFee" label="逾期未收违约金金额" align="center" />
         <el-table-column prop="settledRebateAmount" label="已结算返利" align="center" />
-        <el-table-column prop="settledAcceptanceDiscountAmount" label="已结算承兑贴息" align="center" width="150"
-          fixed="right" />
+        <el-table-column
+          prop="settledAcceptanceDiscountAmount"
+          label="已结算承兑贴息"
+          align="center"
+          width="150"
+          fixed="right"
+        />
       </el-table>
     </div>
     <div class="padding-form mb-10">
@@ -104,17 +109,31 @@
             <el-row>
               <el-col :span="6">
                 <el-form-item label="利率规则：" prop="interestRuleType">
-                  <el-select v-model="formData.interestRuleType" :disabled="isCalculation" clearable placeholder="请选择"
-                    class="form-input">
-                    <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label"
-                      :value="item.value" />
+                  <el-select
+                    v-model="formData.interestRuleType"
+                    :disabled="isCalculation"
+                    filterable
+                    clearable
+                    placeholder="请选择"
+                    class="form-input"
+                  >
+                    <el-option
+                      v-for="item in optionsInterest"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="利率：" prop="interestRate">
-                  <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isCalculation"
-                    class="form-input">
+                  <el-input
+                    v-model="formData.interestRate"
+                    placeholder="请输入"
+                    :disabled="isCalculation"
+                    class="form-input"
+                  >
                     <template slot="append">%</template>
                   </el-input>
                 </el-form-item>
@@ -124,17 +143,31 @@
             <el-row>
               <el-col :span="6">
                 <el-form-item label="计息：" prop="empInterestRuleType">
-                  <el-select v-model="formData.empInterestRuleType" clearable :disabled="isCalculation"
-                    placeholder="请选择" class="form-input">
-                    <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
-                      :value="item.value" />
+                  <el-select
+                    v-model="formData.empInterestRuleType"
+                    filterable
+                    clearable
+                    :disabled="isCalculation"
+                    placeholder="请选择"
+                    class="form-input"
+                  >
+                    <el-option
+                      v-for="item in optionsSalesperson"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="每日扣费：" prop="empInterestRate">
-                  <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isCalculation"
-                    class="form-input">
+                  <el-input
+                    v-model="formData.empInterestRate"
+                    placeholder="请输入"
+                    :disabled="isCalculation"
+                    class="form-input"
+                  >
                     <template slot="append">元</template>
                   </el-input>
                 </el-form-item>
@@ -271,7 +304,7 @@ export default {
       }
       listCustomerShippingRequirement(params).then(res => {
         if (res.code === 200) {
-          console.log("需求数据9999 :>> ", res.rows);
+          console.log('需求数据9999 :>> ', res.rows)
           this.yaoqiuTableData = res.rows
         }
       })

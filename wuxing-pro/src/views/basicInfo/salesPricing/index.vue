@@ -4,12 +4,12 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="材质：">
-          <el-select v-model="searchForm.material" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input" clearable>
             <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable>
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input" clearable>
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -44,8 +44,8 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="material" label="材质" align="center" width="120"/>
-        <el-table-column prop="receiveRegion" label="收货区域" align="center" width="120"/>
+        <el-table-column prop="material" label="材质" align="center" width="120" />
+        <el-table-column prop="receiveRegion" label="收货区域" align="center" width="120" />
         <el-table-column prop="specification" label="规格" width="150" align="center" />
         <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">

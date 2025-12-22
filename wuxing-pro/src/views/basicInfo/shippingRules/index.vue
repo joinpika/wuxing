@@ -4,20 +4,36 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
         <el-form-item label="物流公司：" prop="logisticsCompanyId">
-          <el-select v-model="searchForm.logisticsCompanyId" class="form-input" placeholder="请选择物流公司">
+          <el-select v-model="searchForm.logisticsCompanyId" filterable clearable class="form-input" placeholder="请选择物流公司">
             <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" class="form-input" placeholder="请选择">
+          <el-select v-model="searchForm.steelMillId" class="form-input" filterable clearable placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
 
-        <el-form-item label="区域：">
-          <el-select v-model="searchForm.receiveRegion" class="form-input" placeholder="请选择">
+        <!-- <el-form-item label="区域：">
+          <el-select v-model="searchForm.receiveRegion" class="form-input" filterable clearable placeholder="请选择">
             <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
+        </el-form-item> -->
+
+        <el-form-item label="区域：">
+          <el-cascader
+            :key="cascaderKey2"
+            ref="cascader"
+            v-model="areaData2"
+            :options="options"
+            style="width: 100%"
+            filterable
+            clearable
+            :props="{ multiple: false, checkStrictly: true }"
+            :show-all-levels="true"
+            placeholder="请选择省市区"
+            @change="handleChange2($event)"
+          />
         </el-form-item>
 
         <el-form-item label=" ">
@@ -94,7 +110,7 @@
           <el-input v-model="formData.logisticsCompanyName" placeholder="请输入" />
         </el-form-item>
         <el-form-item label="钢厂：" prop="steelMillId">
-          <el-select v-model="formData.steelMillId" class="dialog-width" placeholder="请选择">
+          <el-select v-model="formData.steelMillId" filterable clearable class="dialog-width" placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -111,6 +127,7 @@
             :options="options"
             style="width: 100%"
             filterable
+            clearable
             :props="{ multiple: false, checkStrictly: true }"
             :show-all-levels="true"
             placeholder="请选择省市区"
@@ -154,6 +171,7 @@ export default {
     return {
       options: regionData,
       areaData: [], // 地区数据
+      areaData2: [], // 地区数据
       receiveRegionList: [],
       searchForm: {
         logisticsCompanyId: '',
@@ -242,7 +260,8 @@ export default {
       provinceMap: {},
       cityMap: {},
       areaMap: {},
-      cascaderKey: 0
+      cascaderKey: 0,
+      cascaderKey2: 0
     }
   },
   computed: {
@@ -295,7 +314,13 @@ export default {
       this.$nextTick(() => {
         this.formData.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
         // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
-
+        // this.getList()
+      })
+    },
+    handleChange2(data) {
+      this.$nextTick(() => {
+        this.searchForm.receiveRegion = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
+        // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
         // this.getList()
       })
     },
@@ -408,9 +433,9 @@ export default {
 
     // 搜索功能
     getList() {
+      console.log('first :>> ', this.searchForm)
       // 这里可以添加搜索逻辑
       listBusSalesShippingFeeRule(this.searchForm).then(res => {
-        console.log('res :>> ', res)
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
@@ -449,6 +474,7 @@ export default {
         pageSize: 10, // 每页条数
         pageNum: 1 // 当前页码
       }
+      this.areaData2 = []
       this.getList()
     },
     // 新增客户

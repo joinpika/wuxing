@@ -5,18 +5,10 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="物流公司：">
-          <!-- <el-select v-model="searchForm.logisticsCompany" class="form-input" placeholder="请选择">
-            <el-option
-              v-for="item in optionsCompany"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select> -->
-          <el-input v-model="searchForm.logisticsCompany" class="form-input" placeholder="请输入" />
+          <el-input v-model="searchForm.logisticsCompany" class="form-input" placeholder="请输入" @keyup.enter.native="handleQuery" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" class="form-input" placeholder="请选择">
+          <el-select v-model="searchForm.steelMillId" filterable clearable class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsSteelMill"
               :key="item.value"
@@ -26,7 +18,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouseId" class="form-input" placeholder="请选择">
+          <el-select v-model="searchForm.warehouseId" filterable clearable class="form-input" placeholder="请选择">
             <el-option
               v-for="item in optionsWarehouse"
               :key="item.value"
@@ -54,16 +46,6 @@
             />
           </el-select>
         </el-form-item>
-        <!-- <el-form-item label="目的地：">
-          <el-select v-model="searchForm.destinationFullAddress" class="form-input" placeholder="请选择">
-            <el-option
-              v-for="item in optionsDestination"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item> -->
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
@@ -150,7 +132,7 @@
 
           <el-col :span="24">
             <el-form-item label="钢厂" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" clearable placeholder="请选择" style="width: 100%">
+              <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择" style="width: 100%">
                 <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -158,7 +140,7 @@
 
           <el-col :span="24">
             <el-form-item label="仓库" prop="warehouseId">
-              <el-select v-model="formData.warehouseId" clearable placeholder="请选择" style="width: 100%">
+              <el-select v-model="formData.warehouseId" filterable clearable placeholder="请选择" style="width: 100%">
                 <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -173,6 +155,7 @@
                 :options="options"
                 style="width: 100%"
                 filterable
+                clearable
                 :props="{ multiple: false, checkStrictly: true }"
                 :show-all-levels="true"
                 placeholder="请选择省市区"
