@@ -2,164 +2,66 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form
-        ref="queryForm"
-        :model="queryParams"
-        :inline="true"
-        :label-width="labelWidth"
-      >
+      <el-form ref="queryForm" :model="queryParams" :inline="true" :label-width="labelWidth">
         <el-form-item label="本方公司" prop="deptId">
-          <el-select
-            v-model="queryParams.deptId"
-            placeholder="请选择本方公司"
-            filterable
-            clearable
-            size="small"
-            style="width: 200px"
-          >
-            <el-option
-              v-for="item in deptOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="queryParams.deptId" placeholder="请选择本方公司" filterable clearable size="small"
+            style="width: 200px">
+            <el-option v-for="item in deptOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="供应商名称" prop="supplierId">
-          <el-select
-            v-model="queryParams.supplierId"
-            placeholder="请选择供应商"
-            filterable
-            clearable
-            size="small"
-            style="width: 200px"
-          >
-            <el-option
-              v-for="item in supplierOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="queryParams.supplierId" placeholder="请选择供应商" filterable clearable size="small"
+            style="width: 200px">
+            <el-option v-for="item in supplierOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button
-            type="primary"
-            icon="el-icon-search"
-            size="small"
-            @click="handleQuery"
-          >搜索</el-button>
-          <el-button
-            icon="el-icon-refresh"
-            size="small"
-            @click="resetQuery"
-          >重置</el-button>
+          <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="small" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table
-        v-loading="loading"
-        :data="receiptInvoiceList"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        @selection-change="handleSelectionChange"
-      >
+      <el-table v-loading="loading" :data="receiptInvoiceList" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
-        <el-table-column
-          label="入库重量"
-          align="center"
-          prop="storageWeight"
-        />
+        <el-table-column label="入库重量" align="center" prop="storageWeight" />
         <el-table-column label="入库总金额" align="center" prop="storageAmount" />
-        <el-table-column
-          label="已收票重量"
-          align="center"
-          prop="invoiceWeight"
-        />
-        <el-table-column
-          label="已收票金额"
-          align="center"
-          prop="invoiceAmount"
-        />
-        <el-table-column
-          label="未收票重量"
-          align="center"
-          prop="uninvoiceWeight"
-        />
-        <el-table-column
-          label="未收票金额"
-          align="center"
-          prop="uninvoiceAmount"
-        />
-        <el-table-column
-          label="操作"
-          align="center"
-          class-name="small-padding fixed-width"
-          fixed="right"
-          width="260px"
-        >
+        <el-table-column label="已收票重量" align="center" prop="invoiceWeight" />
+        <el-table-column label="已收票金额" align="center" prop="invoiceAmount" />
+        <el-table-column label="未收票重量" align="center" prop="uninvoiceWeight" />
+        <el-table-column label="未收票金额" align="center" prop="uninvoiceAmount" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="260px">
           <template slot-scope="scope">
-            <el-button
-              v-hasPermi="['procurement:receiptInvoice:register']"
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleRegister(scope.row)"
-            >收票登记</el-button>
-            <el-button
-              v-hasPermi="['procurement:receiptInvoice:record']"
-              size="mini"
-              type="text"
-              icon="el-icon-document"
-              @click="handleRecord(scope.row)"
-            >收票记录</el-button>
+            <el-button v-hasPermi="['procurement:receiptInvoice:register']" size="mini" type="text" icon="el-icon-edit"
+              @click="handleRegister(scope.row)">收票登记</el-button>
+            <el-button v-hasPermi="['procurement:receiptInvoice:record']" size="mini" type="text"
+              icon="el-icon-document" @click="handleRecord(scope.row)">收票记录</el-button>
           </template>
         </el-table-column>
       </el-table>
 
-      <pagination
-        v-show="total > 0"
-        :total="total"
-        :page.sync="queryParams.pageNum"
-        :limit.sync="queryParams.pageSize"
-        @pagination="getList"
-      />
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
     </div>
 
     <!-- 收票登记抽屉 -->
-    <el-drawer
-      v-if="registerDrawer.visible"
-      :title="registerDrawer.title"
-      :visible.sync="registerDrawer.visible"
-      direction="rtl"
-      size="90%"
-      :before-close="handleRegisterDrawerClose"
-    >
+    <el-drawer v-if="registerDrawer.visible" :title="registerDrawer.title" :visible.sync="registerDrawer.visible"
+      direction="rtl" size="90%" :before-close="handleRegisterDrawerClose">
       <div style="height: 100%; overflow-y: auto">
-        <receipt-register
-          :info="registerDrawer.info"
-          @close="handleRegisterDrawerClose"
-        />
+        <receipt-register :info="registerDrawer.info" @close="handleRegisterDrawerClose" />
       </div>
     </el-drawer>
 
     <!-- 收票记录抽屉 -->
-    <el-drawer
-      :title="recordDrawer.title"
-      :visible.sync="recordDrawer.visible"
-      direction="rtl"
-      size="90%"
-      :before-close="handleRecordDrawerClose"
-    >
+    <el-drawer :title="recordDrawer.title" :visible.sync="recordDrawer.visible" direction="rtl" size="90%"
+      :before-close="handleRecordDrawerClose">
       <div style="height: 100%; overflow-y: auto">
-        <receipt-record
-          :info="recordDrawer.info"
-          @close="handleRecordDrawerClose"
-        />
+        <receipt-record :info="recordDrawer.info" @close="handleRecordDrawerClose" />
       </div>
     </el-drawer>
   </div>
@@ -390,7 +292,8 @@ export default {
         supplierId: row.supplierId
       }
       const invoiceList = await this.getInvoiceList(params)
-      this.recordDrawer.info = { ...row,
+      this.recordDrawer.info = {
+        ...row,
         invoiceList: invoiceList || []
       }
       this.recordDrawer.visible = true
