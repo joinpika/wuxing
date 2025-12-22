@@ -221,46 +221,48 @@
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
               </template>
             </el-table-column>
-            <!-- <el-table-column prop="amount" label="总价/元" width="170" align="center">
-              <template slot-scope="scope">
-                {{ scope.row.amount }}
-              </template>
-            </el-table-column> -->
             <el-table-column prop="amount" label="总价/元" width="170" align="center">
               <template slot-scope="scope">
-                <span :class="{ 'amount-over': isOverMax(scope.row) }">
-                  {{ getTotalAmount(scope.row) }}
+                <span :class="{ 'amount-over': isOverMax(scope.row.amount) }">
+                  {{ scope.row.amount }}
                 </span>
                 <!-- 超过 8 位红色提示 -->
-                <div v-if="isOverMax(scope.row)" class="over-tip">
+                <div v-if="isOverMax(scope.row.amount)" class="over-tip">
                   不能超过8位整数！
                 </div>
               </template>
             </el-table-column>
+            <!-- <el-table-column prop="amount" label="总价/元" width="170" align="center">
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getTotalAmount(scope.row) }}
+                </span>
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column> -->
             <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
-            <!-- <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center" /> -->
             <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
               <template slot-scope="scope">
-                <!-- <span :class="{ 'amount-over': isOverMax(scope.row) }">  -->
-                {{ getTotalSaleAmount(scope.row) }}
-                <!-- </span> -->
-                <!-- 超过 8 位红色提示 -->
-                <!-- <div v-if="isOverMax(scope.row)" class="over-tip">
+                <span :class="{ 'amount-over': isOverMax(scope.row.purchaseCostAmount) }">
+                  {{ scope.row.purchaseCostAmount }}
+                </span>
+                <div v-if="isOverMax(scope.row.purchaseCostAmount)" class="over-tip">
                   不能超过8位整数！
-                </div> -->
+                </div>
               </template>
             </el-table-column>
-            <!-- <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" /> -->
+            <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" />
             <el-table-column prop="costTotalAmount" label="库存成本总价" width="120" align="center">
               <template slot-scope="scope">
-                {{ scope.row.costTotalAmount }}
+                <span :class="{ 'amount-over': isOverMax(scope.row.costTotalAmount) }">
+                  {{ scope.row.costTotalAmount }}
+                </span>
+                <div v-if="isOverMax(scope.row.costTotalAmount)" class="over-tip">
+                  不能超过8位整数！
+                </div>
               </template>
-              <!-- <span :class="{ 'amount-over': isOverMax(scope.row) }">
-                {{ scope.row.costTotalAmount }}
-              </span>
-              <div v-if="isOverMax(scope.row)" class="over-tip">
-                不能超过8位整数！
-              </div> -->
             </el-table-column>
             <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
             <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
@@ -837,9 +839,11 @@ export default {
       const w = Number(row.pieceWeightOn) || 0 // 重量
       const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
       const p = Number(row.totalPriceChange) || 0 // 销售单价
+      const pu = Number(row.purchaseUnit) || 0 // 采购成本单价
 
       row.costTotalAmount = (w * unit).toFixed(2) // 写回字段
       row.amount = Number((w * p).toFixed(2))
+      row.purchaseCostAmount = Number((w * pu).toFixed(2))
     },
     onChange($event) {
       console.log($event, '======')
@@ -1040,7 +1044,6 @@ export default {
     getreceiveRegion(params) {
       listReceiveMaterials(params).then(res => {
         this.saleDatas = [...this.saleDatas, ...res.data]
-        console.log('this.saleDatas :>> ', this.saleDatas)
       })
     },
 
@@ -1144,30 +1147,39 @@ export default {
     // 实时计算采购总价
     getTotalSaleAmount(row) {
       const w = Number(row.pieceWeightOn) || 0
-      const p = Number(row.purchaseCostPrice) || 0
+      // const p = Number(row.purchaseCostPrice) || 0
+      const p = Number(row.purchaseUnit) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
     // 是否超过 10 位整数
     isOverMax(row) {
-      const weight = Number(row.pieceWeightOn) || 0
-      const price = Number(row.totalPriceChange) || 0
-      const total = weight * price
       // 取整数部分判断位数
-      const intPart = String(Math.floor(total))
+      const intPart = String(Math.floor(row))
       return intPart.length > 8
     },
     validateTotalAmounts() {
       const invalidItems = []
 
       this.addedItems.forEach((item, index) => {
-        const weight = Number(item.pieceWeightOn)
-        const price = Number(item.totalPriceChange)
-        const total = weight * price
-
-        if (isNaN(total) || total < 0) {
+        const amount = Number(item.amount)
+        if (isNaN(amount) || amount < 0) {
           invalidItems.push(`第 ${index + 1} 行总价为非法数值`)
-        } else if (Math.floor(total).toString().length > 8) {
+        } else if (Math.floor(amount).toString().length > 8) {
           invalidItems.push(`第 ${index + 1} 行总价超过8位整数`)
+        }
+
+        const purchaseCostAmount = Number(item.purchaseCostAmount)
+        if (isNaN(purchaseCostAmount) || purchaseCostAmount < 0) {
+          invalidItems.push(`第 ${index + 1} 行采购成本总价为非法数值`)
+        } else if (Math.floor(purchaseCostAmount).toString().length > 8) {
+          invalidItems.push(`第 ${index + 1} 行采购成本总价超过8位整数`)
+        }
+
+        const costTotalAmount = Number(item.costTotalAmount)
+        if (isNaN(costTotalAmount) || costTotalAmount < 0) {
+          invalidItems.push(`第 ${index + 1} 行库存成本总价为非法数值`)
+        } else if (Math.floor(costTotalAmount).toString().length > 8) {
+          invalidItems.push(`第 ${index + 1} 行库存成本总价超过8位整数`)
         }
       })
 
@@ -1322,7 +1334,6 @@ export default {
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
         this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
-        console.log('【赋值后】settlementRoute =', this.searchForm.settlementRoute)
 
         // 关键：手动触发该字段的校验
         this.$refs.searchFormRef.validateField('settlementRoute')
@@ -1546,7 +1557,7 @@ export default {
 
       // 校验客户和收货区域
       if (!this.searchForm.customerId || !this.searchForm.receiveRegion) {
-        this.$message.warning('请先选择客户和收获区域')
+        this.$message.warning('请先选择客户和收货区域')
         return
       }
 
@@ -1574,6 +1585,7 @@ export default {
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
             newRow.amount = 0 // 总价
+            newRow.purchaseCostAmount = 0 // 采购成本总价
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 
