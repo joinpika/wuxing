@@ -231,8 +231,6 @@ export default {
         '基础加价': 'basePremium',
         '运费': 'freightCost',
         '极差': 'priceGap',
-        '更新人': 'updatedBy',
-        '更新时间': 'updatedTime'
       }
     }
   },

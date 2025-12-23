@@ -64,37 +64,37 @@
         <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
         <el-table-column prop="customerName" label="客户" align="center" width="180" />
         <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="deliveryAddress" label="收货地址" align="center" />
-        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center">
+        <el-table-column prop="deliveryAddress" label="收货地址" align="center" width="170" :show-overflow-tooltip="true"/>
+        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" />
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center">
+        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true"/>
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span>{{ scope.row.dailyFourEPrice }}</span>
             <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span> -->
             <!-- <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
-        <el-table-column prop="salesMarkupAmount" label="销售加价" align="center">
+        <el-table-column prop="salesMarkupAmount" label="销售加价" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.salesMarkupAmount }}</span> -->
             <span v-if="!isEdit">{{ scope.row.salesMarkupAmount }}</span>
             <el-input v-else v-model="scope.row.salesMarkupAmount" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="salesShippingFee" label="销售发货运费" align="center">
+        <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
             <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
             <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="steelMillId" label="钢厂" align="center">
+        <el-table-column prop="steelMillId" label="钢厂" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
             <el-select v-else v-model="scope.row.steelMillId" filterable clearable placeholder="请选择钢厂" size="small">

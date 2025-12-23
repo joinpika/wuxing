@@ -393,6 +393,7 @@ import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/in
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
   name: '',
@@ -980,49 +981,22 @@ export default {
       this.dialogVisible = true
     },
 
-    previewFileWithKKFileView(fileUrl) {
-      // kkfileview服务地址（根据实际部署情况修改）
-      const kkFileViewUrl = 'http://118.195.141.67:80' // 默认端口
-      // 对文件URL进行Base64编码
-      const encodedUrl = btoa(encodeURIComponent(fileUrl))
-      // 构建完整的预览URL
-      const previewUrl = `${kkFileViewUrl}/onlinePreview?url=${encodedUrl}`
-      // 打开新窗口预览
-      window.open(previewUrl, '_blank')
-    },
-    previewFile(fileUrl) {
-      // 获取文件扩展名
-      const fileExtension = fileUrl.split('.').pop().toLowerCase()
-      // 图片类型直接预览
-      const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
-      if (imageTypes.includes(fileExtension)) {
-        window.open(fileUrl, '_blank')
-        return
-      }
-      // PDF直接预览
-      if (fileExtension === 'pdf') {
-        window.open(fileUrl, '_blank')
-        return
-      }
-      // 其他类型使用kkfileview预览
-      this.previewFileWithKKFileView(fileUrl)
-    },
     // 预览
     handlePreview(row) {
       console.log(row.templateType, '=====预览=====', row)
-      generateContractPDF(30, row.orderId).then(res => {
+      generateContractPDF(row.id, row.orderId).then(res => {
         console.log('res2========预览==', res)
         if (res.code === 200) {
           const url = res.msg
           // 使用kkfileview预览文件
-          this.previewFileWithKKFileView(url)
+          previewFileWithKKFileView(url)
         }
       })
     },
     // 使用
     handleUse(row) {
       console.log('使用', row)
-      generateContract(30, row.orderId).then(res => {
+      generateContract(row.id, row.orderId).then(res => {
         console.log('res2========使用==', res)
         if (res.code === 200) {
           const url = res.msg
