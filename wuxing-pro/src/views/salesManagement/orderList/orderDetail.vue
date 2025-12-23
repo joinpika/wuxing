@@ -140,7 +140,8 @@
             <span class="form-gray">是否有框架合同:</span> {{ detailData.isFrameworkContract }}
           </el-col>
           <el-col :span="6">
-            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractNo }}</span>
+            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractNo
+              }}</span>
           </el-col>
           <el-col :span="6">
             <span class="form-gray">备注:</span>{{ detailData.orderNotes }}
@@ -332,11 +333,7 @@
             <div>产品明细</div>
           </div>
           <div class="detail-form mt-10 mb-10">
-            <el-button
-              type="primary"
-              class="mr-10"
-              @click="handleToBuy"
-            >转采购</el-button>
+            <el-button type="primary" class="mr-10" @click="handleToBuy">转采购</el-button>
             <el-button class="mr-10">生成产品清单</el-button>
             <el-button class="mr-10">解冻库存</el-button>
           </div>
@@ -347,8 +344,8 @@
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
             <el-table-column prop="length" align="center" label="米数" />
-            <el-table-column prop="steelMill" align="center" label="钢厂" />
-            <el-table-column prop="warehouse" align="center" label="仓库" />
+            <el-table-column prop="steelMill" align="center" label="钢厂" width="120" />
+            <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
             <el-table-column prop="pieceWeight" align="center" label="件重" />
             <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
@@ -417,10 +414,10 @@
 
           <p>历史合同</p>
           <el-table :data="contractList" style="width: 100%">
-            <el-table-column prop="fileName" align="center" label="合同" />
+            <el-table-column prop="fileName" align="center" label="合同" width="350" :show-overflow-tooltip="true" />
             <el-table-column prop="createTime" align="center" label="创建时间" />
-            <el-table-column prop="createByName" align="center" label="创建人" width="140px" />
-            <el-table-column prop="address" align="center" label="操作">
+            <el-table-column prop="createByName" align="center" label="创建人" />
+            <el-table-column prop="address" align="center" label="操作" fixed="right">
               <template slot-scope="scope">
                 <el-button size="small" type="text" @click="handleDownload(scope.row)">下载</el-button>
                 <el-button size="small" type="text" @click="printContract(scope.row)">打印</el-button>
@@ -429,14 +426,9 @@
           </el-table>
           <div class="text-right mt-10">
             <!-- 1234 -->
-            <el-pagination
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="totalContract"
-              :page-size.sync="searchFormContract.pageSize"
-              :current-page.sync="searchFormContract.pageNum"
-              @size-change="handleSizeChangeContract"
-              @current-change="handleCurrentChangeContract"
-            />
+            <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="totalContract"
+              :page-size.sync="searchFormContract.pageSize" :current-page.sync="searchFormContract.pageNum"
+              @size-change="handleSizeChangeContract" @current-change="handleCurrentChangeContract" />
           </div>
         </el-tab-pane>
         <el-tab-pane label="发货记录" name="third">
@@ -478,13 +470,13 @@
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
             <el-table-column prop="length" align="center" label="米数" />
-            <el-table-column prop="steelMill" align="center" label="钢厂" />
-            <el-table-column prop="warehouse" align="center" label="仓库" />
+            <el-table-column prop="steelMill" align="center" label="钢厂" width="120" />
+            <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
             <el-table-column prop="settleQuantity" align="center" label="结算件数" />
-            <el-table-column prop="settleWeight" align="center" label="结算重量/T" width="120px" />
+            <el-table-column prop="settleWeight" align="center" label="结算重量/T" width="120" />
             <el-table-column prop="saleUnitPrice" align="center" label="销售单价" />
             <el-table-column prop="deliveryDetailId" align="center" label="发货编号" />
-            <el-table-column prop="deliveryTime" align="center" label="发货时间" width="190px" />
+            <el-table-column prop="deliveryTime" align="center" label="发货时间" width="190" />
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="five">
@@ -520,7 +512,9 @@
         <el-tab-pane label="客户滞纳金" name="seven">
           <div class="bars">
             <div class="top-bar">
-              <span class="rule-txt">客户计息规则：{{ interestRuleText(interest.interestRuleType) }}计息，利率 {{ interest.interestRuleType }}%</span>
+              <span class="rule-txt">客户计息规则：{{ interestRuleText(interest.interestRuleType) }}计息，利率 {{
+                interest.interestRuleType
+                }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -573,7 +567,8 @@
         <el-tab-pane label="业务员滞纳金" name="eight">
           <div class="bars">
             <div class="top-bar">
-              <span class="rule-txt">业务员计息规则：{{ interestRuleText(interest.empInterestRuleType) }}计息，利率  {{ interest.empInterestRate }}%</span>
+              <span class="rule-txt">业务员计息规则：{{ interestRuleText(interest.empInterestRuleType) }}计息，利率 {{
+                interest.empInterestRate }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -642,7 +637,7 @@
             <el-table-column prop="createTime" align="center" label="发起时间" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
               <template slot-scope="scope">
-                <el-button type="text" @click="handleView('check',scope.row)">查看</el-button>
+                <el-button type="text" @click="handleView('check', scope.row)">查看</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -653,38 +648,23 @@
       <el-button type="primary" @click="sendGo">发货</el-button>
       <el-button type="primary" @click="settleGo">结算</el-button>
       <el-button type="primary" @click="openGo">开票</el-button>
-      <el-button v-if="type='second'" @click="orderEdit">订单编辑</el-button>
+      <el-button v-if="type = 'second'" @click="orderEdit">订单编辑</el-button>
       <el-button @click="projectEdit">项目编辑</el-button>
     </div>
 
     <!-- 新增合同 -->
-    <el-dialog
-      title="新增合同"
-      :visible.sync="drawer"
-      :before-close="handleCloseDrawer"
-      width="500px"
-    >
-      <el-form
-        ref="dialogFormContact"
-        :inline="true"
-        :model="dialogFormContact"
-        label-width="120px"
-        label-position="left"
-        :rules="dialogFormContactRules"
-      >
+    <el-dialog title="新增合同" :visible.sync="drawer" :before-close="handleCloseDrawer" width="500px">
+      <el-form ref="dialogFormContacRef" :inline="true" :model="dialogFormContact" label-width="120px"
+        label-position="left" :rules="dialogFormContactRules">
         <el-form-item label="合同编号：" prop="contractNo">
           <el-input v-model="dialogFormContact.contractNo" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="有效截止日期：" prop="effectiveDate">
-          <el-date-picker
-            v-model="dialogFormContact.effectiveDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择日期"
-          />
+          <el-date-picker v-model="dialogFormContact.effectiveDate" type="date" value-format="yyyy-MM-dd"
+            placeholder="请选择日期" />
         </el-form-item>
         <el-form-item label="合同附件：" prop="fileContract">
-          <single-upload v-model="dialogFormContact.fileContract" accept=".jpg,.jpeg,.png,.pdf" />
+          <single-upload v-model="dialogFormContact.fileContract" />
         </el-form-item>
 
       </el-form>
@@ -741,12 +721,8 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input
-            v-model="projectForm.projectName"
-            class="form-input"
-            placeholder="请输入项目名称进行搜索"
-            @keyup.enter.native="handleSearch"
-          />
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
@@ -757,14 +733,9 @@
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="projectTotal"
-          :page-size.sync="projectForm.pageSize"
-          :current-page.sync="projectForm.pageNum"
-          @size-change="handleSizeChangePro"
-          @current-change="handleCurrentChangePro"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
+          :page-size.sync="projectForm.pageSize" :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChangePro" @current-change="handleCurrentChangePro" />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
@@ -773,16 +744,13 @@
     </el-dialog>
 
     <!-- 生成合同对话框 -->
-    <el-dialog
-      title="生成合同"
-      :visible.sync="visible"
-      width="800px"
-    >
+    <el-dialog title="生成合同" :visible.sync="visible" width="800px">
       <!-- 基础合同模板 -->
       <div class="section">
         <div class="section-title">基础合同模板</div>
         <div class="picAll">
-          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false">
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -805,7 +773,8 @@
       <div class="section">
         <div class="section-title">特定合同模板</div>
         <div class="picAll">
-          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true" @mouseleave="item.hover = false">
+          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false">
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -1208,7 +1177,7 @@ export default {
       const win = window.open(row.fileName, '_blank')
       win.onload = () => {
         win.print()
-      // 如想自动关闭可加 win.close()
+        // 如想自动关闭可加 win.close()
       }
     },
 
@@ -1342,21 +1311,26 @@ export default {
     },
     // 添加合同
     addContract() {
-      const params = {
-        deptId: this.headerInfo.deptId,
-        customerId: this.headerInfo.customerId, // 客户id
-        orderId: this.projectId, // 销售订单id
-        frameContract: 0, // 是否框架合同
-        fileName: this.dialogFormContact.fileContract, // 文件id
-        expirationDate: this.dialogFormContact.expirationDate, // 失效日期
-        contractNo: this.dialogFormContact.contractNo// 合同编号
-
-      }
-      addBusSalesOrderContract(params).then(res => {
-        if (res.code === 200) {
-          this.$message.success('上传成功')
-          this.handleCloseDrawer()
-          this.getOrderContract()
+      this.$refs.dialogFormContacRef.validate(valid => {
+        if (valid) {
+          const params = {
+            deptId: this.headerInfo.deptId,
+            customerId: this.headerInfo.customerId, // 客户id
+            orderId: this.projectId, // 销售订单id
+            frameContract: 0, // 是否框架合同
+            fileName: this.dialogFormContact.fileContract, // 文件id
+            expirationDate: this.dialogFormContact.expirationDate, // 失效日期
+            contractNo: this.dialogFormContact.contractNo// 合同编号
+          }
+          addBusSalesOrderContract(params).then(res => {
+            if (res.code === 200) {
+              this.$message.success('上传成功')
+              this.handleCloseDrawer()
+              this.getOrderContract()
+            }
+          })
+        } else {
+          return false
         }
       })
     },
@@ -1450,8 +1424,8 @@ export default {
             this.contractTop = res.rows[0]
             this.totalContract = res.total
 
-          // } else if (res.rows.length > 1) {
-          //   [this.contractTop, ...this.restContracts] = res.rows
+            // } else if (res.rows.length > 1) {
+            //   [this.contractTop, ...this.restContracts] = res.rows
           } else {
             this.restContracts = [] // 只有一条就置空
           }
@@ -1791,32 +1765,35 @@ export default {
   align-items: center;
   margin-top: 20px;
 }
-.contratTop{
+
+.contratTop {
   display: flex;
-  gap:20px;
+  gap: 20px;
   width: 100%;
 }
+
 .detail-row {
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: 15px;
-    gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+  gap: 20px;
 }
 
 .detail-item {
-    flex: 1;
-    min-width: 200px;
-    display: flex;
+  flex: 1;
+  min-width: 200px;
+  display: flex;
 }
 
 .detail-item .label {
-    color: #606266;
-    margin-right: 8px;
+  color: #606266;
+  margin-right: 8px;
 }
 
 .detail-item .value {
-    color: #303133;
+  color: #303133;
 }
+
 .ship-item {
   margin: 10px 0;
 }
@@ -1845,11 +1822,11 @@ export default {
   white-space: normal;
 }
 
- .upload-container {
-   display: flex;
- }
+.upload-container {
+  display: flex;
+}
 
- .file-list {
+.file-list {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -1860,81 +1837,100 @@ export default {
 }
 
 .file-link {
-    color: #409eff;
-    text-decoration: none;
+  color: #409eff;
+  text-decoration: none;
 }
-.color-li{
-  color:#396cee;
+
+.color-li {
+  color: #396cee;
 }
+
 .top-bar {
   padding: 7px 0;
   margin-bottom: 8px;
 }
-bars{
+
+bars {
   padding: 7px 16px;
 }
+
 .top-bar2 {
   padding: 7px 0;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
-  gap:10px
+  gap: 10px
 }
+
 .rule-txt {
   font-size: 15px;
 }
+
 .rule-txt2 {
   font-size: 16px;
-  margin:10px 0;
+  margin: 10px 0;
   font-weight: 500;
 }
+
 .rule-desc {
   font-size: 14px;
   color: #666;
 }
+
 .amount-line {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+
 .amount-label {
   font-size: 14px;
   color: #606266;
 }
+
 .amount-value {
   font-size: 24px;
   font-weight: bold;
   color: #f56c6c;
   padding: 5px 0;
 }
+
 .btn-group {
   margin-left: auto;
   /* color: #606266; */
 }
+
 .amount-line {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+
 .amount-label {
   font-size: 14px;
   color: #606266;
 }
+
 .amount-value {
   font-size: 24px;
   font-weight: bold;
   color: #f56c6c;
   /* padding: 5px 0; */
 }
+
 .btn-group {
   margin-left: auto;
 }
+
 .action-buttons {
   margin-top: 30px;
   display: flex;
-  justify-content: center; /* 水平居中 */
-  align-items: center; /* 垂直居中 */
-  gap: 15px; /* 按钮间距 */
+  justify-content: center;
+  /* 水平居中 */
+  align-items: center;
+  /* 垂直居中 */
+  gap: 15px;
+  /* 按钮间距 */
   padding: 20px 0;
 }
 
@@ -1942,18 +1938,20 @@ bars{
   min-width: 100px;
   padding: 12px 24px;
 }
+
 .dialog-footer {
   text-align: center;
 }
 
-.picAll{
+.picAll {
   display: grid;
   grid-template-columns: repeat(auto-fill, 120px);
   gap: 20px;
   justify-content: space-between;
   margin: 20px 15px 0 15px;
 }
-.tem-pic{
+
+.tem-pic {
   /* width: 128px;
   height: 163px; */
   max-width: 100%;
@@ -1961,38 +1959,49 @@ bars{
   object-fit: cover;
   display: block;
   /* margin-bottom: 10px; */
-   /* border-radius: 4px; */
+  /* border-radius: 4px; */
 }
+
 .tem-item {
-  width: 120px;     /* 固定宽度，不放大不缩小 */
+  width: 120px;
+  /* 固定宽度，不放大不缩小 */
   text-align: center;
   overflow: hidden;
 }
+
 .img-box {
- position: relative;
+  position: relative;
   width: 120px;
-  aspect-ratio: 120 / 139;       /* 固定宽度，不放大不缩小 */
+  aspect-ratio: 120 / 139;
+  /* 固定宽度，不放大不缩小 */
   margin: 0 auto;
   overflow: hidden;
   line-height: 0;
 }
+
 .mask {
   position: absolute;
-  inset: 0;                  /* 上下左右 0，铺满容器 */
-  background: rgba(0,0,0,.45);
+  inset: 0;
+  /* 上下左右 0，铺满容器 */
+  background: rgba(0, 0, 0, .45);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
+
 /* 让两个按钮同宽，看起来绝对居中 */
 .mask .el-button {
-  width: 60px;      /* 统一宽度，可按需调 */
-  margin: 0;        /* 去掉按钮默认外边距 */
+  width: 60px;
+  /* 统一宽度，可按需调 */
+  margin: 0;
+  /* 去掉按钮默认外边距 */
 }
+
 .title {
-  margin-top: 8px;   /* 与图片留点间距 */
+  margin-top: 8px;
+  /* 与图片留点间距 */
   font-size: 12px;
   line-height: 1.4;
   overflow: hidden;
