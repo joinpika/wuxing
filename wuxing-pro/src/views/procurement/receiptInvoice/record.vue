@@ -174,55 +174,24 @@ export default {
         specification: ''
       },
       // 收票记录列表数据
-      receiptList: this.info.invoiceList || [],
+      receiptList:[],
       // 收票产品明细数据
-      productDetailList: [
-        {
-          warehousingNo: 'WH20240001',
-          warehousingDate: '2024-01-10',
-          productType: '螺纹钢',
-          material: 'HRB400',
-          specification: 'Φ12',
-          length: '12',
-          steelMill: '宝钢',
-          warehouse: '仓库A',
-          invoiceQuantity: '50',
-          invoiceWeight: '12.5',
-          invoicePrice: '4800',
-          invoiceTotalAmount: '60000'
-        },
-        {
-          warehousingNo: 'WH20240002',
-          warehousingDate: '2024-01-12',
-          productType: '线材',
-          material: 'Q235',
-          specification: 'Φ6.5',
-          length: '6.5',
-          steelMill: '鞍钢',
-          warehouse: '仓库B',
-          invoiceQuantity: '30',
-          invoiceWeight: '7.8',
-          invoicePrice: '4500',
-          invoiceTotalAmount: '35100'
-        },
-        {
-          warehousingNo: 'WH20240003',
-          warehousingDate: '2024-01-15',
-          productType: '圆钢',
-          material: 'Q345',
-          specification: 'Φ16',
-          length: '16',
-          steelMill: '武钢',
-          warehouse: '仓库C',
-          invoiceQuantity: '40',
-          invoiceWeight: '10.2',
-          invoicePrice: '5000',
-          invoiceTotalAmount: '51000'
-        }
-      ]
+      productDetailList: [],
+    }
+  },
+  watch: {
+    // 监听info属性的变化
+    info: {
+      deep: true,
+      handler(newInfo) {
+        // 当info变化时，更新receiptList
+        this.receiptList = newInfo.invoiceList || []
+      }
     }
   },
   created() {
+      // 初始化时设置初始数据
+    this.receiptList = this.info.invoiceList || []
     // this.getSupplierOptions()
     console.log('111 :>> ', this.info)
     console.log('222 :>> ', this.info.invoiceList)

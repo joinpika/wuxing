@@ -209,7 +209,7 @@
 import { parseTime } from '@/utils/ruoyi'
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { addPushPayment } from '@/api/bus/purchasePayment.js'
+import { addPushPayment,addBatchPushPayment } from '@/api/bus/purchasePayment.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { batchPurchasePayApply } from '@/api/bus/purchaseDetail.js'
@@ -392,15 +392,28 @@ export default {
       console.log('postData :>> ', postData)
       // 3. 调接口
       try {
-        await addPushPayment(postData)
+        let res = await addPushPayment(postData)
         // this.$message.success('下推付款申请成功')
         this.$emit('aggree', this.detailData.id)
+        if (res.data && res.data.length > 0) {
+           this.getReview(res.data)
+        }
         // 成功后可选择关闭标签页或刷新
         // this.$tab.closeOpenPage({ path: '/purchase/apply' })
       } catch (error) {
         console.error('下推失败:', error)
         this.$message.error('下推付款申请失败：' + (error.msg || error.message))
       }
+    },
+    getReview(ids) {
+      let params = {
+        purchasePaymentIds: ids
+      }
+      addBatchPushPayment(params).then(res => {
+        if (res.code == 200) {
+          this.$message.success('已进入审批流程!')
+        }
+      })
     },
     parseTime(time) {
       if (!time) return ''

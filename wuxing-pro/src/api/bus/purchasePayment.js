@@ -69,3 +69,12 @@ export function addPaymentAdd(data) {
     data: data
   })
 }
+
+// 批量发起采购付款申请
+export function addBatchPushPayment(data) {
+  return request({
+    url: '/processer/purchasePayment/batch',
+    method: 'post',
+    data: data
+  })
+}

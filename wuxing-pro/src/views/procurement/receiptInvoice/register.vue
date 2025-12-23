@@ -604,7 +604,8 @@ export default {
           warehouseTransactionNo: item.warehouseTransactionNo, // 入库单编号
           invoicePieces: item.invoicePieces, // 开票件数
           invoiceUnitPrice: item.invoiceUnitPrice, // 开票单价
-          invoiceAmount: item.invoiceAmount// 开票金额
+          invoiceAmount: item.invoiceAmount, // 开票金额
+          invoiceWeight: item.weight // 开票重量
         }
       })
       console.log('传入数据 :>> ', this.info)
