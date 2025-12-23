@@ -80,9 +80,9 @@
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
       >
-        <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" width="120" />
+        <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" width="150" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200px" :show-overflow-tooltip="true" />
-        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="客户名称" align="center" prop="companyName" width="200px" :show-overflow-tooltip="true" />
         <el-table-column label="项目名称" align="center" prop="projectName" width="200px" :show-overflow-tooltip="true" />
         <el-table-column
           label="销售订单编号"

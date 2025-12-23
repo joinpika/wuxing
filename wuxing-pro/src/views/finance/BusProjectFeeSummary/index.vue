@@ -1,19 +1,18 @@
 <template>
-  <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="68px" @submit.native.prevent>
-      <el-form-item label="月份" prop="ownMonth">
-        <el-input
-          v-model="queryParams.ownMonth"
-          placeholder="请输入月份(YYYY-MM)"
-          clearable
-          @keyup.enter.native.prevent="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+  <div class="container">
+    <div class="padding-form pt-20">
+      <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" :label-width="labelWidth"
+        @submit.native.prevent>
+        <el-form-item label="月份：" prop="ownMonth">
+          <el-input v-model="queryParams.ownMonth" placeholder="请输入月份(YYYY-MM)" clearable
+            @keyup.enter.native.prevent="handleQuery" />
+        </el-form-item>
+        <el-form-item label=" ">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
 
     <!-- <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
@@ -21,52 +20,37 @@
           v-hasPermi="['bus:BusProjectFeeSummary:add']">新增</el-button>
       </el-col>
     </el-row> -->
+    <div class="form-table">
+      <el-table v-loading="loading" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="月份" align="center" prop="ownMonth" />
+        <el-table-column label="费用名称" align="center" prop="feeName" width="150" :show-overflow-tooltip="true" />
+        <el-table-column label="统计结果" align="center" prop="statResult" />
+        <el-table-column label="是否确认" align="center" prop="confirmFlag">
+          <template slot-scope="scope">
+            <span>{{ scope.row.confirmFlag === 0 ? '否' : '是' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+        <el-table-column label="确认时间" align="center" prop="confirmTime" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.confirmTime, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="确认人" align="center" prop="confirmUserId" width="180" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button v-if="scope.row.confirmFlag == 0" v-hasPermi="['bus:BusProjectFeeSummary:edit']" size="mini"
+              type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)">确认</el-button>
+            <el-button v-hasPermi="['bus:BusProjectFeeSummary:remove']" size="mini" type="text" icon="el-icon-refresh"
+              @click="handleDelete(scope.row)">重新生成</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        @pagination="getList" />
+    </div>
 
-    <el-table v-loading="loading" :data="BusProjectFeeSummaryList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="月份" align="center" prop="ownMonth" />
-      <el-table-column label="费用名称" align="center" prop="feeName" />
-      <el-table-column label="统计结果" align="center" prop="statResult" />
-      <el-table-column label="是否确认" align="center" prop="confirmFlag">
-        <template slot-scope="scope">
-          <span>{{ scope.row.confirmFlag === 0 ? '否' : '是' }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
-      <el-table-column label="确认时间" align="center" prop="confirmTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.confirmTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="确认人" align="center" prop="confirmUserId" width="180" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            v-if="scope.row.confirmFlag == 0"
-            v-hasPermi="['bus:BusProjectFeeSummary:edit']"
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-          >确认</el-button>
-          <el-button
-            v-hasPermi="['bus:BusProjectFeeSummary:remove']"
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-          >重新生成</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
 
     <!-- 添加或修改项目费用月度汇总对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
@@ -87,13 +71,8 @@
           <el-input v-model="form.confirmUserId" placeholder="请输入确认人ID" />
         </el-form-item>
         <el-form-item label="确认时间" prop="confirmTime">
-          <el-date-picker
-            v-model="form.confirmTime"
-            clearable
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择确认时间"
-          />
+          <el-date-picker v-model="form.confirmTime" clearable type="date" value-format="yyyy-MM-dd"
+            placeholder="请选择确认时间" />
         </el-form-item>
         <el-form-item label="删除标记：0-正常 1-删除" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标记：0-正常 1-删除" />
@@ -133,6 +112,7 @@ export default {
       title: '',
       // 是否显示弹出层
       open: false,
+      labelWidth: '120px',
       // 查询参数
       queryParams: {
         pageNum: 1,

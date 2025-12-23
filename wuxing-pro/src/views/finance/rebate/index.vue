@@ -58,7 +58,7 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" width="120" />
+        <el-table-column label="客户名称" align="center" prop="companyName" width="170" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="返利金额" align="center" prop="rebateAmount" width="150" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
