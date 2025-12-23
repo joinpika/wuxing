@@ -21,7 +21,7 @@
       </el-form-item>
       <el-form-item label="项目名称" prop="projectName">
         <el-select
-          v-model="queryParams.projectName"
+          v-model="queryParams.projectId"
           placeholder="请选择项目名称"
           clearable
           filterable
@@ -75,11 +75,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -92,10 +93,9 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="expenseList" border show-summary style="width: 100%">
@@ -157,26 +157,33 @@
         width="130"
       />
     </el-table>
+    <pagination
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
 <script>
-// import { listExpense } from '@/api/statistics/expense'
-import { listProjectAll } from "@/api/bus/index.js";
-import { listCustomer } from "@/api/bus/customer.js";
-import { listProduct } from "@/api/bus/product.js";
+import { listExpense, listExpenseAll } from '@/api/statistics/expense'
+import { listProjectAll } from '@/api/bus/index.js'
+import { listCustomer } from '@/api/bus/customer.js'
+import { listProduct } from '@/api/bus/product.js'
 export default {
   // 项目费用统计
-  name: "ProjectExpenseStats",
+  name: 'ProjectExpenseStats',
   data() {
     return {
+      total: 0,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        productName: "",
-        projectName: "",
-        customerName: "",
+        productName: '',
+        projectId: '',
+        customerName: ''
       },
       // 项目选项
       projectOptions: [],
@@ -189,8 +196,8 @@ export default {
       // 收发存统计表格数据
       expenseList: [
         {
-          projectName: "市场推广项目",
-          expenseApplyDate: "2025-10-23",
+          projectName: '市场推广项目',
+          expenseApplyDate: '2025-10-23',
           publicRelationsFee: 8500.0,
           expertFee: 12000.0,
           drawingModificationFee: 3000.0,
@@ -201,47 +208,73 @@ export default {
           paidDesignFee: 3000.0,
           paidCommission: 6000.0,
           paidOtherFees: 1200.0,
-          totalProjectPayment: 50400.0,
-        },
-      ],
-    };
+          totalProjectPayment: 50400.0
+        }
+      ]
+    }
   },
   created() {
-    this.getProjectOptions();
-    this.getClientOptions();
-    this.getProductOptions();
-    // this.getList()
+    this.getProjectOptions()
+    this.getClientOptions()
+    this.getProductOptions()
+    this.defaultDate()
+    this.getList()
   },
   mounted() {},
   methods: {
+    defaultDate() {
+      const date = new Date()
+      const year = date.getFullYear()
+      const month = date.getMonth()
+      const firstDay = new Date(year, month, 1)
+      const lastDay = new Date(year, month + 1, 0)
+
+      // 格式化日期为 'YYYY-MM-DD'
+      const format = (dateObj) => {
+        const y = dateObj.getFullYear()
+        const m = (dateObj.getMonth() + 1).toString().padStart(2, '0')
+        const d = dateObj.getDate().toString().padStart(2, '0')
+        return `${y}-${m}-${d}`
+      }
+
+      this.dateRange = [format(firstDay), format(lastDay)]
+      console.log('this.dateRange', this.dateRange)
+    },
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   listExpense(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
+    getList() {
+      this.loading = true
+      const params = {
+        ...this.queryParams,
+        beginTime: this.dateRange[0],
+        endTime: this.dateRange[1]
+      }
+      console.log('params', params)
+      listExpenseAll(params).then(response => {
+        console.log('response', response)
+        this.expenseList = response.data
+        this.total = response.total
+        this.loading = false
+      })
+    },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "system/post/export",
+        'system/post/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
+      )
     },
 
     /** 获取项目选项 */
@@ -250,18 +283,18 @@ export default {
         .then((response) => {
           this.projectOptions = response.rows.map((item) => ({
             label: item.projectName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取项目列表失败:", error);
+          console.error('获取项目列表失败:', error)
           // 备用模拟数据
           this.projectOptions = [
-            { label: "合肥政务项目", value: "1" },
-            { label: "XXX工程项目", value: "2" },
-            { label: "其他项目", value: "3" },
-          ];
-        });
+            { label: '合肥政务项目', value: '1' },
+            { label: 'XXX工程项目', value: '2' },
+            { label: '其他项目', value: '3' }
+          ]
+        })
     },
 
     /** 获取客户选项 */
@@ -271,15 +304,15 @@ export default {
           if (response.code === 200) {
             this.clientOptions = response.rows.map((item) => ({
               label: item.customerName,
-              value: item.customerName,
-            }));
+              value: item.customerName
+            }))
           }
         })
         .catch((error) => {
-          console.error("获取客户列表失败:", error);
+          console.error('获取客户列表失败:', error)
           // 备用模拟数据
-          this.clientOptions = [];
-        });
+          this.clientOptions = []
+        })
     },
 
     /** 获取产品选项 */
@@ -287,16 +320,16 @@ export default {
       listProduct({ pageNum: 1, pageSize: 1000 })
         .then((response) => {
           if (response.code === 200) {
-            this.productOptions = response.rows;
+            this.productOptions = response.rows
           }
         })
         .catch((error) => {
-          console.error("获取产品列表失败:", error);
+          console.error('获取产品列表失败:', error)
           // 备用模拟数据
-          this.productOptions = [];
-        });
-    },
-  },
-};
+          this.productOptions = []
+        })
+    }
+  }
+}
 </script>
 <style scoped></style>

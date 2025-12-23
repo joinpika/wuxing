@@ -30,11 +30,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -47,10 +48,9 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
     <el-table
@@ -83,15 +83,21 @@
         fixed="right"
       />
     </el-table>
+    <pagination
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
 <script>
-import { listOtherDetails } from "@/api/statistics/otherDetails";
-import { listProjectAll } from "@/api/bus/index.js";
+import { listOtherDetails } from '@/api/statistics/otherDetails'
+import { listProjectAll } from '@/api/bus/index.js'
 export default {
   // 其他费用统计
-  name: "OtherExpenseDetails",
+  name: 'OtherExpenseDetails',
   data() {
     return {
       // 遮罩层
@@ -100,72 +106,66 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        projectId: "",
+        projectId: ''
       },
       // 其他费用明细表格数据
       otherCommissionList: [],
       // 项目名称选项
       projectOptions: [],
-    };
+      // 总记录数
+      total: 0
+    }
   },
   created() {
-    this.getList();
-    this.getProjectOptions();
+    this.getList()
+    this.getProjectOptions()
   },
   mounted() {},
   methods: {
     /** 查询列表 */
     getList() {
-      this.loading = true;
-      console.log(this.queryParams, "其他费用明细查询参数");
+      this.loading = true
+      console.log(this.queryParams, '其他费用明细查询参数')
 
       // 开始联调，调用其他费用明细API
-      listOtherDetails(this.queryParams)
-        .then((response) => {
-          this.otherCommissionList = response.rows || [];
-          this.total = response.total || 0;
-          this.loading = false;
-        })
-        .catch((error) => {
-          console.error("获取其他费用明细数据失败:", error);
-          this.loading = false;
-          // 联调期间使用模拟数据
-          this.otherCommissionList = [
-            {
-              projectName: "合肥政务项目",
-              settlementQuantity: 185000.0,
-              totalSettlementAmount: 250000.0,
-              otherTotalCommission: 65000.0,
-              paidOtherCommission: 120000.0,
-              unpaidOtherCommission: 130000.0,
-            },
-          ];
-        });
+      listOtherDetails(this.queryParams).then((response) => {
+        console.log('response', response)
+
+        if (response.code === 200) {
+          this.otherCommissionList = response.rows || []
+          this.total = response.total || 0
+          this.loading = false
+        } else {
+          this.otherCommissionList = []
+          this.total = 0
+          this.loading = false
+        }
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      this.resetForm('queryForm')
       this.queryParams = {
         pageNum: 1,
         pageSize: 10,
-        projectId: "",
-      };
-      this.handleQuery();
+        projectId: ''
+      }
+      this.handleQuery()
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "system/post/export",
+        'system/post/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     /** 获取项目名称选项 */
     getProjectOptions() {
@@ -173,20 +173,20 @@ export default {
         .then((response) => {
           this.projectOptions = response.rows.map((item) => ({
             label: item.projectName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取项目列表失败:", error);
+          console.error('获取项目列表失败:', error)
           // 备用模拟数据
           this.projectOptions = [
-            { label: "合肥政务项目", value: "1" },
-            { label: "XXX工程项目", value: "2" },
-            { label: "其他项目", value: "3" },
-          ];
-        });
-    },
-  },
-};
+            { label: '合肥政务项目', value: '1' },
+            { label: 'XXX工程项目', value: '2' },
+            { label: '其他项目', value: '3' }
+          ]
+        })
+    }
+  }
+}
 </script>
 <style scoped></style>

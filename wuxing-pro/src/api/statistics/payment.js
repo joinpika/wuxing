@@ -8,3 +8,11 @@ export function listPayment(query) {
     params: query
   })
 }
+
+export function listPaymentAll(query) {
+  return request({
+    url: '/bus/salesmanLateFee/stats',
+    method: 'get',
+    params: query
+  })
+}

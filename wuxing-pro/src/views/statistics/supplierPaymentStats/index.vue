@@ -29,11 +29,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -46,10 +47,9 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="payList" border show-summary style="width: 100%">
@@ -77,11 +77,11 @@
 </template>
 
 <script>
-import { listSupperlier } from "@/api/statistics/supplier";
-import { listSteelMill } from "@/api/bus/steelMill.js";
+import { listSupperlier } from '@/api/statistics/supplier'
+import { listSteelMill } from '@/api/bus/steelMill.js'
 export default {
   // 供应商付款收票统计
-  name: "SupplierPaymentStats",
+  name: 'SupplierPaymentStats',
   data() {
     return {
       // 遮罩层
@@ -90,43 +90,43 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        supplierCode: "",
+        supplierCode: ''
       },
       // 付款表格数据
       payList: [],
       // 供应商名称选项
-      supplierOptions: [],
-    };
+      supplierOptions: []
+    }
   },
   created() {
-    this.getList();
-    this.getSupplierOptions();
+    this.getList()
+    this.getSupplierOptions()
   },
   mounted() {},
   methods: {
     /** 查询列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       listSupperlier(this.queryParams).then((response) => {
-        this.payList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+        this.payList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      this.resetForm('queryForm')
       this.queryParams = {
         pageNum: 1,
         pageSize: 10,
-        supplierCode: "",
-      };
-      this.handleQuery();
+        supplierCode: ''
+      }
+      this.handleQuery()
     },
     /** 获取供应商名称选项 */
     getSupplierOptions() {
@@ -134,25 +134,25 @@ export default {
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
             label: item.supplierName,
-            value: item.supplierCode,
-          }));
+            value: item.supplierCode
+          }))
         })
         .catch((error) => {
-          console.error("获取供应商列表失败:", error);
+          console.error('获取供应商列表失败:', error)
           // 备用模拟数据
-        });
+        })
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "statistics/supplierFinance/export",
+        'statistics/supplierFinance/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
-    },
-  },
-};
+      )
+    }
+  }
+}
 </script>
 <style scoped></style>

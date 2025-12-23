@@ -111,19 +111,20 @@
               show-summary
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+              :summary-method="getOwnSummaries"
             >
               <el-table-column prop="deptName" align="center" label="本方公司" width="210" />
               <el-table-column prop="steelMillName" align="center" label="钢厂" width="140" />
               <el-table-column prop="warehouseName" align="center" label="仓库" width="140" />
-              <el-table-column prop="categoryType" align="center" label="类型">
+              <el-table-column prop="categoryType" align="center" label="类型" :summary-method="() => ''">
                 <template slot-scope="scope">
                   <span v-if="scope.row.categoryType === 1">良品库</span>
                   <span v-else-if="scope.row.categoryType === 2">不良品库</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="productType" align="center" label="品种" />
-              <el-table-column prop="material" align="center" label="库存材质" />
-              <el-table-column prop="specification" align="center" label="规格" />
+              <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" />
+              <el-table-column prop="material" align="center" label="库存材质" :summary-method="() => ''" />
+              <el-table-column prop="specification" align="center" label="规格" :summary-method="() => ''" />
               <el-table-column prop="length" align="center" label="米数" />
               <el-table-column prop="pieceWeight" align="center" label="件重" />
               <el-table-column prop="quantity" align="center" label="件数" />
@@ -779,6 +780,54 @@ export default {
       this.$message.success('导出成功')
     },
     // 操作列
+    // 自有库存表格合计方法
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'categoryType' ||
+            column.property === 'productType' ||
+            column.property === 'material' ||
+            column.property === 'specification') {
+          sums[index] = ''
+          return
+        }
+
+        // 数值类型的列进行求和
+        if (column.property === 'length' ||
+            column.property === 'pieceWeight' ||
+            column.property === 'quantity' ||
+            column.property === 'weight' ||
+            column.property === 'lockWeight' ||
+            column.property === 'weightAfter' ||
+            column.property === 'costTotalAmount') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+
     // 保存
     saveClick(row) {
       const params = {
@@ -873,3 +922,4 @@ export default {
   margin-bottom: 10px;
 }
 </style>
+

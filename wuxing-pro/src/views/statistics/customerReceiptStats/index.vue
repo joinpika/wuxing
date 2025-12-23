@@ -55,11 +55,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -72,10 +73,9 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
     <el-table
@@ -121,21 +121,21 @@
 </template>
 
 <script>
-import { listCustomerReceiptStats } from "@/api/statistics/customerReceiptStats";
-import { listOurCompanyAll } from "@/api/bus/index.js";
-import { listCustomer } from "@/api/bus/customer.js";
+import { listCustomerReceiptStats } from '@/api/statistics/customerReceiptStats'
+import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listCustomer } from '@/api/bus/customer.js'
 export default {
   // 客户收款开票统计表
-  name: "CustomerReceiptStats",
+  name: 'CustomerReceiptStats',
   data() {
     return {
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        company: "",
-        client: "",
-        project: "",
+        company: '',
+        client: '',
+        project: ''
       },
       // 日期范围
       dateRange: [],
@@ -146,41 +146,41 @@ export default {
       // 收款表格数据
       receiptList: [],
       // 合并单元格信息
-      spanArr: [],
-    };
+      spanArr: []
+    }
   },
   created() {
-    this.getList();
-    this.getCompanyOptions();
-    this.getClientOptions();
+    this.getList()
+    this.getCompanyOptions()
+    this.getClientOptions()
   },
   mounted() {},
   methods: {
     /** 查询列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       // 处理日期范围参数
       const params = {
         ...this.queryParams,
-        beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : "",
-        endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : "",
-      };
+        beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : '',
+        endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : ''
+      }
       listCustomerReceiptStats(params).then((response) => {
         if (response.code === 200) {
           // 处理分组数据，将groupByDept转换为扁平数组
-          const flatData = [];
-          this.spanArr = []; // 存储合并信息
+          const flatData = []
+          this.spanArr = [] // 存储合并信息
 
           // 遍历groupByDept对象
           Object.keys(response.data.groupByDept).forEach((deptId) => {
-            const deptData = response.data.groupByDept[deptId];
+            const deptData = response.data.groupByDept[deptId]
             if (deptData && deptData.length > 0) {
               // 添加部门数据
-              flatData.push(...deptData);
+              flatData.push(...deptData)
               // 记录每个部门的行数，用于合并单元格
-              this.spanArr.push(deptData.length);
+              this.spanArr.push(deptData.length)
             }
-          });
+          })
 
           // 添加总计行
           // if (response.data.total) {
@@ -188,32 +188,32 @@ export default {
           //   this.spanArr.push(1); // 总计行不合并
           // }
 
-          this.receiptList = flatData;
-          this.total = response.data.total;
+          this.receiptList = flatData
+          this.total = response.data.total
         }
-        this.loading = false;
-      });
+        this.loading = false
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.dateRange = [];
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.dateRange = []
+      this.handleQuery()
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "system/post/export",
+        'system/post/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     /** 获取本方公司选项 */
     getCompanyOptions() {
@@ -221,14 +221,14 @@ export default {
         .then((response) => {
           this.companyOptions = response.data.map((item) => ({
             label: item.deptName,
-            value: item.deptId,
-          }));
+            value: item.deptId
+          }))
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
+          console.error('获取本方公司列表失败:', error)
           // 备用模拟数据
-          this.companyOptions = [];
-        });
+          this.companyOptions = []
+        })
     },
     /** 获取客户选项 */
     getClientOptions() {
@@ -237,48 +237,48 @@ export default {
           if (response.code === 200) {
             this.clientOptions = response.rows.map((item) => ({
               label: item.customerName,
-              value: item.customerName,
-            }));
+              value: item.customerName
+            }))
           }
         })
         .catch((error) => {
-          console.error("获取客户列表失败:", error);
+          console.error('获取客户列表失败:', error)
           // 备用模拟数据
-          this.clientOptions = [];
-        });
+          this.clientOptions = []
+        })
     },
     /** 合并单元格方法 */
     objectSpanMethod({ row, column, rowIndex, columnIndex }) {
       // 只对第一列（本方公司）进行合并
       if (columnIndex === 0) {
         // 查找当前行所属的部门组
-        let currentSpan = 0;
-        let accumulatedRows = 0;
+        let currentSpan = 0
+        let accumulatedRows = 0
 
         for (let i = 0; i < this.spanArr.length; i++) {
-          accumulatedRows += this.spanArr[i];
+          accumulatedRows += this.spanArr[i]
           if (rowIndex < accumulatedRows) {
-            currentSpan = this.spanArr[i];
-            break;
+            currentSpan = this.spanArr[i]
+            break
           }
         }
 
         // 如果是部门组的第一行，则合并该组的所有行
-        const startRow = accumulatedRows - currentSpan;
+        const startRow = accumulatedRows - currentSpan
         if (rowIndex === startRow) {
           return {
             rowspan: currentSpan,
-            colspan: 1,
-          };
+            colspan: 1
+          }
         } else {
           return {
             rowspan: 0,
-            colspan: 0,
-          };
+            colspan: 0
+          }
         }
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
 <style scoped></style>

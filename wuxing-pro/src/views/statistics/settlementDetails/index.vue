@@ -71,11 +71,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -88,43 +89,42 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="settlementList" border show-summary style="width: 100%">
+    <el-table :data="settlementList" border show-summary :summary-method="getOwnSummaries" style="width: 100%">
       <el-table-column align="center" type="index" label="序号" width="50" />
       <el-table-column
         align="center"
         prop="deptName"
         label="本方公司"
-        width="160"
+        width="190"
       />
       <el-table-column
         align="center"
         prop="customerName"
         label="客户"
-        width="160"
+        width="190"
       />
       <el-table-column
         align="center"
         prop="settleNo"
         label="结算单编号"
-        width="160"
+        width="190"
       />
       <el-table-column
         align="center"
         prop="settleDate"
         label="结算时间"
-        width="130"
+        width="200"
       />
       <el-table-column
         align="center"
         prop="orderNo"
         label="订单编号"
-        width="160"
+        width="200"
       />
       <el-table-column align="center" prop="productType" label="品种" />
       <el-table-column
@@ -150,7 +150,7 @@
         align="center"
         prop="warehouseName"
         label="仓库"
-        width="130"
+        width="180"
       />
       <el-table-column
         align="center"
@@ -183,32 +183,32 @@
         width="130"
       />
       <el-table-column
+        width="200"
         align="center"
         prop="invoiceDate"
         label="开票时间"
         fixed="right"
-        width="130"
       />
     </el-table>
   </div>
 </template>
 
 <script>
-import { listSettlementDetails } from "@/api/statistics/settlementDetails.js";
-import { listOurCompanyAll, listProjectAll } from "@/api/bus/index.js";
-import { listCustomer } from "@/api/bus/customer.js";
+import { listSettlementDetails } from '@/api/statistics/settlementDetails.js'
+import { listOurCompanyAll, listProjectAll } from '@/api/bus/index.js'
+import { listCustomer } from '@/api/bus/customer.js'
 export default {
   // 客户结算开票明细表
-  name: "SettlementDetails",
+  name: 'SettlementDetails',
   data() {
     return {
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        company: "",
-        customerId: "",
-        projectId: "",
+        company: '',
+        customerId: '',
+        projectId: ''
       },
       // 日期范围
       dateRange: [],
@@ -219,52 +219,95 @@ export default {
       // 项目选项
       projectOptions: [],
       // 客户结算表格数据
-      settlementList: [],
-    };
+      settlementList: []
+    }
   },
   created() {
-    this.getList();
-    this.getCompanyOptions();
-    this.getClientOptions();
-    this.getProjectOptions();
+    this.getList()
+    this.getCompanyOptions()
+    this.getClientOptions()
+    this.getProjectOptions()
   },
   mounted() {},
   methods: {
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (
+          column.property === 'length' ||
+            column.property === 'specification') {
+          sums[index] = ''
+          return
+        }
+
+        // 数值类型的列进行求和
+        if (column.property === 'settleQuantity' ||
+            column.property === 'settleWeight' ||
+            column.property === 'settlementAmount' ||
+            column.property === 'invoicedAmount' ||
+            column.property === 'unInvoicedAmount') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     /** 查询列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       // 处理日期范围参数
       const params = {
         ...this.queryParams,
-        beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : "",
-        endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : "",
-      };
+        beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : '',
+        endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : ''
+      }
       listSettlementDetails(params).then((response) => {
-        this.settlementList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+        this.settlementList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.dateRange = [];
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.dateRange = []
+      this.handleQuery()
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "system/post/export",
+        'system/post/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     /** 获取本方公司选项 */
     getCompanyOptions() {
@@ -272,14 +315,14 @@ export default {
         .then((response) => {
           this.companyOptions = response.data.map((item) => ({
             label: item.deptName,
-            value: item.deptId,
-          }));
+            value: item.deptId
+          }))
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
+          console.error('获取本方公司列表失败:', error)
           // 备用模拟数据
-          this.companyOptions = [];
-        });
+          this.companyOptions = []
+        })
     },
     /** 获取客户选项 */
     getClientOptions() {
@@ -288,15 +331,15 @@ export default {
           if (response.code === 200) {
             this.clientOptions = response.rows.map((item) => ({
               label: item.customerName,
-              value: item.id,
-            }));
+              value: item.id
+            }))
           }
         })
         .catch((error) => {
-          console.error("获取客户列表失败:", error);
+          console.error('获取客户列表失败:', error)
           // 备用模拟数据
-          this.clientOptions = [];
-        });
+          this.clientOptions = []
+        })
     },
     /** 获取项目选项 */
     getProjectOptions() {
@@ -304,16 +347,16 @@ export default {
         .then((response) => {
           this.projectOptions = response.rows.map((item) => ({
             label: item.projectName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取项目列表失败:", error);
+          console.error('获取项目列表失败:', error)
           // 备用模拟数据
-          this.projectOptions = [];
-        });
-    },
-  },
-};
+          this.projectOptions = []
+        })
+    }
+  }
+}
 </script>
 <style scoped></style>

@@ -8,3 +8,12 @@ export function listExpense(query) {
     params: query
   })
 }
+
+// 查询项目费用统计列表
+export function listExpenseAll(query) {
+  return request({
+    url: '/statistics/designFee/project/fee/statistics',
+    method: 'get',
+    params: query
+  })
+}

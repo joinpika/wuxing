@@ -28,6 +28,7 @@
         <el-select
           v-model="queryParams.salesperson"
           placeholder="请选择业务员"
+          filterable
           clearable
           style="width: 200px"
         >
@@ -43,6 +44,7 @@
         <el-select
           v-model="queryParams.company"
           placeholder="请选择公司"
+          filterable
           clearable
           style="width: 200px"
         >
@@ -61,11 +63,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -78,10 +81,9 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
-      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
+      <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
     <el-table :data="businessList" border show-summary style="width: 100%">
@@ -89,14 +91,12 @@
         align="center"
         prop="projectName"
         label="项目名称"
-        width="180"
       />
       <el-table-column align="center" prop="salesperson" label="业务员" />
       <el-table-column
         align="center"
         prop="ourCompany"
         label="公司"
-        width="160"
       />
       <el-table-column
         align="center"
@@ -107,31 +107,26 @@
         align="center"
         prop="preServiceFee"
         label="前期业务费"
-        width="130"
       />
       <el-table-column
         align="center"
         prop="preServiceFeePaid"
         label="前期业务费已付"
-        width="160"
       />
       <el-table-column
         align="center"
         prop="postServiceFee"
         label="后期业务费"
-        width="130"
       />
       <el-table-column
         align="center"
         prop="postServiceFeePaid"
         label="后期业务费已付"
-        width="160"
       />
       <el-table-column
         align="center"
         prop="postServiceFeeUnpaid"
         label="后期业务费未付"
-        width="180"
         fixed="right"
       />
     </el-table>
@@ -140,20 +135,20 @@
 
 <script>
 // import { listBusinessExpen } from '@/api/statistics/businessExpen'
-import { listProjectAll, listOurCompanyAll } from "@/api/bus/index.js";
-import { listUser } from "@/api/system/user.js";
+import { listProjectAll, listOurCompanyAll } from '@/api/bus/index.js'
+import { listUser } from '@/api/system/user.js'
 export default {
   // 业务费统计
-  name: "BusinessExpenseStats",
+  name: 'BusinessExpenseStats',
   data() {
     return {
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        businessList: "",
-        projectName: "",
-        company: "",
+        businessList: '',
+        projectName: '',
+        company: ''
       },
       // 日期范围
       dateRange: [],
@@ -166,24 +161,24 @@ export default {
       // 客户结算开票表格数据
       businessList: [
         {
-          projectName: "杭州湾跨海大桥项目",
-          salesperson: "张明",
-          ourCompany: "华东贸易有限公司",
+          projectName: '杭州湾跨海大桥项目',
+          salesperson: '张明',
+          ourCompany: '华东贸易有限公司',
           settlementWeight: 1250.5,
           preServiceFee: 50000.0,
           preServiceFeePaid: 50000.0,
           postServiceFee: 30000.0,
           postServiceFeePaid: 20000.0,
-          postServiceFeeUnpaid: 10000.0,
-        },
-      ],
-    };
+          postServiceFeeUnpaid: 10000.0
+        }
+      ]
+    }
   },
   created() {
     // this.getList()
-    this.getProjectOptions();
-    this.getSalespersonOptions();
-    this.getCompanyOptions();
+    this.getProjectOptions()
+    this.getSalespersonOptions()
+    this.getCompanyOptions()
   },
   mounted() {},
   methods: {
@@ -198,23 +193,23 @@ export default {
     // },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "system/post/export",
+        'system/post/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     /** 获取项目选项 */
     getProjectOptions() {
@@ -222,63 +217,63 @@ export default {
         .then((response) => {
           this.projectOptions = response.rows.map((item) => ({
             label: item.projectName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取项目列表失败:", error);
+          console.error('获取项目列表失败:', error)
           // 备用模拟数据
-          this.projectOptions = [];
-        });
+          this.projectOptions = []
+        })
     },
 
     /** 获取业务员选项 */
     getSalespersonOptions() {
-      this.loading = true;
+      this.loading = true
       listUser({
         pageNum: 1,
-        pageSize: 1000,
+        pageSize: 1000
       })
         .then((response) => {
           if (response.code === 200) {
             this.salespersonOptions = response.rows.map((user) => ({
               userId: user.userId,
-              nickName: user.nickName,
-            }));
+              nickName: user.nickName
+            }))
           }
-          this.loading = false;
+          this.loading = false
         })
         .catch((error) => {
-          console.error("获取用户列表失败:", error);
-          this.loading = false;
+          console.error('获取用户列表失败:', error)
+          this.loading = false
           // 模拟数据，用于测试
           this.salespersonOptions = [
-            { userId: 1, nickName: "张三" },
-            { userId: 2, nickName: "李四" },
-            { userId: 3, nickName: "王五" },
-            { userId: 4, nickName: "赵六" },
-          ];
-        });
+            { userId: 1, nickName: '张三' },
+            { userId: 2, nickName: '李四' },
+            { userId: 3, nickName: '王五' },
+            { userId: 4, nickName: '赵六' }
+          ]
+        })
     },
 
     /** 获取公司选项 */
     getCompanyOptions() {
-      this.loading = true;
+      this.loading = true
       listOurCompanyAll()
         .then((response) => {
           if (response.code === 200) {
-            this.companyOptions = response.data;
+            this.companyOptions = response.data
           }
-          this.loading = false;
+          this.loading = false
         })
         .catch((error) => {
-          console.error("获取公司列表失败:", error);
-          this.loading = false;
+          console.error('获取公司列表失败:', error)
+          this.loading = false
           // 模拟数据，用于测试
-          this.companyOptions = [];
-        });
-    },
-  },
-};
+          this.companyOptions = []
+        })
+    }
+  }
+}
 </script>
 <style scoped></style>
