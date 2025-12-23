@@ -107,62 +107,62 @@
       />
       <el-table-column
         align="center"
-        prop="expenseApplyDate"
+        prop="feeDate"
         label="费用申请日期"
         width="120"
       />
       <el-table-column
         align="center"
-        prop="publicRelationsFee"
+        prop="prFee"
         label="公关费"
       />
       <el-table-column align="center" prop="expertFee" label="专家费" />
       <el-table-column
         align="center"
-        prop="drawingModificationFee"
+        prop="drawingModFee"
         label="改图费"
       />
       <el-table-column align="center" prop="meetingFee" label="会议费" />
-      <el-table-column align="center" prop="inspectionFee" label="检测费" />
-      <el-table-column align="center" prop="otherPayment" label="付款-其他" />
+      <el-table-column align="center" prop="testingFee" label="检测费" />
+      <el-table-column align="center" prop="otherFeeTotal" label="付款-其他" />
       <el-table-column
         align="center"
-        prop="paidBusinessFee"
+        prop="businessFeePaid"
         label="已付业务费"
         width="130"
       />
       <el-table-column
         align="center"
-        prop="paidDesignFee"
+        prop="designFeePaid"
         label="已付设计费"
         width="130"
       />
       <el-table-column
         align="center"
-        prop="paidCommission"
+        prop="commissionPaid"
         label="已付佣金"
         width="130"
       />
       <el-table-column
         align="center"
-        prop="paidOtherFees"
+        prop="otherFeePaid"
         label="已付其他费用"
         width="130"
       />
       <el-table-column
         align="center"
-        prop="totalProjectPayment"
+        prop="totalPayment"
         label="项目付款费用合计"
         fixed="right"
         width="130"
       />
     </el-table>
-    <pagination
+    <!-- <pagination
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
-    />
+    /> -->
   </div>
 </template>
 
@@ -250,10 +250,28 @@ export default {
       }
       console.log('params', params)
       listExpenseAll(params).then(response => {
-        console.log('response', response)
-        this.expenseList = response.data
-        this.total = response.total
+        const flatList = [] // el-table 的数据
+        const spanArr = [] // 每个项目占几行
+        Object.keys(response.data).forEach(id => {
+          console.log('id', id)
+          const rows = Array.isArray(response.data[id]) ? response.data[id] : [response.data[id]] // 兼容单条
+          if (!rows.length) return
+          flatList.push(...rows)
+          spanArr.push(rows.length) // 这个项目要合并多少行
+        })
+        console.log('flatList', flatList)
+        /* 2. 一次性赋值 */
+        this.expenseList = flatList // 给 table 用
+        this.spanArr = spanArr // 给 span-method 用
         this.loading = false
+
+        // this.receiptList = flatData
+        // this.total = response.data.total
+
+        // console.log('response', response)
+        // this.expenseList = response.data
+        // this.total = response.total
+        // this.loading = false
       })
     },
     //  getList() {

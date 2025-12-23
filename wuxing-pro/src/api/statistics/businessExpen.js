@@ -8,3 +8,11 @@ export function listBusinessExpen(query) {
     params: query
   })
 }
+
+export function listBusinessExpenAll(query) {
+  return request({
+    url: '/bus/BusSalesmanTrackingMonthly/stats',
+    method: 'get',
+    params: query
+  })
+}

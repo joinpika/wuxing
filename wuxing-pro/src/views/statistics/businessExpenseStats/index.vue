@@ -8,9 +8,9 @@
       size="small"
       label-width="68px"
     >
-      <el-form-item label="项目名称" prop="projectName">
+      <el-form-item label="项目名称" prop="projectId">
         <el-select
-          v-model="queryParams.projectName"
+          v-model="queryParams.projectId"
           placeholder="请选择项目名称"
           clearable
           filterable
@@ -24,9 +24,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="业务员" prop="salesperson">
+      <el-form-item label="业务员" prop="salesmanId">
         <el-select
-          v-model="queryParams.salesperson"
+          v-model="queryParams.salesmanId"
           placeholder="请选择业务员"
           filterable
           clearable
@@ -40,9 +40,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="公司" prop="company">
+      <el-form-item label="公司" prop="deptId">
         <el-select
-          v-model="queryParams.company"
+          v-model="queryParams.deptId"
           placeholder="请选择公司"
           filterable
           clearable
@@ -92,49 +92,60 @@
         prop="projectName"
         label="项目名称"
       />
-      <el-table-column align="center" prop="salesperson" label="业务员" />
+      <el-table-column align="center" prop="salesmanName" label="业务员" />
       <el-table-column
         align="center"
-        prop="ourCompany"
+        prop="deptName"
         label="公司"
       />
       <el-table-column
         align="center"
-        prop="settlementWeight"
+        prop="settleWeight"
         label="结算重量"
       />
       <el-table-column
         align="center"
-        prop="preServiceFee"
+        prop="earlyBusinessFee"
         label="前期业务费"
       />
       <el-table-column
         align="center"
-        prop="preServiceFeePaid"
+        prop="earlyBusinessFeePaid"
         label="前期业务费已付"
       />
       <el-table-column
         align="center"
-        prop="postServiceFee"
+        prop="earlyBusinessFeeUnpaid"
+        label="前期业务费未付"
+      />
+      <el-table-column
+        align="center"
+        prop="lateBusinessFee"
         label="后期业务费"
       />
       <el-table-column
         align="center"
-        prop="postServiceFeePaid"
+        prop="lateBusinessFeePaid"
         label="后期业务费已付"
       />
       <el-table-column
         align="center"
-        prop="postServiceFeeUnpaid"
+        prop="lateBusinessFeeUnpaid"
         label="后期业务费未付"
         fixed="right"
       />
     </el-table>
+    <pagination
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
 <script>
-import { listBusinessExpen } from '@/api/statistics/businessExpen'
+import { listBusinessExpen, listBusinessExpenAll } from '@/api/statistics/businessExpen'
 import { listProjectAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listUser } from '@/api/system/user.js'
 export default {
@@ -142,13 +153,14 @@ export default {
   name: 'BusinessExpenseStats',
   data() {
     return {
+      total: 0,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        businessList: '',
-        projectName: '',
-        company: ''
+        deptId: '',
+        salesmanId: '',
+        projectId: ''
       },
       // 日期范围
       dateRange: [],
@@ -185,8 +197,9 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true
-      listBusinessExpen(this.queryParams).then(response => {
-        this.ledgerList = response.rows
+      listBusinessExpenAll(this.queryParams).then(response => {
+        console.log('response', response)
+        this.businessList = response.data
         this.total = response.total
         this.loading = false
       })

@@ -3,14 +3,25 @@
     <el-form v-show="showSearch" ref="queryForm" :model="queryParams" :inline="true" label-width="68px">
       <el-form-item label="名称" prop="procDefName">
         <el-input
-          v-model="queryParams.procDefName"
+          v-model="queryParams.name"
           placeholder="请输入名称"
           clearable
           size="small"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="开始时间" prop="createTime">
+      <el-form-item label="开始时间">
+        <el-date-picker
+          v-model="dateRange"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        />
+      </el-form-item>
+      <!-- <el-form-item label="开始时间" prop="createTime">
         <el-date-picker
           v-model="queryParams.createTime"
           clearable
@@ -19,7 +30,7 @@
           value-format="yyyy-MM-dd"
           placeholder="选择时间"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -184,7 +195,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        procDefName: null,
+        name: null,
         category: null,
         key: null,
         tenantId: null,
@@ -194,6 +205,7 @@ export default {
         parentDeploymentId: null,
         engineVersion: null
       },
+      dateRange: [],
       // 查询参数
       queryProcessParams: {
         pageNum: 1,
@@ -222,7 +234,12 @@ export default {
     /** 查询流程定义列表 */
     getList() {
       this.loading = true
-      myProcessList(this.queryParams).then(response => {
+      const params = {
+        ...this.queryParams,
+        startTime: this.dateRange[0],
+        endTime: this.dateRange[1]
+      }
+      myProcessList(params).then(response => {
         this.myProcessList = response.data.records
         this.total = response.data.total
         this.loading = false
@@ -256,6 +273,7 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
+      this.dateRange = []
       this.resetForm('queryForm')
       this.handleQuery()
     },
