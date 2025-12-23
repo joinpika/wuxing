@@ -190,6 +190,12 @@
         fixed="right"
       />
     </el-table>
+    <pagination
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
@@ -202,6 +208,8 @@ export default {
   name: 'SettlementDetails',
   data() {
     return {
+      // 分页总数
+      total: 0,
       // 查询参数
       queryParams: {
         pageNum: 1,

@@ -36,7 +36,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="客户名称" prop="customerName">
+      <!-- <el-form-item label="客户名称" prop="customerName">
         <el-select
           v-model="queryParams.customerName"
           placeholder="请选择客户名称"
@@ -67,7 +67,7 @@
             :value="item.productType"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
 
       <el-form-item>
         <el-button
@@ -256,6 +256,43 @@ export default {
         this.loading = false
       })
     },
+    //  getList() {
+    //   this.loading = true
+    //   // 处理日期范围参数
+    //   const params = {
+    //     ...this.queryParams,
+    //     beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : '',
+    //     endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : ''
+    //   }
+    //   listCustomerReceiptStats(params).then((response) => {
+    //     if (response.code === 200) {
+    //       // 处理分组数据，将groupByDept转换为扁平数组
+    //       const flatData = []
+    //       this.spanArr = [] // 存储合并信息
+
+    //       // 遍历groupByDept对象
+    //       Object.keys(response.data.groupByDept).forEach((deptId) => {
+    //         const deptData = response.data.groupByDept[deptId]
+    //         if (deptData && deptData.length > 0) {
+    //           // 添加部门数据
+    //           flatData.push(...deptData)
+    //           // 记录每个部门的行数，用于合并单元格
+    //           this.spanArr.push(deptData.length)
+    //         }
+    //       })
+
+    //       // 添加总计行
+    //       // if (response.data.total) {
+    //       //   flatData.push(response.data.total);
+    //       //   this.spanArr.push(1); // 总计行不合并
+    //       // }
+
+    //       this.receiptList = flatData
+    //       this.total = response.data.total
+    //     }
+    //     this.loading = false
+    //   })
+    // },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1

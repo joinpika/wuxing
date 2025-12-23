@@ -30,11 +30,12 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        >搜索</el-button>
+        <el-button
+          icon="el-icon-refresh"
+          size="mini"
+          @click="resetQuery"
+        >重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 导出区域 -->
@@ -47,8 +48,7 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          >导出</el-button
-        >
+        >导出</el-button>
       </el-col>
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
@@ -79,74 +79,82 @@
         fixed="right"
       />
     </el-table>
+    <pagination
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
 <script>
-import { listDesign } from "@/api/statistics/design";
-import { listProjectAll } from "@/api/bus/index.js";
+import { listDesign } from '@/api/statistics/design'
+import { listProjectAll } from '@/api/bus/index.js'
 export default {
   // 设计费统计
-  name: "DesignFeeStats",
+  name: 'DesignFeeStats',
   data() {
     return {
+      // 分页总数
+      total: 0,
       // 遮罩层
       loading: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        projectId: "",
+        projectId: ''
       },
       // 日期范围
       dateRange: [],
       // 设计表格数据
       ledgerList: [],
       // 项目名称选项
-      projectOptions: [],
-    };
+      projectOptions: []
+    }
   },
   created() {
-    this.getList();
-    this.getProjectOptions();
+    this.getList()
+    this.getProjectOptions()
   },
   mounted() {},
   methods: {
     /** 查询列表 */
     getList() {
-      this.loading = true;
-      console.log(this.queryParams, "this.queryParams");
+      this.loading = true
+      console.log(this.queryParams, 'this.queryParams')
 
       listDesign(this.queryParams).then((response) => {
-        this.ledgerList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+        this.ledgerList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      this.resetForm('queryForm')
       this.queryParams = {
         pageNum: 1,
         pageSize: 10,
-        projectId: "",
-      };
-      this.handleQuery();
+        projectId: ''
+      }
+      this.handleQuery()
     },
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        "system/post/export",
+        'system/post/export',
         {
-          ...this.queryParams,
+          ...this.queryParams
         },
         `post_${new Date().getTime()}.xlsx`
-      );
+      )
     },
     /** 获取项目名称选项 */
     getProjectOptions() {
@@ -154,20 +162,20 @@ export default {
         .then((response) => {
           this.projectOptions = response.rows.map((item) => ({
             label: item.projectName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         })
         .catch((error) => {
-          console.error("获取项目列表失败:", error);
+          console.error('获取项目列表失败:', error)
           // 备用模拟数据
           this.projectOptions = [
-            { label: "合肥政务项目", value: "1" },
-            { label: "XXX工程项目", value: "2" },
-            { label: "其他项目", value: "3" },
-          ];
-        });
-    },
-  },
-};
+            { label: '合肥政务项目', value: '1' },
+            { label: 'XXX工程项目', value: '2' },
+            { label: '其他项目', value: '3' }
+          ]
+        })
+    }
+  }
+}
 </script>
 <style scoped></style>

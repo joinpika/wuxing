@@ -73,6 +73,12 @@
         fixed="right"
       />
     </el-table>
+    <pagination
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
@@ -84,6 +90,7 @@ export default {
   name: 'SupplierPaymentStats',
   data() {
     return {
+      total: 0,
       // 遮罩层
       loading: false,
       // 查询参数

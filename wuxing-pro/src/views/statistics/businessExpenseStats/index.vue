@@ -134,7 +134,7 @@
 </template>
 
 <script>
-// import { listBusinessExpen } from '@/api/statistics/businessExpen'
+import { listBusinessExpen } from '@/api/statistics/businessExpen'
 import { listProjectAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listUser } from '@/api/system/user.js'
 export default {
@@ -175,7 +175,7 @@ export default {
     }
   },
   created() {
-    // this.getList()
+    this.getList()
     this.getProjectOptions()
     this.getSalespersonOptions()
     this.getCompanyOptions()
@@ -183,14 +183,14 @@ export default {
   mounted() {},
   methods: {
     /** 查询列表 */
-    // getList() {
-    //   this.loading = true
-    //   listBusinessExpen(this.queryParams).then(response => {
-    //     this.ledgerList = response.rows
-    //     this.total = response.total
-    //     this.loading = false
-    //   })
-    // },
+    getList() {
+      this.loading = true
+      listBusinessExpen(this.queryParams).then(response => {
+        this.ledgerList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1
