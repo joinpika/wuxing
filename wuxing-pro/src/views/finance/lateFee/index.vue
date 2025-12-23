@@ -180,43 +180,43 @@
 
         <!-- 客户信息提示区域 -->
         <!-- v-if="form.companyId" -->
-        <div style="display: flex; justify-content: right; width: 90%">
+        <div style="display: flex; justify-content: right; width: 90%" v-if="isType === 'check'">
           <div class="customer-info-panel">
             <div class="info-row">
               <span class="info-label">已下单未发货：</span>
-              <span class="info-value">{{ customerInfo.orderedNotShipped || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.orderNoDeliveryAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">已发货未结算：</span>
-              <span class="info-value">{{ customerInfo.shippedNotSettled || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.deliveryNoSettledAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">已结算：</span>
-              <span class="info-value">{{ customerInfo.settled || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.settledAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">账期：</span>
-              <span class="info-value">{{ customerInfo.accountPeriod || "0" }}天</span>
+              <span class="info-value">{{ infoStatic.accountPeriod || "0" }}天</span>
             </div>
             <div class="info-row">
               <span class="info-label">已开票：</span>
-              <span class="info-value">{{ customerInfo.invoiced || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.invoicedAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">未开票：</span>
-              <span class="info-value">{{ customerInfo.notInvoiced || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.unInvoicedAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">已收款：</span>
-              <span class="info-value">{{ customerInfo.received || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.receivedAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">应收款：</span>
-              <span class="info-value">{{ customerInfo.receivable || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.shouldReceiveAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">额度：</span>
-              <span class="info-value">{{ customerInfo.creditLimit || "0.00" }}元</span>
+              <span class="info-value">{{ infoStatic.financingLimit || "0.00" }}元</span>
             </div>
           </div>
         </div>
@@ -307,6 +307,7 @@
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerFeeDetail, addCustomerLateFee, listCustomerLateFee, approvalLateFee } from '@/api/bus/customerLateFee.js'
+import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 export default {
   name: 'LateFee',
   components: {
@@ -350,7 +351,6 @@ export default {
       // 表单参数
       form: {},
       // 客户信息
-      customerInfo: {},
       // 文件列表
       fileList: [],
       // 表单校验
@@ -384,7 +384,8 @@ export default {
       detailIds: [],
       isType: '',
       isRowData: {},
-      direction: 'rtl'
+      direction: 'rtl',
+      infoStatic: {}
     }
   },
   created() {
@@ -472,8 +473,17 @@ export default {
         this.getLatefeeDetail() // 滞纳金明细
         // console.log(this.form, '========查看')
         this.title = '查看'
+        this.getDetailInfo(row.companyId)
       }
       this.dialogVisible = true
+    },
+    getDetailInfo(id) {
+      getCustomerFinanceStatus(id).then(res => {
+        console.log(res, '========查看信息')
+        if (res.code === 200) {
+          this.infoStatic = res.data || {}
+        }
+      })
     },
     onChange($event) {
       console.log($event, '========客户变化')
@@ -516,32 +526,6 @@ export default {
       // 模拟下载附件
       this.$message.success(`下载文件: ${fileName}`)
     },
-    /** 客户选择变化 */
-    handleCustomerChange(customerName) {
-      if (customerName) {
-        // 模拟根据客户名称获取客户信息
-        this.getCustomerInfo(customerName)
-      } else {
-        this.customerInfo = {}
-      }
-    },
-    /** 获取客户信息 */
-    getCustomerInfo(customerName) {
-      // 模拟API调用，实际项目中需要调用真实接口
-      setTimeout(() => {
-        this.customerInfo = {
-          orderedNotShipped: '2,000.00',
-          shippedNotSettled: '2,000.00',
-          settled: '2,000.00',
-          accountPeriod: '30',
-          invoiced: '1,000.00',
-          notInvoiced: '1,000.00',
-          received: '3,020,900.00',
-          receivable: '830,100.00',
-          creditLimit: '30,000.00'
-        }
-      }, 300)
-    },
     /** 表单重置 */
     reset() {
       this.form = {
@@ -551,7 +535,7 @@ export default {
         remark: null,
         otherDeduction: null
       }
-      this.customerInfo = {}
+      this.infoStatic = {}
       this.fileList = []
       this.lateFeeDetails = []
       this.detailIds = []

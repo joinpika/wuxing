@@ -71,10 +71,10 @@ export function addPaymentAdd(data) {
 }
 
 // 批量发起采购付款申请
-export function addBatchPushPayment(data) {
+export function addBatchPushPayment(purchasePaymentId, query) {
   return request({
-    url: '/processer/purchasePayment/batch',
-    method: 'post',
-    data: data
+    url: '/processer/purchasePayment/batch/' + purchasePaymentId,
+    method: 'get',
+    params: query
   })
 }

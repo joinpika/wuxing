@@ -396,7 +396,7 @@ export default {
         // this.$message.success('下推付款申请成功')
         this.$emit('aggree', this.detailData.id)
         if (res.data && res.data.length > 0) {
-           this.getReview(res.data)
+           this.getReview(res.data.join(','))
         }
         // 成功后可选择关闭标签页或刷新
         // this.$tab.closeOpenPage({ path: '/purchase/apply' })
@@ -405,11 +405,11 @@ export default {
         this.$message.error('下推付款申请失败：' + (error.msg || error.message))
       }
     },
-    getReview(ids) {
-      let params = {
-        purchasePaymentIds: ids
-      }
-      addBatchPushPayment(params).then(res => {
+    getReview(data) {
+      // let params = {
+      //   purchasePaymentId: data
+      // }
+      addBatchPushPayment(data, {}).then(res => {
         if (res.code == 200) {
           this.$message.success('已进入审批流程!')
         }

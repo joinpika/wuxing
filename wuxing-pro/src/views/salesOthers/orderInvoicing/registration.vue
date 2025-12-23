@@ -49,7 +49,7 @@
             应收款：<span class="num-color">{{ infoStatic.shouldReceiveAmount || 0 }}元</span>
           </el-col>
           <el-col :span="6">
-            已开票：2200元
+            已开票：<span class="num-color">{{ infoStatic.invoicedAmount || 0 }}元</span>
           </el-col>
         </el-row>
         <el-row>

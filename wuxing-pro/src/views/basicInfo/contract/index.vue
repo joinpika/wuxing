@@ -22,7 +22,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="templateName" label="模板名称" align="center" />
+        <el-table-column prop="templateName" label="模板名称" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="category" label="分类" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.category === 1">合同模板</span>
@@ -35,9 +35,9 @@
             <span v-else-if="scope.row.templateType === 2">专属</span>
           </template>
         </el-table-column>
-        <el-table-column prop="exclusiveClientName" label="专属客户" align="center" />
+        <el-table-column prop="exclusiveClientName" label="专属客户" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="190"/>
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
