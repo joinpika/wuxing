@@ -378,7 +378,7 @@ export default {
         warehousingNo: [
           { required: true, message: '请输入采购入库编号', trigger: 'blur' }
         ],
-        ourCompany: [
+        deptId: [
           { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         supplierName: [

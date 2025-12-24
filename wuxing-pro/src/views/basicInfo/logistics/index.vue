@@ -122,7 +122,7 @@
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="40%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" label-width="110px" :rules="formRules" style="padding:0 30px">
+      <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules" style="padding:0 30px">
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="物流公司" prop="logisticsCompany">
@@ -147,7 +147,7 @@
           </el-col>
 
           <el-col :span="24">
-            <el-form-item label="运费结算路线：">
+            <el-form-item label="运费结算路线：" prop="settlementRoute">
               <el-cascader
                 :key="cascaderKey"
                 ref="cascader"
@@ -235,14 +235,13 @@ export default {
         destinationFullAddress: '',
         destinationDistrict: '',
         freightUnitPrice: '',
-        destinationProvince: '',
         destinationCity: '',
         remarks: ''
         // createdBy: ''
       },
       formRules: {
         logisticsCompany: [
-          { required: true, message: '请选择物流公司', trigger: 'change' }
+          { required: true, message: '请输入物流公司', trigger: 'change' }
         ],
         steelMillId: [
           { required: true, message: '请选择钢厂', trigger: 'change' }
@@ -250,8 +249,8 @@ export default {
         warehouseId: [
           { required: true, message: '请选择仓库', trigger: 'change' }
         ],
-        destinationProvince: [
-          { required: true, message: '请输入目的地省份', trigger: 'blur' }
+        settlementRoute: [
+          { required: true, message: '请选择运费结算路线', trigger: 'blur' }
         ],
         destinationCity: [
           { required: true, message: '请输入目的地城市', trigger: 'blur' }
@@ -550,7 +549,6 @@ export default {
         destinationFullAddress: '',
         destinationDistrict: '',
         freightUnitPrice: '',
-        destinationProvince: '',
         destinationCity: '',
         remarks: ''
         // createdBy: ''
@@ -637,7 +635,6 @@ export default {
         // destinationFullAddress: this.formData.destinationFullAddress,
         // destinationDistrict: this.formData.destinationDistrict,
         freightUnitPrice: Number(this.formData.freightUnitPrice) || null,
-        // destinationProvince: this.formData.destinationProvince,
         // destinationCity: this.formData.destinationCity,
         remarks: this.formData.remarks
       }
