@@ -135,7 +135,7 @@
                   <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="发起人" align="center" prop="createBy" />
+              <el-table-column label="发起人" align="center" prop="createByName" />
               <el-table-column
                 label="发起时间"
                 align="center"

@@ -89,7 +89,7 @@
                     :before-upload="beforeUpload"
                     :auto-upload="true"
                     :show-file-list="false"
-                    :http-request="upLoadExcel"
+                    :http-request="(param)=>upLoadExcel(param,'inAdd')"
                     class="inline-block"
                     :file-list="fileList"
                     :headers="headersObj"
@@ -217,14 +217,26 @@
                   >导出</el-button>
                 </el-col>
                 <el-col :span="1.5">
-                  <el-button
-                    v-hasPermi="['system:user:import']"
-                    type="info"
-                    plain
-                    icon="el-icon-refresh"
-                    @click="updateKc"
-                  >库存更新</el-button>
-                </el-col>
+                  <el-upload
+                    v-loading="uploadLoading"
+                    action="none"
+                    :before-upload="beforeUpload"
+                    :auto-upload="true"
+                    :show-file-list="false"
+                    :http-request="(param)=>upLoadExcel(param,'update')"
+                    class="inline-block"
+                    :file-list="fileList"
+                    :headers="headersObj"
+                    accept=".xlsx,.xls"
+                  >
+                    <el-button
+                      v-hasPermi="['system:user:import']"
+                      class="form-btn-plus"
+                      type="info"
+                      plain
+                      icon="el-icon-upload"
+                    >库存更新</el-button>
+                  </el-upload></el-col>
               </el-row>
             </div>
             <!-- 表格区域 -->
@@ -368,7 +380,7 @@
 import { getToken } from '@/utils/auth'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
-import { importBusWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
+import { importBusWarehouseSnapshot, importStock } from '@/api/bus/warehouseSnapshot.js'
 import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStatistics } from '@/api/bus/warehouseSnapshot.js'
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
 import { listProductType } from '@/api/bus/product.js'
@@ -516,13 +528,19 @@ export default {
     // this.getSteelStatistics()
   },
   methods: {
-    upLoadExcel(file) {
+    upLoadExcel(file, type) {
       console.log('upLoadExcel 方法被调用', file)
+      console.log('type 方法被调用', type)
       const that = this
       const formData = new FormData()
+      let uploadPromise
       formData.append('file', file.file)
       if (file.file) {
-        const uploadPromise = importBusWarehouseSnapshot(formData)
+        if (type === 'inAdd') {
+          uploadPromise = importBusWarehouseSnapshot(formData)
+        } else if (type === 'update') {
+          uploadPromise = importStock(formData)
+        }
         const timeoutPromise = new Promise(
           (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
         )
@@ -530,6 +548,7 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
+              this.getSteelList()
               this.$message.success('导入数据成功！')
 
               // 导入成功后将返回的数据导出到Excel

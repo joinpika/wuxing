@@ -238,7 +238,7 @@
               @click="handleView(scope.row)"
             >查看明细</el-button>
             <el-button
-              v-if="scope.row.auditStatus === 2"
+              v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
               v-hasPermi="['procurement:apply:push']"
               size="mini"
               type="text"

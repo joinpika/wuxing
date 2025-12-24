@@ -834,7 +834,7 @@ export default {
     this.getRegion()
   },
   mounted() {
-    console.log('this.addedItems :>> ', this.addedItems)
+    // console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
     calcCostTotal(row) {
@@ -1075,10 +1075,8 @@ export default {
         projectId: projectId
       }
       listCustomerShippingRequirement(param).then(res => {
-        console.log('发货要求res', res)
         if (res.code === 200) {
           this.searchForm.deliveryRequirements = res.rows.length > 0 ? res.rows[0].shippingRequirements : ''
-          console.log('发货要求', this.deliveryRequirements)
         } else {
           this.searchForm.deliveryRequirements = ''
         }

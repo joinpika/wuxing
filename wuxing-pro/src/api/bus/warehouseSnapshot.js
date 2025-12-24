@@ -71,3 +71,14 @@ export function importBusWarehouseSnapshot(data) {
     headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
   })
 }
+
+// 钢厂库存导入
+export function importStock(data) {
+  return request({
+    url: '/bus/stock/import',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}
+
