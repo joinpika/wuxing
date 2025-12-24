@@ -141,7 +141,7 @@
           </el-col>
           <el-col :span="6">
             <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractNo
-              }}</span>
+            }}</span>
           </el-col>
           <el-col :span="6">
             <span class="form-gray">备注:</span>{{ detailData.orderNotes }}
@@ -426,9 +426,14 @@
           </el-table>
           <div class="text-right mt-10">
             <!-- 1234 -->
-            <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="totalContract"
-              :page-size.sync="searchFormContract.pageSize" :current-page.sync="searchFormContract.pageNum"
-              @size-change="handleSizeChangeContract" @current-change="handleCurrentChangeContract" />
+            <el-pagination
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="totalContract"
+              :page-size.sync="searchFormContract.pageSize"
+              :current-page.sync="searchFormContract.pageNum"
+              @size-change="handleSizeChangeContract"
+              @current-change="handleCurrentChangeContract"
+            />
           </div>
         </el-tab-pane>
         <el-tab-pane label="发货记录" name="third">
@@ -514,7 +519,7 @@
             <div class="top-bar">
               <span class="rule-txt">客户计息规则：{{ interestRuleText(interest.interestRuleType) }}计息，利率 {{
                 interest.interestRuleType
-                }}%</span>
+              }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -654,14 +659,24 @@
 
     <!-- 新增合同 -->
     <el-dialog title="新增合同" :visible.sync="drawer" :before-close="handleCloseDrawer" width="500px">
-      <el-form ref="dialogFormContacRef" :inline="true" :model="dialogFormContact" label-width="120px"
-        label-position="left" :rules="dialogFormContactRules">
+      <el-form
+        ref="dialogFormContacRef"
+        :inline="true"
+        :model="dialogFormContact"
+        label-width="120px"
+        label-position="left"
+        :rules="dialogFormContactRules"
+      >
         <el-form-item label="合同编号：" prop="contractNo">
           <el-input v-model="dialogFormContact.contractNo" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="有效截止日期：" prop="effectiveDate">
-          <el-date-picker v-model="dialogFormContact.effectiveDate" type="date" value-format="yyyy-MM-dd"
-            placeholder="请选择日期" />
+          <el-date-picker
+            v-model="dialogFormContact.effectiveDate"
+            type="date"
+            value-format="yyyy-MM-dd"
+            placeholder="请选择日期"
+          />
         </el-form-item>
         <el-form-item label="合同附件：" prop="fileContract">
           <single-upload v-model="dialogFormContact.fileContract" />
@@ -721,8 +736,12 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
-            @keyup.enter.native="handleSearch" />
+          <el-input
+            v-model="projectForm.projectName"
+            class="form-input"
+            placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch"
+          />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
@@ -733,9 +752,14 @@
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
-          :page-size.sync="projectForm.pageSize" :current-page.sync="projectForm.pageNum"
-          @size-change="handleSizeChangePro" @current-change="handleCurrentChangePro" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="projectTotal"
+          :page-size.sync="projectForm.pageSize"
+          :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChangePro"
+          @current-change="handleCurrentChangePro"
+        />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
@@ -749,8 +773,13 @@
       <div class="section">
         <div class="section-title">基础合同模板</div>
         <div class="picAll">
-          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
-            @mouseleave="item.hover = false">
+          <div
+            v-for="item in templateList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -773,8 +802,13 @@
       <div class="section">
         <div class="section-title">特定合同模板</div>
         <div class="picAll">
-          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
-            @mouseleave="item.hover = false">
+          <div
+            v-for="item in specialList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -821,6 +855,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
   components: {
@@ -923,17 +958,13 @@ export default {
   },
   methods: {
     handlePreview(row) {
-      console.log('预览', row)
-      const filePath = row.filePath || ''
-      if (!filePath) {
-        this.$message.warning('该模板没有文件路径')
-        return
-      }
-      // generateContractPDF(row.id, row.orderId).then(res => {
-      generateContract(row.id, row.orderId).then(res => {
+      console.log(row.templateType, '=====预览=====', row)
+      generateContractPDF(row.id, row.orderId).then(res => {
+        console.log('res2========预览==', res)
         if (res.code === 200) {
           const url = res.msg
-          window.open(url, '_blank')
+          // 使用kkfileview预览文件
+          previewFileWithKKFileView(url)
         }
       })
     },
