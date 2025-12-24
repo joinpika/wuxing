@@ -98,18 +98,18 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="expenseList" border show-summary style="width: 100%">
+    <el-table :data="expenseList" border show-summary :span-method="objectSpanMethod" style="width: 100%">
       <el-table-column
         align="center"
         prop="projectName"
         label="项目名称"
-        width="180"
+        width="230"
       />
       <el-table-column
         align="center"
         prop="feeDate"
         label="费用申请日期"
-        width="120"
+        width="160"
       />
       <el-table-column
         align="center"
@@ -129,25 +129,21 @@
         align="center"
         prop="businessFeePaid"
         label="已付业务费"
-        width="130"
       />
       <el-table-column
         align="center"
         prop="designFeePaid"
         label="已付设计费"
-        width="130"
       />
       <el-table-column
         align="center"
         prop="commissionPaid"
         label="已付佣金"
-        width="130"
       />
       <el-table-column
         align="center"
         prop="otherFeePaid"
         label="已付其他费用"
-        width="130"
       />
       <el-table-column
         align="center"
@@ -210,7 +206,11 @@ export default {
           paidOtherFees: 1200.0,
           totalProjectPayment: 50400.0
         }
-      ]
+      ],
+      // 合并单元格信息
+      spanArr: [], // 每个项目占几行
+      rowspanArr: [], // 每一行「占几行」
+      showRowArr: [] // 每一行「是否显示」
     }
   },
   created() {
@@ -240,6 +240,7 @@ export default {
       this.dateRange = [format(firstDay), format(lastDay)]
       console.log('this.dateRange', this.dateRange)
     },
+
     /** 查询列表 */
     getList() {
       this.loading = true
@@ -250,67 +251,48 @@ export default {
       }
       console.log('params', params)
       listExpenseAll(params).then(response => {
-        const flatList = [] // el-table 的数据
-        const spanArr = [] // 每个项目占几行
-        Object.keys(response.data).forEach(id => {
-          console.log('id', id)
-          const rows = Array.isArray(response.data[id]) ? response.data[id] : [response.data[id]] // 兼容单条
-          if (!rows.length) return
-          flatList.push(...rows)
-          spanArr.push(rows.length) // 这个项目要合并多少行
-        })
-        console.log('flatList', flatList)
-        /* 2. 一次性赋值 */
-        this.expenseList = flatList // 给 table 用
-        this.spanArr = spanArr // 给 span-method 用
-        this.loading = false
-
-        // this.receiptList = flatData
-        // this.total = response.data.total
-
-        // console.log('response', response)
-        // this.expenseList = response.data
-        // this.total = response.total
-        // this.loading = false
+        if (response.code === 200) {
+          const flatList = [] // el-table 的数据
+          const spanArr = [] // 每个项目占几行
+          Object.keys(response.data).forEach(id => {
+            const deptData = response.data[id]
+            const rows = Array.isArray(deptData) ? deptData : [deptData] // 兼容单条
+            if (!rows.length) return
+            flatList.push(...rows)
+            spanArr.push(rows.length) // 这个项目要合并多少行
+          })
+          const rowspanArr = [] // 第 i 行占几行
+          const showRowArr = []
+          let pos = 0
+          spanArr.forEach(len => {
+            rowspanArr[pos] = len // 组首行占 len 行
+            showRowArr[pos] = true // 组首行显示
+            for (let i = 1; i < len; i++) {
+              rowspanArr[pos + i] = 0 // 其余行不占
+              showRowArr[pos + i] = false
+            }
+            pos += len
+          })
+          /* 2. 一次性赋值 */
+          this.expenseList = flatList // 给 table 用
+          this.spanArr = spanArr
+          this.rowspanArr = rowspanArr
+          this.showRowArr = showRowArr
+          this.loading = false
+        }
       })
     },
-    //  getList() {
-    //   this.loading = true
-    //   // 处理日期范围参数
-    //   const params = {
-    //     ...this.queryParams,
-    //     beginTime: this.dateRange && this.dateRange[0] ? this.dateRange[0] : '',
-    //     endTime: this.dateRange && this.dateRange[1] ? this.dateRange[1] : ''
-    //   }
-    //   listCustomerReceiptStats(params).then((response) => {
-    //     if (response.code === 200) {
-    //       // 处理分组数据，将groupByDept转换为扁平数组
-    //       const flatData = []
-    //       this.spanArr = [] // 存储合并信息
 
-    //       // 遍历groupByDept对象
-    //       Object.keys(response.data.groupByDept).forEach((deptId) => {
-    //         const deptData = response.data.groupByDept[deptId]
-    //         if (deptData && deptData.length > 0) {
-    //           // 添加部门数据
-    //           flatData.push(...deptData)
-    //           // 记录每个部门的行数，用于合并单元格
-    //           this.spanArr.push(deptData.length)
-    //         }
-    //       })
+    objectSpanMethod({ rowIndex, columnIndex }) {
+      if (columnIndex === 0) { // 只合并第一列（项目名）
+        return {
+          rowspan: this.rowspanArr[rowIndex],
+          colspan: this.rowspanArr[rowIndex] > 0 ? 1 : 0
+        }
+      }
+      return { rowspan: 1, colspan: 1 }
+    },
 
-    //       // 添加总计行
-    //       // if (response.data.total) {
-    //       //   flatData.push(response.data.total);
-    //       //   this.spanArr.push(1); // 总计行不合并
-    //       // }
-
-    //       this.receiptList = flatData
-    //       this.total = response.data.total
-    //     }
-    //     this.loading = false
-    //   })
-    // },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1
