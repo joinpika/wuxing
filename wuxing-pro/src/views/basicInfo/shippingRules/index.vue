@@ -596,13 +596,6 @@ export default {
         return false
       }
       // })
-    },
-    handleCurrentChange(page) {
-      this.currentPage = page
-    },
-    handleSizeChange(size) {
-      this.pageSize = size
-      this.currentPage = 1
     }
   }
 }

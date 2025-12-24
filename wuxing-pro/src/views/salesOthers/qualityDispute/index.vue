@@ -68,15 +68,14 @@
           prop="projectName"
           label="项目名称"
           align="center"
-          width="200"
+          width="230"
           :show-overflow-tooltip="true"
         />
-        <el-table-column prop="customerName" label="客户名称" width="200" align="center" />
+        <el-table-column prop="customerName" label="客户名称" align="center" />
         <el-table-column
           prop="supplierName"
           label="供应商"
           align="center"
-          width="150"
           :show-overflow-tooltip="true"
         />
         <el-table-column
@@ -92,7 +91,7 @@
             <span v-if="scope.row.auditStatus === 3">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column prop="problemType" label="问题类型" align="center" width="150" :show-overflow-tooltip="true">
+        <el-table-column prop="problemType" label="问题类型" align="center" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="scope.row.problemType === '1'">母材问题</span>
             <span v-if="scope.row.problemType === '2'">机械连接件问题</span>
@@ -104,14 +103,12 @@
           prop="problemDesc"
           label="问题描述"
           align="center"
-          width="200"
           :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="siteContact"
           label="工地联系方式"
           align="center"
-          width="180"
           :show-overflow-tooltip="true"
         />
         <el-table-column prop="attachmentUrl" label="附件查看" width="130" align="center">
@@ -131,12 +128,12 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createByName" label="提交人" width="130" align="center" />
+        <el-table-column prop="createByName" label="提交人" align="center" />
         <el-table-column
           prop="createTime"
           label="提交时间"
           fixed="right"
-          width="180"
+          width="200"
           align="center"
         />
       </el-table>
