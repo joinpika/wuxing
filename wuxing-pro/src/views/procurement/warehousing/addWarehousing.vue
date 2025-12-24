@@ -39,7 +39,7 @@
                 style="width: 100%"
                 filterable
                 clearable
-                @change="handleSupplierChange"
+                @change="handleSupplierChange($event)"
               >
                 <el-option
                   v-for="item in supplierOptions"
@@ -847,12 +847,16 @@ export default {
       }
     },
     // 供应商改变
-    handleSupplierChange(value) {
-      this.getSupplierFinance(value)
-    },
-    // 查询供应商财务信息
-    getSupplierFinance(id) {
-      getSteelMillFinance(id).then(res => {
+    handleSupplierChange($event) {
+      if (!$event){
+        this.finaData = {
+          accountBalance: '0.00',
+          receivedInvoiceAmount: '0.00',
+          unReceivedInvoiceAmount: '0.00'
+        }
+        return
+      }
+      getSteelMillFinance($event).then(res => {
         if (res.code === 200) {
           this.finaData = res.data.total
         }

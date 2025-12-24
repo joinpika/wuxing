@@ -4,7 +4,7 @@
     <div class="con-form-detail">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="发货明细" name="first">
-          <delivery-details :id="queryId" />
+          <delivery-details :id="queryId" :delivery-no="queryPickNo"/>
         </el-tab-pane>
         <el-tab-pane label="提货记录" name="second">
           <delivery-records :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" />

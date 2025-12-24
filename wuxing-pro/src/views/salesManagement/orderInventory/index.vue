@@ -28,7 +28,7 @@
         </el-form-item>
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
-          <el-input v-model="searchForm.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
+          <el-input v-model="searchForm.projectName" placeholder="请选择项目" class="form-input" readonly clearable @focus="openProjectDialog" />
         </el-form-item>
         <el-form-item label="业务员：">
           <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input" clearable filterable>
@@ -573,8 +573,8 @@
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
-        <el-table-column prop="projectName" label="项目名称" align="center" />
-        <el-table-column prop="projectAlias" label="项目别称" align="center" />
+        <el-table-column prop="projectName" label="项目名称" align="center" width="180" :show-overflow-tooltip="true" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>

@@ -8,16 +8,16 @@
         <div class="mt-10 mb-10">
             <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
                 <el-table-column type="index" align="center" label="序号" width="60" />
-                <el-table-column prop="pickupOrderNo" align="center" label="提货单号" width="200" />
-                <el-table-column prop="pickupCompanyName" align="center" label="提货单位" width="150" />
-                <el-table-column prop="receiverAddress" align="center" label="收货单位" width="150" />
+                <el-table-column prop="pickupOrderNo" align="center" label="提货单号" width="200" :show-overflow-tooltip="true"/>
+                <el-table-column prop="pickupCompanyName" align="center" label="提货单位" width="150" :show-overflow-tooltip="true"/>
+                <el-table-column prop="receiverAddress" align="center" label="收货单位" width="150" :show-overflow-tooltip="true" />
                 <el-table-column prop="receiverAddress" align="center" label="地址" width="170" />
                 <el-table-column prop="receiverContact" align="center" label="联系人" width="150" />
-                <el-table-column prop="receiverPhone" align="center" label="联系电话" width="150" />
-                <el-table-column prop="pickQuantity" align="center" label="提货件数" width="100" />
+                <el-table-column prop="receiverPhone" align="center" label="联系电话" width="150" :show-overflow-tooltip="true"/>
+                <el-table-column prop="pickupQuantity" align="center" label="提货件数" width="100" />
                 <el-table-column prop="pickupWeight" align="center" label="提货重量/T" width="100" />
-                <el-table-column prop="pickupDate" align="center" label="提货时间" width="170" />
-                <el-table-column prop="estimatedArrivalDate" align="center" label="预计到货时间" width="170" />
+                <el-table-column prop="pickupDate" align="center" label="提货时间" width="180" />
+                <el-table-column prop="estimatedArrivalDate" align="center" label="预计到货时间" width="180" />
                 <el-table-column prop="createByName" align="center" label="提货人" width="120" />
                 <el-table-column align="center" fixed="right" label="操作" width="200">
                     <template slot-scope="scope">

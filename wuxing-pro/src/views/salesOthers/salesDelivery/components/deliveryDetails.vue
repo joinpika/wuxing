@@ -47,7 +47,7 @@
         </el-table-column>
         <el-table-column prop="length" align="center" label="米数" width="100" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="120" />
+        <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="150">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
@@ -73,7 +73,11 @@ export default {
     id: {
       type: Number,
       default: null
-    }
+    },
+    deliveryNo: {
+      type: String,
+      default: ''
+    },
   },
   data() {
     return {
@@ -96,7 +100,7 @@ export default {
       })
     },
     getDetailSub() {
-      listSalesDeliveryDetail({ id: this.id }).then(res => {
+      listSalesDeliveryDetail({ deliveryId: this.id }).then(res => {
         console.log(res, '========销售发货详情')
         if (res.code == 200) {
           this.tableData = res.rows || []
@@ -111,6 +115,6 @@ export default {
 </script>
 <style scoped>
 .font-label {
-    font-size: 14px;
+  font-size: 14px;
 }
 </style>

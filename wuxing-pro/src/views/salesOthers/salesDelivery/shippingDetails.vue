@@ -123,7 +123,7 @@
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
-        <el-table-column label="钢厂" align="center" prop="steelMill" />
+        <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
         <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
         <el-table-column label="订单重量" align="center" prop="weight" width="150" />
@@ -210,7 +210,7 @@
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
-        <el-table-column label="钢厂" align="center" prop="steelMill" />
+        <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
         <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
         <el-table-column label="订单总重量/T" align="center" prop="weight" width="150" />
