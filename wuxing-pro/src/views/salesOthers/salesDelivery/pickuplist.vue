@@ -81,7 +81,7 @@
                   type="text"
                   size="small"
                   style="color:red"
-                  @click="removeVehicleProduct(vehicle.id, scope.row.id)"
+                  @click="removeVehicleProduct(item.id, scope.row.id)"
                 >删除</el-button>
               </template>
             </el-table-column>
@@ -317,9 +317,9 @@ export default {
       }).then(() => {
         const vehicle = this.vehicles.find(v => v.id === vehicleId)
         if (vehicle) {
-          const index = vehicle.products.findIndex(p => p.id === productId)
+          const index = vehicle.productsData.findIndex(p => p.id === productId)
           if (index !== -1) {
-            vehicle.products.splice(index, 1)
+            vehicle.productsData.splice(index, 1)
             this.$message.success('产品删除成功')
           }
         }
