@@ -57,7 +57,7 @@
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
         <el-table-column prop="totalWeight" align="center" label="发货重量/T" width="100" />
         <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true"/>
-        <el-table-column prop="departmentName" align="center" label="本方单位" width="150" />
+        <el-table-column prop="deptName" align="center" label="本方单位" width="150" />
         <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
         <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />

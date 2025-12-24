@@ -13,7 +13,7 @@
     </el-row>
     <el-row class="mb-10">
       <el-col :span="8">
-        <span class="font-gray font-label">收货单位：</span>{{ infoData.receiverName || '--' }}
+        <span class="font-gray font-label">收货单位：</span>{{ infoData.logisticsCompany || '--' }}
       </el-col>
       <el-col :span="8">
         <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact || '--' }}/{{
@@ -25,7 +25,7 @@
     </el-row>
     <el-row class="mb-10">
       <el-col :span="8">
-        <span class="font-gray font-label">物流公司：</span>{{ infoData.logisticsCompany || '--' }}
+        <span class="font-gray font-label">物流公司：</span>{{ infoData.logisticsCompanyName || '--' }}
       </el-col>
       <el-col :span="8">
         <span class="font-gray font-label">结算运费地址：</span>{{ infoData.settlementFreightAddress || '--' }}

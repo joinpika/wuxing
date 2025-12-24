@@ -10,7 +10,7 @@
     <!-- 提成明细表格 -->
     <el-table :data="commissionData" style="width: 100%" :span-method="arraySpanMethod" show-summary
       :summary-method="getSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-      <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
+      <el-table-column label="业务员姓名" align="center" prop="salesmanName" width="150"/>
       <el-table-column label="扣款（滞纳金）" align="center" prop="deductionAmount" width="120">
         <template slot-scope="scope">
           <div>
@@ -27,8 +27,9 @@
         </template>
       </el-table-column>
       <el-table-column label="客户公司" align="center" prop="deptName" />
-      <el-table-column label="项目名称" align="center" prop="projectName" />
-      <el-table-column label="结算重量(T)" align="center" prop="settleWeight" />
+      <el-table-column label="项目名称" align="center" prop="projectName" width="180" :show-overflow-tooltip="true" />
+      <el-table-column label="材质" align="center" prop="materialCategory" width="150" :show-overflow-tooltip="true" />
+      <el-table-column label="结算重量(T)" align="center" prop="settleWeight" width="150" />
       <el-table-column label="前期单价" align="center" prop="earlyStagePrice" width="200">
         <template slot-scope="scope">
           <el-input v-model="scope.row.earlyStagePrice" size="mini" placeholder="请输入"
@@ -50,7 +51,7 @@
             || "0.00" }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" prop="" width="120">
+      <el-table-column label="操作" align="center" fixed="right" width="120">
         <template slot-scope="scope">
           <el-button type="text" size="mini" @click="handleSubmit(scope.row)">保存</el-button>
         </template>

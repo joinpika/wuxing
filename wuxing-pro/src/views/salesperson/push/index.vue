@@ -118,6 +118,7 @@
         </el-table-column>
         <el-table-column label="公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="项目" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="材质" align="center" prop="materialCategory" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="发货量" align="center" prop="" width="100">
           <template slot-scope="scope">
             <!-- <span>{{ formatQuantity(scope.row.deliveryQuantity) }}</span> -->
@@ -235,7 +236,6 @@ export default {
   created() {
     this.getList()
     this.getSalespersonOptions()
-    this.getProjectOptions()
   },
   methods: {
     /** 查询推送列表 */
@@ -365,15 +365,6 @@ export default {
         { value: '李四', label: '李四' },
         { value: '王五', label: '王五' },
         { value: '赵六', label: '赵六' }
-      ]
-    },
-    /** 获取项目选项 */
-    getProjectOptions() {
-      // 模拟获取项目列表，实际项目中需要调用API
-      this.projectOptions = [
-        { value: '项目A', label: '项目A' },
-        { value: '项目B', label: '项目B' },
-        { value: '项目C', label: '项目C' }
       ]
     },
     remoteMethod(query) {
