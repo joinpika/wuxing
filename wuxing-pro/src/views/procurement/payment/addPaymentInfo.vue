@@ -287,7 +287,7 @@
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
-import { listProduct, listProductMaterial, listProductType, listProductSpec, listProductLength } from '@/api/bus/product.js'
+import { listProduct, listProductMaterial, listProductType, listProductTypeCompany, listProductSpec, listProductLength } from '@/api/bus/product.js'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 import { purchasePayAudit } from '@/api/bus/purchaseDetail.js'
 export default {
@@ -580,7 +580,6 @@ export default {
     // 查询产品信息
     handleProductInfo(row) {
       if (!row.steelMillId) return
-
       row.infoId = ''
       row.pieceWeight = 0
 
@@ -676,9 +675,11 @@ export default {
     // 供应商改变
     handleSupplierChange(value) {
       this.getSupplierFinance(value)
+      this.getProductType()
     },
     // 查询供应商财务信息
     getSupplierFinance(id) {
+      if (!id) return
       getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
           this.finaData = res.data.total
@@ -719,12 +720,16 @@ export default {
     },
     // 查询产品品种
     getProductType() {
-      listProductType().then(res => {
+      const params = {
+        supplier: this.form.supplierName
+      }
+      listProductTypeCompany(params).then(res => {
         if (res.code === 200) {
           this.productDataList = res.rows.map(item => ({
             label: item,
             value: item
           }))
+          console.log('first', this.productDataList)
         }
       })
     },

@@ -52,6 +52,15 @@ export function listProductType(query) {
   })
 }
 
+// 根据供应商获取产品品种
+export function listProductTypeCompany(query) {
+  return request({
+    url: '/bus/product/productType',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询产品规格
 export function listProductSpec(query) {
   return request({
