@@ -50,7 +50,8 @@ export default {
     },
     accept: {
       type: [String, Array],
-      default: () => ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx', '.xls', '.xlsx']
+      // default: () => ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx', '.xls', '.xlsx']
+      default: () => []
     }
   },
   data() {

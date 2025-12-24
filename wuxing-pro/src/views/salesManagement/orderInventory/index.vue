@@ -1720,6 +1720,7 @@ export default {
       }
 
       getProjectLibrary(projectId).then(res => {
+        console.log('获取项目信息', res)
         // 获取业务员数组
         if (res.code === 200) {
           // 获取业务员数组
@@ -1748,6 +1749,7 @@ export default {
     // 根据用户ids获取用户名
     getUserNamesByIds(ddUserIds) {
       listUserNameByIds({ ddUserIds: ddUserIds }).then(res => {
+      // listUserNameByDduserId(ddUserIds).then(res => {
         if (res.code === 200) {
           // 获取业务员数组
           // this.salesmanOptions = res.data.map(item => ({

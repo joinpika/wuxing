@@ -89,7 +89,7 @@
               </el-radio-group>
             </el-form-item></el-col>
           <el-col :span="12">
-            <el-form-item label="供应商：" prop="exclusiveSupplier">
+            <el-form-item v-if="formData.templateType === 2" label="供应商：" prop="exclusiveSupplier">
               <el-select v-model="formData.exclusiveSupplier" filterable clearable placeholder="请选择">
                 <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
               </el-select>
@@ -99,7 +99,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="上传模板：" prop="filePath">
-              <single-upload v-model="formData.filePath" accept=".jpg,.jpeg,.png,.pdf" />
+              <single-upload v-model="formData.filePath" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" />
             </el-form-item>
           </el-col>
         </el-row>
