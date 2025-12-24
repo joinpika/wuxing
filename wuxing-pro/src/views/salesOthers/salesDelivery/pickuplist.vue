@@ -62,19 +62,19 @@
           </el-input>
           <el-table :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="60" />
-            <el-table-column prop="productType" label="品种" width="100" align="center" />
-            <el-table-column prop="material" label="库存材质" width="120" align="center" />
-            <el-table-column prop="contractMaterial" label="合同材质" width="120" align="center" />
-            <el-table-column prop="specification" label="规格" width="100" align="center" />
-            <el-table-column prop="length" label="米数" width="100" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" width="150" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="warehouse" label="仓库" width="150" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="100" />
-            <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="120" />
-            <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="120" />
-            <el-table-column prop="pickQuantity" label="提单件数" align="center" width="100" />
-            <el-table-column prop="pieceWeight" label="件重吨/件" align="center" width="100" />
-            <el-table-column prop="pickupWeight" label="提单重量" align="center" width="100" />
+            <el-table-column prop="productType" label="品种" align="center" />
+            <el-table-column prop="material" label="库存材质" align="center" />
+            <el-table-column prop="contractMaterial" label="合同材质" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
+            <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
+            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
+            <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" />
+            <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" />
+            <el-table-column prop="pickQuantity" label="提单件数" align="center" />
+            <el-table-column prop="pieceWeight" label="件重吨/件" align="center" />
+            <el-table-column prop="pickupWeight" label="提单重量" align="center" />
             <el-table-column label="操作" width="80" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button
@@ -134,31 +134,31 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="productType" label="品种" width="100" align="center" />
-        <el-table-column prop="material" label="库存材质" width="120" align="center" />
-        <el-table-column prop="contractMaterial" label="合同材质" width="120" align="center" />
-        <el-table-column prop="specification" label="规格" width="100" align="center" />
-        <el-table-column prop="length" label="米数" width="100" align="center" />
-        <el-table-column prop="steelMillName" label="钢厂" width="150" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="warehouse" label="仓库" width="150" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="deliveryWeight" label="发货重量/T" width="100" align="center" />
-        <el-table-column prop="pickedWeight" label="已提单重量/T" width="120" align="center" />
-        <el-table-column prop="unPickupWeight" label="未提单重量/T" width="120" align="center">
+        <el-table-column prop="productType" label="品种" align="center" />
+        <el-table-column prop="material" label="库存材质" align="center" />
+        <el-table-column prop="contractMaterial" label="合同材质" align="center" />
+        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="length" label="米数" align="center" />
+        <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
+        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" />
+        <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickQuantity" label="提单件数" width="100" align="center">
+        <el-table-column prop="pickQuantity" label="提单件数" align="center">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.pickQuantity" size="small" />
           </template>
         </el-table-column>
-        <el-table-column label="件重吨/件" prop="pieceWeight" width="100" align="center">
+        <el-table-column label="件重吨/件" prop="pieceWeight" align="center">
           <template slot-scope="scope">
             {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickupWeight" label="提单重量" width="100" fixed="right" align="center">
+        <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center">
           <template slot-scope="scope">
             {{ Number(scope.row.pickQuantity * scope.row.pieceWeight).toFixed(3) }}
           </template>
@@ -341,7 +341,9 @@ export default {
       this.vehicles.push({
         carInfo: '',
         productsData: this.selectingList.map(item => ({
-          ...item
+          ...item,
+          unPickupWeight: item.deliveryWeight - item.pickedWeight,
+          pickupWeight: Number((item.pickQuantity * item.pieceWeight) || 0).toFixed(3)
           // productType: item.productType,
           // material: item.material,
           // contractMaterial: item.contractMaterial,
