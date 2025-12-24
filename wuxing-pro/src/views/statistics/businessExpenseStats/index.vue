@@ -199,9 +199,11 @@ export default {
       this.loading = true
       listBusinessExpenAll(this.queryParams).then(response => {
         console.log('response', response)
-        this.businessList = response.data
-        this.total = response.total
-        this.loading = false
+        if (response.code === 200) {
+          this.businessList = response.rows
+          this.total = response.total
+          this.loading = false
+        }
       })
     },
     /** 搜索按钮操作 */
