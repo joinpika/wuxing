@@ -1068,17 +1068,19 @@ export default {
     // 获取发货要求
     getSendQuirement() {
       const { customerId, projectId } = this.searchForm
-      this.deliveryRequirements = ''
+      this.searchForm.deliveryRequirements = ''
       if (!customerId || !projectId) return
       const param = {
         customerId: customerId,
         projectId: projectId
       }
       listCustomerShippingRequirement(param).then(res => {
+        console.log('发货要求res', res)
         if (res.code === 200) {
-          this.deliveryRequirements = res.rows.length > 0 ? res.rows[0].shippingRequirements : ''
+          this.searchForm.deliveryRequirements = res.rows.length > 0 ? res.rows[0].shippingRequirements : ''
+          console.log('发货要求', this.deliveryRequirements)
         } else {
-          this.deliveryRequirements = ''
+          this.searchForm.deliveryRequirements = ''
         }
       })
     },
@@ -1822,7 +1824,10 @@ export default {
     /* 1. 客户变化也要重新拉合同 */
     onCustomerChange(customerId) {
       this.searchForm.contractId = '' // 先清空已选合同
+      this.searchForm.deliveryRequirements = ''
       this.contractOptions = [] // 清空下拉
+
+      if (!customerId) return
 
       this.getCustomerFinance(customerId)
       this.getCustomerTerms(customerId)
