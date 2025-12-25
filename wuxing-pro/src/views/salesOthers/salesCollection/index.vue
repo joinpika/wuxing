@@ -126,7 +126,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="是否承兑：" prop="isAcceptance">
-              <el-radio-group v-model="dialogForm.isAcceptance">
+              <el-radio-group v-model="dialogForm.isAcceptance" @change="onChange($event)">
                 <el-radio :label="1">是</el-radio>
                 <el-radio :label="0">否</el-radio>
               </el-radio-group>
@@ -273,6 +273,13 @@ export default {
           this.customerOptions = res.rows
         }
       })
+    },
+    onChange($event){
+      if($event == 0){
+        this.dialogForm.acceptanceType = ''
+        this.dialogForm.acceptanceSubject = ''
+        this.dialogForm.maturityDate = ''
+      }
     },
     // 搜索功能
     getList() {

@@ -85,14 +85,14 @@
                 width="200"
                 :show-overflow-tooltip="true"
               />
-              <el-table-column prop="orderNo" label="订单编号" align="center" width="200" />
+              <el-table-column prop="orderNo" label="订单编号" align="center" width="200" :show-overflow-tooltip="true" />
               <el-table-column prop="productType" label="品种" align="center" />
               <el-table-column prop="material" label="库存材质" align="center" width="120" />
               <el-table-column prop="contractMaterial" label="合同材质" align="center" width="120" />
               <el-table-column prop="specification" label="规格" align="center" />
               <el-table-column prop="length" label="米数" align="center" />
               <el-table-column prop="steelMill" label="钢厂" align="center" />
-              <el-table-column prop="warehouseName" label="仓库" align="center" />
+              <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
               <el-table-column prop="settleQuantity" label="结算件数" align="center" width="120" />
               <el-table-column prop="settleWeight" label="结算重量/T" align="center" width="120" />
               <el-table-column prop="settlementAmount" label="结算总金额" align="center" width="120" />
@@ -244,15 +244,33 @@ export default {
     }
   },
   created() {
-    console.log(this.rowData, '========开票记录')
-    listSalesInvoice({ companyId: this.rowData.customerId, deptId: this.rowData.deptId }).then(res => {
-      // console.log(res, '========开票记录777')
-      if (res.code === 200) {
-        this.tableData = res.rows || []
-      }
-    })
+    // 在组件创建时，如果rowData已存在，则初始化数据
+    if (this.rowData && Object.keys(this.rowData).length > 0) {
+      this.initData()
+    }
+  },
+  watch: {
+    // 监听rowData变化，当变化时重置activeName为'first'
+    rowData: {
+      handler(newVal, oldVal) {
+        // 只有当newVal存在且与oldVal不同时才执行
+        if (newVal && Object.keys(newVal).length > 0 && (!oldVal || JSON.stringify(newVal) !== JSON.stringify(oldVal))) {
+          this.activeName = 'first'
+          this.initData()
+        }
+      },
+      deep: true
+    }
   },
   methods: {
+    initData() {
+      listSalesInvoice({ companyId: this.rowData.customerId, deptId: this.rowData.deptId }).then(res => {
+        // console.log(res, '========开票记录777')
+        if (res.code === 200) {
+          this.tableData = res.rows || []
+        }
+      })
+    },
     handleClick(tab, event) {
       // console.log(tab, event);
       // if (tab.name == 'third') {

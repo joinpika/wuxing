@@ -60,3 +60,12 @@ export function unSettleList(query) {
     params: query
   })
 }
+
+// 获取发货单号
+export function getDeliveryNo(query) {
+  return request({
+    url: '/bus/salesDelivery/no/all',
+    method: 'get',
+    params: query
+  })
+}
