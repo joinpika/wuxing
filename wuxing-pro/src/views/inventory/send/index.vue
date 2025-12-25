@@ -95,7 +95,8 @@
         <el-table-column prop="warehouse" align="center" label="仓库" width="130" />
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" />
         <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="130" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" fixed="right" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
       </el-table>
       <pagination
         :total="total"

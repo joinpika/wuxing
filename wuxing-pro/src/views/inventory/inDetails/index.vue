@@ -72,7 +72,8 @@
         <el-table-column prop="quantity" align="center" label="入库件数" />
         <el-table-column prop="weight" align="center" label="入库重量" />
         <el-table-column prop="unitPrice" align="center" label="入库单价" />
-        <el-table-column prop="amount" align="center" label="总金额" width="100" fixed="right" />
+        <el-table-column prop="amount" align="center" label="总金额" width="100" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
       </el-table>
       <pagination
         :total="total"

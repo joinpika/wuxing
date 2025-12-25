@@ -100,7 +100,8 @@
         <el-table-column prop="quantity" align="center" label="结算件数" />
         <el-table-column prop="weight" align="center" label="结算重量/T" width="130" />
         <el-table-column prop="unitPrice" align="center" label="结算单价" />
-        <el-table-column prop="amount" align="center" label="结算总价" fixed="right" />
+        <el-table-column prop="amount" align="center" label="结算总价" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
       </el-table>
       <pagination
         :total="total"

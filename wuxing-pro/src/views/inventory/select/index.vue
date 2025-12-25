@@ -131,7 +131,9 @@
               <el-table-column prop="weight" align="center" label="总重量" />
               <el-table-column prop="lockWeight" align="center" label="冻结数量" />
               <el-table-column prop="weightAfter" align="center" label="可用数量" />
-              <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" fixed="right" />
+              <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" />
+              <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
+              <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
             </el-table>
 
             <pagination
@@ -314,6 +316,8 @@
                   <el-button v-if="isEdit" type="text" size="small" @click="handleCancel(scope.row)">取消</el-button>
                 </template>
               </el-table-column>
+              <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
+              <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
             </el-table>
 
             <pagination
