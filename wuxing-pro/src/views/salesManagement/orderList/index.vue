@@ -162,6 +162,8 @@
             <span v-else-if="scope.row.orderStatus === 4">作废</span>
           </template>
         </el-table-column>
+        <el-table-column prop="orderCreatorName" label="创建人" align="center" width="120" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
         <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>

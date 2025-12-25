@@ -453,6 +453,9 @@
             <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
+            <!-- <el-table-column prop="createByName" label="创建人" align="center" width="120" /> -->
+            <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
+
             <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
@@ -482,6 +485,7 @@
             <el-table-column prop="plannedWeight" label="计划生产量" align="center" width="150" />
             <el-table-column prop="actualWeight" label="已生产量" align="center" width="150" />
             <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
+            <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
             <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
           </el-table>
           <pagination

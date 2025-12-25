@@ -104,6 +104,8 @@
         <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="130" />
         <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="130" />
         <el-table-column label="结算时间" align="center" prop="settleDate" width="180" />
+        <!-- <el-table-column prop="createBy" label="创建人" align="center" width="120" fixed="right" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" /> -->
         <el-table-column label="操作" align="center" width="120" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" class="detail-link" @click="handleViewDetail(scope.row)">查看明细</el-button>
