@@ -197,7 +197,7 @@ export default {
         if (valid) {
           const params = {
             salesOrderId: this.settleForm.salesOrderId,
-            deliveryNo: this.settleForm.deliveryNo,
+            deliveryId: this.settleForm.deliveryNo,
             pageNum: this.settleForm.pageNum,
             pageSize: this.settleForm.pageSize
           }
@@ -301,9 +301,9 @@ export default {
         }
       })
     },
+    // 发货单号change
     changeDeliveryNo($event) {
       console.log($event, '======$event')
-      this.settleForm.deliveryNo = $event
       this.getList()
     },
     // 本方公司/客户名称/项目名称change
@@ -346,6 +346,7 @@ export default {
       this.$router.go(-1)
     },
     confirmSettlement() {
+      // 发货件数/发货重量/
       if (!this.tableData.length) {
         this.$message.error('请选择要结算的数据！')
         return
