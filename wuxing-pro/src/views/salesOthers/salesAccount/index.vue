@@ -66,9 +66,10 @@
         <el-table-column prop="settleDate" align="center" label="结算时间" width="170" />
         <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" />
         <el-table-column prop="settleAmount" align="center" label="结算总金额" width="100" />
-        <el-table-column prop="settleType" align="center" label="类型">
+        <el-table-column prop="settleType" align="center" label="类型" width="120">
           <template slot-scope="scope">
-            {{ scope.row.settleType === 1 ? '蓝字结算' : '红字结算' }}
+            <span v-if="scope.row.settleType === 1">蓝字结算</span>
+            <span v-else style="color:red">红字结算</span>
           </template>
         </el-table-column>
         <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="220" :show-overflow-tooltip="true" />

@@ -128,9 +128,9 @@
       <el-button type="primary" class="form-btn" icon="el-icon-download" @click="handleExport">导出</el-button>
       <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button>
     </div>
-    <div class="form-table">
+    <div class="form-table table-bottom">
       <el-table :data="tableData" show-summary style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column type="index" label="序号" width="55" align="center" />
+        <el-table-column type="index" label="序号" width="70" align="center" />
         <el-table-column prop="deliveryDate" align="center" label="发货时间" width="170" />
         <el-table-column prop="productType" align="center" label="品种" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
@@ -160,7 +160,7 @@
         <el-table-column prop="salesAmount" align="center" label="结算总金额" width="120" />
         <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" width="120" />
         <el-table-column prop="freightTotal" align="center" label="结算运费总价" width="120" />
-        <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" width="200" />
+        <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
       </el-table>
     </div>
@@ -485,5 +485,10 @@ export default {
   opacity: 1;
   max-height: 1000px;
   transform: translateY(0);
+}
+
+.table-bottom{
+  padding-bottom: 100px;
+  margin-bottom: 200px;
 }
 </style>

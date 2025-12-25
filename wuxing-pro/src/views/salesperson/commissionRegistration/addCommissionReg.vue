@@ -257,8 +257,9 @@ export default {
     handleConfirm(type) {
       // 0 未确认 1 已确认
       let params = {
-        ...this.commissionData,
-        registrationStatus: type
+        list: this.commissionData,
+        registrationStatus: type,
+        id: this.isRowData.id
       }
       updateSalesmanCommissionRegist(params).then(res => {
         if (res.code == 200) {

@@ -1073,7 +1073,6 @@ export default {
       this.formDialog.projectId = selected[0].id
       this.projectDialogVisible = false
     },
-
     handleSearch() {
       this.projectForm.pageNum = 1
       this.getProject()

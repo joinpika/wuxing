@@ -189,7 +189,7 @@ export default {
       this.rowData = row
       this.drawerRecord = true
     },
-    handleClose(done) {
+    handleClose() {
       this.drawerRecord = false
     }
   }

@@ -3,7 +3,7 @@
         <div class="form-table">
             <el-form :inline="true" :model="returnForm" :label-width="labelWidth">
                 <el-form-item label="客户名称：" prop="customerId">
-                    <el-select v-model="returnForm.customerId" placeholder="请选择" class="form-input" clearable>
+                    <el-select v-model="returnForm.customerId" placeholder="请选择" class="form-input" @change="projectChange($event)" clearable>
                         <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName"
                             :value="item.id">
                         </el-option>
@@ -13,7 +13,7 @@
                     <el-select v-model="returnForm.projectId" placeholder="请输入查询" class="form-input" clearable
                         filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
                         @change="projectChange($event)">
-                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName"
+                        <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" style="width:300px"
                             :value="item.id" />
                     </el-select>
                 </el-form-item>
@@ -75,8 +75,8 @@
                     <el-table-column label="合同材质" align="center" prop="contractMaterial" />
                     <el-table-column label="规格" align="center" prop="specification" />
                     <el-table-column label="米数" align="center" prop="length" />
-                    <el-table-column label="钢厂" align="center" prop="steelMill" />
-                    <el-table-column label="仓库" align="center" prop="warehouse" />
+                    <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true"/>
+                    <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true"/>
                     <el-table-column label="结算件数" align="center" prop="settleQuantity" />
                     <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
                     <el-table-column label="退货件数" align="center" prop="returnQuantity" width="150">
@@ -89,7 +89,7 @@
                             <el-input v-model="scope.row.returnWeight" placeholder="请输入" />
                         </template>
                     </el-table-column>
-                    <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150">
+                    <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" :show-summary="false">
                         <template slot-scope="scope">
                             <el-select v-model="scope.row.returnWarehouse" placeholder="请选择">
                                 <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName"
@@ -97,7 +97,7 @@
                             </el-select>
                         </template>
                     </el-table-column>
-                    <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150">
+                    <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary="false">
                         <template slot-scope="scope">
                             <el-select v-model="scope.row.warehouseType" placeholder="请选择">
                                 <el-option v-for="item in warehouseTypeOptions" :key="item.value" :label="item.label"
@@ -162,8 +162,8 @@
                     <el-table-column label="合同材质" align="center" prop="contractMaterial" />
                     <el-table-column label="规格" align="center" prop="specification" />
                     <el-table-column label="米数" align="center" prop="length" />
-                    <el-table-column label="钢厂" align="center" prop="steelMill" />
-                    <el-table-column label="仓库" align="center" prop="warehouse" />
+                    <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true"/>
+                    <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true"/>
                     <el-table-column label="结算件数" align="center" prop="settleQuantity" />
                     <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
                     <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />

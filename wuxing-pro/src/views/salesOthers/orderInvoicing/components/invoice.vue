@@ -244,7 +244,7 @@ export default {
     }
   },
   created() {
-    // console.log(this.rowData, '========开票记录')
+    console.log(this.rowData, '========开票记录')
     listSalesInvoice({ companyId: this.rowData.customerId, deptId: this.rowData.deptId }).then(res => {
       // console.log(res, '========开票记录777')
       if (res.code === 200) {

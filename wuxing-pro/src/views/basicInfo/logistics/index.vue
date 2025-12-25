@@ -97,7 +97,11 @@
             {{ getWareHouseLabel(scope.row.warehouseId) }}
           </template>
         </el-table-column>
-        <el-table-column prop="destinationFullAddress" label="结算运费地址（目的地）" align="center" width="200" />
+        <el-table-column prop="destinationFullAddress" label="结算运费地址（目的地）" align="center" width="200" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            {{ scope.row.destinationFullAddress.replace(/,/g, "") }}
+          </template>
+        </el-table-column>
         <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
         <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />

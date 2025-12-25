@@ -62,18 +62,10 @@
             <span v-else class="warning">{{ scope.row.rebateStatus }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createdBy" width="120" />
-        <el-table-column label="创建时间" align="center" prop="createdTime" width="180">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.registrationTime, '{y}-{m}-{d}') }}</span>
-          </template>
-        </el-table-column>
+        <el-table-column label="创建人" align="center" prop="createByName" width="120" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
         <el-table-column label="审批人" align="center" prop="auditorName" width="150" />
-        <el-table-column label="审核时间" align="center" prop="auditDate" width="180">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.auditDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
-          </template>
-        </el-table-column>
+        <el-table-column label="审核时间" align="center" prop="auditDate" width="180" />
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="200">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>

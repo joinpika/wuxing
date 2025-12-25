@@ -44,7 +44,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="handleSearch">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -71,17 +71,19 @@
           width="230"
           :show-overflow-tooltip="true"
         />
-        <el-table-column prop="customerName" label="客户名称" align="center" />
+        <el-table-column prop="customerName" label="客户名称" width="230" align="center" :show-overflow-tooltip="true"/>
         <el-table-column
           prop="supplierName"
           label="供应商"
           align="center"
+          width="150"
           :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="auditStatus"
           label="状态"
           align="center"
+          width="150"
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
@@ -91,7 +93,7 @@
             <span v-if="scope.row.auditStatus === 3">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column prop="problemType" label="问题类型" align="center" :show-overflow-tooltip="true">
+        <el-table-column prop="problemType" label="问题类型" width="150" align="center" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="scope.row.problemType === '1'">母材问题</span>
             <span v-if="scope.row.problemType === '2'">机械连接件问题</span>
@@ -103,12 +105,14 @@
           prop="problemDesc"
           label="问题描述"
           align="center"
+          width="200"
           :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="siteContact"
           label="工地联系方式"
           align="center"
+          width="200"
           :show-overflow-tooltip="true"
         />
         <el-table-column prop="attachmentUrl" label="附件查看" width="130" align="center">
@@ -128,7 +132,7 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createByName" label="提交人" align="center" />
+        <el-table-column prop="createByName" label="提交人" width="150" align="center" />
         <el-table-column
           prop="createTime"
           label="提交时间"
@@ -439,6 +443,10 @@ export default {
           console.error('获取供应商列表失败:', error)
         })
     },
+    handleSearch() {
+      this.searchForm.pageNum = 1
+      this.getList()
+    },
     // 搜索功能
     getList() {
       listBusQualityObjection(this.searchForm).then(res => {
@@ -505,7 +513,7 @@ export default {
       this.$message.info('上传功能待实现')
     },
     handleCurrentChange(val) {
-      this.searchForm.pageSize = val
+      this.searchForm.pageNum = val
       this.getList()
     },
     handleSizeChange(val) {

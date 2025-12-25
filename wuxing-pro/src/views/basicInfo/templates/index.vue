@@ -29,9 +29,9 @@
         <el-table-column prop="templateName" label="模板名称" align="center" />
         <el-table-column prop="category" label="分类" align="center">
           <template slot-scope="scope">
-            <span v-if="scope.row.category === 1">合同模板</span>
-            <span v-else-if="scope.row.category === 2">报价单模板</span>
-            <span v-else-if="scope.row.category === 3">其他</span>
+            <span v-if="scope.row.category === 1">发货单模板</span>
+            <span v-else-if="scope.row.category === 2">提货单模板</span>
+            <span v-else-if="scope.row.category === 3">报价单模板</span>
           </template>
         </el-table-column>
         <el-table-column prop="templateType" label="模板类型" align="center">
