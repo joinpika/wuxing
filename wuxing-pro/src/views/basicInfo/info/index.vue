@@ -73,6 +73,8 @@
           </template>
         </el-table-column>
         <el-table-column prop="pieceWeight" label="件重(吨/件)" align="center" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>

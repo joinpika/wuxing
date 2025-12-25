@@ -80,6 +80,8 @@
         <el-table-column prop="steelMillName" label="钢厂" align="center" />
         <el-table-column prop="receiveRegion" label="收货区域" align="center" />
         <el-table-column prop="shippingFee" label="运费价格" align="center" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>

@@ -74,6 +74,8 @@
         <el-table-column prop="projectStatus" label="项目状态" align="center" />
         <el-table-column prop="projectAddress" label="项目地址" width="200" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="projectAddress" label="详细地址" width="200" :show-overflow-tooltip="true" align="center" />
+        <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
+        <el-table-column prop="createTime" label="创建时间" align="center" width="200" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>

@@ -59,8 +59,8 @@
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="200" />
         <el-table-column prop="warehouseName" label="仓库" align="center" width="180" :show-overflow-tooltip="true" />
-        <el-table-column prop="warehouseAddress" label="仓库地址" align="center" width="180" :show-overflow-tooltip="true"/>
-        <el-table-column prop="warehouseType" label="仓库类型" align="center" width="120">
+        <el-table-column prop="warehouseAddress" label="仓库地址" align="center" width="180" :show-overflow-tooltip="true" />
+        <el-table-column prop="warehouseType" label="仓库类型" align="center">
           <template slot-scope="scope">
             {{ scope.row.warehouseType === 1 ? '自有库' : '钢厂库' }}
           </template>
@@ -70,9 +70,11 @@
             {{ scope.row.categoryType === 1 ? '良品库' : '不良品库' }}
           </template>
         </el-table-column>
-        <el-table-column prop="contactPerson" label="仓库联系人" align="center" width="120" />
-        <el-table-column prop="contactPhone" label="电话" align="center" width="160" />
+        <el-table-column prop="contactPerson" label="仓库联系人" align="center" />
+        <el-table-column prop="contactPhone" label="电话" align="center" />
         <el-table-column prop="remark" label="备注" align="center" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column prop="updateByName" label="更新人" align="center" width="150" />
         <el-table-column prop="updateTime" label="更新时间" align="center" width="180" />
         <el-table-column label="操作" width="200" fixed="right" align="center">

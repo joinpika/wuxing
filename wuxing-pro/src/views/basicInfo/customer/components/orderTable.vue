@@ -20,6 +20,8 @@
           {{ scope.row.isFrameworkContract === 1 ? '是' : '否' }}
         </template>
       </el-table-column>
+      <el-table-column prop="orderCreatorName" label="创建人" align="center" />
+      <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
       <el-table-column prop="orderStatus" label="订单状态" align="center" width="150" fixed="right">
         <template slot-scope="scope">
           <span v-if="scope.row.orderStatus === 0">草稿</span>

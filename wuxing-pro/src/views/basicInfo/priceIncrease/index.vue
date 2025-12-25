@@ -64,7 +64,7 @@
         <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
         <el-table-column prop="customerName" label="客户" align="center" width="180" />
         <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="deliveryAddress" label="收货地址" align="center" width="170" :show-overflow-tooltip="true"/>
+        <el-table-column prop="deliveryAddress" label="收货地址" align="center" width="170" :show-overflow-tooltip="true" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
@@ -72,7 +72,7 @@
             <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true"/>
+        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span>{{ scope.row.dailyFourEPrice }}</span>
@@ -102,6 +102,8 @@
             </el-select>
           </template>
         </el-table-column>
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="280" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>

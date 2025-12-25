@@ -80,6 +80,8 @@
             <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
           </template>
         </el-table-column>
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
         <el-table-column prop="updateTime" label="更新时间" width="180" align="center" />
         <el-table-column label="操作" width="300" fixed="right" align="center">
@@ -116,8 +118,10 @@
         <el-table-column prop="basePremium" label="基础加价" align="center" />
         <el-table-column prop="freightCost" label="运费" align="center" />
         <el-table-column prop="priceGap" label="极差" align="center" />
-        <el-table-column prop="createByName" label="更新人" align="center" />
-        <el-table-column prop="createTime" label="更新时间" width="170" align="center" fixed="right" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
+        <el-table-column prop="updateByName" label="更新人" align="center" />
+        <el-table-column prop="updateTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination
@@ -230,7 +234,7 @@ export default {
         '每日400E网价': 'dailyFourEPrice',
         '基础加价': 'basePremium',
         '运费': 'freightCost',
-        '极差': 'priceGap',
+        '极差': 'priceGap'
       }
     }
   },

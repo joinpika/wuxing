@@ -18,6 +18,8 @@
     <el-table-column prop="invoiceUnitPrice" label="开票单价" align="center" width="150" />
     <el-table-column prop="invoiceTotalAmount" label="开票总金额" align="center" width="150" />
     <el-table-column prop="invoiceDate" label="开票时间" align="center" width="150" />
+    <!-- <el-table-column prop="createByName" label="创建人" align="center" />
+    <el-table-column prop="createTime" label="创建时间" align="center" width="170" /> -->
     <el-table-column prop="deptName" label="本方公司" align="center" width="190" fixed="right" />
   </el-table>
 </template>

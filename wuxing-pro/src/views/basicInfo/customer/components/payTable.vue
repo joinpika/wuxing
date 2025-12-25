@@ -3,6 +3,8 @@
     <el-table-column prop="collectionNo" label="收款单号" />
     <el-table-column prop="deptName" label="收款单位" />
     <el-table-column prop="collectionAmount" label="收款金额" />
+    <el-table-column prop="createByName" label="创建人" align="center" />
+    <el-table-column prop="createTime" label="创建时间" align="center" fixed="right" />
   </el-table>
 </template>
 <script>
