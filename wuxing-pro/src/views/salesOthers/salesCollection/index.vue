@@ -14,15 +14,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="时间段：">
-          <el-date-picker
-            v-model="timePeriod"
-            type="daterange"
-            value-format="yyyy-MM-dd"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="form-input"
-          />
+          <el-date-picker v-model="timePeriod" type="daterange" value-format="yyyy-MM-dd" range-separator="至"
+            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
@@ -56,55 +49,38 @@
         </el-table-column>
         <el-table-column prop="acceptanceType" label="承兑类型" align="center">
           <template slot-scope="scope">
-            {{ scope.row.acceptanceType == 'bank' ? '银行承兑' : '商业承兑' }}
+            {{ scope.row.acceptanceType == 'bank' ? '银行承兑' : scope.row.acceptanceType == 'commercial' ? '商业承兑' : '' }}
           </template>
         </el-table-column>
         <el-table-column prop="acceptanceSubject" label="承兑主体" align="center" />
         <el-table-column prop="maturityDate" label="到期日" width="170" align="center" />
         <el-table-column prop="remarks" label="备注" align="center" :overflow-tooltip="true" />
-        <el-table-column prop="collectionDate" label="收款时间" align="center" fixed="right" width="180" :show-overflow-tooltip="true" />
+        <el-table-column prop="collectionDate" label="收款时间" align="center" fixed="right" width="180"
+          :show-overflow-tooltip="true" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-drawer
-      :title="dialogTitle"
-      :visible.sync="drawer"
-      :direction="direction"
-      :before-close="handleClose"
-      size="60%"
-    >
+    <el-drawer :title="dialogTitle" :visible.sync="drawer" :direction="direction" :before-close="handleClose"
+      size="60%">
       <el-form ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
         <el-row>
           <el-col :span="12">
             <el-form-item label="收款时间：" prop="collectionDate">
-              <el-date-picker
-                v-model="dialogForm.collectionDate"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                type="datetime"
-                placeholder="请选择"
-              />
+              <el-date-picker v-model="dialogForm.collectionDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
+                placeholder="请选择" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="本方公司：" prop="deptId">
               <el-select v-model="dialogForm.deptId" placeholder="请选择" class="form-input" clearable filterable>
-                <el-option
-                  v-for="item in companyOptions"
-                  :key="item.deptId"
-                  :label="item.deptName"
-                  :value="item.deptId"
-                />
+                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                  :value="item.deptId" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -149,12 +125,8 @@
           </el-col>
           <el-col :span="12">
             <el-form-item v-if="dialogForm.isAcceptance === 1" label="到期日：" prop="maturityDate">
-              <el-date-picker
-                v-model="dialogForm.maturityDate"
-                value-format="yyyy-MM-dd"
-                type="date"
-                placeholder="请选择"
-              />
+              <el-date-picker v-model="dialogForm.maturityDate" value-format="yyyy-MM-dd" type="date"
+                placeholder="请选择" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -230,7 +202,7 @@ export default {
         companyId: null,
         collectionAmount: '',
         isAcceptance: 0,
-        acceptanceType: 'bank',
+        acceptanceType: '',
         acceptanceSubject: '',
         maturityDate: '',
         remarks: ''
@@ -274,8 +246,8 @@ export default {
         }
       })
     },
-    onChange($event){
-      if($event == 0){
+    onChange($event) {
+      if ($event == 0) {
         this.dialogForm.acceptanceType = ''
         this.dialogForm.acceptanceSubject = ''
         this.dialogForm.maturityDate = ''
