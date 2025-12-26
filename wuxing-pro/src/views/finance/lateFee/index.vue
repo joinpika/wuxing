@@ -498,7 +498,7 @@ export default {
       }
       listCustomerFeeDetail(params).then(res => {
         console.log(res, '========客户滞纳金明细')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.lateFeeDetails = res.data
         }
       })

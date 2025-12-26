@@ -1,12 +1,12 @@
 <template>
   <div class="container" style="padding-bottom:60px;">
     <div class="form-function">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" label-width="100px">
         <el-form-item label="本方公司" prop="deptId">
           <el-select
             v-model="form.deptId"
             placeholder="请选择"
-            :disabled="isType === 'check'"
+            disabled
             clearable
             style="width: 90%"
           >
@@ -23,7 +23,7 @@
           <el-select
             v-model="form.companyId"
             placeholder="请选择"
-            :disabled="isType === 'check'"
+            disabled
             clearable
             style="width: 90%"
             @change="onChange($event)"
@@ -34,7 +34,7 @@
 
         <!-- 客户信息提示区域 -->
         <!-- v-if="form.companyId" -->
-        <div v-if="isType === 'check'" style="display: flex; justify-content: right; width: 90%">
+        <div style="display: flex; justify-content: right; width: 90%">
           <div class="customer-info-panel">
             <div class="info-row">
               <span class="info-label">已下单未发货：</span>
@@ -77,7 +77,7 @@
         <el-form-item label="违约金总额" prop="totalPenaltyAmount">
           <el-input
             v-model="form.totalPenaltyAmount"
-            :disabled="isType === 'check'"
+            disabled
             placeholder="请输入"
             style="width: 90%"
           />
@@ -86,7 +86,7 @@
           <el-input
             v-model="form.remarks"
             type="textarea"
-            :disabled="isType === 'check'"
+            disabled
             placeholder="请输入"
             :rows="3"
             style="width: 90%"
@@ -95,13 +95,13 @@
         <el-form-item label="其他扣款" prop="otherDeductionAmount">
           <el-input
             v-model="form.otherDeductionAmount"
-            :disabled="isType === 'check'"
+            disabled
             placeholder="请输入"
             style="width: 90%"
           />
         </el-form-item>
         <el-form-item label="附件" prop="attachmentIds">
-          <div :class="{ 'disabled-upload': isType === 'check' }">
+          <div :class="{ 'disabled-upload': true }">
             <multiple-upload v-model="form.attachmentIds" />
           </div>
         </el-form-item>
@@ -112,9 +112,7 @@
             :data="lateFeeDetails"
             size="small"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-            @selection-change="handleDetailSelectionChange"
           >
-            <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="序号" type="index" width="60" align="center" />
             <el-table-column label="项目名称" prop="projectName" align="center" min-width="120" />
             <el-table-column label="销售订单编号" prop="salesOrderNo" align="center" min-width="140" />
@@ -153,10 +151,15 @@
   </div>
 </template>
 <script>
+import { listCustomerFeeDetail } from '@/api/bus/customerLateFee.js'
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getCustomerLateFee } from '@/api/bus/customerLateFee.js'
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
 export default {
+  components: {
+    MultipleUpload
+  },
   data() {
     return {
       basicInfo: {},
@@ -183,22 +186,36 @@ export default {
     this.getDetailInfo(this.customerId)
     this.getCustomerList()
     this.getOurCompanyOptions()
+    this.getLatefeeDetail()
   },
   methods: {
+    // 查询客户滞纳金明细
+    getLatefeeDetail() {
+      const params = {
+        deptId: this.deptId,
+        companyId: this.customerId
+      }
+      listCustomerFeeDetail(params).then(res => {
+        console.log(res, '========客户滞纳金明细')
+        if (res.code === 200) {
+          this.lateFeeDetails = res.data
+        }
+      })
+    },
     // 滞纳金基础信息
     getBasic() {
       getCustomerLateFee(this.queryId).then(res => {
         console.log(res, '========滞纳金基本信息')
         if (res.code === 200) {
           this.basicInfo = res.data || {}
-        //    if (row.attachmentIds) {
-        //   this.form.attachmentIds = row.attachmentIds.split(',')
-        // }
-        // this.form.deptId = row.deptId
-        // this.form.companyId = row.companyId
-        // this.form.totalPenaltyAmount = row.totalPenaltyAmount
-        // this.form.remarks = row.remarks
-        // this.form.otherDeductionAmount = row.otherDeductionAmount
+          if (res.data.attachmentIds) {
+            this.form.attachmentIds = res.data.attachmentIds.split(',')
+          }
+          this.form.deptId = res.data.deptId
+          this.form.companyId = res.data.companyId
+          this.form.totalPenaltyAmount = res.data.totalPenaltyAmount
+          this.form.remarks = res.data.remarks
+          this.form.otherDeductionAmount = res.data.otherDeductionAmount
         }
       })
     },
@@ -243,5 +260,38 @@ export default {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.disabled-upload {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.customer-info-panel {
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid #e0e0e0;
+  width: 90%;
+  box-sizing: border-box;
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-label {
+      color: #333;
+      font-weight: 500;
+    }
+
+    .info-value {
+      color: #666;
+    }
+  }
 }
 </style>

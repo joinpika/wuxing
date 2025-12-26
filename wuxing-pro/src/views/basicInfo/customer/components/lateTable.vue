@@ -79,8 +79,8 @@ export default {
       total: 0,
       tableData: [],
       queryParams: {
-        customerId: this.id,
-        // companyId: this.id,
+        // customerId: this.id,
+        companyId: this.id,
         pageNum: 1,
         pageSize: 10
       }
