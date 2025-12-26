@@ -344,9 +344,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        customerName: null,
-        auditStatus: null,
-        settlementStatus: null
+        customerId: null,
+        penaltyStatus: null,
+        settleStatus: null
       },
       // 表单参数
       form: {},
@@ -414,9 +414,29 @@ export default {
           this.$message.error('获取本方公司列表失败')
         })
     },
+    // 标签页切换
+    handleTabClick(tab) {
+      this.activeTab = tab.name
+      this.queryParams.pageNum = 1
+      this.getList()
+    },
     /** 查询滞纳金列表 */
     getList() {
       this.loading = true
+      this.queryParams.penaltyStatus = null
+      switch (this.activeTab) {
+        case 'pending': // 待审核
+          this.queryParams.penaltyStatus = 1
+          break
+        case 'completed': // 已完成
+          this.queryParams.penaltyStatus = 2
+          break
+        case 'rejected': // 审核驳回
+          this.queryParams.penaltyStatus = 3
+          break
+        default: // 全部
+          break
+      }
       // 模拟数据，实际项目中需要调用API
       listCustomerLateFee(this.queryParams).then(res => {
         console.log(res, '========滞纳金列表')

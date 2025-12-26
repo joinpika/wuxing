@@ -1,23 +1,38 @@
 <template>
   <div class="container">
     <div class="padding-form" style="margin-top:0;">
-      <el-tabs v-model="activeTab" @tab-click="handleTabClick" class="rebate-tabs">
-        <el-tab-pane label="全部" name="all"></el-tab-pane>
-        <el-tab-pane label="待审核" name="pending"></el-tab-pane>
-        <el-tab-pane label="审核通过" name="completed"></el-tab-pane>
-        <el-tab-pane label="驳回" name="rejected"></el-tab-pane>
+      <el-tabs v-model="activeTab" class="rebate-tabs" @tab-click="handleTabClick">
+        <el-tab-pane label="全部" name="all" />
+        <el-tab-pane label="待审核" name="pending" />
+        <el-tab-pane label="审核通过" name="completed" />
+        <el-tab-pane label="驳回" name="rejected" />
       </el-tabs>
-      <el-form :model="queryParams" ref="queryParams" :inline="true" v-show="showSearch" :label-width="labelWidth">
+      <el-form v-show="showSearch" ref="queryParams" :model="queryParams" :inline="true" :label-width="labelWidth">
         <el-form-item label="项目名称:">
-          <el-select v-model="queryParams.projectId" placeholder="请输入查询" clearable filterable :remote="true"
-            class="form-input" :remote-method="remoteMethod" :loading="loadingPro">
+          <el-select
+            v-model="queryParams.projectId"
+            placeholder="请输入查询"
+            clearable
+            filterable
+            :remote="true"
+            class="form-input"
+            :remote-method="remoteMethod"
+            :loading="loadingPro"
+          >
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="时间段:">
-          <el-date-picker v-model="dateBackRange" class="form-input" value-format="yyyy-MM-dd HH:mm:ss" type="daterange"
-            range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
-            :default-time="['00:00:00', '23:59:59']"></el-date-picker>
+          <el-date-picker
+            v-model="dateBackRange"
+            class="form-input"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            :default-time="['00:00:00', '23:59:59']"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -27,12 +42,33 @@
     </div>
 
     <div class="form-function btn-group">
-      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini" @click="handleAdd('add', '')"
-        v-hasPermi="['finance:refund:add']">新增</el-button>
-      <el-button type="primary" plain icon="el-icon-download" class="form-btn" size="mini" @click="handleExport"
-        v-hasPermi="['finance:refund:export']">导出</el-button>
-      <el-button type="primary" plain icon="el-icon-upload2" size="mini" class="form-btn" @click="handleImport"
-        v-hasPermi="['finance:refund:import']">导入</el-button>
+      <el-button
+        v-hasPermi="['finance:refund:add']"
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        class="form-btn"
+        size="mini"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        v-hasPermi="['finance:refund:export']"
+        type="primary"
+        plain
+        icon="el-icon-download"
+        class="form-btn"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
+      <el-button
+        v-hasPermi="['finance:refund:import']"
+        type="primary"
+        plain
+        icon="el-icon-upload2"
+        size="mini"
+        class="form-btn"
+        @click="handleImport"
+      >导入</el-button>
     </div>
 
     <div class="form-table">
@@ -68,15 +104,29 @@
         </el-table-column>
         <el-table-column label="操作" fixed="right" align="center" width="200" class-name="small-padding fixed-width">
           <template slot-scope="scope">
-            <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)"
-              v-hasPermi="['finance:refund:view']">查看</el-button>
-            <el-button type="text" icon="el-icon-chat-line-square" @click="handleApproval(scope.row)"
-              class="form-btn-function">审核流程</el-button>
+            <el-button
+              v-hasPermi="['finance:refund:view']"
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              @click="handleAdd('check', scope.row)"
+            >查看</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 新增弹窗 -->
@@ -85,26 +135,39 @@
       <el-form ref="addForm" :model="addForm" :rules="rules" label-width="100px">
         <el-form-item label="客户名称：" prop="companyId">
           <el-select v-model="addForm.companyId" :disabled="isType === 'check'" placeholder="请选择" style="width: 100%;">
-            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-            </el-option>
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="addForm.deptId" :disabled="isType === 'check'" placeholder="请选择" style="width: 100%;"
-            clearable>
+          <el-select
+            v-model="addForm.deptId"
+            :disabled="isType === 'check'"
+            placeholder="请选择"
+            style="width: 100%;"
+            clearable
+          >
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="退款金额：" prop="refundAmount">
-          <el-input v-model="addForm.refundAmount" :disabled="isType === 'check'" placeholder="请输入"
-            style="width: 100%;" />
+          <el-input
+            v-model="addForm.refundAmount"
+            :disabled="isType === 'check'"
+            placeholder="请输入"
+            style="width: 100%;"
+          />
         </el-form-item>
         <el-form-item label="备注：" prop="remark">
-          <el-input v-model="addForm.remark" :disabled="isType === 'check'" placeholder="请输入" type="textarea"
-            style="width: 100%;" />
+          <el-input
+            v-model="addForm.remark"
+            :disabled="isType === 'check'"
+            placeholder="请输入"
+            type="textarea"
+            style="width: 100%;"
+          />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
+      <div v-if="isType === 'add'" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="handleClose">取 消</el-button>
       </div>
@@ -117,7 +180,7 @@ import { listProjectLibrary, approvalDiscount } from '@/api/bus/projectLibrary.j
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listBusFinanceRefund, addBusFinanceRefund } from '@/api/bus/financeRefund.js'
 export default {
-  name: "Refund",
+  name: 'Refund',
   data() {
     return {
       // 遮罩层
@@ -136,7 +199,7 @@ export default {
         companyId: null,
         deptId: null,
         refundAmount: null,
-        remark: '',
+        remark: ''
       },
       activeTab: 'all',
       loadingPro: false,
@@ -145,8 +208,9 @@ export default {
         pageNum: 1,
         pageSize: 10,
         projectId: null,
+        auditStatus: null,
         beginTime: '',
-        endTime: '',
+        endTime: ''
       },
       dialogVisible: false,
       customerOptions: [],
@@ -155,23 +219,29 @@ export default {
         companyId: [{ required: true, message: '请选择客户名称', trigger: 'blur' }],
         deptId: [{ required: true, message: '请选择本方公司', trigger: 'blur' }],
         refundAmount: [{ required: true, message: '请输入退款金额', trigger: 'blur' }],
-        remark: [{ required: true, message: '请输入备注', trigger: 'blur' }],
+        remark: [{ required: true, message: '请输入备注', trigger: 'blur' }]
       },
       isType: '',
-      title: '',
-    };
+      title: ''
+    }
   },
   created() {
-    this.getList();
-    this.getProjectOptions();
+    this.getList()
+    this.getProjectOptions()
     this.getCustomerList()
     this.getCompanyList()
   },
   methods: {
+    // 标签页切换
+    handleTabClick(tab) {
+      this.activeTab = tab.name
+      this.queryParams.pageNum = 1
+      this.getList()
+    },
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -187,11 +257,11 @@ export default {
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
-        this.projectOptions = [];
-        return;
+        this.projectOptions = []
+        return
       }
       // 设置加载状态
-      this.loadingPro = true;
+      this.loadingPro = true
       // 调用项目库接口查询数据
       listProjectLibrary({
         pageNum: 1,
@@ -199,27 +269,41 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
-          this.projectOptions = res.rows || [];
+        if (res.code === 200) {
+          this.projectOptions = res.rows || []
         } else {
-          this.projectOptions = [];
+          this.projectOptions = []
         }
       }).catch(error => {
-        this.projectOptions = [];
+        this.projectOptions = []
       }).finally(() => {
-        this.loadingPro = false;
-      });
+        this.loadingPro = false
+      })
     },
     /** 查询退款列表 */
     getList() {
-      this.loading = true;
-      let params = {
-        projectId: this.queryParams.projectId,
+      this.loading = true
+      this.queryParams.auditStatus = null
+      switch (this.activeTab) {
+        case 'pending': // 待审核
+          this.queryParams.auditStatus = 1
+          break
+        case 'completed': // 已完成
+          this.queryParams.auditStatus = 2
+          break
+        case 'rejected': // 审核驳回
+          this.queryParams.auditStatus = 3
+          break
+        default: // 全部
+          break
+      }
+      const params = {
+        ...this.queryParams,
         beginTime: this.dateBackRange?.[0] || '',
-        endTime: this.dateBackRange?.[1] || '',
+        endTime: this.dateBackRange?.[1] || ''
       }
       listBusFinanceRefund(params).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows || []
           this.total = res.total || 0
           this.loading = false
@@ -228,7 +312,7 @@ export default {
     },
     handleTabClick(tab) {
       // this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name;
-      //  1-待审核 2-审核通过 3-审核驳回 
+      //  1-待审核 2-审核通过 3-审核驳回
       if (tab.name == 'all') {
         this.queryParams.auditStatus = null
       } else if (tab.name == 'pending') {
@@ -238,45 +322,45 @@ export default {
       } else if (tab.name == 'rejected') {
         this.queryParams.auditStatus = 3
       }
-      this.getList();
+      this.getList()
     },
     /** 获取项目选项 */
     getProjectOptions() {
       // 模拟获取项目列表，实际项目中需要调用API
       this.projectOptions = [
-        { value: "项目A", label: "项目A" },
-        { value: "项目B", label: "项目B" },
-        { value: "项目C", label: "项目C" },
-      ];
+        { value: '项目A', label: '项目A' },
+        { value: '项目B', label: '项目B' },
+        { value: '项目C', label: '项目C' }
+      ]
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     /** 新增按钮操作 */
     handleAdd(type, row) {
-      this.isType = type;
-      if (type == 'add') {
+      this.isType = type
+      if (type === 'add') {
         this.addForm = {
           companyId: null,
           deptId: null,
           refundAmount: null,
-          remark: '',
+          remark: ''
         }
         this.title = '新增'
-      } else if (type == 'check') {
+      } else if (type === 'check') {
         this.addForm = {
           ...row
         }
         this.title = '查看'
       }
-      this.dialogVisible = true;
+      this.dialogVisible = true
     },
     handleApproval(row) {
       this.$router.push({
@@ -291,22 +375,22 @@ export default {
         companyId: null,
         deptId: null,
         refundAmount: null,
-        remark: '',
+        remark: ''
       }
       this.dialogVisible = false
     },
     submitForm() {
       this.$refs['addForm'].validate((valid) => {
         if (valid) {
-          let params = {
+          const params = {
             companyId: this.addForm.companyId,
             deptId: this.addForm.deptId,
             refundAmount: this.addForm.refundAmount,
-            remark: this.addForm.remark,
+            remark: this.addForm.remark
           }
           addBusFinanceRefund(params).then(res => {
             console.log(res, '========新增退款记录')
-            if (res.code == 200) {
+            if (res.code === 200) {
               this.$message.success('新增退款记录成功')
               if (res.data) {
                 this.getReview(res.data)
@@ -320,7 +404,7 @@ export default {
     },
     getReview(id) {
       approvalDiscount({}, id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
           this.getList()
         }
@@ -329,23 +413,23 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       // 导出退款记录逻辑
-      this.$message.info("导出退款记录功能待实现");
+      this.$message.info('导出退款记录功能待实现')
     },
     /** 导入按钮操作 */
     handleImport() {
       // 导入退款记录逻辑
-      this.$message.info("导入退款记录功能待实现");
+      this.$message.info('导入退款记录功能待实现')
     },
     /** 格式化金额 */
     formatAmount(amount) {
-      if (!amount) return "0.00";
+      if (!amount) return '0.00'
       return new Intl.NumberFormat('zh-CN', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
-      }).format(amount);
-    },
+      }).format(amount)
+    }
   }
-};
+}
 </script>
 
 <style lang="scss" scoped>
