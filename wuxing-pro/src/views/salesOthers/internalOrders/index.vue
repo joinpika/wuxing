@@ -84,6 +84,7 @@
           width="200"
           :show-overflow-tooltip="true"
         />
+        <el-table-column prop="createByName" label="创建人" align="center" width="180" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column label="操作" align="center" fixed="right" width="250">
           <template slot-scope="scope">
@@ -247,6 +248,7 @@ export default {
         buyUnit: '',
         createTime: ''
       }
+      this.createDateRange = []
       this.getList()
     },
 

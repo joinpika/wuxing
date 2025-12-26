@@ -180,25 +180,25 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="订单信息" name="second">
-          <order-table :query-id="queryId" />
+          <order-table :id="queryId" />
         </el-tab-pane>
         <el-tab-pane label="结算信息（按产品）" name="third">
-          <settle-table :query-id="queryId" />
+          <settle-table :id="queryId" />
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="fourth">
-          <invoice-table :query-id="queryId" />
+          <invoice-table :id="queryId" />
         </el-tab-pane>
         <el-tab-pane label="收款记录" name="five">
-          <pay-table :query-id="queryId" />
+          <pay-table :id="queryId" />
         </el-tab-pane>
         <el-tab-pane label="退货信息" name="six">
-          <back-table :query-id="queryId" />
+          <back-table :id="queryId" />
         </el-tab-pane>
         <el-tab-pane label="滞纳金记录" name="seven">
-          <late-table :query-id="queryId" />
+          <late-table :id="queryId" />
         </el-tab-pane>
         <el-tab-pane label="客户修改记录" name="eight">
-          <edit-table :query-id="queryId" />
+          <edit-table :id="queryId" />
         </el-tab-pane>
       </el-tabs>
       <div class="action-buttons">

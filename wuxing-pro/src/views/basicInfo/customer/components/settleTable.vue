@@ -1,7 +1,7 @@
 <!-- api 结算明细列表 -->
 <template>
   <el-table :data="infoTableData" style="width: 100%">
-    <el-table-column type="selection" align="center" width="50" />
+    <!-- <el-table-column type="selection" align="center" width="50" /> -->
     <el-table-column type="index" label="序号" align="center" width="50" />
     <el-table-column prop="settleNo" label="结算单编号" align="center" width="200" />
     <el-table-column prop="settleDate" label="结算时间" align="center" width="170" />
@@ -36,6 +36,7 @@ export default {
   },
   created() {
     this.getJsList()
+    console.log('结算信息', this.id)
   },
   methods: {
     getJsList() {

@@ -1,22 +1,117 @@
 <template>
-  <el-table :data="recordsableData" style="width: 100%">
-    <el-table-column prop="" label="本方公司" />
-    <el-table-column prop="" label="收款金额" />
-    <el-table-column prop="" label="收款时间" />
-    <el-table-column prop="createByName" label="创建人" align="center" />
-    <el-table-column prop="createTime" label="创建时间" align="center" fixed="right" />
-  </el-table>
-</template>
-<script>
-export default {
-  data() {
-    return {
-      recordsableData: []
+  <div>
+    <el-table
+      :data="tableData"
+      style="width: 100%"
+    >
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column
+        prop="returnNo"
+        label="退货申请单号"
+        width="200"
+        align="center"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        prop="settleNo"
+        label="关联结算单号"
+        width="200"
+        align="center"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        prop="deptName"
+        label="本方公司"
+        width="180"
+        :show-overflow-tooltip="true"
+        align="center"
+      />
+      <el-table-column prop="customerName" label="客户名称" width="120" align="center" />
+      <el-table-column
+        prop="projectName"
+        label="项目名称"
+        width="180"
+        :show-overflow-tooltip="true"
+        align="center"
+      />
+      <el-table-column prop="auditStatus" label="状态" align="center">
+        <template slot-scope="scope">
+          <span v-if="scope.row.auditStatus == 0">未审核</span>
+          <span v-if="scope.row.auditStatus == 1">待审核</span>
+          <span v-if="scope.row.auditStatus == 2">审核通过</span>
+          <span v-if="scope.row.auditStatus == 3">审核驳回</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
+      <el-table-column prop="totalFreightAmount" label="运费金额" align="center" />
+      <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
+      <el-table-column prop="createByName" label="发起人" align="center" />
+      <el-table-column prop="createTime" label="发起时间" width="170" align="center" />
+      <el-table-column label="操作" width="130" fixed="right" align="center">
+        <template slot-scope="scope">
+          <el-button
+            type="text"
+            size="mini"
+            icon="el-icon-view"
+            @click="handleView(scope.row)"
+          >查看</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
 
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="searchForm.pageNum"
+      :limit.sync="searchForm.pageSize"
+      @pagination="getList"
+    />
+  </div>
+</template>
+
+<script>
+import { listSalesReturn } from '@/api/bus/salesReturn.js'
+
+export default {
+  props: {
+    id: {
+      type: Number,
+      default: null
     }
   },
+  data() {
+    return {
+      total: 0,
+      tableData: [],
+      searchForm: {
+        customerId: this.id,
+        pageNum: 1,
+        pageSize: 10
+      }
+    }
+  },
+  created() {
+    this.getList()
+  },
   methods: {
-
+    getList() {
+      listSalesReturn(this.searchForm).then(res => {
+        if (res.code === 200) {
+          this.tableData = res.rows || []
+          this.total = res.total || 0
+        }
+      })
+    },
+    // 查看详情
+    handleView(row) {
+      this.$router.push({
+        path: '/salesOthers/returnApproval',
+        query: {
+          id: row.id,
+          customerId: this.id
+        }
+      })
+    }
   }
 }
 </script>

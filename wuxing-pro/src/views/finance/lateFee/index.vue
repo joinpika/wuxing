@@ -180,7 +180,7 @@
 
         <!-- 客户信息提示区域 -->
         <!-- v-if="form.companyId" -->
-        <div style="display: flex; justify-content: right; width: 90%" v-if="isType === 'check'">
+        <div v-if="isType === 'check'" style="display: flex; justify-content: right; width: 90%">
           <div class="customer-info-panel">
             <div class="info-row">
               <span class="info-label">已下单未发货：</span>
@@ -397,7 +397,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -420,7 +420,7 @@ export default {
       // 模拟数据，实际项目中需要调用API
       listCustomerLateFee(this.queryParams).then(res => {
         console.log(res, '========滞纳金列表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
         }

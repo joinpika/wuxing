@@ -86,22 +86,22 @@
                 :show-overflow-tooltip="true"
               />
               <el-table-column prop="orderNo" label="订单编号" align="center" width="200" :show-overflow-tooltip="true" />
-              <el-table-column prop="productType" label="品种" align="center" />
-              <el-table-column prop="material" label="库存材质" align="center" width="120" />
+              <el-table-column prop="productCategory" label="品种" align="center" />
+              <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="120" />
               <el-table-column prop="contractMaterial" label="合同材质" align="center" width="120" />
               <el-table-column prop="specification" label="规格" align="center" />
               <el-table-column prop="length" label="米数" align="center" />
-              <el-table-column prop="steelMill" label="钢厂" align="center" />
+              <el-table-column prop="steelMill" label="钢厂" align="center" width="120" />
               <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
               <el-table-column prop="settleQuantity" label="结算件数" align="center" width="120" />
               <el-table-column prop="settleWeight" label="结算重量/T" align="center" width="120" />
               <el-table-column prop="settlementAmount" label="结算总金额" align="center" width="120" />
               <el-table-column prop="invoiceUnitPrice" label="本次开票单价" align="center" width="120" />
-              <el-table-column prop="invoiceAmount" label="开票总金额" align="center" width="120" />
+              <el-table-column prop="invoiceTotalAmount" label="开票总金额" align="center" width="120" />
               <el-table-column prop="saleUnitPrice" label="销售单价" align="center" />
               <el-table-column prop="freightUnitPrice" label="运价单价" align="center" />
               <el-table-column prop="freightTotal" label="运价总价" align="center" />
-              <el-table-column prop="invoiceTime" label="开票时间" fixed="right" align="center" width="180" />
+              <el-table-column prop="invoiceDate" label="开票时间" fixed="right" align="center" width="180" />
             </el-table>
             <div class="text-right mt-10">
               <el-pagination
@@ -243,12 +243,6 @@ export default {
       breakData: []
     }
   },
-  created() {
-    // 在组件创建时，如果rowData已存在，则初始化数据
-    if (this.rowData && Object.keys(this.rowData).length > 0) {
-      this.initData()
-    }
-  },
   watch: {
     // 监听rowData变化，当变化时重置activeName为'first'
     rowData: {
@@ -260,6 +254,12 @@ export default {
         }
       },
       deep: true
+    }
+  },
+  created() {
+    // 在组件创建时，如果rowData已存在，则初始化数据
+    if (this.rowData && Object.keys(this.rowData).length > 0) {
+      this.initData()
     }
   },
   methods: {
@@ -293,9 +293,12 @@ export default {
       this.activeName = 'second'
       listSalesInvoiceDetail({ invoiceId: row.id }).then(res => {
         console.log(res, '========开票产品明细==查看跳转')
-        if (res.code == 200) {
+        if (res.code === 200) {
           // this.$parent.selectedInvoiceRecord.products = res.rows || []
-          this.tableOthersData = res.rows || []
+          this.tableOthersData = res.rows.map(item => ({
+            ...item,
+            freightTotal: item.freightUnitPrice * item.settleQuantity
+          })) || []
         }
       })
     },
