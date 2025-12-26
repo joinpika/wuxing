@@ -4,8 +4,14 @@
     <div class="padding-form">
       <h4 style="font-weight: bold;">本次开票信息</h4>
       <div class="mb-10 mt-10">
-        <el-form ref="invoiceForm" :inline="true" :model="searchForm" :rules="rules" label-width="110px"
-          class="demo-form-inline">
+        <el-form
+          ref="invoiceForm"
+          :inline="true"
+          :model="searchForm"
+          :rules="rules"
+          label-width="110px"
+          class="demo-form-inline"
+        >
           <div>
             <el-form-item label="购买方：">
               <el-input v-model="searchForm.buyerDeptName" disabled placeholder="请输入" class="form-input" />
@@ -77,18 +83,18 @@
 import { addInternalSalesInvoice } from '@/api/bus/salesInvoice'
 import SingleUpload from '@/components/upload/index.vue'
 export default {
+  components: {
+    SingleUpload
+  },
   props: {
     info: {
       type: Object,
-      default: {}
+      default: () => {}
     },
     infoOther: {
       type: Object,
-      default: {}
+      default: () => {}
     }
-  },
-  components: {
-    SingleUpload
   },
   data() {
     return {
@@ -126,13 +132,13 @@ export default {
         bankName: '', // 开户行
         bankAccount: '' // 银行账户
       },
-      tableData: [],
+      tableData: []
     }
   },
   computed: {
     totalInvoiceAmount() {
       return this.tableData.reduce((sum, row) => {
-        const amount = Number(row.material) || 0
+        const amount = Number(row.invoiceAmount) || 0
         return sum + amount
       }, 0).toFixed(2)
     }
@@ -140,36 +146,65 @@ export default {
   created() {
     console.log(this.info, '=======基本信息333', this.infoOther)
     this.searchForm.buyerDeptName = this.info.buyerDeptName
+    this.searchForm.invoiceTitle = this.infoOther.invoiceTitle
+    this.searchForm.taxNumber = this.infoOther.taxNumber
+    this.searchForm.bankName = this.infoOther.bankName
+    this.searchForm.bankAccount = this.infoOther.bankAccount
   },
   methods: {
     submitForm() {
       this.$refs.invoiceForm.validate((valid) => {
-        if (valid) {
-          const params = {
-            main: {
-              invoiceTitle: this.searchForm.invoiceTitle, // 发票抬头
-              taxNumber: this.searchForm.taxNumber, // 税号
-              bankName: this.searchForm.bankName, // 开户行
-              bankAccount: this.searchForm.bankAccount, // 银行账户
-              mainId: this.info.id,
-              id:this.infoOther.id
-            },
-          }
-          params.details = this.tableData.map(item => ({
-            invoiceNo: item.invoiceNo, // 发票号
-            invoiceAmount: Number(item.invoiceAmount), // 发票金额
-            invoiceAttachment: item.invoiceAttachment // 发票附件
-          }))
-          addInternalSalesInvoice(params).then((res) => {
-            if (res.code === 200) {
-              this.$modal.msgSuccess('提交成功')
-              this.$emit('success')
+        if (!valid) return
+
+        // 2. 再自己校验 tableData
+        const validateTable = () => {
+          for (let i = 0; i < this.tableData.length; i++) {
+            const row = this.tableData[i]
+            // 发票号
+            if (!row.invoiceNo) {
+              this.$message.error(`第 ${i + 1} 行发票号不能为空`)
+              return false
             }
-          }).catch((error) => {
-            console.error('提交付款申请失败:', error)
-            this.$modal.msgError('提交失败，请重试')
-          })
+            // 发票金额
+            if (!row.invoiceAmount || Number(row.invoiceAmount) <= 0) {
+              this.$message.error(`第 ${i + 1} 行发票金额必须为大于 0 的数字`)
+              return false
+            }
+            // 附件
+            if (!row.invoiceAttachment) {
+              this.$message.error(`第 ${i + 1} 行请上传附件`)
+              return false
+            }
+          }
+          return true
         }
+
+        if (!validateTable()) return
+
+        const params = {
+          main: {
+            invoiceTitle: this.searchForm.invoiceTitle, // 发票抬头
+            taxNumber: this.searchForm.taxNumber, // 税号
+            bankName: this.searchForm.bankName, // 开户行
+            bankAccount: this.searchForm.bankAccount, // 银行账户
+            mainId: this.info.id,
+            id: this.infoOther.id
+          }
+        }
+        params.details = this.tableData.map(item => ({
+          invoiceNo: item.invoiceNo, // 发票号
+          invoiceAmount: Number(item.invoiceAmount), // 发票金额
+          invoiceAttachment: item.invoiceAttachment // 发票附件
+        }))
+        addInternalSalesInvoice(params).then((res) => {
+          if (res.code === 200) {
+            this.$modal.msgSuccess('提交成功')
+            this.$emit('success')
+          }
+        }).catch((error) => {
+          console.error('提交付款申请失败:', error)
+          this.$modal.msgError('提交失败，请重试')
+        })
       })
     },
     // 取消
@@ -182,11 +217,11 @@ export default {
         .catch(() => { })
     },
     addItem() {
-      // 新增产品项
+      // 新增发票项
       this.tableData.push({
-        variety: '',
-        material: '',
-        specification: ''
+        invoiceNo: '',
+        invoiceAmount: '',
+        invoiceAttachment: ''
       })
     },
     handleDelete(index) {

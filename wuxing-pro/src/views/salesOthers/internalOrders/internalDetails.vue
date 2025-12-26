@@ -44,8 +44,12 @@
           </div>
           <h4 style="font-weight: bold; margin-top:30px">产品基础信息</h4>
           <div class="form-table">
-            <el-table :data="tableData" style="width: 100%" show-summary
-              :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table
+              :data="tableData"
+              style="width: 100%"
+              show-summary
+              :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            >
               <el-table-column type="index" label="序号" align="center" width="50" />
               <el-table-column prop="productType" label="品种" align="center" width="100" />
               <el-table-column prop="material" label="库存材质" align="center" width="100" />
@@ -103,8 +107,8 @@
               <el-table-column prop="invoiceAmount" label="发票金额" align="center" />
               <el-table-column prop="invoiceAttachment" label="附件" align="center">
                 <template slot-scope="scope">
-                  <el-button type="text" size="small">查看</el-button>
-                  <el-button type="text" size="small">下载</el-button>
+                  <el-button type="text" size="small" @click="handlePreview(scope.row)">查看</el-button>
+                  <el-button type="text" size="small" @click="handleDownload(scope.row)">下载</el-button>
                 </template>
               </el-table-column>
               <el-table-column prop="createByName" label="操作人" align="center" />
@@ -121,8 +125,13 @@
       <div class="section">
         <div class="section-title">基础合同模板</div>
         <div class="picAll">
-          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
-            @mouseleave="item.hover = false">
+          <div
+            v-for="item in templateList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -145,8 +154,13 @@
       <div class="section">
         <div class="section-title">特定合同模板</div>
         <div class="picAll">
-          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
-            @mouseleave="item.hover = false">
+          <div
+            v-for="item in specialList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -171,17 +185,22 @@
     </el-dialog>
 
     <el-drawer title="开票记录" :visible.sync="tableVisible" direction="rtl" size="90%" :before-close="handleClose">
-      <InternalInvoicing v-if="tableVisible" :info="basicInfo" :infoOther="recordsInfo" @close="tableVisible = false"
-        @success="handleAgree" />
+      <InternalInvoicing
+        v-if="tableVisible"
+        :info="basicInfo"
+        :info-other="recordsInfo"
+        @close="tableVisible = false"
+        @success="handleAgree"
+      />
     </el-drawer>
   </div>
 </template>
 <script>
 import InternalInvoicing from './internalInvoicing.vue'
 import SingleUpload from '@/components/upload/index.vue'
-import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 
-import { listInternalSalesOrderItem,getInternalSalesOrderInternal,listInternalInvoiceDetail } from '@/api/bus/salesInvoice.js'
+import { listInternalSalesOrderItem, getInternalSalesOrderInternal, listInternalInvoiceDetail } from '@/api/bus/salesInvoice.js'
+import { previewFileWithKKFileView, getFileType } from '@/utils/filePreview.js'
 
 export default {
   components: {
@@ -205,7 +224,7 @@ export default {
       templateList: [],
       specialList: [],
       basicInfo: {},
-      recordsInfo:{},
+      recordsInfo: {}
     }
   },
   created() {
@@ -238,7 +257,7 @@ export default {
         }
       })
     },
-    getRecordList(){
+    getRecordList() {
       listInternalInvoiceDetail({ contractTableId: this.queryId }).then(res => {
         console.log(res, '=======开票记录')
         if (res.code === 200) {
@@ -247,7 +266,7 @@ export default {
         }
       })
     },
-     statusType(status) {
+    statusType(status) {
       switch (status) {
         case 0:
           return '待审核'
@@ -268,6 +287,8 @@ export default {
     },
     handleAgree() {
       this.tableVisible = false
+      this.getMainInfo()
+      this.getRecordList()
     },
     handleView() {
       this.tableVisible = true
@@ -277,6 +298,39 @@ export default {
     },
     handleClose() {
       this.tableVisible = false
+    },
+    handlePreview(row) {
+      const attachmentUrl = row.invoiceAttachment
+      if (!attachmentUrl) {
+        this.$message.warning('暂无附件可预览')
+        return
+      }
+
+      // 获取文件类型
+      const fileType = getFileType(attachmentUrl)
+
+      if (fileType === 'image') {
+        // 如果是图片文件，直接在新窗口打开预览
+        window.open(attachmentUrl, '_blank')
+      } else {
+        // 对于其他类型的文件，使用KKFileView预览
+        previewFileWithKKFileView(attachmentUrl)
+      }
+    },
+    handleDownload(row) {
+      const attachmentUrl = row.invoiceAttachment
+      if (!attachmentUrl) {
+        this.$message.warning('暂无附件可下载')
+        return
+      }
+
+      const a = document.createElement('a')
+      a.href = attachmentUrl
+      a.download = row.invoiceNo
+      a.style.display = 'none'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
     }
   }
 }

@@ -31,16 +31,32 @@
 
     <!-- 操作按钮 -->
     <div class="form-function">
-      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini"
-        @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="success" plain icon="el-icon-download" class="form-btn" size="mini"
-        @click="handleExport">导出</el-button>
+      <el-button
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        class="form-btn"
+        size="mini"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        type="success"
+        plain
+        icon="el-icon-download"
+        class="form-btn"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="rebateList" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        @selection-change="handleSelectionChange">
+      <el-table
+        v-loading="loading"
+        :data="rebateList"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="170" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
@@ -71,33 +87,57 @@
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>
             <!-- v-if="scope.row.auditStatus == 0" -->
             <!-- 0-未审核 状态下可以发起审核 -->
-            <el-button type="text" icon="el-icon-chat-line-square" class="form-btn-function"
-              @click="handleApproval(scope.row)">审核流程</el-button>
+            <el-button
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
       <!-- 分页 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getList"
+      />
     </div>
 
     <!-- 新增查看返利对话框 -->
     <el-drawer :title="title" :visible.sync="open" :direction="direction" size="50%" :before-close="handleClose">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="dialog-form">
         <el-row>
           <el-col :span="12">
             <el-form-item label="本方公司:" prop="deptId">
-              <el-select v-model="form.deptId" placeholder="请选择" :disabled="isType === 'check'" style="width: 100%"
-                clearable>
-                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
-                  :value="item.deptId" />
+              <el-select
+                v-model="form.deptId"
+                placeholder="请选择"
+                :disabled="isType === 'check'"
+                style="width: 100%"
+                clearable
+              >
+                <el-option
+                  v-for="item in companyOptions"
+                  :key="item.deptId"
+                  :label="item.deptName"
+                  :value="item.deptId"
+                />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户:" prop="companyId">
-              <el-select v-model="form.companyId" placeholder="请选择" :disabled="isType === 'check'" style="width: 100%"
-                clearable>
+              <el-select
+                v-model="form.companyId"
+                placeholder="请选择"
+                :disabled="isType === 'check'"
+                style="width: 100%"
+                clearable
+                @change="handleCustomerChange"
+              >
                 <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
               </el-select>
             </el-form-item>
@@ -105,10 +145,10 @@
         </el-row>
 
         <!-- 金额信息显示区域 -->
-        <div class="amount-info-section" style="margin:0 10px 10px;" v-if="isType == 'check'">
+        <div class="amount-info-section">
           <div class="amount-item">
             <span class="amount-label">应收款:</span>
-            <span class="amount-value red">{{ infoStatic.shouldReceiveAmount || 0  }}</span>
+            <span class="amount-value red">{{ infoStatic.shouldReceiveAmount || 0 }}</span>
           </div>
           <div class="amount-item">
             <span class="amount-label">已收款:</span>
@@ -123,13 +163,39 @@
             <span class="amount-value">{{ infoStatic.unInvoicedAmount || 0 }}</span>
           </div>
         </div>
-
         <el-row>
+          <el-col :span="12">
+            <el-form-item label="项目名称：" prop="projectName">
+              <el-select
+                v-model="form.projectName"
+                :disabled="isType === 'check'"
+                placeholder="请输入查询"
+                style="width: 100%"
+                clearable
+                filterable
+                :remote="true"
+                :remote-method="remoteMethod"
+                :loading="loading"
+              >
+                <el-option
+                  v-for="item in projectOptions"
+                  :key="item.id"
+                  :label="item.projectName"
+                  style="width:300px"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="返利金额:" prop="rebateAmount">
               <div class="rebate-amount-container">
-                <el-input v-model="form.rebateAmount" :disabled="isType === 'check'" placeholder="请输入"
-                  style="width: 100%" />
+                <el-input
+                  v-model="form.rebateAmount"
+                  :disabled="isType === 'check'"
+                  placeholder="请输入"
+                  style="width: 100%"
+                />
                 <!-- <div class="rebate-tooltip">
               <div class="tooltip-number">2</div>
               <div class="tooltip-content">
@@ -140,18 +206,32 @@
               </div>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="12">
             <el-form-item label="月份:" prop="rebateMonth">
-              <el-date-picker v-model="form.rebateMonth" :disabled="isType === 'check'" style="width: 100%"
-                value-format="yyyy-MM" type="month" placeholder="选择月" />
+              <el-date-picker
+                v-model="form.rebateMonth"
+                :disabled="isType === 'check'"
+                style="width: 100%"
+                value-format="yyyy-MM"
+                type="month"
+                placeholder="选择月"
+              />
             </el-form-item>
           </el-col>
         </el-row>
 
         <!-- 备注 -->
         <el-form-item label="备注:" prop="remarks">
-          <el-input v-model="form.remarks" type="textarea" :disabled="isType === 'check'" placeholder="请输入" :rows="4"
-            style="width: 100%" />
+          <el-input
+            v-model="form.remarks"
+            type="textarea"
+            :disabled="isType === 'check'"
+            placeholder="请输入"
+            :rows="4"
+            style="width: 100%"
+          />
         </el-form-item>
 
         <!-- 附件 -->
@@ -213,6 +293,7 @@
 </template>
 
 <script>
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import CustomUpload from '@/components/upload/upload.vue'
 import { listFinanceRebate, addFinanceRebate, approvalRebate } from '@/api/bus/financeRebate.js'
@@ -226,6 +307,7 @@ export default {
   },
   data() {
     return {
+      projectOptions: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -264,19 +346,19 @@ export default {
       fileList: [],
       // 表单校验
       rules: {
+        projectName: [{ required: true, message: '请选择项目', trigger: 'change' }],
         deptId: [{ required: true, message: '请选择本方公司', trigger: 'change' }],
         companyId: [{ required: true, message: '请选择客户名称', trigger: 'change' }],
         rebateAmount: [{ required: true, message: '请输入返利金额', trigger: 'blur' }],
         rebateMonth: [{ required: true, message: '请选择月份', trigger: 'blur' }]
       },
       fileUrl: [],
-      title: '',
       customerOptions: [],
       companyOptions: [],
       isType: '',
       isRowData: {},
       direction: 'rtl',
-      infoStatic: {},
+      infoStatic: {}
     }
   },
   created() {
@@ -285,12 +367,46 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    handleCustomerChange(value) {
+      if (value) {
+        this.getDetailInfo(value)
+      } else {
+        this.infoStatic = {}
+      }
+    },
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = []
+        return
+      }
+      // 设置加载状态
+      this.loading = true
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code === 200) {
+          this.projectOptions = res.rows || []
+        } else {
+          this.projectOptions = []
+        }
+      }).catch(error => {
+        console.log('error', error)
+        this.projectOptions = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
     /** 查询返利列表 */
     getList() {
       this.loading = true
       listFinanceRebate(this.queryParams).then(res => {
         console.log(res, '========返利列表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.loading = false
           this.rebateList = res.rows
           this.total = res.total
@@ -300,7 +416,7 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         // console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -309,13 +425,13 @@ export default {
     handleTabClick(tab) {
       // this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name;
       //  1-待审核 2-审核通过 3-审核驳回
-      if (tab.name == 'all') {
+      if (tab.name === 'all') {
         this.queryParams.auditStatus = null
-      } else if (tab.name == 'pending') {
+      } else if (tab.name === 'pending') {
         this.queryParams.auditStatus = 1
-      } else if (tab.name == 'approved') {
+      } else if (tab.name === 'approved') {
         this.queryParams.auditStatus = 2
-      } else if (tab.name == 'rejected') {
+      } else if (tab.name === 'rejected') {
         this.queryParams.auditStatus = 3
       }
       this.getList()
@@ -352,7 +468,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -369,6 +485,7 @@ export default {
           this.form.attachmentIds = row.attachmentIds.split(',')
         }
         this.form.deptId = row.deptId
+        this.form.projectName = row.projectName
         this.form.companyId = row.companyId
         this.form.rebateAmount = row.rebateAmount
         this.form.rebateMonth = row.rebateMonth
@@ -382,7 +499,6 @@ export default {
     },
     getDetailInfo(id) {
       getCustomerFinanceStatus(id).then(res => {
-        console.log(res, '========查看信息')
         if (res.code === 200) {
           this.infoStatic = res.data || {}
         }
@@ -402,6 +518,7 @@ export default {
         if (valid) {
           const params = {
             deptId: this.form.deptId,
+            projectId: this.form.projectName,
             companyId: this.form.companyId,
             rebateAmount: Number(this.form.rebateAmount),
             rebateMonth: this.form.rebateMonth,
@@ -410,7 +527,7 @@ export default {
           }
           addFinanceRebate(params).then(res => {
             console.log(res, '========新增返利')
-            if (res.code == 200) {
+            if (res.code === 200) {
               this.$message.success('新增成功')
               if (res.data) {
                 this.getReview(res.data)
@@ -424,7 +541,7 @@ export default {
     },
     getReview(id) {
       approvalRebate({}, id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
           this.getList()
         }
@@ -446,11 +563,7 @@ export default {
       console.log('公司变更:', value)
       // 这里可以根据公司变更加载对应的客户列表
     },
-    /** 客户变更处理 */
-    handleCustomerChange(value) {
-      console.log('客户变更:', value)
-      // 这里可以根据客户变更加载对应的金额信息
-    },
+
     /** 文件预览 */
     handlePreview(file) {
       console.log('预览文件:', file)
@@ -512,13 +625,16 @@ export default {
 .rebate-dialog .el-dialog__body {
   padding: 20px 25px;
 }
-
+.dialog-form{
+  padding:0 20px;
+}
 .amount-info-section {
   display: flex;
-  justify-content: space-between;
+  gap:20px;
+  /* justify-content: space-between; */
   background-color: #f5f5f5;
-  padding: 15px;
-  margin: 15px 0;
+  padding: 10px;
+  margin: 0 15px 15px 30px;
   border-radius: 4px;
   border: 1px solid #e4e7ed;
 }

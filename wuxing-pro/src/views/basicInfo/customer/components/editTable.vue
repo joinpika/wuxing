@@ -1,19 +1,51 @@
 <template>
-  <el-table :data="recordsableData" style="width: 100%">
-    <el-table-column prop="" label="修改人" align="center" />
-    <el-table-column prop="" label="修改时间" align="center" />
-    <el-table-column prop="" label="修改内容" align="center" />
-  </el-table>
+  <div>
+    <el-table :data="tableData" style="width: 100%">
+      <el-table-column prop="createByName" label="修改人" align="center" />
+      <el-table-column prop="createTime" label="修改时间" align="center" />
+      <el-table-column prop="changeContent" label="修改内容" align="center" />
+    </el-table>
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="searchForm.pageNum"
+      :limit.sync="searchForm.pageSize"
+      @pagination="getList"
+    />
+  </div>
 </template>
 <script>
+import { listBusCustomerHistory } from '@/api/bus/customer'
 export default {
-  data() {
-    return {
-      recordsableData: []
+  props: {
+    id: {
+      type: Number,
+      default: null
     }
   },
+  data() {
+    return {
+      total: 0,
+      tableData: [],
+      searchForm: {
+        customerId: this.id,
+        pageNum: 1,
+        pageSize: 10
+      }
+    }
+  },
+  created() {
+    this.getList()
+  },
   methods: {
-
+    getList() {
+      listBusCustomerHistory(this.searchForm).then(res => {
+        if (res.code === 200) {
+          this.tableData = res.rows || []
+          this.total = res.total || 0
+        }
+      })
+    }
   }
 }
 </script>

@@ -78,3 +78,12 @@ export function importCustomer(data) {
     headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
   })
 }
+
+// 查询客户修改记录
+export function listBusCustomerHistory(query) {
+  return request({
+    url: '/bus/busCustomerHistory/list',
+    method: 'get',
+    params: query
+  })
+}
