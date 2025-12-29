@@ -16,8 +16,9 @@
         <span class="font-gray font-label">收货单位：</span>{{ infoData.logisticsCompany || '--' }}
       </el-col>
       <el-col :span="8">
-        <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact || '--' }}/{{
-          infoData.receiverPhone || '--' }}
+        <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact ? 
+        (infoData.receiverPhone ? infoData.receiverContact + ' / ' + infoData.receiverPhone : infoData.receiverContact) 
+        : (infoData.receiverPhone || '--') }}
       </el-col>
       <el-col :span="8">
         <span class="font-gray font-label">发货要求：</span>{{ infoData.shippingRequirement || '--' }}

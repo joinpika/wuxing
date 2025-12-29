@@ -78,8 +78,8 @@
         <el-table-column label="操作" fixed="right" align="center" width="200">
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">查看</el-button>
-            <el-button type="text" @click="handleChange(scope.row)">变更</el-button>
-            <el-button type="text" @click="handleRecord(scope.row)">修改记录</el-button>
+            <!-- <el-button type="text" @click="handleChange(scope.row)">变更</el-button>
+            <el-button type="text" @click="handleRecord(scope.row)">修改记录</el-button> -->
           </template>
         </el-table-column>
       </el-table>

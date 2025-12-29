@@ -100,21 +100,21 @@
         <el-table-column prop="pieceWeight" align="center" label="件重" width="100" />
         <el-table-column prop="settleUnitPrice" align="center" label="结算单价" width="100">
           <template slot-scope="{ row }">
-            <el-input v-model="row.settleUnitPrice" placeholder="请输入" />
+            <el-input v-model="row.settleUnitPrice" placeholder="请输入" @input="updateSettleTotal(row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="settledQuantity" align="center" label="本次结算件数" width="140">
+        <el-table-column prop="settleQuantity" align="center" label="本次结算件数" width="140">
           <template slot-scope="{ row }">
-            <el-input v-model="row.settledQuantity" placeholder="请输入" @input="handleSettledQuantityChange(row)" />
+            <el-input v-model="row.settleQuantity" placeholder="请输入" @input="handleSettleQuantityChange(row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="settledWeight" align="center" label="本次结算重量/T" width="140">
+        <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" width="140">
           <template #default="{ row }">
-            <el-input v-model="row.settledWeight" placeholder="请输入" @input="onSettledWeightInput($event, row)" />
+            <el-input v-model="row.settleWeight" placeholder="请输入" @input="onSettleWeightInput($event, row)" />
           </template>
         </el-table-column>
         <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="100" />
-        <el-table-column prop="salesAmount" align="center" label="结算总金额" width="120" />
+        <el-table-column prop="settlementAmount" align="center" label="结算总金额" width="120" />
         <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" width="120" />
         <el-table-column prop="freightTotal" align="center" label="结算运费总价" width="120" />
         <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" width="200" :show-overflow-tooltip="true" />
@@ -208,7 +208,35 @@ export default {
               this.total = res.total || 0
               // 初始化计算所有行的结算重量
               this.tableData.forEach(row => {
-                this.handleSettledQuantityChange(row)
+                // 1. 提取数值，处理空值或非法值
+                const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
+                const settledQuantity = parseFloat(row.settledQuantity) || 0
+                const deliveryWeight = parseFloat(row.deliveryWeight) || 0
+                const settledWeight = parseFloat(row.settledWeight) || 0
+                const settleUnitPrice = parseFloat(row.settleUnitPrice) || 0
+
+                // 2. 计算剩余数量（本次结算数量），防止负数
+                let quantityDiff = deliveryQuantity - settledQuantity
+                quantityDiff = quantityDiff > 0 ? quantityDiff : 0
+
+                // 3. 计算剩余重量（本次结算重量），防止精度问题和负数
+                // 使用 toFixed(3) 解决浮点数减法精度问题，再转回数字
+                let weightDiff = deliveryWeight - settledWeight
+                weightDiff = parseFloat(weightDiff.toFixed(3))
+                weightDiff = weightDiff > 0 ? weightDiff : 0
+
+                // 4. 计算结算金额
+                let amount = weightDiff * settleUnitPrice
+                // 金额保留2位小数
+                amount = parseFloat(amount.toFixed(2))
+
+                // 5. 赋值
+                this.$set(row, 'settleQuantity', quantityDiff)
+                this.$set(row, 'settleWeight', weightDiff)
+                this.$set(row, 'settlementAmount', amount)
+                
+                // 6. 更新运费（依赖于 settleWeight）
+                this.updateFreightTotal(row)
               })
             }
           })
@@ -376,11 +404,11 @@ export default {
           warehouseId: item.warehouseId,
           warehouseDeptId: item.warehouseDeptId,
           // settleDate: this.settleForm.settleDate,   // 结算时间
-          settleQuantity: Number(item.settledQuantity),
-          settleWeight: Number(item.settledWeight),
+          settleQuantity: Number(item.settleQuantity),
+          settleWeight: Number(item.settleWeight),
           // invoiceStatus: item.invoiceStatus,   // 开票状态
           settleUnitPrice: Number(item.settleUnitPrice),
-          settlementWeight: Number(item.settledWeight),
+          settlementWeight: Number(item.settleWeight),
           settlementAmount: Number(item.freightTotal),
           salesOrderItemId: Number(item.salesOrderItemId),
           salesOrderId: item.salesOrderId
@@ -410,29 +438,61 @@ export default {
       this.$message.success('导入成功！')
     },
     // 处理结算件数变化，实时计算结算重量
-    handleSettledQuantityChange(row) {
-      const settledQuantity = parseFloat(row.settledQuantity) || 0
+    handleSettleQuantityChange(row) {
+      const settleQuantity = parseFloat(row.settleQuantity) || 0
       const pieceWeight = parseFloat(row.pieceWeight) || 0
-      row.settledWeight = (settledQuantity * pieceWeight).toFixed(3)
+      row.settleWeight = (settleQuantity * pieceWeight).toFixed(3)
+
+      const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
+      const deliveryWeight = parseFloat(row.deliveryWeight) || 0
+      if (row.settledWeight > deliveryWeight) {
+        this.$message.error('结算重量不能大于发货重量')
+        // 可选：重置为发货重量或清空，根据需求决定，这里暂时只提示
+        this.$set(row, 'settledWeight', deliveryWeight)
+        this.$set(row, 'settleQuantity', deliveryQuantity)
+        this.updateFreightTotal(row)
+        this.updateSettleTotal(row)
+        return
+      }
       // 变更本次结算重量后，同时更新结算运费总价
       this.updateFreightTotal(row)
+      this.updateSettleTotal(row)
     },
 
     // 当用户手动输入本次结算重量时触发，实时更新结算运费总价
-    onSettledWeightInput(value, row) {
-      // 保持 settledWeight 的值（字符串或数字）
-      this.$set(row, 'settledWeight', value)
+    onSettleWeightInput(value, row) {
+      // 保持 settleWeight 的值（字符串或数字）
+      this.$set(row, 'settleWeight', value)
+      const weight = parseFloat(value) || 0
+      const deliveryWeight = parseFloat(row.deliveryWeight) || 0
+      if (weight > deliveryWeight) {
+        this.$message.error('结算重量不能大于发货重量')
+        // 可选：重置为发货重量或清空，根据需求决定，这里暂时只提示
+        this.$set(row, 'settleWeight', deliveryWeight)
+        this.updateFreightTotal(row)
+        this.updateSettleTotal(row)
+        return
+      }
       this.updateFreightTotal(row)
+      this.updateSettleTotal(row)
     },
 
     // 计算并设置 freightTotal = freightUnitPrice * settledWeight
     updateFreightTotal(row) {
       const unit = parseFloat(row.freightUnitPrice) || 0
-      const weight = parseFloat(row.settledWeight) || 0
+      const weight = parseFloat(row.settleWeight) || 0
       // 保留两位小数（字符串形式）。调用端在需要数值时会使用 Number(...)
       const total = (unit * weight)
       this.$set(row, 'freightTotal', total ? total.toFixed(2) : '0.00')
+    },
+    updateSettleTotal(row) {
+      const weight = parseFloat(row.settleWeight) || 0
+      const unit = parseFloat(row.settleUnitPrice) || 0
+      const settlementAmount = (weight *  unit) || 0
+      this.$set(row, 'settlementAmount', settlementAmount ? settlementAmount.toFixed(2) : '0.00')
     }
+
+
   }
 }
 </script>
