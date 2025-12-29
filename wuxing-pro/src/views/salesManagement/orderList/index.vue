@@ -764,7 +764,10 @@ export default {
         path: '/salesManagement/salesDelivery',
         query: {
           id: row.id,
-          orderSerialNo: row.orderSerialNo
+          orderSerialNo: row.orderSerialNo,
+          projectId: row.projectId,
+          customerId: row.customerId,
+          // salesOrderId: row.salesOrderId
         }
       })
     },

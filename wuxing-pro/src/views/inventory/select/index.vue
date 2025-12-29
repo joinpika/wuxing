@@ -115,7 +115,7 @@
             >
               <el-table-column prop="deptName" align="center" label="本方公司" width="210" />
               <el-table-column prop="steelMillName" align="center" label="钢厂" width="140" />
-              <el-table-column prop="warehouseName" align="center" label="仓库" width="140" />
+              <el-table-column prop="warehouseName" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
               <el-table-column prop="categoryType" align="center" label="类型" :summary-method="() => ''">
                 <template slot-scope="scope">
                   <span v-if="scope.row.categoryType === 1">良品库</span>
@@ -129,8 +129,8 @@
               <el-table-column prop="pieceWeight" align="center" label="件重" />
               <el-table-column prop="quantity" align="center" label="件数" />
               <el-table-column prop="weight" align="center" label="总重量" />
-              <el-table-column prop="lockWeight" align="center" label="冻结数量" />
-              <el-table-column prop="weightAfter" align="center" label="可用数量" />
+              <el-table-column prop="lockWeight" align="center" label="冻结重量" />
+              <el-table-column prop="weightAfter" align="center" label="可用重量" />
               <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" />
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
               <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />

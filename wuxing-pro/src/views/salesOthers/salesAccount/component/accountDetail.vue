@@ -6,22 +6,12 @@
       <el-form ref="searchFormRef" :model="settleForm" :inline="true" :label-width="labelWidth">
         <el-form-item label="本方公司：" prop="deptId">
           <el-select v-model="settleForm.deptId" disabled placeholder="请选择" class="form-input" clearable>
-            <el-option
-              v-for="item in companyOptions"
-              :key="item.deptId"
-              :label="item.deptName"
-              :value="item.deptId"
-            />
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：" prop="customerId">
           <el-select v-model="settleForm.customerId" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.customerName"
-              :value="item.id"
-            />
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：" prop="projectName">
@@ -53,14 +43,9 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table
-        :data="tableData"
-        show-summary
-        style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-      >
+      <el-table :data="tableData" show-summary style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="55" align="center" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" width="170" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
         <el-table-column prop="productType" align="center" label="品种" width="120" />
         <el-table-column prop="material" align="center" label="库存材质" width="120" />
@@ -186,13 +171,15 @@ export default {
       }
     },
     handleExport() {
-      this.$message.success('导出成功！')
+      this.download('bus/salesSettleDetail/listBySettle/export', {
+        ...this.settleForm
+      }, `结算明细_customer_${new Date().getTime()}.xlsx`)
     }
   }
 }
 </script>
 <style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 </style>

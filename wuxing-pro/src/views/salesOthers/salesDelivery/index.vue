@@ -4,10 +4,12 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="120px">
         <el-form-item label="销售单号：">
-          <el-input v-model="searchForm.salesOrderNo" class="form-input" placeholder="请输入" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.salesOrderNo" class="form-input" placeholder="请输入"
+            @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" class="form-input" placeholder="请输入" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.customerName" class="form-input" placeholder="请输入"
+            @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="本方单位：">
           <el-select v-model="searchForm.ourCompany" placeholder="请选择" class="form-input" clearable filterable>
@@ -15,30 +17,16 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select
-            v-model="searchForm.projectName"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loading"
-          >
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" style="width:300px" />
+          <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
+              style="width:300px" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货日期：">
           <!-- :default-time="['00:00:00', '23:59:59']" -->
-          <el-date-picker
-            v-model="deliveryDate"
-            type="daterange"
-            value-format="yyyy-MM-dd"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="form-input"
-          />
+          <el-date-picker v-model="deliveryDate" type="daterange" value-format="yyyy-MM-dd" range-separator="-"
+            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
@@ -56,8 +44,8 @@
         <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200" />
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
         <el-table-column prop="totalWeight" align="center" label="发货重量/T" width="100" />
-        <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true"/>
-        <el-table-column prop="deptName" align="center" label="本方单位" width="150" :show-overflow-tooltip="true"/>
+        <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="deptName" align="center" label="本方单位" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
         <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
@@ -76,17 +64,10 @@
         </el-table-column>
       </el-table>
       <div class="mt-10">
-        <el-pagination
-          background
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size="searchForm.pageSize"
-          :current-page="searchForm.pageNum"
-          :page-sizes="[5, 10, 20, 50]"
-          style="margin-top: 20px; text-align: right;"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size="searchForm.pageSize" :current-page="searchForm.pageNum" :page-sizes="[5, 10, 20, 50]"
+          style="margin-top: 20px; text-align: right;" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
   </div>
@@ -112,7 +93,11 @@ export default {
       companyOptions: [],
       projectOptions: [],
       tableData: [],
-      saleId: ''
+      saleId: '',
+      orderSerialNo: this.$route.query.orderSerialNo || '',
+      projectId: this.$route.query.projectId || null,
+      customerId: this.$route.query.customerId || null,
+      // salesOrderId: this.$route.query.salesOrderId || null,
     }
   },
   created() {
@@ -219,16 +204,23 @@ export default {
       //     })
       //     return
       // }
-      this.$router.push({
-        path: '/salesOthers/shippingDetails'
-        // query: {
-        //     salesOrderNo: this.searchForm.salesOrderNo,
-        //     customerName: this.searchForm.customerName,
-        //     ourCompany: this.searchForm.ourCompany,
-        //     projectName: this.searchForm.projectName,
-        //     deliveryDate: this.searchForm.deliveryDate,
-        // }
-      })
+      if (this.orderSerialNo) {
+        this.$router.push({
+          path: '/salesOthers/shippingDetails',
+          query: {
+            orderSerialNo: this.orderSerialNo,
+            customerId: this.customerId,
+            projectId: this.projectId,
+            // salesOrderId: this.salesOrderId
+            // ourCompany: this.searchForm.ourCompany,
+            // deliveryDate: this.searchForm.deliveryDate,
+          }
+        })
+      } else {
+        this.$router.push({
+          path: '/salesOthers/shippingDetails',
+        })
+      }
     },
     handleEdit(row) {
       this.$router.push({

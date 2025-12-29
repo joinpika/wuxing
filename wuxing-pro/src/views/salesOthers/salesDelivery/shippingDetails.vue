@@ -3,15 +3,15 @@
   <div class="container">
     <div class="form-table">
       <h4 class="mb-10">发货明细</h4>
-      <el-form :inline="true" :model="searchForm" label-width="150px">
-        <el-form-item label="客户名称：">
+      <el-form :inline="true" ref="searchFormRef" :rules="rules" :model="searchForm" label-width="150px">
+        <el-form-item label="客户名称：" prop="customerId">
           <!-- disabled -->
           <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" filterable clearable
             @change="getProject($event)">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称：">
+        <el-form-item label="项目名称：" prop="projectId">
           <!-- disabled -->
           <el-select v-model="searchForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
             :remote="true" :remote-method="remoteMethod" :loading="loading" @change="getProject($event)">
@@ -19,7 +19,7 @@
               style="width:300px" />
           </el-select>
         </el-form-item>
-        <el-form-item label="销售单号：">
+        <el-form-item label="销售单号：" prop="salesOrderNo">
           <!-- disabled -->
           <el-select v-model="searchForm.salesOrderNo" :disabled="!searchForm.customerId || !searchForm.projectId"
             placeholder="请选择" class="form-input" clearable filterable @change="changeOrder($event)">
@@ -27,7 +27,7 @@
               style="width:220px" />
           </el-select>
         </el-form-item>
-        <el-form-item label="发货时间：">
+        <el-form-item label="发货时间：" prop="deliveryDate">
           <el-date-picker v-model="searchForm.deliveryDate" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
             placeholder="请选择" class="form-input" />
         </el-form-item>
@@ -35,25 +35,25 @@
           <el-date-picker v-model="searchForm.estimatedArrivalDate" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
             placeholder="请选择" class="form-input" />
         </el-form-item>
-        <el-form-item label="物流公司：">
+        <el-form-item label="物流公司：" prop="logisticsCompany">
           <el-select v-model="searchForm.logisticsCompany" placeholder="请选择" class="form-input"
             @change="handleParamsChange">
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货地址：">
+        <el-form-item label="收货地址：" prop="receiverAddress">
           <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
         <el-form-item label="收货单位：">
           <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
-        <el-form-item label="收货联系人/电话：">
+        <el-form-item label="收货联系人/电话：" prop="receiverContact">
           <el-input v-model="searchForm.receiverContact" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
         <el-form-item label="发货要求：">
           <el-input v-model="searchForm.shippingRequirement" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
-        <el-form-item label="运费结算路线：">
+        <el-form-item label="运费结算路线：" prop="settlementRoute">
           <el-cascader ref="cascader" v-model="areaData" class="form-input-plus" :options="options" filterable
             :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
             @change="handleChange($event)" />
@@ -193,6 +193,44 @@ export default {
         settlementFreightAddress: '',
         settlementRoute: '' // 运费结算路线
       },
+      rules: {
+        customerId: [
+          { required: true, message: '请选择客户名称', trigger: 'change' }
+        ],
+        projectId: [
+          { required: true, message: '请选择项目名称', trigger: 'change' }
+        ],
+        salesOrderNo: [
+          { required: true, message: '请选择销售单号', trigger: 'change' }
+        ],
+        deliveryDate: [
+          { required: true, message: '请选择发货时间', trigger: 'change' }
+        ],
+        // estimatedArrivalDate: [
+        //   { required: true, message: '请选择预计到货时间', trigger: 'change' }
+        // ],
+        logisticsCompany: [
+          { required: true, message: '请选择物流公司', trigger: 'change' }
+        ],
+        receiverAddress: [
+          { required: true, message: '请输入收货地址', trigger: 'blur' }
+        ],
+        // receiverName: [
+        //   { required: true, message: '请输入收货单位', trigger: 'blur' }
+        // ],
+        receiverContact: [
+          { required: true, message: '请输入收货联系人/电话', trigger: 'blur' }
+        ],
+        // shippingRequirement: [
+        //   { required: true, message: '请输入发货要求', trigger: 'blur' }
+        // ],
+        // settlementFreightAddress: [
+        //   { required: true, message: '请输入运费结算地址', trigger: 'blur' }
+        // ],
+        settlementRoute: [
+          { required: true, message: '请输入运费结算路线', trigger: 'blur' }
+        ]
+      },
       loading: false,
       unshippedForm: {
         productType: null,
@@ -218,7 +256,8 @@ export default {
       unshipData: [],
       selectingList: [],
       freightSettlementRoute: '',
-      destinationFullAddress: ''
+      destinationFullAddress: '',
+      orderSerialNo: this.$route.query.orderSerialNo || '',
     }
   },
   created() {
@@ -230,6 +269,11 @@ export default {
     this.getlistProductMaterial()
     this.getlistProductSpec()
     this.getWarehouse()
+    // if (this.orderSerialNo) {
+    //   this.searchForm.customerId = Number(this.$route.query.customerId) || null
+    //   this.searchForm.projectId = Number(this.$route.query.projectId) || null
+    //   this.getSalenum()
+    // }
   },
   methods: {
     handleChange(data) {
@@ -673,68 +717,69 @@ export default {
     // 确认发货
     handleSubmit() {
       console.log(this.shipData, '======发货明细', this.unshipData)
-
-      // 计算订单总重量和订单件数的总和
-      const totalWeight = this.shipData.reduce((sum, item) => {
-        return sum + Number(item.weight || 0)
-      }, 0)
-
-      const totalQuantity = this.shipData.reduce((sum, item) => {
-        return sum + Number(item.quantity || 0)
-      }, 0)
-
-      const params = {
-        delivery: {
-          salesOrderId: this.searchForm.salesOrderNo, // 销售单号id
-          salesOrderNo: this.searchForm.salesOrderNo,
-          deptId: this.salesOrderOptions.find(item => item.id == this.searchForm.salesOrderNo).deptId, // 销售单号携带的本方公司id,
-          customerId: this.searchForm.customerId,
-          projectId: this.searchForm.projectId,
-          deliveryDate: this.searchForm.deliveryDate,
-          estimatedArrivalDate: this.searchForm.estimatedArrivalDate,
-          receiverName: this.searchForm.receiverName,
-          receiverContact: this.searchForm.receiverContact,
-          receiverAddress: this.searchForm.receiverAddress,
-          shippingRequirement: this.searchForm.shippingRequirement,
-          logisticsCompany: this.searchForm.logisticsCompany,
-          settlementFreightAddress: this.searchForm.settlementFreightAddress,
-          totalWeight: totalWeight, // 计算的总重量
-          totalQuantity: totalQuantity // 计算的总件数
-        },
-        details: []
-      }
-      this.shipData.map(item => {
-        params.details.push({
-          // id:1,
-          // deliveryId: 1,
-          // 编辑时用到
-          salesOrderId: this.searchForm.salesOrderNo,
-          salesUnitPrice: item.salesUnitPrice,
-          salesOrderItemId: item.id,
-          productId: item.productId,
-          contractMaterial: item.contractMaterial,
-          steelMillId: item.steelMillId,
-          warehouseId: item.warehouseId,
-          warehouseDeptId: item.warehouseDeptId,
-          warehouse: item.warehouse,
-          orderQuantity: item.quantity,
-          orderWeight: item.weight,
-          deliveryQuantity: item.deliveryQuantity,
-          deliveryWeight: item.deliveryWeight,
-          freightUnitPrice: item.freightUnitPrice,
-          freightTotal: item.freightTotal,
-          deliveryQuantity: item.deliveryQuantity
-        })
-      })
-      console.log(params, '======确认发货参数')
-      addSalesDelivery(params).then(res => {
-        console.log(res, '======确认发货')
-        if (res.code == 200) {
-          this.$message({
-            type: 'success',
-            message: '发货成功！'
+      this.$refs.searchFormRef.validate(valid => {
+        if (valid) {
+          // 计算订单总重量和订单件数的总和
+          const totalWeight = this.shipData.reduce((sum, item) => {
+            return sum + Number(item.weight || 0)
+          }, 0)
+          const totalQuantity = this.shipData.reduce((sum, item) => {
+            return sum + Number(item.quantity || 0)
+          }, 0)
+          const params = {
+            delivery: {
+              salesOrderId: this.searchForm.salesOrderNo, // 销售单号id
+              salesOrderNo: this.searchForm.salesOrderNo,
+              deptId: this.salesOrderOptions.find(item => item.id == this.searchForm.salesOrderNo).deptId, // 销售单号携带的本方公司id,
+              customerId: this.searchForm.customerId,
+              projectId: this.searchForm.projectId,
+              deliveryDate: this.searchForm.deliveryDate,
+              estimatedArrivalDate: this.searchForm.estimatedArrivalDate,
+              receiverName: this.searchForm.receiverName,
+              receiverContact: this.searchForm.receiverContact,
+              receiverAddress: this.searchForm.receiverAddress,
+              shippingRequirement: this.searchForm.shippingRequirement,
+              logisticsCompany: this.searchForm.logisticsCompany,
+              settlementFreightAddress: this.searchForm.settlementFreightAddress,
+              totalWeight: totalWeight, // 计算的总重量
+              totalQuantity: totalQuantity // 计算的总件数
+            },
+            details: []
+          }
+          this.shipData.map(item => {
+            params.details.push({
+              // id:1,
+              // deliveryId: 1,
+              // 编辑时用到
+              salesOrderId: this.searchForm.salesOrderNo,
+              salesUnitPrice: item.salesUnitPrice,
+              salesOrderItemId: item.id,
+              productId: item.productId,
+              contractMaterial: item.contractMaterial,
+              steelMillId: item.steelMillId,
+              warehouseId: item.warehouseId,
+              warehouseDeptId: item.warehouseDeptId,
+              warehouse: item.warehouse,
+              orderQuantity: item.quantity,
+              orderWeight: item.weight,
+              deliveryQuantity: item.deliveryQuantity,
+              deliveryWeight: item.deliveryWeight,
+              freightUnitPrice: item.freightUnitPrice,
+              freightTotal: item.freightTotal,
+              deliveryQuantity: item.deliveryQuantity
+            })
           })
-          this.$router.push('/salesManagement/salesDelivery')
+          console.log(params, '======确认发货参数')
+          addSalesDelivery(params).then(res => {
+            console.log(res, '======确认发货')
+            if (res.code == 200) {
+              this.$message({
+                type: 'success',
+                message: '发货成功！'
+              })
+              this.$router.push('/salesManagement/salesDelivery')
+            }
+          })
         }
       })
     },
