@@ -138,7 +138,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <div style="text-align: center;margin-top:50%;">
+      <div style="text-align: center;margin-top:10%;">
         <el-button class="form-btn" @click="handleClose">返回</el-button>
         <el-button type="primary" class="form-btn" @click="handleSubmit">保存</el-button>
       </div>

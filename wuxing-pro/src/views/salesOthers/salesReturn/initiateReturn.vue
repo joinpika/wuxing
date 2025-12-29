@@ -111,6 +111,7 @@
           :data="returnData"
           style="width: 100%"
           show-summary
+          :summary-method="getSummaries"
           :header-cell-style="{ background: '#f5f7fa' }"
         >
           <el-table-column label="序号" width="60" align="center" type="index" />
@@ -133,7 +134,7 @@
               <el-input v-model="scope.row.returnWeight" placeholder="请输入" />
             </template>
           </el-table-column>
-          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" :show-summary="false">
+          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary="false">
             <template slot-scope="scope">
               <el-select v-model="scope.row.returnWarehouse" placeholder="请选择">
                 <el-option
@@ -322,6 +323,36 @@ export default {
     this.getLogistics()
   },
   methods: {
+    getSummaries(param) {
+        const { columns, data } = param;
+        const sums = [];
+        columns.forEach((column, index) => {
+          if (index === 0) {
+            sums[index] = '总价';
+            return;
+          }
+          if (index === 5||index === 12||index === 13) {
+            sums[index] = '';
+            return;
+          }
+          const values = data.map(item => Number(item[column.property]));
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr);
+              if (!isNaN(value)) {
+                return prev + curr;
+              } else {
+                return prev;
+              }
+            }, 0);
+            sums[index] ++;
+          } else {
+            sums[index] = '';
+          }
+        });
+
+        return sums;
+    },
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')

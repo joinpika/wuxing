@@ -26,7 +26,7 @@ export default {
   },
   methods: {
     getPay() {
-      listSalesCollection({ customerId: this.id }).then(res => {
+      listSalesCollection({ companyId: this.id }).then(res => {
         console.log(res, '========收款主列表')
         if (res.code === 200) {
           this.recordsableData = res.rows
