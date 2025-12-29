@@ -178,7 +178,7 @@
           </el-form-item>
           <el-form-item label="材质：">
             <el-select
-              v-model="settleForm.inventoryMaterial"
+              v-model="settleForm.material"
               placeholder="请选择"
               class="form-input"
               clearable
@@ -298,7 +298,7 @@ export default {
       settleData: [],
       settleForm: {
         productType: null,
-        inventoryMaterial: null,
+        material: null,
         specifications: null,
         steelMillId: null,
         warehouseId: null,
@@ -472,7 +472,7 @@ export default {
     handleReset() {
       this.settleForm = {
         productType: null,
-        inventoryMaterial: null,
+        material: null,
         specifications: null,
         steelMillId: null,
         warehouseId: null,
