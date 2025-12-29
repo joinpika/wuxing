@@ -727,16 +727,16 @@ export default {
         })
       })
       console.log(params, '======确认发货参数')
-      // addSalesDelivery(params).then(res => {
-      //   console.log(res, '======确认发货')
-      //   if (res.code == 200) {
-      //     this.$message({
-      //       type: 'success',
-      //       message: '发货成功！'
-      //     })
-      //     this.$router.push('/salesManagement/salesDelivery')
-      //   }
-      // })
+      addSalesDelivery(params).then(res => {
+        console.log(res, '======确认发货')
+        if (res.code == 200) {
+          this.$message({
+            type: 'success',
+            message: '发货成功！'
+          })
+          this.$router.push('/salesManagement/salesDelivery')
+        }
+      })
     },
     // 返回
     onBack() {

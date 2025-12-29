@@ -9,7 +9,7 @@
         <el-tab-pane label="审核驳回" name="rejected" />
       </el-tabs>
       <!-- 搜索表单 -->
-      <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="80px">
+      <el-form v-show="showSearch" ref="queryParams" :model="queryParams" size="small" :inline="true" label-width="80px">
         <el-form-item label="客户名称:" prop="companyId">
           <el-select v-model="queryParams.companyId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
@@ -31,22 +31,10 @@
 
     <!-- 操作按钮 -->
     <div class="form-function">
-      <el-button
-        type="primary"
-        plain
-        icon="el-icon-plus"
-        class="form-btn"
-        size="mini"
-        @click="handleAdd('add', '')"
-      >新增</el-button>
-      <el-button
-        type="success"
-        plain
-        icon="el-icon-download"
-        class="form-btn"
-        size="mini"
-        @click="handleExport"
-      >导出</el-button>
+      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini"
+        @click="handleAdd('add', '')">新增</el-button>
+      <el-button type="primary" plain icon="el-icon-download" class="form-btn" size="mini"
+        @click="handleExport">导出</el-button>
     </div>
 
     <!-- 数据表格 -->
@@ -456,7 +444,7 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm('queryForm')
+      this.resetForm('queryParams')
       this.handleQuery()
     },
     // 多选框选中数据
@@ -556,7 +544,9 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.$message.info('导出功能待开发')
+      this.download('bus/financeRebate/export', {
+        ...this.queryParams
+      }, `返利登记_${new Date().getTime()}.xlsx`)
     },
     /** 公司变更处理 */
     handleCompanyChange(value) {

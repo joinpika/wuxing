@@ -111,7 +111,7 @@
               :show-overflow-tooltip="true"
               align="center"
             />
-            <el-table-column prop="customerName" label="客户名称" width="120" align="center" />
+            <el-table-column prop="customerName" label="客户名称" width="150" align="center" :show-overflow-tooltip="true"/>
             <el-table-column
               prop="projectName"
               label="项目名称"
@@ -131,7 +131,7 @@
             <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
             <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
             <el-table-column prop="createByName" label="发起人" width="120" align="center" />
-            <el-table-column prop="createTime" label="发起时间" width="140" align="center" />
+            <el-table-column prop="createTime" label="发起时间" width="150" align="center" :show-overflow-tooltip="true"/>
             <el-table-column label="操作" width="300" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button
