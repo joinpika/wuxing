@@ -701,6 +701,9 @@ export default {
       const pieceWeight = Number(row.pieceWeight || 0)
       // 发货重量 = 发货件数 * 件重
       this.$set(row, 'deliveryWeight', quantity * pieceWeight)
+      // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
+      const unitPrice = Number(row.freightUnitPrice || 0)
+      this.$set(row, 'freightTotal', unitPrice * quantity * pieceWeight)
     },
     // 编辑发货重量（实时）
     onChangeWeight(value, row) {
