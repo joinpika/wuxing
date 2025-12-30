@@ -31,10 +31,22 @@
 
     <!-- 操作按钮 -->
     <div class="form-function">
-      <el-button type="primary" plain icon="el-icon-plus" class="form-btn" size="mini"
-        @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" plain icon="el-icon-download" class="form-btn" size="mini"
-        @click="handleExport">导出</el-button>
+      <el-button
+        type="primary"
+        plain
+        icon="el-icon-plus"
+        class="form-btn"
+        size="mini"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        type="primary"
+        plain
+        icon="el-icon-download"
+        class="form-btn"
+        size="mini"
+        @click="handleExport"
+      >导出</el-button>
     </div>
 
     <!-- 数据表格 -->
@@ -180,9 +192,16 @@
               <div class="rebate-amount-container">
                 <el-input
                   v-model="form.rebateAmount"
+                  type="number"
                   :disabled="isType === 'check'"
                   placeholder="请输入"
                   style="width: 100%"
+                  :min="0"
+                  :precision="0"
+                  controls-position="right"
+                  size="small"
+                  @focus="clearZero()"
+                  @blur="fillZero()"
                 />
                 <!-- <div class="rebate-tooltip">
               <div class="tooltip-number">2</div>
@@ -355,6 +374,17 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero() {
+      if (this.form.rebateAmount === 0) this.form.rebateAmount = ''
+    },
+    // 失焦时补回 0
+    fillZero() {
+      if (this.form.rebateAmount === '' || this.form.rebateAmount == null) this.form.rebateAmount = 0
+      // 2. 负数/0 拦截
+      const val = Number(this.form.rebateAmount)
+      if (val < 0) this.form.rebateAmount = 0 // 静默重置
+    },
     handleCustomerChange(value) {
       if (value) {
         this.getDetailInfo(value)
@@ -504,6 +534,10 @@ export default {
     submitForm() {
       this.$refs['form'].validate(valid => {
         if (valid) {
+          if (this.form.rebateAmount <= 0) {
+            this.$message.error('返利金额必须大于0')
+            return
+          }
           const params = {
             deptId: this.form.deptId,
             projectId: this.form.projectName,
