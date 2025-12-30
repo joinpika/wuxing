@@ -190,9 +190,9 @@ export default {
     },
     handleView(row) {
       console.log('查看详情 :>> ', row)
-      if (row.auditStatus === 1) {
+      if (row.auditStatus === 2) {
         this.$router.push({ path: '/salesOthers/internalDetails', query: { id: row.id, type: 1 }})
-      } else if (row.auditStatus === 0) {
+      } else if (row.auditStatus === 1) {
         this.$router.push({
           path: '/salesOthers/internalDetail',
           query: {
