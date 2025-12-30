@@ -406,7 +406,7 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'finance/acceptance/export',
+        'bus/financeAcceptanceDiscount/export',
         {
           ...this.queryParams
         },
