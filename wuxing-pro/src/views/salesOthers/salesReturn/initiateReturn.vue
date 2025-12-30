@@ -136,7 +136,7 @@
           </el-table-column>
           <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary="false">
             <template slot-scope="scope">
-              <el-select v-model="scope.row.returnWarehouse" placeholder="请选择">
+              <el-select v-model="scope.row.returnWarehouse" placeholder="请选择" @change="getWarehouseType(scope.row, scope.row.returnWarehouse)">
                 <el-option
                   v-for="item in warehouseIdList"
                   :key="item.id"
@@ -148,7 +148,7 @@
           </el-table-column>
           <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary="false">
             <template slot-scope="scope">
-              <el-select v-model="scope.row.warehouseType" placeholder="请选择">
+              <el-select v-model="scope.row.warehouseType" placeholder="请选择" disabled>
                 <el-option
                   v-for="item in warehouseTypeOptions"
                   :key="item.value"
@@ -323,35 +323,46 @@ export default {
     this.getLogistics()
   },
   methods: {
+    getWarehouseType(row, value) {
+      console.log('仓库id', value)
+      if (!value) return
+      const categoryType = this.warehouseIdList.find(item => item.id === value)?.categoryType
+      console.log('categoryType', categoryType)
+      if (categoryType === 1) {
+        row.warehouseType = 1
+      } else if (categoryType === 2) {
+        row.warehouseType = 2
+      }
+    },
     getSummaries(param) {
-        const { columns, data } = param;
-        const sums = [];
-        columns.forEach((column, index) => {
-          if (index === 0) {
-            sums[index] = '总价';
-            return;
-          }
-          if (index === 5||index === 12||index === 13) {
-            sums[index] = '';
-            return;
-          }
-          const values = data.map(item => Number(item[column.property]));
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr);
-              if (!isNaN(value)) {
-                return prev + curr;
-              } else {
-                return prev;
-              }
-            }, 0);
-            sums[index] ++;
-          } else {
-            sums[index] = '';
-          }
-        });
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '总价'
+          return
+        }
+        if (index === 5 || index === 12 || index === 13) {
+          sums[index] = ''
+          return
+        }
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          sums[index]++
+        } else {
+          sums[index] = ''
+        }
+      })
 
-        return sums;
+      return sums
     },
     getCustomerList() {
       listCustomerAll().then(res => {
@@ -459,6 +470,7 @@ export default {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows
+          console.log('this.warehouseIdList', this.warehouseIdList)
         }
       })
     },
@@ -630,7 +642,18 @@ export default {
         })
         return
       }
-      this.returnData.push(this.selectingList[0])
+      // 1. 先深拷贝，断开引用
+      const clone = JSON.parse(JSON.stringify(this.selectingList[0]))
+
+      // 2. 清空「退货」相关字段，避免误继承
+      clone.returnQuantity = ''
+      clone.returnWeight = ''
+      clone.returnWarehouse = ''
+      clone.warehouseType = ''
+      clone.freightUnitPrice = ''
+
+      // 3. 再塞进表格
+      this.returnData.push(clone)
     }
   }
 }
