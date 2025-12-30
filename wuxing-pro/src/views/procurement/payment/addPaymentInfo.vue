@@ -69,7 +69,7 @@
           <el-col :span="8">
             <el-form-item label="本次付款申请金额" prop="actualPaymentAmount">
               <el-input
-                v-model.number="actualPaymentAmount"
+                v-model.number="form.actualPaymentAmount"
                 type="number"
                 :disabled="form.selectProduct === 'yes'"
                 step="0.01"
@@ -206,11 +206,12 @@
               type="number"
               :min="0"
               size="small"
-              @change="calculatePrice(scope.row)"
+              @input="calculatePurchaseWeight(scope.row)"
               @focus="clearZero(scope.row,'pieceWeight')"
-              @blur="fillZero(scope.row,'pieceWeight')"
+              @blur="handlePieceWeightBlur(scope.row)"
             />
           </template>
+          <!-- @change="calculatePrice(scope.row)" -->
         </el-table-column>
         <el-table-column label="采购件数" align="center" width="100px">
           <template #default="scope">
@@ -221,9 +222,10 @@
               :min="0"
               size="small"
               @focus="clearZero(scope.row,'purchasePieces')"
-              @blur="fillZero(scope.row,'purchasePieces')"
+              @blur="handlePiecesBlur(scope.row,'purchasePieces')"
               @input="calculatePurchaseWeight(scope.row)"
             />
+            <!-- <div v-if="scope.row.steelMillId && scope.row.purchasePieces<=0" class="error-txt">必须大于0</div> -->
           </template>
         </el-table-column>
         <el-table-column label="采购重量" align="center" width="100px">
@@ -233,7 +235,7 @@
               :disabled="!scope.row.steelMillId"
               size="small"
               @focus="clearZero(scope.row,'purchaseWeight')"
-              @blur="fillZero(scope.row,'purchaseWeight')"
+              @blur="handleWeightBlur(scope.row)"
               @input="calculatePurchasePieces(scope.row)"
             />
           </template>
@@ -245,14 +247,14 @@
               :disabled="!scope.row.steelMillId"
               size="small"
               @focus="clearZero(scope.row,'purchasePrice')"
-              @blur="fillZero(scope.row,'purchasePrice')"
+              @blur="handlePriceBlur(scope.row)"
               @input="calculatePurchasePieces(scope.row)"
             />
           </template>
         </el-table-column>
         <el-table-column prop="purchaseAmount" label="采购总价" align="center" />
         <!-- <el-table-column v-if="true" prop="infoId" label="产品id" align="center" /> -->
-        <el-table-column prop="totalMarkup" label="采购成本单价" align="center" />
+        <!-- <el-table-column prop="totalMarkup" label="采购成本单价" align="center" /> -->
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" />
         <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" align="center" />
         <el-table-column prop="priceGap" label="极差" align="center" />
@@ -398,10 +400,10 @@ export default {
       },
       set(val) {
       // 只有没选择产品时才能手动修改
-        if (this.form.selectProduct !== 'yes') {
-          const num = Number(val)
-          this.form.actualPaymentAmount = isNaN(num) ? 0 : num
-        }
+        // if (this.form.selectProduct !== 'yes') {
+        //   const num = Number(val)
+        //   this.form.actualPaymentAmount = isNaN(num) ? 0 : num
+        // }
       // 如果选择了产品，这个setter不会生效
       }
     },
@@ -411,6 +413,14 @@ export default {
         const amount = Number(row.purchaseAmount) || 0
         return sum + amount
       }, 0).toFixed(2)
+    }
+  },
+  watch: {
+  // 自动模式时，合计一变就刷进去
+    totalAmount(val) {
+      if (this.form.selectProduct === 'yes') {
+        this.form.actualPaymentAmount = val
+      }
     }
   },
   created() {
@@ -425,6 +435,37 @@ export default {
     this.getInfo()
   },
   methods: {
+    // 件数
+    handlePiecesBlur(row) {
+      this.fillZero(row, 'purchasePieces') // 先兜底
+      if (Number(row.purchasePieces) <= 0) {
+        row.purchaseWeight = 0 // 件数没了才清重量
+      }
+    },
+    // 件重
+    handlePieceWeightBlur(row) {
+      this.fillZero(row, 'pieceWeight')
+      if (Number(row.pieceWeight) <= 0) {
+        row.purchaseWeight = 0 // 件重没了 → 重量归零
+      }
+      // this.calculatePurchaseWeight(row) // 重新算一遍
+    },
+    // 重量
+    handleWeightBlur(row) {
+      this.fillZero(row, 'purchaseWeight')
+      if (Number(row.purchaseWeight) <= 0) {
+        row.purchaseAmount = 0 // 重量没了 → 总价归零
+      }
+      this.calculatePurchasePieces(row) // 重新算总价
+    },
+    // 单价
+    handlePriceBlur(row) {
+      this.fillZero(row, 'purchasePrice')
+      if (Number(row.purchasePrice) <= 0) {
+        row.purchaseAmount = 0 // 单价没了 → 总价归零
+      }
+      this.calculatePurchasePieces(row) // 重新算总价
+    },
     validatePaymentAmount(rule, value, callback) {
     // 使用 computed 的实际值进行验证
       const amount = this.actualPaymentAmount
@@ -437,7 +478,7 @@ export default {
       }
     },
     calculatePurchasePieces(row) {
-      // 入库件数 = 入库重量 * 件重
+      // 采购总价 = 入库重量 * 采购单价
       this.$nextTick(() => {
         const weight = Number(row.purchaseWeight) || 0
         const price = Number(row.purchasePrice) || 0
@@ -462,15 +503,24 @@ export default {
     // 失焦时补回 0
     fillZero(row, key) {
       if (row[key] === '' || row[key] == null) row[key] = 0
+
+      // 2. 负数/0 拦截
+      const val = Number(row[key])
+      if (val < 0) row[key] = 0 // 静默重置
+
+      // if (row.purchasePieces <= 0) row.purchaseWeight = 0 // 件数
+      // if (row.pieceWeight <= 0) row.purchaseWeight = 0 // 静默重置
+      // if (row.purchasePrice <= 0) row.purchaseAmount = 0 // 静默重置
+      // if (row.purchaseWeight <= 0) row.purchaseAmount = 0 // 静默重置
     },
     clearZero2() {
-      if (this.actualPaymentAmount === 0) {
-        this.actualPaymentAmount = '' // 触发 setter
+      if (this.form.actualPaymentAmount === 0) {
+        this.form.actualPaymentAmount = '' // 触发 setter
       }
     },
     fillZero2() {
-      if (this.actualPaymentAmount === '' || this.actualPaymentAmount == null) {
-        this.actualPaymentAmount = 0 // 触发 setter
+      if (this.form.actualPaymentAmount === '' || this.form.actualPaymentAmount == null || this.form.actualPaymentAmount < 0) {
+        this.form.actualPaymentAmount = 0 // 触发 setter
       }
     },
     // 根据产品品种获取材质列表
@@ -804,10 +854,22 @@ export default {
         yearlyRebate: '',
         otherAllowance1: ''
       })
+      // 自动模式时，把新增后的合计立即写回
+      if (this.form.selectProduct === 'yes') {
+        this.$nextTick(() => {
+          this.form.actualPaymentAmount = this.totalAmount
+        })
+      }
     },
     // 删除产品项
     deleteProductItem(index) {
       this.productList.splice(index, 1)
+      // 自动模式时，把新增后的合计立即写回
+      if (this.form.selectProduct === 'yes') {
+        this.$nextTick(() => {
+          this.form.actualPaymentAmount = this.totalAmount
+        })
+      }
     },
     /* 品种变化 → 算材质选项 + 唯一即自动 */
     handleVarietyChange(row) {
@@ -962,61 +1024,74 @@ export default {
       this.form.actualPaymentAmount = Number(this.actualPaymentAmount)
 
       this.$refs.form.validate((valid) => {
-        if (valid) {
-          // 验证产品明细（如果选择了产品）
-          if (
-            this.form.selectProduct === 'yes' &&
-            this.productList.length === 0
-          ) {
+        if (!valid) return
+        // 验证产品明细（如果选择了产品）
+        if (this.form.selectProduct === 'yes') {
+          if (this.productList.length === 0) {
             this.$modal.msgError('请至少添加一条产品明细')
             return
           }
+          // 2. 统一数值校验
+          const errRows = this.productList.filter(
+            row => row.steelMillId && (
+              Number(row.pieceWeight) <= 0 ||
+          Number(row.purchasePieces) <= 0 ||
+          Number(row.purchaseWeight) <= 0 ||
+          Number(row.purchasePrice) <= 0
+            )
+          )
+          if (errRows.length) {
+            this.$modal.msgError(
+              `存在件重/件数/重量/单价为 0 的明细，请检查后再提交！`
+            )
+            return
+          }
+        }
 
-          // 提交逻辑
-          this.$modal
-            .confirm('确认提交付款申请？')
-            .then(() => {
-              const itemsData = this.productList.map(item => {
-                return {
-                  // paymentId: this.form.paymentNo, // 付款单id
-                  productId: item.infoId, // 产品id
-                  steelMillId: item.steelMillId, // 供应商id
-                  purchasePieces: item.purchasePieces, // 采购件数
-                  purchaseWeight: item.purchaseWeight, // 采购重量
-                  pieceWeight: item.pieceWeight, // 件重
-                  purchaseUnitPrice: item.purchasePrice// 采购单价
+        // 提交逻辑
+        this.$modal
+          .confirm('确认提交付款申请？')
+          .then(() => {
+            const itemsData = this.productList.map(item => {
+              return {
+                // paymentId: this.form.paymentNo, // 付款单id
+                productId: item.infoId, // 产品id
+                steelMillId: item.steelMillId, // 供应商id
+                purchasePieces: item.purchasePieces, // 采购件数
+                purchaseWeight: item.purchaseWeight, // 采购重量
+                pieceWeight: item.pieceWeight, // 件重
+                purchaseUnitPrice: item.purchasePrice// 采购单价
+              }
+            })
+            // 准备提交数据
+            const submitData = {
+              paymentApplicationNo: this.form.paymentNo, // 采购申请单变化
+              deptId: this.form.ourCompany, // 本方公司
+              steelMillId: this.form.supplierName, // 供应商id
+              applyAmount: this.form.actualPaymentAmount,
+              purchaseTotalAmount: this.form.actualPaymentAmount,
+              remark: this.form.remark,
+              details:
+                  this.form.selectProduct === 'yes' ? itemsData : []
+            }
+            console.log('submitData', submitData)
+            // 调用API提交数据
+            addPurchasePaymentAdd(submitData)
+              .then((res) => {
+                if (res.code === 200) {
+                  if (res.data) {
+                    this.getReview(res.data)
+                  }
+                  this.$modal.msgSuccess('提交成功')
+                  this.$emit('success')
                 }
               })
-              // 准备提交数据
-              const submitData = {
-                paymentApplicationNo: this.form.paymentNo, // 采购申请单变化
-                deptId: this.form.ourCompany, // 本方公司
-                steelMillId: this.form.supplierName, // 供应商id
-                applyAmount: this.form.actualPaymentAmount,
-                purchaseTotalAmount: this.form.actualPaymentAmount,
-                remark: this.form.remark,
-                details:
-                  this.form.selectProduct === 'yes' ? itemsData : []
-              }
-              console.log('submitData', submitData)
-              // 调用API提交数据
-              addPurchasePaymentAdd(submitData)
-                .then((res) => {
-                  if (res.code === 200) {
-                    if (res.data) {
-                      this.getReview(res.data)
-                    }
-                    this.$modal.msgSuccess('提交成功')
-                    this.$emit('success')
-                  }
-                })
-                .catch((error) => {
-                  console.error('提交付款申请失败:', error)
-                  this.$modal.msgError('提交失败，请重试')
-                })
-            })
-            .catch(() => {})
-        }
+              .catch((error) => {
+                console.error('提交付款申请失败:', error)
+                this.$modal.msgError('提交失败，请重试')
+              })
+          })
+          .catch(() => {})
       })
     },
     getReview(id) {
@@ -1066,5 +1141,11 @@ export default {
 }
 .margin-form {
   margin: 0 5% 20px 2%;
+}
+.error-txt {
+color: #f56c6c;
+font-size: 12px;
+line-height: 1.2;
+margin-top: 2px;
 }
 </style>

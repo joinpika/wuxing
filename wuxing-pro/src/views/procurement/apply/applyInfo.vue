@@ -151,7 +151,10 @@
                 size="mini"
                 placeholder="请输入采购价"
                 @input="handlePriceEdit(scope.row)"
+                @focus="clearZero(scope.row,'costPrice')"
+                @blur="fillZero(scope.row,'costPrice')"
               />
+              <!-- <div v-if="scope.row.costPrice<=0" class="error-txt">必须大于0</div> -->
             </template>
           </el-table-column>
           <!-- <el-table-column prop="purchaseTotalAmount" label="采购总价" align="center" /> -->
@@ -209,7 +212,7 @@
 import { parseTime } from '@/utils/ruoyi'
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { addPushPayment,addBatchPushPayment } from '@/api/bus/purchasePayment.js'
+import { addPushPayment, addBatchPushPayment } from '@/api/bus/purchasePayment.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { batchPurchasePayApply } from '@/api/bus/purchaseDetail.js'
@@ -254,6 +257,22 @@ export default {
     console.log('=======:>> ', this.pendingList)
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      // 1. 空值兜底
+      if (row[key] === '' || row[key] == null) row[key] = 0
+
+      // 2. 负数/0 拦截
+      const val = Number(row[key])
+      if (val < 0) {
+        row[key] = 0 // 静默重置
+        row.purchaseTotalAmount = 0 // 静默重置
+      }
+    },
     // 导出待采明细
     async exportPurchaseDetail() {
       try {
@@ -348,6 +367,15 @@ export default {
         )
         return
       }
+      /* ===== 采购价必须 > 0 ===== */
+      for (const table of this.completedList) {
+        for (const row of table.items) {
+          if (Number(row.costPrice) <= 0) {
+            this.$message.error('存在采购价≤0 的明细，请检查后再提交！')
+            return
+          }
+        }
+      }
       // 1. 按供应商分组
       const groupMap = {}
       this.completedList.forEach(table => {
@@ -392,11 +420,11 @@ export default {
       console.log('postData :>> ', postData)
       // 3. 调接口
       try {
-        let res = await addPushPayment(postData)
+        const res = await addPushPayment(postData)
         // this.$message.success('下推付款申请成功')
         this.$emit('aggree', this.detailData.id)
         if (res.data && res.data.length > 0) {
-           this.getReview(res.data.join(','))
+          this.getReview(res.data.join(','))
         }
         // 成功后可选择关闭标签页或刷新
         // this.$tab.closeOpenPage({ path: '/purchase/apply' })
@@ -599,5 +627,14 @@ export default {
   align-items: center; /* 垂直居中 */
   gap: 15px; /* 按钮间距 */
   padding: 20px 0;
+}
+.input-error .el-input__inner {
+  border-color: #f56c6c !important;
+}
+.error-txt {
+color: #f56c6c;
+font-size: 12px;
+line-height: 1.2;
+margin-top: 2px;
 }
 </style>

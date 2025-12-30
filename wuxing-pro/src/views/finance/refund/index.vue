@@ -102,7 +102,7 @@
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" fixed="right" align="center" width="200" class-name="small-padding fixed-width">
+        <el-table-column label="操作" fixed="right" align="center" width="300" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
               v-hasPermi="['finance:refund:view']"
@@ -113,6 +113,14 @@
             >查看</el-button>
             <el-button
               type="text"
+              size="mini"
+              class="form-btn-function"
+              icon="el-icon-money"
+              @click="handleRefund(scope.row)"
+            >退款</el-button>
+            <el-button
+              type="text"
+              size="mini"
               icon="el-icon-chat-line-square"
               class="form-btn-function"
               @click="handleApproval(scope.row)"
@@ -232,6 +240,35 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    handleRefund(row) {
+      // 金额取 row 里的字段，这里示例用 row.payAmount，按实际改
+      const amount = Number(row.payAmount || 0).toFixed(2)
+
+      this.$confirm(
+        `本次退款金额 ${amount}，是否确认已退款？`,
+        '确认退款',
+        {
+          confirmButtonText: '确认',
+          cancelButtonText: '返回',
+          type: 'warning',
+          center: true,
+          customClass: 'refund-confirm-box' // 如需自己写样式
+        }
+      ).then(() => {
+        // 点“确认”
+        return refundApi({ orderId: row.id, refundAmount: amount }) // 换成你的退款接口
+      }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('退款成功')
+          // 刷新列表
+          this.getList()
+        } else {
+          this.$message.error(res.msg || '退款失败')
+        }
+      }).catch(() => {
+        // 点“返回”或右上角 × 都会进这里，什么都不做
+      })
+    },
     // 标签页切换
     handleTabClick(tab) {
       this.activeTab = tab.name
