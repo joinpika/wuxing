@@ -37,7 +37,7 @@
                 <div v-if="!basicInfo.contractAttachment" style="display: flex; align-items: center; gap: 8px;">
                   <span>合同附件： </span>
                   <single-upload v-model="formData.filePath" @success="handleUploadSuccess" />
-                  <el-button type="text" style="color: #409EFF;" @click="handleGenerateContract">下载合同模板</el-button>
+                  <!-- <el-button type="text" style="color: #409EFF;" @click="handleGenerateContract">下载合同模板</el-button> -->
                 </div>
 
                 <div v-if="basicInfo.contractAttachment" style="display: flex; align-items: center; gap: 8px;">

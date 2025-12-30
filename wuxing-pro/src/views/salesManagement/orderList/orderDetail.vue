@@ -1151,22 +1151,20 @@ export default {
     // 发货跳转
     sendGo() {
       this.$router.push({
-        path: '/salesManagement/salesDelivery',
+        path: '/salesOthers/shippingDetails',
         query: {
-          id: this.id,
-          orderSerialNo: this.headerInfo.orderSerialNo
+          id: this.id
+          // orderSerialNo: this.headerInfo.orderSerialNo
         }
       })
     },
     // 结算跳转
     settleGo() {
       this.$router.push({
-        path: '/salesManagement/salesAccount',
+        path: '/salesOthers/accountInfo',
         query: {
-          projectId: this.detailData.projectId,
-          customerId: this.detailData.customerId,
-          customerName: this.detailData.customerName,
-          projectName: this.detailData.projectName
+          type: 'add',
+          id: this.id
         }
       })
     },

@@ -5,43 +5,96 @@
     <div class="form-head">
       <el-form ref="settleForm" :model="settleForm" :inline="true" :rules="rules" :label-width="labelWidth">
         <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="settleForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input" clearable
-            filterable @change="getProject($event)">
+          <el-select
+            v-model="settleForm.deptId"
+            :disabled="isDisabled"
+            placeholder="请选择"
+            class="form-input"
+            clearable
+            filterable
+            @change="getProject($event)"
+          >
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="settleForm.customerId" :disabled="isDisabled" placeholder="请选择" clearable filterable
-            class="form-input" @change="getProject($event)">
+          <el-select
+            v-model="settleForm.customerId"
+            :disabled="isDisabled"
+            placeholder="请选择"
+            clearable
+            filterable
+            class="form-input"
+            @change="getProject($event)"
+          >
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：" prop="projectId">
-          <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请输入查询" class="form-input"
-            clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-            @change="getProject($event)">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
-              style="width:270px;" />
+          <el-select
+            v-model="settleForm.projectId"
+            :disabled="isDisabled"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+            @change="getProject($event)"
+          >
+            <el-option
+              v-for="item in projectOptions"
+              :key="item.id"
+              :label="item.projectName"
+              :value="item.id"
+              style="width:270px;"
+            />
           </el-select>
         </el-form-item>
         <transition name="collapse-fade">
           <div v-show="isCollapsed" key="collapse">
             <el-form-item label="销售订单编号：" prop="salesOrderId">
               <!-- :disabled="isDisabled" -->
-              <el-select v-model="settleForm.salesOrderId"
-                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId" placeholder="请选择"
-                class="form-input" filterable clearable @change="changeOrder($event)">
-                <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
-                  style="width:270px;" :value="item.id" />
+              <el-select
+                v-model="settleForm.salesOrderId"
+                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId"
+                placeholder="请选择"
+                class="form-input"
+                filterable
+                clearable
+                @change="changeOrder($event)"
+              >
+                <el-option
+                  v-for="item in salesOrderOptions"
+                  :key="item.id"
+                  :label="item.orderSerialNo"
+                  style="width:270px;"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="发货时间：" prop="deliveryDate">
-              <el-date-picker v-model="deliveryDate" type="daterange" range-separator="-" value-format="yyyy-MM-dd"
-                placeholder="请选择" start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
+              <el-date-picker
+                v-model="deliveryDate"
+                type="daterange"
+                range-separator="-"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                class="form-input"
+              />
             </el-form-item>
             <el-form-item label="发货单号：" prop="deliveryNo">
-              <el-select v-model="settleForm.deliveryNo" placeholder="请选择" class="form-input" filterable clearable
-                @change="changeDeliveryNo($event)">
+              <el-select
+                v-model="settleForm.deliveryNo"
+                placeholder="请选择"
+                class="form-input"
+                filterable
+                clearable
+                @change="changeDeliveryNo($event)"
+              >
                 <el-option v-for="item in deliveryNoOptions" :key="item.id" :label="item.deliveryNo" :value="item.id" />
               </el-select>
             </el-form-item>
@@ -51,8 +104,13 @@
               </el-select>
             </el-form-item>
             <el-form-item label="材质：">
-              <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
-                class="form-input">
+              <el-select
+                v-model="settleForm.inventoryMaterial"
+                filterable
+                clearable
+                placeholder="请选择"
+                class="form-input"
+              >
                 <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -129,6 +187,7 @@
 </template>
 <script>
 import SingleUpload from '@/components/upload/index.vue'
+import { listSalesOrder } from '@/api/bus/salesOrder.js'
 import { listOurCompanyAll, listCustomerAll, listOrderNoAll } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addSalesSettle, unSettleList, getDeliveryNo } from '@/api/bus/salesSettle.js'
@@ -156,12 +215,13 @@ export default {
         pageSize: 10
       },
       deliveryNoOptions: [],
+      idOnly: '',
       rules: {
         deptId: [{ required: true, message: '请选择本方公司', trigger: 'blur' }],
         customerId: [{ required: true, message: '请选择客户', trigger: 'blur' }],
         projectId: [{ required: true, message: '请选择项目', trigger: 'blur' }],
         salesOrderId: [{ required: true, message: '请选择销售订单编号', trigger: 'blur' }],
-        deliveryNo: [{ required: true, message: '请输入发货编号', trigger: 'blur' }],
+        deliveryNo: [{ required: true, message: '请输入发货编号', trigger: 'blur' }]
         // productType: [{ required: true, message: '请选择品种', trigger: 'blur' }],
         // specification: [{ required: true, message: '请输入规格', trigger: 'blur' }],
       },
@@ -182,17 +242,87 @@ export default {
     }
   },
   created() {
+    this.queryType = this.$route.query.type || ''
+    this.isDisabled = this.queryType !== 'add'
+
+    if (this.$route.query.id) {
+      this.idOnly = this.$route.query.id
+      this.getOpenData(this.idOnly)
+    }
+
     this.getCompanyList()
     this.getCustomerList()
     this.getlistProductSpec()
     this.getlistProductType()
     this.getlistProductMaterial()
-    this.queryType = this.$route.query.type || ''
-    console.log(this.queryType, '====opopop')
-    this.isDisabled = this.queryType !== 'add'
   },
   methods: {
+    async getOpenData(id) {
+      const params = { id: id }
+      const res = await listSalesOrder(params)
+      // 处理返回的数据
+      const data = res.rows[0]
+      this.initSearchForm(data)
+    },
+    initSearchForm(data) {
+      this.settleForm = {
+        deptId: data.deptId || '',
+        projectId: data.projectId || '',
+        customerId: data.customerId || '',
+        salesOrderId: data.id || ''
+      }
+      // 设置下拉选项的默认值
+      this.setDefaultOptions(data)
+    },
+    // 设置下拉选项的默认值
+    setDefaultOptions(data) {
+      // 本方公司 - 如果当前选项中没有，就添加进去
+      if (data.deptId && data.deptName) {
+        const exists = this.companyOptions.some(item => item.deptId === data.deptId)
+        if (!exists) {
+          this.companyOptions.unshift({
+            deptId: data.deptId,
+            deptName: data.deptName
+          })
+        }
+      }
+
+      // 项目
+      if (data.projectId && data.projectName) {
+        const exists = this.projectOptions.some(item => item.id === data.projectId)
+        if (!exists) {
+          this.projectOptions.unshift({
+            id: data.projectId,
+            projectName: data.projectName
+          })
+        }
+      }
+
+      // 客户
+      if (data.customerId && data.customerName) {
+        const exists = this.customerOptions.some(item => item.value === data.customerId)
+        if (!exists) {
+          this.customerOptions.unshift({
+            label: data.customerName,
+            value: data.customerId
+          })
+        }
+      }
+
+      // 销售订单编号
+      if (data.id && data.orderSerialNo) {
+        const exists = this.salesOrderOptions.some(item => item.value === data.id)
+        if (!exists) {
+          this.salesOrderOptions.unshift({
+            orderSerialNo: data.orderSerialNo,
+            id: data.id
+          })
+        }
+        this.changeOrder(data.id)
+      }
+    },
     getList() {
+      console.log('this.settleForm', this.settleForm)
       this.$refs.settleForm.validate((valid) => {
         if (valid) {
           const params = {
@@ -234,7 +364,7 @@ export default {
                 this.$set(row, 'settleQuantity', quantityDiff)
                 this.$set(row, 'settleWeight', weightDiff)
                 this.$set(row, 'settlementAmount', amount)
-                
+
                 // 6. 更新运费（依赖于 settleWeight）
                 this.updateFreightTotal(row)
               })
@@ -246,7 +376,7 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         // console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
@@ -254,7 +384,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         // console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -308,7 +438,7 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.projectOptions = res.rows || []
         } else {
           this.projectOptions = []
@@ -324,7 +454,7 @@ export default {
       console.log($event, '======$event')
       getDeliveryNo({ salesOrderId: $event }).then(res => {
         console.log(res, '======res发货单号')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.deliveryNoOptions = res.data
         }
       })
@@ -348,7 +478,7 @@ export default {
       }
       listOrderNoAll(params).then(res => {
         console.log(res, '======res销售单号')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.salesOrderOptions = res.data
         }
       })
@@ -367,7 +497,9 @@ export default {
         isUpload: '',
         beginTime: '',
         endTime: '',
-        isBlueHidden: '0'
+        isBlueHidden: '0',
+        pageNum: 1,
+        pageSize: 10
       }
     },
     goBack() {
@@ -488,10 +620,9 @@ export default {
     updateSettleTotal(row) {
       const weight = parseFloat(row.settleWeight) || 0
       const unit = parseFloat(row.settleUnitPrice) || 0
-      const settlementAmount = (weight *  unit) || 0
+      const settlementAmount = (weight * unit) || 0
       this.$set(row, 'settlementAmount', settlementAmount ? settlementAmount.toFixed(2) : '0.00')
     }
-
 
   }
 }

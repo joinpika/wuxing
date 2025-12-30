@@ -748,25 +748,22 @@ export default {
     // 结算跳转
     settleGo(row) {
       this.$router.push({
-        path: '/salesManagement/salesAccount',
+        path: '/salesOthers/accountInfo',
         query: {
-          projectId: row.projectId,
-          customerId: row.customerId,
-          customerName: row.customerName,
-          projectName: row.projectName
-
+          type: 'add',
+          id: row.id
         }
       })
     },
     // 发货跳转
     sendGo(row) {
       this.$router.push({
-        path: '/salesManagement/salesDelivery',
+        path: '/salesOthers/shippingDetails',
         query: {
-          id: row.id,
-          orderSerialNo: row.orderSerialNo,
-          projectId: row.projectId,
-          customerId: row.customerId,
+          id: row.id
+          // orderSerialNo: row.orderSerialNo,
+          // projectId: row.projectId,
+          // customerId: row.customerId
           // salesOrderId: row.salesOrderId
         }
       })
