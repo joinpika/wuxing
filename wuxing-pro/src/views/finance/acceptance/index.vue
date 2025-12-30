@@ -410,7 +410,7 @@ export default {
         {
           ...this.queryParams
         },
-        `acceptance_${new Date().getTime()}.xlsx`
+        `承兑贴息_${new Date().getTime()}.xlsx`
       )
     },
     handleClose() {
