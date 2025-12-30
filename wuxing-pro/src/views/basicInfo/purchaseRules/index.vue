@@ -572,7 +572,7 @@ export default {
     handleExport() {
       this.download('bus/steelMillMarkup/export', {
         ...this.searchForm
-      }, `purchaseRules_${new Date().getTime()}.xlsx`)
+      }, `采购加价规则_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {

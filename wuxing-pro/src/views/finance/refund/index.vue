@@ -8,7 +8,7 @@
         <el-tab-pane label="驳回" name="rejected" />
       </el-tabs>
       <el-form v-show="showSearch" ref="queryParams" :model="queryParams" :inline="true" :label-width="labelWidth">
-        <el-form-item label="项目名称:">
+        <!-- <el-form-item label="项目名称:">
           <el-select
             v-model="queryParams.projectId"
             placeholder="请输入查询"
@@ -21,7 +21,7 @@
           >
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="时间段:">
           <el-date-picker
             v-model="dateBackRange"
@@ -74,13 +74,13 @@
     <div class="form-table">
       <el-table v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="客户名称" align="center" prop="companyName" width="180" />
-        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column label="退款金额" align="center" prop="refundAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.refundAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
         <el-table-column label="审批状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <!-- 1-待审核 2-审核通过 3-审核驳回 -->
@@ -112,6 +112,7 @@
               @click="handleAdd('check', scope.row)"
             >查看</el-button>
             <el-button
+              v-if="scope.row.refundStatus === 2 && scope.row.auditStatus === 2"
               type="text"
               size="mini"
               class="form-btn-function"
@@ -186,7 +187,7 @@
 <script>
 import { listProjectLibrary, approvalDiscount } from '@/api/bus/projectLibrary.js'
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
-import { listBusFinanceRefund, addBusFinanceRefund } from '@/api/bus/financeRefund.js'
+import { listBusFinanceRefund, addBusFinanceRefund, updateBusFinanceRefund } from '@/api/bus/financeRefund.js'
 export default {
   name: 'Refund',
   data() {
@@ -241,8 +242,11 @@ export default {
   },
   methods: {
     handleRefund(row) {
+      console.log('row', row)
+      console.log('row', row.refundAmounts)
       // 金额取 row 里的字段，这里示例用 row.payAmount，按实际改
-      const amount = Number(row.payAmount || 0).toFixed(2)
+      const amount = Number(row.refundAmount || 0).toFixed(2)
+      console.log('amount', amount)
 
       this.$confirm(
         `本次退款金额 ${amount}，是否确认已退款？`,
@@ -256,7 +260,7 @@ export default {
         }
       ).then(() => {
         // 点“确认”
-        return refundApi({ orderId: row.id, refundAmount: amount }) // 换成你的退款接口
+        return updateBusFinanceRefund({ id: row.id, refundStatus: 1 }) // 换成你的退款接口
       }).then(res => {
         if (res.code === 200) {
           this.$message.success('退款成功')
