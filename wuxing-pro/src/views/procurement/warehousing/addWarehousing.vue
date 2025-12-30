@@ -247,7 +247,7 @@
               size="small"
               @input="calculateWarehousingWeight(scope.row)"
               @focus="clearZero(scope.row,'warehousingPieces')"
-              @blur="fillZero(scope.row,'warehousingPieces')"
+              @blur="handlePriceBlur(scope.row)"
             />
           </template>
         </el-table-column>
@@ -453,6 +453,13 @@ export default {
     this.getContractTemplate()
   },
   methods: {
+    handlePriceBlur(row) {
+      this.fillZero(row, 'warehousingPieces')
+      if (Number(row.warehousingPieces) <= 0) {
+        row.warehousingWeight = 0 // 单价没了 → 总价归零
+      }
+      this.calculateTotalAmount(row) // 重新算总价
+    },
     // 聚焦时清掉 0
     clearZero(row, key) {
       if (Number(row[key]) === 0) row[key] = ''
@@ -460,6 +467,9 @@ export default {
     // 失焦时补回 0
     fillZero(row, key) {
       if (row[key] === '' || row[key] == null) row[key] = 0
+      // 2. 负数/0 拦截
+      const val = Number(row[key])
+      if (val < 0) row[key] = 0 // 静默重置
     },
     // 查询合同模板列表
     getContractTemplate() {

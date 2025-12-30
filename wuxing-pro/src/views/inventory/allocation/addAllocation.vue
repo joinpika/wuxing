@@ -40,9 +40,13 @@
                 <el-input
                   v-model.number="scope.row.lockQuantityOn"
                   type="number"
+                  :min="0"
+                  :precision="0"
+                  controls-position="right"
+                  size="small"
                   placeholder="请输入件数"
                   @focus="clearZero(scope.row, 'lockQuantityOn')"
-                  @blur="fillZero(scope.row, 'lockQuantityOn')"
+                  @blur="handleBlur(scope.row)"
                   @input="calcWeight(scope.row)"
                 />
               </template>
@@ -53,6 +57,10 @@
                 <el-input
                   v-model.number="scope.row.pieceWeightOn"
                   type="number"
+                  :min="0"
+                  :precision="0"
+                  controls-position="right"
+                  size="small"
                   placeholder="请输入重量"
                   @focus="clearZero(scope.row, 'pieceWeightOn')"
                   @blur="fillZero(scope.row, 'pieceWeightOn')"
@@ -421,7 +429,7 @@ export default {
     // }
     this.getList()
     this.getCompanyList()
-    // this.getWarehouse()
+    this.getWarehouse()
     this.getSerialNo()
     this.getGoods()
   },
@@ -429,6 +437,13 @@ export default {
 
   },
   methods: {
+    // 单价
+    handleBlur(row) {
+      this.fillZero(row, 'lockQuantityOn')
+      if (Number(row.lockQuantityOn) <= 0) {
+        row.pieceWeightOn = 0 // 单价没了 → 总价归零
+      }
+    },
 
     // 调出公司变化
     handleOutDeptChange(value) {
@@ -494,7 +509,19 @@ export default {
             return
           }
           // if (!this.validateTotalAmounts()) return
-
+          // 2. 统一数值校验
+          const errRows = this.addedItems.filter(
+            row => (
+              Number(row.lockQuantityOn) <= 0 ||
+          Number(row.pieceWeightOn) <= 0
+            )
+          )
+          if (errRows.length) {
+            this.$modal.msgError(
+              `存在件数/重量为 0 的明细，请检查后再提交！`
+            )
+            return
+          }
           // 构造新增/草稿 参数
           const params = this.buildOrderBase()
           console.log('新增params', params)
@@ -601,6 +628,10 @@ export default {
     // 失焦时补回 0
     fillZero(row, key) {
       if (row[key] === '' || row[key] == null) row[key] = 0
+
+      // 2. 负数/0 拦截
+      const val = Number(row[key])
+      if (val < 0) row[key] = 0 // 静默重置
     },
     handleReset() {
       this.searchFormData = {
@@ -845,15 +876,16 @@ export default {
 
       for (const row of this.selectedOwnedRows) {
         const newRow = JSON.parse(JSON.stringify(row))
+        console.log('newRow----', newRow)
         newRow.lockQuantityOn = 0 // 件数
         newRow.pieceWeightOn = 0 // 重量
-        newRow.warehouseNameOn = newRow.warehouseName // 仓库
+        newRow.warehouseNameOn = newRow.warehouseId // 仓库
         // 为新行生成唯一ID
         // newRow.tempId = this.generateUniqueId()
 
         toAdd.push(newRow)
       }
-
+      console.log('toAdd', toAdd)
       // 追加满足条件的项到"已加入订单"表格
       if (toAdd.length > 0) {
         this.addedItems = [...toAdd, ...this.addedItems]
