@@ -63,6 +63,11 @@
         <el-table-column prop="salesUnitPrice" align="center" fixed="right" label="销售单价" width="120" />
       </el-table>
     </div>
+
+    <!-- 用于Excel导出的组件，默认隐藏 -->
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="tableData" :fields="excelFields" 
+      :name="excelFileName" worksheet="sheet1"
+      class="hidden" />
   </div>
 </template>
 <script>
@@ -70,9 +75,12 @@ import { listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesSettle } from '@/api/bus/salesSettle.js'
 import { listOurCompanyAll, listCustomerAll, listProjectAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue'
+import VueJsonExcel from 'vue-json-excel'
+
 export default {
   components: {
-    SingleUpload
+    SingleUpload,
+    VueJsonExcel
   },
   props: {
     id: {
@@ -94,7 +102,26 @@ export default {
       customerOptions: [],
       projectOptions: [],
       tableData: [],
-      total: 0
+      total: 0,
+      showExcelExport: false,
+      excelFileName: 'temp',
+      excelFields: {
+        '发货编号': 'deliveryNo',
+        '发货时间': 'deliveryTime',
+        '品种': 'productType',
+        '库存材质': 'material',
+        '合同材质': 'contractMaterial',
+        '规格': 'specification',
+        '米数': 'length',
+        '钢厂': 'steelMill',
+        '仓库': 'warehouse',
+        '发货件数': 'deliveryQuantity',
+        '发货重量/T': 'deliveryWeight',
+        '本次结算件数': 'settleQuantity',
+        '本次结算重量/T': 'settleWeight',
+        '结算单价': 'settleUnitPrice',
+        '结算总价': 'settlementAmount' 
+      }
     }
   },
   // 添加watch监听id属性的变化
@@ -171,9 +198,27 @@ export default {
       }
     },
     handleExport() {
-      this.download('bus/salesSettleDetail/listBySettle/export', {
-        ...this.settleForm
-      }, `结算明细_customer_${new Date().getTime()}.xlsx`)
+      if (this.tableData.length === 0) {
+        this.$message({
+          message: '暂无数据导出!',
+          type: 'warning'
+        })
+        return
+      }
+     
+      this.excelFileName = this.settleForm.settlNo + (this.settleForm.settleType === 1 ? '蓝字' : '红字') + '结算明细.xlsx'
+      this.showExcelExport = true
+      this.$nextTick(() => {
+        // 触发导出按钮的点击事件
+        if (this.$refs.excelExport) {
+          this.$refs.excelExport.$el.click()
+        }
+        // 重置导出状态
+        setTimeout(() => {
+          this.showExcelExport = false
+          this.exportData = []
+        }, 1000)
+      })
     }
   }
 }
