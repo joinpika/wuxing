@@ -55,7 +55,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
-        <el-table-column prop="detailedAddress" label="地址" align="center" />
+        <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true"/>
         <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>

@@ -47,7 +47,7 @@
           <el-table-column prop="salesPrice" label="销售单价/元" align="center" width="120">
             <template slot-scope="scope">
               <span v-if="!isEdit">{{ scope.row.salesPrice }}</span>
-              <el-input v-else v-model="scope.row.salesPrice" placeholder="请输入" />
+              <el-input v-else v-model="scope.row.salesPrice" placeholder="请输入" @input="calculateTotalPrice(scope.row)" />
             </template>
           </el-table-column>
           <el-table-column prop="totalPrice" label="总价/元" align="center" width="120" />
@@ -93,8 +93,20 @@ export default {
         console.log(res, '=======主表')
         if (res.code === 200) {
           this.tableData = res.rows || []
+          // 初始化时计算每行的总价
+          this.tableData.forEach(row => {
+            this.calculateTotalPrice(row)
+          })
         }
       })
+    },
+    calculateTotalPrice(row) {
+      // 计算总价 = 结算重量 * 销售单价
+      if (row.totalWeight && row.salesPrice) {
+        row.totalPrice = (parseFloat(row.totalWeight) * parseFloat(row.salesPrice)).toFixed(2)
+      } else {
+        row.totalPrice = 0
+      }
     },
     statusType(status) {
       switch (status) {
@@ -117,6 +129,7 @@ export default {
         params.push({
           id: item.id,
           salesPrice: Number(item.salesPrice),
+          totalPrice: Number(item.totalPrice), // 提交时也包含更新后的总价
         })
       })
       updateInternalSalesOrderItem(params).then(res => {

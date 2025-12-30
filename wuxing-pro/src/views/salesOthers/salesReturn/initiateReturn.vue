@@ -126,7 +126,7 @@
           <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
           <el-table-column label="退货件数" align="center" prop="returnQuantity" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.returnQuantity" placeholder="请输入" />
+              <el-input v-model="scope.row.returnQuantity" placeholder="请输入" @input="calculateReturnWeight(scope.row)" />
             </template>
           </el-table-column>
           <el-table-column label="退货重量" align="center" prop="returnWeight" width="150">
@@ -474,6 +474,15 @@ export default {
         }
       })
     },
+    calculateReturnWeight(row) {
+      // 计算退货重量 = 退货件数 * 件重，保留两位小数
+      if (row.returnQuantity && row.pieceWeight) {
+        row.returnWeight = (parseFloat(row.returnQuantity) * parseFloat(row.pieceWeight)).toFixed(2)
+      } else {
+        row.returnWeight = 0
+      }
+    },
+
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
@@ -652,7 +661,9 @@ export default {
       clone.warehouseType = ''
       clone.freightUnitPrice = ''
 
-      // 3. 再塞进表格
+      // 将选中的数据加入退货列表，并计算退货重量
+      // const selectedRow = { ...this.selectingList[0] } // 复制对象以避免修改原数据
+      this.calculateReturnWeight(clone)
       this.returnData.push(clone)
     }
   }

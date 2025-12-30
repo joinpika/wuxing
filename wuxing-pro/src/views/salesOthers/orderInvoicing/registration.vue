@@ -201,14 +201,14 @@
               <el-table-column label="合同材质" align="center" prop="contractMaterial" />
               <el-table-column label="规格" align="center" prop="specification" />
               <el-table-column label="米数" align="center" prop="length" />
-              <el-table-column label="钢厂" align="center" prop="steelMill" />
-              <el-table-column label="仓库" align="center" prop="warehouse" />
+              <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
+              <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true" />
               <el-table-column label="结算件数" align="center" prop="settleQuantity" />
               <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
-              <el-table-column label="本次开票单价" align="center" prop="invoiceUnitPrice" width="150">
+              <el-table-column label="本次开票单价" align="center" prop="settleUnitPrice" width="150">
                 <template slot-scope="scope">
                   <el-input
-                    v-model="scope.row.invoiceUnitPrice"
+                    v-model="scope.row.settleUnitPrice"
                     placeholder="请输入"
                     @input="handleInvoiceUnitPriceChange(scope.row)"
                   />
