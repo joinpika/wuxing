@@ -44,6 +44,7 @@
           导入
         </el-button>
       </el-upload>
+      <el-button type="warning" icon="el-icon-download" plain   @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -98,7 +99,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'import_result_' + new Date().getTime()+'.xlsx'"
       worksheet="导入结果"
       class="hidden"
     />
@@ -108,11 +109,13 @@
 <script>
 import { listCustomer, getCustomerReceivable, importCustomer } from '@/api/bus/customer.js'
 import { getToken } from '@/utils/auth'
+import VueJsonExcel from 'vue-json-excel'
 
 import AddInfo from './components/addInfo.vue'
 export default {
   components: {
-    AddInfo
+    AddInfo,
+    VueJsonExcel
   },
   data() {
     return {
@@ -143,17 +146,16 @@ export default {
       showExcelExport: false,
       exportData: [],
       excelFields: {
+        '客户编码': 'customerCode',
         '客户名称': 'customerName',
-        '本方公司': 'deptName',
-        '地址': 'detailedAddress',
-        '应收款金额': 'shouldReceiveAmount',
-        '逾期应收款金额': 'overdueReceiveAmount',
-        '账龄': 'accountAge',
-        '违约金总额': 'totalLatFee',
-        '客户违约金已结算': 'settledLatFee',
-        '客户违约金未结算': 'unsettledLatFee',
-        '创建人': 'createByName',
-        '创建时间': 'createTime'
+        '详细地址': 'detailedAddress',
+        '发票抬头': 'invoiceTitle',
+        '税号': 'taxNumber',
+        '开户行': 'openingBank',
+        '开户账号': 'bankAccount',
+        '开户地址': 'bankAddress',
+        '账期（天）': 'accountPeriod',
+        '导入结果': 'importMsg'
       }
     }
   },
@@ -198,10 +200,10 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-              this.$message.success('导入数据成功！')
 
               // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
@@ -215,6 +217,8 @@ export default {
                     this.exportData = []
                   }, 1000)
                 })
+              }else{
+                this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {
@@ -278,6 +282,10 @@ export default {
       this.download('bus/customer/export', {
         ...this.searchForm
       }, `customer_${new Date().getTime()}.xlsx`)
+    },
+    handleImportTemplate() {
+      this.download('bus/customer/importTemplate', {
+      }, `客户导入模板_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {
