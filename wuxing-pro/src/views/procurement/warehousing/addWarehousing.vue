@@ -285,7 +285,7 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.totalAmount"
-              readonly
+              disabled
               size="small"
               @focus="clearZero(scope.row,'totalAmount')"
               @blur="fillZero(scope.row,'totalAmount')"
@@ -848,7 +848,7 @@ export default {
     },
     // 供应商改变
     handleSupplierChange($event) {
-      if (!$event){
+      if (!$event) {
         this.finaData = {
           accountBalance: '0.00',
           receivedInvoiceAmount: '0.00',
@@ -866,19 +866,7 @@ export default {
     getSerialNo() {
       this.form.warehousingNo = 'RK' + this.currentTime + this.generateRandomString5()
     },
-    // 获取产品数据
-    getProductData() {
-      listProduct()
-        .then((response) => {
-          if (response.code === 200) {
-            this.productDataList = response.rows || response.data || []
-          }
-        })
-        .catch((error) => {
-          console.error('获取产品数据失败:', error)
-          this.$modal.msgError('获取产品数据失败')
-        })
-    },
+
     // 新增产品项
     addProductItem() {
       this.productList.push({
@@ -956,6 +944,23 @@ export default {
             this.$modal.msgError('请至少添加一条产品明细')
             return
           }
+
+          // 2. 统一数值校验
+          const errRows = this.productList.filter(
+            row => (
+              Number(row.warehousingPieces) <= 0 ||
+          Number(row.warehousingWeight) <= 0 ||
+          Number(row.unitPrice) <= 0 ||
+          Number(row.totalAmount) <= 0
+            )
+          )
+          if (errRows.length) {
+            this.$modal.msgError(
+              `存在入库件数/重量/单价/总价为 0 的明细，请检查后再提交！`
+            )
+            return
+          }
+
           // 123
           const items = this.productList.map(item => {
             return {

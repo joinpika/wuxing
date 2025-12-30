@@ -74,7 +74,7 @@
               </el-table-column>
               <el-table-column prop="totalPrice" label="总价/元" align="center" width="120" />
               <el-table-column prop="settleNo" label="结算单号" align="center" width="200" :show-overflow-tooltip="true" />
-              <el-table-column prop="settleDate" label="结算时间" align="center" fixed="right" width="180" />
+              <el-table-column prop="settleTime" label="结算时间" align="center" fixed="right" width="180" />
             </el-table>
           </div>
         </el-tab-pane>

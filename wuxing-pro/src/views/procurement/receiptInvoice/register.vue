@@ -45,7 +45,15 @@
         </el-table-column>
         <el-table-column label="发票金额" prop="invoiceAmount" align="center">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.invoiceAmount" placeholder="请输入发票金额" />
+            <el-input
+              v-model="scope.row.invoiceAmount"
+              placeholder="请输入发票金额"
+              type="number"
+              :min="0"
+              :precision="0"
+              controls-position="right"
+              size="small"
+            />
           </template>
         </el-table-column>
         <el-table-column label="附件" prop="attachment" align="center" width="200">
@@ -584,6 +592,10 @@ export default {
         }
         if (!invoice.invoiceAmount) {
           this.$modal.msgError(`第${i + 1}条票据记录，发票金额不能为空`)
+          return
+        }
+        if (invoice.invoiceAmount <= 0) {
+          this.$modal.msgError(`第${i + 1}条票据记录，发票金额必须大于0`)
           return
         }
       }
