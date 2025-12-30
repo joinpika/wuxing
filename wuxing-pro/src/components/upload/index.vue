@@ -142,6 +142,9 @@ export default {
           this.fileName = file.name
           // 将完整的result.data对象赋值给imageUrl
           this.imageUrl = result.data
+
+          /* === 关键：通知父组件 === */
+          this.$emit('success', result.data)
         } else {
           this.$message.error('上传失败: ' + (result.msg || '未知错误'))
           this.fileName = ''

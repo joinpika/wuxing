@@ -66,3 +66,12 @@ export function generateContractPDF(templateId, orderId) {
     method: 'post'
   })
 }
+
+// 上传合同
+export function addBusSalesOrderInternal(data) {
+  return request({
+    url: '/bus/BusSalesOrderInternal',
+    method: 'put',
+    data: data
+  })
+}

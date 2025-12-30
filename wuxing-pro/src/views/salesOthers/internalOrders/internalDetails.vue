@@ -33,11 +33,17 @@
           </div>
           <div class="mb-10 mt-10">
             <el-row>
-              <el-col :span="6">
-                <div style="display: flex; align-items: center; gap: 8px;">
+              <el-col :span="24">
+                <div v-if="!basicInfo.contractAttachment" style="display: flex; align-items: center; gap: 8px;">
                   <span>合同附件： </span>
-                  <single-upload v-model="formData.filePath" />
+                  <single-upload v-model="formData.filePath" @success="handleUploadSuccess" />
                   <el-button type="text" style="color: #409EFF;" @click="handleGenerateContract">下载合同模板</el-button>
+                </div>
+
+                <div v-if="basicInfo.contractAttachment" style="display: flex; align-items: center; gap: 8px;">
+                  <!-- <a href="#" class="file-link">{{ detailData.filePath }}</a> -->
+                  <span>合同附件： </span>
+                  <a :href="file" class="file-link" target="_blank">{{ basicInfo.contractAttachment }}</a>
                 </div>
               </el-col>
             </el-row>
@@ -68,7 +74,7 @@
               </el-table-column>
               <el-table-column prop="totalPrice" label="总价/元" align="center" width="120" />
               <el-table-column prop="settleNo" label="结算单号" align="center" width="200" :show-overflow-tooltip="true" />
-              <el-table-column prop="settleTime" label="结算时间" align="center" fixed="right" width="180" />
+              <el-table-column prop="settleDate" label="结算时间" align="center" fixed="right" width="180" />
             </el-table>
           </div>
         </el-tab-pane>
@@ -198,7 +204,7 @@
 <script>
 import InternalInvoicing from './internalInvoicing.vue'
 import SingleUpload from '@/components/upload/index.vue'
-
+import { generateContract, generateContractPDF, listContractTemplate, getContractTemplateQuery, addBusSalesOrderInternal } from '@/api/bus/contractTemplate.js'
 import { listInternalSalesOrderItem, getInternalSalesOrderInternal, listInternalInvoiceDetail } from '@/api/bus/salesInvoice.js'
 import { previewFileWithKKFileView, getFileType } from '@/utils/filePreview.js'
 
@@ -241,6 +247,21 @@ export default {
     this.getRecordList()
   },
   methods: {
+    // 上传成功回调
+    handleUploadSuccess(response) {
+    // response 里一般包含后端返回的文件 URL / id
+      console.log('附件上传成功', response)
+
+      /* 调用你自己的接口 */
+      addBusSalesOrderInternal({
+        id: this.queryId, // 或 response.id 视后端而定
+        contractAttachment: response
+      }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('合同附件已保存')
+        }
+      })
+    },
     getMainInfo() {
       getInternalSalesOrderInternal({}, this.queryId).then(res => {
         console.log(res, '=======基础信息')
@@ -269,12 +290,14 @@ export default {
     statusType(status) {
       switch (status) {
         case 0:
-          return '待审核'
+          return '未发起审批'
         case 1:
-          return '审核通过'
+          return '待审核'
         case 2:
-          return '审核驳回'
+          return '审核通过'
         case 3:
+          return '审核驳回'
+        case 4:
           return '作废'
         default:
           return '--'
@@ -283,7 +306,19 @@ export default {
     handleGenerateContract() {
       // const customerId = this.headerInfo.customerId
       // this.listContractTemplate(customerId, this.id)
+      //  this.getTemplateQuery(customerId, this.id)
       this.visible = true
+    },
+    // 获取合同模板
+    getTemplateQuery(customerId, id) {
+      getContractTemplateQuery(customerId).then(res => {
+        console.log('合同模板res', res)
+        if (res.code === 200) {
+          const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
+          this.templateList = list.filter(item => item.templateType === 1)
+          this.specialList = list.filter(item => item.templateType === 2)
+        }
+      })
     },
     handleAgree() {
       this.tableVisible = false
@@ -336,6 +371,10 @@ export default {
 }
 </script>
 <style scoped>
+  .file-link {
+  color: #409eff;
+  text-decoration: none;
+}
 .action-buttons {
   margin-top: 30px;
   display: flex;

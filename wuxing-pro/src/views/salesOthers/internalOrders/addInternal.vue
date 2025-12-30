@@ -2,8 +2,14 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form ref="queryForm" :inline="true" :rules="rules" :model="queryParams" size="small"
-        :label-width="labelWidth">
+      <el-form
+        ref="queryForm"
+        :inline="true"
+        :rules="rules"
+        :model="queryParams"
+        size="small"
+        :label-width="labelWidth"
+      >
         <el-form-item label="销售方：" prop="warehouseDeptId">
           <el-select v-model="queryParams.warehouseDeptId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in buyUnitList" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
@@ -15,8 +21,15 @@
           </el-select>
         </el-form-item>
         <el-form-item label="结算时间：">
-          <el-date-picker v-model="dateTimeRange" class="form-input" value-format="yyyy-MM-dd" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+          <el-date-picker
+            v-model="dateTimeRange"
+            class="form-input"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -31,8 +44,12 @@
         <div>结算单明细</div>
       </div>
       <div class="form-table">
-        <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-          @selection-change="handleSelectionChange">
+        <el-table
+          :data="tableData"
+          style="width: 100%"
+          :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+          @selection-change="handleSelectionChange"
+        >
           <el-table-column type="selection" align="center" width="50" />
           <el-table-column type="index" align="center" label="序号" width="50" />
           <el-table-column prop="productType" align="center" label="品种" />
@@ -42,17 +59,31 @@
           <el-table-column prop="steelMill" align="center" label="钢厂" width="150" :show-overflow-tooltip="true" />
           <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
           <el-table-column prop="pieceWeight" align="center" label="件重" />
-          <el-table-column prop="settleQuantity" align="center" label="结算件数" width="120"
-            :show-overflow-tooltip="true" />
+          <el-table-column
+            prop="settleQuantity"
+            align="center"
+            label="结算件数"
+            width="120"
+            :show-overflow-tooltip="true"
+          />
           <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" :show-overflow-tooltip="true" />
-          <el-table-column prop="settleUnitPrice" align="center" label="销售单价/元" width="120"
-            :show-overflow-tooltip="true" />
+          <el-table-column
+            prop="settleUnitPrice"
+            align="center"
+            label="销售单价/元"
+            width="120"
+            :show-overflow-tooltip="true"
+          />
           <el-table-column prop="settlementAmount" align="center" label="总价/元" />
-          <el-table-column prop="settleId" align="center" label="结算单号" />
+          <el-table-column prop="settleNo" align="center" label="结算单号" width="180" />
           <el-table-column prop="settleDate" align="center" label="结算时间" width="180" fixed="right" />
         </el-table>
-        <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-          @pagination="getList" />
+        <pagination
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
+        />
         <div class="action-buttons">
           <el-button @click="returnBack">取消</el-button>
           <el-button type="primary" @click="submitForm">提交</el-button>
@@ -104,7 +135,7 @@ export default {
       dateTimeRange: [],
       // 出库表格数据
       tableData: [],
-      selectingList:[]
+      selectingList: []
     }
   },
   created() {
