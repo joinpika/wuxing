@@ -553,7 +553,7 @@ export default {
             if (res !== undefined) {
               this.getList()
               this.getSteelList()
-              this.$message.success('导入数据成功！')
+              this.$message.success(res.msg || '导入数据成功！')
 
               // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {

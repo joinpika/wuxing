@@ -63,6 +63,7 @@
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <!-- 0-未审核 1-待审核 2-审核通过 3-审核驳回 -->
@@ -145,26 +146,27 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="客户" prop="companyId">
-              <el-select v-model="form.companyId" :disabled="isType === 'check'" placeholder="请选择" style="width: 90%">
+              <el-select v-model="form.companyId" :disabled="isType === 'check'" placeholder="请选择" style="width: 90%" @change="onCustomerChange">
                 <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <!-- 客户信息提示区域 -->
-        <div v-if="form.customerName" style="display: flex; justify-content: right; width: 90%">
+        <!-- <div v-if="form.customerName" style="display: flex; justify-content: right; width: 90%"> -->
+        <div style="display: flex; justify-content: center; width: 90%">
           <div class="customer-info-panel">
             <div class="info-row">
               <span class="info-label">已下单未发货：</span>
-              <span class="info-value">{{ customerInfo.orderedNotShipped || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.orderNoDeliveryAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">已发货未结算：</span>
-              <span class="info-value">{{ customerInfo.shippedNotSettled || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.deliveredUnsettledAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">已结算：</span>
-              <span class="info-value">{{ customerInfo.settled || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.settledAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">账期：</span>
@@ -172,34 +174,66 @@
             </div>
             <div class="info-row">
               <span class="info-label">已开票：</span>
-              <span class="info-value">{{ customerInfo.invoiced || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.invoicedAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">未开票：</span>
-              <span class="info-value">{{ customerInfo.notInvoiced || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.unInvoicedAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">已收款：</span>
-              <span class="info-value">{{ customerInfo.received || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.receivedAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">应收款：</span>
-              <span class="info-value">{{ customerInfo.receivable || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.shouldReceiveAmount || "0.00" }}元</span>
             </div>
             <div class="info-row">
               <span class="info-label">额度：</span>
-              <span class="info-value">{{ customerInfo.creditLimit || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.financingLimit || "0.00" }}元</span>
             </div>
           </div>
         </div>
         <el-row>
           <el-col :span="24">
+            <el-form-item label="项目名称：" prop="projectName">
+              <el-select
+                v-model="form.projectName"
+                :disabled="isType === 'check'"
+                placeholder="请输入查询"
+                style="width: 90%"
+                clearable
+                filterable
+                :remote="true"
+                :remote-method="remoteMethod"
+                :loading="loading"
+              >
+                <el-option
+                  v-for="item in projectOptions"
+                  :key="item.id"
+                  :label="item.projectName"
+                  style="width:300px"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
             <el-form-item label="承兑贴息金额" prop="discountAmount">
               <el-input
                 v-model="form.discountAmount"
+                type="number"
                 :disabled="isType === 'check'"
                 placeholder="请输入"
                 style="width: 90%"
+                :min="0"
+                :precision="0"
+                controls-position="right"
+                size="small"
+                @focus="clearZero()"
+                @blur="fillZero()"
               />
             </el-form-item>
           </el-col>
@@ -237,6 +271,8 @@
 </template>
 
 <script>
+import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount, approvalDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
@@ -281,6 +317,7 @@ export default {
         deptId: null,
         companyId: null,
         discountAmount: null,
+        projectName: null,
         remarks: '',
         attachmentIds: []
       },
@@ -290,6 +327,7 @@ export default {
       fileList: [],
       // 表单校验
       rules: {
+        projectName: [{ required: true, message: '请选择项目', trigger: 'change' }],
         deptId: [
           { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
@@ -308,7 +346,9 @@ export default {
       isType: '',
       isRowData: {},
       drawer: false,
-      direction: 'rtl'
+      direction: 'rtl',
+      projectOptions: [],
+      financialRaw: {}
     }
   },
   created() {
@@ -317,13 +357,81 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero() {
+      if (this.form.discountAmount === 0) this.form.discountAmount = ''
+    },
+    // 失焦时补回 0
+    fillZero() {
+      if (this.form.discountAmount === '' || this.form.discountAmount == null) this.form.discountAmount = 0
+      // 2. 负数/0 拦截
+      const val = Number(this.form.discountAmount)
+      if (val < 0) this.form.discountAmount = 0 // 静默重置
+    },
+    onCustomerChange(customerId) {
+      if (!customerId) return
+      this.getCustomerFinance(customerId)
+      this.getCustomerTerms(customerId)
+    },
+
+    getCustomerTerms(customerId) {
+      getCustomer(customerId).then(res => {
+        if (res.code === 200) {
+          const { accountPeriod, financingLimit } = res.data
+          // ① 写进原始对象
+          this.financialRaw.accountPeriod = accountPeriod // 账期
+          this.financialRaw.financingLimit = financingLimit // 额度
+          this.buildFinancialSummary()
+        }
+      })
+    },
+
+    getCustomerFinance(customerId) {
+      getCustomerFinanceStatus(customerId).then(res => {
+        if (res.code === 200) {
+          // 1. 先保存财务主数据
+          this.financialRaw = { ...this.financialRaw, ...res.data }
+          this.buildFinancialSummary()
+        }
+      })
+    },
+    buildFinancialSummary() {
+      this.customerInfo = this.financialRaw
+    },
+    remoteMethod(query) {
+      // 如果查询条件为空，清空选项
+      if (!query) {
+        this.projectOptions = []
+        return
+      }
+      // 设置加载状态
+      this.loading = true
+      // 调用项目库接口查询数据
+      listProjectLibrary({
+        pageNum: 1,
+        pageSize: 100,
+        projectName: query
+      }).then(res => {
+        console.log(res, '========查询项目结果')
+        if (res.code === 200) {
+          this.projectOptions = res.rows || []
+        } else {
+          this.projectOptions = []
+        }
+      }).catch(error => {
+        console.log('error', error)
+        this.projectOptions = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
     /** 查询承兑贴息列表 */
     getList() {
       this.loading = true
       // 模拟数据，实际项目中需要调用API
       listFinanceAcceptanceDiscount(this.queryParams).then((res) => {
         console.log(res, '========承兑贴息列表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
           this.loading = false
@@ -333,7 +441,7 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
@@ -341,20 +449,20 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then(res => {
         // console.log(res, '========所有本方公司')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.companyOptions = res.data
         }
       })
     },
     // 标签页切换
     handleTabClick(tab) {
-      if (tab.name == 'all') {
+      if (tab.name === 'all') {
         this.queryParams.auditStatus = null
-      } else if (tab.name == 'pending') {
+      } else if (tab.name === 'pending') {
         this.queryParams.auditStatus = 1
-      } else if (tab.name == 'completed') {
+      } else if (tab.name === 'completed') {
         this.queryParams.auditStatus = 2
-      } else if (tab.name == 'rejected') {
+      } else if (tab.name === 'rejected') {
         this.queryParams.auditStatus = 3
       }
       console.log(tab.name, '========标签页切换', this.queryParams.auditStatus)
@@ -386,6 +494,9 @@ export default {
     },
     handleAdd(type, row) {
       console.log(type, row, '====handle====')
+      // 1. 先清空客户信息
+      this.customerInfo = {}
+      this.financialRaw = {}
       this.isType = type
       this.isRowData = row
       if (type === 'add') {
@@ -395,11 +506,16 @@ export default {
           this.form.attachmentIds = row.attachmentIds.split(',')
         }
         this.form.deptId = row.deptId
+        this.form.projectName = row.projectId
         this.form.companyId = row.companyId
         this.form.discountAmount = row.discountAmount
         this.form.remarks = row.remarks
         console.log(this.form, '========查看')
         this.title = '查看'
+
+        if (!row.companyId) return
+        this.getCustomerFinance(row.companyId)
+        this.getCustomerTerms(row.companyId)
       }
       this.drawer = true
     },
@@ -419,25 +535,33 @@ export default {
         deptId: null,
         companyId: null,
         discountAmount: null,
+        projectName: null,
         remarks: '',
         attachmentIds: []
       }
+      this.customerInfo = {}
+      this.financialRaw = {}
       this.$refs.form.resetFields()
     },
     /** 提交表单 */
     submitForm() {
       this.$refs['form'].validate((valid) => {
         if (valid) {
+          if (this.form.discountAmount <= 0) {
+            this.$message.error('承兑贴息金额必须大于0')
+            return
+          }
           const params = {
             deptId: this.form.deptId,
             companyId: this.form.companyId,
             discountAmount: this.form.discountAmount,
+            projectId: this.form.projectName,
             remarks: this.form.remarks,
             attachmentIds: this.form.attachmentIds ? this.form.attachmentIds.join(',') : ''
           }
           addFinanceAcceptanceDiscount(params).then(res => {
             console.log(res, '========新增承兑贴息')
-            if (res.code == 200) {
+            if (res.code === 200) {
               this.$modal.msgSuccess('新增成功')
               if (res.data) {
                 this.getReview(res.data)
