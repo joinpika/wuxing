@@ -56,6 +56,7 @@
           导入
         </el-button>
       </el-upload>
+      <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -134,7 +135,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'import_result_' + new Date().getTime()+'.xlsx'"
       worksheet="导入结果"
       class="hidden"
     />
@@ -149,9 +150,13 @@ import { getToken } from '@/utils/auth'
 import { listSalesPricing } from '@/api/bus/salesPricing'
 
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
   name: 'ProductBasicInfo',
+  components: {
+    VueJsonExcel
+  },
   data() {
     return {
       labelWidth: '120px',
@@ -250,16 +255,12 @@ export default {
       showExcelExport: false,
       exportData: [],
       excelFields: {
-        '客户编码': 'customerCode',
-        '客户': 'customerName',
+        '客户名称': 'customerName',
         '材质': 'material',
-        '收货地址': 'deliveryAddress',
-        '参考区域+钢厂': 'referenceRegionMill',
-        '销售加价总和': 'salesMarkupAmount',
-        '每日400E网价': 'dailyFourEPrice',
-        '销售加价': 'salesMarkupAmount',
-        '销售发货运费': 'salesShippingFee',
-        '钢厂': 'steelMillName'
+        '收货区域': 'deliveryAddress', 
+        '销售加价': 'salesMarkupAmount', 
+        '钢厂': 'steelMillName',
+        '导入结果': 'importMsg'
       }
     }
   },
@@ -319,23 +320,21 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-              this.$message.success('导入数据成功！')
-
-              // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
-                  // 触发导出按钮的点击事件
                   if (this.$refs.excelExport) {
                     this.$refs.excelExport.$el.click()
                   }
-                  // 重置导出状态
                   setTimeout(() => {
                     this.showExcelExport = false
                     this.exportData = []
                   }, 1000)
                 })
+              } else {
+                this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {
@@ -458,6 +457,10 @@ export default {
       this.download('bus/salesMarkup/export', {
         ...this.searchForm
       }, `销售加价_${new Date().getTime()}.xlsx`)
+    },
+    handleImportTemplate() {
+      this.download('bus/salesMarkup/importTemplate', {
+      }, `销售加价导入模板_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {
