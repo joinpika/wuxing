@@ -71,6 +71,7 @@
           导入
         </el-button>
       </el-upload>
+      <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -152,7 +153,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'import_result_' + new Date().getTime()+'.xlsx'"
       worksheet="导入结果"
       class="hidden"
     />
@@ -166,9 +167,13 @@ import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
 import { regionData } from 'element-china-area-data'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
   name: 'ProductBasicInfo',
+  components: {
+    VueJsonExcel
+  },
   data() {
     return {
       options: regionData,
@@ -253,10 +258,11 @@ export default {
       showExcelExport: false,
       exportData: [],
       excelFields: {
-        '物流公司': 'logisticsCompanyName',
         '钢厂': 'steelMillName',
+        '物流公司': 'logisticsCompanyName',
         '收货区域': 'receiveRegion',
-        '运费价格': 'shippingFee'
+        '运费价格': 'shippingFee',
+        '导入结果': 'importMsg'
       },
       // 省、市、区 文字 → code 的映射
       provinceMap: {},
@@ -362,23 +368,21 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-              this.$message.success('导入数据成功！')
-
-              // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
-                  // 触发导出按钮的点击事件
                   if (this.$refs.excelExport) {
                     this.$refs.excelExport.$el.click()
                   }
-                  // 重置导出状态
                   setTimeout(() => {
                     this.showExcelExport = false
                     this.exportData = []
                   }, 1000)
                 })
+              } else {
+                this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {
@@ -550,6 +554,10 @@ export default {
     // 导入功能
     handleImport() {
       this.$message.info('导入功能待实现')
+    },
+    handleImportTemplate() {
+      this.download('bus/busSalesShippingFeeRule/importTemplate', {
+      }, `销售发货运费规则导入模板_${new Date().getTime()}.xlsx`)
     },
     // 关闭对话框
     handleClose() {

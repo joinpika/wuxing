@@ -39,6 +39,7 @@
         </el-button>
       </el-upload>
       <el-button type="primary" icon="el-icon-download" class="form-btn" plain @click="handleExport">导出</el-button>
+      <el-button type="warning" icon="el-icon-download"  plain @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -144,7 +145,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'import_result_' + new Date().getTime()+'.xlsx'"
       worksheet="导入结果"
       class="hidden"
     />
@@ -234,7 +235,8 @@ export default {
         '每日400E网价': 'dailyFourEPrice',
         '基础加价': 'basePremium',
         '运费': 'freightCost',
-        '极差': 'priceGap'
+        '极差': 'priceGap',
+        '导入结果': 'importMsg'
       }
     }
   },
@@ -322,23 +324,22 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-              this.$message.success('导入数据成功！')
-
-              // 导入成功后将返回的数据导出到Excel
+              
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
-                  // 触发导出按钮的点击事件
                   if (this.$refs.excelExport) {
                     this.$refs.excelExport.$el.click()
                   }
-                  // 重置导出状态
                   setTimeout(() => {
                     this.showExcelExport = false
                     this.exportData = []
                   }, 1000)
                 })
+              } else {
+                this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {
@@ -425,6 +426,10 @@ export default {
       this.download('bus/dayPricing/export', {
         ...this.searchForm
       }, `每日销售定价_${new Date().getTime()}.xlsx`)
+    },
+    handleImportTemplate() {
+      this.download('bus/dayPricing/importTemplate', {
+      }, `每日销售定价导入模板_${new Date().getTime()}.xlsx`)
     },
     handleClose() {
       this.dialogHistoryVisible = false
