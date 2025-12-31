@@ -57,6 +57,7 @@
       >
         <el-button class="form-btn" mini plain type="primary" icon="el-icon-upload">导入</el-button>
       </el-upload>
+      <el-button type="warning" icon="el-icon-download" plain   @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -160,7 +161,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'导入结果_' + new Date().getTime()+'.xlsx'"
       worksheet="导入结果"
       class="hidden"
     />
@@ -244,8 +245,9 @@ export default {
         '产品编码': 'productCode',
         '品种': 'productType',
         '米数': 'length',
-        '钢厂': 'steelMillId',
-        '件重(吨/件)': 'pieceWeight'
+        '件重(吨/件)': 'pieceWeight',
+        '钢厂': 'steelMillName',
+        '导入结果': 'importMsg'
       }
 
     }
@@ -283,7 +285,10 @@ export default {
         }
       })
     },
-
+    handleImportTemplate() {
+      this.download('bus/product/importTemplate', {
+      }, `产品导入模板_${new Date().getTime()}.xlsx`)
+    },
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
@@ -324,7 +329,6 @@ export default {
       const that = this
       const formData = new FormData()
       formData.append('file', file.file)
-      formData.append('deptId', this.info.deptId) // ⬅额外参数
       if (file.file) {
         console.log('formData', formData)
         const uploadPromise = importProduct(formData)
@@ -335,10 +339,11 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-              this.$message.success('导入数据成功！')
+             
 
               // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
@@ -352,6 +357,8 @@ export default {
                     this.exportData = []
                   }, 1000)
                 })
+              }else{
+                 this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {
