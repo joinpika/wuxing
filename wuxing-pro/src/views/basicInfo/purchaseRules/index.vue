@@ -48,7 +48,9 @@
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
-      </el-upload></div>
+      </el-upload>
+      <el-button type="warning" icon="el-icon-download" plain mini  @click="handleImportTemplate">导入模板</el-button>
+    </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
@@ -203,7 +205,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'"
       worksheet="导入结果"
       class="hidden"
     />
@@ -216,8 +218,12 @@ import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup, importS
 import { listProductSpec } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
+   components: {
+    VueJsonExcel
+  },
   name: 'ProductBasicInfo',
   data() {
     return {
@@ -335,7 +341,8 @@ export default {
         '年返': 'yearlyRebate',
         '其他': 'otherAllowance1',
         '其他1': 'otherAllowance2',
-        '采购参考价': 'totalMarkup'
+        '采购参考价': 'totalMarkup',
+        '导入结果': 'importMsg'
       }
     }
   },
@@ -384,6 +391,10 @@ export default {
         return false
       }
     },
+    handleImportTemplate() {
+      this.download('bus/steelMillMarkup/importTemplate', {
+      }, `采购加价导入模板_${new Date().getTime()}.xlsx`)
+    },
     upLoadExcel(file) {
       const that = this
       const formData = new FormData()
@@ -397,25 +408,22 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-              this.$message.success('导入数据成功！')
-
-              // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
-                  // 触发导出按钮的点击事件
                   if (this.$refs.excelExport) {
                     this.$refs.excelExport.$el.click()
                   }
-                  // 重置导出状态
                   setTimeout(() => {
                     this.showExcelExport = false
                     this.exportData = []
                   }, 1000)
                 })
+              } else {
+                this.$message.success('导入数据成功！')
               }
-
               that.$nextTick(function() {
                 that.uploadLoading = false
               })
