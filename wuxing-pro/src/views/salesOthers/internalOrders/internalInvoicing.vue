@@ -4,8 +4,14 @@
     <div class="padding-form">
       <h4 style="font-weight: bold;">本次开票信息</h4>
       <div class="mb-10 mt-10">
-        <el-form ref="invoiceForm" :inline="true" :model="searchForm" :rules="rules" label-width="110px"
-          class="demo-form-inline">
+        <el-form
+          ref="invoiceForm"
+          :inline="true"
+          :model="searchForm"
+          :rules="rules"
+          label-width="110px"
+          class="demo-form-inline"
+        >
           <div>
             <el-form-item label="购买方：">
               <el-input v-model="searchForm.buyerDeptName" disabled placeholder="请输入" class="form-input" />
@@ -57,7 +63,7 @@
           <el-table-column prop="invoiceAttachment" label="附件" align="center">
             <template slot-scope="scope">
               <div style="display: flex;">
-                <div style="width: 38%;"></div>
+                <div style="width: 38%;" />
                 <single-upload v-model="scope.row.invoiceAttachment" style="text-align:center" />
               </div>
             </template>
@@ -153,6 +159,10 @@ export default {
       this.$refs.invoiceForm.validate((valid) => {
         if (!valid) return
 
+        if (this.tableData.length === 0) {
+          this.$message.error('请添加发票信息')
+          return
+        }
         // 2. 再自己校验 tableData
         const validateTable = () => {
           for (let i = 0; i < this.tableData.length; i++) {
