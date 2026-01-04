@@ -157,17 +157,17 @@
       <h4 class="mb-10">未发货明细</h4>
       <el-form :inline="true" :model="unshippedForm" label-width="150px">
         <el-form-item label="品种：">
-          <el-select v-model="unshippedForm.productType" placeholder="请选择" class="form-input">
+          <el-select v-model="unshippedForm.productType" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
         <el-form-item label="材质：">
-          <el-select v-model="unshippedForm.inventoryMaterial" placeholder="请选择" class="form-input">
+          <el-select v-model="unshippedForm.inventoryMaterial" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
         <el-form-item label="规格：">
-          <el-select v-model="unshippedForm.specification" placeholder="请选择" class="form-input">
+          <el-select v-model="unshippedForm.specification" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
@@ -176,6 +176,8 @@
             v-model="unshippedForm.steelMillId"
             placeholder="请选择"
             class="form-input"
+            clearable
+            filterable
             @change="handleParamsChange"
           >
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
@@ -186,6 +188,8 @@
             v-model="unshippedForm.warehouseId"
             placeholder="请选择"
             class="form-input"
+            clearable
+            filterable
             @change="handleParamsChange"
           >
             <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName" :value="item.id" />
@@ -367,6 +371,7 @@ export default {
     },
     initSearchForm(data) {
       this.searchForm = {
+        ...this.searchForm,
         projectId: data.projectId || '',
         customerId: data.customerId || '',
         salesOrderNo: data.id || ''
@@ -573,11 +578,9 @@ export default {
     // 获取主表信息
     getMain(id) {
       getSalesOrder(id).then(res => {
-        console.log('res123 :>> ', res)
         if (res.code === 200) {
-          console.log('333 :>> ')
           this.searchForm.receiverAddress = res.data.shippingAddress // 收货地址
-          this.searchForm.shippingRequirement = res.data.deliveryRequirements // 发货要求
+          this.searchForm.shippingRequirement = res.data.deliveryRequirements || ''// 发货要求
           this.searchForm.settlementRoute = res.data.freightSettlementRoute // 运费结算路线
           this.getAreaData(this.searchForm.settlementRoute)
         }

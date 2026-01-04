@@ -119,6 +119,7 @@
                 :disabled="isType === 'check'"
                 style="width: 100%"
                 clearable
+                filterable
               >
                 <el-option
                   v-for="item in companyOptions"
@@ -137,6 +138,7 @@
                 :disabled="isType === 'check'"
                 style="width: 100%"
                 clearable
+                filterable
                 @change="handleCustomerChange"
               >
                 <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />

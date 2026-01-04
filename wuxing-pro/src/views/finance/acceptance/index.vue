@@ -132,6 +132,7 @@
                 placeholder="请选择"
                 style="width: 90%"
                 clearable
+                filterable
               >
                 <el-option
                   v-for="item in companyOptions"
@@ -146,7 +147,15 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="客户" prop="companyId">
-              <el-select v-model="form.companyId" :disabled="isType === 'check'" placeholder="请选择" style="width: 90%" @change="onCustomerChange">
+              <el-select
+                v-model="form.companyId"
+                :disabled="isType === 'check'"
+                placeholder="请选择"
+                style="width: 90%"
+                clearable
+                filterable
+                @change="onCustomerChange"
+              >
                 <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
               </el-select>
             </el-form-item>
