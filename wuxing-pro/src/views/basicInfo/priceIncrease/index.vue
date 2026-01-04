@@ -90,9 +90,9 @@
         </el-table-column>
         <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-            <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
-            <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
-            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
+            <span>{{ scope.row.salesShippingFee }}</span>
+            <!-- <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" /> -->
           </template>
         </el-table-column>
         <el-table-column prop="steelMillId" label="钢厂" align="center" width="140" :show-overflow-tooltip="true">
