@@ -72,7 +72,7 @@
       :visible.sync="drawer"
       :direction="direction"
       :before-close="handleClose"
-      size="60%"
+      size="70%"
     >
       <el-form ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
         <el-row>
@@ -127,8 +127,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="合同附件：" prop="fileContract">
-              <single-upload v-model="dialogForm.fileContract" />
+            <el-form-item label="合同附件：" prop="fileName">
+              <single-upload v-model="dialogForm.fileName" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -208,7 +208,7 @@ export default {
         expirationDate: [
           { required: true, message: '请选择合同结束日期', trigger: 'blur' }
         ],
-        fileContract: [
+        fileName: [
           { required: true, message: '请上传合同附件', trigger: 'blur' }
         ],
         frameContract: [
@@ -217,7 +217,7 @@ export default {
       },
       dialogForm: {
         contractNo: '',
-        fileContract: '',
+        fileName: '',
         deptId: null,
         customerId: null,
         effectiveDate: '',
@@ -288,7 +288,7 @@ export default {
             expirationDate: this.dialogForm.expirationDate,
             introduction: this.dialogForm.introduction,
             frameContract: Number(this.dialogForm.frameContract),
-            fileName: this.dialogForm.fileContract
+            fileName: this.dialogForm.fileName
           }
           if (this.dialogTitle === '新增') {
             addBusSalesOrderContract(params).then(res => {
@@ -323,7 +323,7 @@ export default {
       if (type === 'add') {
         this.dialogForm = {
           contractNo: '',
-          fileContract: '',
+          fileName: '',
           deptId: null,
           customerId: null,
           effectiveDate: '',
@@ -335,14 +335,14 @@ export default {
         console.log('编辑row :>> ', row)
         this.dialogForm = { ...row }
         this.dialogForm.frameContract = String(row.frameContract)
-        this.dialogForm.fileContract = row.fileName
+        console.log('this.dialogForm :>> ', this.dialogForm)
       }
     },
     handleClose() {
       this.drawer = false
       this.dialogForm = {
         contractNo: '',
-        fileContract: '',
+        fileName: '',
         deptId: null,
         customerId: null,
         effectiveDate: '',
