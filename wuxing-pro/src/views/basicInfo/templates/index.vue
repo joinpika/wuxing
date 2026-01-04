@@ -83,7 +83,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="模板类型：" prop="templateType">
-              <el-radio-group v-model="formData.templateType">
+              <el-radio-group v-model="formData.templateType" :disabled="isTypeDisabled">
                 <el-radio :label="1">通用</el-radio>
                 <el-radio :label="2">专属</el-radio>
               </el-radio-group>
@@ -124,6 +124,7 @@ export default {
   },
   data() {
     return {
+      isTypeDisabled: false,
       labelWidth: '120px',
       searchForm: {
         templateName: '',
@@ -242,11 +243,13 @@ export default {
       }
       this.currentProduct = null
       this.dialogVisible = true
+      this.isTypeDisabled = false
     },
     // 编辑模板
     handleEdit(row) {
       console.log('编辑 :>> ', row)
       this.dialogTitle = '编辑模板'
+      this.isTypeDisabled = row.templateType === 2
       this.formData = { ...row }
       this.currentProduct = row
       this.dialogVisible = true
