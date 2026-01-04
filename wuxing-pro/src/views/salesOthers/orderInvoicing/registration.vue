@@ -222,7 +222,11 @@
               <el-table-column label="销售单价" align="center" prop="saleUnitPrice" />
               <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
               <el-table-column label="运价单价" align="center" prop="freightUnitPrice" />
-              <el-table-column label="运价总价" align="center" prop="freightTotal" />
+              <el-table-column label="运价总价" align="center" prop="freightTotal">
+                <template slot-scope="scope">
+                  {{ ((parseFloat(scope.row.freightUnitPrice) || 0) * (parseFloat(scope.row.settleWeight) || 0)).toFixed(2) }}
+                </template>
+              </el-table-column>
               <el-table-column label="是否开票" align="center" prop="needInvoice" fixed="right" width="150">
                 <template slot-scope="scope">
                   <span>{{ scope.row.isInvoice == 1 ? '是' : '否' }}</span>
