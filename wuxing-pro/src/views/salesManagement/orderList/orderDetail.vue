@@ -1495,7 +1495,7 @@ export default {
       })
     },
     // 获取销售订单财务信息
-    getSalesOrder(orderId) {
+    getSalesOrderFinance(orderId) {
       return getSalesOrderFinance(orderId).then(res => {
         if (res.code === 200) {
           return res.data
@@ -1524,25 +1524,7 @@ export default {
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
       const financeTerm = await this.getCustomerTerms(data.customerId)
-
-      const paramDetail = {
-        orderSerialNo: id, // 销售单号
-        customerName: data.customerId, // 客户名称
-        deptName: data.deptName, // 本方单位
-        projectName: data.projectName, // 项目名称
-        orderDate: data.orderDate, // 开单日期
-        empName: data.empName// 业务员
-      }
-      const financeOrder = await this.getOrderFinance(paramDetail)
-
-      const paramsOrder = {
-        orderId: data.id, // id
-        customerId: data.customerId, // 客户id
-        receiveRegion: data.receiveRegion// 收货区域
-      }
-      const datas = await this.getOrderItems(paramsOrder)
-      const saleData = await this.getSalesOrder(data.id)
-
+      //客户财务信息
       this.financialSummary = {
         orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
         deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算
@@ -1554,18 +1536,37 @@ export default {
         accountPeriod: financeTerm.accountPeriod || 0, // 账期
         financingLimit: financeTerm.financingLimit || 0// 额度
       }
+
+      // const paramDetail = {
+      //   orderSerialNo: id, // 销售单号
+      //   customerName: data.customerId, // 客户名称
+      //   deptName: data.deptName, // 本方单位
+      //   projectName: data.projectName, // 项目名称
+      //   orderDate: data.orderDate, // 开单日期
+      //   empName: data.empName// 业务员
+      // }
+      // const financeOrder = await this.getOrderFinance(paramDetail)
+
+      const paramsOrder = {
+        orderId: data.id, // id
+        customerId: data.customerId, // 客户id
+        receiveRegion: data.receiveRegion// 收货区域
+      }
+      const datas = await this.getOrderItems(paramsOrder)
+
+      //获取销售订单财务信息
+      const saleData = await this.getSalesOrderFinance(data.id)
+     
       this.financialOrder = {
-        totalAmount: financeOrder.totalAmount || 0, // 订单总金额
-        totalInvoicedAmount: financeOrder.totalInvoicedAmount || 0, // 已开票金额
-        totalPaidAmount: financeOrder.totalPaidAmount || 0, // 已支付金额
-        totalSettledAmount: financeOrder.totalSettledAmount || 0, // 结算金额
-        totalSettledWeight: financeOrder.totalSettledWeight || 0, // 结算重量
-        totalUnInvoicedAmount: financeOrder.totalUnInvoicedAmount || 0, // 未开票金额
-        totalUnLateFeeAmount: financeOrder.totalUnLateFeeAmount || 0, // 未逾期费用金额
-        totalWeight: financeOrder.totalWeight || 0, // 订单总重量
+        totalAmount: data.totalOrderAmount || 0, // 订单总金额
+        totalInvoicedAmount: saleData.totalInvoicedAmount || 0, // 已开票金额 
+        totalSettledAmount: saleData.totalSettledAmount || 0, // 结算金额
+        totalSettledWeight: saleData.totalSettledWeight || 0, // 结算重量
+        totalUnInvoicedAmount: saleData.totalUnInvoicedAmount || 0, // 未开票金额 
         totalLogisticsFeeAmount: saleData.totalLogisticsFeeAmount || 0, // 物流运费金额
         totalCustomerLateFeeAmount: saleData.totalCustomerLateFeeAmount || 0, // 客户违约金金额
         totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金额
+        totalWeight: data.totalOrderWeight || 0, // 订单总重量
         deliveryWeight: data.deliveryWeight || 0, // 已发货重量
         unDeliveryWeight: data.unDeliveryWeight || 0 // 未发货重量
       }
