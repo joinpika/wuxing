@@ -666,10 +666,7 @@ export default {
         item.warehouse = item.warehouse
         item.settleQuantity = item.settleQuantity
         item.settleWeight = item.settleWeight
-        item.invoiceUnitPrice = item.
-        
-
-
+        item.invoiceUnitPrice = item.invoiceUnitPrice
         item.invoiceAmount = item.invoiceAmount
         item.saleUnitPrice = item.saleUnitPrice
         item.settlementAmount = item.settlementAmount
@@ -717,7 +714,7 @@ export default {
         if (res.code == 200) {
           this.$message({
             type: 'success',
-            message: '发货成功！'
+            message: '开票成功！'
           })
           this.$router.push('/salesManagement/orderInvoicing')
         }
