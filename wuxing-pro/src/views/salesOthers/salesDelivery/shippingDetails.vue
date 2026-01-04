@@ -409,6 +409,7 @@ export default {
         if (!exists) {
           this.salesOrderOptions.unshift({
             orderSerialNo: data.orderSerialNo,
+            deptId:data.deptId,
             id: data.id
           })
         }
@@ -742,7 +743,7 @@ export default {
 
         // 使用条目自身的单价，如果没有则使用默认单价
         const unitPrice = Number(item.freightUnitPrice || defaultUnitPrice || 0)
-        const weight = Number(item.deliveryWeight || item.deliveryedWeight || 0)
+        const weight = Number(item.deliveryWeight || 0)
         // 计算总运费（保持现有规则，数值类型）
         const freightTotal = unitPrice * weight
 
@@ -857,6 +858,8 @@ export default {
     // 确认发货
     handleSubmit() {
       console.log(this.shipData, '======发货明细', this.unshipData)
+      
+      console.log(this.salesOrderOptions, '======salesOrderOptions')
       this.$refs.searchFormRef.validate(valid => {
         if (valid) {
           // 计算订单总重量和订单件数的总和
