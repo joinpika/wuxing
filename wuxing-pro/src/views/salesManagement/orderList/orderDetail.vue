@@ -326,6 +326,7 @@
       </el-row>
     </div>
     <div class="form-con">
+      <!-- <el-tabs v-model="activeName" class="custom-tabs" @tab-click="handleClick"> -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="基础信息" name="first">
           <div class="ship-title mt-10 mb-10">
@@ -1690,6 +1691,9 @@ export default {
 </script>
 
 <style scoped>
+::v-deep .el-tabs__nav-wrap::after {
+  height: 1px;
+}
 .mb-10 {
   margin-bottom: 10px;
 }
