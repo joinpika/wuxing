@@ -27,37 +27,19 @@
                                     <el-option v-for="item in projectOptions" :key="item.value" :label="item.label"
                                         :value="item.value" />
                                 </el-select> -->
-                <el-select
-                  v-model="invoiceForm.projectId"
-                  placeholder="请输入查询"
-                  class="form-input"
-                  clearable
-                  filterable
-                  :remote="true"
-                  :remote-method="remoteMethod"
-                  :loading="loading"
-                >
+                <el-select v-model="invoiceForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+                  :remote="true" :remote-method="remoteMethod" :loading="loading">
                   <!-- @change="getProject($event)" -->
-                  <el-option
-                    v-for="item in projectOptions"
-                    :key="item.id"
-                    :label="item.projectName"
-                    :value="item.id"
-                  />
+                  <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
                 </el-select>
               </el-form-item>
               <el-form-item label="结算单编号：" prop="settleNo">
-                <el-input v-model="invoiceForm.settleNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+                <el-input v-model="invoiceForm.settleNo" placeholder="请输入" class="form-input"
+                  @keyup.enter.native="getList" />
               </el-form-item>
               <el-form-item label="开票日期：" prop="invoiceDate">
-                <el-date-picker
-                  v-model="invoiceDate"
-                  type="datetimerange"
-                  range-separator="-"
-                  value-format="yyyy-MM-dd HH:mm:ss"
-                  placeholder="请选择"
-                  class="form-input"
-                />
+                <el-date-picker v-model="invoiceDate" type="datetimerange" range-separator="-"
+                  value-format="yyyy-MM-dd HH:mm:ss" placeholder="请选择" class="form-input" />
               </el-form-item>
               <el-form-item>
                 <el-button type="primary" @click="getList">查询</el-button>
@@ -69,22 +51,13 @@
             <el-button type="primary" class="form-btn-function" @click="handleExport">导出</el-button>
           </div>
           <div class="form-table">
-            <el-table
-              :data="tableOthersData"
-              show-summary
-              style="width: 100%"
-              :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-            >
+            <el-table :data="tableOthersData" show-summary style="width: 100%"
+              :header-cell-style="{ backgroundColor: '#f5f7fa' }">
               <el-table-column label="序号" type="index" width="50" align="center" />
               <el-table-column prop="settleNo" label="结算单编号" align="center" width="200" />
               <el-table-column prop="settleDate" label="结算时间" align="center" width="180" />
-              <el-table-column
-                prop="projectName"
-                label="项目名称"
-                align="center"
-                width="200"
-                :show-overflow-tooltip="true"
-              />
+              <el-table-column prop="projectName" label="项目名称" align="center" width="200"
+                :show-overflow-tooltip="true" />
               <el-table-column prop="orderNo" label="订单编号" align="center" width="200" :show-overflow-tooltip="true" />
               <el-table-column prop="productCategory" label="品种" align="center" />
               <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="120" />
@@ -92,7 +65,8 @@
               <el-table-column prop="specification" label="规格" align="center" />
               <el-table-column prop="length" label="米数" align="center" />
               <el-table-column prop="steelMill" label="钢厂" align="center" width="120" />
-              <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
+              <el-table-column prop="warehouseName" label="仓库" align="center" width="120"
+                :show-overflow-tooltip="true" />
               <el-table-column prop="settleQuantity" label="结算件数" align="center" width="120" />
               <el-table-column prop="settleWeight" label="结算重量/T" align="center" width="120" />
               <el-table-column prop="settlementAmount" label="结算总金额" align="center" width="120" />
@@ -104,24 +78,16 @@
               <el-table-column prop="invoiceDate" label="开票时间" fixed="right" align="center" width="180" />
             </el-table>
             <div class="text-right mt-10">
-              <el-pagination
-                layout="total, sizes, prev, pager, next, jumper"
-                :total="total"
-                :page-size.sync="invoiceForm.pageSize"
-                :current-page.sync="invoiceForm.pageNum"
-                @size-change="handleSizeChange"
-                @current-change="handleCurrentChange"
-              />
+              <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+                :page-size.sync="invoiceForm.pageSize" :current-page.sync="invoiceForm.pageNum"
+                @size-change="handleSizeChange" @current-change="handleCurrentChange" />
             </div>
           </div>
         </el-tab-pane>
         <el-tab-pane label="其他票据的明细记录" name="third">
           <h4>返利单据</h4>
-          <el-table
-            :data="rebateData"
-            style="width: 100%;margin:10px 0 80px;"
-            :header-cell-style="{ background: '#f5f7fa' }"
-          >
+          <el-table :data="rebateData" style="width: 100%;margin:10px 0 80px;"
+            :header-cell-style="{ background: '#f5f7fa' }">
             <!-- <el-table-column width="60" align="center" type="selection" /> -->
             <el-table-column label="返利单据编号" align="center" prop="rebateNo" />
             <el-table-column label="客户名称" align="center" prop="companyName" />
@@ -144,11 +110,8 @@
             </el-table-column>
           </el-table>
           <h4>承兑贴息单据</h4>
-          <el-table
-            :data="acceptData"
-            style="width: 100%;margin:10px 0 80px;"
-            :header-cell-style="{ background: '#f5f7fa' }"
-          >
+          <el-table :data="acceptData" style="width: 100%;margin:10px 0 80px;"
+            :header-cell-style="{ background: '#f5f7fa' }">
             <!-- <el-table-column width="60" align="center" type="selection" /> -->
             <el-table-column label="承兑贴息单据编号" align="center" prop="discountNo" />
             <el-table-column label="客户名称" align="center" prop="companyName" />
@@ -171,11 +134,8 @@
             </el-table-column>
           </el-table>
           <h4>违约金单据</h4>
-          <el-table
-            :data="breakData"
-            style="width: 100%;margin:10px 0 80px;"
-            :header-cell-style="{ background: '#f5f7fa' }"
-          >
+          <el-table :data="breakData" style="width: 100%;margin:10px 0 80px;"
+            :header-cell-style="{ background: '#f5f7fa' }">
             <!-- <el-table-column width="60" align="center" type="selection" /> -->
             <el-table-column label="违约金单据编号" align="center" prop="lateFeeNo" />
             <el-table-column label="客户名称" align="center" prop="companyName" />
@@ -257,12 +217,14 @@ export default {
     }
   },
   created() {
+    console.log(this.rowData, '========rowData')
     // 在组件创建时，如果rowData已存在，则初始化数据
     if (this.rowData && Object.keys(this.rowData).length > 0) {
       this.initData()
     }
   },
   methods: {
+    // 开票记录
     initData() {
       listSalesInvoice({ companyId: this.rowData.customerId, deptId: this.rowData.deptId }).then(res => {
         // console.log(res, '========开票记录777')
@@ -272,11 +234,18 @@ export default {
       })
     },
     handleClick(tab, event) {
-      // console.log(tab, event);
-      // if (tab.name == 'third') {
-      //     this.getOthersList()
-      // }
+      console.log(tab, event, '=========tab11', tab.name);
+      if (tab.name == 'first') {
+        if (this.rowData && Object.keys(this.rowData).length > 0) {
+          this.initData()
+        }
+      } else if (tab.name == 'second') {
+        this.getList()
+      } else if (tab.name == 'third') {
+        this.getOthersList()
+      }
     },
+    // 其他票据的明细记录
     getOthersList() {
       listSalesInvoiceOther({ companyId: this.rowData.customerId, deptId: this.rowData.deptId }).then(res => {
         // console.log(res, '========开票记录777')
@@ -287,7 +256,7 @@ export default {
         }
       })
     },
-    // 查看
+    // 查看 开票产品明细
     handleEdit(row) {
       // console.log(row, '========开票记录详情')
       this.activeName = 'second'
@@ -313,8 +282,11 @@ export default {
         }
       })
     },
+    // 开票产品明细
     getList() {
       const params = {
+        customerId: this.rowData.customerId,
+        deptId: this.rowData.deptId,
         projectId: this.invoiceForm.projectId,
         settleNo: this.invoiceForm.settleNo,
         beginTime: this.invoiceDate ? this.invoiceDate[0] : '',
@@ -327,6 +299,7 @@ export default {
         if (res.code == 200) {
           // this.$parent.selectedInvoiceRecord.products = res.rows || []
           this.tableOthersData = res.rows || []
+          this.total = res.total
         }
       })
     },
@@ -388,6 +361,6 @@ export default {
 </script>
 <style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
 </style>

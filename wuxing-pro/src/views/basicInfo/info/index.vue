@@ -64,18 +64,18 @@
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="productCode" label="产品编码" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="productType" label="品种" align="center" />
-        <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="material" label="材质" align="center" width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="specification" label="规格" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="length" label="米数" align="center" />
-        <el-table-column prop="steelMillId" label="钢厂" align="center">
+        <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ getSteelMillLabel(scope.row.steelMillId) }}
           </template>
         </el-table-column>
         <el-table-column prop="pieceWeight" label="件重(吨/件)" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="180"/>
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
