@@ -553,10 +553,10 @@ export default {
             if (res !== undefined) {
               this.getList()
               this.getSteelList()
-              this.$message.success(res.msg || '导入数据成功！')
 
               // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
+                this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data
                 this.showExcelExport = true
                 this.$nextTick(() => {
@@ -570,6 +570,8 @@ export default {
                     this.exportData = []
                   }, 1000)
                 })
+              } else {
+                this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {

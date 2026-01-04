@@ -341,6 +341,7 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
+
               if (res.data && Array.isArray(res.data)) {
                 this.$message.error(res.msg || '导入数据失败')
                 this.exportData = res.data

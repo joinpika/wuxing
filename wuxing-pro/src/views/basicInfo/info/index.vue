@@ -57,7 +57,7 @@
       >
         <el-button class="form-btn" mini plain type="primary" icon="el-icon-upload">导入</el-button>
       </el-upload>
-      <el-button type="warning" icon="el-icon-download" plain   @click="handleImportTemplate">导入模板</el-button>
+      <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -339,7 +339,6 @@ export default {
           .then((res) => {
             if (res !== undefined) {
               this.getList()
-             
 
               // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
@@ -357,8 +356,8 @@ export default {
                     this.exportData = []
                   }, 1000)
                 })
-              }else{
-                 this.$message.success('导入数据成功！')
+              } else {
+                this.$message.success('导入数据成功！')
               }
 
               that.$nextTick(function() {
