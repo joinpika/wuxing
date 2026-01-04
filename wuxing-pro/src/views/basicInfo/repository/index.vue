@@ -428,7 +428,7 @@ export default {
     handleExport() {
       this.download('bus/projectLibrary/export', {
         ...this.searchForm
-      }, `repository_${new Date().getTime()}.xlsx`)
+      }, `项目库_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {
