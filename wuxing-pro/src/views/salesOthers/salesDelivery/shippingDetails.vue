@@ -125,11 +125,6 @@
         <el-table-column label="米数" align="center" prop="length" />
         <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
         <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
-        <el-table-column label="订单件数" align="center" prop="quantity" />
-        <el-table-column label="订单重量" align="center" prop="weight" width="150" />
-        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
-        <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
         <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
           <template slot-scope="scope">
             <el-input
@@ -144,6 +139,11 @@
             <el-input v-model="scope.row.deliveryWeight" placeholder="请输入" @input="onChangeWeight($event, scope.row)" />
           </template>
         </el-table-column>
+        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
+        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
+        <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
+        <el-table-column label="订单件数" align="center" prop="quantity" />
+        <el-table-column label="订单重量" align="center" prop="weight" width="150" />
         <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
         <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
         <el-table-column label="操作" align="center" fixed="right">

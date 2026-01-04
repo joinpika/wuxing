@@ -121,10 +121,10 @@
             />
             <el-table-column prop="auditStatus" label="状态" width="100" align="center">
               <template slot-scope="scope">
-                <span v-if="scope.row.auditStatus == 0">未审核</span>
-                <span v-if="scope.row.auditStatus == 1">待审核</span>
-                <span v-if="scope.row.auditStatus == 2">审核通过</span>
-                <span v-if="scope.row.auditStatus == 3">审核驳回</span>
+                <span class="status-text status-not-audit" v-if="scope.row.auditStatus == 0">未审核</span>
+                <span class="status-text status-pending" v-if="scope.row.auditStatus == 1">待审核</span>
+                <span class="status-text status-approved" v-if="scope.row.auditStatus == 2">审核通过</span>
+                <span class="status-text status-rejected" v-if="scope.row.auditStatus == 3">审核驳回</span>
               </template>
             </el-table-column>
             <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
@@ -324,5 +324,32 @@ export default {
 <style scoped>
 .form-input {
     width: 220px;
+}
+/* 状态文本样式 */
+.status-text {
+  /* padding: 2px 8px; */
+  /* border-radius: 4px; */
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 未审核状态 - 灰色 */
+.status-not-audit {
+  color: #909399;
+}
+
+/* 待审核状态 - 蓝色 */
+.status-pending {
+  color: #409eff;
+}
+
+/* 审核通过状态 - 绿色 */
+.status-approved {
+  color: #67c23a;
+}
+
+/* 审核驳回状态 - 红色 */
+.status-rejected {
+  color: #f56c6c;
 }
 </style>

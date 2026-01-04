@@ -59,8 +59,8 @@
         <el-table-column prop="settleQuantity" align="center" label="本次结算件数" width="140" />
         <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" width="140" />
         <el-table-column prop="settleUnitPrice" align="center" label="结算单价" width="100" />
-        <el-table-column prop="settlementAmount" align="center" label="结算总价" width="120" />
-        <el-table-column prop="salesUnitPrice" align="center" fixed="right" label="销售单价" width="120" />
+        <el-table-column prop="settlementAmount" align="center" fixed="right" label="结算总价" width="120" />
+        <!-- <el-table-column prop="salesUnitPrice" align="center" fixed="right" label="销售单价" width="120" /> -->
       </el-table>
     </div>
 

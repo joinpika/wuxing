@@ -195,7 +195,7 @@
             >结算</el-button>
             <el-button
               v-if="scope.row.orderStatus == 2 &&
-                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
+                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0) && scope.row.needInvoice == 1"
               type="text"
               @click="openGo(scope.row)"
             >开票</el-button>
