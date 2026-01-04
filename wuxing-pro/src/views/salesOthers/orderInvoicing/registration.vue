@@ -191,11 +191,12 @@
             <el-table
               :data="productsData"
               show-summary
+              :summary-method="getSummaries"
               style="width: 100%;margin:10px 0 80px;"
               :header-cell-style="{ background: '#f5f7fa' }"
               @selection-change="handleSelectionChange"
             >
-              <el-table-column width="60" align="center" type="selection" />
+              <el-table-column :selectable="judgeSelectable" width="60" align="center" type="selection" />
               <el-table-column label="品种" align="center" prop="productType" />
               <el-table-column label="库存材质" align="center" prop="material" />
               <el-table-column label="合同材质" align="center" prop="contractMaterial" />
@@ -209,6 +210,7 @@
                 <template slot-scope="scope">
                   <el-input
                     v-model="scope.row.settleUnitPrice"
+                    :disabled="scope.row.needInvoice != 1"
                     placeholder="请输入"
                     @input="handleInvoiceUnitPriceChange(scope.row)"
                   />
@@ -229,7 +231,7 @@
               </el-table-column>
               <el-table-column label="是否开票" align="center" prop="needInvoice" fixed="right" width="150">
                 <template slot-scope="scope">
-                  <span>{{ scope.row.isInvoice == 1 ? '是' : '否' }}</span>
+                  <span>{{ scope.row.needInvoice == 1 ? '是' : '否' }}</span>
                 </template>
               </el-table-column>
 
@@ -813,6 +815,41 @@ export default {
     handleCurrentChange(val) {
       this.unshippedForm.pageNum = val
       this.getUnshippedList()
+    },
+    // 判断是否可选
+    judgeSelectable(row) { 
+      return row.needInvoice == 1
+    },
+    getSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '总价'
+          return
+        }
+        if (index === 3 ||index === 4 ||index === 5 ||index === 6 ||index === 7 
+            || index === 12 || index === 14 || index === 16) {
+          sums[index] = ''
+          return
+        }
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // sums[index]++
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      return sums
     }
   }
 }

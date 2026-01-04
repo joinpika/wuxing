@@ -141,7 +141,7 @@
         <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
         <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
         <el-table-column prop="totalSettledAmount" label="结算总金额" width="120" align="center" />
-        <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
+        <el-table-column prop="totalInvoicedAmount" label="已开票金额" width="120" align="center" />
         <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
         <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
         <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />

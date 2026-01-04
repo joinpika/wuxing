@@ -116,7 +116,9 @@
     </div>
     <div class="form-table">
       <h4 class="mb-10">发货明细</h4>
-      <el-table :data="shipData" style="width: 100%" show-summary :header-cell-style="{ background: '#f5f7fa' }">
+      <el-table :data="shipData" style="width: 100%" show-summary 
+      :summary-method="getSummaries" 
+      :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
         <el-table-column label="品种" align="center" prop="productType" />
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
@@ -937,6 +939,36 @@ export default {
     handleCurrentChange(val) {
       this.unshippedForm.pageNum = val
       this.getUnshippedList()
+    },
+    getSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计'
+          return
+        }
+        // 剔除无需合计的字段: 结算运费单价
+        if (index === 4 || index === 5 || index === 6 || index === 15) {
+          sums[index] = ''
+          return
+        }
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // sums[index]++
+          } else {
+            sums[index] = ''
+          }
+        })
+      return sums
     }
   }
 }

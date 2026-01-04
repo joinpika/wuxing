@@ -86,7 +86,7 @@
       <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button>
     </div>
     <div class="form-table table-bottom">
-      <el-table :data="tableData" show-summary v-loading="dataLoading" style="width: 100%"
+      <el-table :data="tableData" show-summary :summary-method="getSummaries" v-loading="dataLoading" style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="70" align="center" />
         <el-table-column prop="productType" align="center" label="品种" width="120" />
@@ -271,7 +271,7 @@ export default {
     },
     getList() {
       console.log('this.settleForm', this.settleForm)
-      this.$refs.settleForm.validate((valid) => {
+      this.$refs.settleFormRef.validate((valid) => {
         if (valid) {
           const params = {
             salesOrderId: this.settleForm.salesOrderId,
@@ -587,6 +587,36 @@ export default {
       const unit = parseFloat(row.settleUnitPrice) || 0
       const settlementAmount = (weight * unit) || 0
       this.$set(row, 'settlementAmount', settlementAmount ? settlementAmount.toFixed(2) : '0.00')
+    },
+    getSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计'
+          return
+        }
+        // 剔除无需合计的字段: 结算运费单价
+        if (index === 4 || index === 5 || index === 6 || index === 7 || index === 12 || index === 13 || index === 15) { 
+          sums[index] = ''
+          return
+        }
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // sums[index]++
+          } else {
+            sums[index] = ''
+          }
+        })
+      return sums
     }
 
   }
