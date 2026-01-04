@@ -350,14 +350,22 @@
             <el-table-column prop="pieceWeight" align="center" label="件重" />
             <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
-            <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
-            <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" width="150" />
-            <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" width="150" />
-            <el-table-column prop="settledTotalAmount" align="center" label="结算总金额" width="150" />
+            <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" width="150" />
+            <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" width="150" />
+            <el-table-column prop="settledWeight" align="center" label="结算总重量" width="150" />
+            <el-table-column prop="settledAmount" align="center" label="结算总金额" width="150" />
             <el-table-column prop="invoicedWeight" align="center" label="已开票重量" width="150" />
-            <el-table-column prop="invoicedTotalAmount" align="center" label="已开票总金额" width="150" />
-            <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" width="150" />
-            <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" width="150" />
+            <el-table-column prop="invoicedAmount" align="center" label="已开票总金额" width="150" />
+            <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" width="150">
+              <template slot-scope="scope">
+                {{ ((parseFloat(scope.row.settledWeight) || 0) - (parseFloat(scope.row.invoicedWeight) || 0)).toFixed(2) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" width="150">
+              <template slot-scope="scope">
+                {{ ((parseFloat(scope.row.settledAmount) || 0) - (parseFloat(scope.row.invoicedAmount) || 0)).toFixed(2) }}
+              </template>
+            </el-table-column>
             <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
             <el-table-column prop="amount" align="center" label="总价/元" width="150" />
