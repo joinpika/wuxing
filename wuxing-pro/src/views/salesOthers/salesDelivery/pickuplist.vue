@@ -70,11 +70,11 @@
             <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
             <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
             <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
-            <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" />
-            <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" />
+            <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/>
+            <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/>
             <el-table-column prop="pickQuantity" label="提单件数" align="center" />
-            <el-table-column prop="pieceWeight" label="件重吨/件" align="center" />
             <el-table-column prop="pickupWeight" label="提单重量" align="center" />
+            <el-table-column prop="pieceWeight" label="件重吨/件" align="center" />
             <el-table-column label="操作" width="80" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button

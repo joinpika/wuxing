@@ -136,7 +136,7 @@
         </el-table-column>
         <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryWeight" placeholder="请输入" @input="onChangeWeight($event, scope.row)" />
+            <el-input v-model="scope.row.deliveryWeight" placeholder="0" @input="onChangeWeight($event, scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
@@ -743,7 +743,7 @@ export default {
 
         // 使用条目自身的单价，如果没有则使用默认单价
         const unitPrice = Number(item.freightUnitPrice || defaultUnitPrice || 0)
-        const weight = Number(item.deliveryWeight || 0)
+        const weight = Number(item.deliveryWeight || null)
         // 计算总运费（保持现有规则，数值类型）
         const freightTotal = unitPrice * weight
 
@@ -820,7 +820,7 @@ export default {
             info.rows.forEach(r => {
               // 设置单价与总价（总价基于当前 deliveryWeight 或 deliveryedWeight）
               this.$set(r, 'freightUnitPrice', unit)
-              const weight = Number(r.deliveryWeight || r.deliveryedWeight || 0)
+              const weight = Number(r.deliveryWeight || r.deliveryedWeight || null)
               const total = unit * weight
               this.$set(r, 'freightTotal', total)
             })

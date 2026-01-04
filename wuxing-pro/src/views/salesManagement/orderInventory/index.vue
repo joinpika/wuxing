@@ -185,8 +185,8 @@
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" width="150" :show-overflow-tooltip="true" />
             <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
             <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />

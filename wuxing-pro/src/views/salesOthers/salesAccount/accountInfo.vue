@@ -3,7 +3,7 @@
   <div class="container">
     <h4>结算信息</h4>
     <div class="form-head">
-      <el-form ref="settleForm" :model="settleForm" :inline="true" :rules="rules" :label-width="labelWidth">
+      <el-form ref="settleFormRef" :model="settleForm" :inline="true" :rules="rules" :label-width="labelWidth">
         <el-form-item label="本方公司：" prop="deptId">
           <el-select v-model="settleForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input" clearable
             filterable @change="getProject($event)">
@@ -86,7 +86,8 @@
       <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button>
     </div>
     <div class="form-table table-bottom">
-      <el-table :data="tableData" show-summary v-loading="dataLoading" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" show-summary v-loading="dataLoading" style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="70" align="center" />
         <el-table-column prop="productType" align="center" label="品种" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
@@ -149,7 +150,7 @@ export default {
         deliveryNo: '',
         productType: null,
         specification: '',
-        isBlueHidden: '0',
+        isBlueHidden: '1',
         deliveryReceipt: '',
         beginTime: '',
         endTime: '',
@@ -164,8 +165,8 @@ export default {
         customerId: [{ required: true, message: '请选择客户', trigger: 'blur' }],
         projectId: [{ required: true, message: '请选择项目', trigger: 'blur' }],
         salesOrderId: [{ required: true, message: '请选择销售订单编号', trigger: 'blur' }],
-        deliveryNo: [{ required: true, message: '请输入发货编号', trigger: 'blur' }]
-        // productType: [{ required: true, message: '请选择品种', trigger: 'blur' }],
+        deliveryNo: [{ required: true, message: '请输入发货编号', trigger: 'blur' }],
+        isBlueHidden: [{ required: true, message: '请选择是否审核', trigger: 'blur' }],
         // specification: [{ required: true, message: '请输入规格', trigger: 'blur' }],
       },
       deliveryDate: [],
@@ -204,7 +205,7 @@ export default {
       const params = { id: id }
       this.dataLoading = true
       const res = await listSalesOrder(params)
-      if(res.code ==200){
+      if (res.code == 200) {
         this.dataLoading = false
         // 处理返回的数据
         const data = res.rows[0]
@@ -444,7 +445,7 @@ export default {
         isUpload: '',
         beginTime: '',
         endTime: '',
-        isBlueHidden: '0',
+        isBlueHidden: '1',
         pageNum: 1,
         pageSize: 10
       }
@@ -453,72 +454,76 @@ export default {
       this.$router.go(-1)
     },
     confirmSettlement() {
-      // 发货件数/发货重量/
-      if (!this.tableData.length) {
-        this.$message.error('请选择要结算的数据！')
-        return
-      }
-      const params = {
-        settle: {
-          deptId: this.settleForm.deptId,
-          customerId: this.settleForm.customerId,
-          projectId: this.settleForm.projectId,
-          salesOrderId: this.settleForm.salesOrderId,
-          salesOrderNo: this.salesOrderOptions.find(item => item.id == this.settleForm.salesOrderId)?.orderSerialNo || '',
-          isBlueHidden: Number(this.settleForm.isBlueHidden),
-          deliveryReceipt: this.settleForm.deliveryReceipt,
-          salesDeliveryId: this.tableData?.[0].deliveryId, // 发货单号（对接发货单主表）
-          settleType: 1 // 默认蓝字结算
-        },
-        details: []
-      }
-      this.tableData.map(item => {
-        params.details.push({
-          deliveryDetailId: item.id,
-          productId: item.productId,
-          contractMaterial: item.contractMaterial,
-          // steelMill: item.steelMill,
-          steelMillId: item.steelMillId,
-          warehouse: item.warehouse,
-          warehouseId: item.warehouseId,
-          warehouseDeptId: item.warehouseDeptId,
-          // settleDate: this.settleForm.settleDate,   // 结算时间
-          settleQuantity: Number(item.settleQuantity),
-          settleWeight: Number(item.settleWeight),
-          // invoiceStatus: item.invoiceStatus,   // 开票状态
-          settleUnitPrice: Number(item.settleUnitPrice),
-          settlementWeight: Number(item.settleWeight),
-          settlementAmount: Number(item.freightTotal),
-          salesOrderItemId: Number(item.salesOrderItemId),
-          salesOrderId: item.salesOrderId
-        })
-      })
-      console.log(params, '======params')
-      this.$confirm('是否确认结算?', '结算', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        this.dataLoading = true
-        addSalesSettle(params).then(res => {
-          console.log(res, '======res结算')
-          if (res.code == 200) {
-            this.dataLoading = false
-            this.$message.success('结算成功！')
-            this.$router.push({
-              path: '/salesManagement/salesAccount'
-              // query: {
-              //     id: res.data.salesSettleId,
-              // }
-            })
+      this.$refs.settleFormRef.validate((valid) => {
+        if (valid) {
+          // 发货件数/发货重量/
+          if (!this.tableData.length) {
+            this.$message.error('请选择要结算的数据！')
+            return
           }
-        })
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '已取消操作'
-        });
-      });
+          const params = {
+            settle: {
+              deptId: this.settleForm.deptId,
+              customerId: this.settleForm.customerId,
+              projectId: this.settleForm.projectId,
+              salesOrderId: this.settleForm.salesOrderId,
+              salesOrderNo: this.salesOrderOptions.find(item => item.id == this.settleForm.salesOrderId)?.orderSerialNo || '',
+              isBlueHidden: Number(this.settleForm.isBlueHidden),
+              deliveryReceipt: this.settleForm.deliveryReceipt,
+              salesDeliveryId: this.tableData?.[0].deliveryId, // 发货单号（对接发货单主表）
+              settleType: 1 // 默认蓝字结算
+            },
+            details: []
+          }
+          this.tableData.map(item => {
+            params.details.push({
+              deliveryDetailId: item.id,
+              productId: item.productId,
+              contractMaterial: item.contractMaterial,
+              // steelMill: item.steelMill,
+              steelMillId: item.steelMillId,
+              warehouse: item.warehouse,
+              warehouseId: item.warehouseId,
+              warehouseDeptId: item.warehouseDeptId,
+              // settleDate: this.settleForm.settleDate,   // 结算时间
+              settleQuantity: Number(item.settleQuantity),
+              settleWeight: Number(item.settleWeight),
+              // invoiceStatus: item.invoiceStatus,   // 开票状态
+              settleUnitPrice: Number(item.settleUnitPrice),
+              settlementWeight: Number(item.settleWeight),
+              settlementAmount: Number(item.freightTotal),
+              salesOrderItemId: Number(item.salesOrderItemId),
+              salesOrderId: item.salesOrderId
+            })
+          })
+          console.log(params, '======params')
+          this.$confirm('是否确认结算?', '结算', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            this.dataLoading = true
+            addSalesSettle(params).then(res => {
+              console.log(res, '======res结算')
+              if (res.code == 200) {
+                this.dataLoading = false
+                this.$message.success('结算成功！')
+                this.$router.push({
+                  path: '/salesManagement/salesAccount'
+                  // query: {
+                  //     id: res.data.salesSettleId,
+                  // }
+                })
+              }
+            })
+          }).catch(() => {
+            this.$message({
+              type: 'info',
+              message: '已取消操作'
+            });
+          });
+        }
+      })
     },
     handleCollapse() {
       this.isCollapsed = !this.isCollapsed
