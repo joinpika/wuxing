@@ -634,6 +634,7 @@ export default {
     // 实时计算开票总金额
     handleInvoiceUnitPriceChange(row) {
       // 转换为数字进行计算
+      row.invoiceUnitPrice = row.settleUnitPrice
       const unitPrice = parseFloat(row.invoiceUnitPrice) || 0
       const weight = parseFloat(row.settleWeight) || 0
       // 计算开票总金额：开票单价 * 结算重量
@@ -665,7 +666,10 @@ export default {
         item.warehouse = item.warehouse
         item.settleQuantity = item.settleQuantity
         item.settleWeight = item.settleWeight
-        item.invoiceUnitPrice = item.invoiceUnitPrice
+        item.invoiceUnitPrice = item.
+        
+
+
         item.invoiceAmount = item.invoiceAmount
         item.saleUnitPrice = item.saleUnitPrice
         item.settlementAmount = item.settlementAmount
