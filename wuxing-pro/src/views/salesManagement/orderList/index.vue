@@ -737,12 +737,14 @@ export default {
     // 开票跳转
     openGo(row) {
       this.$router.push({
-        path: '/salesManagement/orderInvoicing',
+        // path: '/salesManagement/orderInvoicing',
+        path: '/salesManagement/registration',
         query: {
-          deptId: row.deptId,
-          deptName: row.deptName,
-          customerId: row.customerId,
-          customerName: row.customerName
+          id: row.id
+          // deptId: row.deptId,
+          // deptName: row.deptName,
+          // customerId: row.customerId,
+          // customerName: row.customerName
 
         }
       })

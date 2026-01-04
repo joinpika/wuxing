@@ -347,6 +347,8 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { unInvoiceList, addSalesInvoice, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList, uninvoicedSummary } from '@/api/bus/salesInvoiceBill.js'
 import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
+import { listSalesOrder, updateSalesOrder, updateSalesOrderProject } from '@/api/bus/salesOrder.js'
+
 export default {
   components: {
     SingleUpload
@@ -393,14 +395,20 @@ export default {
       guigeList: [],
       materialList: [],
       productTypeList: [],
-      queryData: JSON.parse(this.$route.query.row) || {},
+      // queryData: JSON.parse(this.$route.query.row) || {},
+      queryData: JSON.parse(this.$route.query.row || '{}'),
       salesOrderOptions: [],
       infoStatic: {},
       info: {},
-      infoOthers: {}
+      infoOthers: {},
+      idOnly: ''
     }
   },
   created() {
+    if (this.$route.query.id) {
+      this.idOnly = this.$route.query.id
+      this.getOpenData(this.idOnly)
+    }
     this.getMill()
     this.getCustomerList()
     this.getLogistics()
@@ -419,6 +427,70 @@ export default {
     this.getOtherSituation()
   },
   methods: {
+    async getOpenData(id) {
+      const params = { id: id }
+      const res = await listSalesOrder(params)
+      // 处理返回的数据
+      const data = res.rows[0]
+      this.initSearchForm(data)
+    },
+    initSearchForm(data) {
+      this.billsForm = {
+        deptId: data.deptId || '',
+        projectId: data.projectId || '',
+        companyId: data.customerId || '',
+        salesOrderId: data.id || ''
+      }
+      // 设置下拉选项的默认值
+      this.setDefaultOptions(data)
+    },
+    // 设置下拉选项的默认值
+    setDefaultOptions(data) {
+      // 本方公司 - 如果当前选项中没有，就添加进去
+      if (data.deptId && data.deptName) {
+        const exists = this.companyOptions.some(item => item.deptId === data.deptId)
+        if (!exists) {
+          this.companyOptions.unshift({
+            deptId: data.deptId,
+            deptName: data.deptName
+          })
+        }
+      }
+
+      // 项目
+      if (data.projectId && data.projectName) {
+        const exists = this.projectOptions.some(item => item.id === data.projectId)
+        if (!exists) {
+          this.projectOptions.unshift({
+            id: data.projectId,
+            projectName: data.projectName
+          })
+        }
+      }
+
+      // 客户
+      if (data.customerId && data.customerName) {
+        const exists = this.customerOptions.some(item => item.value === data.customerId)
+        if (!exists) {
+          this.customerOptions.unshift({
+            label: data.customerName,
+            value: data.customerId
+          })
+        }
+      }
+
+      // 销售订单编号
+      if (data.id && data.orderSerialNo) {
+        const exists = this.salesOrderOptions.some(item => item.value === data.id)
+        if (!exists) {
+          this.salesOrderOptions.unshift({
+            orderSerialNo: data.orderSerialNo,
+            id: data.id
+          })
+        }
+        this.changeOrder(data.id)
+      }
+    },
     goBack() {
       this.$router.go(-1)
     },
@@ -436,12 +508,26 @@ export default {
         console.log(res, '========所有客户')
         if (res.code === 200) {
           this.customerOptions = res.rows
-          this.billsForm.invoiceTitle = this.customerOptions.find(item => item.id == this.queryData.customerId).invoiceTitle
-          this.billsForm.taxNumber = this.customerOptions.find(item => item.id == this.queryData.customerId).taxNumber
-          this.billsForm.bankName = this.customerOptions.find(item => item.id == this.queryData.customerId).openingBank
-          this.billsForm.bankAccount = this.customerOptions.find(item => item.id == this.queryData.customerId).bankAccount
+          if (this.queryData) {
+            this.geCustomerDetails(this.customerOptions)
+          }
+          if (this.idOnly) {
+            this.geCustomerDetails2(this.customerOptions)
+          }
         }
       })
+    },
+    geCustomerDetails(customerOptions) {
+      this.billsForm.invoiceTitle = customerOptions.find(item => item.id === this.queryData.customerId).invoiceTitle
+      this.billsForm.taxNumber = customerOptions.find(item => item.id === this.queryData.customerId).taxNumber
+      this.billsForm.bankName = customerOptions.find(item => item.id === this.queryData.customerId).openingBank
+      this.billsForm.bankAccount = customerOptions.find(item => item.id === this.queryData.customerId).bankAccount
+    },
+    geCustomerDetails2(customerOptions) {
+      this.billsForm.invoiceTitle = customerOptions.find(item => item.id === this.queryData.customerId).invoiceTitle
+      this.billsForm.taxNumber = customerOptions.find(item => item.id === this.queryData.customerId).taxNumber
+      this.billsForm.bankName = customerOptions.find(item => item.id === this.queryData.customerId).openingBank
+      this.billsForm.bankAccount = customerOptions.find(item => item.id === this.queryData.customerId).bankAccount
     },
     getOtherSituation() {
       uninvoicedSummary({}, this.queryData.customerId).then(res => {

@@ -1180,12 +1180,13 @@ export default {
     // 开票跳转
     openGo() {
       this.$router.push({
-        path: '/salesManagement/orderInvoicing',
+        path: '/salesManagement/registration',
         query: {
-          deptId: this.detailData.deptId,
-          customerId: this.detailData.customerId,
-          deptName: this.detailData.deptName,
-          customerName: this.detailData.customerName
+          id: this.id
+          // deptId: this.detailData.deptId,
+          // customerId: this.detailData.customerId,
+          // deptName: this.detailData.deptName,
+          // customerName: this.detailData.customerName
         }
       })
     },
@@ -1532,7 +1533,7 @@ export default {
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
       const financeTerm = await this.getCustomerTerms(data.customerId)
-      //客户财务信息
+      // 客户财务信息
       this.financialSummary = {
         orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
         deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算
@@ -1562,15 +1563,15 @@ export default {
       }
       const datas = await this.getOrderItems(paramsOrder)
 
-      //获取销售订单财务信息
+      // 获取销售订单财务信息
       const saleData = await this.getSalesOrderFinance(data.id)
-     
+
       this.financialOrder = {
         totalAmount: data.totalOrderAmount || 0, // 订单总金额
-        totalInvoicedAmount: saleData.totalInvoicedAmount || 0, // 已开票金额 
+        totalInvoicedAmount: saleData.totalInvoicedAmount || 0, // 已开票金额
         totalSettledAmount: saleData.totalSettledAmount || 0, // 结算金额
         totalSettledWeight: saleData.totalSettledWeight || 0, // 结算重量
-        totalUnInvoicedAmount: saleData.totalUnInvoicedAmount || 0, // 未开票金额 
+        totalUnInvoicedAmount: saleData.totalUnInvoicedAmount || 0, // 未开票金额
         totalLogisticsFeeAmount: saleData.totalLogisticsFeeAmount || 0, // 物流运费金额
         totalCustomerLateFeeAmount: saleData.totalCustomerLateFeeAmount || 0, // 客户违约金金额
         totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金额
