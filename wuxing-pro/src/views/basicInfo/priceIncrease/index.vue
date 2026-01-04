@@ -114,7 +114,14 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="pagination-wrapper">
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="searchForm.pageNum"
+        :limit.sync="searchForm.pageSize"
+        @pagination="getList"
+      />
+      <!-- <div class="pagination-wrapper">
         <el-pagination
           background
           layout="total, sizes, prev, pager, next, jumper"
@@ -126,7 +133,7 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         />
-      </div>
+      </div> -->
     </div>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
@@ -162,6 +169,8 @@ export default {
       labelWidth: '120px',
       steelMillOptions: [],
       searchForm: {
+        pageNum: 1,
+        pageSize: 10,
         customerId: '',
         material: '',
         deliveryAddress: '',
@@ -257,8 +266,8 @@ export default {
       excelFields: {
         '客户名称': 'customerName',
         '材质': 'material',
-        '收货区域': 'deliveryAddress', 
-        '销售加价': 'salesMarkupAmount', 
+        '收货区域': 'deliveryAddress',
+        '销售加价': 'salesMarkupAmount',
         '钢厂': 'steelMillName',
         '导入结果': 'importMsg'
       }
@@ -401,6 +410,7 @@ export default {
     },
     // 搜索功能
     getList() {
+      console.log('this.searchForm', this.searchForm)
       // 这里可以添加搜索逻辑
       listSalesMarkup(this.searchForm).then(res => {
         console.log('res :>> ', res)
@@ -413,6 +423,7 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
+        ...this.searchForm,
         customerId: '',
         material: '',
         deliveryAddress: '',
