@@ -499,8 +499,8 @@
     </div>
 
     <div class="form-submit">
-      <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-      <el-button type="primary" @click="handleSubmitReview">保存并提交审核</el-button>
+      <el-button type="primary" :loading="draftLoading" @click="handleSaveDraft">保存为草稿</el-button>
+      <el-button type="primary" :loading="confirmLoading" @click="handleSubmitReview">保存并提交审核</el-button>
       <el-button @click="returnBack">返回</el-button>
     </div>
     <!-- 确认下单弹框 -->
@@ -559,7 +559,7 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
         <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -807,6 +807,8 @@ export default {
       logisticsPrice: '',
       saleDatas: [],
       materialListCache: [], // 全量缓存
+      confirmLoading: false, // 控制「确认下单」按钮的 loading
+      draftLoading: false, // 保存草稿按钮专用
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
@@ -1812,11 +1814,16 @@ export default {
         const params = this.buildOrderBase()
         params.order.orderStatus = 0
         params.order.auditStatus = 0
+
+        this.draftLoading = true
+
         addSalesOrder(params).then(res => {
           if (res.code === 200) {
             this.$message.success('销售订单草稿保存成功')
             this.$router.push({ path: '/salesManagement/orderList' })
           }
+        }).finally(() => {
+          this.draftLoading = false
         })
       })
     },
@@ -1955,33 +1962,73 @@ export default {
 
     // 确认下单
     handleConfirmOrder() {
+      this.confirmLoading = true // 打开 loading
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
-      // 这里可以添加下单逻辑
-      // 再次验证表单（虽然前面已经验证过，但确保安全）
+
       this.$refs.searchFormRef.validate((valid) => {
         if (!valid) {
           this.$message.error('表单信息不完整')
+          this.confirmLoading = false // 校验失败也要关掉
           return
         }
 
         const params = this.buildOrderBase()
         params.order.orderStatus = 1
         params.order.auditStatus = 1
-        addSalesOrder(params).then(res => {
-          if (res.code === 200) {
-            getProcesser(res.data).then(res => {
-              if (res.code === 200) {
-                this.$message.success('销售订单已下单成功')
-                this.$router.push({ path: '/salesManagement/orderList' })
-              }
-            })
-          } else {
+
+        addSalesOrder(params)
+          .then(res => {
+            if (res.code === 200) {
+              return getProcesser(res.data)
+            } else {
+              return Promise.reject(new Error('销售订单下单失败'))
+            }
+          })
+          .then(res => {
+            if (res.code === 200) {
+              this.$message.success('销售订单已下单成功')
+              this.$router.push({ path: '/salesManagement/orderList' })
+            }
+          })
+          .catch(() => {
             this.$message.error('销售订单下单失败')
-          }
-        })
+          })
+          .finally(() => {
+            this.confirmLoading = false // 无论成功失败都关掉 loading
+          })
       })
     }
+    // handleConfirmOrder() {
+    //    this.confirmLoading = true
+    //   this.confirmDialogVisible = false
+    //   this.negativeStockDialogVisible = false
+    //   // 这里可以添加下单逻辑
+    //   // 再次验证表单（虽然前面已经验证过，但确保安全）
+    //   this.$refs.searchFormRef.validate((valid) => {
+    //     if (!valid) {
+    //       this.$message.error('表单信息不完整')
+    //       this.confirmLoading = false
+    //       return
+    //     }
+
+    //     const params = this.buildOrderBase()
+    //     params.order.orderStatus = 1
+    //     params.order.auditStatus = 1
+    //     addSalesOrder(params).then(res => {
+    //       if (res.code === 200) {
+    //         getProcesser(res.data).then(res => {
+    //           if (res.code === 200) {
+    //             this.$message.success('销售订单已下单成功')
+    //             this.$router.push({ path: '/salesManagement/orderList' })
+    //           }
+    //         })
+    //       } else {
+    //         this.$message.error('销售订单下单失败')
+    //       }
+    //     })
+    //   })
+    // }
   }
 }
 

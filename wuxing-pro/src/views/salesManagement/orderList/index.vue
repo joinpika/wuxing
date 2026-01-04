@@ -123,6 +123,7 @@
     <div class="form-table">
       <el-table
         ref="multipleTable"
+        v-loading="loadingAll"
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -582,7 +583,8 @@ export default {
       loading: false,
       templateList: [],
       specialList: [],
-      type: ''
+      type: '',
+      loadingAll: true
     }
   },
   computed: {
@@ -697,7 +699,7 @@ export default {
     },
     getReview(id) {
       purchaseAudit({}, id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
           this.getList()
         }
@@ -836,6 +838,7 @@ export default {
     },
     // 搜索功能
     getList() {
+      this.loadingAll = true
       // 1. 清空旧条件
       this.searchForm.orderStatus = null
       this.searchForm.auditStatus = null
@@ -871,6 +874,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.loadingAll = false
         }
       })
     },
