@@ -74,6 +74,7 @@
         </el-table-column>
         <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="initiatorName" align="center" label="结算发起人" width="100" />
+        <el-table-column prop="createTime" align="center" label="发起时间" width="160" />
         <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="220" :show-overflow-tooltip="true" />
         <el-table-column label="操作" fixed="right" align="center" width="200">
           <template slot-scope="scope">
