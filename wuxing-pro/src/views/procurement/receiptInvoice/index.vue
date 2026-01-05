@@ -103,7 +103,7 @@
       :before-close="handleRecordDrawerClose"
     >
       <div style="height: 100%; overflow-y: auto">
-        <receipt-record :info="recordDrawer.info" @close="handleRecordDrawerClose" />
+        <receipt-record v-if="recordDrawer.visible" :info="recordDrawer.info" @close="handleRecordDrawerClose" />
       </div>
     </el-drawer>
   </div>
@@ -336,6 +336,7 @@ export default {
       const invoiceList = await this.getInvoiceList(params)
       this.recordDrawer.info = {
         ...row,
+        type: 'receipt',
         invoiceList: invoiceList || []
       }
       console.log(this.recordDrawer.info, 'row', row)
@@ -345,6 +346,7 @@ export default {
     handleRegisterDrawerClose() {
       this.registerDrawer.visible = false
       this.registerDrawer.info = {}
+      this.getList()
     },
     /** 收票记录抽屉关闭 */
     handleRecordDrawerClose() {

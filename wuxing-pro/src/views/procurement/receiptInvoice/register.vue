@@ -666,7 +666,7 @@ export default {
 
       // 新增发票明细
       this.$modal.msgSuccess('收票登记成功')
-      // this.handleClose()
+      this.handleClose()
     },
 
     // 专门格式化为 YYYY-MM 的方法

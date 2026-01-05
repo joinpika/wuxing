@@ -1,6 +1,6 @@
 <template>
   <div class="receipt-record">
-    <el-tabs v-model="activeTab" type="card">
+    <el-tabs v-model="activeTab" type="card" @tab-click="handleTabClick">
       <!-- 收票记录 -->
       <el-tab-pane label="收票记录" name="receiptList">
         <el-card>
@@ -111,7 +111,7 @@
           <!-- 表格 -->
           <el-table :data="pendingReceiptList" border stripe>
             <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column label="入库单编号" prop="warehouseTransactionNo" align="center" />
+            <el-table-column label="入库单编号" prop="warehouseTransactionNo" align="center" width="200px" />
             <el-table-column label="入库时间" prop="createTime" align="center" width="200px">
               <template slot-scope="scope">
                 <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
@@ -130,12 +130,19 @@
                 <span>{{ scope.row.invoicePrice || '0' }} 元</span>
               </template>
             </el-table-column>
-            <el-table-column label="开票总金额" prop="invoiceAmount" align="center">
+            <el-table-column label="开票总金额" prop="invoiceAmount" align="center" fixed="right">
               <template slot-scope="scope">
                 <span>{{ scope.row.invoiceTotalAmount || '0' }} 元</span>
               </template>
             </el-table-column>
           </el-table>
+          <pagination
+            v-show="total > 0"
+            :total="total"
+            :page.sync="searchForm.pageNum"
+            :limit.sync="searchForm.pageSize"
+            @pagination="getPendingReceiptList"
+          />
         </el-card>
       </el-tab-pane>
     </el-tabs>
@@ -160,6 +167,7 @@ export default {
   },
   data() {
     return {
+      total: 0,
       warehousingDateRange: [],
       materialOptions: [],
       pendingReceiptList: [],
@@ -171,12 +179,16 @@ export default {
         warehouseTransactionNo: '',
         productType: '',
         material: '',
-        specification: ''
+        specification: '',
+        receiptId: '',
+        pageNum: 1,
+        pageSize: 10
       },
       // 收票记录列表数据
-      receiptList:[],
+      receiptList: [],
       // 收票产品明细数据
       productDetailList: [],
+      id: null
     }
   },
   watch: {
@@ -190,11 +202,12 @@ export default {
     }
   },
   created() {
-      // 初始化时设置初始数据
+    // 初始化时设置初始数据
     this.receiptList = this.info.invoiceList || []
+    if (this.info.type === '"receipt"') {
+      this.activeTab = 'receiptList'
+    }
     // this.getSupplierOptions()
-    console.log('111 :>> ', this.info)
-    console.log('222 :>> ', this.info.invoiceList)
     // this.getInvoiceList()
     this.getSpecification()
     this.getProductType()
@@ -203,6 +216,17 @@ export default {
     this.getPendingReceiptList()
   },
   methods: {
+    handleTabClick() {
+      this.pendingReceiptList = []
+      this.warehousingDateRange = []
+      this.searchForm.warehouseTransactionNo = ''
+      this.searchForm.productType = ''
+      this.searchForm.material = ''
+      this.searchForm.specification = ''
+      this.searchForm.receiptId = ''
+
+      this.getPendingReceiptList()
+    },
     // 导出
     async handleExport() {
       const params = {
@@ -260,9 +284,9 @@ export default {
         endTime: this.warehousingDateRange[1]
       }
       listPurchaseInvoiceDetail(params).then(res => {
-        console.log('收票明细 :>> ', res)
         if (res.code === 200) {
           this.pendingReceiptList = res.rows
+          this.total = res.total
         }
       })
     },
@@ -290,7 +314,6 @@ export default {
     },
     // 获取收票记录列表
     // getInvoiceList() {
-    //   console.log('params :>> ', params)
     //   return new Promise((resolve) => {
     //     setTimeout(() => {
     //       resolve([
@@ -317,11 +340,17 @@ export default {
       // 切换到产品明细tab页
       this.activeTab = 'productDetail'
       // 这里可以根据收票登记编号筛选对应的产品明细
-      console.log('查看明细:', row)
+      this.pendingReceiptList = []
+      this.warehousingDateRange = []
+      this.searchForm.warehouseTransactionNo = ''
+      this.searchForm.productType = ''
+      this.searchForm.material = ''
+      this.searchForm.specification = ''
+      this.searchForm.receiptId = row.id
+      this.getPendingReceiptList()
     },
     // 搜索
     handleSearch() {
-      console.log('搜索条件:', this.searchForm)
       // 这里可以调用API进行搜索
       // 模拟搜索逻辑
       this.getPendingReceiptList()
@@ -340,6 +369,7 @@ export default {
       this.getPendingReceiptList()
     },
     handleClose() {
+      this.activeTab = 'receiptList' // ← 强制回到收票记录
       this.$emit('close')
     }
   }
