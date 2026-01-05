@@ -79,13 +79,20 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
+        <!-- <el-pagination
           layout="total, sizes, prev, pager, next, jumper"
           :total="total"
           :page-size.sync="searchForm.pageSize"
           :current-page.sync="searchForm.pageNum"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
+        /> -->
+        <pagination
+          v-show="total>0"
+          :total="total"
+          :page.sync="searchForm.pageNum"
+          :limit.sync="searchForm.pageSize"
+          @pagination="getList"
         />
       </div>
     </div>
@@ -281,7 +288,7 @@ export default {
     handleExport() {
       this.download('bus/customer/export', {
         ...this.searchForm
-      }, `customer_${new Date().getTime()}.xlsx`)
+      }, `客户信息_${new Date().getTime()}.xlsx`)
     },
     handleImportTemplate() {
       this.download('bus/customer/importTemplate', {

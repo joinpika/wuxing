@@ -135,7 +135,7 @@
         <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
-        <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
+        <el-table-column prop="totalOrderWeight" label="订单总重量/T" width="120" align="center" />
         <el-table-column prop="totalOrderAmount" label="销售订单总金额" width="120" align="center" />
         <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
         <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
