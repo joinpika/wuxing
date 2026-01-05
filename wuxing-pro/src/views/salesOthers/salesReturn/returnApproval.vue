@@ -13,10 +13,10 @@
         </el-row>
         <el-row class="mb-10">
           <el-col :span="12" class="pr-10 basic-info">
-            选择订单：<span class="choose-order">{{ basicInfo.returnNo || '--' }}</span>
+            退货单号：<span class="choose-order">{{ basicInfo.returnNo || '--' }}</span>
           </el-col>
           <el-col :span="12" class="basic-info">
-            选择结算单：<span class="choose-order">{{ basicInfo.settleNo || '--' }}</span>
+            结算单号：<span class="choose-order">{{ basicInfo.settleNo || '--' }}</span>
           </el-col>
         </el-row>
         <el-row class="mb-10">

@@ -42,7 +42,7 @@
             <div class="detail-label">
               <div class="label-number">销售流水号：</div>
               <div class="value-number">
-                <span class="font-high">{{ detailData.orderSerialNo }}</span> 
+                <span class="font-high">{{ detailData.orderSerialNo }}</span>
               </div>
             </div>
           </el-col> -->
@@ -73,7 +73,6 @@
         </el-row>
 
         <el-row>
-          
           <el-col :span="6">
             <div class="detail-label">
               <div class="label-number">运费结算路线：</div>
@@ -107,6 +106,9 @@
               <div class="value-number">{{ detailData.shippingAddress }}</div>
             </div>
           </el-col>
+        </el-row>
+
+        <el-row>
           <el-col :span="6">
             <div class="detail-label">
               <div class="label-number">发货要求：</div>
@@ -125,13 +127,19 @@
               <div class="value-number">{{ detailData.needInvoice }}</div>
             </div>
           </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">担保人：</div>
+              <div class="value-number">{{ detailData.guarantorName }}</div>
+            </div>
+          </el-col>
         </el-row>
 
         <div class="detail-row">
-          <div class="detail-item">
+          <!-- <div class="detail-item">
             <span class="label">担保人：</span>
             <span class="value">{{ detailData.guarantorName }}</span>
-          </div>
+          </div> -->
           <div class="detail-item">
             <span class="label">附件：</span>
             <div class="file-list">

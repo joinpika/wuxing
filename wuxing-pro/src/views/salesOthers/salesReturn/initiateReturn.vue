@@ -3,78 +3,33 @@
     <div class="form-table">
       <el-form :inline="true" :model="returnForm" :label-width="labelWidth">
         <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="returnForm.customerId" placeholder="请选择" class="form-input" clearable @change="projectChange($event)">
-            <el-option
-              v-for="item in customerOptions"
-              :key="item.id"
-              :label="item.customerName"
-              :value="item.id"
-            />
+          <el-select v-model="returnForm.customerId" placeholder="请选择" class="form-input" clearable
+            @change="projectChange($event)">
+            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：" prop="projectId">
-          <el-select
-            v-model="returnForm.projectId"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loading"
-            @change="projectChange($event)"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.id"
-              :label="item.projectName"
-              style="width:300px"
-              :value="item.id"
-            />
+          <el-select v-model="returnForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading" @change="projectChange($event)">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" style="width:300px"
+              :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="销售订单：" prop="salesOrderId">
-          <el-select
-            v-model="returnForm.salesOrderId"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            :disabled="!returnForm.customerId || !returnForm.projectId"
-            @change="changeOrder($event)"
-          >
-            <el-option
-              v-for="item in salesOrderOptions"
-              :key="item.id"
-              :label="item.orderSerialNo"
-              :value="item.id"
-            />
+          <el-select v-model="returnForm.salesOrderId" placeholder="请选择" class="form-input" clearable
+            :disabled="!returnForm.customerId || !returnForm.projectId" @change="changeOrder($event)">
+            <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="选择结算单：" prop="settleId">
-          <el-select
-            v-model="returnForm.settleId"
-            :disabled="!returnForm.salesOrderId"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            @change="changeSettlement($event)"
-          >
-            <el-option
-              v-for="item in settlementOptions"
-              :key="item.id"
-              :label="item.settlNo"
-              :value="item.id"
-            />
+          <el-select v-model="returnForm.settleId" :disabled="!returnForm.salesOrderId" placeholder="请选择"
+            class="form-input" clearable @change="changeSettlement($event)">
+            <el-option v-for="item in settlementOptions" :key="item.id" :label="item.settlNo" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="物流公司：" prop="logisticsCompanyId">
           <el-select v-model="returnForm.logisticsCompanyId" placeholder="请选择" class="form-input" clearable>
-            <el-option
-              v-for="item in logisticsOptions"
-              :key="item.id"
-              :label="item.companyName"
-              :value="item.id"
-            />
+            <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -107,13 +62,8 @@
             </div> -->
       <div class="form-table">
         <h4 class="mb-10">本次退货明细</h4>
-        <el-table
-          :data="returnData"
-          style="width: 100%"
-          show-summary
-          :summary-method="getSummaries"
-          :header-cell-style="{ background: '#f5f7fa' }"
-        >
+        <el-table :data="returnData" style="width: 100%" show-summary :summary-method="getSummaries"
+          :header-cell-style="{ background: '#f5f7fa' }">
           <el-table-column label="序号" width="60" align="center" type="index" />
           <el-table-column label="品种" align="center" prop="productType" />
           <el-table-column label="库存材质" align="center" prop="material" />
@@ -126,7 +76,8 @@
           <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
           <el-table-column label="退货件数" align="center" prop="returnQuantity" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.returnQuantity" placeholder="请输入" @input="calculateReturnWeight(scope.row)" />
+              <el-input v-model="scope.row.returnQuantity" placeholder="请输入"
+                @input="calculateReturnWeight(scope.row)" />
             </template>
           </el-table-column>
           <el-table-column label="退货重量" align="center" prop="returnWeight" width="150">
@@ -136,25 +87,18 @@
           </el-table-column>
           <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary="false">
             <template slot-scope="scope">
-              <el-select v-model="scope.row.returnWarehouse" placeholder="请选择" @change="getWarehouseType(scope.row, scope.row.returnWarehouse)">
-                <el-option
-                  v-for="item in warehouseIdList"
-                  :key="item.id"
-                  :label="item.warehouseName"
-                  :value="item.id"
-                />
+              <el-select v-model="scope.row.returnWarehouse" placeholder="请选择"
+                @change="getWarehouseType(scope.row, scope.row.returnWarehouse)">
+                <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName"
+                  :value="item.id" />
               </el-select>
             </template>
           </el-table-column>
           <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary="false">
             <template slot-scope="scope">
               <el-select v-model="scope.row.warehouseType" placeholder="请选择" disabled>
-                <el-option
-                  v-for="item in warehouseTypeOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="item in warehouseTypeOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </template>
           </el-table-column>
@@ -166,7 +110,12 @@
             </template>
           </el-table-column>
           <el-table-column label="运费结算单价" align="center" prop="freightUnitPrice" width="150" />
-          <el-table-column label="运费结算总价" align="center" prop="freightTotal" width="150" fixed="right" />
+          <el-table-column label="运费结算总价" align="center" prop="freightTotal" width="150" />
+          <el-table-column label="操作" align="center" width="150" fixed="right">
+            <template slot-scope="scope">
+              <el-button type="text" @click="onDelete(scope.row)">删除</el-button>
+            </template>
+          </el-table-column>
         </el-table>
       </div>
       <div class="form-table">
@@ -178,12 +127,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="材质：">
-            <el-select
-              v-model="settleForm.material"
-              placeholder="请选择"
-              class="form-input"
-              clearable
-            >
+            <el-select v-model="settleForm.material" placeholder="请选择" class="form-input" clearable>
               <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
@@ -194,22 +138,12 @@
           </el-form-item>
           <el-form-item label="钢厂：">
             <el-select v-model="settleForm.steelMillId" placeholder="请选择" class="form-input" clearable>
-              <el-option
-                v-for="item in steelMillOptions"
-                :key="item.id"
-                :label="item.supplierName"
-                :value="item.id"
-              />
+              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="仓库：">
             <el-select v-model="settleForm.warehouseId" placeholder="请选择" class="form-input" clearable>
-              <el-option
-                v-for="item in warehouseIdList"
-                :key="item.id"
-                :label="item.warehouseName"
-                :value="item.id"
-              />
+              <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label=" ">
@@ -218,12 +152,8 @@
           </el-form-item>
         </el-form>
         <el-button type="primary" icon="el-icon-plus" @click="handleReturn">加入退货</el-button>
-        <el-table
-          :data="settleData"
-          style="width: 100%;margin:10px 0 80px;"
-          :header-cell-style="{ background: '#f5f7fa' }"
-          @selection-change="handleSelectionChange"
-        >
+        <el-table :data="settleData" style="width: 100%;margin:10px 0 80px;"
+          :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
           <el-table-column width="60" align="center" type="selection" />
           <el-table-column label="品种" align="center" prop="productType" />
           <el-table-column label="库存材质" align="center" prop="material" />
@@ -240,14 +170,9 @@
           <el-table-column label="运价总价" align="center" prop="freightTotal" fixed="right" width="150" />
         </el-table>
         <div class="text-right mt-10">
-          <el-pagination
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="total"
-            :page-size.sync="settleForm.pageSize"
-            :current-page.sync="settleForm.pageNum"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-          />
+          <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+            :page-size.sync="settleForm.pageSize" :current-page.sync="settleForm.pageNum"
+            @size-change="handleSizeChange" @current-change="handleCurrentChange" />
         </div>
       </div>
       <div class="form-submit">
@@ -334,6 +259,33 @@ export default {
         row.warehouseType = 2
       }
     },
+    onDelete(row) {
+      console.log(row, '>>>>>>row')
+      // 弹出确认对话框
+      this.$confirm('确定要删除这条退货明细吗?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 找到要删除的行在returnData数组中的索引
+        const index = this.returnData.findIndex(item => item.id === row.id);
+        // 如果找到索引，则删除该行
+        if (index > -1) {
+          this.returnData.splice(index, 1);
+          // 显示删除成功的提示
+          this.$message({
+            type: 'success',
+            message: '删除成功!'
+          });
+        }
+      }).catch(() => {
+        // 用户取消删除操作
+        this.$message({
+          type: 'info',
+          message: '已取消删除'
+        });
+      });
+    },
     getSummaries(param) {
       const { columns, data } = param
       const sums = []
@@ -343,7 +295,7 @@ export default {
           return
         }
         if (index === 4 || index === 5 || index === 6 || index === 7 || index === 12
-             || index === 13|| index === 14|| index === 16|| index === 17) {
+          || index === 13 || index === 14 || index === 16 || index === 17) {
           sums[index] = ''
           return
         }
@@ -672,9 +624,9 @@ export default {
 </script>
 <style scoped>
 .form-desc {
-    background-color: #f2f2f2;
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-size: 14px;
+  background-color: #f2f2f2;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
 }
 </style>
