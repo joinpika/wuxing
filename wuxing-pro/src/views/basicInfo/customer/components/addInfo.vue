@@ -24,6 +24,13 @@
           </el-col>
         </el-row>
         <el-row>
+          <el-col :span="22">
+            <el-form-item label="委托代表联系方式：" prop="clientPhone">
+              <el-input v-model="formData.clientPhone" placeholder="请输入" style="width:100%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="12">
             <el-form-item label="发票抬头：" prop="invoiceTitle">
               <el-input v-model="formData.invoiceTitle" placeholder="请输入" class="form-input" />
@@ -44,6 +51,13 @@
           <el-col :span="12">
             <el-form-item label="开户账号：" prop="bankAccount">
               <el-input v-model="formData.bankAccount" placeholder="请输入" class="form-input" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="22">
+            <el-form-item label="行号" prop="lineNumber">
+              <el-input v-model="formData.lineNumber" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -172,6 +186,8 @@ export default {
       formData: {
         customerCode: '',
         customerName: '',
+        clientPhone: '',
+        lineNumber: '',
         detailedAddress: '',
         invoiceTitle: '',
         taxNumber: '',
@@ -273,7 +289,7 @@ export default {
       this.isType = type
       if (type === 'add') {
         this.formData.customerCode = 'KH' + this.generateRandomString3()
-        console.log(this.formData.customerCode, '=====this.formData.customerCode')
+        console.log(this.formData.customerCode, '=====this.formData222')
         this.dialogTitle = '新增客户'
       } else if (type === 'edit') {
         this.getRequire(row.id)
@@ -375,6 +391,8 @@ export default {
       this.formData = {
         customerCode: '',
         customerName: '',
+        clientPhone: '',
+        lineNumber: '',
         detailedAddress: '',
         invoiceTitle: '',
         taxNumber: '',
@@ -439,6 +457,8 @@ export default {
         if (valid && shipDataValid) {
           const params = {
             customerCode: this.formData.customerCode,
+            clientPhone: this.formData.clientPhone,
+            lineNumber: this.formData.lineNumber,
             customerName: this.formData.customerName,
             detailedAddress: this.formData.detailedAddress,
             invoiceTitle: this.formData.invoiceTitle,

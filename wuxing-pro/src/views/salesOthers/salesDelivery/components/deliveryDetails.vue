@@ -59,8 +59,8 @@
             <el-input v-model="scope.row.deliveryWeight" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" />
-        <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
+        <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
       </el-table>
     </div>
 

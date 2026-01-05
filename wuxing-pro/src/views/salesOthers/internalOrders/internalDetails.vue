@@ -145,7 +145,7 @@
               <transition name="fade">
                 <div v-if="item.hover" class="mask">
                   <el-button size="mini" @click="handlePreview(item)">预览</el-button>
-                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">下载</el-button>
                 </div>
               </transition>
             </div>

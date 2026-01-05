@@ -89,7 +89,7 @@
             <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货地址：" required prop="receiveAddress">
+        <el-form-item label="收货地址：" prop="receiveAddress">
           <el-input
             v-model="searchForm.receiveAddress"
             type="textarea"

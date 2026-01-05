@@ -27,7 +27,8 @@
             <div class="mb-10 mr-10">已开票 ：{{ financialSummary.invoicedAmount }}元</div>
             <div class="mr-10">未开票 ：{{ financialSummary.unInvoicedAmount }}元</div>
             <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
-            <div class="mr-10">应收款 ：<span style="color: #f30000;">{{ financialSummary.shouldReceiveAmount }}元</span></div>
+            <div class="mr-10">应收款 ：<span style="color: #f30000;">{{ financialSummary.shouldReceiveAmount }}元</span>
+            </div>
             <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
             <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}元</div>
           </div>
@@ -36,61 +37,91 @@
 
       <!-- 订单详情信息 -->
       <div class="form-info mt-10">
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">销售流水号：</span>
-            <span class="value"><span class="font-high">{{ detailData.orderSerialNo }}</span></span>
-          </div>
-          <div class="detail-item">
-            <span class="label">业务员：</span>
-            <span class="value">{{ detailData.empName }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">部门：</span>
-            <span class="value">{{ detailData.departmentName }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">开单人：</span>
-            <span class="value">{{ detailData.orderCreatorName }}</span>
-          </div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">开单日期：</span>
-            <span class="value">{{ detailData.orderDate }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">运费结算路线：</span>
-            <span class="value">{{ detailData.freightSettlementRoute }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">是否有框架合同：</span>
-            <span class="value">{{ detailData.isFrameworkContract }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">框架合同：</span>
-            <span class="value"><span class="font-high">{{ detailData.contractNo }}</span></span>
-          </div>
-        </div>
+        <el-row>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">销售流水号：</div>
+              <div class="value-number">
+                <span class="font-high">{{ detailData.orderSerialNo }}</span>
+                <!-- <el-tooltip class="item" effect="dark" :content="detailData.orderSerialNo" placement="top">
+                  <el-button class="font-highwt" type="text">{{ detailData.orderSerialNo }}</el-button>
+                </el-tooltip> -->
+              </div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">业务员：</div>
+              <div class="value-number">{{ detailData.empName }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">部门：</div>
+              <div class="value-number">{{ detailData.departmentName }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">开单人：</div>
+              <div class="value-number">{{ detailData.orderCreatorName }}</div>
+            </div>
+          </el-col>
+        </el-row>
 
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">收货地址：</span>
-            <span class="value">{{ detailData.shippingAddress }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">发货要求：</span>
-            <span class="value">{{ detailData.deliveryRequirements }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">备注：</span>
-            <span class="value">{{ detailData.orderNotes }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">是否需要开票：</span>
-            <span class="value">{{ detailData.needInvoice }}</span>
-          </div>
-        </div>
+        <el-row>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">开单日期：</div>
+              <div class="value-number">{{ detailData.orderDate }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">运费结算路线：</div>
+              <div class="value-number">{{ detailData.freightSettlementRoute }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">是否有框架合同：</div>
+              <div class="value-number">{{ detailData.isFrameworkContract }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">框架合同：</div>
+              <div class="value-number"><span class="font-high">{{ detailData.contractNo }}</span></div>
+            </div>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">收货地址：</div>
+              <div class="value-number">{{ detailData.shippingAddress }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">发货要求：</div>
+              <div class="value-number">{{ detailData.deliveryRequirements }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">备注：</div>
+              <div class="value-number">{{ detailData.orderNotes }}</div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">是否需要开票：</div>
+              <div class="value-number">{{ detailData.needInvoice }}</div>
+            </div>
+          </el-col>
+        </el-row>
 
         <div class="detail-row">
           <div class="detail-item">
@@ -146,8 +177,8 @@
           <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
           <el-table-column prop="specification" align="center" label="规格" width="80" />
           <el-table-column prop="length" align="center" label="米数" width="60" />
-          <el-table-column prop="steelMill" align="center" label="钢厂" width="80" />
-          <el-table-column prop="warehouse" align="center" label="仓库" width="80" />
+          <el-table-column prop="steelMill" align="center" label="钢厂" width="120" :show-overflow-tooltip="true" />
+          <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
           <el-table-column prop="pieceWeight" align="center" label="件重" width="80" />
           <el-table-column prop="quantity" align="center" label="件数" width="80" />
           <el-table-column prop="weight" align="center" label="重量" width="80" />
@@ -206,27 +237,27 @@
             <el-descriptions class="margin-top" :column="1" size="small" border>
               <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
                 <template slot="label"><i class="el-icon-user" />办理人</template>
-                {{ item.assigneeName }}
-                <el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item v-if="item.candidate" label-class-name="my-label">
-                <template slot="label"><i class="el-icon-user" />候选办理</template>
-                {{ item.candidate }}
-              </el-descriptions-item>
-              <el-descriptions-item label-class-name="my-label">
-                <template slot="label"><i class="el-icon-date" />接收时间</template>
-                {{ item.createTime }}
-              </el-descriptions-item>
-              <el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
-                <template slot="label"><i class="el-icon-date" />处理时间</template>
-                {{ item.finishTime }}
-              </el-descriptions-item>
-              <el-descriptions-item v-if="item.duration" label-class-name="my-label">
-                <template slot="label"><i class="el-icon-time" />耗时</template>
-                {{ item.duration }}
-              </el-descriptions-item>
-              <el-descriptions-item v-if="item.comment" label-class-name="my-label">
-                <template slot="label"><i class="el-icon-tickets" />
+{{ item.assigneeName }}
+<el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
+</el-descriptions-item>
+<el-descriptions-item v-if="item.candidate" label-class-name="my-label">
+  <template slot="label"><i class="el-icon-user" />候选办理</template>
+  {{ item.candidate }}
+</el-descriptions-item>
+<el-descriptions-item label-class-name="my-label">
+  <template slot="label"><i class="el-icon-date" />接收时间</template>
+  {{ item.createTime }}
+</el-descriptions-item>
+<el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
+  <template slot="label"><i class="el-icon-date" />处理时间</template>
+  {{ item.finishTime }}
+</el-descriptions-item>
+<el-descriptions-item v-if="item.duration" label-class-name="my-label">
+  <template slot="label"><i class="el-icon-time" />耗时</template>
+  {{ item.duration }}
+</el-descriptions-item>
+<el-descriptions-item v-if="item.comment" label-class-name="my-label">
+  <template slot="label"><i class="el-icon-tickets" />
                   处理意见
                   <span v-if="item.comment.type === '1'">(正常意见)</span>
                   <span v-if="item.comment.type === '2'">(退回意见)</span>
@@ -241,13 +272,13 @@
                                         ASSIGN("5", "转办意见"),
                                         STOP("6", "终止流程"); -->
     <!-- </template>
-                {{ item.comment.comment }}
-              </el-descriptions-item>
-            </el-descriptions>
-          </el-card>
-        </el-timeline-item>
-      </el-timeline>
-    </div> -->
+  {{ item.comment.comment }}
+</el-descriptions-item>
+</el-descriptions>
+</el-card>
+</el-timeline-item>
+</el-timeline>
+</div> -->
     <!-- 操作按钮 -->
     <!-- <div class="action-buttons">
       <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
@@ -269,7 +300,8 @@
     </el-dialog>
 
     <!-- </div> -->
-  </div></template>
+  </div>
+</template>
 
 <script>
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
@@ -626,7 +658,7 @@ export default {
         if (res.code === 200) {
           const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
           this.$message.success(message)
-          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         } else {
           this.$message.error('订单状态更新失败')
           console.error('API返回错误:', res)
@@ -642,126 +674,131 @@ export default {
 
 <style scoped>
 .approval-detail-container {
-    padding: 20px;
-    background-color: #f5f7fa;
-    min-height: 100vh;
+  padding: 20px;
+  background-color: #f5f7fa;
+  min-height: 100vh;
 }
 
 /* 订单头部样式 */
 .order-header {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
-.order-headerInfo{
+
+.order-headerInfo {
   display: flex;
-  gap:20px;
+  gap: 20px;
 }
+
 .order-basic-info {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .order-number {
-    font-size: 16px;
-    font-weight: bold;
-    margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 10px;
 }
 
 .order-number .value {
-    color: #409eff;
+  color: #409eff;
 }
 
 .amount-info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
 }
 
 .amount-item {
-    flex: 1;
-    min-width: 150px;
+  flex: 1;
+  min-width: 150px;
 }
 
 .amount-item .label {
-    color: #606266;
+  color: #606266;
 }
 
 .amount-item .value {
-    font-weight: bold;
-    color: #303133;
+  font-weight: bold;
+  color: #303133;
 }
 
 .highlight-negative {
-    color: #f56c6c;
+  color: #f56c6c;
 }
 
 /* 订单详情样式 */
 .order-detail-section {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .detail-row {
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: 15px;
-    gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 15px 10px;
+  gap: 20px;
 }
 
 .detail-item {
-    flex: 1;
-    min-width: 200px;
-    display: flex;
+  flex: 1;
+  min-width: 200px;
+  display: flex;
 }
 
 .detail-item .label {
-    color: #606266;
-    margin-right: 8px;
+  color: #606266;
+  margin-right: 8px;
 }
 
 .detail-item .value {
-    color: #303133;
+  color: #303133;
 }
 
 .file-link {
-    color: #409eff;
-    text-decoration: none;
+  color: #409eff;
+  text-decoration: none;
 }
 
 .file-link:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 /* 产品明细样式 */
 .product-section {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .product-section h3 {
-    margin-bottom: 20px;
-    color: #303133;
-    font-size: 16px;
+  margin-bottom: 20px;
+  color: #303133;
+  font-size: 16px;
 }
 
 .table-container {
-    overflow-x: auto;
+  overflow-x: auto;
 }
 
 .action-buttons {
   margin-top: 30px;
   display: flex;
-  justify-content: center; /* 水平居中 */
-  align-items: center; /* 垂直居中 */
-  gap: 15px; /* 按钮间距 */
+  justify-content: center;
+  /* 水平居中 */
+  align-items: center;
+  /* 垂直居中 */
+  gap: 15px;
+  /* 按钮间距 */
   padding: 20px 0;
 }
 
@@ -772,98 +809,99 @@ export default {
 
 /* 图片上传样式 */
 .upload-section {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .upload-section h3 {
-    margin-bottom: 20px;
-    color: #303133;
-    font-size: 16px;
+  margin-bottom: 20px;
+  color: #303133;
+  font-size: 16px;
 }
 
 .image-uploader {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 /* 审批流程样式 */
 .approval-flow-section {
-    background-color: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .approval-flow-section h3 {
-    margin-bottom: 20px;
-    color: #303133;
-    font-size: 16px;
+  margin-bottom: 20px;
+  color: #303133;
+  font-size: 16px;
 }
 
 .approval-steps {
-    display: flex;
-    align-items: flex-start;
-    padding: 20px 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 20px 0;
 }
 
 .step {
-    display: flex;
-    align-items: flex-start;
-    position: relative;
-    min-width: 200px;
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  min-width: 200px;
 }
 
 .step-number {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    margin-right: 12px;
-    flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-right: 12px;
+  flex-shrink: 0;
 }
 
 .step-content {
-    flex: 1;
+  flex: 1;
 }
 
 .step-title {
-    font-weight: bold;
-    margin-bottom: 4px;
-    color: #303133;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: #303133;
 }
 
 .step-info {
-    color: #909399;
-    font-size: 12px;
+  color: #909399;
+  font-size: 12px;
 }
 
 .step-line {
-    flex: 1;
-    height: 2px;
-    margin: 15px 0;
+  flex: 1;
+  height: 2px;
+  margin: 15px 0;
 }
 
 /* 审批状态样式 */
 .step.completed .step-number {
-    background-color: #67c23a;
-    color: #fff;
+  background-color: #67c23a;
+  color: #fff;
 }
 
 .step.processing .step-number {
-    background-color: #409eff;
-    color: #fff;
+  background-color: #409eff;
+  color: #fff;
 }
 
 .step-line.completed {
-    background-color: #67c23a;
+  background-color: #67c23a;
 }
+
 .file-list {
   display: flex;
   flex-direction: column;
@@ -873,6 +911,7 @@ export default {
 .file-item {
   margin-bottom: 5px;
 }
+
 .form-con {
   padding: 10px 20px;
   background-color: #fff;
@@ -890,9 +929,11 @@ export default {
   padding: 10px;
   border-radius: 5px;
 }
+
 .form-gray {
   color: #999;
 }
+
 .form-info {
   background-color: #F1F4F9;
   padding: 10px;
@@ -937,5 +978,24 @@ export default {
   background-color: #4A6CE2;
   border-radius: 5px;
   margin-right: 10px;
+}
+
+.detail-label {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.label-number {
+  min-width: 130px;
+  color: #606266;
+  text-align: left;
+  margin: 0 10px;
+}
+
+.value-number {
+  color: #303133;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 </style>

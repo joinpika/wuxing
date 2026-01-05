@@ -143,8 +143,7 @@
                 <el-button
                   type="text"
                   icon="el-icon-chat-line-square"
-                  @click="
-                    handleApproval(scope.row)"
+                  @click="handleApproval(scope.row)"
                 >审核流程</el-button>
               </template>
             </el-table-column>

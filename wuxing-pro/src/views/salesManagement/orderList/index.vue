@@ -161,6 +161,7 @@
             <span v-else-if="scope.row.orderStatus === 2">发货中</span>
             <span v-else-if="scope.row.orderStatus === 3">已完成</span>
             <span v-else-if="scope.row.orderStatus === 4">作废</span>
+            <span v-else-if="scope.row.orderStatus === 5">驳回</span>
           </template>
         </el-table-column>
         <el-table-column prop="orderCreatorName" label="创建人" align="center" width="120" />
@@ -396,7 +397,7 @@
               <transition name="fade">
                 <div v-if="item.hover" class="mask">
                   <el-button size="mini" @click="handlePreview(item)">预览</el-button>
-                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">下载</el-button>
                 </div>
               </transition>
             </div>
