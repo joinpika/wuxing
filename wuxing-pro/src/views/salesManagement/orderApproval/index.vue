@@ -38,17 +38,14 @@
       <!-- 订单详情信息 -->
       <div class="form-info mt-10">
         <el-row>
-          <el-col :span="6">
+          <!-- <el-col :span="6">
             <div class="detail-label">
               <div class="label-number">销售流水号：</div>
               <div class="value-number">
-                <span class="font-high">{{ detailData.orderSerialNo }}</span>
-                <!-- <el-tooltip class="item" effect="dark" :content="detailData.orderSerialNo" placement="top">
-                  <el-button class="font-highwt" type="text">{{ detailData.orderSerialNo }}</el-button>
-                </el-tooltip> -->
+                <span class="font-high">{{ detailData.orderSerialNo }}</span> 
               </div>
             </div>
-          </el-col>
+          </el-col> -->
           <el-col :span="6">
             <div class="detail-label">
               <div class="label-number">业务员：</div>
@@ -67,15 +64,16 @@
               <div class="value-number">{{ detailData.orderCreatorName }}</div>
             </div>
           </el-col>
-        </el-row>
-
-        <el-row>
           <el-col :span="6">
             <div class="detail-label">
               <div class="label-number">开单日期：</div>
               <div class="value-number">{{ detailData.orderDate }}</div>
             </div>
           </el-col>
+        </el-row>
+
+        <el-row>
+          
           <el-col :span="6">
             <div class="detail-label">
               <div class="label-number">运费结算路线：</div>
@@ -92,6 +90,12 @@
             <div class="detail-label">
               <div class="label-number">框架合同：</div>
               <div class="value-number"><span class="font-high">{{ detailData.contractNo }}</span></div>
+            </div>
+          </el-col>
+          <el-col :span="6">
+            <div class="detail-label">
+              <div class="label-number">收货区域：</div>
+              <div class="value-number">{{ detailData.receiveRegion }}</div>
             </div>
           </el-col>
         </el-row>
@@ -562,6 +566,7 @@ export default {
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
         contractNo: data.contractNo, // 框架合同
+        receiveRegion: data.receiveRegion, // 收货区域
         shippingAddress: data.shippingAddress, // 收货地址
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注
