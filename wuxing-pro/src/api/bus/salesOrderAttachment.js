@@ -38,7 +38,7 @@ export function updateSalesOrderAttachment(data) {
 // 修改销售订单附件
 export function updateAttachment(data) {
   return request({
-    url: '/bus/salesOrderAttachment/batch',
+    url: '/bus/salesOrderAttachment/batch/file',
     method: 'post',
     data: data
   })
