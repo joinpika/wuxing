@@ -174,6 +174,7 @@
           accept=".xlsx,.xls"
         >
           <el-button type="success" icon="el-icon-upload2">导入收票信息</el-button>
+          <el-button type="warning" icon="el-icon-download" @click="handleImportTemplate">导入模板</el-button>
         </el-upload></div>
 
       <!-- 待收票明细表格 -->
@@ -233,7 +234,7 @@
       ref="excelExport"
       :data="exportData"
       :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
+      :name="'import_result_' + new Date().getTime()"
       worksheet="导入结果"
       class="hidden"
     />
@@ -244,7 +245,7 @@
 import { listProductType, listProductMaterial } from '@/api/bus/product.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addPurchaseInvoice } from '@/api/bus/purchaseInvoice.js'
-import { importBusWarehouseTransaction } from '@/api/bus/warehouseTransaction.js'
+import { importBusWarehouseTransaction, getImportTemplate } from '@/api/bus/warehouseTransaction.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
 import { listInvoiceList, getWarehouseTransactionExport } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
@@ -527,6 +528,16 @@ export default {
       this.getPendingReceiptListTwo()
     },
     /** 导出 */
+    async handleImportTemplate() {
+      try {
+        const res = await getImportTemplate()
+        this.downloadFile2(res) // 复用上面的通用下载方法
+      } catch (e) {
+        console.error(e)
+        this.$message.error('导出模板失败')
+      }
+    },
+    /** 导出 */
     async handleExport() {
       try {
         const params = {
@@ -542,6 +553,25 @@ export default {
         console.error(e)
         this.$message.error('导出失败')
       }
+    },
+    downloadFile2(axiosRes) {
+      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
+      const fileName = `待收票明细导入模板_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // IE/Edge
+        window.navigator.msSaveOrOpenBlob(blob, fileName)
+      } else {
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.download = fileName
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      }
+      this.$message.success('导出模板成功')
     },
     downloadFile(axiosRes) {
       const blob = axiosRes.data || axiosRes // 兼容只传 Blob
@@ -599,8 +629,6 @@ export default {
           return
         }
       }
-      console.log('this.pendingReceiptList :>> ', this.pendingReceiptList)
-      console.log('this.invoiceList :>> ', this.invoiceList)
 
       const items = this.invoiceList.map(item => {
         return {
@@ -609,18 +637,16 @@ export default {
           attachmentId: item.attachment// 附件ID
         }
       })
-      console.log('this.pendingReceiptList :>> ', this.pendingReceiptList)
       const items2 = this.pendingReceiptList.map(item => {
         return {
           warehouseTransactionId: item.id, // 入库单id
-          warehouseTransactionNo: item.warehouseTransactionNo, // 入库单编号
-          invoicePieces: item.invoicePieces, // 开票件数
+          warehouseTransactionNo: item.purchaseOrderNo, // 入库单编号
+          invoicePieces: item.quantity, // 开票件数
           invoiceUnitPrice: item.invoiceUnitPrice, // 开票单价
-          invoiceAmount: item.invoiceAmount, // 开票金额
+          invoiceAmount: item.amount, // 开票金额
           invoiceWeight: item.weight // 开票重量
         }
       })
-      console.log('传入数据 :>> ', this.info)
       const params = {
         deptId: this.info.deptId, // 本方公司ID
         deptName: this.info.deptName, // 本方公司名称
@@ -630,6 +656,7 @@ export default {
         busPurchaseInvoiceBills: items,
         busPurchaseInvoiceDetails: items2
       }
+      console.log('params', params)
       addPurchaseInvoice(params).then(res => {
         if (res.code === 200) {
           this.$modal.msgSuccess('收票登记成功')
@@ -639,7 +666,7 @@ export default {
 
       // 新增发票明细
       this.$modal.msgSuccess('收票登记成功')
-      this.handleClose()
+      // this.handleClose()
     },
 
     // 专门格式化为 YYYY-MM 的方法

@@ -109,6 +109,16 @@ export function getinboundDetailExport(query) {
   })
 }
 
+// 导入模板
+export function getImportTemplate(query) {
+  return request({
+    url: '/bus/warehouseTransaction/importTemplate',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}
+
 // 导入
 export function importBusWarehouseTransaction(data) {
   return request({
