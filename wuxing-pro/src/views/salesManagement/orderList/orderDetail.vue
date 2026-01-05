@@ -477,7 +477,7 @@
         <el-tab-pane label="结算记录" name="fourth">
           <el-table :data="settlementData" style="width: 100%">
             <el-table-column type="index" align="center" label="序号" width="55" />
-            <el-table-column prop="settleId" align="center" label="结算单编号" width="180" />
+            <el-table-column prop="settleNo" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
             <el-table-column prop="productType" align="center" label="品种" />
             <el-table-column prop="material" align="center" label="库存材质" />
@@ -488,7 +488,7 @@
             <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
             <el-table-column prop="settleQuantity" align="center" label="结算件数" />
             <el-table-column prop="settleWeight" align="center" label="结算重量/T" width="120" />
-            <el-table-column prop="saleUnitPrice" align="center" label="销售单价" />
+            <!-- <el-table-column prop="saleUnitPrice" align="center" label="销售单价" /> -->
             <el-table-column prop="deliveryDetailId" align="center" label="发货编号" />
             <el-table-column prop="deliveryTime" align="center" label="发货时间" width="190" />
           </el-table>
