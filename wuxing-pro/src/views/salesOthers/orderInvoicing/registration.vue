@@ -406,46 +406,78 @@ export default {
       idOnly: ''
     }
   },
-  created() {
-    if (this.$route.query.id) {
-      this.idOnly = this.$route.query.id
-      this.getOpenData(this.idOnly)
-    }
+  async created() {
     this.getMill()
-    this.getCustomerList()
+    await this.getCustomerList()
     this.getLogistics()
     this.getCompanyList()
     this.getlistProductSpec()
     this.getlistProductType()
     this.getlistProductMaterial()
-    this.getSalenum()
-    console.log(this.queryData, '======this.queryData')
-    this.billsForm.deptId = this.queryData.deptId
-    this.billsForm.companyId = this.queryData.customerId
-    this.getBillsDataList()
-    this.getUninvoicedList()
-    this.getCustomerFinance()
-    this.getDetail()
-    this.getOtherSituation()
+    if (this.$route.query.id) {
+      this.idOnly = this.$route.query.id
+      this.getOpenData(this.idOnly)
+      return
+    }
+    if (this.$route.query.row) {
+      this.queryData = JSON.parse(this.$route.query.row || '{}')
+      this.billsForm.deptId = this.queryData.deptId
+      this.billsForm.companyId = this.queryData.customerId
+      console.log('this.billsForm.companyId11', this.billsForm.companyId)
+      this.setInvoiceTitle()
+      this.continueFetch() // 用 row 里的客户 id
+      return
+    }
+    //
+    // this.getSalenum()
+    // this.getBillsDataList()
+    // this.getUninvoicedList()
+    // this.getCustomerFinance()
+    // this.getDetail()
+    // this.getOtherSituation()
   },
   methods: {
+    continueFetch() {
+      this.getSalenum()
+      this.getBillsDataList()
+      this.getUninvoicedList()
+      this.getCustomerFinance()
+      this.getDetail()
+      this.getOtherSituation()
+    },
+    setInvoiceTitle() {
+      const row = this.customerOptions.find(c => c.id === this.billsForm.companyId)
+
+      if (!row) return
+      this.billsForm.invoiceTitle = row.invoiceTitle
+      this.billsForm.taxNumber = row.taxNumber
+      this.billsForm.bankName = row.openingBank
+      this.billsForm.bankAccount = row.bankAccount
+    },
     async getOpenData(id) {
       const params = { id: id }
       const res = await listSalesOrder(params)
       // 处理返回的数据
       const data = res.rows[0]
-      this.initSearchForm(data)
-    },
-    initSearchForm(data) {
-      this.billsForm = {
-        deptId: data.deptId || '',
-        projectId: data.projectId || '',
-        companyId: data.customerId || '',
-        salesOrderId: data.id || ''
-      }
-      // 设置下拉选项的默认值
+      // this.initSearchForm(data)
       this.setDefaultOptions(data)
+      // 2. 赋值
+      this.billsForm.deptId = data.deptId
+      this.billsForm.companyId = data.customerId
+      // 3. 继续后续接口
+      this.setInvoiceTitle()
+      this.continueFetch()
     },
+    // initSearchForm(data) {
+    //   this.billsForm = {
+    //     deptId: data.deptId || '',
+    //     projectId: data.projectId || '',
+    //     companyId: data.customerId || '',
+    //     salesOrderId: data.id || ''
+    //   }
+    // 设置下拉选项的默认值
+
+    // },
     // 设置下拉选项的默认值
     setDefaultOptions(data) {
       // 本方公司 - 如果当前选项中没有，就添加进去
@@ -460,15 +492,15 @@ export default {
       }
 
       // 项目
-      if (data.projectId && data.projectName) {
-        const exists = this.projectOptions.some(item => item.id === data.projectId)
-        if (!exists) {
-          this.projectOptions.unshift({
-            id: data.projectId,
-            projectName: data.projectName
-          })
-        }
-      }
+      // if (data.projectId && data.projectName) {
+      //   const exists = this.projectOptions.some(item => item.id === data.projectId)
+      //   if (!exists) {
+      //     this.projectOptions.unshift({
+      //       id: data.projectId,
+      //       projectName: data.projectName
+      //     })
+      //   }
+      // }
 
       // 客户
       if (data.customerId && data.customerName) {
@@ -482,23 +514,22 @@ export default {
       }
 
       // 销售订单编号
-      if (data.id && data.orderSerialNo) {
-        const exists = this.salesOrderOptions.some(item => item.value === data.id)
-        if (!exists) {
-          this.salesOrderOptions.unshift({
-            orderSerialNo: data.orderSerialNo,
-            id: data.id
-          })
-        }
-        this.changeOrder(data.id)
-      }
+      // if (data.id && data.orderSerialNo) {
+      //   const exists = this.salesOrderOptions.some(item => item.value === data.id)
+      //   if (!exists) {
+      //     this.salesOrderOptions.unshift({
+      //       orderSerialNo: data.orderSerialNo,
+      //       id: data.id
+      //     })
+      //   }
+      //   this.changeOrder(data.id)
+      // }
     },
     goBack() {
       this.$router.go(-1)
     },
     getMill() {
       listSteelMillAll().then(res => {
-        // console.log(res, '======res钢厂')
         if (res.code === 200) {
           this.steelMillList = res.rows.items
         }
@@ -506,18 +537,23 @@ export default {
     },
     // 本次开票信息
     getCustomerList() {
-      listCustomerAll().then(res => {
-        console.log(res, '========所有客户')
+      return listCustomerAll().then(res => {
         if (res.code === 200) {
           this.customerOptions = res.rows
-          if (this.queryData) {
-            this.geCustomerDetails(this.customerOptions)
-          }
-          if (this.idOnly) {
-            this.geCustomerDetails2(this.customerOptions)
-          }
+          // if (this.$route.query.row) {
+          //   this.geCustomerDetails(this.customerOptions)
+          // }
+          // if (this.idOnly) {
+          //   this.geCustomerDetails2(this.customerOptions)
+          // }
         }
       })
+    },
+    geCustomerDetails2(customerOptions) {
+      this.billsForm.invoiceTitle = customerOptions.find(item => item.id === this.billsForm.companyId).invoiceTitle
+      this.billsForm.taxNumber = customerOptions.find(item => item.id === this.billsForm.companyId).taxNumber
+      this.billsForm.bankName = customerOptions.find(item => item.id === this.billsForm.companyId).openingBank
+      this.billsForm.bankAccount = customerOptions.find(item => item.id === this.billsForm.companyId).bankAccount
     },
     geCustomerDetails(customerOptions) {
       this.billsForm.invoiceTitle = customerOptions.find(item => item.id === this.queryData.customerId).invoiceTitle
@@ -525,15 +561,8 @@ export default {
       this.billsForm.bankName = customerOptions.find(item => item.id === this.queryData.customerId).openingBank
       this.billsForm.bankAccount = customerOptions.find(item => item.id === this.queryData.customerId).bankAccount
     },
-    geCustomerDetails2(customerOptions) {
-      this.billsForm.invoiceTitle = customerOptions.find(item => item.id === this.queryData.customerId).invoiceTitle
-      this.billsForm.taxNumber = customerOptions.find(item => item.id === this.queryData.customerId).taxNumber
-      this.billsForm.bankName = customerOptions.find(item => item.id === this.queryData.customerId).openingBank
-      this.billsForm.bankAccount = customerOptions.find(item => item.id === this.queryData.customerId).bankAccount
-    },
     getOtherSituation() {
-      uninvoicedSummary({}, this.queryData.customerId).then(res => {
-        console.log(res, '========其他单据情况')
+      uninvoicedSummary({}, this.billsForm.companyId).then(res => {
         if (res.code === 200) {
           this.infoOthers = res.data || {}
         }
@@ -541,7 +570,6 @@ export default {
     },
     getDetail() {
       getCustomer(this.billsForm.companyId).then(res => {
-        console.log(res, '========客户信息')
         if (res.code === 200) {
           this.info = res.data
         }
@@ -549,7 +577,6 @@ export default {
     },
     getCompanyList() {
       listOurCompanyAll().then(res => {
-        // console.log(res, '========所有本方公司')
         if (res.code === 200) {
           this.companyOptions = res.data
         }
@@ -557,8 +584,7 @@ export default {
     },
     // 本次开票信息
     getCustomerFinance() {
-      getCustomerFinanceStatus(this.queryData.customerId).then(res => {
-        console.log(res, '========客户财务信息')
+      getCustomerFinanceStatus(this.billsForm.companyId).then(res => {
         if (res.code === 200) {
           this.infoStatic = res.data || {}
         }
@@ -566,7 +592,6 @@ export default {
     },
     getLogistics() {
       listBusLogisticsCompany().then(res => {
-        // console.log(res, '======res物流公司')
         if (res.code === 200) {
           this.logisticsOptions = res.rows
         }
@@ -574,7 +599,6 @@ export default {
     },
     getlistProductType() {
       listProductType().then(res => {
-        console.log('res :>> =====品种', res)
         if (res.code === 200) {
           this.productTypeList = res.rows || []
         }
@@ -582,7 +606,6 @@ export default {
     },
     getlistProductMaterial() {
       listProductMaterial().then(res => {
-        console.log(res, '======res材质')
         if (res.code === 200) {
           this.materialList = res.rows || []
         }
@@ -591,7 +614,6 @@ export default {
     // 获取产品规格
     getlistProductSpec() {
       listProductSpec().then(res => {
-        console.log(res, '======res规格')
         if (res.code === 200) {
           this.guigeList = res.rows || []
         }
@@ -607,7 +629,6 @@ export default {
         // endTime
       }
       unInvoiceList(params).then(res => {
-        console.log(res, '======未开票列表')
         if (res.code === 200) {
           this.productsData = res.data
           // 初始化计算所有行的开票总金额
@@ -623,7 +644,6 @@ export default {
         customerId: this.billsForm.customerId
       }
       listOrderNoAll(params).then(res => {
-        console.log(res, '======res销售单号')
         if (res.code === 200) {
           this.salesOrderOptions = res.data
         }
@@ -635,19 +655,16 @@ export default {
         deptId: this.queryData.deptId
       }
       uninvoicedList(params).then(res => {
-        console.log(res, '======返利返利列表')
         if (res.code === 200) {
           this.rebateData = res.data
         }
       })
       discountUninvoicedList(params).then(res => {
-        console.log(res, '======贴息未开票列表')
         if (res.code === 200) {
           this.acceptData = res.data
         }
       })
       penaltyUninvoicedList(params).then(res => {
-        console.log(res, '======违约金未开票列表')
         if (res.code === 200) {
           this.breakData = res.data
         }
@@ -745,28 +762,25 @@ export default {
       params.products.forEach(item => {
         item.settleDetailId = item.id
         item.invoiceWeight = item.settleWeight || 0
-        item.productType = item.productType
-        item.material = item.material
-        item.contractMaterial = item.contractMaterial
-        item.specification = item.specification
-        item.length = item.length
-        item.steelMill = item.steelMill
-        item.warehouse = item.warehouse
-        item.settleQuantity = item.settleQuantity
-        item.settleWeight = item.settleWeight
-        item.invoiceUnitPrice = item.invoiceUnitPrice
-        item.invoiceAmount = item.invoiceAmount
-        item.saleUnitPrice = item.saleUnitPrice
-        item.settlementAmount = item.settlementAmount
-        item.freightUnitPrice = item.freightUnitPrice
-        item.freightTotal = item.freightTotal
-        item.needInvoice = item.needInvoice
+        // item.productType = item.productType
+        // item.material = item.material
+        // item.contractMaterial = item.contractMaterial
+        // item.specification = item.specification
+        // item.length = item.length
+        // item.steelMill = item.steelMill
+        // item.warehouse = item.warehouse
+        // item.settleQuantity = item.settleQuantity
+        // item.settleWeight = item.settleWeight
+        // item.invoiceUnitPrice = item.invoiceUnitPrice
+        // item.invoiceAmount = item.invoiceAmount
+        // item.saleUnitPrice = item.saleUnitPrice
+        // item.settlementAmount = item.settlementAmount
+        // item.freightUnitPrice = item.freightUnitPrice
+        // item.freightTotal = item.freightTotal
+        // item.needInvoice = item.needInvoice
         item.orderId = item.salesOrderId
         item.orderItemId = item.salesOrderItemId
       })
-      console.log(this.selectFlList, '==========返利表')
-      console.log(this.selectCtxList, '===========贴息未开票表')
-      console.log(this.selectCtxList, '==========违约金未开票表')
       params.rebates = this.selectFlList.map(item => {
         return {
           documentId: item.id,
@@ -796,10 +810,8 @@ export default {
           invoiceAmount: item.invoiceNowAmount
         }
       })
-      console.log(params, '=====prascsf')
       addSalesInvoice(params).then(res => {
-        console.log(res, '======确认开票新增')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message({
             type: 'success',
             message: '开票成功！'
@@ -817,8 +829,8 @@ export default {
       this.getUnshippedList()
     },
     // 判断是否可选
-    judgeSelectable(row) { 
-      return row.needInvoice == 1
+    judgeSelectable(row) {
+      return row.needInvoice === 1
     },
     getSummaries(param) {
       const { columns, data } = param
@@ -828,8 +840,8 @@ export default {
           sums[index] = '总价'
           return
         }
-        if (index === 3 ||index === 4 ||index === 5 ||index === 6 ||index === 7 
-            || index === 12 || index === 14 || index === 16) {
+        if (index === 3 || index === 4 || index === 5 || index === 6 || index === 7 ||
+            index === 12 || index === 14 || index === 16) {
           sums[index] = ''
           return
         }
