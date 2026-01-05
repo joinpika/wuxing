@@ -220,7 +220,7 @@
             <!-- 销售单价（可编辑） -->
             <el-table-column label="销售单价/元" width="120" align="center">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
+                <el-input v-model.number="scope.row.totalPriceChange" @input="calcCostTotal(scope.row)" type="number" placeholder="请输入销售单价" />
               </template>
             </el-table-column>
             <el-table-column prop="amount" label="总价/元" width="170" align="center">
@@ -266,8 +266,8 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
-            <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
+            <el-table-column prop="freightPrice" label="物流结算运价单价" width="150" align="center" />
+            <el-table-column prop="freightTotalAmount" label="运价总金额" width="120" align="center" />
             <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
             <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
             <el-table-column prop="ml" label="毛利" align="center" />
@@ -844,14 +844,22 @@ export default {
   },
   methods: {
     calcCostTotal(row) {
+      console.log(row, '======')
       const w = Number(row.pieceWeightOn) || 0 // 重量
       const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
       const p = Number(row.totalPriceChange) || 0 // 销售单价
       const pu = Number(row.purchaseUnit) || 0 // 采购成本单价
+      const freightPrice = Number(row.freightPrice) || 0 // 物流结算运价单价
+      const xsckj = p - pu - freightPrice || 0 // 销售参考利润单价
+      row.xsckj = xsckj.toFixed(2) // 销售参考利润单价
 
       row.costTotalAmount = (w * unit).toFixed(2) // 写回字段
       row.amount = Number((w * p).toFixed(2))
       row.purchaseCostAmount = Number((w * pu).toFixed(2))
+      row.freightTotalAmount = Number((w * freightPrice).toFixed(2)) // 写回字段
+      row.xscklr = Number((w * xsckj).toFixed(2)) // 销售参考利润
+      //毛利=	销售总价-库存成本总价-运费总金额-销售参考利润
+      row.ml = Number((row.amount - row.costTotalAmount - row.freightTotalAmount).toFixed(2))
     },
     onChange($event) {
       console.log($event, '======')
@@ -1569,6 +1577,12 @@ export default {
         return
       }
 
+      // 先检查级联选择器是否有值
+      if (!this.areaData || this.areaData.length === 0) {
+        this.$message.error('请选择运费结算路线')
+        return
+      }
+
       const toAdd = [] // 满足条件的项
       const failedItems = [] // 不满足条件的项
 
@@ -1578,7 +1592,9 @@ export default {
           'material': row.material, // 材质
           'specification': row.specification, // 规格
           'receiveRegion': this.searchForm.receiveRegion, // 收货区域
-          'steelMillId': row.steelMillId // 钢厂id
+          'steelMillId': row.steelMillId, // 钢厂id
+          'warehouseId': row.warehouseId, // 仓库id
+          'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
         }
 
         try {
@@ -1684,8 +1700,11 @@ export default {
             'priceGap': res.data.priceGap,
             'salesShippingFee': res.data.salesShippingFee,
             'referenceRegionMill': res.data.referenceRegionMill,
+            'freightPrice': res.data.freightPrice,
             'purchaseCostPrice': res.data.purchaseCostPrice
           }
+          //计算销售参考利润单价= 销售单价-采购成本单价-物流结算运价单价
+          datas.xsckj = Number((datas.totalPriceChange - datas.purchaseCostPrice - datas.freightPrice).toFixed(2))
           return datas
         }
         return null
