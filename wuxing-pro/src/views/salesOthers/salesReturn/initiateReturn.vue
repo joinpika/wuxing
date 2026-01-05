@@ -342,7 +342,8 @@ export default {
           sums[index] = '总价'
           return
         }
-        if (index === 5 || index === 12 || index === 13) {
+        if (index === 4 || index === 5 || index === 6 || index === 7 || index === 12
+             || index === 13|| index === 14|| index === 16|| index === 17) {
           sums[index] = ''
           return
         }
