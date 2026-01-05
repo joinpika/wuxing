@@ -547,9 +547,9 @@ export default {
     },
     // 标记功能
     handleExport() {
-      //  this.download('bus/logisticsFreightRule/export', {
-      //   ...this.searchForm
-      // }, `shippingRules_${new Date().getTime()}.xlsx`)
+       this.download('bus/busSalesShippingFeeRule/export', {
+        ...this.searchForm
+      }, `销售发货运费规则_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
     handleImport() {
