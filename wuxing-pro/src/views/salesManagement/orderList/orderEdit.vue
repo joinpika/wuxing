@@ -2259,6 +2259,7 @@ export default {
         'addList': this.addList.map(item => ({
           ...item,
           salesOrderId: this.idOnly,
+          salesOrderNo: this.searchForm.orderSerialNo,
           warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           warehouse: item.warehouseName || '', // 仓库名称
@@ -2269,6 +2270,7 @@ export default {
           weight: item.pieceWeightOn ?? 0, // 订单重量
           salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
           salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
+          purchaseUnitPrice: item.unitPriceAfter ?? 0, // 库存成本--记录下单时的成本单价
           id: null
         })),
         'deleteList': this.deleteList.map(item => ({
