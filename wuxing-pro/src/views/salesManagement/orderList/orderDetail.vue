@@ -962,6 +962,7 @@ export default {
     console.log('first', this.detailData.filePath)
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
+    this.searchFormContract.orderId = this.id
     this.type = this.$route.query.type
     this.getOrderDetail(this.id)
   },
