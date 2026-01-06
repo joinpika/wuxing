@@ -91,7 +91,8 @@
           <el-col :span="11">
             <div class="form-font">客户计息规则</div>
             <el-form-item label="计息规则：" prop="interestRuleType">
-              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" style="width:100%">
+              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" 
+                style="width:100%" @change="handleInterestRuleChange">
                 <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -100,7 +101,7 @@
             <div class="form-font">业务员计息规则</div>
             <el-form-item label="计息规则：" prop="empInterestRuleType">
               <el-select v-model="formData.empInterestRuleType" filterable clearable placeholder="请选择"
-                style="width:100%">
+                style="width:100%" @change="handleEmpInterestRuleChange">
                 <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
@@ -111,11 +112,11 @@
           <el-col :span="11">
             <el-form-item :label="formData.interestRuleType !== 4 ? '利率：' : '每日扣费：'" prop="interestRate">
               <!-- disabled -->
-              <el-input v-if="formData.interestRuleType !== 4" v-model="formData.interestRate" placeholder="请输入" 
+              <el-input v-if="formData.interestRuleType !== 4" v-model="formData.interestRate" placeholder="请输入"
                 style="width:100%">
                 <template slot="append">%</template>
               </el-input>
-              <el-input v-else v-model="formData.interestRate" placeholder="请输入" 
+              <el-input v-else v-model="formData.interestRate" placeholder="请输入"
                 style="width:100%">
                 <template slot="append">元/天</template>
               </el-input>
@@ -124,11 +125,11 @@
           <el-col :span="11">
             <el-form-item :label="formData.empInterestRuleType === 1 ? '利率：' : '每日扣费：'" prop="empInterestRate">
               <!-- disabled -->
-               <el-input v-if="formData.empInterestRuleType === 1" v-model="formData.empInterestRate" placeholder="请输入" 
+               <el-input v-if="formData.empInterestRuleType === 1" v-model="formData.empInterestRate" placeholder="请输入"
                  style="width:100%">
                 <template slot="append">%</template>
               </el-input>
-              <el-input v-else v-model="formData.empInterestRate" placeholder="请输入" 
+              <el-input v-else v-model="formData.empInterestRate" placeholder="请输入"
                  style="width:100%">
                 <template slot="append">元/天</template>
               </el-input>
@@ -212,12 +213,14 @@ export default {
         shipData: []
       },
       optionsInterest: [
+        { value: 0, label: '不计算利息' },
         { value: 1, label: '按年' },
         { value: 2, label: '按月' },
         { value: 3, label: '按日（利率）' },
         { value: 4, label: '按日（单价）' }
       ],
       optionsSalesperson: [
+        { value: 0, label: '不计算利息' },
         { value: 1, label: '按利率' },
         { value: 2, label: '按日（单价）' }
       ],
@@ -278,6 +281,14 @@ export default {
     }
   },
   created() {
+    this.formRules.interestRate = [
+      { validator: this.validateInterestRate, trigger: 'change' },
+      { validator: this.validateInterestRate, trigger: 'blur' }
+    ]
+    this.formRules.empInterestRate = [
+      { validator: this.validateEmpInterestRate, trigger: 'change' },
+      { validator: this.validateEmpInterestRate, trigger: 'blur' }
+    ]
   },
   methods: {
     remoteMethod(query) {
@@ -304,6 +315,52 @@ export default {
       }).finally(() => {
         this.loading = false
       })
+    },
+    handleInterestRuleChange() {
+      this.formData.interestRate = 0
+      this.$nextTick(() => {
+        this.$refs.formRef && this.$refs.formRef.validateField('interestRate')
+      })
+    },
+    handleEmpInterestRuleChange() {
+      this.formData.empInterestRate = 0
+      this.$nextTick(() => {
+        this.$refs.formRef && this.$refs.formRef.validateField('empInterestRate')
+      })
+    },
+    validateInterestRate(rule, value, callback) {
+      const t = this.formData.interestRuleType
+      if (t === 0 || t === null || t === undefined) {
+        return callback()
+      }
+      const num = Number(value)
+      if (value === '' || value === null || isNaN(num)) {
+        return callback(new Error('请输入数值'))
+      }
+      if (num <= 0) {
+        return callback(new Error('请输入大于0的数值'))
+      }
+      if (t !== 4 && num >= 100) {
+        return callback(new Error('请输入小于100的数值'))
+      }
+      return callback()
+    },
+    validateEmpInterestRate(rule, value, callback) {
+      const t = this.formData.empInterestRuleType
+      if (t === 0 || t === null || t === undefined) {
+        return callback()
+      }
+      const num = Number(value)
+      if (value === '' || value === null || isNaN(num)) {
+        return callback(new Error('请输入数值'))
+      }
+      if (num <= 0) {
+        return callback(new Error('请输入大于0的数值'))
+      }
+      if (t !== 2 && num >= 100) {
+        return callback(new Error('请输入小于100的数值'))
+      }
+      return callback()
     },
     open(type, row) {
       this.isType = type
