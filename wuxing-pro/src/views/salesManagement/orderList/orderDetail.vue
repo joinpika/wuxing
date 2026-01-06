@@ -423,7 +423,7 @@
 
           <p>历史合同</p>
           <el-table :data="contractList" style="width: 100%">
-            <el-table-column prop="fileName" align="center" label="合同" width="350" :show-overflow-tooltip="true" />
+            <el-table-column prop="contractName" align="center" label="合同" width="350" :show-overflow-tooltip="true" />
             <el-table-column prop="createTime" align="center" label="创建时间" />
             <el-table-column prop="createByName" align="center" label="创建人" />
             <el-table-column prop="address" align="center" label="操作" fixed="right">
