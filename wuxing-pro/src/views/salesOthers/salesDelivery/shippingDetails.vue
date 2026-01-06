@@ -684,20 +684,20 @@ export default {
         })
         return
       }
-      if (!this.unshippedForm.steelMillId) {
-        this.$message({
-          type: 'warning',
-          message: '请选择钢厂！'
-        })
-        return
-      }
-      if (!this.unshippedForm.warehouseId) {
-        this.$message({
-          type: 'warning',
-          message: '请选择仓库！'
-        })
-        return
-      }
+      // if (!this.unshippedForm.steelMillId) {
+      //   this.$message({
+      //     type: 'warning',
+      //     message: '请选择钢厂！'
+      //   })
+      //   return
+      // }
+      // if (!this.unshippedForm.warehouseId) {
+      //   this.$message({
+      //     type: 'warning',
+      //     message: '请选择仓库！'
+      //   })
+      //   return
+      // }
       if (!this.areaData) {
         this.$message({
           type: 'warning',

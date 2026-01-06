@@ -34,38 +34,22 @@
         <el-form :inline="true" :model="searchForm" :label-width="labelWith">
           <el-form-item label="客户名称：">
             <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable>
-              <el-option
-                v-for="item in customerOptions"
-                :key="item.id"
-                :label="item.customerName"
-                :value="item.id"
-              />
+              <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="项目名称：">
-            <el-select
-              v-model="searchForm.projectId"
-              placeholder="请输入查询"
-              class="form-input"
-              clearable
-              filterable
-              :remote="true"
-              :remote-method="remoteMethod"
-              :loading="loading"
-            >
-              <el-option
-                v-for="item in projectOptions"
-                :key="item.id"
-                :label="item.projectName"
-                :value="item.id"
-              />
+            <el-select v-model="searchForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+              :remote="true" :remote-method="remoteMethod" :loading="loading">
+              <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="退货单号：">
-            <el-input v-model="searchForm.returnNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+            <el-input v-model="searchForm.returnNo" placeholder="请输入" class="form-input"
+              @keyup.enter.native="getList" />
           </el-form-item>
           <el-form-item label="结算单号：">
-            <el-input v-model="searchForm.settleNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+            <el-input v-model="searchForm.settleNo" placeholder="请输入" class="form-input"
+              @keyup.enter.native="getList" />
           </el-form-item>
           <el-form-item label=" ">
             <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
@@ -74,51 +58,18 @@
         </el-form>
 
         <div class="mb-10">
-          <el-button
-            type="primary"
-            icon="el-icon-plus"
-            class="form-btn-function"
-            @click="handleReturn"
-          >发起退货</el-button>
+          <el-button type="primary" icon="el-icon-plus" class="form-btn-function" @click="handleReturn">发起退货</el-button>
         </div>
         <div>
-          <el-table
-            v-loading="loadingTable"
-            :data="tableData"
-            style="width: 100%"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-            @selection-change="handleSelectionChange"
-          >
+          <el-table v-loading="loadingTable" :data="tableData" style="width: 100%"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column
-              prop="returnNo"
-              label="退货申请单号"
-              width="200"
-              align="center"
-              :show-overflow-tooltip="true"
-            />
-            <el-table-column
-              prop="settleNo"
-              label="关联结算单号"
-              width="200"
-              align="center"
-              :show-overflow-tooltip="true"
-            />
-            <el-table-column
-              prop="deptName"
-              label="本方公司"
-              width="180"
-              :show-overflow-tooltip="true"
-              align="center"
-            />
-            <el-table-column prop="customerName" label="客户名称" width="150" align="center" :show-overflow-tooltip="true"/>
-            <el-table-column
-              prop="projectName"
-              label="项目名称"
-              width="180"
-              :show-overflow-tooltip="true"
-              align="center"
-            />
+            <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center" :show-overflow-tooltip="true" />
+            <el-table-column prop="settleNo" label="关联结算单号" width="200" align="center" :show-overflow-tooltip="true" />
+            <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true" align="center" />
+            <el-table-column prop="customerName" label="客户名称" width="150" align="center"
+              :show-overflow-tooltip="true" />
+            <el-table-column prop="projectName" label="项目名称" width="180" :show-overflow-tooltip="true" align="center" />
             <el-table-column prop="auditStatus" label="状态" width="100" align="center">
               <template slot-scope="scope">
                 <span class="status-text status-not-audit" v-if="scope.row.auditStatus == 0">未审核</span>
@@ -131,35 +82,20 @@
             <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
             <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
             <el-table-column prop="createByName" label="发起人" width="120" align="center" />
-            <el-table-column prop="createTime" label="发起时间" width="150" align="center" :show-overflow-tooltip="true"/>
+            <el-table-column prop="createTime" label="发起时间" width="150" align="center" :show-overflow-tooltip="true" />
             <el-table-column label="操作" width="300" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button
-                  type="text"
-                  size="mini"
-                  icon="el-icon-view"
-                  @click="handleView(scope.row)"
-                >查看</el-button>
-                <el-button
-                  type="text"
-                  icon="el-icon-chat-line-square"
-                  @click="handleApproval(scope.row)"
-                >审核流程</el-button>
+                <el-button type="text" size="mini" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
+                <el-button type="text" icon="el-icon-chat-line-square"
+                  @click="handleApproval(scope.row)">审核流程</el-button>
               </template>
             </el-table-column>
           </el-table>
           <div class="mt-10">
-            <el-pagination
-              background
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="total"
-              :page-size="searchForm.pageSize"
-              :current-page="searchForm.pageNum"
-              :page-sizes="[5, 10, 20, 50]"
-              style="margin-top: 20px; text-align: right;"
-              @size-change="handleSizeChange"
-              @current-change="handleCurrentChange"
-            />
+            <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total"
+              :page-size="searchForm.pageSize" :current-page="searchForm.pageNum" :page-sizes="[5, 10, 20, 50]"
+              style="margin-top: 20px; text-align: right;" @size-change="handleSizeChange"
+              @current-change="handleCurrentChange" />
           </div>
         </div>
       </div>
@@ -277,8 +213,9 @@ export default {
       this.$router.push({
         path: '/salesOthers/returnApproval',
         query: {
-          id: row.id,
-          customerId: row.customerId
+          // id: row.id,
+          // customerId: row.customerId,
+          row: JSON.stringify(row)
         }
       })
     },
@@ -322,8 +259,9 @@ export default {
 
 <style scoped>
 .form-input {
-    width: 220px;
+  width: 220px;
 }
+
 /* 状态文本样式 */
 .status-text {
   /* padding: 2px 8px; */
