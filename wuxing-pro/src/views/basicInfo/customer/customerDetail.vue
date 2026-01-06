@@ -37,6 +37,14 @@
           <span class="font-gray">开票备注：</span><span>{{ info.invoiceNotes }}</span>
         </el-col>
       </el-row>
+       <el-row class="mb-10">
+        <el-col :span="6">
+          <span class="font-gray">委托代表联系方式：</span><span>{{ info.clientPhone }}</span>
+        </el-col>
+        <el-col :span="6">
+          <span class="font-gray">行号：</span><span>{{ info.lineNumber }}</span>
+        </el-col>
+      </el-row>
       <div class="mt-20 card-list">
         <!-- <div v-for="item in feeGroup">
                 <el-card shadow="hover" class="card-font">
