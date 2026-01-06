@@ -113,7 +113,8 @@ export default {
           { required: true, message: '请输入账户名称', trigger: 'blur' }
         ],
         publicAccount: [
-          { required: true, message: '请输入对公账户', trigger: 'blur' }
+          { required: true, message: '请输入对公账户', trigger: 'blur' },
+          { pattern: /^[0-9]+$/, message: '对公账户只能输入数字', trigger: 'blur' }
         ],
         bankAddress: [
           { required: true, message: '请输入开户地址', trigger: 'blur' }

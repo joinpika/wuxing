@@ -152,7 +152,7 @@
           </el-form-item>
         </el-form>
         <el-button type="primary" icon="el-icon-plus" @click="handleReturn">加入退货</el-button>
-        <el-table :data="settleData" style="width: 100%;margin:10px 0 80px;"
+        <el-table ref="settleTable" :data="settleData" style="width: 100%;margin:10px 0 80px;"
           :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
           <el-table-column width="60" align="center" type="selection" />
           <el-table-column label="品种" align="center" prop="productType" />
@@ -604,20 +604,47 @@ export default {
         })
         return
       }
-      // 1. 先深拷贝，断开引用
-      const clone = JSON.parse(JSON.stringify(this.selectingList[0]))
 
-      // 2. 清空「退货」相关字段，避免误继承
-      clone.returnQuantity = ''
-      clone.returnWeight = ''
-      clone.returnWarehouse = ''
-      clone.warehouseType = ''
-      clone.freightUnitPrice = ''
+      // 获取已存在的ID集合
+      const existingIds = new Set(this.returnData.map(item => item.id))
+      
+      // 过滤掉已存在的项目
+      const newItems = this.selectingList.filter(item => !existingIds.has(item.id))
 
-      // 将选中的数据加入退货列表，并计算退货重量
-      // const selectedRow = { ...this.selectingList[0] } // 复制对象以避免修改原数据
-      this.calculateReturnWeight(clone)
-      this.returnData.push(clone)
+      if (newItems.length === 0) {
+        this.$message.warning('所选数据已全部在退货明细中，请勿重复添加')
+        this.$refs.settleTable && this.$refs.settleTable.clearSelection()
+        return
+      }
+
+      // 如果有重复数据被过滤，提示用户
+      if (newItems.length < this.selectingList.length) {
+        this.$message.info(`已过滤 ${this.selectingList.length - newItems.length} 条重复数据`)
+      }
+
+      newItems.forEach(item => {
+        // 1. 先深拷贝，断开引用
+        const clone = JSON.parse(JSON.stringify(item))
+
+        // 2. 清空「退货」相关字段，避免误继承
+        clone.returnQuantity = ''
+        clone.returnWeight = ''
+        clone.returnWarehouse = ''
+        clone.warehouseType = ''
+        clone.freightUnitPrice = ''
+
+        // 3. 计算初始退货重量（虽然quantity为空，但保持逻辑一致性）
+        this.calculateReturnWeight(clone)
+
+        // 4. 加入已选列表
+        this.returnData.push(clone)
+      })
+
+      // 5. 提示用户
+      this.$message.success(`成功添加 ${newItems.length} 条数据到退货明细`)
+      
+      // 6. 可选：清空选择，避免重复添加
+      this.$refs.settleTable && this.$refs.settleTable.clearSelection()
     }
   }
 }
