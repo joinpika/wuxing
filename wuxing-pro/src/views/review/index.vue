@@ -3,12 +3,14 @@
         <el-card class="box-card">
             <div slot="header" class="clearfix">
                 <span>审核记录</span>
-                <div style="float: right;"
-                    v-if="Object.keys(itemData).length !== 0 || (flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId)">
-                    <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
-                        @click="onReview('approve')">通过</el-button>
-                    <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
-                        @click="onReview('reject')">拒绝</el-button>
+                <div v-if="isFinish">
+                    <div style="float: right;"
+                        v-if="Object.keys(itemData).length !== 0 || (flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId)">
+                        <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
+                            @click="onReview('approve')">通过</el-button>
+                        <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
+                            @click="onReview('reject')">拒绝</el-button>
+                    </div>
                 </div>
             </div>
             <div class="form-function" v-if="flowRecordList.length > 0">
@@ -71,7 +73,7 @@
 <script>
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from "@/api/flowable/finished";
-import { passTask, rejectTask } from '@/api/bus/index.js'
+import { passTask, rejectTask, processVariables } from '@/api/bus/index.js'
 export default {
     data() {
         return {
@@ -84,6 +86,7 @@ export default {
             },
             uiUtil,
             userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
+            isFinish: false,
         }
     },
     created() {
@@ -110,9 +113,25 @@ export default {
                 console.log(res, '=====rex')
                 if (res.code == 200) {
                     this.flowRecordList = res.data.flowList || [];
+                    if (this.flowRecordList.length > 0) {
+                        this.onFinishTask(this.flowRecordList[0].taskId)
+                    }
                 }
             }).catch((res) => {
                 this.$message.error(res.msg)
+            })
+        },
+        // 查询当前数据是否审核完结
+        onFinishTask(taskId) {
+            processVariables(taskId).then(res => {
+                console.log(res, '=====res8888')
+                if (res.code === 200) {
+                    if (!res.data.PROCESSRESULT) {
+                        this.isFinish = true;    // 数据审核完结
+                    }
+                } else {
+                    this.$message.error(res.msg);
+                }
             })
         },
         onReview(type) {

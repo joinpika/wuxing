@@ -4,15 +4,15 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="客户编码：" prop="customerCode">
               <!-- :disabled="isType === 'edit'" -->
-              <el-input v-model="formData.customerCode" disabled placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.customerCode" disabled placeholder="请输入" style="width:100%"  />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="客户名称：" prop="customerName">
-              <el-input v-model="formData.customerName" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.customerName" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -31,26 +31,26 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="发票抬头：" prop="invoiceTitle">
-              <el-input v-model="formData.invoiceTitle" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.invoiceTitle" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="税号：" prop="taxNumber">
-              <el-input v-model="formData.taxNumber" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.taxNumber" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="开户行：" prop="openingBank">
-              <el-input v-model="formData.openingBank" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.openingBank" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="开户账号：" prop="bankAccount">
-              <el-input v-model="formData.bankAccount" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.bankAccount" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -62,45 +62,45 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="开户地址：" prop="bankAddress">
-              <el-input v-model="formData.bankAddress" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.bankAddress" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="账期：" prop="accountPeriod">
-              <el-input v-model="formData.accountPeriod" placeholder="请输入" type="number" class="form-input">
+              <el-input v-model="formData.accountPeriod" placeholder="请输入" type="number" style="width:100%">
                 <template slot="append">天</template>
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="垫资额度：" prop="financingLimit">
-              <el-input v-model="formData.financingLimit" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.financingLimit" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="开票备注：" prop="invoiceNotes">
-              <el-input v-model="formData.invoiceNotes" placeholder="请输入" class="form-input" />
+              <el-input v-model="formData.invoiceNotes" placeholder="请输入" style="width:100%"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <div class="form-font">客户计息规则</div>
             <el-form-item label="利率规则：" prop="interestRuleType">
-              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" class="form-input">
+              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" style="width:100%">
                 <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <div class="form-font">业务员计息规则</div>
             <el-form-item label="计息：" prop="empInterestRuleType">
               <el-select v-model="formData.empInterestRuleType" filterable clearable placeholder="请选择"
-                class="form-input">
+                style="width:100%">
                 <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
@@ -108,20 +108,20 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="利率：" prop="interestRate">
               <!-- disabled -->
-              <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isType === 'edit'"
-                class="form-input">
+              <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isType === 'edit'" 
+                style="width:100%">
                 <template slot="append">%</template>
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="11">
             <el-form-item label="每日扣费：" prop="empInterestRate">
               <!-- disabled -->
               <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isType === 'edit'"
-                class="form-input">
+                style="width:100%">
                 <template slot="append">元</template>
               </el-input>
             </el-form-item>
