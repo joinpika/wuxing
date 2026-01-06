@@ -516,22 +516,30 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="订单变更记录" name="six">
-          <div>
-            <el-card v-for="(group, index) in updataDetails" :key="index" style="margin-bottom: 20px;">
-              <div>{{ group.createTime }}</div>
-              <div>{{ group.createByName }}</div>
-              <div v-if="group.deleteList.length > 0">
-                <div style="margin-bottom: 8px;">删除产品：</div>
-                <div v-for="(item, index) in group.deleteList" :key="index" class="color-li" style="margin-bottom: 5px;">{{ item.productType }}，{{ item.steelMill }}，{{ item.specification }}，件数{{ item.quantity }}，重量{{ item.weight }}</div>
-              </div>
-              <!-- <br><br> -->
-              <div v-if="group.updateList.length > 0">
-                <!-- 修改产品： -->
-                <div style="margin-top: 10px; margin-bottom: 8px;">修改产品：</div>
-                <span v-for="(item, index) in group.updateList" :key="index" class="color-li" style="margin-bottom: 5px;">{{ item.productTypeOld }}，{{ item.steelMillOld }}，{{ item.specificationOld }}，件数{{ item.quantityOld }}，重量{{ item.weightOld }},改为{{ item.productTypeNew }}，{{ item.steelMillNew }}，{{ item.specificationNew }}，件数{{ item.quantityNew }}，重量{{ item.weightNew }}</span>
-              </div>
-            </el-card>
-          </div>
+          <el-timeline>
+            <el-timeline-item v-for="(group, index) in updataDetails" :key="index" style="margin-bottom: 20px;" :timestamp="group.createTime" placement="top">
+              <div style="margin-bottom: 8px;">{{ group.createByName }}</div>
+              <el-card>
+                <div>
+                  <div v-if="group.deleteList.length > 0" class="flex">
+                    <div class="flex-label">删除产品：</div>
+                    <div class="flex-value">
+                      <div v-for="(item, index) in group.deleteList" :key="index" class="color-li" style="margin-bottom: 5px;">{{ item.productType }}，{{ item.steelMill }}，{{ item.specification }}，件数{{ item.quantity }}，重量{{ item.weight }}</div>
+                    </div>
+                  </div>
+                  <!-- <br><br> -->
+                  <div>
+                    <!-- 修改产品： -->
+                    <div v-if="group.updateList.length > 0" class="flex">
+                      <div class="flex-label">修改产品：</div>
+                      <div class="flex-value">
+                        <div v-for="(item, index) in group.updateList" :key="index" class="color-li" style="margin-bottom: 5px;">{{ item.productTypeOld }}，{{ item.steelMillOld }}，{{ item.specificationOld }}，件数{{ item.quantityOld }}，重量{{ item.weightOld }},改为{{ item.productTypeNew }}，{{ item.steelMillNew }}，{{ item.specificationNew }}，件数{{ item.quantityNew }}，重量{{ item.weightNew }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div></el-card>
+            </el-timeline-item>
+          </el-timeline>
         </el-tab-pane>
         <el-tab-pane label="客户滞纳金" name="seven">
           <div class="bars">
@@ -1473,7 +1481,7 @@ export default {
     },
     getReview(id) {
       purchaseAudit({}, id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
           this.getList()
         }
@@ -1776,6 +1784,18 @@ export default {
 <style scoped>
 ::v-deep .el-tabs__nav-wrap::after {
   height: 1px;
+}
+.flex{
+  display: flex;
+  gap:4px;
+}
+.flex-label {
+  font-weight: 600;
+  /* width: 100px; */
+}
+.flex-value{
+  display: flex;
+  flex-direction: column;
 }
 .mb-10 {
   margin-bottom: 10px;
