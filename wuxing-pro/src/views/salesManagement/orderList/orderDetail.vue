@@ -1539,6 +1539,7 @@ export default {
       return listBusSalesOrderContract(this.searchFormContract).then(res => {
         if (res.code === 200) {
           if (res.rows.length > 0) {
+            console.log('res.rows', res.rows)
             this.contractList = res.rows
             this.contractTop = res.rows[0]
             this.totalContract = res.total
