@@ -183,7 +183,7 @@
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" />
-            <el-table-column prop="id" width="200" label="id" align="center" />
+            <!-- <el-table-column prop="id" width="200" label="id" align="center" /> -->
             <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column prop="productType" label="品种" align="center" />
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />

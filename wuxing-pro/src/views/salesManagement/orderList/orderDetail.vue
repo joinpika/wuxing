@@ -517,9 +517,19 @@
         </el-tab-pane>
         <el-tab-pane label="订单变更记录" name="six">
           <div>
-            <el-card>
-              删除产品：<span class="color-li">螺纹，马钢，11*17，件数10，重量100</span><br><br>
-              修改产品：<span class="color-li">螺纹，马钢，11*17，件数10，重量100，改为螺纹，马钢，17*11，件数5，重量100</span>
+            <el-card v-for="(group, index) in updataDetails" :key="index" style="margin-bottom: 20px;">
+              <div>{{ group.createTime }}</div>
+              <div>{{ group.createByName }}</div>
+              <div v-if="group.deleteList.length > 0">
+                <div style="margin-bottom: 8px;">删除产品：</div>
+                <div v-for="(item, index) in group.deleteList" :key="index" class="color-li" style="margin-bottom: 5px;">{{ item.productType }}，{{ item.steelMill }}，{{ item.specification }}，件数{{ item.quantity }}，重量{{ item.weight }}</div>
+              </div>
+              <!-- <br><br> -->
+              <div v-if="group.updateList.length > 0">
+                <!-- 修改产品： -->
+                <div style="margin-top: 10px; margin-bottom: 8px;">修改产品：</div>
+                <span v-for="(item, index) in group.updateList" :key="index" class="color-li" style="margin-bottom: 5px;">{{ item.productTypeOld }}，{{ item.steelMillOld }}，{{ item.specificationOld }}，件数{{ item.quantityOld }}，重量{{ item.weightOld }},改为{{ item.productTypeNew }}，{{ item.steelMillNew }}，{{ item.specificationNew }}，件数{{ item.quantityNew }}，重量{{ item.weightNew }}</span>
+              </div>
             </el-card>
           </div>
         </el-tab-pane>
@@ -954,7 +964,9 @@ export default {
       projectDialogVisible: false,
       projectDialogFirstVisible: false,
       templateList: [],
-      specialList: []
+      specialList: [],
+      updataDetails: [],
+      deleteDetails: []
     }
   },
 
@@ -1294,8 +1306,68 @@ export default {
     // 获取订单变更记录
     getOrderChange(params) {
       listSalesOrderItemHistory(params).then(res => {
+        console.log('res订单变更记录', res)
         if (res.code === 200) {
           this.itemHistory = res.rows
+          console.log('first', this.itemHistory)
+          // 修改该产品
+
+          // 按照 createTime 分组
+          const groupedByTime = {}
+
+          this.itemHistory.forEach(item => {
+            const createTime = item.createTime
+
+            // 如果这个时间还没有组，创建一个新的组
+            if (!groupedByTime[createTime] && item.opType !== '新增产品') {
+              groupedByTime[createTime] = {
+                createTime: createTime,
+                createByName: item.createByName,
+                updateList: [],
+                deleteList: []
+              }
+            }
+            if (item.opType === '修改产品') {
+              const oldData = JSON.parse(item.oldData)
+              const updateData = JSON.parse(item.updateData) || []
+              const updateList = {
+                productTypeOld: oldData.productType || '', // 品种
+                productTypeNew: updateData.productType || '',
+                steelMillOld: oldData.steelMill || '', // 钢厂
+                steelMillNew: updateData.steelMill || '',
+                specificationOld: oldData.specification || '', // 规格
+                specificationNew: updateData.specification || '',
+                quantityOld: oldData.quantity || '', // 件数
+                quantityNew: updateData.quantity || '',
+                weightOld: oldData.weight || '', // 重量
+                weightNew: updateData.weight || ''
+              }
+              groupedByTime[createTime].updateList.push(updateList)
+            } else if ((item.opType === '删除产品')) {
+              const oldData = JSON.parse(item.oldData)
+              const deleteList = {
+                productType: oldData.productType || '', // 品种
+                steelMill: oldData.steelMill || '', // 钢厂
+                specification: oldData.specification || '', // 规格
+                quantity: oldData.quantity || '', // 件数
+                weight: oldData.weight || '' // 重量
+              }
+              groupedByTime[createTime].deleteList.push(deleteList)
+            }
+          })
+
+          // 转换为数组并排序（按时间倒序，最新的在前面）
+          this.updataDetails = Object.values(groupedByTime).sort((a, b) => {
+            return new Date(b.createTime) - new Date(a.createTime)
+          })
+          console.log('this.updataDetails', this.updataDetails)
+          // this.updataDetails = {
+          //   updataList: result,
+          //   deleteList: resultDelet
+          // }
+          // this.deleteDetails = resultDelet
+          // console.log('this.updataDetails', this.updataDetails)
+          // console.log('this.deleteDetails', this.deleteDetails)
         }
       })
     },
