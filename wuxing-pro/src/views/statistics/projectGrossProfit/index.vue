@@ -67,7 +67,7 @@
         <el-table-column align="center" prop="settleQuantity" label="结算数量" width="130" />
         <el-table-column align="center" prop="settleUnitPrice" label="结算单价" />
         <el-table-column align="center" prop="settleAmount" label="结算总金额" width="130" />
-        <el-table-column align="center" prop="purchaseCost" label="采购成本" />
+        <el-table-column align="center" prop="outboundAmount" label="采购成本" />
         <el-table-column align="center" prop="logisticsFee" label="物流运费合计" width="130" />
         <el-table-column align="center" prop="commissionTotal" label="佣金费用" width="130" />
         <el-table-column align="center" prop="designFeeTotal" label="设计费" />
