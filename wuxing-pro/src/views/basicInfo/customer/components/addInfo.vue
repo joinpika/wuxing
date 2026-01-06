@@ -4,15 +4,15 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
         <el-row>
-          <el-col :span="11">
+          <el-col :span="12">
             <el-form-item label="客户编码：" prop="customerCode">
               <!-- :disabled="isType === 'edit'" -->
-              <el-input v-model="formData.customerCode" disabled placeholder="请输入" style="width:100%"  />
+              <el-input v-model="formData.customerCode" disabled placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
-          <el-col :span="11">
+          <el-col :span="12">
             <el-form-item label="客户名称：" prop="customerName">
-              <el-input v-model="formData.customerName" placeholder="请输入" style="width:100%" />
+              <el-input v-model="formData.customerName" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -90,7 +90,7 @@
         <el-row>
           <el-col :span="11">
             <div class="form-font">客户计息规则</div>
-            <el-form-item label="利率规则：" prop="interestRuleType">
+            <el-form-item label="计息规则：" prop="interestRuleType">
               <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" style="width:100%">
                 <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
@@ -98,9 +98,9 @@
           </el-col>
           <el-col :span="11">
             <div class="form-font">业务员计息规则</div>
-            <el-form-item label="计息：" prop="empInterestRuleType">
+            <el-form-item label="计息规则：" prop="empInterestRuleType">
               <el-select v-model="formData.empInterestRuleType" filterable clearable placeholder="请选择"
-                style="width:100%">
+                class="form-input">
                 <el-option v-for="item in optionsSalesperson" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
@@ -109,20 +109,28 @@
         </el-row>
         <el-row>
           <el-col :span="11">
-            <el-form-item label="利率：" prop="interestRate">
+            <el-form-item :label="formData.interestRuleType !== 4 ? '利率：' : '每日扣费：'" prop="interestRate">
               <!-- disabled -->
-              <el-input v-model="formData.interestRate" placeholder="请输入" :disabled="isType === 'edit'" 
-                style="width:100%">
+              <el-input v-if="formData.interestRuleType !== 4" v-model="formData.interestRate" placeholder="请输入" 
+                class="form-input">
                 <template slot="append">%</template>
+              </el-input>
+              <el-input v-else v-model="formData.interestRate" placeholder="请输入" 
+                class="form-input">
+                <template slot="append">元/天</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="11">
-            <el-form-item label="每日扣费：" prop="empInterestRate">
+            <el-form-item :label="formData.empInterestRuleType === 1 ? '利率：' : '每日扣费：'" prop="empInterestRate">
               <!-- disabled -->
-              <el-input v-model="formData.empInterestRate" placeholder="请输入" :disabled="isType === 'edit'"
-                style="width:100%">
-                <template slot="append">元</template>
+               <el-input v-if="formData.empInterestRuleType === 1" v-model="formData.empInterestRate" placeholder="请输入" 
+                 class="form-input">
+                <template slot="append">%</template>
+              </el-input>
+              <el-input v-else v-model="formData.empInterestRate" placeholder="请输入" 
+                class="form-input">
+                <template slot="append">元/天</template>
               </el-input>
             </el-form-item>
           </el-col>
