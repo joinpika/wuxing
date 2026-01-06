@@ -677,6 +677,22 @@ export default {
         return
       }
       console.log(this.selectingList, '======选中的未发货明细')
+      
+      // 检查选中数据的钢厂和仓库是否一致
+      const firstItem = this.selectingList[0]
+      const isConsistent = this.selectingList.every(item => 
+        item.steelMillId === firstItem.steelMillId && 
+        item.warehouseId === firstItem.warehouseId
+      )
+
+      if (!isConsistent) {
+        this.$message({
+          type: 'warning',
+          message: '一次不能加入不同的钢厂、仓库！'
+        })
+        return
+      }
+
       if (!this.searchForm.logisticsCompany) {
         this.$message({
           type: 'warning',
