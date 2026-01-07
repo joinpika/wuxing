@@ -222,7 +222,7 @@
             <!-- 销售单价（可编辑） -->
             <el-table-column label="销售单价/元" width="120" align="center">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.totalPriceChange" @input="calcCostTotal(scope.row)" type="number" placeholder="请输入销售单价" />
+                <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" @input="calcCostTotal(scope.row)" />
               </template>
             </el-table-column>
             <el-table-column prop="amount" label="总价/元" width="170" align="center">
@@ -605,6 +605,7 @@
 
 <script>
 // import { v4 as uuidv4 } from 'uuid'
+import { listSalesMarkup } from '@/api/bus/salesMarkup.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
@@ -857,7 +858,7 @@ export default {
       row.purchaseCostAmount = Number((w * pu).toFixed(2))
       row.freightTotalAmount = Number((w * freightPrice).toFixed(2)) // 写回字段
       row.xscklr = Number((w * xsckj).toFixed(2)) // 销售参考利润
-      //毛利=	销售总价-库存成本总价-运费总金额-销售参考利润
+      // 毛利=	销售总价-库存成本总价-运费总金额-销售参考利润
       row.ml = Number((row.amount - row.costTotalAmount - row.freightTotalAmount).toFixed(2))
     },
     onChange($event) {
@@ -1207,11 +1208,12 @@ export default {
     },
     // 获取收获区域
     getRegion() {
-      listReceiveRegion().then(response => {
+      listSalesMarkup().then(response => {
+      // listReceiveRegion().then(response => {
         this.areaPlace = response.data.map(item => {
           return {
-            label: item,
-            value: item
+            label: item.deliveryProvince,
+            value: item.deliveryProvince
           }
         })
       })
@@ -1710,7 +1712,7 @@ export default {
             'freightPrice': res.data.freightPrice,
             'purchaseCostPrice': res.data.purchaseCostPrice
           }
-          //计算销售参考利润单价= 销售单价-采购成本单价-物流结算运价单价
+          // 计算销售参考利润单价= 销售单价-采购成本单价-物流结算运价单价
           datas.xsckj = Number((datas.totalPriceChange - datas.purchaseCostPrice - datas.freightPrice).toFixed(2))
           return datas
         }
