@@ -517,11 +517,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/customerLedger/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `客户台账_${new Date().getTime()}.xlsx`
       )
     }
   }

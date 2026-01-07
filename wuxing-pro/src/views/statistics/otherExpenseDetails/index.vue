@@ -160,11 +160,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/otherExpenseDetails/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `其他费用统计_${new Date().getTime()}.xlsx`
       )
     },
     /** 获取项目名称选项 */

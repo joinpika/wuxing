@@ -188,11 +188,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/designFee/project/details/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `设计费统计下钻_${new Date().getTime()}.xlsx`
       )
     }
   }

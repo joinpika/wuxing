@@ -165,11 +165,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        ' /statistics/commissionStats/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `佣金_${new Date().getTime()}.xlsx`
       )
     },
     /** 获取项目名称选项 */

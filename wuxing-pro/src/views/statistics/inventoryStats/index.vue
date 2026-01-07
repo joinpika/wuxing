@@ -217,9 +217,9 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('system/post/export', {
+      this.download('statistics/inventoryStats/export', {
         ...this.queryParams
-      }, `post_${new Date().getTime()}.xlsx`)
+      }, `收发存统计_${new Date().getTime()}.xlsx`)
     },
 
     /** 获取产品选项 */

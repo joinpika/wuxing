@@ -310,11 +310,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/settlementDetails/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `客户结算开票明细_${new Date().getTime()}.xlsx`
       )
     },
     /** 获取本方公司选项 */

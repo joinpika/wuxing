@@ -224,7 +224,7 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'statistics/projectGrossProfit/export',
+        'statistics/inventory/project/profit/export',
         {
           ...this.queryParams
         },

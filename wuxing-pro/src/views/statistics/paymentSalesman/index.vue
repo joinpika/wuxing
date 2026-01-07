@@ -158,11 +158,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/paymentSalesman/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `业务员滞纳金_${new Date().getTime()}.xlsx`
       )
     },
 
