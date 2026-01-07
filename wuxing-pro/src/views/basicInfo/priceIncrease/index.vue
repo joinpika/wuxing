@@ -70,14 +70,6 @@
           </template>
         </el-table-column>
         <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
-        <el-table-column prop="isOneTicket" label="是否一票制" align="center" width="140" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
-            <!-- 是否一票制（0-否 1-是 2已修改） -->
-            <span v-if="scope.row.isOneTicket === 0">否</span>
-            <span v-else-if="scope.row.isOneTicket === 1">是</span>
-             <span v-else-yif="scope.row.isOneTicket === 2">已修改</span>
-          </template>
-        </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="140"
           :show-overflow-tooltip="true">
           <template slot-scope="scope">
@@ -108,6 +100,14 @@
               <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
           </template> -->
+        </el-table-column>
+        <el-table-column prop="isOneTicket" label="是否一票制" align="center" width="140" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <!-- 是否一票制（0-否 1-是 2已修改） -->
+            <span v-if="scope.row.isOneTicket === 0">否</span>
+            <span v-else-if="scope.row.isOneTicket === 1">是</span>
+             <span v-else-if="scope.row.isOneTicket === 2">已修改</span>
+          </template>
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
