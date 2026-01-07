@@ -14,7 +14,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：">
-          <el-input v-model="searchForm.deliveryAddress" class="form-input" placeholder="请输入" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.deliveryAddress" class="form-input" placeholder="请输入"
+            @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" filterable clearable class="form-input" placeholder="请选择">
@@ -31,27 +32,11 @@
     </div>
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button
-        type="primary"
-        class="form-btn"
-        mini
-        plain
-        icon="el-icon-download"
-        style="margin-right: 18px;"
-        @click="handleExport"
-      >导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-button type="primary" class="form-btn" mini plain icon="el-icon-download" style="margin-right: 18px;"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
@@ -69,30 +54,32 @@
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.deliveryAddress }}</span>
             <el-select v-else v-model="scope.row.deliveryAddress" placeholder="请选择" filterable clearable>
-              <el-option
-                v-for="dict in dict.type.bus_receive_region"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
+              <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170" :show-overflow-tooltip="true">
+        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170"
+          :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
-              <el-option
-                v-for="dict in dict.type.bus_reference_region_mill"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
+              <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
             </el-select>
           </template>
         </el-table-column>
         <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="140" :show-overflow-tooltip="true">
+        <el-table-column prop="isOneTicket" label="是否一票制" align="center" width="140" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <!-- 是否一票制（0-否 1-是 2已修改） -->
+            <span v-if="scope.row.isOneTicket === 0">否</span>
+            <span v-else-if="scope.row.isOneTicket === 1">是</span>
+             <span v-else-yif="scope.row.isOneTicket === 2">已修改</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="140"
+          :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span>{{ scope.row.dailyFourEPrice }}</span>
             <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span> -->
@@ -106,7 +93,8 @@
             <el-input v-else v-model="scope.row.salesMarkupAmount" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" width="140" :show-overflow-tooltip="true">
+        <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" width="140"
+          :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
             <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
@@ -132,13 +120,8 @@
           </template>
         </el-table-column>
       </el-table>
-      <pagination
-        v-show="total > 0"
-        :total="total"
-        :page.sync="searchForm.pageNum"
-        :limit.sync="searchForm.pageSize"
-        @pagination="getList"
-      />
+      <pagination v-show="total > 0" :total="total" :page.sync="searchForm.pageNum" :limit.sync="searchForm.pageSize"
+        @pagination="getList" />
       <!-- <div class="pagination-wrapper">
         <el-pagination
           background
@@ -155,15 +138,8 @@
     </div>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime()+'.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -314,13 +290,13 @@ export default {
 
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -329,7 +305,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -365,13 +341,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -403,7 +379,7 @@ export default {
     },
     handleSubmit(row) {
       const params = {
-        isOneTicket:2,
+        isOneTicket: 2,
         id: row.id,
         customerCode: row.customerCode,
         customerName: row.customerName,
