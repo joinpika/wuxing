@@ -17,6 +17,15 @@ export function getSalesMarkup(id) {
   })
 }
 
+
+// 获取收获区域查询条件
+export function getSalesMarkupReceiveRegionList() {
+  return request({
+    url: '/bus/salesMarkup/receiveRegionList',
+    method: 'get'
+  })
+}
+
 // 新增销售加价
 export function addSalesMarkup(data) {
   return request({

@@ -17,6 +17,16 @@ export function getLogisticsFreightRule(id) {
   })
 }
 
+// 查询物流运费规则详细
+export function getFullAddressList() {
+  return request({
+    url: '/bus/logisticsFreightRule/destinationFullAddress/list',
+    method: 'get'
+  })
+}
+
+
+
 // 新增物流运费规则
 export function addLogisticsFreightRule(data) {
   return request({

@@ -51,22 +51,10 @@
           <el-date-picker v-model="searchForm.invoiceDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择"
             class="form-input" />
         </el-form-item>
-        <el-form-item label="收货区域：" prop="settlementRoute">
+        <el-form-item label="运费结算路线：" prop="settlementRoute">
           <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input">
-            <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
-          </el-select>
-          <!-- <el-cascader
-            ref="cascader"
-            v-model="areaData"
-            class="form-input"
-            :options="options"
-            filterable
-            :props="{ multiple: false, checkStrictly: true }"
-            :show-all-levels="true"
-            placeholder="请选择省市区"
-            @change="handleChange($event)"
-          /> -->
+            <el-option v-for="item in settleFullAddressList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select> 
         </el-form-item>
         <el-form-item label="选择担保人：">
           <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input" clearable filterable>
@@ -78,13 +66,14 @@
             class="form-input" />
         </el-form-item>
         <el-form-item label="发货省份：">
-          <!-- <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable>
-            <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select> -->
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" clearable filterable class="form-input">
-            <el-option v-for="dict in dict.type.bus_ship_province" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
+          <el-select v-model="searchForm.deliveryProvince" placeholder="请选择" clearable filterable class="form-input">
+            <el-option v-for="item in deliveryProvinceList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
+        </el-form-item>
+                <el-form-item label="收货区域：">
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable>
+            <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select> 
         </el-form-item>
         <el-form-item label="发货要求：">
           <el-input v-model="searchForm.deliveryRequirements" type="textarea" :rows="2" placeholder="请输入"
@@ -492,14 +481,14 @@
 
 <script>
 // import { v4 as uuidv4 } from 'uuid'
-import { listSalesMarkup } from '@/api/bus/salesMarkup.js'
+import { listSalesMarkup ,getSalesMarkupReceiveRegionList} from '@/api/bus/salesMarkup.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
+import { listLogistics ,getFullAddressList} from '@/api/bus/logisticsFreightRule.js'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
@@ -684,6 +673,9 @@ export default {
       chooseCompanyName: '',
       totalSteel: 0,
       steelWareHouseList: [],
+      deliveryProvinceList:[],
+      receiveRegionList: [],
+      settleFullAddressList:[],
       areaPlace: [],
       // 查询参数
       queryParamsSteel: {
@@ -724,7 +716,9 @@ export default {
     // this.getlistProductType()
     this.getList()
     this.getSteelList()
-    this.getRegion()
+    this.getDeliveryProvince()
+    this.getReceiveRegionList()
+    this.getSettleFullAddressList()
   },
   mounted() {
     // console.log('this.addedItems :>> ', this.addedItems)
@@ -1093,14 +1087,34 @@ export default {
 
       return true
     },
-    // 获取收获区域
-    getRegion() {
-      listSalesMarkup().then(response => {
-        // listReceiveRegion().then(response => {
-        this.areaPlace = response.data.map(item => {
+    // 获取省份
+    getDeliveryProvince() {
+        listReceiveRegion().then(response => {
+        this.deliveryProvinceList = response.data.map(item => {
           return {
-            label: item.deliveryProvince,
-            value: item.deliveryProvince
+            label: item,
+            value: item
+          }
+        })})
+    },
+    // 获取收获区域
+    getReceiveRegionList() {
+      getSalesMarkupReceiveRegionList().then(response => {
+        this.receiveRegionList = response.data.map(item => {
+          return {
+            label: item,
+            value: item
+          }
+        })
+      })
+    },
+    // 获取结算地址
+    getSettleFullAddressList() {
+      getFullAddressList().then(response => {
+        this.settleFullAddressList = response.data.map(item => {
+          return {
+            label: item,
+            value: item
           }
         })
       })
@@ -1488,6 +1502,7 @@ export default {
           'material': row.material, // 材质
           'specification': row.specification, // 规格
           'receiveRegion': this.searchForm.receiveRegion, // 收货区域
+          'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
           'steelMillId': row.steelMillId, // 钢厂id
           'warehouseId': row.warehouseId, // 仓库id
           'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
