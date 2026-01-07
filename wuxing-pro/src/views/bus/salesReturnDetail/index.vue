@@ -150,6 +150,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            style="color: red;"
             @click="handleDelete(scope.row)"
             v-hasPermi="['bus:salesReturnDetail:remove']"
           >删除</el-button>

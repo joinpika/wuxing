@@ -378,42 +378,6 @@ export default {
       guarantorOptions: [], // 担保人选项
       tableData: [],
       // ======
-      productList: [
-        {
-          id: 1,
-          type: '螺纹',
-          stockMaterial: '马钢HRB400E/C',
-          contractMaterial: '马钢HRB400E/B',
-          spec: 'φ22',
-          length: 9,
-          steelMill: '马钢',
-          warehouse: '总仓',
-          pieceWeight: 2.1,
-          pieceCount: 1,
-          weight: 6300,
-          shippedWeight: 0,
-          remainingWeight: 6300,
-          settleWeight: 0,
-          settleAmount: 6300
-        },
-        {
-          id: 2,
-          type: '螺纹',
-          stockMaterial: '马钢HRB400E/C',
-          contractMaterial: '马钢HRB400E/B',
-          spec: 'φ22',
-          length: 9,
-          steelMill: '马钢',
-          warehouse: '总仓',
-          pieceWeight: 1.76,
-          pieceCount: 2,
-          weight: 1760,
-          shippedWeight: 0,
-          remainingWeight: 820,
-          settleWeight: '合计',
-          settleAmount: '合计'
-        }
-      ],
       id: null,
       headerInfo: null,
       projectDialogVisible: false

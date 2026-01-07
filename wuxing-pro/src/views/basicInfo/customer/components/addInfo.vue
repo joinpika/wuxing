@@ -78,12 +78,14 @@
         <el-row>
           <el-col :span="11">
             <el-form-item label="垫资额度：" prop="financingLimit">
-              <el-input v-model="formData.financingLimit" placeholder="请输入" style="width:100%" />
+              <el-input v-model="formData.financingLimit" placeholder="请输入" style="width:100%">
+                <template slot="append">万</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="11">
             <el-form-item label="开票备注：" prop="invoiceNotes">
-              <el-input v-model="formData.invoiceNotes" placeholder="请输入" style="width:100%"/>
+              <el-input v-model="formData.invoiceNotes" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -91,8 +93,8 @@
           <el-col :span="11">
             <div class="form-font">客户计息规则</div>
             <el-form-item label="计息规则：" prop="interestRuleType">
-              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" 
-                style="width:100%" @change="handleInterestRuleChange">
+              <el-select v-model="formData.interestRuleType" filterable clearable placeholder="请选择" style="width:100%"
+                @change="handleInterestRuleChange">
                 <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -116,22 +118,20 @@
                 style="width:100%">
                 <template slot="append">%</template>
               </el-input>
-              <el-input v-else v-model="formData.interestRate" placeholder="请输入"
-                style="width:100%">
-                <template slot="append">元/天</template>
+              <el-input v-else v-model="formData.interestRate" placeholder="请输入" style="width:100%">
+                <template slot="append">元/吨/天</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="11">
             <el-form-item :label="formData.empInterestRuleType === 1 ? '利率：' : '每日扣费：'" prop="empInterestRate">
               <!-- disabled -->
-               <el-input v-if="formData.empInterestRuleType === 1" v-model="formData.empInterestRate" placeholder="请输入"
-                 style="width:100%">
+              <el-input v-if="formData.empInterestRuleType === 1" v-model="formData.empInterestRate" placeholder="请输入"
+                style="width:100%">
                 <template slot="append">%</template>
               </el-input>
-              <el-input v-else v-model="formData.empInterestRate" placeholder="请输入"
-                 style="width:100%">
-                <template slot="append">元/天</template>
+              <el-input v-else v-model="formData.empInterestRate" placeholder="请输入" style="width:100%">
+                <template slot="append">元/吨/天</template>
               </el-input>
             </el-form-item>
           </el-col>
@@ -171,7 +171,7 @@
           </el-table-column>
           <el-table-column label="操作" width="100" fixed="right">
             <template slot-scope="scope">
-              <el-button size="mini" type="text" @click="handleDeleteForm(scope.row)">删除</el-button>
+              <el-button size="mini" type="text" style="color: red;" @click="handleDeleteForm(scope.row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -227,41 +227,41 @@ export default {
       isType: false,
       dialogTitle: '',
       formRules: {
-        customerCode: [
-          { required: true, message: '请输入客户编码', trigger: 'blur' }
-        ],
+        // customerCode: [
+        //   { required: true, message: '请输入客户编码', trigger: 'blur' }
+        // ],
         customerName: [
           { required: true, message: '请输入客户名称', trigger: 'blur' }
         ],
         clientPhone: [
-          { required: true, message: '请输入委托代表联系方式', trigger: 'blur' },
+          { required: false, message: '请输入委托代表联系方式', trigger: 'blur' },
           { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
         ],
         lineNumber: [
-          { required: true, message: '请输入行号', trigger: 'blur' },
+          { required: false, message: '请输入行号', trigger: 'blur' },
           { pattern: /^\d+$/, message: '行号必须为数字', trigger: 'blur' }
         ],
-        detailedAddress: [
-          { required: true, message: '请输入详细地址', trigger: 'blur' }
-        ],
-        invoiceTitle: [
-          { required: true, message: '请输入发票抬头', trigger: 'blur' }
-        ],
-        taxNumber: [
-          { required: true, message: '请输入纳税人识别号', trigger: 'blur' }
-        ],
-        openingBank: [
-          { required: true, message: '请输入开户行', trigger: 'blur' }
-        ],
-        bankAccount: [
-          { required: true, message: '请输入银行账号', trigger: 'blur' }
-        ],
-        accountPeriod: [
-          { required: true, message: '请输入账户周期', trigger: 'change' }
-        ],
+        // detailedAddress: [
+        //   { required: true, message: '请输入详细地址', trigger: 'blur' }
+        // ],
+        // invoiceTitle: [
+        //   { required: true, message: '请输入发票抬头', trigger: 'blur' }
+        // ],
+        // taxNumber: [
+        //   { required: true, message: '请输入纳税人识别号', trigger: 'blur' }
+        // ],
+        // openingBank: [
+        //   { required: true, message: '请输入开户行', trigger: 'blur' }
+        // ],
+        // bankAccount: [
+        //   { required: true, message: '请输入银行账号', trigger: 'blur' }
+        // ],
+        // accountPeriod: [
+        //   { required: true, message: '请输入账户周期', trigger: 'change' }
+        // ],
         financingLimit: [
-          { required: true, message: '请输入垫资额度', trigger: 'blur' },
-          { pattern: /^\d+(\.\d{1,2})?$/, message: '请输入正确的金额(最多两位小数)', trigger: 'blur' }
+          { required: false, message: '请输入垫资额度', trigger: 'blur' },
+          { pattern: /^-?\d+\.\d{1}$/, message: '请输入正确的金额(必须保留一位小数)', trigger: 'blur' }
         ]
         // interestRuleType: [
         //   { required: true, message: '请选择利率规则', trigger: 'change' }

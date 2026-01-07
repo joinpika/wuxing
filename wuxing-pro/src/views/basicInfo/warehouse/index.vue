@@ -81,7 +81,7 @@
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -206,10 +206,10 @@ export default {
           { required: true, message: '请输入种类', trigger: 'blur' }
         ],
         contactPerson: [
-          { required: true, message: '请选择联系人', trigger: 'change' }
+          { required: false, message: '请选择联系人', trigger: 'change' }
         ],
         contactPhone: [
-          { required: true, message: '请输入电话', trigger: 'blur' },
+          { required: false, message: '请输入电话', trigger: 'blur' },
           { pattern: /^1[3456789]\d{9}$/, message: '请输入正确的电话', trigger: 'blur' }
         ]
       },

@@ -179,6 +179,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            style="color: red;"
             @click="handleDelete(scope.row)"
             v-hasPermi="['bus:shippingTemplate:remove']"
           >删除</el-button>

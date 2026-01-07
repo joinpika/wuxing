@@ -112,7 +112,7 @@
         <el-table-column label="操作" width="250" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -138,13 +138,13 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="24">
+          <!-- <el-col :span="24">
             <el-form-item label="钢厂" prop="steelMillId">
               <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择" style="width: 100%">
                 <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
-          </el-col>
+          </el-col> -->
 
           <el-col :span="24">
             <el-form-item label="仓库" prop="warehouseId">
@@ -186,7 +186,7 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button @click="handleClose">取消</el-button>
         <el-button type="primary" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>

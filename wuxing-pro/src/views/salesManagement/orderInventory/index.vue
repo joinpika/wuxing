@@ -10,11 +10,11 @@
         label-width="120px"
         class="demo-form-inline"
       >
-        <el-form-item label="流水号：" required>
+        <el-form-item label="流水号：" >
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
           <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
         </el-form-item>
-        <el-form-item prop="ownCompanyId" label="本方公司：" required>
+        <el-form-item prop="ownCompanyId" label="本方公司：" >
           <el-select
             v-model="searchForm.ownCompanyId"
             placeholder="请选择"
@@ -40,7 +40,7 @@
             <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="客户名称：" required prop="customerId">
+        <el-form-item label="客户名称："  prop="customerId">
           <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable @change="onCustomerChange">
             <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -56,12 +56,12 @@
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
-        <el-form-item label="开单人：" required prop="invoicePerson">
+        <el-form-item label="开单人："  prop="invoicePerson">
           <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="开单人日期：" required prop="invoiceDate">
+        <el-form-item label="开单人日期："  prop="invoiceDate">
           <el-date-picker
             v-model="searchForm.invoiceDate"
             type="date"
@@ -70,8 +70,10 @@
             class="form-input"
           />
         </el-form-item>
-        <el-form-item label="运费结算路线：" required prop="settlementRoute">
-          <!-- <el-form-item label="运费结算路线：" required prop="areaData"> -->
+        <el-form-item label="收货区域："  prop="settlementRoute">
+          <!-- <el-select v-model="searchForm.settlementRoute" placeholder="请选择" class="form-input" clearable filterable>
+            <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select> -->
           <el-cascader
             ref="cascader"
             v-model="areaData"
@@ -98,7 +100,7 @@
             class="form-input"
           />
         </el-form-item>
-        <el-form-item label="收货区域：">
+        <el-form-item label="发货省份：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -115,18 +117,18 @@
         <el-form-item label="订单备注：">
           <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
-        <el-form-item label="是否框架合同：" required prop="isFrameContract">
+        <el-form-item label="是否框架合同：" prop="isFrameContract">
           <el-radio-group v-model="searchForm.isFrameContract" @change="onFrameContractChange">
             <el-radio label="1">是</el-radio>
             <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同：" required prop="contractId">
+        <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同："  prop="contractId">
           <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="是否需要开票：" required prop="isInvoice">
+        <el-form-item label="是否需要开票："  prop="isInvoice">
           <el-radio-group v-model="searchForm.isInvoice">
             <el-radio label="1">是</el-radio>
             <el-radio label="0">否</el-radio>
@@ -278,7 +280,7 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+                <el-button size="small" style="color: red;" type="text" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -704,10 +706,7 @@ export default {
       departmentOptions: [],
       customerNameOptions: [],
       invoicePersonOptions: [],
-      settlementRouteOptions: [
-        { value: 1, label: '路线1' },
-        { value: 2, label: '路线2' }
-      ],
+      settlementRouteOptions: [],
       guarantorOptions: [
         { value: 1, label: '担保人1' },
         { value: 2, label: '担保人2' }
@@ -1579,10 +1578,17 @@ export default {
       }
 
       // 先检查级联选择器是否有值
-      if (!this.areaData || this.areaData.length === 0) {
+      // if (!this.areaData || this.areaData.length === 0) {
+      //   this.$message.error('请选择运费结算路线')
+      //   return
+      // }
+
+      if (!this.searchForm.settlementRoute) {
         this.$message.error('请选择运费结算路线')
         return
       }
+
+      
 
       const toAdd = [] // 满足条件的项
       const failedItems = [] // 不满足条件的项

@@ -136,6 +136,7 @@
                   size="mini"
                   type="text"
                   icon="el-icon-delete"
+                  style="color: red;"
                   @click="handleDeleteDetail(scope.$index)"
                 >删除</el-button>
               </template>

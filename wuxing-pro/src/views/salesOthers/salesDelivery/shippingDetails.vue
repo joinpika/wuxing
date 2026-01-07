@@ -150,7 +150,7 @@
         <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
         <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
-            <el-button type="text" icon="el-icon-delete" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button type="text" style="color: red;" icon="el-icon-delete" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

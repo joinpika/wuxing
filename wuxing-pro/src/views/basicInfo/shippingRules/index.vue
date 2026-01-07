@@ -122,7 +122,7 @@
             <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item> -->
-        <el-form-item label="收货区域：">
+        <el-form-item label="收货区域：" prop="settlementRoute">
           <el-cascader
             :key="cascaderKey"
             ref="cascader"
@@ -228,7 +228,8 @@ export default {
       ],
       formRules: {
         logisticsCompanyId: [{ required: true, message: '请选择物流公司', trigger: 'change' }],
-        steelMillId: [{ required: true, message: '请选择钢厂', trigger: 'change' }],
+        // steelMillId: [{ required: true, message: '请选择钢厂', trigger: 'change' }],
+        settlementRoute: [{ required: true, message: '请选择收货区域', trigger: 'change' }],
         receiveRegion: [{ required: true, message: '请选择收货区域', trigger: 'change' }],
         shippingFee: [{ required: true, message: '请输入运费价格', trigger: 'blur' }]
       },

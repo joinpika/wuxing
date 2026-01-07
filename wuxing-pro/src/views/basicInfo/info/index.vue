@@ -79,7 +79,7 @@
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -226,7 +226,7 @@ export default {
         ],
         pieceWeight: [
           { required: true, message: '请输入件重', trigger: 'blur' },
-          { pattern: /^\d+(\.\d{1,2})?$/, message: '件重最多保留两位小数', trigger: 'blur' }
+          { pattern: /^-?\d+\.\d{3}$/, message: '件重必须保留三位小数', trigger: 'blur' }
         ]
       },
       currentProduct: null,

@@ -37,7 +37,7 @@
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleEdit('edit', scope.row)">编辑</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

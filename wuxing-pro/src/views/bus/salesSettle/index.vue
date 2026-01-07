@@ -352,6 +352,7 @@
           <el-button
             size="mini"
             type="text"
+            style="color: red;"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['bus:salesSettle:remove']"

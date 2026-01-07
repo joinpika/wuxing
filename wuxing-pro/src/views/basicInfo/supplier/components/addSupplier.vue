@@ -18,13 +18,13 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <!-- <el-row>
           <el-col :span="24">
             <el-form-item label="详细地址：" prop="detailedAddress">
               <el-input v-model="formData.detailedAddress" placeholder="请输入" />
             </el-form-item>
           </el-col>
-        </el-row>
+        </el-row> -->
         <el-row>
           <el-col :span="12">
             <el-form-item label="联系人：" prop="contactPerson">
@@ -43,18 +43,18 @@
               <el-input v-model="formData.bankName" placeholder="请输入" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="账户名称：" prop="accountName">
               <el-input v-model="formData.accountName" placeholder="请输入" />
             </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="对公账户：" prop="publicAccount">
               <el-input v-model="formData.publicAccount" placeholder="请输入" />
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="12">
             <el-form-item label="开户地址：" prop="bankAddress">
               <el-input v-model="formData.bankAddress" placeholder="请输入" />
@@ -96,29 +96,29 @@ export default {
         supplierName: [
           { required: true, message: '请输入供应商名称', trigger: 'blur' }
         ],
-        detailedAddress: [
-          { required: true, message: '请输入详细地址', trigger: 'blur' }
-        ],
-        contactPerson: [
-          { required: true, message: '请输入联系人', trigger: 'blur' }
-        ],
+        // detailedAddress: [
+        //   { required: true, message: '请输入详细地址', trigger: 'blur' }
+        // ],
+        // contactPerson: [
+        //   { required: true, message: '请输入联系人', trigger: 'blur' }
+        // ],
         contactPhone: [
-          { required: true, message: '请输入联系电话', trigger: 'blur' },
+          { required: false, message: '请输入联系电话', trigger: 'blur' },
           { pattern: /^1[3456789]\d{9}$/, message: '请输入正确的联系电话', trigger: 'blur' }
         ],
-        bankName: [
-          { required: true, message: '请输入开户行', trigger: 'blur' }
-        ],
-        accountName: [
-          { required: true, message: '请输入账户名称', trigger: 'blur' }
-        ],
+        // bankName: [
+        //   { required: true, message: '请输入开户行', trigger: 'blur' }
+        // ],
+        // accountName: [
+        //   { required: true, message: '请输入账户名称', trigger: 'blur' }
+        // ],
         publicAccount: [
-          { required: true, message: '请输入对公账户', trigger: 'blur' },
+          { required: false, message: '请输入对公账户', trigger: 'blur' },
           { pattern: /^[0-9]+$/, message: '对公账户只能输入数字', trigger: 'blur' }
         ],
-        bankAddress: [
-          { required: true, message: '请输入开户地址', trigger: 'blur' }
-        ]
+        // bankAddress: [
+        //   { required: true, message: '请输入开户地址', trigger: 'blur' }
+        // ]
       }
     }
   },

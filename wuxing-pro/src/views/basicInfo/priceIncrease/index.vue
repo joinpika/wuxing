@@ -65,7 +65,7 @@
         <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
         <el-table-column prop="customerName" label="客户" align="center" width="180" />
         <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="deliveryAddress" label="收货地址" align="center" width="170" :show-overflow-tooltip="true" />
+        <el-table-column prop="deliveryAddress" label="收货区域" align="center" width="170" :show-overflow-tooltip="true" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
@@ -90,27 +90,27 @@
         </el-table-column>
         <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-            <span>{{ scope.row.salesShippingFee }}</span>
-            <!-- <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
-            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" /> -->
+            <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
+            <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+            <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="steelMillId" label="钢厂" align="center" width="140" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
+        <el-table-column prop="steelMillName" label="钢厂" align="center" width="140" :show-overflow-tooltip="true">
+          <!-- <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
             <el-select v-else v-model="scope.row.steelMillId" filterable clearable placeholder="请选择钢厂" size="small">
               <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
-          </template>
+          </template> -->
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="280" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
+            <el-button size="small" style="color:red" type="text" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -394,7 +394,7 @@ export default {
         dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
         salesShippingFee: row.salesShippingFee ? Number(row.salesShippingFee) : null,
         steelMillId: row.steelMillId,
-        customerId: row.customerId
+        customerId: row.customerId,
       }
       updateSalesMarkup(params).then(res => {
         if (res.code === 200) {

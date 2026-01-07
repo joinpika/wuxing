@@ -58,6 +58,12 @@
         <el-table-column prop="steelMillName" label="供应商" align="center" width="140" />
         <el-table-column prop="material" label="材质" align="center" width="140" />
         <el-table-column prop="specification" label="规格" align="center" />
+        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.totalMarkup }}</span>
+            <el-input v-else v-model="scope.row.totalMarkup" placeholder="请输入" />
+          </template>
+        </el-table-column>
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
@@ -72,18 +78,19 @@
             <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" /> -->
           </template>
         </el-table-column>
-        <el-table-column prop="discountRate" label="下浮" align="center">
-          <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.discountRate }}</span>
-            <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" />
-          </template>
-        </el-table-column>
         <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.purchaseMarkupAmount }}</span>
             <el-input v-else v-model="scope.row.purchaseMarkupAmount" placeholder="请输入" />
           </template>
         </el-table-column>
+        <el-table-column prop="discountRate" label="下浮" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.discountRate }}</span>
+            <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" />
+          </template>
+        </el-table-column>
+      
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
@@ -132,12 +139,7 @@
             <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120">
-          <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.totalMarkup }}</span>
-            <el-input v-else v-model="scope.row.totalMarkup" placeholder="请输入" />
-          </template>
-        </el-table-column>
+     
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="300" fixed="right" align="center">
@@ -154,8 +156,8 @@
               type="text"
               @click="handleCancel(scope.row)"
             >取消</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

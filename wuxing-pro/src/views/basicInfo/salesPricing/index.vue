@@ -4,13 +4,18 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="材质：">
-          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input" clearable>
+          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
             <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input" clearable>
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+         <el-form-item label="参考区域+钢厂：">
+          <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input">
+            <el-option v-for="item in optionsSteelMillArea" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -46,7 +51,7 @@
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="material" label="材质" align="center" width="120" />
-        <el-table-column prop="receiveRegion" label="收货区域" align="center" width="120" />
+        <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120" />
         <el-table-column prop="specification" label="规格" width="150" align="center" />
         <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
@@ -90,8 +95,8 @@
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
-            <el-button size="small" type="text" @click="handleDelete(scope.row)">删除</el-button>
             <el-button size="small" type="text" @click="handleHistoryPrice(scope.row)">历史价格</el-button>
+            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

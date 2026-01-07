@@ -238,6 +238,7 @@
             size="mini"
             type="text"
             icon="el-icon-delete"
+            style="color: red;"
             @click="handleDelete(scope.row)"
           >删除</el-button>
         </template>

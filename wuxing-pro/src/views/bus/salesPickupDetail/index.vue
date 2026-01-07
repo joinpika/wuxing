@@ -185,6 +185,7 @@
           <el-button
             size="mini"
             type="text"
+            style="color: red;"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['bus:salesPickupDetail:remove']"
@@ -317,6 +318,10 @@ export default {
         specification: [
           { required: true, message: "规格不能为空", trigger: "blur" }
         ],
+        pieceWeight: [
+          { required: false, message: '请输入件重', trigger: 'blur' },
+          { pattern: /^-?\d+\.\d{3}$/, message: '件重必须保留三位小数', trigger: 'blur' }
+        ]
       }
     };
   },
