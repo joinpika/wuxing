@@ -403,6 +403,7 @@ export default {
     },
     handleSubmit(row) {
       const params = {
+        isOneTicket:2,
         id: row.id,
         customerCode: row.customerCode,
         customerName: row.customerName,
