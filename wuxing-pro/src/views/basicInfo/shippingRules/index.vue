@@ -123,7 +123,15 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="收货区域：" prop="settlementRoute">
-          <el-cascader
+          <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable>
+            <el-option
+              v-for="dict in dict.type.bus_receive_region"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+          <!-- <el-cascader
             :key="cascaderKey"
             ref="cascader"
             v-model="areaData"
@@ -135,7 +143,7 @@
             :show-all-levels="true"
             placeholder="请选择省市区"
             @change="handleChange($event)"
-          />
+          /> -->
         </el-form-item>
         <el-form-item label="运费价格：" prop="shippingFee">
           <el-input v-model="formData.shippingFee" class="dialog-width" placeholder="请输入" />
@@ -174,6 +182,7 @@ export default {
   components: {
     VueJsonExcel
   },
+  dicts: ['bus_receive_region'],
   data() {
     return {
       options: regionData,
@@ -486,7 +495,7 @@ export default {
     },
     // 新增客户
     handleAdd() {
-      this.dialogTitle = '新增客户'
+      this.dialogTitle = '新增物流发货运费规则'
       this.$refs.formRef && this.$refs.formRef.resetFields()
       this.formData = {
         settlementRoute: '', // 运费结算路线
@@ -509,19 +518,21 @@ export default {
     handleEdit(row) {
       console.log('row :>> ', row)
       this.dialogTitle = '编辑客户'
-      this.formData = { ...row }
+      this.formData = { ...row,
+        settlementRoute: row.receiveRegion
+      }
       this.currentProduct = row
       this.dialogVisible = true
 
       // 关键：清空 → 重建 → 赋值
-      this.areaData = []
-      this.cascaderKey += 1 // 强制重建
-      this.$nextTick(() => {
-        const codes = this.pathToCodes(row.receiveRegion)
-        this.areaData = codes
-        console.log('【验证】路径:', row.receiveRegion, '反解 codes:', codes)
-        console.log('【验证】级联显示文字:', this.$refs.cascader?.inputValue)
-      })
+      // this.areaData = []
+      // this.cascaderKey += 1 // 强制重建
+      // this.$nextTick(() => {
+      //   const codes = this.pathToCodes(row.receiveRegion)
+      //   this.areaData = codes
+      //   console.log('【验证】路径:', row.receiveRegion, '反解 codes:', codes)
+      //   console.log('【验证】级联显示文字:', this.$refs.cascader?.inputValue)
+      // })
     },
     handlePreview(row) {
       this.$message.info('预览功能待实现')
@@ -548,7 +559,7 @@ export default {
     },
     // 标记功能
     handleExport() {
-       this.download('bus/busSalesShippingFeeRule/export', {
+      this.download('bus/busSalesShippingFeeRule/export', {
         ...this.searchForm
       }, `销售发货运费规则_${new Date().getTime()}.xlsx`)
     },

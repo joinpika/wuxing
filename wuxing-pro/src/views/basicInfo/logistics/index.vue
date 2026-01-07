@@ -82,7 +82,7 @@
         </el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
- 
+
     </div>
 
     <!-- 产品信息表格 -->
@@ -155,8 +155,16 @@
           </el-col>
 
           <el-col :span="24">
-            <el-form-item label="运费结算路线：" prop="settlementRoute">
-              <el-cascader
+            <el-form-item label="运费结算路线：" prop="settlementRoute" style="width: 100%">
+              <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable>
+                <el-option
+                  v-for="dict in dict.type.bus_receive_region"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+              <!-- <el-cascader
                 :key="cascaderKey"
                 ref="cascader"
                 v-model="areaData"
@@ -168,7 +176,7 @@
                 :show-all-levels="true"
                 placeholder="请选择省市区"
                 @change="handleChange($event)"
-              />
+              /> -->
             </el-form-item>
           </el-col>
 
@@ -218,6 +226,7 @@ export default {
   components: {
     VueJsonExcel
   },
+  dicts: ['bus_receive_region'],
   data() {
     return {
       areaData: [], // 地区数据
@@ -300,7 +309,7 @@ export default {
         '仓库名称': 'warehouseName',
         '结算运费地址（目的地）': 'destinationFullAddress',
         '结算运费单价（元/吨）': 'freightUnitPrice',
-        '备注': 'remarks', 
+        '备注': 'remarks',
         '导入结果': 'importMsg'
       },
       // 省、市、区 文字 → code 的映射
@@ -567,7 +576,9 @@ export default {
     // 编辑模板
     handleEdit(row) {
       this.dialogTitle = '编辑模板'
-      this.formData = { ...row }
+      this.formData = { ...row,
+        settlementRoute: row.destinationFullAddress
+      }
       this.currentProduct = row
       this.dialogVisible = true
 
@@ -641,7 +652,7 @@ export default {
         // logisticsCompanyId: data.data,
         logisticsCompany: this.formData.logisticsCompany,
         destinationFullAddress: this.formData.settlementRoute,
-        steelMillId: this.formData.steelMillId,
+        // steelMillId: this.formData.steelMillId,
         warehouseId: this.formData.warehouseId,
         // destinationFullAddress: this.formData.destinationFullAddress,
         // destinationDistrict: this.formData.destinationDistrict,

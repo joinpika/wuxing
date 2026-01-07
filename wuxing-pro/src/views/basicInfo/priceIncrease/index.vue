@@ -65,12 +65,30 @@
         <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
         <el-table-column prop="customerName" label="客户" align="center" width="180" />
         <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="deliveryAddress" label="收货区域" align="center" width="170" :show-overflow-tooltip="true" />
+        <el-table-column prop="deliveryAddress" label="收货区域" align="center" width="170" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.deliveryAddress }}</span>
+            <el-select v-else v-model="scope.row.deliveryAddress" placeholder="请选择" filterable clearable>
+              <el-option
+                v-for="dict in dict.type.bus_receive_region"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </template>
+        </el-table-column>
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-            <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+            <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
+              <el-option
+                v-for="dict in dict.type.bus_reference_region_mill"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </template>
         </el-table-column>
         <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
@@ -164,6 +182,7 @@ export default {
   components: {
     VueJsonExcel
   },
+  dicts: ['bus_receive_region', 'bus_reference_region_mill'],
   data() {
     return {
       labelWidth: '120px',
@@ -394,7 +413,7 @@ export default {
         dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null,
         salesShippingFee: row.salesShippingFee ? Number(row.salesShippingFee) : null,
         steelMillId: row.steelMillId,
-        customerId: row.customerId,
+        customerId: row.customerId
       }
       updateSalesMarkup(params).then(res => {
         if (res.code === 200) {

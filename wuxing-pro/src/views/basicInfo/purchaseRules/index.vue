@@ -49,7 +49,7 @@
           导入
         </el-button>
       </el-upload>
-      <el-button type="warning" icon="el-icon-download" plain mini  @click="handleImportTemplate">导入模板</el-button>
+      <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -66,9 +66,15 @@
         </el-table-column>
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
           <template slot-scope="scope">
-            <!-- <span>{{ scope.row.referenceRegionMill }}</span> -->
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-input v-else v-model="scope.row.referenceRegionMill" placeholder="请输入" />
+            <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
+              <el-option
+                v-for="dict in dict.type.bus_reference_region_mill"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </template>
         </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
@@ -90,7 +96,7 @@
             <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" />
           </template>
         </el-table-column>
-      
+
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
@@ -139,7 +145,7 @@
             <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" />
           </template>
         </el-table-column>
-     
+
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="300" fixed="right" align="center">
@@ -223,10 +229,11 @@ import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 
 export default {
-   components: {
+  name: 'ProductBasicInfo',
+  components: {
     VueJsonExcel
   },
-  name: 'ProductBasicInfo',
+  dicts: ['bus_receive_region', 'bus_reference_region_mill'],
   data() {
     return {
       specificationOptions: [],
