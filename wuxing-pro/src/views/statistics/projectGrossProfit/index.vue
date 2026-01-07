@@ -224,11 +224,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/projectGrossProfit/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `项目毛利表_${new Date().getTime()}.xlsx`
       )
     },
     /** 获取客户选项 */

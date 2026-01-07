@@ -156,7 +156,7 @@ export default {
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `供应商付款收票统计_${new Date().getTime()}.xlsx`
       )
     }
   }

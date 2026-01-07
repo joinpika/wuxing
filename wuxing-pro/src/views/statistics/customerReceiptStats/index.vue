@@ -208,11 +208,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'system/post/export',
+        'statistics/customerReceiptStats/export',
         {
           ...this.queryParams
         },
-        `post_${new Date().getTime()}.xlsx`
+        `客户收款开票统计_${new Date().getTime()}.xlsx`
       )
     },
     /** 获取本方公司选项 */
