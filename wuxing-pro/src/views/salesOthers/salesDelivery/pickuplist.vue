@@ -150,7 +150,7 @@
         </el-table-column>
         <el-table-column prop="pickQuantity" label="提单件数" align="center">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.pickQuantity" size="small" />
+            <el-input v-model.number="scope.row.pickQuantity"  size="small" @input="onPickQuantityInput(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="件重吨/件" prop="pieceWeight" align="center">
@@ -158,11 +158,11 @@
             {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>
         </el-table-column>
-        <!-- <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center">
+        <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center">
           <template slot-scope="scope">
-            {{ Number(scope.row.pickQuantity * scope.row.pieceWeight).toFixed(3) }}
+             <el-input v-model.number="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
           </template>
-        </el-table-column> -->
+        </el-table-column>
       </el-table>
     </el-card>
     <div class="form-submit">
@@ -234,6 +234,44 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    onPickQuantityInput(row) {
+      const q = Number(row.pickQuantity) || 0
+      const pw = Number(row.pieceWeight) || 0
+      let weight = Number((q * pw).toFixed(3))
+      const un = Number(row.deliveryWeight) - Number(row.pickedWeight)
+      const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
+      if (weight > maxWeight){
+         weight = maxWeight
+         //提示用户输入的重量超过了未提货重量
+         this.$message({
+          message: '输入的件数错误，超过未提货重量！',
+          type: 'warning'
+        })
+      }
+      if (weight < 0) weight = 0
+      row.pickupWeight = weight
+    },
+    onPickupWeightInput(row) {
+      console.log(row, '======row')
+      let weight = Number(row.pickupWeight) || 0
+      const un = Number(row.deliveryWeight) - Number(row.pickedWeight)
+      console.log(un, '======un')
+      console.log(weight, '======weight')
+     
+      const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
+       console.log(maxWeight, '======maxWeight')
+       console.log(weight > maxWeight)
+      if (weight > maxWeight) {
+        weight = maxWeight
+        this.$message({
+          message: '输入的重量错误，超过未提货重量！',
+          type: 'warning'
+        })
+      }
+      if (weight < 0) weight = 0
+      row.pickupWeight = Number(weight.toFixed(3))
+      console.log(row.pickupWeight, '======row.pickupWeight')
+    },
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
@@ -342,8 +380,8 @@ export default {
         carInfo: '',
         productsData: this.selectingList.map(item => ({
           ...item,
-          unPickupWeight: item.deliveryWeight - item.pickedWeight,
-          pickupWeight: Number((item.pickQuantity * item.pieceWeight) || 0).toFixed(3)
+          unPickupWeight: item.deliveryWeight - item.pickedWeight - item.pickupWeight,
+          
           // productType: item.productType,
           // material: item.material,
           // contractMaterial: item.contractMaterial,
