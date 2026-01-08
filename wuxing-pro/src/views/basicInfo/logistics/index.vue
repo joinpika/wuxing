@@ -89,11 +89,11 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="logisticsCompany" label="物流公司" align="center" />
-        <el-table-column prop="steelMillId" label="钢厂" align="center">
+        <!-- <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
             {{ getSteelMillLabel(scope.row.steelMillId) }}
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column prop="warehouseId" label="仓库" align="center">
           <template slot-scope="scope">
             {{ getWareHouseLabel(scope.row.warehouseId) }}
@@ -155,8 +155,8 @@
           </el-col>
 
           <el-col :span="24">
-            <el-form-item label="运费结算路线：" prop="settlementRoute" style="width: 100%">
-              <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable>
+            <el-form-item label="运费结算路线：" prop="settlementRoute">
+              <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable style="width: 100%">
                 <el-option
                   v-for="dict in dict.type.bus_receive_region"
                   :key="dict.value"
