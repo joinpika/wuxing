@@ -235,7 +235,7 @@ export default {
     // 获取发货单模板
     getTemplateQuery(id) {
       // listShippingTemplate().then(res => {
-      listShippingTemplate({ category: 1 }).then(res => {
+      listShippingTemplate({ category: 1,exclusiveSupplier:0 }).then(res => {
         console.log('发货单模板res', res)
         if (res.code === 200) {
           const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
