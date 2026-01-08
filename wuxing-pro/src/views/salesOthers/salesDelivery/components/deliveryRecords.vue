@@ -18,16 +18,16 @@
         <el-table-column prop="receiverAddress" align="center" label="地址" width="170" />
         <el-table-column prop="receiverContact" align="center" label="联系人" width="150" />
         <el-table-column prop="receiverPhone" align="center" label="联系电话" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="pickupQuantity" align="center" label="提货件数" width="100" />
-        <el-table-column prop="pickupWeight" align="center" label="提货重量/T" width="100" />
+        <el-table-column prop="pickupQuantity" align="center" label="提货件数" />
+        <el-table-column prop="pickupWeight" align="center" label="提货重量/T" />
         <el-table-column prop="pickupDate" align="center" label="提货时间" width="180" />
         <el-table-column prop="estimatedArrivalDate" align="center" label="预计到货时间" width="180" />
-        <el-table-column prop="createByName" align="center" label="提货人" width="120" />
+        <el-table-column prop="createByName" align="center" label="提货人" />
         <el-table-column align="center" fixed="right" label="操作" width="200">
           <template slot-scope="scope">
             <el-button type="text" size="mini" @click="handleEdit('edit', scope.row)">编辑</el-button>
             <el-button type="text" size="mini" @click="handleCheck(scope.row)">查看</el-button>
-            <el-button type="text" size="mini">预览</el-button>
+            <el-button type="text" size="mini" @click="handlePrint(scope.row)">预览</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -49,10 +49,48 @@
         <el-button class="btn-back" @click="handleBack">返回</el-button>
       </div>
     </div>
+
+    <!-- 生成合同对话框 -->
+    <el-dialog title="打印提货单" :visible.sync="visible" width="800px">
+      <!-- 基础合同模板 -->
+      <div class="section">
+        <div class="section-title">提货单模板</div>
+        <div class="picAll">
+          <div
+            v-for="item in templateList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">下载</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="visible = false">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 <script>
-import { listSalesPickup } from '@/api/bus/salesPickup.js'
+import { listSalesPickup, generatePickupPDF, generatePickup } from '@/api/bus/salesPickup.js'
+import { listShippingTemplate } from '@/api/bus/salesDelivery'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+
 export default {
   props: {
     id: {
@@ -71,6 +109,8 @@ export default {
   data() {
     return {
       tableData: [],
+      templateList: [],
+      visible: false,
       searchForm: {
         pageNum: 1,
         pageSize: 10
@@ -83,6 +123,48 @@ export default {
     console.log(this.id, '========ppppppplllllllllllid')
   },
   methods: {
+    // 预览
+    handlePreview(row) {
+      console.log('=====预览=====', row)
+      generatePickupPDF(row.id, row.orderId).then(res => {
+        console.log('res2========预览==', res)
+        if (res.code === 200) {
+          const url = res.msg
+          // 使用kkfileview预览文件
+          previewFileWithKKFileView(url)
+        }
+      })
+    },
+    // 使用
+    handleUse(row) {
+      console.log('使用', row)
+      generatePickup(row.id, row.orderId).then(res => {
+        console.log('res2========使用==', res)
+        if (res.code === 200) {
+          const url = res.msg
+          window.open(url, '_blank')
+        }
+      })
+    },
+    // 获取提货单模板
+    getTemplateQuery(id) {
+      // listShippingTemplate().then(res => {
+      listShippingTemplate({ category: 2 }).then(res => {
+        console.log('发货单模板res', res)
+        if (res.code === 200) {
+          const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
+          this.templateList = list
+          // this.templateList = list.filter(item => item.category === 1)
+          // this.specialList = list.filter(item => item.templateType === 2)
+        }
+      })
+    },
+    // 打开生成合同弹框
+    handlePrint(row) {
+      // this.getTemplateQuery(row.customerId, row.id)
+      this.getTemplateQuery(row.id)
+      this.visible = true
+    },
     handleSizeChange(val) {
       this.searchForm.pageSize = val
       this.getThList()
@@ -134,5 +216,70 @@ export default {
 .form-con {
     position: relative;
     min-height: 80vh;
+}
+.picAll {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 20px;
+  justify-content: space-between;
+  margin: 20px 15px 0 15px;
+}
+
+.tem-pic {
+  /* width: 128px;
+  height: 163px; */
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* margin-bottom: 10px; */
+  /* border-radius: 4px; */
+}
+
+.tem-item {
+  width: 120px;
+  /* 固定宽度，不放大不缩小 */
+  text-align: center;
+  overflow: hidden;
+}
+
+.img-box {
+  position: relative;
+  width: 120px;
+  aspect-ratio: 120 / 139;
+  /* 固定宽度，不放大不缩小 */
+  margin: 0 auto;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  /* 上下左右 0，铺满容器 */
+  background: rgba(0, 0, 0, .45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 让两个按钮同宽，看起来绝对居中 */
+.mask .el-button {
+  width: 60px;
+  /* 统一宽度，可按需调 */
+  margin: 0;
+  /* 去掉按钮默认外边距 */
+}
+
+.title {
+  margin-top: 8px;
+  /* 与图片留点间距 */
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

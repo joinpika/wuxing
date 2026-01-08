@@ -4,12 +4,20 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="120px">
         <el-form-item label="销售单号：">
-          <el-input v-model="searchForm.salesOrderNo" class="form-input" placeholder="请输入"
-            @keyup.enter.native="getList" />
+          <el-input
+            v-model="searchForm.salesOrderNo"
+            class="form-input"
+            placeholder="请输入"
+            @keyup.enter.native="getList"
+          />
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" class="form-input" placeholder="请输入"
-            @keyup.enter.native="getList" />
+          <el-input
+            v-model="searchForm.customerName"
+            class="form-input"
+            placeholder="请输入"
+            @keyup.enter.native="getList"
+          />
         </el-form-item>
         <el-form-item label="本方单位：">
           <el-select v-model="searchForm.ourCompany" placeholder="请选择" class="form-input" clearable filterable>
@@ -17,16 +25,36 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select v-model="searchForm.projectName" placeholder="请输入查询" class="form-input" clearable filterable
-            :remote="true" :remote-method="remoteMethod" :loading="loading">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
-              style="width:300px" />
+          <el-select
+            v-model="searchForm.projectName"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+          >
+            <el-option
+              v-for="item in projectOptions"
+              :key="item.id"
+              :label="item.projectName"
+              :value="item.id"
+              style="width:300px"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="发货日期：">
           <!-- :default-time="['00:00:00', '23:59:59']" -->
-          <el-date-picker v-model="deliveryDate" type="daterange" value-format="yyyy-MM-dd" range-separator="-"
-            start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
+          <el-date-picker
+            v-model="deliveryDate"
+            type="daterange"
+            value-format="yyyy-MM-dd"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            class="form-input"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
@@ -58,24 +86,95 @@
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
             <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button type="text">打印</el-button>
+            <el-button type="text" @click="handlePrint(scope.row)">打印</el-button>
             <el-button type="text">订单详情</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="mt-10">
-        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size="searchForm.pageSize" :current-page="searchForm.pageNum" :page-sizes="[5, 10, 20, 50]"
-          style="margin-top: 20px; text-align: right;" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size="searchForm.pageSize"
+          :current-page="searchForm.pageNum"
+          :page-sizes="[5, 10, 20, 50]"
+          style="margin-top: 20px; text-align: right;"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
+
+    <!-- 生成合同对话框 -->
+    <el-dialog title="打印发货单" :visible.sync="visible" width="800px">
+      <!-- 基础合同模板 -->
+      <div class="section">
+        <div class="section-title">发货单模板</div>
+        <div class="picAll">
+          <div
+            v-for="item in templateList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
+            <!-- 图片盒子（纯图+罩层） -->
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <!-- 半透明罩 -->
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">下载</el-button>
+                </div>
+              </transition>
+            </div>
+            <!-- 文字独立放在盒子下方 -->
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 特定合同模板 -->
+      <!-- <div class="section">
+        <div class="section-title">特定合同模板</div>
+        <div class="picAll">
+          <div
+            v-for="item in specialList"
+            :key="item.id"
+            class="tem-item"
+            @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false"
+          >
+            <div class="img-box">
+              <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
+              <transition name="fade">
+                <div v-if="item.hover" class="mask">
+                  <el-button size="mini" @click="handlePreview(item)">预览</el-button>
+                  <el-button type="primary" size="mini" @click="handleUse(item)">使用</el-button>
+                </div>
+              </transition>
+            </div>
+            <div class="title">{{ item.templateName }}</div>
+
+          </div>
+        </div>
+      </div> -->
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="visible = false">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 <script>
-import { listSalesDelivery } from '@/api/bus/salesDelivery'
+import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingTemplate } from '@/api/bus/salesDelivery'
 import { listOurCompanyAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+
 export default {
   data() {
     return {
@@ -87,6 +186,7 @@ export default {
         pageSize: 10,
         pageNum: 1
       },
+      templateList: [],
       deliveryDate: [],
       loading: false,
       total: 0,
@@ -97,6 +197,7 @@ export default {
       orderSerialNo: this.$route.query.orderSerialNo || '',
       projectId: this.$route.query.projectId || null,
       customerId: this.$route.query.customerId || null,
+      visible: false
       // salesOrderId: this.$route.query.salesOrderId || null,
     }
   },
@@ -108,6 +209,48 @@ export default {
     this.getList()
   },
   methods: {
+    // 预览
+    handlePreview(row) {
+      console.log('=====预览=====', row)
+      generateDeliveryPDF(row.id, row.orderId).then(res => {
+        console.log('res2========预览==', res)
+        if (res.code === 200) {
+          const url = res.msg
+          // 使用kkfileview预览文件
+          previewFileWithKKFileView(url)
+        }
+      })
+    },
+    // 使用
+    handleUse(row) {
+      console.log('使用', row)
+      generateDelivery(row.id, row.orderId).then(res => {
+        console.log('res2========使用==', res)
+        if (res.code === 200) {
+          const url = res.msg
+          window.open(url, '_blank')
+        }
+      })
+    },
+    // 获取发货单模板
+    getTemplateQuery(id) {
+      // listShippingTemplate().then(res => {
+      listShippingTemplate({ category: 1 }).then(res => {
+        console.log('发货单模板res', res)
+        if (res.code === 200) {
+          const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
+          this.templateList = list
+          // this.templateList = list.filter(item => item.category === 1)
+          // this.specialList = list.filter(item => item.templateType === 2)
+        }
+      })
+    },
+    // 打开生成合同弹框
+    handlePrint(row) {
+      // this.getTemplateQuery(row.customerId, row.id)
+      this.getTemplateQuery(row.id)
+      this.visible = true
+    },
     getCompanyList() {
       listOurCompanyAll().then(res => {
         console.log(res, '========所有本方公司')
@@ -191,6 +334,7 @@ export default {
           this.projectOptions = []
         }
       }).catch(error => {
+        console.log('error', error)
         this.projectOptions = []
       }).finally(() => {
         this.loading = false
@@ -210,7 +354,7 @@ export default {
           query: {
             orderSerialNo: this.orderSerialNo,
             customerId: this.customerId,
-            projectId: this.projectId,
+            projectId: this.projectId
             // salesOrderId: this.salesOrderId
             // ourCompany: this.searchForm.ourCompany,
             // deliveryDate: this.searchForm.deliveryDate,
@@ -218,7 +362,7 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesOthers/shippingDetails',
+          path: '/salesOthers/shippingDetails'
         })
       }
     },
@@ -238,5 +382,70 @@ export default {
 <style scoped>
 .form-input {
   width: 220px;
+}
+.picAll {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
+  gap: 20px;
+  justify-content: space-between;
+  margin: 20px 15px 0 15px;
+}
+
+.tem-pic {
+  /* width: 128px;
+  height: 163px; */
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* margin-bottom: 10px; */
+  /* border-radius: 4px; */
+}
+
+.tem-item {
+  width: 120px;
+  /* 固定宽度，不放大不缩小 */
+  text-align: center;
+  overflow: hidden;
+}
+
+.img-box {
+  position: relative;
+  width: 120px;
+  aspect-ratio: 120 / 139;
+  /* 固定宽度，不放大不缩小 */
+  margin: 0 auto;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  /* 上下左右 0，铺满容器 */
+  background: rgba(0, 0, 0, .45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 让两个按钮同宽，看起来绝对居中 */
+.mask .el-button {
+  width: 60px;
+  /* 统一宽度，可按需调 */
+  margin: 0;
+  /* 去掉按钮默认外边距 */
+}
+
+.title {
+  margin-top: 8px;
+  /* 与图片留点间距 */
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>
