@@ -69,9 +69,9 @@
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
             <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
-            <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/>
-            <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/>
+            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="150" :show-overflow-tooltip="true"/>
+            <!-- <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/> -->
+            <!-- <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/> -->
             <el-table-column prop="pickQuantity" label="提单件数" align="center" />
             <el-table-column prop="pickupWeight" label="提单重量" align="center" />
             <el-table-column prop="pieceWeight" label="件重吨/件" align="center" />
@@ -128,6 +128,7 @@
         <el-button type="primary" icon="el-icon-plus" @click="addVehicle">加入提货</el-button>
       </div>
       <el-table
+        ref="unloadedTable"
         style="margin-bottom:100px"
         :data="unloadedProducts"
         :header-cell-style="{ background: '#f5f7fa' }"
@@ -141,26 +142,26 @@
         <el-table-column prop="length" label="米数" align="center" />
         <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
-        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" />
-        <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center">
+        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="130" :show-overflow-tooltip="true"/>
+        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="130" :show-overflow-tooltip="true"/>
+        <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="130" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickQuantity" label="提单件数" align="center">
+        <el-table-column prop="pickQuantity" label="提单件数" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.pickQuantity"  size="small" @input="onPickQuantityInput(scope.row)" />
+            <el-input v-model="scope.row.pickQuantity"  size="small" @input="onPickQuantityInput(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="件重吨/件" prop="pieceWeight" align="center">
+        <el-table-column label="件重吨/件" prop="pieceWeight" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center">
+        <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-             <el-input v-model.number="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
+             <el-input v-model="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -221,7 +222,8 @@ export default {
         steelMill: '',
         warehouse: ''
       },
-      unloadedProducts: []
+      unloadedProducts: [],
+      _processingPickupWeight: false
     }
   },
   created() {
@@ -235,42 +237,67 @@ export default {
   },
   methods: {
     onPickQuantityInput(row) {
-      const q = Number(row.pickQuantity) || 0
-      const pw = Number(row.pieceWeight) || 0
+      // 防止递归调用
+      if (this._processingPickupWeight) return
+      
+      const q = Number(row.pickQuantity) || 0  // 提单件数
+      const pw = Number(row.pieceWeight) || 0   // 件重吨/件
       let weight = Number((q * pw).toFixed(3))
-      const un = Number(row.deliveryWeight) - Number(row.pickedWeight)
+      const un = Number(row.deliveryWeight) - Number(row.pickedWeight)   // 发货重量-已提单重量
       const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
+      
       if (weight > maxWeight){
-         weight = maxWeight
-         //提示用户输入的重量超过了未提货重量
          this.$message({
           message: '输入的件数错误，超过未提货重量！',
           type: 'warning'
         })
+        weight = maxWeight
       }
       if (weight < 0) weight = 0
-      row.pickupWeight = weight
+      
+      // 设置标志防止递归
+      this._processingPickupWeight = true
+      
+      // 直接设置重量
+      this.$set(row, 'pickupWeight', weight)
+      
+      // 清除标志
+      this.$nextTick(() => {
+        this._processingPickupWeight = false
+      })
     },
     onPickupWeightInput(row) {
-      console.log(row, '======row')
+      // 防止递归调用
+      if (this._processingPickupWeight) return
+      
       let weight = Number(row.pickupWeight) || 0
       const un = Number(row.deliveryWeight) - Number(row.pickedWeight)
-      console.log(un, '======un')
-      console.log(weight, '======weight')
-     
       const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
-       console.log(maxWeight, '======maxWeight')
-       console.log(weight > maxWeight)
+      
+      let hasError = false
+      
+      // 检查是否超出限制
       if (weight > maxWeight) {
-        weight = maxWeight
         this.$message({
           message: '输入的重量错误，超过未提货重量！',
           type: 'warning'
         })
+        hasError = true
       }
-      if (weight < 0) weight = 0
-      row.pickupWeight = Number(weight.toFixed(3))
-      console.log(row.pickupWeight, '======row.pickupWeight')
+      
+      if (weight < 0) {
+        this.$message({
+          message: '输入的重量不能为负数！',
+          type: 'warning'
+        })
+        hasError = true
+      }
+      
+      // 如果有错误，不更新值
+      if (hasError) return
+      
+      // 更新重量值（保留3位小数）
+      this.$set(row, 'pickupWeight', Number(weight.toFixed(3)))
     },
     getCompanyList() {
       listOurCompanyAll().then(res => {
@@ -375,45 +402,85 @@ export default {
         })
         return
       }
+      
+      // 校验选中数据的提单件数和提单重量
+      let hasValidationError = false
+      const errorMessages = []
+      
+      this.selectingList.forEach((item, index) => {
+        const pickQuantity = Number(item.pickQuantity) || 0
+        const pickupWeight = Number(item.pickupWeight) || 0
+        const pieceWeight = Number(item.pieceWeight) || 0
+        const unPickupWeight = Number(item.deliveryWeight) - Number(item.pickedWeight)
+        
+        // 校验提单件数
+        if (pickQuantity <= 0) {
+          hasValidationError = true
+          errorMessages.push(`❌ 第${index + 1}行：提单件数必须大于0（当前值：${pickQuantity}）`)
+        }
+        
+        // 校验提单重量
+        if (pickupWeight <= 0) {
+          hasValidationError = true
+          errorMessages.push(`❌ 第${index + 1}行：提单重量必须大于0（当前值：${pickupWeight}T）`)
+        }
+        
+        // 校验提单重量是否超过未提货重量
+        if (pickupWeight > unPickupWeight) {
+          hasValidationError = true
+          errorMessages.push(`❌ 第${index + 1}行：提单重量超出限制\n   当前重量：${pickupWeight}T\n   未提货重量：${unPickupWeight.toFixed(3)}T\n   超出：${(pickupWeight - unPickupWeight).toFixed(3)}T`)
+        }
+        
+        // 校验计算一致性（件数×件重应该等于重量）
+        const calculatedWeight = Number((pickQuantity * pieceWeight).toFixed(3))
+        if (Math.abs(calculatedWeight - pickupWeight) > 0.001) {
+          // 允许一定误差范围内的差异
+          console.warn(`第${index + 1}行：计算重量(${calculatedWeight}T)与输入重量(${pickupWeight}T)存在差异`)
+        }
+      })
+      
+      // 如果有校验错误，显示错误信息并阻止加入
+      if (hasValidationError) {
+        const errorMessage = '以下数据存在问题，请修改后重新加入：\n\n' + errorMessages.join('\n');
+        this.$alert(errorMessage, '数据校验失败', {
+          confirmButtonText: '我知道了',
+          type: 'error',
+          dangerouslyUseHTMLString: false,
+          closeOnClickModal: false,
+          closeOnPressEscape: false,
+          center: true
+        });
+        return;
+      }
+      
       console.log(this.selectingList, '=======this.selectingList')
       this.vehicles.push({
         carInfo: '',
         productsData: this.selectingList.map(item => ({
           ...item,
           unPickupWeight: item.deliveryWeight - item.pickedWeight - item.pickupWeight,
-          
-          // productType: item.productType,
-          // material: item.material,
-          // contractMaterial: item.contractMaterial,
-          // specification: item.specification,
-          // length: item.length,
-          // steelMillName: item.steelMillName,
-          // warehouse: item.warehouse,
-          // deliveryWeight: item.deliveryWeight,
-          // pickedWeight: item.pickedWeight,
-          // unPickupWeight: item.unPickupWeight,
-          // pickQuantity: item.pickQuantity,
-          // pieceWeight: item.pieceWeight,
-          // pickupWeight: item.pickupWeight,
-          // id: item.id,
-          // productId: item.productId,
-          // steelMillId: item.steelMillId,
-          // warehouseId: item.warehouseId,
-          // warehouseDeptId: item.warehouseDeptId,
-        })) // 深拷贝选中的产品数据
+        }))
       })
 
-      // // 创建新的车辆对象
-      // const newVehicle = {
-      //   id: Date.now(), // 生成临时ID
-      //   carInfo: this.carInfo,
-      //   productsData: JSON.parse(JSON.stringify(this.selectingList[0])) // 深拷贝选中的产品数据
-      // }
-      // // 添加到车辆列表
-      // this.vehicles.push(newVehicle)
-      // // 清空选择状态和车辆信息输入框
-      // this.selectingList = []
-      // this.carInfo = ''
+      // 更新原始数据中的已提单重量并重新计算未提单重量
+      this.selectingList.forEach(item => {
+        // 更新已提单重量
+        const newPickedWeight = (Number(item.pickedWeight) || 0) + (Number(item.pickupWeight) || 0)
+        item.pickedWeight = newPickedWeight
+        
+        // 重新计算未提单重量
+        item.unPickupWeight = (Number(item.deliveryWeight) || 0) - newPickedWeight
+        
+        // 清空输入框
+        item.pickQuantity = ''
+        item.pickupWeight = ''
+      })
+      
+      // 清空选择状态
+      this.selectingList = []
+      // 清空表格的选择状态
+      this.$refs.unloadedTable && this.$refs.unloadedTable.clearSelection()
+      
       this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
     },
 
