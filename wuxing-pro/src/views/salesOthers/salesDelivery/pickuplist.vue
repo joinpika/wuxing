@@ -158,11 +158,11 @@
             {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center">
+        <!-- <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center">
           <template slot-scope="scope">
             {{ Number(scope.row.pickQuantity * scope.row.pieceWeight).toFixed(3) }}
           </template>
-        </el-table-column>
+        </el-table-column> -->
       </el-table>
     </el-card>
     <div class="form-submit">
