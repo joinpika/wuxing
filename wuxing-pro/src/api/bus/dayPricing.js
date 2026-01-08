@@ -43,10 +43,10 @@ export function delDayPricing(id) {
   })
 }
 
-// 获取采购收货查询条件
-export function listReceiveRegion() {
+// 获取发货省份
+export function listReceiveRegion(keyword) {
   return request({
-    url: '/bus/dayPricing/receiveRegionList',
+    url: '/bus/dayPricing/receiveRegionList?keyWord=' + keyword,
     method: 'get'
   })
 }

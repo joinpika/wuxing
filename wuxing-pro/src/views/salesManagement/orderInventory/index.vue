@@ -52,9 +52,9 @@
             class="form-input" />
         </el-form-item>
         <el-form-item label="运费结算路线：" prop="settlementRoute">
-          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input">
+          <el-select v-model="searchForm.settlementRoute" @change="onSettlementRouteChange" placeholder="请选择" clearable filterable class="form-input">
             <el-option v-for="item in settleFullAddressList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select> 
+          </el-select>
         </el-form-item>
         <el-form-item label="选择担保人：">
           <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input" clearable filterable>
@@ -65,15 +65,15 @@
           <el-input v-model="searchForm.receiveAddress" type="textarea" :rows="2" placeholder="请输入"
             class="form-input" />
         </el-form-item>
+        <el-form-item label="收货区域：">
+          <el-select v-model="searchForm.receiveRegion" @change="onReceiveRegionChange" placeholder="请选择" class="form-input" clearable filterable>
+            <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="发货省份：">
           <el-select v-model="searchForm.deliveryProvince" placeholder="请选择" clearable filterable class="form-input">
             <el-option v-for="item in deliveryProvinceList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
-                <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable>
-            <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select> 
         </el-form-item>
         <el-form-item label="发货要求：">
           <el-input v-model="searchForm.deliveryRequirements" type="textarea" :rows="2" placeholder="请输入"
@@ -716,9 +716,9 @@ export default {
     // this.getlistProductType()
     this.getList()
     this.getSteelList()
-    this.getDeliveryProvince()
-    this.getReceiveRegionList()
-    this.getSettleFullAddressList()
+    this.getDeliveryProvince("")
+    this.getReceiveRegionList("")
+    this.getSettleFullAddressList("")
   },
   mounted() {
     // console.log('this.addedItems :>> ', this.addedItems)
@@ -1088,8 +1088,8 @@ export default {
       return true
     },
     // 获取省份
-    getDeliveryProvince() {
-        listReceiveRegion().then(response => {
+    getDeliveryProvince(keyword) {
+        listReceiveRegion(keyword).then(response => {
         this.deliveryProvinceList = response.data.map(item => {
           return {
             label: item,
@@ -1098,8 +1098,8 @@ export default {
         })})
     },
     // 获取收获区域
-    getReceiveRegionList() {
-      getSalesMarkupReceiveRegionList().then(response => {
+    getReceiveRegionList(keyword) {
+      getSalesMarkupReceiveRegionList(keyword).then(response => {
         this.receiveRegionList = response.data.map(item => {
           return {
             label: item,
@@ -1109,8 +1109,8 @@ export default {
       })
     },
     // 获取结算地址
-    getSettleFullAddressList() {
-      getFullAddressList().then(response => {
+    getSettleFullAddressList(keyword) {
+      getFullAddressList(keyword).then(response => {
         this.settleFullAddressList = response.data.map(item => {
           return {
             label: item,
@@ -1243,6 +1243,78 @@ export default {
           expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
         }))
       }
+    },
+    // 运费结算路线改变时触发
+    onSettlementRouteChange() {
+      console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
+      //查询收货区域
+      getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
+        if (res.code === 200&&res.data.length===1) {
+          this.searchForm.receiveRegion = res.data[0]
+          this.receiveRegionList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }else if (res.code === 200 ) {
+          this.searchForm.receiveRegion = ""
+          this.receiveRegionList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+      //查询发货省份
+      listReceiveRegion(this.searchForm.settlementRoute).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.deliveryProvince = res.data[0]
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }else if (res.code === 200 ) {
+          this.searchForm.deliveryProvince = ""
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 收货区域改变时触发
+    onReceiveRegionChange() {
+      console.log('this.searchForm.receiveRegion :>> ', this.searchForm.receiveRegion)
+      //查询物流运费规则详细
+      getFullAddressList(this.searchForm.receiveRegion).then(res => {
+        if (res.code === 200&&res.data.length===1) {
+          this.searchForm.settlementRoute = res.data[0].city
+          this.settleFullAddressList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }else if (res.code === 200) {
+          this.searchForm.settlementRoute = ""
+          this.settleFullAddressList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+      //查询发货省份
+      listReceiveRegion(this.searchForm.receiveRegion).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.deliveryProvince = res.data[0]
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }else if (res.code === 200) {
+          this.searchForm.deliveryProvince = ""
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
     },
     // 打开项目选择弹窗
     openProjectDialog() {

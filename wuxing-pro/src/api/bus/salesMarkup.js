@@ -19,9 +19,9 @@ export function getSalesMarkup(id) {
 
 
 // 获取收获区域查询条件
-export function getSalesMarkupReceiveRegionList() {
+export function getSalesMarkupReceiveRegionList(keyword) {
   return request({
-    url: '/bus/salesMarkup/receiveRegionList',
+    url: '/bus/salesMarkup/receiveRegionList?keyWord=' + keyword,
     method: 'get'
   })
 }

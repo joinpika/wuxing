@@ -18,9 +18,9 @@ export function getLogisticsFreightRule(id) {
 }
 
 // 查询物流运费规则详细
-export function getFullAddressList() {
+export function getFullAddressList(keyword) {
   return request({
-    url: '/bus/logisticsFreightRule/destinationFullAddress/list',
+    url: '/bus/logisticsFreightRule/destinationFullAddress/list?keyWord=' + keyword,
     method: 'get'
   })
 }
