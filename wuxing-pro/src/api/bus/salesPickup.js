@@ -42,3 +42,19 @@ export function delSalesPickup(id) {
     method: 'delete'
   })
 }
+
+// 预览提货单，返回PDF url
+export function generatePickupPDF(templateId, pickupId) {
+  return request({
+    url: `/bus/shippingTemplate/generatePDF/${templateId}/${pickupId}`,
+    method: 'post'
+  })
+}
+
+// 生成提货单
+export function generatePickup(templateId, pickupId) {
+  return request({
+    url: `/bus/shippingTemplate/generate/${templateId}/${pickupId}`,
+    method: 'post'
+  })
+}
