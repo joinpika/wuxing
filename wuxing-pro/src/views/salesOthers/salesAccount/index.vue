@@ -70,7 +70,7 @@
         <el-table-column prop="settleType" align="center" label="类型" width="120">
           <template slot-scope="scope">
             <span v-if="scope.row.settleType === 1">蓝字结算</span>
-            <span v-else style="color:red">红字结算</span>
+            <span v-else style="color:#f56c6c">红字结算</span>
           </template>
         </el-table-column>
         <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="220" :show-overflow-tooltip="true" />

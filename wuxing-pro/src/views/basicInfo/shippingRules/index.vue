@@ -4,7 +4,8 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
         <el-form-item label="物流公司：" prop="logisticsCompanyId">
-          <el-select v-model="searchForm.logisticsCompanyId" filterable clearable class="form-input" placeholder="请选择物流公司">
+          <el-select v-model="searchForm.logisticsCompanyId" filterable clearable class="form-input"
+            placeholder="请选择物流公司">
             <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -21,19 +22,9 @@
         </el-form-item> -->
 
         <el-form-item label="区域：">
-          <el-cascader
-            :key="cascaderKey2"
-            ref="cascader"
-            v-model="areaData2"
-            :options="options"
-            style="width: 100%"
-            filterable
-            clearable
-            :props="{ multiple: false, checkStrictly: true }"
-            :show-all-levels="true"
-            placeholder="请选择省市区"
-            @change="handleChange2($event)"
-          />
+          <el-cascader :key="cascaderKey2" ref="cascader" v-model="areaData2" :options="options" style="width: 100%"
+            filterable clearable :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true"
+            placeholder="请选择省市区" @change="handleChange2($event)" />
         </el-form-item>
 
         <el-form-item label=" ">
@@ -46,27 +37,11 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" class="form-btn" mini plain icon="el-icon-plus" @click="handleAdd">新增</el-button>
-      <el-button
-        type="primary"
-        style="margin-right: 18px;"
-        class="form-btn"
-        plain
-        mini
-        icon="el-icon-download"
-        @click="handleExport"
-      >导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-button type="primary" style="margin-right: 18px;" class="form-btn" plain mini icon="el-icon-download"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -86,18 +61,14 @@
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -124,12 +95,8 @@
         </el-form-item> -->
         <el-form-item label="收货区域：" prop="settlementRoute">
           <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable>
-            <el-option
-              v-for="dict in dict.type.bus_receive_region"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+            <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
           </el-select>
           <!-- <el-cascader
             :key="cascaderKey"
@@ -156,21 +123,14 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime()+'.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
 <script>
 import { listWarehouse } from '@/api/bus/warehouse.js'
-import { listBusSalesShippingFeeRule, listReceiveRegionList, updateBusSalesShippingFeeRule, addBusSalesShippingFeeRule, importBusSalesShippingFeeRule } from '@/api/bus/busSalesShippingFeeRule.js'
+import { listBusSalesShippingFeeRule, listReceiveRegionList, updateBusSalesShippingFeeRule, addBusSalesShippingFeeRule, importBusSalesShippingFeeRule, delBusSalesShippingFeeRule } from '@/api/bus/busSalesShippingFeeRule.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
@@ -344,13 +304,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -359,7 +319,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -395,13 +355,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -518,7 +478,8 @@ export default {
     handleEdit(row) {
       console.log('row :>> ', row)
       this.dialogTitle = '编辑客户'
-      this.formData = { ...row,
+      this.formData = {
+        ...row,
         settlementRoute: row.receiveRegion
       }
       this.currentProduct = row
@@ -542,17 +503,17 @@ export default {
     },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      this.$confirm('确定要删除该条数据吗？', '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        // 在实际应用中，这里应该调用API删除数据
-        const index = this.productData.findIndex(item => item.productCode === row.productCode)
-        if (index > -1) {
-          this.productData.splice(index, 1)
-        }
-        this.$message.success('删除成功')
+        delBusSalesShippingFeeRule(row.id).then(res => {
+          if (res.code === 200) {
+            this.$message.success('删除成功')
+            this.getList()
+          }
+        })
       }).catch(() => {
         this.$message.info('已取消删除')
       })

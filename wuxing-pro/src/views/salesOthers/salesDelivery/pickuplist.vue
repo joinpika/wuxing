@@ -80,7 +80,7 @@
                 <el-button
                   type="text"
                   size="small"
-                  style="color:red"
+                  style="color:#f56c6c"
                   @click="removeVehicleProduct(item.id, scope.row.id)"
                 >删除</el-button>
               </template>
@@ -524,7 +524,7 @@ export default {
 
 .remove-vehicle-btn {
   margin-right: 10px;
-  color: red;
+  color: #f56c6c;
   cursor: pointer;
 }
 

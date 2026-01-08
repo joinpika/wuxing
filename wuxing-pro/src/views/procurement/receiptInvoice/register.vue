@@ -76,7 +76,7 @@
               size="mini"
               type="text"
               icon="el-icon-delete"
-              style="color: red;"
+              style="color: #f56c6c;"
               @click="handleDeleteInvoice(scope.$index)"
             >删除</el-button>
           </template>

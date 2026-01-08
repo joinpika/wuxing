@@ -92,18 +92,19 @@
             <el-input v-else v-model="scope.row.basePremium" placeholder="请输入" />
           </template>
         </el-table-column>
-        <el-table-column prop="freightCost" label="运费" align="center">
-          <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.freightCost }}</span>
-            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" />
-          </template>
-        </el-table-column>
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
             <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
           </template>
         </el-table-column>
+        <el-table-column prop="freightCost" label="运费" align="center">
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.freightCost }}</span>
+            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" />
+          </template>
+        </el-table-column>
+     
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
@@ -114,7 +115,7 @@
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button size="small" type="text" @click="handleHistoryPrice(scope.row)">历史价格</el-button>
-            <el-button size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

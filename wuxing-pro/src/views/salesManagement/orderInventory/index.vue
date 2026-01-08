@@ -236,7 +236,7 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button size="small" style="color: red;" type="text" @click="handleDelete(scope.row)">删除</el-button>
+                <el-button size="small" style="color: #f56c6c;" type="text" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -410,7 +410,7 @@
       :before-close="handleNegativeStockClose">
       <div class="dialog-content">
         <p style="text-align: left;" class="mb-20">
-          以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
+          以下产品出现<span style="color:#f56c6c;">负库存</span>情况，请核实库存后下单
         </p>
 
         <!-- 负库存表格 -->
@@ -2083,7 +2083,7 @@ export default {
 /* 提示文字 */
 .over-tip {
   font-size: 14px;
-  color: red;
+  color: #f56c6c;
   margin-top: 2px;
 }
 

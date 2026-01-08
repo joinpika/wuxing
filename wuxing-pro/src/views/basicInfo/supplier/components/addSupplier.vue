@@ -5,11 +5,8 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="供应商编码：" prop="supplierCode">
-              <el-input
-                v-model="formData.supplierCode"
-                placeholder="请输入"
-                :disabled="currentProduct !== null"
-              />
+              <!-- :disabled="currentProduct !== null" -->
+              <el-input v-model="formData.supplierCode" disabled placeholder="请输入" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -91,7 +88,7 @@ export default {
       },
       formRules: {
         supplierCode: [
-          { required: true, message: '请输入供应商编码', trigger: 'blur' }
+          { required: false, message: '请输入供应商编码', trigger: 'blur' }
         ],
         supplierName: [
           { required: true, message: '请输入供应商名称', trigger: 'blur' }
@@ -133,12 +130,16 @@ export default {
 
       // 2. 等 DOM 更新完，Element 已把空值缓存为初始值
       this.$nextTick(() => {
-        // 3. 如果是编辑，再把真实数据写进去（此时不会覆盖初始值缓存）
-        if (type === 'edit') {
+        // 3. 如果是新增，生成默认的供应商编码
+        if (type === 'add') {
+          this.formData.supplierCode = 'GYS' + this.generateRandomNumber() + '0001'
+        }
+        // 4. 如果是编辑，再把真实数据写进去（此时不会覆盖初始值缓存）
+        else if (type === 'edit') {
           this.currentProduct = row
           this.formData = { ...row }
         }
-        // 4. 清掉可能残留的校验红字
+        // 5. 清掉可能残留的校验红字
         this.$refs.formRef && this.$refs.formRef.clearValidate()
       })
     },
@@ -157,6 +158,11 @@ export default {
         bankAddress: ''
       }
     },
+    // 生成随机4位数字字符串
+    generateRandomNumber() {
+      return Math.floor(1000 + Math.random() * 9000).toString()
+    },
+
     submitForm() {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
@@ -202,10 +208,10 @@ export default {
 </script>
 <style scoped>
 .log-input {
-    width: 300px;
+  width: 300px;
 }
 
 .log-input-full {
-    width: 97%;
+  width: 97%;
 }
 </style>

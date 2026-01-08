@@ -116,7 +116,7 @@
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
-            <el-button size="small" style="color:red" type="text" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button size="small" style="color:#f56c6c" type="text" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

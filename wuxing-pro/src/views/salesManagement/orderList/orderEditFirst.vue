@@ -229,7 +229,7 @@
     <el-dialog title="销售下单" :visible.sync="negativeStockDialogVisible" width="900px" :before-close="handleNegativeStockClose">
       <div class="dialog-content">
         <p style="text-align:left;" class="mb-20">
-          以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
+          以下产品出现<span style="color:#f56c6c;">负库存</span>情况，请核实库存后下单
         </p>
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />

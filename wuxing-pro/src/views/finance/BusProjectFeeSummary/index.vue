@@ -43,7 +43,7 @@
             <el-button v-if="scope.row.confirmFlag == 0" v-hasPermi="['bus:BusProjectFeeSummary:edit']" size="mini"
               type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)">确认</el-button>
             <el-button v-hasPermi="['bus:BusProjectFeeSummary:remove']" size="mini" type="text" icon="el-icon-refresh"
-              style="color: red;"
+              style="color: #f56c6c;"
               @click="handleDelete(scope.row)">重新生成</el-button>
           </template>
         </el-table-column>

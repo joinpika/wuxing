@@ -223,7 +223,7 @@
                 <!-- 实时提示 -->
                 <div
                   v-if="scope.row.weightError"
-                  style="color:red;font-size:13px;line-height:1.3;margin-top: 2px;"
+                  style="color:#f56c6c;font-size:13px;line-height:1.3;margin-top: 2px;"
                 >
                   不能小于已发货重量 {{ scope.row.deliveryedWeight || 0 }}
                 </div>
@@ -276,7 +276,7 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button v-if="scope.row.deliveryedWeight ===0" size="small" type="text" style="color: red;" @click="handleDelete(scope.row)">删除</el-button>
+                <el-button v-if="scope.row.deliveryedWeight ===0" size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -527,7 +527,7 @@
     >
       <div class="dialog-content">
         <p style="text-align: left;" class="mb-20">
-          以下产品出现<span style="color:red;">负库存</span>情况，请核实库存后下单
+          以下产品出现<span style="color:#f56c6c;">负库存</span>情况，请核实库存后下单
         </p>
 
         <!-- 负库存表格 -->
@@ -2455,7 +2455,7 @@ export default {
 /* 提示文字 */
 .over-tip {
   font-size: 14px;
-  color: red;
+  color: #f56c6c;
   margin-top: 2px;
 }
 .m-flex{

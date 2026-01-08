@@ -171,7 +171,7 @@
           </el-table-column>
           <el-table-column label="操作" width="100" fixed="right">
             <template slot-scope="scope">
-              <el-button size="mini" type="text" style="color: red;" @click="handleDeleteForm(scope.row)">删除</el-button>
+              <el-button size="mini" type="text" style="color: #f56c6c;" @click="handleDeleteForm(scope.row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -261,7 +261,7 @@ export default {
         // ],
         financingLimit: [
           { required: false, message: '请输入垫资额度', trigger: 'blur' },
-          { pattern: /^-?\d+\.\d{1}$/, message: '请输入正确的金额(必须保留一位小数)', trigger: 'blur' }
+          { pattern: /^-?\d+(\.\d)?$/, message: '请输入正确的金额(允许保留一位小数)', trigger: 'blur' }
         ]
         // interestRuleType: [
         //   { required: true, message: '请选择利率规则', trigger: 'change' }
@@ -504,7 +504,7 @@ export default {
         // 检查是否有发货数据
         if (this.formData.shipData.length === 0) {
           shipDataValid = false
-          errorMessage = '请至少添加一条发货信息'
+          errorMessage = '请至少添加一条发货要求！'
         } else {
           // 检查每条发货信息的字段是否为空
           for (let i = 0; i < this.formData.shipData.length; i++) {
