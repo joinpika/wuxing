@@ -76,3 +76,29 @@ export function settleUnitPrice(query) {
     params: query
   })
 }
+
+// 生成发货单
+export function generateDelivery(templateId, pickupId) {
+  return request({
+    url: `/bus/shippingTemplate/generateDelivery/${templateId}/${pickupId}`,
+    method: 'post'
+  })
+}
+
+// 预览发货单，返回PDF url
+export function generateDeliveryPDF(templateId, pickupId) {
+  return request({
+    url: `/bus/shippingTemplate/generateDeliveryPDF/${templateId}/${pickupId}`,
+    method: 'post'
+  })
+}
+
+// 查询发货单模板
+export function listShippingTemplate(query) {
+  return request({
+    url: '/bus/shippingTemplate/list',
+    // url: '/bus/shippingTemplate/all',
+    method: 'get',
+    params: query
+  })
+}
