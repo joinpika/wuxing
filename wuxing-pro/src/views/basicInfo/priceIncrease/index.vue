@@ -59,6 +59,7 @@
             </el-select>
           </template>
         </el-table-column>
+        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170"
           :show-overflow-tooltip="true">
           <template slot-scope="scope">
@@ -69,7 +70,6 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="140"
           :show-overflow-tooltip="true">
           <template slot-scope="scope">

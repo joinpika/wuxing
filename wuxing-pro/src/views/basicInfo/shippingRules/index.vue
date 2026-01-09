@@ -53,6 +53,7 @@
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" />
+        <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="steelMillName" label="钢厂" align="center" />
         <el-table-column prop="receiveRegion" label="收货区域" align="center" />
         <el-table-column prop="shippingFee" label="运费价格" align="center" />
@@ -83,6 +84,11 @@
         <el-form-item label="物流公司" prop="logisticsCompanyName">
           <el-input v-model="formData.logisticsCompanyName" placeholder="请输入" />
         </el-form-item>
+        <el-form-item label="仓库" prop="warehouseId">
+          <el-select v-model="formData.warehouseId" filterable clearable placeholder="请选择" class="dialog-width">
+            <el-option v-for="item in optionsWarehouse" :key="item.id" :label="item.warehouseName" :value="item.id" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="钢厂：" prop="steelMillId">
           <el-select v-model="formData.steelMillId" filterable clearable class="dialog-width" placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
@@ -94,7 +100,7 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="收货区域：" prop="settlementRoute">
-          <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable>
+          <el-select v-model="formData.settlementRoute" placeholder="请选择" class="dialog-width" filterable clearable>
             <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
               :value="dict.value" />
           </el-select>
@@ -156,45 +162,22 @@ export default {
         pageNum: 1,
         pageSize: 10
       },
-      optionsCompany: [
-        { value: '1', label: '中铁快运' },
-        { value: '2', label: '中铁物流' },
-        { value: '3', label: '中铁货运' }
-      ],
-      optionsSteelMill: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsWarehouse: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsDestination: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsType: [
-        { value: 1, label: '通用' },
-        { value: 2, label: '专属' }
-      ],
+      optionsCompany: [],
+      optionsSteelMill: [],
+      optionsWarehouse: [],
       productData: [],
       dialogVisible: false,
       dialogTitle: '新增客户',
       formData: {
         settlementRoute: '', // 运费结算路线
         logisticsCompanyName: '',
+        warehouseId:null,
         logisticsCompanyId: '',
         steelMillId: '',
         steelMill: '',
         receiveRegion: '',
         shippingFee: ''
       },
-      optionsInterest: [
-        { value: '3', label: '按年' },
-        { value: '6', label: '按月' },
-        { value: '9', label: '按日（利率）' },
-        { value: '10', label: '按日（单价）' }
-      ],
       formRules: {
         logisticsCompanyId: [{ required: true, message: '请选择物流公司', trigger: 'change' }],
         // steelMillId: [{ required: true, message: '请选择钢厂', trigger: 'change' }],
@@ -434,10 +417,7 @@ export default {
       listWarehouse().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
-          this.optionsWarehouse = res.rows.map(item => ({
-            label: item.warehouseName,
-            value: item.id
-          }))
+          this.optionsWarehouse = res.rows
         }
       })
     },
@@ -460,6 +440,7 @@ export default {
       this.formData = {
         settlementRoute: '', // 运费结算路线
         logisticsCompanyName: '',
+        warehouseId:null,
         logisticsCompanyId: '',
         steelMillId: '',
         steelMill: '',
@@ -547,6 +528,7 @@ export default {
       if (!valid) return
       const params = {
         logisticsCompanyName: this.formData.logisticsCompanyName,
+        warehouseId: this.formData.warehouseId,
         // logisticsCompanyId: this.formData.logisticsCompanyId,
         // destinationFullAddress: this.formData.settlementRoute,
         steelMillId: this.formData.steelMillId,
