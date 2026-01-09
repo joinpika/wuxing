@@ -52,8 +52,10 @@
             class="form-input" />
         </el-form-item>
         <el-form-item label="运费结算路线：" prop="settlementRoute">
-          <el-select v-model="searchForm.settlementRoute" @change="onSettlementRouteChange" placeholder="请选择" clearable filterable class="form-input">
-            <el-option v-for="item in settleFullAddressList" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="searchForm.settlementRoute" @change="onSettlementRouteChange" placeholder="请选择" clearable
+            filterable class="form-input">
+            <el-option v-for="item in settleFullAddressList" :key="item.value" :label="item.label"
+              :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="选择担保人：">
@@ -66,7 +68,8 @@
             class="form-input" />
         </el-form-item>
         <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" @change="onReceiveRegionChange" placeholder="请选择" class="form-input" clearable filterable>
+          <el-select v-model="searchForm.receiveRegion" @change="onReceiveRegionChange" placeholder="请选择"
+            class="form-input" clearable filterable>
             <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -140,20 +143,24 @@
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-            <el-table-column label="序号" align="center" type="index" />
-            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
+            <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" width="130px" />
+            <el-table-column prop="material" label="库存材质" align="center" width="130px" fixed />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" width="130px">
+            <el-table-column label="合同材质" align="center" prop="material" width="130px" fixed>
               <template slot-scope="scope">
-                <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" />
+                <el-select v-model="scope.row.material" placeholder="请选择" filterable clearable>
+                  <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+                    :value="dict.value" />
+                </el-select>
+                <!-- <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" /> -->
               </template>
             </el-table-column>
-            <el-table-column prop="specification" label="规格" align="center" />
-            <el-table-column prop="length" label="米数" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" width="150" :show-overflow-tooltip="true" />
+            <el-table-column prop="specification" label="规格" align="center" fixed />
+            <el-table-column prop="length" label="米数" align="center" fixed />
+            <!-- <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" /> -->
+            <el-table-column prop="warehouseName" label="仓库" align="center" width="150" :show-overflow-tooltip="true"
+              fixed />
             <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
             <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
@@ -173,7 +180,6 @@
                   @input="calcCostTotal(scope.row)" />
               </template>
             </el-table-column>
-            <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <!-- 销售单价（可编辑） -->
             <el-table-column label="销售单价/元" width="120" align="center">
               <template slot-scope="scope">
@@ -192,6 +198,7 @@
                 </div>
               </template>
             </el-table-column>
+            <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <!-- <el-table-column prop="amount" label="总价/元" width="170" align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row) }">
@@ -234,9 +241,11 @@
             <el-table-column prop="priceGap" label="极差" align="center" />
             <el-table-column prop="salesMarkup" label="销售加价" align="center" />
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
+            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button size="small" style="color: #f56c6c;" type="text" @click="handleDelete(scope.row)">删除</el-button>
+                <el-button size="small" style="color: #f56c6c;" type="text"
+                  @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -481,14 +490,14 @@
 
 <script>
 // import { v4 as uuidv4 } from 'uuid'
-import { listSalesMarkup ,getSalesMarkupReceiveRegionList} from '@/api/bus/salesMarkup.js'
+import { listSalesMarkup, getSalesMarkupReceiveRegionList } from '@/api/bus/salesMarkup.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listLogistics ,getFullAddressList} from '@/api/bus/logisticsFreightRule.js'
+import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
@@ -510,7 +519,7 @@ export default {
     // SingleUpload,
     MultipleUpload
   },
-  dicts: ['bus_receive_region','bus_ship_province'],
+  dicts: ['bus_receive_region', 'bus_ship_province'],
   data() {
     return {
       loadingProduct: false,
@@ -673,9 +682,9 @@ export default {
       chooseCompanyName: '',
       totalSteel: 0,
       steelWareHouseList: [],
-      deliveryProvinceList:[],
+      deliveryProvinceList: [],
       receiveRegionList: [],
-      settleFullAddressList:[],
+      settleFullAddressList: [],
       areaPlace: [],
       // 查询参数
       queryParamsSteel: {
@@ -719,9 +728,6 @@ export default {
     this.getDeliveryProvince("")
     this.getReceiveRegionList("")
     this.getSettleFullAddressList("")
-  },
-  mounted() {
-    // console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
     calcCostTotal(row) {
@@ -1089,13 +1095,14 @@ export default {
     },
     // 获取省份
     getDeliveryProvince(keyword) {
-        listReceiveRegion(keyword).then(response => {
+      listReceiveRegion(keyword).then(response => {
         this.deliveryProvinceList = response.data.map(item => {
           return {
             label: item,
             value: item
           }
-        })})
+        })
+      })
     },
     // 获取收获区域
     getReceiveRegionList(keyword) {
@@ -1249,13 +1256,13 @@ export default {
       console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
       //查询收货区域
       getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
-        if (res.code === 200&&res.data.length===1) {
+        if (res.code === 200 && res.data.length === 1) {
           this.searchForm.receiveRegion = res.data[0]
           this.receiveRegionList = res.data.map(item => ({
             label: item,
             value: item
           }))
-        }else if (res.code === 200 ) {
+        } else if (res.code === 200) {
           this.searchForm.receiveRegion = ""
           this.receiveRegionList = res.data.map(item => ({
             label: item,
@@ -1271,7 +1278,7 @@ export default {
             label: item,
             value: item
           }))
-        }else if (res.code === 200 ) {
+        } else if (res.code === 200) {
           this.searchForm.deliveryProvince = ""
           this.deliveryProvinceList = res.data.map(item => ({
             label: item,
@@ -1285,13 +1292,13 @@ export default {
       console.log('this.searchForm.receiveRegion :>> ', this.searchForm.receiveRegion)
       //查询物流运费规则详细
       getFullAddressList(this.searchForm.receiveRegion).then(res => {
-        if (res.code === 200&&res.data.length===1) {
+        if (res.code === 200 && res.data.length === 1) {
           this.searchForm.settlementRoute = res.data[0].city
           this.settleFullAddressList = res.data.map(item => ({
             label: item,
             value: item
           }))
-        }else if (res.code === 200) {
+        } else if (res.code === 200) {
           this.searchForm.settlementRoute = ""
           this.settleFullAddressList = res.data.map(item => ({
             label: item,
@@ -1307,7 +1314,7 @@ export default {
             label: item,
             value: item
           }))
-        }else if (res.code === 200) {
+        } else if (res.code === 200) {
           this.searchForm.deliveryProvince = ""
           this.deliveryProvinceList = res.data.map(item => ({
             label: item,

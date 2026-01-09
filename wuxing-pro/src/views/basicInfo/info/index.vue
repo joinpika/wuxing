@@ -11,7 +11,11 @@
             @keyup.enter.native="getList" />
         </el-form-item> -->
         <el-form-item label="材质：">
-          <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+          <!-- <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" @keyup.enter.native="getList" /> -->
+          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="规格：">
           <el-input v-model="searchForm.specification" placeholder="请输入" class="form-input"
