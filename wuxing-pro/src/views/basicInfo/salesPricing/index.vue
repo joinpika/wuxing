@@ -378,6 +378,7 @@ export default {
                 })
               } else {
                 this.$message.success('导入数据成功！')
+                this.getList()
               }
 
               that.$nextTick(function() {

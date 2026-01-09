@@ -13,14 +13,15 @@
             <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item> -->
+        <el-form-item label="材质：">
+          <el-select v-model="searchForm.material" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="规格" prop="specification" filterable clearable>
-          <el-select v-model="searchForm.specification" placeholder="请选择规格" style="width: 180px;">
-            <el-option
-              v-for="item in specificationOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <el-select v-model="searchForm.specification" placeholder="请选择规格" class="form-input">
+            <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -33,18 +34,9 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" icon="el-icon-download" mini plain class="form-btn" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
@@ -55,9 +47,9 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="steelMillName" label="供应商" align="center" width="140" fixed/>
-        <el-table-column prop="material" label="材质" align="center" width="140" fixed/>
-        <el-table-column prop="specification" label="规格" align="center" fixed/>
+        <el-table-column prop="steelMillName" label="供应商" align="center" width="140" fixed />
+        <el-table-column prop="material" label="材质" align="center" width="140" fixed />
+        <el-table-column prop="specification" label="规格" align="center" fixed />
         <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" fixed>
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.totalMarkup }}</span>
@@ -68,12 +60,8 @@
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
-              <el-option
-                v-for="dict in dict.type.bus_reference_region_mill"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
+              <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
             </el-select>
           </template>
         </el-table-column>
@@ -150,35 +138,17 @@
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="300" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button
-              v-if="isEdit"
-              size="small"
-              type="text"
-              @click="handleSubmit(scope.row)"
-            >保存</el-button>
-            <el-button
-              v-if="isEdit"
-              size="small"
-              type="text"
-              @click="handleCancel(scope.row)"
-            >取消</el-button>
+            <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
+            <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="pagination-wrapper">
-        <el-pagination
-          background
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size="pageSize"
-          :current-page="currentPage"
-          :page-sizes="[5, 10, 20, 50]"
-          style="margin-top: 20px; text-align: right;"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total" :page-size="pageSize"
+          :current-page="currentPage" :page-sizes="[5, 10, 20, 50]" style="margin-top: 20px; text-align: right;"
+          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -208,15 +178,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -229,6 +192,7 @@ import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 
 export default {
+  dicts: ['bus_product_material'],
   name: 'ProductBasicInfo',
   components: {
     VueJsonExcel
@@ -239,33 +203,12 @@ export default {
       specificationOptions: [],
       labelWidth: '120px',
       searchForm: {
-        productName: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
-        steelMill: ''
+        steelMillId: null,
+        material: '',
+        specification: '',
       },
-      optionsCompany: [
-        { value: '1', label: '中铁快运' },
-        { value: '2', label: '中铁物流' },
-        { value: '3', label: '中铁货运' }
-      ],
-      optionsSteelMill: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsWarehouse: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsDestination: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
-      optionsType: [
-        { value: 1, label: '通用' },
-        { value: 2, label: '专属' }
-      ],
+      optionsSteelMill: [],
+      optionsWarehouse: [],
       productData: [
         {
           steelMillId: '1', // 供应商
@@ -379,13 +322,13 @@ export default {
   methods: {
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -394,7 +337,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -433,13 +376,13 @@ export default {
               } else {
                 this.$message.success('导入数据成功！')
               }
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -489,11 +432,9 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        steelMillId: '',
-        mubanType: '',
-        brand: '',
-        spec: '',
-        steelMill: ''
+        steelMillId: null,
+        material: '',
+        specification: '',
       }
       this.getList()
     },
