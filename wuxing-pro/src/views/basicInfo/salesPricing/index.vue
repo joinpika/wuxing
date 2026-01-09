@@ -19,6 +19,16 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="参考区域+钢厂：">
+          <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input">
+            <el-option
+              v-for="dict in dict.type.bus_reference_region_mill"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
@@ -104,12 +114,13 @@
             <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" />
           </template>
         </el-table-column>
-     
+
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
         <el-table-column prop="updateTime" label="更新时间" width="180" align="center" />
         <el-table-column label="操作" width="300" fixed="right" align="center">
+          <!-- <el-table-column label="操作" width="300" align="center"> -->
           <template slot-scope="scope">
             <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -189,10 +200,11 @@ export default {
   data() {
     return {
       currentHistoryId: null, // 1. 多存一个 id
-      labelWith: '100px',
+      labelWith: '120px',
       searchForm: {
         material: null,
         receiveRegion: null,
+        referenceRegionMill: null,
         pageNum: 1,
         pageSize: 10 // 每页条数
       },
@@ -308,6 +320,7 @@ export default {
       this.searchForm = {
         material: null,
         receiveRegion: null,
+        referenceRegionMill: null,
         pageNum: 1,
         pageSize: 10 // 每页条数
       }
