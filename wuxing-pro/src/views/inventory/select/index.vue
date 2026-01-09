@@ -164,6 +164,15 @@
                     type="primary"
                     class="form-btn"
                     plain
+                    icon="el-icon-plus"
+                    @click="handleAdd"
+                  >新增</el-button>
+                </el-col>
+                <el-col :span="1.5">
+                  <el-button
+                    type="primary"
+                    class="form-btn"
+                    plain
                     icon="el-icon-download"
                     @click="handleExportGc"
                   >导出</el-button>
@@ -189,13 +198,8 @@
                     >库存更新</el-button>
                   </el-upload></el-col>
                 <el-col :span="1.5">
-                  <el-button
-                    type="primary"
-                    class="form-btn"
-                    plain
-                    icon="el-icon-plus"
-                    @click="handleAdd"
-                  >新增</el-button>
+                  <el-button  type="warning" icon="el-icon-download" plain
+                    @click="handleImportTemplate">导入模板</el-button>
                 </el-col>
               </el-row>
             </div>
