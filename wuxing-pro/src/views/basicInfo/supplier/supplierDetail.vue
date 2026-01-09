@@ -339,13 +339,14 @@ export default {
         // { name: '结算单编号1', fzdy: '2023-01-01', xmmc: '项目名称1', dztz: '订单编号1', pz: '品种1', kccz: '库存材质1', htcz: '合同材质1', fgbh: '钢厂1', ckbh: '仓库1', gg: '规格1', ms: '1000', jsl: '50', ztsl: '50', jsdj: '1000', jszje: '50000' },
       ],
       supplierInfo: {},
+      // queryId: '',
       // 查看明细抽屉数据
       viewWarehousingDrawer: {
         visible: false,
         title: '入库详情',
         info: {}
       },
-      queryId: this.$route.query.id
+      queryId: ''
     }
   },
   computed: {
@@ -380,7 +381,26 @@ export default {
       ]
     }
   },
+  watch: {
+  // 路由参数变化就重新拉数据
+    '$route.query.id': {
+      immediate: true, // 第一次也执行
+      handler(newVal) {
+        if (!newVal) return
+        this.queryId = newVal
+        this.getSupplierDetail() // 重新调接口
+        this.getStatistics()
+        this.getRecord()
+        this.getDetail()
+        this.getPay()
+      }
+    }
+  },
   created() {
+    if (this.$route.query.id) {
+      this.queryId = this.$route.query.id
+    }
+    console.log('this.queryId', this.queryId)
     this.getSupplierDetail()
     this.getStatistics()
     this.getRecord()

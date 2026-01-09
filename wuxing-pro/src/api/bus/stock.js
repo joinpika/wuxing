@@ -36,3 +36,12 @@ export function updateStock(data) {
     data: data
   })
 }
+
+// 新增钢厂库存
+export function addStock(data) {
+  return request({
+    url: '/bus/stock',
+    method: 'post',
+    data: data
+  })
+}
