@@ -52,10 +52,10 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" />
-        <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="steelMillName" label="钢厂" align="center" />
-        <el-table-column prop="receiveRegion" label="收货区域" align="center" />
+        <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" fixed/>
+        <el-table-column prop="warehouseName" label="仓库" align="center" width="120" fixed :show-overflow-tooltip="true" />
+        <el-table-column prop="steelMillName" label="钢厂" align="center" fixed/>
+        <el-table-column prop="receiveRegion" label="收货区域" align="center" fixed/>
         <el-table-column prop="shippingFee" label="运费价格" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />

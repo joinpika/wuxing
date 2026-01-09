@@ -61,8 +61,8 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="material" label="材质" align="center" width="120" />
-        <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120">
+        <el-table-column prop="material" label="材质" align="center" width="120" fixed/>
+        <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120" fixed>
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.receiveRegion }}</span>
             <el-select v-else v-model="scope.row.receiveRegion" placeholder="请选择" filterable clearable>
@@ -75,8 +75,8 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="specification" label="规格" width="150" align="center" />
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" />
+        <el-table-column prop="specification" label="规格" width="150" align="center" fixed/>
+        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" fixed/>
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>

@@ -55,10 +55,10 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="steelMillName" label="供应商" align="center" width="140" />
-        <el-table-column prop="material" label="材质" align="center" width="140" />
-        <el-table-column prop="specification" label="规格" align="center" />
-        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120">
+        <el-table-column prop="steelMillName" label="供应商" align="center" width="140" fixed/>
+        <el-table-column prop="material" label="材质" align="center" width="140" fixed/>
+        <el-table-column prop="specification" label="规格" align="center" fixed/>
+        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" fixed>
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.totalMarkup }}</span>
             <el-input v-else v-model="scope.row.totalMarkup" placeholder="请输入" />

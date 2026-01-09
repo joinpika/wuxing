@@ -460,15 +460,24 @@
     </el-dialog>
 
     <!-- 选择项目对话框 -->
-    <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
+    <el-dialog :title="`选择项目${selectedProjectRow ? ' (已选中: ' + selectedProjectRow.projectName + ')' : ''}`" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
           <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
             @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
-      <el-table ref="projectTable" :data="projectList" style="width: 100%">
-        <el-table-column type="selection" align="center" width="50" />
+      <el-table ref="projectTable" :data="projectList" style="width: 100%" @row-click="handleProjectRowClick" :row-class-name="tableRowClassName">
+        <!-- 添加选中状态列 -->
+        <el-table-column width="50" align="center">
+          <template slot-scope="scope">
+            <i 
+              v-if="selectedProjectRow && selectedProjectRow.id === scope.row.id"
+              class="el-icon-check" 
+              style="color: #409eff; font-size: 18px; font-weight: bold;">
+            </i>
+          </template>
+        </el-table-column>
         <el-table-column prop="projectName" label="项目名称" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="projectAlias" label="项目别称" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
@@ -480,6 +489,7 @@
           @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
       <div slot="footer" class="dialog-footer">
+        <el-button @click="clearProjectSelection">清除选择</el-button>
         <el-button @click="projectDialogVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmProject">确定</el-button>
       </div>
@@ -529,6 +539,7 @@ export default {
       loadingWarehouseId: false,
       panelListSteel: [],
       projectDialogVisible: false,
+      selectedProject: null, // 当前选中的项目
       searchForm: {
         serialNo: '', // 流水号
         companyName: '',
@@ -613,6 +624,8 @@ export default {
         pageSize: 10
       }, // 弹窗内搜索条件
       projectList: [],
+      // 项目选择弹窗相关
+      selectedProjectRow: null, // 表格中当前选中的行数据
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
       searchFormData: {
         // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
@@ -1326,7 +1339,11 @@ export default {
     // 打开项目选择弹窗
     openProjectDialog() {
       this.projectDialogVisible = true
+      this.selectedProjectRow = null // 清空之前的选中状态
       this.getProject() // 拉最新数据
+      
+      // 添加提示信息
+      this.$message.info('点击表格行选择项目，然后点击确定按钮确认选择')
     },
     handleChange(data) {
       this.$nextTick(() => {
@@ -1480,21 +1497,54 @@ export default {
       this.projectForm.pageNum = 1
       this.getProject()
     },
-    // 点击“确定”把整条数据回填
+    // 点击表格行选择项目
+    handleProjectRowClick(row) {
+      // 设置选中行的视觉效果
+      this.selectedProjectRow = row
+      // 更新输入框显示选中项目的名称
+      this.searchForm.projectName = row.projectName
+      this.searchForm.projectId = row.id
+      
+      // 可以添加一些视觉反馈
+      this.$message.success(`已选中项目：${row.projectName}`)
+    },
+    
+    // 清除项目选择
+    clearProjectSelection() {
+      this.selectedProjectRow = null
+      this.searchForm.projectName = ''
+      this.searchForm.projectId = ''
+      this.$message.info('已清除项目选择')
+    },
+    
+    // 表格行的class名称
+    tableRowClassName({ row }) {
+      if (this.selectedProjectRow && this.selectedProjectRow.id === row.id) {
+        return 'project-selected'
+      }
+      return ''
+    },
+    // 选择项目并关闭弹窗
+    selectProject(project) {
+      this.searchForm.projectName = project.projectName
+      this.searchForm.projectId = project.id
+      this.selectedProject = project
+      // 获取业务员列表
+      this.getSalesmanOptions(project.id)
+      this.getSendQuirement()
+    },
+    // 点击"确定"把整条数据回填
     confirmProject() {
-      const selected = this.$refs.projectTable.selection
-      if (!selected || selected.length === 0) {
-        this.$message.warning('请选择一条项目')
+      // 检查是否已选择项目
+      if (!this.selectedProjectRow) {
+        this.$message.warning('请先选择一个项目')
         return
       }
-      // 只取第一条（单选场景）
-      this.searchForm.projectName = selected[0].projectName
-      this.searchForm.projectId = selected[0].id
+          
+      // 确认选择并关闭弹窗
+      this.selectProject(this.selectedProjectRow)
       this.projectDialogVisible = false
-      // 获取业务员列表
-      this.getSalesmanOptions(selected[0].id)
-      //根据项目 客户id 获取发货要求
-      this.getSendQuirement()
+      this.$message.success('项目选择成功')
     },
     handleSizeChange(val) {
       this.projectForm.pageSize = val
@@ -2170,5 +2220,38 @@ export default {
 
 .m-flex {
   flex: 1;
+}
+
+/* 项目选择表格行悬停效果 */
+:deep(.el-table__body tr:hover) {
+  cursor: pointer;
+  background-color: #f5f7fa;
+}
+
+/* 项目选择表格行点击效果 */
+:deep(.el-table__body tr:active) {
+  background-color: #e6f3ff;
+}
+
+/* 选中行的特殊样式 */
+:deep(.el-table__body tr.project-selected) {
+  background-color: #e6f3ff !important;
+  border-left: 3px solid #409eff;
+}
+
+/* 选中行的文字样式 */
+:deep(.el-table__body tr.project-selected td) {
+  font-weight: bold;
+  color: #409eff;
+}
+
+/* 表格行选中状态指示器 */
+.project-selection-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: #409eff;
 }
 </style>

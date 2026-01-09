@@ -48,10 +48,10 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" />
-        <el-table-column prop="customerName" label="客户" align="center" width="180" />
-        <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="deliveryAddress" label="收货区域" align="center" width="170" :show-overflow-tooltip="true">
+        <!-- <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" fixed/> -->
+        <el-table-column prop="customerName" label="客户" align="center" width="180" fixed/>
+        <el-table-column prop="material" label="材质" align="center" fixed/>
+        <el-table-column prop="deliveryAddress" label="收货区域" align="center" fixed width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.deliveryAddress }}</span>
             <el-select v-else v-model="scope.row.deliveryAddress" placeholder="请选择" filterable clearable>
@@ -60,7 +60,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" width="140" :show-overflow-tooltip="true" />
+        <el-table-column prop="totalMarkup" label="销售加价总和" align="center" fixed width="140" :show-overflow-tooltip="true" />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="170"
           :show-overflow-tooltip="true">
           <template slot-scope="scope">
