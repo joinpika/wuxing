@@ -54,15 +54,15 @@
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
-              <el-table-column prop="purchaseOrderNo" label="采购入库单" align="center" />
-              <el-table-column prop="quantity" label="入库件数" align="center" />
-              <el-table-column prop="weight" label="入库重量" align="center" width="150" />
-              <el-table-column prop="amount" label="入库总金额" align="center" />
-              <el-table-column prop="createByName" label="创建人" align="center" width="150" />
+              <el-table-column prop="inboundNo" label="采购入库单" align="center" />
+              <el-table-column prop="totalQuantity" label="入库件数" align="center" />
+              <el-table-column prop="totalWeight" label="入库重量" align="center" width="150" />
+              <el-table-column prop="totalAmount" label="入库总金额" align="center" />
+              <el-table-column prop="createBy" label="创建人" align="center" width="150" />
               <el-table-column prop="createTime" label="入库时间" align="center" width="200" />
               <el-table-column label="操作" align="center" width="150">
-                <template>
-                  <el-button type="text" size="small">查看明细</el-button>
+                <template slot-scope="scope">
+                  <el-button type="text" size="small" @click="handleView2(scope.row)">查看明细</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -256,6 +256,22 @@
           <el-table-column prop="processorName" label="处理人" align="center" />
         </el-table>
       </el-dialog>
+
+      <!-- 查看入库明细抽屉 -->
+      <el-drawer
+        :title="viewWarehousingDrawer.title"
+        :visible.sync="viewWarehousingDrawer.visible"
+        direction="rtl"
+        size="90%"
+        :before-close="handleViewDrawerClose"
+      >
+        <div style="height: 100%; overflow-y: auto">
+          <warehousing-info
+            :info="viewWarehousingDrawer.info"
+            @close="handleViewDrawerClose"
+          />
+        </div>
+      </el-drawer>
     </div>
   </div>
 </template>
@@ -266,11 +282,13 @@ import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPush
 import { getPurchasePaymentDetail } from '@/api/bus/busPurchasePaymentDetail.js'
 import PaymentSupplier from './components/paymentSupplier.vue'
 import { listPurchasePaymentRecord, updatePurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
-
+import { listInboundList, listMainInboundList } from '@/api/bus/warehouseTransaction.js'
+import WarehousingInfo from '@/views/procurement/warehousing/warehousingInfo.vue'
 export default {
   name: 'SupplierDetail',
   components: {
-    PaymentSupplier
+    PaymentSupplier,
+    WarehousingInfo
   },
   data() {
     return {
@@ -285,7 +303,7 @@ export default {
       queryParamsCheck: {
         pageNum: 1,
         pageSize: 10,
-        steelMillId: this.$route.query.id
+        supplierId: this.$route.query.id
       },
       queryParamsIn: {
         pageNum: 1,
@@ -321,6 +339,12 @@ export default {
         // { name: '结算单编号1', fzdy: '2023-01-01', xmmc: '项目名称1', dztz: '订单编号1', pz: '品种1', kccz: '库存材质1', htcz: '合同材质1', fgbh: '钢厂1', ckbh: '仓库1', gg: '规格1', ms: '1000', jsl: '50', ztsl: '50', jsdj: '1000', jszje: '50000' },
       ],
       supplierInfo: {},
+      // 查看明细抽屉数据
+      viewWarehousingDrawer: {
+        visible: false,
+        title: '入库详情',
+        info: {}
+      },
       queryId: this.$route.query.id
     }
   },
@@ -364,6 +388,12 @@ export default {
     this.getPay()
   },
   methods: {
+    handleViewDrawerClose() {
+      this.viewWarehousingDrawer.visible = false
+    },
+    handleAddWarehousingDrawerClose() {
+      this.addWarehousingDrawer.visible = false
+    },
     /** 获取回单显示名称 */
     getReceiptDisplayName(url, index) {
     // 根据文件类型显示不同的名称
@@ -432,6 +462,24 @@ export default {
         return res.rows
       })
     },
+    // 查询采购入库详情
+    getInboundList(id) {
+      return listInboundList({ purchaseOrderNo: id }).then((res) => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
+    async handleView2(row) {
+      console.log('入库名词row', row)
+      // 入库明细
+      const productList = await this.getInboundList(row.inboundNo)
+      this.viewWarehousingDrawer.info = {
+        ...row,
+        productList: productList
+      }
+      this.viewWarehousingDrawer.visible = true
+    },
     /** 查看明细按钮操作 */
     async handleView(row) {
       // 调用API获取详细数据
@@ -499,7 +547,7 @@ export default {
     },
     // 入库记录
     getRecord() {
-      getInboundRecord(this.queryParamsCheck).then(res => {
+      listMainInboundList(this.queryParamsCheck).then(res => {
         console.log(res, '=======入库记录')
         if (res.code === 200) {
           this.recordTableData = res.rows

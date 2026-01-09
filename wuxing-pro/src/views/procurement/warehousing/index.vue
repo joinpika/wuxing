@@ -307,6 +307,7 @@ export default {
         endInboundDate: this.dateRange[1]
       }
       listMainInboundList(params).then(res => {
+        console.log('1111', res)
         this.warehousingList = res.rows
         this.total = res.total
         this.loading = false
@@ -346,33 +347,6 @@ export default {
       // 入库明细
       const productList = await this.getInboundList(row.inboundNo)
       // 查询产品明细
-
-      // 模拟产品明细数据
-      // const productList = [
-      //   {
-      //     variety: '螺纹钢',
-      //     specification: 'Φ16',
-      //     meterLength: '12米',
-      //     steelMill: '宝钢',
-      //     pieceWeight: '2.5',
-      //     warehousingPieces: 20,
-      //     warehousingWeight: 1000,
-      //     totalAmount: 4500000,
-      //     referenceCostPrice: '4500.00'
-      //   },
-      //   {
-      //     variety: '线材',
-      //     specification: 'Φ12',
-      //     meterLength: '9米',
-      //     steelMill: '鞍钢',
-      //     pieceWeight: '1.8',
-      //     warehousingPieces: 30,
-      //     warehousingWeight: 1500,
-      //     totalAmount: 6750000,
-      //     referenceCostPrice: '4500.00'
-      //   }
-      // ]
-
       this.viewWarehousingDrawer.info = {
         ...row,
         productList: productList
