@@ -96,6 +96,7 @@ export function generateDeliveryPDF(templateId, pickupId) {
 // 查询发货单模板
 export function listShippingTemplate(query) {
   return request({
+    // url: '/bus/shippingTemplate/list',
     url: '/bus/shippingTemplate/all',
     method: 'get',
     params: query
