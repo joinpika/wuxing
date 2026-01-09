@@ -84,9 +84,9 @@
         <el-form-item label="物流公司" prop="logisticsCompanyName">
           <el-input v-model="formData.logisticsCompanyName" placeholder="请输入" />
         </el-form-item>
-        <el-form-item label="仓库" prop="warehouseId">
-          <el-select v-model="formData.warehouseId" filterable clearable placeholder="请选择" class="dialog-width">
-            <el-option v-for="item in optionsWarehouse" :key="item.id" :label="item.warehouseName" :value="item.id" />
+        <el-form-item label="仓库" prop="warehouseName">
+          <el-select v-model="formData.warehouseName" filterable clearable placeholder="请选择" class="dialog-width">
+            <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.warehouseName" />
           </el-select>
         </el-form-item>
         <el-form-item label="钢厂：" prop="steelMillId">
@@ -171,7 +171,7 @@ export default {
       formData: {
         settlementRoute: '', // 运费结算路线
         logisticsCompanyName: '',
-        warehouseId:null,
+        warehouseName:'',
         logisticsCompanyId: '',
         steelMillId: '',
         steelMill: '',
@@ -183,7 +183,8 @@ export default {
         // steelMillId: [{ required: true, message: '请选择钢厂', trigger: 'change' }],
         settlementRoute: [{ required: true, message: '请选择收货区域', trigger: 'change' }],
         receiveRegion: [{ required: true, message: '请选择收货区域', trigger: 'change' }],
-        shippingFee: [{ required: true, message: '请输入运费价格', trigger: 'blur' }]
+        shippingFee: [{ required: true, message: '请输入运费价格', trigger: 'blur' }],
+        warehouseName: [{ required: true, message: '请选择仓库', trigger: 'change' }]
       },
       currentProduct: null,
       currentPage: 1,
@@ -440,7 +441,7 @@ export default {
       this.formData = {
         settlementRoute: '', // 运费结算路线
         logisticsCompanyName: '',
-        warehouseId:null,
+        warehouseName: '',
         logisticsCompanyId: '',
         steelMillId: '',
         steelMill: '',
@@ -528,7 +529,7 @@ export default {
       if (!valid) return
       const params = {
         logisticsCompanyName: this.formData.logisticsCompanyName,
-        warehouseId: this.formData.warehouseId,
+        warehouseName: this.formData.warehouseName,
         // logisticsCompanyId: this.formData.logisticsCompanyId,
         // destinationFullAddress: this.formData.settlementRoute,
         steelMillId: this.formData.steelMillId,
