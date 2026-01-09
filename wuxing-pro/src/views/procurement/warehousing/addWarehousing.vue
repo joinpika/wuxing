@@ -72,14 +72,14 @@
       <!-- 123 -->
       <el-table :data="productList" border stripe v-loading="loading">
         <el-table-column type="index" label="序号" align="center" />
-        <!-- <el-table-column label="品种" align="center">
+        <el-table-column label="品种" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.variety" placeholder="请选择品种" size="small" filterable clearable
               @change="handleVarietyList(scope.row)">
               <el-option v-for="item in productDataList" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </template>
-        </el-table-column> -->
+        </el-table-column>
         <el-table-column label="材质" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.material" :disabled="!scope.row.variety" placeholder="请选择材质" size="small"
