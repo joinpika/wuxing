@@ -91,7 +91,7 @@
             <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="productType" align="center" label="品种" />
+        <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" width="130" />
         <el-table-column prop="material" align="center" label="合同材质" width="130" />
         <el-table-column prop="specification" align="center" label="规格" width="130" />

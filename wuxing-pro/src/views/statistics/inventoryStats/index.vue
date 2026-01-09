@@ -66,7 +66,7 @@
         :summary-method="getOwnSummaries"
       >
         <el-table-column label="产品信息" align="center">
-          <el-table-column align="center" prop="productType" label="品种" width="100" />
+          <!-- <el-table-column align="center" prop="productType" label="品种" width="100" /> -->
           <el-table-column align="center" prop="material" label="材质" width="160" />
           <el-table-column align="center" prop="specification" label="规格" width="160" />
           <el-table-column align="center" prop="length" label="米数" width="160" />

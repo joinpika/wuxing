@@ -5,7 +5,7 @@
     <el-table-column prop="settleDate" label="结算时间" align="center" width="170" />
     <el-table-column prop="projectName" label="项目名称" align="center" width="200" :show-overflow-tooltip="true" />
     <el-table-column prop="orderNo" label="订单编号" align="center" width="200" :show-overflow-tooltip="true" />
-    <el-table-column prop="productCategory" label="品种" align="center" width="150" />
+    <!-- <el-table-column prop="productCategory" label="品种" align="center" width="150" /> -->
     <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="150" />
     <el-table-column prop="contractMaterial" label="合同材质" align="center" width="150" />
     <el-table-column prop="steelMill" label="钢厂" align="center" width="150" />

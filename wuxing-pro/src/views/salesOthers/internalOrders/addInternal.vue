@@ -52,7 +52,7 @@
         >
           <el-table-column type="selection" align="center" width="50" />
           <el-table-column type="index" align="center" label="序号" width="50" />
-          <el-table-column prop="productType" align="center" label="品种" />
+          <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
           <el-table-column prop="material" align="center" label="库存材质" />
           <el-table-column prop="specification" align="center" label="规格" />
           <el-table-column prop="length" align="center" label="米数" />

@@ -136,7 +136,7 @@
       </div>
       <el-table :data="tableData">
         <el-table-column type="index" label="序号" align="center" width="60" />
-        <el-table-column prop="productType" align="center" label="品种" />
+        <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质">
           <template slot-scope="scope">
@@ -234,7 +234,7 @@
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
           <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
-          <el-table-column prop="productType" label="品种" align="center" />
+          <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
           <el-table-column prop="material" label="库存材质" align="center" />
           <el-table-column prop="contractMaterial" label="合同材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />

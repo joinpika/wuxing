@@ -35,7 +35,7 @@
             :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="50" align="center" />
             <el-table-column label="发货单号" align="center" prop="deliveryNo" width="200" :show-overflow-tooltip="true" />
-            <el-table-column label="品种" align="center" prop="productType" width="100" />
+            <!-- <el-table-column label="品种" align="center" prop="productType" width="100" /> -->
             <el-table-column label="库存材质" align="center" prop="material" width="100" />
             <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" />
             <el-table-column label="钢厂" align="center" prop="steelMill" width="100" />

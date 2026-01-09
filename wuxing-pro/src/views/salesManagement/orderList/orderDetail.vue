@@ -340,7 +340,7 @@
           </div>
           <el-table :data="tableData" style="width: 100%" @selection-change="handleOwnedSelectionChange">
             <el-table-column type="selection" align="center" width="55" />
-            <el-table-column prop="productType" align="center" label="品种" />
+            <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
@@ -479,7 +479,7 @@
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleNo" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
-            <el-table-column prop="productType" align="center" label="品种" />
+            <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
             <el-table-column prop="material" align="center" label="库存材质" />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
@@ -498,7 +498,7 @@
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleId" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
-            <el-table-column prop="productCategory" align="center" label="品种" />
+            <!-- <el-table-column prop="productCategory" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
@@ -718,7 +718,7 @@
     <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
       <el-table :data="addedItems" style="width: 100%" border>
 
-        <el-table-column prop="productType" label="品种" align="center" />
+        <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />
         <el-table-column prop="specification" label="规格" align="center" />
         <el-table-column prop="length" label="米数" align="center" />
@@ -1339,7 +1339,7 @@ export default {
               const oldData = JSON.parse(item.oldData)
               const updateData = JSON.parse(item.updateData) || []
               const updateList = {
-                productTypeOld: oldData.productType || '', // 品种
+                // productTypeOld: oldData.productType || '', // 品种
                 productTypeNew: updateData.productType || '',
                 steelMillOld: oldData.steelMill || '', // 钢厂
                 steelMillNew: updateData.steelMill || '',
@@ -1354,7 +1354,7 @@ export default {
             } else if ((item.opType === '删除产品')) {
               const oldData = JSON.parse(item.oldData)
               const deleteList = {
-                productType: oldData.productType || '', // 品种
+                // productType: oldData.productType || '', // 品种
                 steelMill: oldData.steelMill || '', // 钢厂
                 specification: oldData.specification || '', // 规格
                 quantity: oldData.quantity || '', // 件数

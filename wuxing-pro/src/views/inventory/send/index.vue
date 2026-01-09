@@ -27,11 +27,11 @@
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="品种：" prop="productType">
+        <!-- <el-form-item label="品种：" prop="productType">
           <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="材质：">
           <el-select v-model="queryParams.material" placeholder="请选择材质" class="form-input" filterable clearable>
             <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -86,7 +86,7 @@
         <el-table-column prop="customerName" align="center" label="客户" width="160" />
         <el-table-column prop="projectName" align="center" label="项目" width="210" :show-overflow-tooltip="true" />
         <el-table-column prop="createTime" align="center" label="发货时间" width="200" />
-        <el-table-column prop="productType" align="center" label="品种" />
+        <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" width="130" />
         <el-table-column prop="material" align="center" label="合同材质" width="130" />
         <el-table-column prop="specification" align="center" label="规格" width="130" />
@@ -151,7 +151,7 @@ export default {
         deptId: undefined, // 本方公司
         customerId: undefined, // 客户
         projectId: undefined, // 项目
-        productType: undefined, // 品种
+        // productType: undefined, // 品种
         material: undefined, // 材质
         warehouseId: undefined, // 仓库
         specification: undefined // 规格

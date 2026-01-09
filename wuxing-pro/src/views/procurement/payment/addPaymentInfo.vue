@@ -99,7 +99,7 @@
 
       <el-table :data="productList" border stripe>
         <el-table-column type="index" label="序号" align="center" />
-        <el-table-column label="品种" align="center">
+        <!-- <el-table-column label="品种" align="center">
           <template #default="scope">
             <el-select
               v-model="scope.row.variety"
@@ -117,7 +117,7 @@
               />
             </el-select>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="材质" align="center">
           <template #default="scope">
             <el-select

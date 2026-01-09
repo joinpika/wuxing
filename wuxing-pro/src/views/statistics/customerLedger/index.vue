@@ -8,7 +8,7 @@
       size="small"
       label-width="68px"
     >
-      <el-form-item label="品种" prop="variety">
+      <!-- <el-form-item label="品种" prop="variety">
         <el-select
           v-model="queryParams.variety"
           placeholder="请选择品种"
@@ -23,7 +23,7 @@
             :value="item.value"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="材质" prop="material">
         <el-select
           v-model="queryParams.material"
@@ -163,7 +163,7 @@
         label="结算单"
         width="210"
       />
-      <el-table-column prop="productType" align="center" label="品种" />
+      <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
       <el-table-column
         prop="material"
         align="center"

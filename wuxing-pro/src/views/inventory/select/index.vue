@@ -122,7 +122,7 @@
                   <span v-else-if="scope.row.categoryType === 2">不良品库</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" />
+              <!-- <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" /> -->
               <el-table-column prop="material" align="center" label="库存材质" :summary-method="() => ''" />
               <el-table-column prop="specification" align="center" label="规格" :summary-method="() => ''" />
               <el-table-column prop="length" align="center" label="米数" />
@@ -250,7 +250,7 @@
             >
               <el-table-column prop="steelMillName" align="center" label="钢厂" width="150" />
               <el-table-column prop="warehouseName" align="center" label="仓库" width="160" />
-              <el-table-column prop="productType" align="center" label="品种" />
+              <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
               <el-table-column prop="material" align="center" label="库存材质" width="130" />
               <el-table-column prop="specification" align="center" label="规格" width="130" />
               <el-table-column prop="length" align="center" label="米数" width="100" />
@@ -506,7 +506,7 @@ export default {
         '钢厂': 'steelMillName',
         '仓库': 'warehouseName',
         '类型': 'categoryType',
-        '品种': 'productType',
+        // '品种': 'productType',
         '库存材质': 'material',
         '规格': 'specification',
         '米数': 'length',

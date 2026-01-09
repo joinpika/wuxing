@@ -148,7 +148,7 @@
               <!-- <el-input v-model="productsForm.settleNo" placeholder="请输入" class="form-input" clearable @keyup.enter.native="getList" /> -->
               <el-input v-model="productsForm.settleNo" placeholder="请输入" class="form-input" clearable @keyup.enter.native="getBillsDataList" />
             </el-form-item>
-            <el-form-item label="品种：">
+            <!-- <el-form-item label="品种：">
               <el-select
                 v-model="productsForm.productCategory"
                 placeholder="请选择"
@@ -158,7 +158,7 @@
               >
                 <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
               </el-select>
-            </el-form-item>
+            </el-form-item> -->
             <el-form-item label="材质：">
               <el-select
                 v-model="productsForm.inventoryMaterial"
@@ -197,7 +197,7 @@
               @selection-change="handleSelectionChange"
             >
               <el-table-column :selectable="judgeSelectable" width="60" align="center" type="selection" />
-              <el-table-column label="品种" align="center" prop="productType" />
+              <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
               <el-table-column label="库存材质" align="center" prop="material" />
               <el-table-column label="合同材质" align="center" prop="contractMaterial" />
               <el-table-column label="规格" align="center" prop="specification" />

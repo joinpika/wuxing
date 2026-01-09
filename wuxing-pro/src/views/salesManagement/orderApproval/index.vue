@@ -184,7 +184,7 @@
       <div class="table-container">
         <el-table :data="productList" stripe border>
           <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column prop="productType" align="center" label="品种" width="80" />
+          <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
           <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
           <el-table-column prop="specification" align="center" label="规格" width="80" />
@@ -587,7 +587,7 @@ export default {
       datas.forEach((item, index) => {
         const object = {
           // index: index + 1, // 序号
-          productType: item.productType, // 品种
+          // productType: item.productType, // 品种
           inventoryMaterial: item.inventoryMaterial, // 库存材质
           contractMaterial: item.contractMaterial, // 合同材质
           specification: item.specification, // 规格

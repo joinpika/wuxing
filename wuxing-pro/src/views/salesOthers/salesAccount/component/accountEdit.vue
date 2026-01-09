@@ -79,7 +79,7 @@
         >
           <el-table-column type="index" label="序号" width="55" align="center" />
           <el-table-column prop="deliveryNo" align="center" label="发货时间" width="170" />
-          <el-table-column prop="productName" align="center" label="品种" width="120" />
+          <!-- <el-table-column prop="productName" align="center" label="品种" width="120" /> -->
           <el-table-column prop="stockMaterial" align="center" label="库存材质" width="120" />
           <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
           <el-table-column prop="ownCompany" align="center" label="钢厂" width="120" />
@@ -185,46 +185,7 @@ export default {
         { label: '规格A', value: 'specificationA' },
         { label: '规格B', value: 'specificationB' }
       ],
-      tableData: [
-        {
-          deliveryTime: '2023-08-01',
-          productName: '品种A',
-          stockMaterial: '库存材质A',
-          contractMaterial: '合同材质A',
-          ownCompany: '本方公司A',
-          warehouseName: '仓库A',
-          specification: '规格A',
-          pickUpNum: 100,
-          pickUpWeight: 1000,
-          settlementNum: 80,
-          settlementWeight: 800,
-          salesPrice: 1000,
-          salesAmount: 80000,
-          freightUnitPrice: 50,
-          freightTotalPrice: 4000,
-          salesOrderNo: '销售订单A',
-          deliveryNo: '发货编号A'
-        },
-        {
-          deliveryTime: '2023-08-01',
-          productName: '品种A',
-          stockMaterial: '库存材质A',
-          contractMaterial: '合同材质A',
-          ownCompany: '本方公司A',
-          warehouseName: '仓库A',
-          specification: '规格A',
-          pickUpNum: 100,
-          pickUpWeight: 1000,
-          settlementNum: 80,
-          settlementWeight: 800,
-          salesPrice: 1000,
-          salesAmount: 80000,
-          freightUnitPrice: 50,
-          freightTotalPrice: 4000,
-          salesOrderNo: '销售订单A',
-          deliveryNo: '发货编号A'
-        }
-      ],
+      tableData: [],
       total: 0
     }
   },

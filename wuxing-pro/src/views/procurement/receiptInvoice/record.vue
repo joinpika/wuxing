@@ -117,7 +117,7 @@
                 <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="品种" prop="productType" align="center" />
+            <!-- <el-table-column label="品种" prop="productType" align="center" /> -->
             <el-table-column label="材质" prop="material" align="center" />
             <el-table-column label="规格" prop="specification" align="center" />
             <el-table-column label="米数" prop="length" align="center" />

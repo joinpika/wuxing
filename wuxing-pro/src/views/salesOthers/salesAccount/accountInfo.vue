@@ -45,11 +45,11 @@
                 <el-option v-for="item in deliveryNoOptions" :key="item.id" :label="item.deliveryNo" :value="item.id" />
               </el-select>
             </el-form-item>
-            <el-form-item label="品种：">
+            <!-- <el-form-item label="品种：">
               <el-select v-model="settleForm.productType" filterable clearable placeholder="请选择" class="form-input">
                 <el-option v-for="item in productTypeList" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
-            </el-form-item>
+            </el-form-item> -->
             <el-form-item label="材质：">
               <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
                 class="form-input">
@@ -89,7 +89,7 @@
       <el-table :data="tableData" show-summary :summary-method="getSummaries" v-loading="dataLoading" style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="70" align="center" />
-        <el-table-column prop="productType" align="center" label="品种" width="120" />
+        <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
         <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />

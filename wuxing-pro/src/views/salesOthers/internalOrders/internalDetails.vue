@@ -57,7 +57,7 @@
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column type="index" label="序号" align="center" width="50" />
-              <el-table-column prop="productType" label="品种" align="center" />
+              <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
               <el-table-column prop="material" label="库存材质" align="center" width="100" />
               <el-table-column prop="specification" label="规格" align="center" width="100" />
               <el-table-column prop="length" label="米数" align="center" width="100" />

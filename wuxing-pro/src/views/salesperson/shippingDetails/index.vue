@@ -43,11 +43,11 @@
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="品种:" prop="productType">
+        <!-- <el-form-item label="品种:" prop="productType">
           <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in productTypeList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="时间段:" prop="settleDateRange">
           <el-date-picker
             v-model="settleDateRange"
@@ -103,7 +103,7 @@
         <el-table-column label="公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
         <el-table-column label="客户名称" align="center" prop="customerName" />
         <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="品种" align="center" prop="productType" />
+        <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="结算重量" align="center" prop="settleWeight" />
         <el-table-column label="类型" align="center" prop="settleType">
           <template slot-scope="scope">

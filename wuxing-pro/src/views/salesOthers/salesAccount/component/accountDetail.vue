@@ -47,7 +47,7 @@
         <el-table-column type="index" label="序号" width="55" align="center" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
-        <el-table-column prop="productType" align="center" label="品种" width="120" />
+        <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
         <el-table-column prop="material" align="center" label="库存材质" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
         <el-table-column prop="specification" align="center" label="规格" width="100" />
@@ -108,7 +108,7 @@ export default {
       excelFields: {
         '发货编号': 'deliveryNo',
         '发货时间': 'deliveryTime',
-        '品种': 'productType',
+        // '品种': 'productType',
         '库存材质': 'material',
         '合同材质': 'contractMaterial',
         '规格': 'specification',

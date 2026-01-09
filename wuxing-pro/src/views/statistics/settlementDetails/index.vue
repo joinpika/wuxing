@@ -126,7 +126,7 @@
         label="订单编号"
         width="200"
       />
-      <el-table-column align="center" prop="productType" label="品种" />
+      <!-- <el-table-column align="center" prop="productType" label="品种" /> -->
       <el-table-column
         align="center"
         prop="inventoryMaterial"

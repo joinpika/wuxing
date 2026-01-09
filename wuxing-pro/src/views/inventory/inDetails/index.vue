@@ -63,7 +63,7 @@
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
         <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" />
         <el-table-column prop="createTime" align="center" label="入库时间" width="210" />
-        <el-table-column prop="productType" align="center" label="品种" />
+        <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="材质" width="100" />
         <el-table-column prop="specification" align="center" label="规格" width="130" />
         <el-table-column prop="length" align="center" label="米数" width="100" />

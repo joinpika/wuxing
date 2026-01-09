@@ -78,7 +78,7 @@
       <el-table :data="shipData" style="width: 100%" show-summary :summary-method="getSummaries"
         :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
-        <el-table-column label="品种" align="center" prop="productType" />
+        <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />
@@ -114,11 +114,11 @@
     <div class="form-table">
       <h4 class="mb-10">未发货明细</h4>
       <el-form :inline="true" :model="unshippedForm" label-width="150px">
-        <el-form-item label="品种：">
+        <!-- <el-form-item label="品种：">
           <el-select v-model="unshippedForm.productType" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="材质：">
           <el-select v-model="unshippedForm.inventoryMaterial" placeholder="请选择" class="form-input" clearable
             filterable>
@@ -151,7 +151,7 @@
       <el-table ref="unshipTable" :data="unshipData" style="width: 100%;margin:10px 0 80px;"
         :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
         <el-table-column width="60" align="center" type="selection" />
-        <el-table-column label="品种" align="center" prop="productType" />
+        <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />

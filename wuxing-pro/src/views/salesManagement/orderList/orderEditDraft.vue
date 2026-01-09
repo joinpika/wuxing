@@ -180,7 +180,7 @@
           <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" />
             <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
-            <el-table-column prop="productType" label="品种" align="center" />
+            <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />
             <!-- 合同材质（可编辑） -->
             <el-table-column prop="contractMaterial" label="合同材质" align="center" width="130px" />
@@ -276,7 +276,7 @@
             </el-col>
             <el-col :span="21">
               <el-form :inline="true" :model="searchFormData" label-width="60px">
-                <el-form-item label="品种：">
+                <!-- <el-form-item label="品种：">
                   <el-select
                     v-model="searchFormData.productType"
                     placeholder="请输入查询"
@@ -295,7 +295,7 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item>
+                </el-form-item> -->
                 <!-- <el-form-item label="品种：">
                   <el-select v-model="searchFormData.productType" placeholder="请选择" class="form-input">
                     <el-option
@@ -431,7 +431,7 @@
           >
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
-            <el-table-column prop="productType" label="品种" align="center" />
+            <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="材质" align="center" width="150" />
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" width="150" />
@@ -463,7 +463,7 @@
           <el-table :data="steelWareHouseList" style="width: 100%">
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column prop="warehouseName" label="仓库" align="center" />
-            <el-table-column prop="productType" label="品种" align="center" />
+            <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="材质" align="center" />
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" />
@@ -518,7 +518,7 @@
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
           <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
-          <el-table-column prop="productType" label="品种" align="center" />
+          <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
           <el-table-column prop="material" label="库存材质" align="center" />
           <el-table-column prop="contractMaterial" label="合同材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
@@ -687,7 +687,7 @@ export default {
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
       searchFormData: {
         // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
-        productType: '', // 品种（对应模板 productType）
+        // productType: '', // 品种（对应模板 productType）
         material: '', // 材质（对应模板 material）
         specification: '', // 规格（对应模板 guige）
         steelMillId: '', // 钢厂（对应模板 steelMillId）
@@ -1874,7 +1874,7 @@ export default {
     handleReset() {
       this.searchFormData = {
         // destinationFullAddress:''
-        productType: '', // 品种（对应模板 productType）
+        // productType: '', // 品种（对应模板 productType）
         material: '', // 材质（对应模板 material）
         specification: '', // 规格（对应模板 guige）
         steelMillId: '', // 钢厂（对应模板 steelMillId）

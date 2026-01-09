@@ -62,7 +62,7 @@
           </el-input>
           <el-table :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="60" />
-            <el-table-column prop="productType" label="品种" align="center" />
+            <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" />
             <el-table-column prop="contractMaterial" label="合同材质" align="center" />
             <el-table-column prop="specification" label="规格" align="center" />
@@ -95,11 +95,11 @@
       <div class="form-section-title">未提货明细</div>
       <div class="filter-section">
         <el-form :inline="true" :model="filterForm" class="filter-form" :label-width="labelWidth">
-          <el-form-item label="品种">
+          <!-- <el-form-item label="品种">
             <el-select v-model="filterForm.productType" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in productTypeList" :key="item" :label="item" :value="item" />
             </el-select>
-          </el-form-item>
+          </el-form-item> -->
           <el-form-item label="材质">
             <el-select v-model="filterForm.material" placeholder="请选择" class="form-input" clearable filterable>
               <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
@@ -135,7 +135,7 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="productType" label="品种" align="center" />
+        <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="material" label="库存材质" align="center" />
         <el-table-column prop="contractMaterial" label="合同材质" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />

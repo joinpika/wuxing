@@ -450,7 +450,7 @@
     >
       <el-table :data="saleOrderItems" style="width: 100%" border>
 
-        <el-table-column prop="productType" label="品种" align="center" />
+        <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />
         <el-table-column prop="specification" label="规格" align="center" />
         <el-table-column prop="length" label="米数" align="center" />
