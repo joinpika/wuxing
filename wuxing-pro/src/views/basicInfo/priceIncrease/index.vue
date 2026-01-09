@@ -454,7 +454,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delSalesMarkup(row).then(res => {
+        delSalesMarkup(row.id).then(res => {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
