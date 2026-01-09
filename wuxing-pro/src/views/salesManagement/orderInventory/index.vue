@@ -1493,6 +1493,7 @@ export default {
       this.projectDialogVisible = false
       // 获取业务员列表
       this.getSalesmanOptions(selected[0].id)
+      //根据项目 客户id 获取发货要求
       this.getSendQuirement()
     },
     handleSizeChange(val) {
@@ -1854,6 +1855,7 @@ export default {
       if (this.searchForm.isFrameContract !== '') {
         this.loadContractByCustomer()
       }
+      //根据项目 客户id 获取发货要求
       this.getSendQuirement()
     },
     /* 2. 框架合同切换回调 */

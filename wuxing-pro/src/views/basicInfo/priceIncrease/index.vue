@@ -32,6 +32,7 @@
     </div>
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
+      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd('add', '')">新增</el-button>
       <el-button type="primary" class="form-btn" mini plain icon="el-icon-download" style="margin-right: 18px;"
         @click="handleExport">导出</el-button>
       <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
@@ -430,6 +431,10 @@ export default {
 
     handleCheck(row) {
       this.$message.info('查看功能待实现')
+    },
+    // 新增销售加价
+    handleAdd(type,blankStr) {
+
     },
     // 编辑客户
     handleEdit(row) {
