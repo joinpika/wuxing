@@ -66,7 +66,7 @@
             <el-form-item label="开户地址：" prop="bankAddress">
               <el-input v-model="formData.bankAddress" placeholder="请输入" style="width:100%" />
             </el-form-item>
-          </el-col>
+</el-col>
           <el-col :span="11">
             <el-form-item label="账期：" prop="accountPeriod">
               <el-input v-model="formData.accountPeriod" placeholder="请输入" type="number" style="width:100%">
@@ -369,7 +369,8 @@ export default {
       } else if (type === 'edit') {
         this.getRequire(row.id)
         this.dialogTitle = '编辑客户'
-        this.formData = row
+        // 使用深拷贝，避免直接引用原始对象
+        this.formData = JSON.parse(JSON.stringify(row))
       }
       this.getProjectOptions()
       this.dialogVisible = true
