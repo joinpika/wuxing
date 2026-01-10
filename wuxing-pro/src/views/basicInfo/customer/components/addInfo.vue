@@ -498,34 +498,35 @@ export default {
         let shipDataValid = true
         let errorMessage = ''
 
-        // 检查是否有发货数据
-        if (this.formData.shipData.length === 0) {
-          shipDataValid = false
-          errorMessage = '请至少添加一条发货要求！'
-        } else {
-          // 检查每条发货信息的字段是否为空
-          for (let i = 0; i < this.formData.shipData.length; i++) {
-            const item = this.formData.shipData[i]
-            // 检查地址是否为空
-            if (!item.shippingAddress || item.shippingAddress.trim() === '') {
-              shipDataValid = false
-              errorMessage = `发货要求表格第${i + 1}行的地址不能为空`
-              break
-            }
-            // 检查项目名称是否为空
-            if (!item.projectId) {
-              shipDataValid = false
-              errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`
-              break
-            }
-            // 检查发货要求是否为空
-            if (!item.shippingRequirements || item.shippingRequirements.trim() === '') {
-              shipDataValid = false
-              errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`
-              break
-            }
-          }
-        }
+        // // 检查是否有发货数据
+        // if (this.formData.shipData.length === 0) {
+        //   shipDataValid = false
+        //   errorMessage = '请至少添加一条发货要求！'
+        // } else {
+
+          // // 检查每条发货信息的字段是否为空
+          // for (let i = 0; i < this.formData.shipData.length; i++) {
+          //   const item = this.formData.shipData[i]
+          //   // 检查地址是否为空
+          //   if (!item.shippingAddress || item.shippingAddress.trim() === '') {
+          //     shipDataValid = false
+          //     errorMessage = `发货要求表格第${i + 1}行的地址不能为空`
+          //     break
+          //   }
+          //   // 检查项目名称是否为空
+          //   if (!item.projectId) {
+          //     shipDataValid = false
+          //     errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`
+          //     break
+          //   }
+          //   // 检查发货要求是否为空
+          //   if (!item.shippingRequirements || item.shippingRequirements.trim() === '') {
+          //     shipDataValid = false
+          //     errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`
+          //     break
+          //   }
+          // }
+        // }
 
         // 如果表单验证和shipData验证都通过
         if (valid && shipDataValid) {
