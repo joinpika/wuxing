@@ -72,19 +72,19 @@
       <!-- 123 -->
       <el-table :data="productList" border stripe v-loading="loading">
         <el-table-column type="index" label="序号" align="center" />
-        <el-table-column label="品种" align="center">
+        <!-- <el-table-column label="品种" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.variety" placeholder="请选择品种" size="small" filterable clearable
               @change="handleVarietyList(scope.row)">
               <el-option v-for="item in productDataList" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="材质" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.material" :disabled="!scope.row.variety" placeholder="请选择材质" size="small"
+            <el-select v-model="scope.row.material" placeholder="请选择材质" size="small"
               filterable clearable @change="handleMaterialList(scope.row)">
-              <el-option v-for="item in scope.row.materialOptions" :key="item.value" :label="item.label"
+              <el-option v-for="item in materialOptions" :key="item.value" :label="item.label"
                 :value="item.value" />
             </el-select>
           </template>
@@ -300,7 +300,7 @@ export default {
     // 组件创建时获取产品数据
     // this.getProductData()
     this.getSerialNo()
-    // this.getMaterial()
+    this.getMaterial()
     this.getProductType()
     // this.getSpecification()
     // this.getSteel()
@@ -385,8 +385,9 @@ export default {
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
+        console.log(res,'========材质')
         if (res.code === 200) {
-          this.materialOptions = res.data.map(item => ({
+          this.materialOptions = res.rows.map(item => ({
             label: item,
             value: item
           }))
