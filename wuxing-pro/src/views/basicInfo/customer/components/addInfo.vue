@@ -221,7 +221,7 @@ export default {
         { value: 1, label: '按利率' },
         { value: 2, label: '按日（单价）' }
       ],
-      isType: false,
+      isType: '',
       dialogTitle: '',
       formRules: {
         // customerCode: [
@@ -259,7 +259,7 @@ export default {
         financingLimit: [
           { required: false, message: '请输入垫资额度', trigger: 'blur' },
           { pattern: /^-?\d+(\.\d)?$/, message: '请输入正确的金额(允许保留一位小数)', trigger: 'blur' }
-        ]
+        ],
         // interestRuleType: [
         //   { required: true, message: '请选择利率规则', trigger: 'change' }
         // ],
@@ -267,7 +267,8 @@ export default {
         //   { required: true, message: '请选择计息规则', trigger: 'change' }
         // ],
         // interestRate: [
-        //   { required: true, message: '请输入利率', trigger: 'blur' }
+        //   { validator: this.validateInterestRate, trigger: 'change' },
+        //   { validator: this.validateInterestRate, trigger: 'blur' }
         // ],
         // empInterestRate: [
         //   { required: true, message: '请输入每日扣费', trigger: 'blur' }
@@ -282,10 +283,10 @@ export default {
       { validator: this.validateInterestRate, trigger: 'change' },
       { validator: this.validateInterestRate, trigger: 'blur' }
     ]
-    this.formRules.empInterestRate = [
-      { validator: this.validateEmpInterestRate, trigger: 'change' },
-      { validator: this.validateEmpInterestRate, trigger: 'blur' }
-    ]
+    // this.formRules.empInterestRate = [
+    //   { validator: this.validateEmpInterestRate, trigger: 'change' },
+    //   { validator: this.validateEmpInterestRate, trigger: 'blur' }
+    // ]
   },
   methods: {
     remoteMethod(query) {
@@ -458,10 +459,6 @@ export default {
     },
     // 关闭对话框
     handleClose() {
-      this.dialogVisible = false
-      this.isChange = false
-      this.$refs.formRef && this.$refs.formRef.resetFields()
-      this.isType = false
       this.formData = {
         customerCode: '',
         customerName: '',
@@ -489,6 +486,10 @@ export default {
           }
         ]
       }
+      this.dialogVisible = false
+      this.isChange = false
+      this.$refs.formRef && this.$refs.formRef.resetFields()
+      this.isType = ''
     },
     // 提交表单
     submitForm() {
@@ -504,28 +505,28 @@ export default {
         //   errorMessage = '请至少添加一条发货要求！'
         // } else {
 
-          // // 检查每条发货信息的字段是否为空
-          // for (let i = 0; i < this.formData.shipData.length; i++) {
-          //   const item = this.formData.shipData[i]
-          //   // 检查地址是否为空
-          //   if (!item.shippingAddress || item.shippingAddress.trim() === '') {
-          //     shipDataValid = false
-          //     errorMessage = `发货要求表格第${i + 1}行的地址不能为空`
-          //     break
-          //   }
-          //   // 检查项目名称是否为空
-          //   if (!item.projectId) {
-          //     shipDataValid = false
-          //     errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`
-          //     break
-          //   }
-          //   // 检查发货要求是否为空
-          //   if (!item.shippingRequirements || item.shippingRequirements.trim() === '') {
-          //     shipDataValid = false
-          //     errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`
-          //     break
-          //   }
-          // }
+        // // 检查每条发货信息的字段是否为空
+        // for (let i = 0; i < this.formData.shipData.length; i++) {
+        //   const item = this.formData.shipData[i]
+        //   // 检查地址是否为空
+        //   if (!item.shippingAddress || item.shippingAddress.trim() === '') {
+        //     shipDataValid = false
+        //     errorMessage = `发货要求表格第${i + 1}行的地址不能为空`
+        //     break
+        //   }
+        //   // 检查项目名称是否为空
+        //   if (!item.projectId) {
+        //     shipDataValid = false
+        //     errorMessage = `发货要求表格第${i + 1}行的项目名称不能为空`
+        //     break
+        //   }
+        //   // 检查发货要求是否为空
+        //   if (!item.shippingRequirements || item.shippingRequirements.trim() === '') {
+        //     shipDataValid = false
+        //     errorMessage = `发货要求表格第${i + 1}行的发货要求不能为空`
+        //     break
+        //   }
+        // }
         // }
 
         // 如果表单验证和shipData验证都通过
