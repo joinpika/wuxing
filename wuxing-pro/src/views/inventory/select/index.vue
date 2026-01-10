@@ -160,46 +160,20 @@
             <div class="mb-20">
               <el-row :gutter="10" class="mb8">
                 <el-col :span="1.5">
-                  <el-button
-                    type="primary"
-                    class="form-btn"
-                    plain
-                    icon="el-icon-plus"
-                    @click="handleAdd"
-                  >新增</el-button>
+                  <el-button type="primary" class="form-btn" plain icon="el-icon-plus" @click="handleAdd">新增</el-button>
                 </el-col>
                 <el-col :span="1.5">
-                  <el-button
-                    type="primary"
-                    class="form-btn"
-                    plain
-                    icon="el-icon-download"
-                    @click="handleExportGc"
-                  >导出</el-button>
+                  <el-button type="primary" class="form-btn" plain icon="el-icon-download"
+                    @click="handleExportGc">导出</el-button>
                 </el-col>
                 <el-col :span="1.5">
-                  <el-upload
-                    v-loading="uploadLoading"
-                    action="none"
-                    :before-upload="beforeUpload"
-                    :auto-upload="true"
-                    :show-file-list="false"
-                    :http-request="(param)=>upLoadExcel(param,'update')"
-                    class="inline-block"
-                    :file-list="fileList"
-                    :headers="headersObj"
-                    accept=".xlsx,.xls"
-                  >
-                    <el-button
-                      class="form-btn-plus"
-                      type="info"
-                      plain
-                      icon="el-icon-upload"
-                    >库存更新</el-button>
+                  <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+                    :show-file-list="false" :http-request="(param) => upLoadExcel(param, 'update')" class="inline-block"
+                    :file-list="fileList" :headers="headersObj" accept=".xlsx,.xls">
+                    <el-button class="form-btn-plus" type="info" plain icon="el-icon-upload">库存更新</el-button>
                   </el-upload></el-col>
                 <el-col :span="1.5">
-                  <el-button  type="warning" icon="el-icon-download" plain
-                    @click="handleImportTemplate">导入模板</el-button>
+                  <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
                 </el-col>
               </el-row>
             </div>
@@ -297,15 +271,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-     <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime()+'.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
 
     <!-- 新增对话框 -->
     <el-dialog :title="add.title" :visible.sync="add.open" width="800px" append-to-body>
@@ -314,31 +281,21 @@
           <el-col :span="12">
             <el-form-item label="钢厂" prop="steelMillId">
               <el-select v-model="add.form.steelMillId" placeholder="请选择" style="width: 100%" filterable clearable>
-                <el-option
-                  v-for="item in optionsSteelMill"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="仓库" prop="warehouseId">
               <el-select v-model="add.form.warehouseId" placeholder="请选择" style="width: 100%" filterable clearable>
-                <el-option
-                  v-for="item in optionsWarehouse"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="品种" prop="productType">
+            <!-- <el-form-item label="品种" prop="productType">
               <el-select v-model="add.form.productType" placeholder="请选择" style="width: 100%" filterable clearable>
                 <el-option
                   v-for="item in optionsProduct"
@@ -347,6 +304,9 @@
                   :value="item.value"
                 />
               </el-select>
+            </el-form-item> -->
+            <el-form-item label="米数" prop="length">
+              <el-input v-model.number="add.form.length" type="number" placeholder="请输入米数" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -361,7 +321,8 @@
           <el-col :span="12">
             <el-form-item label="规格" prop="specification">
               <el-select v-model="add.form.specification" placeholder="请选择规格" style="width: 100%" filterable clearable>
-                <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -398,31 +359,18 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="计划生产日期" prop="plannedDate">
-              <el-date-picker
-                v-model="add.form.plannedDate"
-                type="date"
-                placeholder="请选择日期"
-                value-format="yyyy-MM-dd"
-                style="width: 100%"
-              />
+              <el-date-picker v-model="add.form.plannedDate" type="date" placeholder="请选择日期" value-format="yyyy-MM-dd"
+                style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="未生产量">
-              <el-input
-                :value="(add.form.plannedWeight || 0) - (add.form.actualWeight || 0)"
-                disabled
-              />
+              <el-input :value="(add.form.plannedWeight || 0) - (add.form.actualWeight || 0)" disabled />
             </el-form-item>
           </el-col>
         </el-row>
         <el-form-item label="异常情况说明" prop="abnormalDescription">
-          <el-input
-            v-model="add.form.abnormalDescription"
-            type="textarea"
-            placeholder="请输入异常情况说明"
-            :rows="3"
-          />
+          <el-input v-model="add.form.abnormalDescription" type="textarea" placeholder="请输入异常情况说明" :rows="3" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -443,7 +391,7 @@ import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStat
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
 import VueJsonExcel from 'vue-json-excel'
 import { listStockStatistics, listStock, getStockExport, updateStock, addStock } from '@/api/bus/stock.js'
-import { listProductType,listProductMaterial, listProductSpec } from '@/api/bus/product.js'
+import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
 
 export default {
   components: {
@@ -570,6 +518,9 @@ export default {
             { required: true, message: '请选择仓库', trigger: 'change' }
           ],
           productType: [
+            { required: true, message: '请选择品种', trigger: 'change' }
+          ],
+          length:[
             { required: true, message: '请选择品种', trigger: 'change' }
           ],
           material: [
@@ -1051,6 +1002,7 @@ export default {
         steelMillId: null,
         warehouseId: null,
         productType: null,
+        length:null,
         material: null,
         specification: null,
         pieceWeight: null,
@@ -1135,4 +1087,3 @@ export default {
   margin-bottom: 10px;
 }
 </style>
-
