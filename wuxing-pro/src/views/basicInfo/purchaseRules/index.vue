@@ -369,24 +369,6 @@ export default {
       optionsSteelMill: [],
       optionsWarehouse: [],
       productData: [
-        {
-          steelMillId: '1', // 供应商
-          brand: 'HRB400E', // 材质
-          material: 'Φ20*12m', // 规格
-          referenceRegionMill: '华东-江苏沙钢', // 区域+钢厂
-          dailyFourEPrice: 3850, // 每日400E网价（元/吨）
-          discountRate: '-30', // 下浮（元/吨）
-          purchaseMarkupAmount: 20, // 采购加价（元/吨）
-          priceGap: 10, // 极差（元/吨）
-          shippingSubsidy: 25, // 运补（元/吨）
-          tenDaySubsidy: 15, // 旬补差（元/吨）
-          monthlyRebate: 18, // 月返（元/吨）
-          quarterlyRebate: 12, // 季度返（元/吨）
-          yearlyRebate: 30, // 年返（元/吨）
-          otherAllowance1: 5, // 其他（元/吨）
-          otherAllowance2: 0, // 其他1（元/吨）
-          totalMarkup: 3925 // 采购参考价（元/吨）
-        }
       ],
       dialogVisible: false,
       isEdit: false,
@@ -409,16 +391,16 @@ export default {
         specification: '',
         referenceRegionMill: '',
         dailyFourEPrice: null,
-        discountRate: null,
+        discountRate: 0,
         purchaseMarkupAmount: null,
-        priceGap: null,
-        shippingSubsidy: null,
-        tenDaySubsidy: null,
-        monthlyRebate: null,
-        quarterlyRebate: null,
-        yearlyRebate: null,
-        otherAllowance1: null,
-        otherAllowance2: null,
+        priceGap: 0,
+        shippingSubsidy: 0,
+        tenDaySubsidy: 0,
+        monthlyRebate: 0,
+        quarterlyRebate: 0,
+        yearlyRebate: 0,
+        otherAllowance1: 0,
+        otherAllowance2: 0,
         totalMarkup: null
       },
       addFormRules: {
@@ -443,7 +425,7 @@ export default {
           { type: 'number', message: '每日400E网价必须为数字', trigger: 'blur' }
         ],
         discountRate: [
-          { required: true, message: '请输入下浮', trigger: 'blur' },
+          { required: false, message: '请输入下浮', trigger: 'blur' },
           { type: 'number', message: '下浮必须为数字', trigger: 'blur' }
         ],
         purchaseMarkupAmount: [
@@ -451,27 +433,27 @@ export default {
           { type: 'number', message: '采购加价必须为数字', trigger: 'blur' }
         ],
         priceGap: [
-          { required: true, message: '请输入极差', trigger: 'blur' },
+          { required: false, message: '请输入极差', trigger: 'blur' },
           { type: 'number', message: '极差必须为数字', trigger: 'blur' }
         ],
         shippingSubsidy: [
-          { required: true, message: '请输入运补', trigger: 'blur' },
+          { required: false, message: '请输入运补', trigger: 'blur' },
           { type: 'number', message: '运补必须为数字', trigger: 'blur' }
         ],
         tenDaySubsidy: [
-          { required: true, message: '请输入旬补差', trigger: 'blur' },
+          { required: false, message: '请输入旬补差', trigger: 'blur' },
           { type: 'number', message: '旬补差必须为数字', trigger: 'blur' }
         ],
         monthlyRebate: [
-          { required: true, message: '请输入月返', trigger: 'blur' },
+          { required: false, message: '请输入月返', trigger: 'blur' },
           { type: 'number', message: '月返必须为数字', trigger: 'blur' }
         ],
         quarterlyRebate: [
-          { required: true, message: '请输入季度返', trigger: 'blur' },
+          { required: false, message: '请输入季度返', trigger: 'blur' },
           { type: 'number', message: '季度返必须为数字', trigger: 'blur' }
         ],
         yearlyRebate: [
-          { required: true, message: '请输入年返', trigger: 'blur' },
+          { required: false, message: '请输入年返', trigger: 'blur' },
           { type: 'number', message: '年返必须为数字', trigger: 'blur' }
         ]
       },
@@ -769,16 +751,16 @@ export default {
         specification: '',
         referenceRegionMill: '',
         dailyFourEPrice: null,
-        discountRate: null,
+        discountRate: 0,
         purchaseMarkupAmount: null,
-        priceGap: null,
-        shippingSubsidy: null,
-        tenDaySubsidy: null,
-        monthlyRebate: null,
-        quarterlyRebate: null,
-        yearlyRebate: null,
-        otherAllowance1: null,
-        otherAllowance2: null,
+        priceGap: 0,
+        shippingSubsidy: 0,
+        tenDaySubsidy: 0,
+        monthlyRebate: 0,
+        quarterlyRebate: 0,
+        yearlyRebate: 0,
+        otherAllowance1: 0,
+        otherAllowance2: 0,
         totalMarkup: null
       }
       this.$nextTick(() => {

@@ -147,7 +147,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            <div class="font-bold mb-10">业务员计息</div>
+            <!-- <div class="font-bold mb-10">业务员计息</div>
             <el-row>
               <el-col :span="6">
                 <el-form-item label="计息：" prop="empInterestRuleType">
@@ -180,7 +180,7 @@
                   </el-input>
                 </el-form-item>
               </el-col>
-            </el-row>
+            </el-row> -->
           </el-form>
           <div class="mt-10 mb-10">
             <el-button type="primary" @click="onEdit">编辑</el-button>
