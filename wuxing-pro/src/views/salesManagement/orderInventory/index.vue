@@ -1832,21 +1832,22 @@ export default {
       if (toAdd.length > 0) {
         this.addedItems = [...toAdd, ...this.addedItems]
 
-        const materialsDatas = [...new Set(toAdd.map(item => item.material))]
-        // 2. 过滤掉本地已存在的材质
-        const needFetch = materialsDatas.filter(
-          m => !this.saleDatas.some(item => item.material === m)
-        )
+        // const materialsDatas = [...new Set(toAdd.map(item => item.material))]
+        // // 2. 过滤掉本地已存在的材质
+        // const needFetch = materialsDatas.filter(
+        //   m => !this.saleDatas.some(item => item.material === m)
+        // )
 
-        // 3. 全是旧材质，直接跳过
-        if (!needFetch.length) return
+        // // 3. 全是旧材质，直接跳过
+        // if (!needFetch.length) return
 
-        const params = {
-          materials: materialsDatas, // 材质
-          customerId: this.searchForm.customerId, // 客户id
-          receiveRegion: this.searchForm.receiveRegion // 收货区域
-        }
-        this.getreceiveRegion(params)
+        // const params = {
+        //   materials: materialsDatas, // 材质
+        //   customerId: this.searchForm.customerId, // 客户id
+        //   receiveRegion: this.searchForm.receiveRegion // 收货区域
+        // }
+        // this.getreceiveRegion(params)
+        this.applySaleRulesToItems()
       }
 
       // 清空选中
@@ -1863,6 +1864,41 @@ export default {
         this.$message.warning(`成功加入 ${toAdd.length} 项，${failedItems.length} 项无法加入`)
         // this.showFailedItemsDetails(failedItems)
       }
+    },
+    buildSaleRuleMap() {
+      const map = new Map()
+      const toKey = (rrm, m) => `${rrm || ''}#${m || ''}`
+      for (const rule of this.saleDatas || []) {
+        const key = toKey(rule.referenceRegionMill, rule.material)
+        map.set(key, rule)
+      }
+      return map
+    },
+    applySaleRulesToItems() {
+      const ruleMap = this.buildSaleRuleMap()
+      const toKey = (rrm, m) => `${rrm || ''}#${m || ''}` 
+      this.addedItems = (this.addedItems || []).map(item => {
+        const key = toKey(item.referenceRegionMill, item.material)
+        var rule = ruleMap.get(key)
+        if (!rule){
+          rule={
+            referenceRegionMill:'',
+            dailyFourEPrice:0,
+            material:'',
+            salesMarkupAmount:0,
+            salesShippingFee:0,
+          }
+        }
+        rule.referenceRegionMill=item.referenceRegionMill
+        rule.dailyFourEPrice=item.dailyFourEPrice
+        rule.material=item.material
+        rule.salesMarkupAmount=item.salesMarkup
+        rule.salesShippingFee=item.salesShippingFee
+        ruleMap.set(key, rule) 
+      })
+      ruleMap.forEach((rule, key) => {
+        this.saleDatas.push(rule)
+      })
     },
 
     // 显示不满足条件的项详情

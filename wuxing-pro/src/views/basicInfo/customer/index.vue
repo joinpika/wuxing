@@ -57,6 +57,8 @@
         </el-table-column>
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
         <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true"/>
+        <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
+        <el-table-column prop="financingLimit" label="垫资额度，单位：万" align="center" width="120" />
         <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>

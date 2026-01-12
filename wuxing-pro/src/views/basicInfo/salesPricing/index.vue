@@ -206,11 +206,11 @@ export default {
         receiveRegion: null,
         referenceRegionMill: null,
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       },
       searchFormDetail: {
         pageNum: 1,
-        pageSize: 10
+        pageSize: 50
       },
       isEdit: false,
       totaldetail: 0,
