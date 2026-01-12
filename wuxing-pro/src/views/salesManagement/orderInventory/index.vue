@@ -208,12 +208,12 @@
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="material" width="130px" fixed>
               <template slot-scope="scope">
-                <el-select v-model="scope.row.material" placeholder="请选择" filterable clearable>
+                <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable>
                   <el-option
-                    v-for="dict in dict.type.bus_product_material"
-                    :key="dict.value"
-                    :label="dict.label"
-                    :value="dict.value"
+                    v-for="item in contractMaterialList"
+                    :key="item"
+                    :label="item"
+                    :value="item"
                   />
                 </el-select>
                 <!-- <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" /> -->
@@ -374,7 +374,7 @@
                     clearable
                     filterable
                     :remote="true"
-                    :remote-method="remoteMethod2"
+                    :remote-method="getlistProductMaterial"
                     :loading="loadingMaterial"
                     @change="handleMaterialChange"
                   >
@@ -767,6 +767,7 @@ export default {
       // 自有库查询
       productTypeList: [],
       materialList: [],
+      contractMaterialList: [],
       guigeList: [],
       steelMillIdList: [],
       warehouseIdList: [],
@@ -889,7 +890,8 @@ export default {
     // this.getSteel()
     // this.getWarehouse()
     // this.getlistProductSpec()
-    // this.getlistProductMaterial()
+    this.getlistProductMaterial()
+    this.getContractMaterialList()
     // this.getlistProductType()
     this.getList()
     this.getSteelList()
@@ -923,7 +925,6 @@ export default {
     handleMaterialList(row) {
       if (!row.material) return
       const params = {
-        productType: row.variety,
         material: row.material
       }
       listProductSpecificationList(params).then(res => {
@@ -965,45 +966,45 @@ export default {
       })
     },
 
-    handleVarietyList(value) {
-      this.searchFormData.material = '' // 清空旧值
-      this.materialList = [] // 清空旧列表
-      this.searchFormData.specification = ''
-      this.guigeList = []
-      if (!value) return
-      // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
-      this.remoteMethod2('') // 空关键字，拉全量
-    },
+    // handleVarietyList(value) {
+    //   this.searchFormData.material = '' // 清空旧值
+    //   this.materialList = [] // 清空旧列表
+    //   this.searchFormData.specification = ''
+    //   this.guigeList = []
+    //   if (!value) return
+    //   // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
+    //   this.remoteMethod2('') // 空关键字，拉全量
+    // },
     // 获取材质全部数据
-    remoteMethod2(query) {
-      // 如果查询条件为空，清空选项
-      const { productType } = this.searchFormData
-      // 没选品种直接拒绝
-      if (!productType) {
-        this.$message.warning('请先选择品种')
-        this.materialList = []
-        return
-      }
-      // 设置加载状态
-      this.loadingMaterial = true
-      // 调用项目库接口查询数据
-      listProductMaterList({
-        pageNum: 1,
-        pageSize: 100,
-        material: query,
-        productType
-      }).then(res => {
-        if (res.code === 200) {
-          this.materialList = res.rows
-        } else {
-          this.materialList = []
-        }
-      }).catch(() => {
-        this.materialList = []
-      }).finally(() => {
-        this.loadingMaterial = false
-      })
-    },
+    // remoteMethod2(query) {
+    //   // 如果查询条件为空，清空选项
+    //   const { productType } = this.searchFormData
+    //   // 没选品种直接拒绝
+    //   if (!productType) {
+    //     this.$message.warning('请先选择品种')
+    //     this.materialList = []
+    //     return
+    //   }
+    //   // 设置加载状态
+    //   this.loadingMaterial = true
+    //   // 调用项目库接口查询数据
+    //   listProductMaterList({
+    //     pageNum: 1,
+    //     pageSize: 100,
+    //     material: query,
+    //     productType
+    //   }).then(res => {
+    //     if (res.code === 200) {
+    //       this.materialList = res.rows
+    //     } else {
+    //       this.materialList = []
+    //     }
+    //   }).catch(() => {
+    //     this.materialList = []
+    //   }).finally(() => {
+    //     this.loadingMaterial = false
+    //   })
+    // },
 
     handleMaterialChange(value) {
       this.searchFormData.specification = '' // 清空旧值
@@ -1013,23 +1014,15 @@ export default {
       this.remoteMethod3('') // 空关键字，拉全量
     },
     // 获取规格全部数据
-    remoteMethod3(query) {
-      const { productType, material } = this.searchFormData
-      // 没选品种直接拒绝
-      if (!productType || !material) {
-        this.$message.warning('请先选择品种和材质')
-        this.guigeList = []
-        return
-      }
+    remoteMethod3(query) { 
       // 设置加载状态
       this.loadingSpecification = true
       // 调用项目库接口查询数据
-      listProductSpec({
+      listProductSpecificationList({
         pageNum: 1,
         pageSize: 100,
         specification: query,
-        productType,
-        material
+        material: this.searchFormData.material
       }).then(res => {
         if (res.code === 200) {
           this.guigeList = res.rows
@@ -1461,7 +1454,7 @@ export default {
       // 查询物流运费规则详细
       getFullAddressList(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {
-          this.searchForm.settlementRoute = res.data[0].city
+          this.searchForm.settlementRoute = res.data[0]
           this.settleFullAddressList = res.data.map(item => ({
             label: item,
             value: item
@@ -1522,10 +1515,17 @@ export default {
       })
     },
     // 获取产品材质
-    getlistProductMaterial() {
-      listProductMaterial().then(res => {
+    getlistProductMaterial(keyWord) {
+      listProductMaterial(keyWord).then(res => {
         if (res.code === 200) {
-          this.materialList = res.data
+          this.materialList = res.rows
+        }
+      })
+    },
+    getContractMaterialList() {
+      listProductMaterial('').then(res => {
+        if (res.code === 200) {
+          this.contractMaterialList = res.rows
         }
       })
     },
@@ -2000,7 +2000,7 @@ export default {
     // 保存为草稿：收集单位信息和新增库存物资信息并调用保存接口（接口代码为示例注释）
     handleSaveDraft() {
       // 先检查级联选择器是否有值
-      if (!this.areaData || this.areaData.length === 0) {
+      if (!this.searchForm.settlementRoute || this.searchForm.settlementRoute === '') {
         this.$message.error('请选择运费结算路线')
         return
       }

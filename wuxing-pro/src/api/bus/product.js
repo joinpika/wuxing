@@ -72,11 +72,10 @@ export function listProductSpec(query) {
 }
 
 // 查询产品材质
-export function listProductMaterial(query) {
+export function listProductMaterial(material) {
   return request({
-    url: '/bus/product/material/all',
-    method: 'get',
-    params: query
+    url: '/bus/product/material/all?material=' + material,
+    method: 'get' 
   })
 }
 
