@@ -17,6 +17,14 @@ export function getDayPricing(id) {
   })
 }
 
+// 根据参考区域+钢厂 查询每日销售定价详细
+export function getDayPricingByReceiveRegion(query) {
+  return request({
+    url: '/bus/dayPricing/dayFourEList/'+query,
+    method: 'get' 
+  })
+}
+
 // 新增每日销售定价
 export function addDayPricing(data) {
   return request({

@@ -15,12 +15,8 @@
         </el-form-item> -->
         <el-form-item label="材质：">
           <el-select v-model="searchForm.material" placeholder="请选择" class="form-input" filterable clearable>
-            <el-option
-              v-for="dict in dict.type.bus_product_material"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="规格" prop="specification" filterable clearable>
@@ -37,25 +33,17 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
+      <el-button type="success" icon="el-icon-plus" plain mini style="margin-left: -1px;"
+        @click="handleAddRule">新增</el-button>
       <el-button type="primary" icon="el-icon-download" mini plain class="form-btn" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
-      <el-button type="success" icon="el-icon-plus" plain mini style="margin-left: -1px;" @click="handleAddRule">新增</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -74,12 +62,8 @@
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
-              <el-option
-                v-for="dict in dict.type.bus_reference_region_mill"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
+              <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
             </el-select>
           </template>
         </el-table-column>
@@ -164,17 +148,9 @@
         </el-table-column>
       </el-table>
       <div class="pagination-wrapper">
-        <el-pagination
-          background
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size="pageSize"
-          :current-page="currentPage"
-          :page-sizes="[5, 10, 20, 50]"
-          style="margin-top: 20px; text-align: right;"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total" :page-size="pageSize"
+          :current-page="currentPage" :page-sizes="[5, 10, 20, 50]" style="margin-top: 20px; text-align: right;"
+          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -210,19 +186,15 @@
           <el-col :span="12">
             <el-form-item label="供应商" prop="steelMillId">
               <el-select v-model="addFormData.steelMillId" placeholder="请选择" style="width: 100%">
-                <el-option
-                  v-for="item in optionsSteelMill"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="材质" prop="material">
               <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" filterable clearable>
-                <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+                  :value="dict.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -230,20 +202,19 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="规格" prop="specification">
-              <el-select v-model="addFormData.specification" placeholder="请选择规格" style="width: 100%" filterable clearable>
-                <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label" :value="item.value" />
+              <el-select v-model="addFormData.specification" placeholder="请选择规格" style="width: 100%" filterable
+                clearable>
+                <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="区域+钢厂" prop="referenceRegionMill">
-              <el-select v-model="addFormData.referenceRegionMill" placeholder="请选择" filterable clearable style="width: 100%">
-                <el-option
-                  v-for="dict in dict.type.bus_reference_region_mill"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
+              <el-select v-model="addFormData.referenceRegionMill" placeholder="请选择" filterable clearable
+                style="width: 100%" @change="onReferenceRegionMillChange">
+                <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
+                  :value="dict.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -256,67 +227,76 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="每日400E网价" prop="dailyFourEPrice">
-              <el-input v-model.number="addFormData.dailyFourEPrice" type="number" placeholder="请输入每日400E网价" />
+              <el-input disabled v-model.number="addFormData.dailyFourEPrice" type="number" placeholder="请选择区域+钢厂" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="采购加价" prop="purchaseMarkupAmount">
-              <el-input v-model.number="addFormData.purchaseMarkupAmount" type="number" placeholder="请输入采购加价" />
+              <el-input v-model.number="addFormData.purchaseMarkupAmount" @input="countTotal" type="number"
+                placeholder="请输入采购加价" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="下浮" prop="discountRate">
-              <el-input v-model.number="addFormData.discountRate" type="number" placeholder="请输入下浮" />
+              <el-input v-model.number="addFormData.discountRate" @input="countTotal" type="number"
+                placeholder="请输入下浮" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="极差" prop="priceGap">
-              <el-input v-model.number="addFormData.priceGap" type="number" placeholder="请输入极差" />
+              <el-input v-model.number="addFormData.priceGap" @input="countTotal" type="number" placeholder="请输入极差" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="运补" prop="shippingSubsidy">
-              <el-input v-model.number="addFormData.shippingSubsidy" type="number" placeholder="请输入运补" />
+              <el-input v-model.number="addFormData.shippingSubsidy" @input="countTotal" type="number"
+                placeholder="请输入运补" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="旬补差" prop="tenDaySubsidy">
-              <el-input v-model.number="addFormData.tenDaySubsidy" type="number" placeholder="请输入旬补差" />
+              <el-input v-model.number="addFormData.tenDaySubsidy" @input="countTotal" type="number"
+                placeholder="请输入旬补差" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="月返" prop="monthlyRebate">
-              <el-input v-model.number="addFormData.monthlyRebate" type="number" placeholder="请输入月返" />
+              <el-input v-model.number="addFormData.monthlyRebate" @input="countTotal" type="number"
+                placeholder="请输入月返" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="季度返" prop="quarterlyRebate">
-              <el-input v-model.number="addFormData.quarterlyRebate" type="number" placeholder="请输入季度返" />
+              <el-input v-model.number="addFormData.quarterlyRebate" @input="countTotal" type="number"
+                placeholder="请输入季度返" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="年返" prop="yearlyRebate">
-              <el-input v-model.number="addFormData.yearlyRebate" type="number" placeholder="请输入年返" />
+              <el-input v-model.number="addFormData.yearlyRebate" @input="countTotal" type="number"
+                placeholder="请输入年返" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="其他" prop="otherAllowance1">
-              <el-input v-model.number="addFormData.otherAllowance1" type="number" placeholder="请输入其他" />
+              <el-input v-model.number="addFormData.otherAllowance1" @input="countTotal" type="number"
+                placeholder="请输入其他" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="其他1" prop="otherAllowance2">
-              <el-input v-model.number="addFormData.otherAllowance2" type="number" placeholder="请输入其他1" />
+              <el-input v-model.number="addFormData.otherAllowance2" @input="countTotal" type="number"
+                placeholder="请输入其他1" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -328,15 +308,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -348,6 +321,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 import { listProductMaterial } from '@/api/bus/product.js'
+import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
 
 export default {
   dicts: ['bus_product_material', 'bus_reference_region_mill'],
@@ -364,11 +338,13 @@ export default {
       searchForm: {
         steelMillId: null,
         material: '',
-        specification: ''
+        specification: '',
+        pageNum: 1,
+        pageSize: 10 // 每页条数
       },
       optionsSteelMill: [],
       optionsWarehouse: [],
-      productData: [
+      pagedProductData: [
       ],
       dialogVisible: false,
       isEdit: false,
@@ -416,45 +392,9 @@ export default {
         referenceRegionMill: [
           { required: true, message: '请选择区域+钢厂', trigger: 'change' }
         ],
-        totalMarkup: [
-          { required: true, message: '请输入采购参考价', trigger: 'blur' },
-          { type: 'number', message: '采购参考价必须为数字', trigger: 'blur' }
-        ],
         dailyFourEPrice: [
-          { required: true, message: '请输入每日400E网价', trigger: 'blur' },
+          { required: true, message: '该区域+钢厂无每日400E网价', trigger: 'blur' },
           { type: 'number', message: '每日400E网价必须为数字', trigger: 'blur' }
-        ],
-        discountRate: [
-          { required: false, message: '请输入下浮', trigger: 'blur' },
-          { type: 'number', message: '下浮必须为数字', trigger: 'blur' }
-        ],
-        purchaseMarkupAmount: [
-          { required: true, message: '请输入采购加价', trigger: 'blur' },
-          { type: 'number', message: '采购加价必须为数字', trigger: 'blur' }
-        ],
-        priceGap: [
-          { required: false, message: '请输入极差', trigger: 'blur' },
-          { type: 'number', message: '极差必须为数字', trigger: 'blur' }
-        ],
-        shippingSubsidy: [
-          { required: false, message: '请输入运补', trigger: 'blur' },
-          { type: 'number', message: '运补必须为数字', trigger: 'blur' }
-        ],
-        tenDaySubsidy: [
-          { required: false, message: '请输入旬补差', trigger: 'blur' },
-          { type: 'number', message: '旬补差必须为数字', trigger: 'blur' }
-        ],
-        monthlyRebate: [
-          { required: false, message: '请输入月返', trigger: 'blur' },
-          { type: 'number', message: '月返必须为数字', trigger: 'blur' }
-        ],
-        quarterlyRebate: [
-          { required: false, message: '请输入季度返', trigger: 'blur' },
-          { type: 'number', message: '季度返必须为数字', trigger: 'blur' }
-        ],
-        yearlyRebate: [
-          { required: false, message: '请输入年返', trigger: 'blur' },
-          { type: 'number', message: '年返必须为数字', trigger: 'blur' }
         ]
       },
       formRules: {
@@ -518,7 +458,7 @@ export default {
     pagedProductData() {
       const start = (this.currentPage - 1) * this.pageSize
       const end = start + this.pageSize
-      return this.productData.slice(start, end)
+      return this.pagedProductData.slice(start, end)
     }
   },
   watch: {
@@ -550,13 +490,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -565,7 +505,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -604,13 +544,13 @@ export default {
               } else {
                 this.$message.success('导入数据成功！')
               }
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -652,7 +592,7 @@ export default {
       listSteelMillMarkup(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          this.productData = res.rows
+          this.pagedProductData = res.rows
           this.total = res.total
         }
       })
@@ -769,24 +709,42 @@ export default {
         }
       })
     },
-    // 提交新增表单
-    submitAddForm() {
-      this.$refs.addFormRef.validate(valid => {
-        if (valid) {
-          addSteelMillMarkup(this.addFormData).then(res => {
-            if (res.code === 200) {
-              this.$message.success('新增成功')
-              this.addDialogVisible = false
-              this.getList()
-            } else {
-              this.$message.error(res.msg || '新增失败')
-            }
-          }).catch(err => {
-            this.$message.error('新增失败')
-            console.error(err)
-          })
-        }
+    onReferenceRegionMillChange(value) {
+      if (!value) {
+        this.addFormData.dailyFourEPrice = null
+        return
+      }
+      getDayPricingByReceiveRegion(value).then(res => {
+        const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res?.rows) ? res.rows : [])
+        const first = list[0]
+        const dailyFourEPrice = first?.dailyFourEPrice
+        this.addFormData.dailyFourEPrice = dailyFourEPrice === null || dailyFourEPrice === undefined || dailyFourEPrice === '' ? null : Number(dailyFourEPrice)
+        this.countTotal();
+      }).catch(() => {
+        this.addFormData.dailyFourEPrice = null
       })
+
+    },
+    // 计算采购参考价
+    countTotal() {
+      const { dailyFourEPrice, discountRate, purchaseMarkupAmount, priceGap, shippingSubsidy, tenDaySubsidy, monthlyRebate, quarterlyRebate, yearlyRebate, otherAllowance1, otherAllowance2 } = this.addFormData
+      const toNumberOrZero = (value) => {
+        if (value === null || value === undefined || value === '') return 0
+        const num = Number(value)
+        return Number.isFinite(num) ? num : 0
+      }
+      const totalMarkup = toNumberOrZero(dailyFourEPrice) +
+        toNumberOrZero(discountRate) +
+        toNumberOrZero(purchaseMarkupAmount) +
+        toNumberOrZero(priceGap) +
+        toNumberOrZero(shippingSubsidy) +
+        toNumberOrZero(tenDaySubsidy) +
+        toNumberOrZero(monthlyRebate) +
+        toNumberOrZero(quarterlyRebate) +
+        toNumberOrZero(yearlyRebate) +
+        toNumberOrZero(otherAllowance1) +
+        toNumberOrZero(otherAllowance2)
+      this.addFormData.totalMarkup = totalMarkup
     },
     // 取消新增
     cancelAdd() {
@@ -827,6 +785,27 @@ export default {
     handleUpload() {
       this.$message.info('上传功能待实现')
     },
+    submitAddForm() {
+      this.$refs.addFormRef.validate((valid) => {
+        if (valid) {
+          addSteelMillMarkup(this.addFormData).then(res => {
+            if (res.code === 200) {
+              this.$message.success('新增成功')
+              this.addDialogVisible = false
+              this.getList()
+            } else {
+              this.$message.error(res.msg || '新增失败')
+            }
+          }).catch(err => {
+            this.$message.error('新增失败')
+            console.error(err)
+          })
+        } else {
+          console.log('表单验证失败')
+          return false
+        }
+      })
+    },
     // 提交表单
     submitForm() {
       this.$refs.formRef.validate((valid) => {
@@ -851,11 +830,13 @@ export default {
       })
     },
     handleCurrentChange(page) {
-      this.currentPage = page
+      this.searchForm.pageNum = page
+      this.getList()
     },
     handleSizeChange(size) {
-      this.pageSize = size
-      this.currentPage = 1
+      this.searchForm.pageSize = size
+      this.searchForm.pageNum = 1
+      this.getList()
     }
   }
 }
