@@ -78,19 +78,10 @@
         <el-table-column label="米数" prop="length" align="center" />
         <el-table-column label="钢厂" prop="steelMillName" align="center" />
         <el-table-column label="仓库" prop="warehouseName" align="center" />
-        <el-table-column label="件重" prop="pieceWeight" align="center" />
-        <el-table-column
-          label="入库件数"
-          prop="quantity"
-          align="center"
-        />
-        <el-table-column
-          label="入库重量"
-          prop="weight"
-          align="center"
-        />
         <el-table-column label="入库单价" prop="unitPrice" align="center" />
         <el-table-column label="入库总价" prop="amount" align="center" />
+        <el-table-column label="件重" prop="pieceWeight" align="center" />
+
         <!-- <el-table-column
           label="采购参考成本价"
           prop="unitPrice"
