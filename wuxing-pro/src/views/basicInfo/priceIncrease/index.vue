@@ -50,7 +50,7 @@
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <!-- <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" fixed/> -->
         <el-table-column prop="customerName" label="客户" align="center" width="180" fixed/>
-        <el-table-column prop="material" label="材质" align="center" fixed/>
+        <el-table-column prop="material" label="材质" align="center" width="150" :show-overflow-tooltip="true" fixed/>
         <el-table-column prop="deliveryAddress" label="收货区域" align="center" fixed width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.deliveryAddress }}</span>

@@ -37,7 +37,7 @@
           <span class="font-gray">开票备注：</span><span>{{ info.invoiceNotes }}</span>
         </el-col>
       </el-row>
-       <el-row class="mb-10">
+      <el-row class="mb-10">
         <el-col :span="6">
           <span class="font-gray">委托代表联系方式：</span><span>{{ info.clientPhone }}</span>
         </el-col>
@@ -92,13 +92,8 @@
         <el-table-column prop="unInvoiceAmount" label="未开票金额" align="center" />
         <el-table-column prop="unSettledLatFee" label="逾期未收违约金金额" align="center" />
         <el-table-column prop="settledRebateAmount" label="已结算返利" align="center" />
-        <el-table-column
-          prop="settledAcceptanceDiscountAmount"
-          label="已结算承兑贴息"
-          align="center"
-          width="150"
-          fixed="right"
-        />
+        <el-table-column prop="settledAcceptanceDiscountAmount" label="已结算承兑贴息" align="center" width="150"
+          fixed="right" />
       </el-table>
     </div>
     <div class="padding-form mb-10">
@@ -113,36 +108,26 @@
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="计息规则" name="first">
           <div class="font-bold mb-10">客户计息</div>
-          <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
+          <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules">
             <el-row>
               <el-col :span="6">
                 <el-form-item label="利率规则：" prop="interestRuleType">
-                  <el-select
-                    v-model="formData.interestRuleType"
-                    :disabled="isCalculation"
-                    filterable
-                    clearable
-                    placeholder="请选择"
-                    class="form-input"
-                  >
-                    <el-option
-                      v-for="item in optionsInterest"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
+                  <el-select v-model="formData.interestRuleType" :disabled="isCalculation" filterable clearable
+                    placeholder="请选择" class="form-input">
+                    <el-option v-for="item in optionsInterest" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </el-form-item>
               </el-col>
-              <el-col :span="6">
-                <el-form-item label="利率：" prop="interestRate">
-                  <el-input
-                    v-model="formData.interestRate"
-                    placeholder="请输入"
-                    :disabled="isCalculation"
-                    class="form-input"
-                  >
+              <el-col :span="8">
+                <el-form-item :label="formData.interestRuleType !== 4 ? '利率：' : '每日扣费：'" prop="interestRate">
+                  <el-input v-if="formData.interestRuleType !== 4" v-model="formData.interestRate"
+                    :disabled="isCalculation" placeholder="请输入" style="width:100%">
                     <template slot="append">%</template>
+                  </el-input>
+                  <el-input v-else v-model="formData.interestRate" style="width:100%" placeholder="请输入"
+                    :disabled="isCalculation">
+                    <template slot="append">元/吨/天</template>
                   </el-input>
                 </el-form-item>
               </el-col>
@@ -259,6 +244,7 @@ export default {
       },
       formRules: {},
       optionsInterest: [
+        { value: 0, label: '不计算利息' },
         { value: 1, label: '按年' },
         { value: 2, label: '按月' },
         { value: 3, label: '按日（利率）' },
