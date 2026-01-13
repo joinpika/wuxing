@@ -723,7 +723,7 @@ export default {
     // this.getSteel()
     // this.getWarehouse()
     // this.getlistProductSpec()
-    this.getlistProductMaterial()
+    this.getlistProductMaterial('')
     this.getContractMaterialList()
     // this.getlistProductType()
     this.getList()

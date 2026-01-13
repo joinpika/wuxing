@@ -349,7 +349,7 @@ export default {
       })
     },
     getlistProductMaterial() {
-      listProductMaterial().then(res => {
+      listProductMaterial('').then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
           this.materialList = res.rows.map(item => ({
@@ -597,7 +597,7 @@ export default {
           return
         }
         // 剔除无需合计的字段: 结算运费单价
-        if (index === 4 || index === 5 || index === 6 || index === 7 || index === 12 || index === 13 || index === 15) { 
+        if (index === 4 || index === 5 || index === 6 || index === 7 || index === 12 || index === 13 || index === 15) {
           sums[index] = ''
           return
         }

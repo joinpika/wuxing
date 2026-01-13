@@ -279,7 +279,7 @@ export default {
   methods: {
     // 获取产品材质
     getlistProductMaterial() {
-      listSalesPricing().then(res => {
+      listSalesPricing("").then(res => {
         if (res.code === 200) {
           this.materialList = res.data.map(item => ({
             label: item,

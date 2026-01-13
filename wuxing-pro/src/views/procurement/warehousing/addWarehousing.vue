@@ -384,7 +384,7 @@ export default {
     },
     // 查询产品材质
     getMaterial() {
-      listProductMaterial().then(res => {
+      listProductMaterial("").then(res => {
         console.log(res,'========材质')
         if (res.code === 200) {
           this.materialOptions = res.rows.map(item => ({

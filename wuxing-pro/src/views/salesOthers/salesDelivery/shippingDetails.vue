@@ -419,7 +419,7 @@ export default {
     },
     // 获取产品材质
     getlistProductMaterial() {
-      listProductMaterial().then(res => {
+      listProductMaterial('').then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
           this.materialList = res.rows || []
@@ -685,17 +685,17 @@ export default {
       // 校验选中数据的发货重量是否超过未发货重量
       let hasWeightValidationError = false
       const weightErrorMessages = []
-      
+
       this.selectingList.forEach((item, index) => {
         const deliveryWeight = Number(item.deliveryWeight) || 0
         const unDeliveredWeight = Number(item.unDeliveredWeight) || 0
-        
+
         if (deliveryWeight > unDeliveredWeight) {
           hasWeightValidationError = true
           weightErrorMessages.push(`❌ 第${index + 1}行：发货重量超出限制\n   当前重量：${deliveryWeight}T\n   未发货重量：${unDeliveredWeight.toFixed(3)}T\n   超出：${(deliveryWeight - unDeliveredWeight).toFixed(3)}T`)
         }
       })
-      
+
       // 如果有重量校验错误，显示错误信息并阻止加入
       if (hasWeightValidationError) {
         const errorMessage = '以下数据存在发货重量超限问题，请修改后重新加入：\n\n' + weightErrorMessages.join('\n');
@@ -709,7 +709,7 @@ export default {
         });
         return;
       }
-      
+
       // 统计成功添加和已存在的数量
       let addedCount = 0
       let existsCount = 0
@@ -829,7 +829,7 @@ export default {
     onChangeWeight(value, row) {
       // value 为输入的新值（字符串或数字）
       const weight = Number(value || 0)
-      
+
       // 保证 row 的 deliveryWeight 为数值或字符串一致
       this.$set(row, 'deliveryWeight', value)
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
@@ -845,17 +845,17 @@ export default {
       // 校验发货明细中的发货重量是否超过未发货重量
       let hasWeightValidationError = false
       const weightErrorMessages = []
-      
+
       this.shipData.forEach((item, index) => {
         const deliveryWeight = Number(item.deliveryWeight) || 0
         const unDeliveredWeight = Number(item.unDeliveredWeight) || 0
-        
+
         if (deliveryWeight > unDeliveredWeight) {
           hasWeightValidationError = true
           weightErrorMessages.push(`❌ 第${index + 1}行：发货重量超出限制\n   当前重量：${deliveryWeight}T\n   未发货重量：${unDeliveredWeight.toFixed(3)}T\n   超出：${(deliveryWeight - unDeliveredWeight).toFixed(3)}T`)
         }
       })
-      
+
       // 如果有重量校验错误，显示错误信息并阻止发货
       if (hasWeightValidationError) {
         const errorMessage = '以下发货明细存在发货重量超限问题，请修改后重新确认发货：\n\n' + weightErrorMessages.join('\n');

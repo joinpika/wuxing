@@ -239,13 +239,13 @@ export default {
     onPickQuantityInput(row) {
       // 防止递归调用
       if (this._processingPickupWeight) return
-      
+
       const q = Number(row.pickQuantity) || 0  // 提单件数
       const pw = Number(row.pieceWeight) || 0   // 件重吨/件
       let weight = Number((q * pw).toFixed(3))
       const un = Number(row.deliveryWeight) - Number(row.pickedWeight)   // 发货重量-已提单重量
       const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
-      
+
       if (weight > maxWeight){
          this.$message({
           message: '输入的件数错误，超过未提货重量！',
@@ -254,13 +254,13 @@ export default {
         weight = maxWeight
       }
       if (weight < 0) weight = 0
-      
+
       // 设置标志防止递归
       this._processingPickupWeight = true
-      
+
       // 直接设置重量
       this.$set(row, 'pickupWeight', weight)
-      
+
       // 清除标志
       this.$nextTick(() => {
         this._processingPickupWeight = false
@@ -269,13 +269,13 @@ export default {
     onPickupWeightInput(row) {
       // 防止递归调用
       if (this._processingPickupWeight) return
-      
+
       let weight = Number(row.pickupWeight) || 0
       const un = Number(row.deliveryWeight) - Number(row.pickedWeight)
       const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
-      
+
       let hasError = false
-      
+
       // 检查是否超出限制
       if (weight > maxWeight) {
         this.$message({
@@ -284,7 +284,7 @@ export default {
         })
         hasError = true
       }
-      
+
       if (weight < 0) {
         this.$message({
           message: '输入的重量不能为负数！',
@@ -292,10 +292,10 @@ export default {
         })
         hasError = true
       }
-      
+
       // 如果有错误，不更新值
       if (hasError) return
-      
+
       // 更新重量值（保留3位小数）
       this.$set(row, 'pickupWeight', Number(weight.toFixed(3)))
     },
@@ -349,7 +349,7 @@ export default {
       })
     },
     getQuality() {
-      listProductMaterial().then(res => {
+      listProductMaterial('').then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
           this.materialList = res.rows || []
@@ -402,35 +402,35 @@ export default {
         })
         return
       }
-      
+
       // 校验选中数据的提单件数和提单重量
       let hasValidationError = false
       const errorMessages = []
-      
+
       this.selectingList.forEach((item, index) => {
         const pickQuantity = Number(item.pickQuantity) || 0
         const pickupWeight = Number(item.pickupWeight) || 0
         const pieceWeight = Number(item.pieceWeight) || 0
         const unPickupWeight = Number(item.deliveryWeight) - Number(item.pickedWeight)
-        
+
         // 校验提单件数
         if (pickQuantity <= 0) {
           hasValidationError = true
           errorMessages.push(`❌ 第${index + 1}行：提单件数必须大于0（当前值：${pickQuantity}）`)
         }
-        
+
         // 校验提单重量
         if (pickupWeight <= 0) {
           hasValidationError = true
           errorMessages.push(`❌ 第${index + 1}行：提单重量必须大于0（当前值：${pickupWeight}T）`)
         }
-        
+
         // 校验提单重量是否超过未提货重量
         if (pickupWeight > unPickupWeight) {
           hasValidationError = true
           errorMessages.push(`❌ 第${index + 1}行：提单重量超出限制\n   当前重量：${pickupWeight}T\n   未提货重量：${unPickupWeight.toFixed(3)}T\n   超出：${(pickupWeight - unPickupWeight).toFixed(3)}T`)
         }
-        
+
         // 校验计算一致性（件数×件重应该等于重量）
         const calculatedWeight = Number((pickQuantity * pieceWeight).toFixed(3))
         if (Math.abs(calculatedWeight - pickupWeight) > 0.001) {
@@ -438,7 +438,7 @@ export default {
           console.warn(`第${index + 1}行：计算重量(${calculatedWeight}T)与输入重量(${pickupWeight}T)存在差异`)
         }
       })
-      
+
       // 如果有校验错误，显示错误信息并阻止加入
       if (hasValidationError) {
         const errorMessage = '以下数据存在问题，请修改后重新加入：\n\n' + errorMessages.join('\n');
@@ -452,7 +452,7 @@ export default {
         });
         return;
       }
-      
+
       console.log(this.selectingList, '=======this.selectingList')
       this.vehicles.push({
         carInfo: '',
@@ -467,20 +467,20 @@ export default {
         // 更新已提单重量
         const newPickedWeight = (Number(item.pickedWeight) || 0) + (Number(item.pickupWeight) || 0)
         item.pickedWeight = newPickedWeight
-        
+
         // 重新计算未提单重量
         item.unPickupWeight = (Number(item.deliveryWeight) || 0) - newPickedWeight
-        
+
         // 清空输入框
         item.pickQuantity = ''
         item.pickupWeight = ''
       })
-      
+
       // 清空选择状态
       this.selectingList = []
       // 清空表格的选择状态
       this.$refs.unloadedTable && this.$refs.unloadedTable.clearSelection()
-      
+
       this.$message.success('车辆添加成功，已将选中的产品添加到新车辆中！')
     },
 

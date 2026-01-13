@@ -1,8 +1,8 @@
 <template>
   <div class="container">
     <div class="padding-form">
-      <el-tabs v-model="activeName">
-        <el-tab-pane label="自有库存" name="first">
+      <el-tabs v-model="activeName" @tab-click="switchTab">
+        <el-tab-pane label="自有库存" name="first" >
           <div class="ownInventory">
             <!-- 统计区域 -->
             <div class="panel">
@@ -115,7 +115,7 @@
           </div> -->
           </div>
         </el-tab-pane>
-        <el-tab-pane label="钢厂库存" name="second">
+        <el-tab-pane label="钢厂库存" name="second" >
           <div class="steelInventory">
             <!-- 统计区域 -->
             <div class="steelPanel">
@@ -385,7 +385,7 @@
 // import { listLedger } from '@/api/statistics/ledger'
 import { getToken } from '@/utils/auth'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
 import { importBusWarehouseSnapshot, importStock } from '@/api/bus/warehouseSnapshot.js'
 import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStatistics } from '@/api/bus/warehouseSnapshot.js'
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
@@ -581,7 +581,7 @@ export default {
   created() {
     this.getListOwn()
     this.getListSteelMill()
-    this.getWarehouse()
+    this.getWarehouse(1)
 
     this.getCompanyList()
     this.getProductList()
@@ -761,9 +761,18 @@ export default {
         }
       })
     },
+    // 切换tab时调用
+    switchTab(tab) {
+      if (tab.name === 'first') {
+        this.getWarehouse(1)
+      } else if (tab.name === 'second') {
+        this.getWarehouse(2)
+      }
+    },
     // 获取仓库全部数据
-    getWarehouse() {
-      listWarehouse().then(res => {
+    getWarehouse(type) {
+      listGoods({"warehouseType":type}).then(res => {
+        this.optionsWarehouse =[]
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,

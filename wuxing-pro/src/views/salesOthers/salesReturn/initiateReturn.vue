@@ -395,7 +395,7 @@ export default {
     },
     // 获取产品材质
     getlistProductMaterial() {
-      listProductMaterial().then(res => {
+      listProductMaterial('').then(res => {
         console.log(res, '======res材质')
         if (res.code === 200) {
           this.materialList = res.rows || []
@@ -607,7 +607,7 @@ export default {
 
       // 获取已存在的ID集合
       const existingIds = new Set(this.returnData.map(item => item.id))
-      
+
       // 过滤掉已存在的项目
       const newItems = this.selectingList.filter(item => !existingIds.has(item.id))
 
@@ -642,7 +642,7 @@ export default {
 
       // 5. 提示用户
       this.$message.success(`成功添加 ${newItems.length} 条数据到退货明细`)
-      
+
       // 6. 可选：清空选择，避免重复添加
       this.$refs.settleTable && this.$refs.settleTable.clearSelection()
     }

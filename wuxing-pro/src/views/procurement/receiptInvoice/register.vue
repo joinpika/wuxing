@@ -460,7 +460,7 @@ export default {
     // 计算开票总金额
     // 查询产品材质
     getMaterial() {
-      listProductMaterial().then(res => {
+      listProductMaterial("").then(res => {
         console.log('材质res :>> ', res)
         if (res.code === 200) {
           this.materialOptions = res.rows || []
