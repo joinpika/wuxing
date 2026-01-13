@@ -280,7 +280,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="钢厂" prop="steelMillId">
-              <el-select v-model="add.form.steelMillId" placeholder="请选择" style="width: 100%" filterable clearable>
+              <el-select v-model="add.form.steelMillId" placeholder="请选择" style="width: 100%" filterable clearable @change="onSteelMillChange">
                 <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -294,7 +294,7 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="12">
+          
             <!-- <el-form-item label="品种" prop="productType">
               <el-select v-model="add.form.productType" placeholder="请选择" style="width: 100%" filterable clearable>
                 <el-option
@@ -305,37 +305,40 @@
                 />
               </el-select>
             </el-form-item> -->
-            <el-form-item label="米数" prop="length">
-              <el-input v-model.number="add.form.length" type="number" placeholder="请输入米数" />
-            </el-form-item>
-          </el-col>
           <el-col :span="12">
             <el-form-item label="材质" prop="material">
-              <el-select v-model="add.form.material" placeholder="请选择材质" style="width: 100%" filterable clearable>
+              <el-select v-model="add.form.material" placeholder="请选择材质" style="width: 100%" filterable clearable @change="onMaterialChange">
                 <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
+         <el-col :span="12">
             <el-form-item label="规格" prop="specification">
-              <el-select v-model="add.form.specification" placeholder="请选择规格" style="width: 100%" filterable clearable>
+              <el-select v-model="add.form.specification" placeholder="请选择规格" style="width: 100%" filterable clearable @change="onSpecificationChange">
                 <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
+           <el-col :span="12">
+            <el-form-item label="米数" prop="length">
+               <el-select v-model="add.form.length" placeholder="请选择米数" style="width: 100%" filterable clearable @change="onProductFieldChange">
+                <el-option v-for="item in lengthOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="件重" prop="pieceWeight">
-              <el-input v-model.number="add.form.pieceWeight" type="number" placeholder="请输入件重" />
+              <el-input disabled v-model.number="add.form.pieceWeight" type="number" placeholder="请输入件重" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="件数" prop="quantity">
-              <el-input v-model.number="add.form.quantity" type="number" placeholder="请输入件数" />
+              <el-input v-model.number="add.form.quantity" @input="calculateWeight" type="number" placeholder="请输入件数" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -391,7 +394,7 @@ import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStat
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
 import VueJsonExcel from 'vue-json-excel'
 import { listStockStatistics, listStock, getStockExport, updateStock, addStock } from '@/api/bus/stock.js'
-import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
+import { listProductType, listProductMaterial, listProductSpec , listProductLength, queryProductUnique } from '@/api/bus/product.js'
 
 export default {
   components: {
@@ -401,6 +404,8 @@ export default {
     return {
       uploadLoading: false,
       fileList: [],
+      // 米数
+      lengthOptions: [],
       materialOptions: [],
       headersObj: {
         Authorization: 'Bearer ' + getToken()
@@ -589,13 +594,88 @@ export default {
     this.getSteelList()
     this.getSpecification()
     this.getMaterial()
+    this.getLength()
     // this.getOwnStatistics()
     // this.getSteelStatistics()
   },
   methods: {
+
+    onProductFieldChange() {
+      const { steelMillId, material, specification, length } = this.add.form || {}
+      if (!steelMillId || !material || !specification || !length) {
+        this.add.form.pieceWeight = null
+         this.$message.error('请选择钢厂、材质、规格、米数')
+        return
+      }
+      const params = { steelMillId, material, specification, length }
+      queryProductUnique(params).then(res => {
+        let product = null
+        if (res && res.code === 200) {
+          if (Array.isArray(res.data) && res.data.length > 0) {
+            product = res.data[0]
+          } else if (Array.isArray(res.rows) && res.rows.length > 0) {
+            product = res.rows[0]
+          } else if (res.data && typeof res.data === 'object') {
+            product = res.data
+          }
+        }
+        if (!product) {
+          this.$message.error('该钢厂不存在此产品')
+          this.add.form.pieceWeight = null
+          return
+        }
+        const pw = Number(product.pieceWeight || 0)
+        this.add.form.pieceWeight = pw
+        if (this.add.form.quantity) {
+          this.add.form.weight = this.add.form.quantity * pw
+        }
+      }).catch(() => {
+        this.$message.error('查询产品失败')
+      })
+    },
+    // 钢厂改变时查询仓库
+    onSteelMillChange() {
+      const { steelMillId } = this.add.form || {}
+      if (!steelMillId) {
+        this.$message.error('请选择钢厂')
+        return
+      }
+      this.getMaterial({ "steelMillId": steelMillId })
+      this.getSpecification({ "steelMillId": steelMillId })
+      this.getLength({ "steelMillId": steelMillId })
+    },
+    onMaterialChange() {
+      const { steelMillId } = this.add.form || {}
+      if (!steelMillId) {
+        this.$message.error('请选择钢厂')
+        return
+      }
+      this.getSpecification({ "steelMillId": steelMillId, "material": this.add.form.material })
+      this.getLength({ "steelMillId": steelMillId, "material": this.add.form.material })
+    },
+    onSpecificationChange() {
+      const { steelMillId } = this.add.form || {}
+      if (!steelMillId) {
+        this.$message.error('请选择钢厂')
+        return
+      }
+      this.getLength({ "steelMillId": steelMillId, "material": this.add.form.material, "specification": this.add.form.specification })
+    },
+
+    // 查询产品材质
+    getMaterial(query) {
+      listProductMaterial(query).then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.rows.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
     // 查询产品规格
-    getSpecification() {
-      listProductSpec().then(res => {
+    getSpecification(query) {
+      listProductSpec(query).then(res => {
         if (res.code === 200) {
           this.specificationOptions = res.rows.map(item => ({
             label: item,
@@ -604,16 +684,30 @@ export default {
         }
       })
     },
-    // 查询产品材质
-    getMaterial() {
-      listProductMaterial().then(res => {
+    // 查询产品米数
+    getLength(query) {
+      listProductLength(query).then(res => {
         if (res.code === 200) {
-          this.materialOptions = res.rows.map(item => ({
+          this.lengthOptions = res.data.map(item => ({
             label: item,
             value: item
           }))
         }
       })
+    },
+    // 计算总重量
+    calculateWeight() {
+      //如果件重存在
+      if(!this.add.form.pieceWeight){
+        this.$message.error('钢厂、材质、规格、米数 无对应产品！请确认。')
+        return
+      }
+      //如果件数存在
+      if(!this.add.form.quantity){
+        this.$message.error('请输入件数')
+        return
+      }
+      this.add.form.weight = this.add.form.quantity * this.add.form.pieceWeight
     },
     upLoadExcel(file, type) {
       console.log('upLoadExcel 方法被调用', file)

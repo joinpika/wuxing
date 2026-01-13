@@ -72,10 +72,11 @@ export function listProductSpec(query) {
 }
 
 // 查询产品材质
-export function listProductMaterial(material) {
+export function listProductMaterial(query) {
   return request({
-    url: '/bus/product/material/all?material=' + material,
-    method: 'get' 
+    url: '/bus/product/material/all',
+    method: 'get',
+    params: query
   })
 }
 
@@ -87,6 +88,17 @@ export function listProductLength(query) {
     params: query
   })
 }
+ 
+// 查询产品
+export function queryProductUnique(query) {
+  return request({
+    url: '/bus/product/queryUnique',
+    method: 'get',
+    params: query
+  })
+}
+
+
 
 // 根据品种获取对应的材质列表
 export function listProductMaterList(query) {

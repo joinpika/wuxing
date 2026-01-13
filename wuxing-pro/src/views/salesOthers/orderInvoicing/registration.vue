@@ -605,7 +605,7 @@ export default {
       })
     },
     getlistProductMaterial() {
-      listProductMaterial('').then(res => {
+      listProductMaterial().then(res => {
         if (res.code === 200) {
           this.materialList = res.rows || []
         }

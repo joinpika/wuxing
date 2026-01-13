@@ -723,7 +723,7 @@ export default {
     // this.getSteel()
     // this.getWarehouse()
     // this.getlistProductSpec()
-    this.getlistProductMaterial('')
+    this.getlistProductMaterial()
     this.getContractMaterialList()
     // this.getlistProductType()
     this.getList()
@@ -1350,14 +1350,14 @@ export default {
     },
     // 获取产品材质
     getlistProductMaterial(keyWord) {
-      listProductMaterial(keyWord).then(res => {
+      listProductMaterial({material: keyWord}).then(res => {
         if (res.code === 200) {
           this.materialList = res.rows
         }
       })
     },
     getContractMaterialList() {
-      listProductMaterial('').then(res => {
+      listProductMaterial().then(res => {
         if (res.code === 200) {
           this.contractMaterialList = res.rows
         }
