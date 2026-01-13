@@ -65,6 +65,16 @@
         <!-- <el-table-column label="品种" prop="productType" align="center" /> -->
         <el-table-column label="材质" prop="material" align="center" />
         <el-table-column label="规格" prop="specification" align="center" />
+        <el-table-column
+          label="入库件数"
+          prop="quantity"
+          align="center"
+        />
+        <el-table-column
+          label="入库重量"
+          prop="weight"
+          align="center"
+        />
         <el-table-column label="米数" prop="length" align="center" />
         <el-table-column label="钢厂" prop="steelMillName" align="center" />
         <el-table-column label="仓库" prop="warehouseName" align="center" />

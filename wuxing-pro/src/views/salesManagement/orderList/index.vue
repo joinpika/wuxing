@@ -130,7 +130,8 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
+        <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
         <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
         <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
@@ -146,14 +147,12 @@
         <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
         <el-table-column prop="departmentName" label="业务部门" width="120" align="center" />
         <el-table-column prop="empName" label="业务员" width="120" align="center" />
-        <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
         <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.isFrameworkContract === 1">是</span>
             <span v-else>否</span>
           </template>
         </el-table-column>
-        <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
         <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.orderStatus === 0">草稿</span>
@@ -164,6 +163,7 @@
             <span v-else-if="scope.row.orderStatus === 5">驳回</span>
           </template>
         </el-table-column>
+        <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="orderCreatorName" label="创建人" align="center" width="120" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
         <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
@@ -539,7 +539,7 @@ export default {
         empName: '',
         orderStatus: null, // ← 新增
         auditStatus: null, // ← 新增
-        pageSize: 10,
+        pageSize: 100,
         pageNum: 1
       },
       customerNameList: [],
@@ -999,7 +999,7 @@ export default {
         empName: '',
         orderStatus: null,
         auditStatus: null,
-        pageSize: 10, // 每页条数
+        pageSize: 100, // 每页条数
         pageNum: 1 // 当前页码
       }
       this.getList()

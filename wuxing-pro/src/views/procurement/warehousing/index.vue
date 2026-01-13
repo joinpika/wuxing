@@ -101,9 +101,8 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column
           label="入库件数"
           align="center"
@@ -121,6 +120,7 @@
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
+        <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" />
         <el-table-column
           label="操作"
           align="center"
