@@ -3,12 +3,12 @@
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" label-width="100px" class="demo-form-inline">
-        <el-form-item label="物流公司：" prop="logisticsCompanyId">
+        <!-- <el-form-item label="物流公司：" prop="logisticsCompanyId">
           <el-select v-model="searchForm.logisticsCompanyId" filterable clearable class="form-input"
             placeholder="请选择物流公司">
             <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <!-- <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" class="form-input" filterable clearable placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
@@ -52,7 +52,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" fixed/>
+        <!-- <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" fixed/> -->
         <el-table-column prop="warehouseName" label="仓库" align="center" width="120" fixed :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="steelMillName" label="钢厂" align="center" fixed/> -->
         <el-table-column prop="receiveRegion" label="收货区域" align="center" fixed/>
@@ -81,9 +81,9 @@
             <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item> -->
-        <el-form-item label="物流公司" prop="logisticsCompanyName">
+        <!-- <el-form-item label="物流公司" prop="logisticsCompanyName">
           <el-input v-model="formData.logisticsCompanyName" placeholder="请输入" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="仓库" prop="warehouseName">
           <el-select v-model="formData.warehouseName" filterable clearable placeholder="请选择" class="dialog-width">
             <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.warehouseName" />
@@ -213,7 +213,7 @@ export default {
       exportData: [],
       excelFields: {
         // '钢厂': 'steelMillName',
-        '物流公司': 'logisticsCompanyName',
+        // '物流公司': 'logisticsCompanyName',
         '仓库': 'warehouseName',
         '收货区域': 'receiveRegion',
         '运费价格': 'shippingFee',

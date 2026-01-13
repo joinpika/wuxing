@@ -94,6 +94,8 @@
             <el-input v-else v-model="scope.row.salesShippingFee" placeholder="请输入" />
           </template>
         </el-table-column>
+        <el-table-column prop="warehouse" label="仓库" align="center" width="140" :show-overflow-tooltip="true">
+        </el-table-column>
         <el-table-column prop="steelMillName" label="钢厂" align="center" width="140" :show-overflow-tooltip="true">
           <!-- <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
