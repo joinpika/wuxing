@@ -118,6 +118,7 @@
         :total="total"
         :page.sync="queryForm.pageNum"
         :limit.sync="queryForm.pageSize"
+        :page-sizes="[5, 10, 20, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -153,7 +154,7 @@ export default {
       // 查询参数
       queryForm: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         companyId: null,
         projectId: null,
         salesOrderNo: '',
@@ -200,7 +201,7 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.projectOptions = res.rows || []
         } else {
           this.projectOptions = []

@@ -135,6 +135,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
+        :page-sizes="[5, 10, 20, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -344,7 +345,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         customerId: null,
         penaltyStatus: null,
         settleStatus: null
@@ -456,10 +457,10 @@ export default {
       this.$refs.form.resetFields()
     },
     // 标签页切换
-    handleTabClick(tab) {
-      this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name
-      this.getList()
-    },
+    // handleTabClick(tab) {
+    //   this.queryParams.auditStatus = tab.name === 'all' ? null : tab.name
+    //   this.getList()
+    // },
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1

@@ -13,8 +13,7 @@
         <el-col :span="12">
           <el-form-item label="客户:" prop="companyId" required>
             <el-select v-model="form.companyId" placeholder="请选择" style="width: 100%" :disabled="isType === 'check'">
-              <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id">
-              </el-option>
+              <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -43,12 +42,31 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="业务员:" prop="salesmanId">
-            <el-input v-if="isType === 'check'" v-model="isRowData.salesmanName" disabled placeholder="请输入"
-              style="width: 100%" />
-            <el-select v-else v-model="form.salesmanId" placeholder="请输入查询" clearable style="width: 100%" filterable
-              :remote="true" :remote-method="remoteUser" :loading="loadingUser" @change="onChange($event)">
-              <el-option v-for="item in salesmanOptions" :key="item.userId" :label="item.nickName"
-                :value="item.userId" />
+            <el-input
+              v-if="isType === 'check'"
+              v-model="isRowData.salesmanName"
+              disabled
+              placeholder="请输入"
+              style="width: 100%"
+            />
+            <el-select
+              v-else
+              v-model="form.salesmanId"
+              placeholder="请输入查询"
+              clearable
+              style="width: 100%"
+              filterable
+              :remote="true"
+              :remote-method="remoteUser"
+              :loading="loadingUser"
+              @change="onChange($event)"
+            >
+              <el-option
+                v-for="item in salesmanOptions"
+                :key="item.userId"
+                :label="item.nickName"
+                :value="item.userId"
+              />
             </el-select>
           </el-form-item>
         </el-col>
@@ -63,8 +81,13 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="滞纳金总额:" prop="lateFee">
-            <el-input v-model="form.lateFee" :disabled="isType === 'check'" placeholder="请输入" style="width: 100%"
-              disabled />
+            <el-input
+              v-model="form.lateFee"
+              :disabled="isType === 'check'"
+              placeholder="请输入"
+              style="width: 100%"
+              disabled
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -73,8 +96,14 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="备注:" prop="remarks">
-            <el-input v-model="form.remarks" :disabled="isType === 'check'" type="textarea" placeholder="请输入" :rows="3"
-              style="width: 100%" />
+            <el-input
+              v-model="form.remarks"
+              :disabled="isType === 'check'"
+              type="textarea"
+              placeholder="请输入"
+              :rows="3"
+              style="width: 100%"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -116,14 +145,22 @@
               <el-table-column prop="empInterestRate" label="利率" align="center" />
               <el-table-column prop="deductionAmount" label="滞纳金金额" align="center">
                 <template slot-scope="{ row }">
-                  <el-input v-model="row.deductionAmount" @input="calculateTotalLateFee" placeholder="请输入"
-                    style="width: 100%" />
+                  <el-input
+                    v-model="row.deductionAmount"
+                    placeholder="请输入"
+                    style="width: 100%"
+                    @input="calculateTotalLateFee"
+                  />
                 </template>
               </el-table-column>
               <el-table-column label="操作" align="center">
                 <template slot-scope="scope">
-                  <el-button type="text" size="small" style="color: #f56c6c"
-                    @click="handleDelete(scope.$index)">删除</el-button>
+                  <el-button
+                    type="text"
+                    size="small"
+                    style="color: #f56c6c"
+                    @click="handleDelete(scope.$index)"
+                  >删除</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -132,9 +169,9 @@
       </el-row>
     </el-form>
 
-    <div slot="footer" class="dialog-footer" v-if="isType === 'add'">
+    <div v-if="isType === 'add'" slot="footer" class="dialog-footer">
       <el-button type="primary" class="form-btn" @click="handleSubmit">提交</el-button>
-      <el-button @click="handleClose" class="form-btn">取消</el-button>
+      <el-button class="form-btn" @click="handleClose">取消</el-button>
     </div>
   </el-dialog>
 </template>
@@ -142,12 +179,12 @@
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerAll, listOurCompanyAll, listSalesmanByName } from '@/api/bus/index.js'
-import { listLateFeeDetail, addSalesmanLateFee, approveSalesmanLateFee } from "@/api/bus/salesmanLateFee.js";
-import { listSalesmanLateFeeDetail } from "@/api/bus/salesmanLateFeeDetail.js";
+import { listLateFeeDetail, addSalesmanLateFee, approveSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
+import { listSalesmanLateFeeDetail } from '@/api/bus/salesmanLateFeeDetail.js'
 export default {
-  name: "AddLatefeeDialog",
+  name: 'AddLatefeeDialog',
   components: {
-    MultipleUpload,
+    MultipleUpload
   },
   data() {
     return {
@@ -164,38 +201,38 @@ export default {
         lateFee: null,
         remarks: '',
         otherFee: null,
-        fileUrls: [],
+        fileUrls: []
       },
       page: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100
       },
       loadingUser: false,
       rules: {
         deptId: [
-          { required: true, message: "请选择本方公司", trigger: "change" },
+          { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         companyId: [
-          { required: true, message: "请选择客户", trigger: "change" },
+          { required: true, message: '请选择客户', trigger: 'change' }
         ],
         salesmanId: [
-          { required: true, message: "请选择业务员", trigger: "change" },
+          { required: true, message: '请选择业务员', trigger: 'change' }
         ],
         lateFee: [
-          { required: true, message: "请输入滞纳金总额", trigger: "blur" },
+          { required: true, message: '请输入滞纳金总额', trigger: 'blur' }
         ],
         otherFee: [
-          { required: true, message: "请输入其他扣款", trigger: "blur" },
-        ],
+          { required: true, message: '请输入其他扣款', trigger: 'blur' }
+        ]
       },
       detailList: [],
       salesmanOptions: [],
       isType: '',
-      isRowData: {},
-    };
+      isRowData: {}
+    }
   },
   created() {
-    this.getOurCompanyOptions();
+    this.getOurCompanyOptions()
     this.getCustomerList()
     console.log(this.isCheck, '========isCheck')
   },
@@ -205,12 +242,12 @@ export default {
       // 遍历明细列表，计算所有滞纳金金额的总和
       const total = this.detailList.reduce((sum, item) => {
         // 确保deductionAmount是数字
-        const amount = parseFloat(item.deductionAmount) || 0;
-        return sum + amount;
-      }, 0);
+        const amount = parseFloat(item.deductionAmount) || 0
+        return sum + amount
+      }, 0)
 
       // 更新滞纳金总额
-      this.form.lateFee = total;
+      this.form.lateFee = total
     },
 
     getInit(type, row) {
@@ -234,14 +271,14 @@ export default {
           if (res.code === 200) {
             this.ourCompanyOptions = res.data.map((item) => ({
               label: item.deptName,
-              value: item.deptId,
-            }));
+              value: item.deptId
+            }))
           }
         })
         .catch((error) => {
-          console.error("获取本方公司列表失败:", error);
-          this.$message.error("获取本方公司列表失败");
-        });
+          console.error('获取本方公司列表失败:', error)
+          this.$message.error('获取本方公司列表失败')
+        })
     },
     getCustomerList() {
       listCustomerAll().then(res => {
@@ -253,10 +290,10 @@ export default {
     },
     getLatefeeDetail() {
       if (this.isType === 'check') {
-        let params = {
+        const params = {
           lateFeeId: this.isRowData.id,
           pageNum: this.page.pageNum,
-          pageSize: this.page.pageSize,
+          pageSize: this.page.pageSize
         }
         listSalesmanLateFeeDetail(params).then(res => {
           console.log(res, '========查看滞纳金明细')
@@ -267,10 +304,10 @@ export default {
           }
         })
       } else { // 新增
-        let params = {
+        const params = {
           salesmanId: this.form.salesmanId,
           deptId: this.form.deptId,
-          customerId: this.form.companyId,
+          customerId: this.form.companyId
         }
         listLateFeeDetail(params).then(res => {
           console.log(res, '========新增滞纳金明细')
@@ -285,26 +322,26 @@ export default {
     remoteUser(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
-        this.salesmanOptions = [];
-        return;
+        this.salesmanOptions = []
+        return
       }
       // 设置加载状态
-      this.loadingUser = true;
+      this.loadingUser = true
       // 调用项目库接口查询数据
       listSalesmanByName({
         userName: query
       }).then(res => {
         console.log(res, '========查询业务员结果')
         if (res.code == 200) {
-          this.salesmanOptions = res.rows || [];
+          this.salesmanOptions = res.rows || []
         } else {
-          this.salesmanOptions = [];
+          this.salesmanOptions = []
         }
       }).catch(error => {
-        this.salesmanOptions = [];
+        this.salesmanOptions = []
       }).finally(() => {
-        this.loadingUser = false;
-      });
+        this.loadingUser = false
+      })
     },
     onChange($event) {
       this.form.deptName = this.salesmanOptions.find(item => item.userId == $event).dept.deptName
@@ -312,16 +349,16 @@ export default {
       this.getLatefeeDetail()
     },
     handleDelete(index) {
-      this.detailList.splice(index, 1);
+      this.detailList.splice(index, 1)
       // 删除明细后重新计算滞纳金总额
-      this.calculateTotalLateFee();
+      this.calculateTotalLateFee()
     },
     handleClose() {
-      this.dialogVisible = false;
-      this.isType = '';
-      this.isRowData = {};
-      this.resetForm();
-      this.$refs.form.resetFields();
+      this.dialogVisible = false
+      this.isType = ''
+      this.isRowData = {}
+      this.resetForm()
+      this.$refs.form.resetFields()
     },
     handleSubmit() {
       if (!this.detailList.length) {
@@ -330,32 +367,32 @@ export default {
       }
       this.$refs.form.validate((valid) => {
         if (valid) {
-          let params = {
+          const params = {
             details: this.detailList,
             lateFee: {
               deptId: this.form.deptId,
               companyId: this.form.companyId,
               salesmanId: this.form.salesmanId,
-              lateFee: this.form.lateFee,   // 明细滞纳金金额总和
+              lateFee: this.form.lateFee, // 明细滞纳金金额总和
               remarks: this.form.remarks,
               otherFee: this.form.otherFee,
-              fileUrls: this.form.fileUrls ? this.form.fileUrls.join(',') : '',
+              fileUrls: this.form.fileUrls ? this.form.fileUrls.join(',') : ''
             }
           }
           console.log(params, '========提交参数')
           addSalesmanLateFee(params).then(res => {
             // console.log(res, '========滞纳金明细')
             if (res.code == 200) {
-              this.$message.success("提交成功");
+              this.$message.success('提交成功')
               if (res.data) {
                 this.getReview(res.data)
               }
-              this.$emit("success");
-              this.handleClose();
+              this.$emit('success')
+              this.handleClose()
             }
           })
         }
-      });
+      })
     },
     getReview(id) {
       approveSalesmanLateFee({}, id).then(res => {
@@ -375,11 +412,11 @@ export default {
         lateFee: null,
         remarks: '',
         otherFee: null,
-        fileUrls: [],
+        fileUrls: []
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
 
 <style scoped>

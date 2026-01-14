@@ -225,7 +225,7 @@ export default {
         beginTime: null,
         endTime: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       // 合并单元格的配置
       spanArr: [],

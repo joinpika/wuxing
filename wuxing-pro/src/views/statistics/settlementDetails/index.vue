@@ -194,6 +194,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
+      :page-sizes="[5, 10, 20, 50, 100]"
       @pagination="getList"
     />
   </div>
@@ -213,7 +214,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         company: '',
         customerId: '',
         projectId: ''

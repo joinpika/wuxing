@@ -88,7 +88,14 @@
               </el-table-column>
             </el-table>
 
-            <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+            <pagination
+              v-show="total > 0"
+              :total="total"
+              :page.sync="queryParams.pageNum"
+              :limit.sync="queryParams.pageSize"
+              :page-sizes="[5, 10, 20, 50, 100]"
+              @pagination="getList"
+            />
           </el-col>
         </pane>
       </splitpanes>
@@ -270,7 +277,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         userName: undefined,
         phonenumber: undefined,
         status: undefined,

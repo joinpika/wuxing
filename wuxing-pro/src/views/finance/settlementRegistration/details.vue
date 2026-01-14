@@ -47,17 +47,34 @@
     <div class="tabs-section">
       <el-tabs v-model="activeTab" class="detail-tabs">
         <el-tab-pane label="物流结算明细" name="logistics">
-          <el-button type="primary" size="small" class="form-btn" icon="el-icon-download" mini plain
-            @click="handleExport" style="margin-bottom: 10px">导出</el-button>
+          <el-button
+            type="primary"
+            size="small"
+            class="form-btn"
+            icon="el-icon-download"
+            mini
+            plain
+            style="margin-bottom: 10px"
+            @click="handleExport"
+          >导出</el-button>
           <!-- 数据表格 -->
-          <el-table v-loading="loading" :data="detailList" style="width: 100%"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table
+            v-loading="loading"
+            :data="detailList"
+            style="width: 100%"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+          >
             <el-table-column label="序号" type="index" align="center" />
             <el-table-column label="本方公司" align="center" prop="deptName" width="180" :show-overflow-tooltip="true" />
             <el-table-column label="客户名称" align="center" prop="companyName" width="130" />
             <el-table-column label="项目名称" align="center" prop="projectName" width="180" :show-overflow-tooltip="true" />
-            <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="180"
-              :show-overflow-tooltip="true" />
+            <el-table-column
+              label="销售订单编号"
+              align="center"
+              prop="salesOrderNo"
+              width="180"
+              :show-overflow-tooltip="true"
+            />
             <el-table-column label="发货单" align="center" prop="deliveryNo" width="180" :show-overflow-tooltip="true" />
             <el-table-column label="结算单号" align="center" prop="settleNo" width="180" :show-overflow-tooltip="true" />
             <el-table-column label="结算件数" align="center" prop="quantity" />
@@ -66,15 +83,35 @@
             <el-table-column label="运费总金额" align="center" prop="freightAmount" width="120" />
             <el-table-column label="结算时间" align="center" prop="settleDate" fixed="right" width="170" />
           </el-table>
-          <pagination v-show="totalDetail > 0" :total="totalDetail" :page.sync="queryParams.pageNum"
-            :limit.sync="queryParams.pageSize" @pagination="getDetailData" />
+          <pagination
+            v-show="totalDetail > 0"
+            :total="totalDetail"
+            :page.sync="queryParams.pageNum"
+            :limit.sync="queryParams.pageSize"
+            :page-sizes="[5, 10, 20, 50, 100]"
+            @pagination="getDetailData"
+          />
         </el-tab-pane>
         <el-tab-pane label="产品明细" name="product">
-          <el-button type="primary" size="small" class="form-btn" icon="el-icon-download" mini plain
-            @click="handleExport" style="margin-bottom: 10px">导出</el-button>
+          <el-button
+            type="primary"
+            size="small"
+            class="form-btn"
+            icon="el-icon-download"
+            mini
+            plain
+            style="margin-bottom: 10px"
+            @click="handleExport"
+          >导出</el-button>
           <!-- 数据表格 -->
-          <el-table :data="productDetailList" style="width: 100%" class="detail-table" show-summary
-            :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table
+            :data="productDetailList"
+            style="width: 100%"
+            class="detail-table"
+            show-summary
+            :summary-method="getDetailSummaries"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+          >
             <el-table-column type="index" label="序号" width="50" align="center" />
             <el-table-column label="发货单号" align="center" prop="deliveryNo" width="100" />
             <!-- <el-table-column label="品种" align="center" prop="productType" width="80" /> -->
@@ -115,29 +152,29 @@ export default {
       basicInfo: {},
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100
       },
       productDetailList: [],
       // 详情列表数据
       detailList: [],
       totalDetail: 0,
       queryId: Number(this.$route.query.id) || null,
-      flowRecordList: [],
-    };
+      flowRecordList: []
+    }
   },
   created() {
     this.getMainData()
-    this.getDetailData();
+    this.getDetailData()
     this.getProData()
   },
   methods: {
     getMainData() {
-      this.loading = true;
+      this.loading = true
       getFinanceLogisticsFeeSettle(this.queryId).then((res) => {
         console.log(res, '=======res22')
         if (res.code == 200) {
-          this.basicInfo = res.data;
-          this.loading = false;
+          this.basicInfo = res.data
+          this.loading = false
         }
       })
     },
@@ -147,109 +184,109 @@ export default {
       })
     },
     getDetailData() {
-      this.loading = true;
-      let params = {
+      this.loading = true
+      const params = {
         logisticsFeeId: this.queryId,
         ...this.queryParams
       }
       listFinanceLogisticsFeeDetail(params).then((res) => {
         console.log(res, '=======res33')
-        this.detailList = res.rows;
-        this.totalDetail = res.total;
-        this.loading = false;
+        this.detailList = res.rows
+        this.totalDetail = res.total
+        this.loading = false
       })
     },
     getProData() {
       getDetailProducts(this.queryId).then((res) => {
         console.log(res, '=======res222777')
         if (res.code == 200) {
-          this.productDetailList = res.rows;
+          this.productDetailList = res.rows
         }
       })
     },
     /** 打印按钮操作 */
     handlePrint() {
-      this.$message.info('打印功能待开发');
+      this.$message.info('打印功能待开发')
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.$message.info('导出功能待开发');
+      this.$message.info('导出功能待开发')
     },
     /** 详情表格合计方法 */
     getDetailSummaries(param) {
-      const { columns, data } = param;
-      const sums = [];
+      const { columns, data } = param
+      const sums = []
       columns.forEach((column, index) => {
         if (index === 0) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 1) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 2) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 3) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 4) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 5) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 6) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 7) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 8) {
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 9) {
           // 经营重量
           // const values = data.map(item => Number(item.businessWeight) || 0);
           // sums[index] = values.reduce((prev, curr) => prev + curr, 0);
           // return;
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 10) {
-          //结算重量;
-          const values = data.map(item => Number(item.businessQuantity) || 0);
-          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2);
-          return;
+          // 结算重量;
+          const values = data.map(item => Number(item.businessQuantity) || 0)
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2)
+          return
         }
         if (index === 11) {
           // 经营金额
           // const values = data.map(item => Number(item.businessAmount) || 0);
           // sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2);
           // return;
-          sums[index] = '';
-          return;
+          sums[index] = ''
+          return
         }
         if (index === 12) {
           // 运费金额
-          const values = data.map(item => Number(item.freightAmount) || 0);
-          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2);
-          return;
+          const values = data.map(item => Number(item.freightAmount) || 0)
+          sums[index] = values.reduce((prev, curr) => prev + curr, 0).toFixed(2)
+          return
         }
-        sums[index] = '';
-      });
-      return sums;
-    },
-  },
-};
+        sums[index] = ''
+      })
+      return sums
+    }
+  }
+}
 </script>
 
 <style scoped>
