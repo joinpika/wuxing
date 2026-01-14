@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="68px">
       <el-form-item label="发货单号" prop="deliveryNo">
         <el-input
           v-model="queryParams.deliveryNo"
@@ -58,20 +58,22 @@
         />
       </el-form-item>
       <el-form-item label="发货时间" prop="deliveryDate">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.deliveryDate"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择发货时间">
-        </el-date-picker>
+          placeholder="请选择发货时间"
+        />
       </el-form-item>
       <el-form-item label="预计到货时间" prop="estimatedArrivalDate">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.estimatedArrivalDate"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择预计到货时间">
-        </el-date-picker>
+          placeholder="请选择预计到货时间"
+        />
       </el-form-item>
       <el-form-item label="收货单位" prop="receiverName">
         <el-input
@@ -146,12 +148,13 @@
         />
       </el-form-item>
       <el-form-item label="创建时间" prop="createdTime">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.createdTime"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择创建时间">
-        </el-date-picker>
+          placeholder="请选择创建时间"
+        />
       </el-form-item>
       <el-form-item label="更新人" prop="updatedBy">
         <el-input
@@ -162,12 +165,13 @@
         />
       </el-form-item>
       <el-form-item label="更新时间" prop="updatedTime">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.updatedTime"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择更新时间">
-        </el-date-picker>
+          placeholder="请选择更新时间"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -178,47 +182,47 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesDelivery:add']"
           type="primary"
           plain
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['bus:salesDelivery:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesDelivery:edit']"
           type="success"
           plain
           icon="el-icon-edit"
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['bus:salesDelivery:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesDelivery:remove']"
           type="danger"
           plain
           icon="el-icon-delete"
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['bus:salesDelivery:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesDelivery:export']"
           type="warning"
           plain
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['bus:salesDelivery:export']"
         >导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
     <el-table v-loading="loading" :data="salesDeliveryList" @selection-change="handleSelectionChange">
@@ -267,28 +271,29 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            v-hasPermi="['bus:salesDelivery:edit']"
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['bus:salesDelivery:edit']"
           >修改</el-button>
           <el-button
+            v-hasPermi="['bus:salesDelivery:remove']"
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['bus:salesDelivery:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
+      :page-sizes="[5, 10, 20, 50, 100]"
       @pagination="getList"
     />
 
@@ -317,20 +322,22 @@
           <el-input v-model="form.projectName" placeholder="请输入项目名称" />
         </el-form-item>
         <el-form-item label="发货时间" prop="deliveryDate">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.deliveryDate"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择发货时间">
-          </el-date-picker>
+            placeholder="请选择发货时间"
+          />
         </el-form-item>
         <el-form-item label="预计到货时间" prop="estimatedArrivalDate">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.estimatedArrivalDate"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择预计到货时间">
-          </el-date-picker>
+            placeholder="请选择预计到货时间"
+          />
         </el-form-item>
         <el-form-item label="收货单位" prop="receiverName">
           <el-input v-model="form.receiverName" placeholder="请输入收货单位" />
@@ -363,23 +370,25 @@
           <el-input v-model="form.createdBy" placeholder="请输入创建人" />
         </el-form-item>
         <el-form-item label="创建时间" prop="createdTime">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.createdTime"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择创建时间">
-          </el-date-picker>
+            placeholder="请选择创建时间"
+          />
         </el-form-item>
         <el-form-item label="更新人" prop="updatedBy">
           <el-input v-model="form.updatedBy" placeholder="请输入更新人" />
         </el-form-item>
         <el-form-item label="更新时间" prop="updatedTime">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.updatedTime"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择更新时间">
-          </el-date-picker>
+            placeholder="请选择更新时间"
+          />
         </el-form-item>
         <el-form-item label="删除标记：0-正常 1-删除" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标记：0-正常 1-删除" />
@@ -394,10 +403,10 @@
 </template>
 
 <script>
-import { listSalesDelivery, getSalesDelivery, delSalesDelivery, addSalesDelivery, updateSalesDelivery } from "@/api/bus/salesDelivery";
+import { listSalesDelivery, getSalesDelivery, delSalesDelivery, addSalesDelivery, updateSalesDelivery } from '@/api/bus/salesDelivery'
 
 export default {
-  name: "SalesDelivery",
+  name: 'SalesDelivery',
   data() {
     return {
       // 遮罩层
@@ -415,13 +424,13 @@ export default {
       // 销售发货主表格数据
       salesDeliveryList: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 是否显示弹出层
       open: false,
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         deliveryNo: null,
         salesOrderId: null,
         salesOrderNo: null,
@@ -445,56 +454,56 @@ export default {
         createdBy: null,
         createdTime: null,
         updatedBy: null,
-        updatedTime: null,
+        updatedTime: null
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
         deliveryNo: [
-          { required: true, message: "发货单号不能为空", trigger: "blur" }
+          { required: true, message: '发货单号不能为空', trigger: 'blur' }
         ],
         salesOrderId: [
-          { required: true, message: "销售单id不能为空", trigger: "blur" }
+          { required: true, message: '销售单id不能为空', trigger: 'blur' }
         ],
         salesOrderNo: [
-          { required: true, message: "销售单号不能为空", trigger: "blur" }
+          { required: true, message: '销售单号不能为空', trigger: 'blur' }
         ],
         customerId: [
-          { required: true, message: "客户ID不能为空", trigger: "blur" }
+          { required: true, message: '客户ID不能为空', trigger: 'blur' }
         ],
         customerName: [
-          { required: true, message: "客户名称不能为空", trigger: "blur" }
+          { required: true, message: '客户名称不能为空', trigger: 'blur' }
         ],
         deliveryDate: [
-          { required: true, message: "发货时间不能为空", trigger: "blur" }
+          { required: true, message: '发货时间不能为空', trigger: 'blur' }
         ],
         receiverAddress: [
-          { required: true, message: "收货地址不能为空", trigger: "blur" }
+          { required: true, message: '收货地址不能为空', trigger: 'blur' }
         ],
         createdBy: [
-          { required: true, message: "创建人不能为空", trigger: "blur" }
-        ],
+          { required: true, message: '创建人不能为空', trigger: 'blur' }
+        ]
       }
-    };
+    }
   },
   created() {
-    this.getList();
+    this.getList()
   },
   methods: {
     /** 查询销售发货主列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       listSalesDelivery(this.queryParams).then(response => {
-        this.salesDeliveryList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+        this.salesDeliveryList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      this.open = false
+      this.reset()
     },
     // 表单重置
     reset() {
@@ -525,70 +534,70 @@ export default {
         updatedBy: null,
         updatedTime: null,
         delFlag: null
-      };
-      this.resetForm("form");
+      }
+      this.resetForm('form')
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加销售发货主";
+      this.reset()
+      this.open = true
+      this.title = '添加销售发货主'
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
+      this.reset()
       const id = row.id || this.ids
       getSalesDelivery(id).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改销售发货主";
-      });
+        this.form = response.data
+        this.open = true
+        this.title = '修改销售发货主'
+      })
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
+      this.$refs['form'].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
             updateSalesDelivery(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
+              this.$modal.msgSuccess('修改成功')
+              this.open = false
+              this.getList()
+            })
           } else {
             addSalesDelivery(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
+              this.$modal.msgSuccess('新增成功')
+              this.open = false
+              this.getList()
+            })
           }
         }
-      });
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const ids = row.id || this.ids;
+      const ids = row.id || this.ids
       this.$modal.confirm('是否确认删除销售发货主编号为"' + ids + '"的数据项？').then(function() {
-        return delSalesDelivery(ids);
+        return delSalesDelivery(ids)
       }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+        this.getList()
+        this.$modal.msgSuccess('删除成功')
+      }).catch(() => {})
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -597,5 +606,5 @@ export default {
       }, `salesDelivery_${new Date().getTime()}.xlsx`)
     }
   }
-};
+}
 </script>

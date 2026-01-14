@@ -238,7 +238,7 @@ export default {
         warehouseId: null,
         destination: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       optionsCompany: [],
       optionsSteelMill: [],
@@ -291,7 +291,7 @@ export default {
       },
       currentProduct: null,
       currentPage: 1,
-      pageSize: 10,
+      pageSize: 100,
       total: 0,
       loading: false,
       // 导入
@@ -540,7 +540,7 @@ export default {
         warehouseId: null,
         destination: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },

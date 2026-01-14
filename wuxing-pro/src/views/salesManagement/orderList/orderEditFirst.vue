@@ -337,7 +337,7 @@ export default {
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }, // 弹窗内搜索条件
       projectList: [],
       contractOptions: [],

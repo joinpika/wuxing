@@ -5,43 +5,96 @@
     <div class="form-head">
       <el-form ref="settleFormRef" :model="settleForm" :inline="true" :rules="rules" :label-width="labelWidth">
         <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="settleForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input" clearable
-            filterable @change="getProject($event)">
+          <el-select
+            v-model="settleForm.deptId"
+            :disabled="isDisabled"
+            placeholder="请选择"
+            class="form-input"
+            clearable
+            filterable
+            @change="getProject($event)"
+          >
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="settleForm.customerId" :disabled="isDisabled" placeholder="请选择" clearable filterable
-            class="form-input" @change="getProject($event)">
+          <el-select
+            v-model="settleForm.customerId"
+            :disabled="isDisabled"
+            placeholder="请选择"
+            clearable
+            filterable
+            class="form-input"
+            @change="getProject($event)"
+          >
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：" prop="projectId">
-          <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请输入查询" class="form-input"
-            clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-            @change="getProject($event)">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
-              style="width:270px;" />
+          <el-select
+            v-model="settleForm.projectId"
+            :disabled="isDisabled"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+            @change="getProject($event)"
+          >
+            <el-option
+              v-for="item in projectOptions"
+              :key="item.id"
+              :label="item.projectName"
+              :value="item.id"
+              style="width:270px;"
+            />
           </el-select>
         </el-form-item>
         <transition name="collapse-fade">
           <div v-show="isCollapsed" key="collapse">
             <el-form-item label="销售订单编号：" prop="salesOrderId">
               <!-- :disabled="isDisabled" -->
-              <el-select v-model="settleForm.salesOrderId"
-                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId" placeholder="请选择"
-                class="form-input" filterable clearable @change="changeOrder($event)">
-                <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
-                  style="width:270px;" :value="item.id" />
+              <el-select
+                v-model="settleForm.salesOrderId"
+                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId"
+                placeholder="请选择"
+                class="form-input"
+                filterable
+                clearable
+                @change="changeOrder($event)"
+              >
+                <el-option
+                  v-for="item in salesOrderOptions"
+                  :key="item.id"
+                  :label="item.orderSerialNo"
+                  style="width:270px;"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="发货时间：" prop="deliveryDate">
-              <el-date-picker v-model="deliveryDate" type="daterange" range-separator="-" value-format="yyyy-MM-dd"
-                placeholder="请选择" start-placeholder="开始日期" end-placeholder="结束日期" class="form-input" />
+              <el-date-picker
+                v-model="deliveryDate"
+                type="daterange"
+                range-separator="-"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                class="form-input"
+              />
             </el-form-item>
             <el-form-item label="发货单号：" prop="deliveryNo">
-              <el-select v-model="settleForm.deliveryNo" placeholder="请选择" class="form-input" filterable clearable
-                @change="changeDeliveryNo($event)">
+              <el-select
+                v-model="settleForm.deliveryNo"
+                placeholder="请选择"
+                class="form-input"
+                filterable
+                clearable
+                @change="changeDeliveryNo($event)"
+              >
                 <el-option v-for="item in deliveryNoOptions" :key="item.id" :label="item.deliveryNo" :value="item.id" />
               </el-select>
             </el-form-item>
@@ -51,8 +104,13 @@
               </el-select>
             </el-form-item> -->
             <el-form-item label="材质：">
-              <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
-                class="form-input">
+              <el-select
+                v-model="settleForm.inventoryMaterial"
+                filterable
+                clearable
+                placeholder="请选择"
+                class="form-input"
+              >
                 <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -86,8 +144,14 @@
       <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button>
     </div>
     <div class="form-table table-bottom">
-      <el-table :data="tableData" show-summary :summary-method="getSummaries" v-loading="dataLoading" style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        v-loading="dataLoading"
+        :data="tableData"
+        show-summary
+        :summary-method="getSummaries"
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      >
         <el-table-column type="index" label="序号" width="70" align="center" />
         <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
         <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
@@ -155,7 +219,7 @@ export default {
         beginTime: '',
         endTime: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       dataLoading: false,
       deliveryNoOptions: [],
@@ -166,7 +230,7 @@ export default {
         projectId: [{ required: true, message: '请选择项目', trigger: 'blur' }],
         salesOrderId: [{ required: true, message: '请选择销售订单编号', trigger: 'blur' }],
         deliveryNo: [{ required: true, message: '请输入发货编号', trigger: 'blur' }],
-        isBlueHidden: [{ required: true, message: '请选择是否审核', trigger: 'blur' }],
+        isBlueHidden: [{ required: true, message: '请选择是否审核', trigger: 'blur' }]
         // specification: [{ required: true, message: '请输入规格', trigger: 'blur' }],
       },
       deliveryDate: [],
@@ -447,7 +511,7 @@ export default {
         endTime: '',
         isBlueHidden: '1',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
     },
     goBack() {
@@ -520,8 +584,8 @@ export default {
             this.$message({
               type: 'info',
               message: '已取消操作'
-            });
-          });
+            })
+          })
         }
       })
     },
@@ -603,19 +667,19 @@ export default {
         }
         const values = data.map(item => Number(item[column.property]))
         if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // sums[index]++
-          } else {
-            sums[index] = ''
-          }
-        })
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // sums[index]++
+        } else {
+          sums[index] = ''
+        }
+      })
       return sums
     }
 

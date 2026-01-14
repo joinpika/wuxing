@@ -345,13 +345,13 @@ export default {
         steelMillId: '', // 钢厂（对应模板 steelMillId）
         warehouseId: '', // 仓库（对应模板 warehouseId）
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       projectTotal: 0,
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }, // 弹窗内搜索条件
       projectList: [],
       loadingProduct: false,
@@ -383,7 +383,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         outDeptid: '',
         inDeptid: '',
         transferNo: ''
@@ -1011,7 +1011,7 @@ export default {
 
       this.queryParams = {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         outDeptid: '',
         inDeptid: ''
       }

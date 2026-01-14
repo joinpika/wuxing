@@ -82,6 +82,7 @@
           :total="total"
           :page.sync="queryParams.pageNum"
           :limit.sync="queryParams.pageSize"
+          :page-sizes="[5, 10, 20, 50, 100]"
           @pagination="getList"
         />
         <div class="action-buttons">
@@ -119,7 +120,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         buyerDeptId: null, // 购买方
         warehouseDeptId: null // 销售方
       },
@@ -222,7 +223,7 @@ export default {
       this.dateTimeRange = []
       this.queryParams = {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         buyerDeptId: null,
         warehouseDeptId: null
       }

@@ -129,7 +129,7 @@ export default {
       searchForm: {
         templateName: '',
         templateType: '',
-        pageSize: 10,
+        pageSize: 100,
         pageNum: 1
       },
       total: 0,

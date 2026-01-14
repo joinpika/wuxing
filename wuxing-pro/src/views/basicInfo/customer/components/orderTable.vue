@@ -62,7 +62,7 @@ export default {
       searchForm: {
         customerId: this.id,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
     }
   },

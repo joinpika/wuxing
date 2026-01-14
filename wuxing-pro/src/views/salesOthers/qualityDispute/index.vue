@@ -71,7 +71,7 @@
           width="230"
           :show-overflow-tooltip="true"
         />
-        <el-table-column prop="customerName" label="客户名称" width="230" align="center" :show-overflow-tooltip="true"/>
+        <el-table-column prop="customerName" label="客户名称" width="230" align="center" :show-overflow-tooltip="true" />
         <el-table-column
           prop="supplierName"
           label="供应商"
@@ -316,7 +316,7 @@ export default {
         material: null,
         receiveRegion: null,
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       },
       qualityForm: {
         projectId: null,
@@ -463,7 +463,7 @@ export default {
         material: null,
         receiveRegion: null,
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       }
       this.getList()
     },

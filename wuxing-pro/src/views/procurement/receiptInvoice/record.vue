@@ -141,6 +141,7 @@
             :total="total"
             :page.sync="searchForm.pageNum"
             :limit.sync="searchForm.pageSize"
+            :page-sizes="[5, 10, 20, 50, 100]"
             @pagination="getPendingReceiptList"
           />
         </el-card>
@@ -182,7 +183,7 @@ export default {
         specification: '',
         receiptId: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       // 收票记录列表数据
       receiptList: [],

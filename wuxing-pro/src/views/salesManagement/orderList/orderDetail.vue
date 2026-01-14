@@ -904,7 +904,7 @@ export default {
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }, // 弹窗内搜索条件
       projectList: [],
       formDialog: {
@@ -915,7 +915,7 @@ export default {
       searchFormContract: {
         orderId: this.id,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       totalContract: 0,
       rejectData: [],

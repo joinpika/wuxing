@@ -71,10 +71,10 @@
             {{ scope.row.categoryType === 1 ? '良品库' : '不良品库' }}
           </template>
         </el-table-column>
-        <el-table-column prop="contactPerson" label="仓库联系人" align="center" width="130"/>
-        <el-table-column prop="contactPhone" label="电话" align="center" width="180"/>
-        <el-table-column prop="remark" label="备注" align="center" width="200" :show-overflow-tooltip="true"/>
-        <el-table-column prop="createByName" label="创建人" align="center" width="130"/>
+        <el-table-column prop="contactPerson" label="仓库联系人" align="center" width="130" />
+        <el-table-column prop="contactPhone" label="电话" align="center" width="180" />
+        <el-table-column prop="remark" label="备注" align="center" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="createByName" label="创建人" align="center" width="130" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column prop="updateByName" label="更新人" align="center" width="150" />
         <el-table-column prop="updateTime" label="更新时间" align="center" width="180" />
@@ -175,7 +175,7 @@ export default {
         warehouseAddress: '',
         warehouseType: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       steelMillOptions: [], // 钢厂
       productData: [],
@@ -267,7 +267,7 @@ export default {
         warehouseAddress: '',
         warehouseType: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },

@@ -198,7 +198,7 @@ export default {
         startTime: '',
         endTime: '',
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       },
 
       timePeriod: [],
@@ -316,7 +316,7 @@ export default {
         startTime: '',
         endTime: '',
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       }
       this.timePeriod = []
       this.getList()

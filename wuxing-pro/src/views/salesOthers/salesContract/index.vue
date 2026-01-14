@@ -186,7 +186,7 @@ export default {
         deptId: null,
         customerId: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       total: 0,
       companyOptions: [],
@@ -272,7 +272,7 @@ export default {
         material: null,
         receiveRegion: null,
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       }
       this.getList()
     },

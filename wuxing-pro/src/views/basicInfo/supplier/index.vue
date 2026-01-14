@@ -27,10 +27,10 @@
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.supplierName }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="supplierCode" label="供应商编码" align="center" width="150"/>
-        <el-table-column prop="detailedAddress" label="地址" align="center" width="180" :show-overflow-tooltip="true"/>
+        <el-table-column prop="supplierCode" label="供应商编码" align="center" width="150" />
+        <el-table-column prop="detailedAddress" label="地址" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="contactPerson" label="联系人" align="center" />
-        <el-table-column prop="contactPhone" label="联系电话" align="center" width="150"/>
+        <el-table-column prop="contactPhone" label="联系电话" align="center" width="150" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
@@ -71,7 +71,7 @@ export default {
       searchForm: {
         supplierName: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       total: 0,
       pagedProductData: [
@@ -119,7 +119,7 @@ export default {
       this.searchForm = {
         supplierName: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },

@@ -96,7 +96,7 @@ export default {
         deptId: '',
         companyId: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       total: 0,
       customerOptions: [],
@@ -165,7 +165,7 @@ export default {
         deptId: '',
         companyId: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },

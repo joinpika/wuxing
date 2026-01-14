@@ -371,7 +371,7 @@ export default {
       },
       unshippedForm: {
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       rules: {
         invoiceTitle: [{ required: true, message: '请输入发票抬头', trigger: 'blur' }],

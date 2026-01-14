@@ -10,6 +10,7 @@
       :total="total"
       :page.sync="searchForm.pageNum"
       :limit.sync="searchForm.pageSize"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
   </div>
@@ -30,7 +31,7 @@ export default {
       searchForm: {
         customerId: this.id,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
     }
   },

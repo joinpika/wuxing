@@ -38,18 +38,34 @@
             </el-select>
           </el-form-item>
           <el-form-item label="项目名称：">
-            <el-select v-model="searchForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
-              :remote="true" :remote-method="remoteMethod" :loading="loading">
+            <el-select
+              v-model="searchForm.projectId"
+              placeholder="请输入查询"
+              class="form-input"
+              clearable
+              filterable
+              :remote="true"
+              :remote-method="remoteMethod"
+              :loading="loading"
+            >
               <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
             </el-select>
           </el-form-item>
           <el-form-item label="退货单号：">
-            <el-input v-model="searchForm.returnNo" placeholder="请输入" class="form-input"
-              @keyup.enter.native="getList" />
+            <el-input
+              v-model="searchForm.returnNo"
+              placeholder="请输入"
+              class="form-input"
+              @keyup.enter.native="getList"
+            />
           </el-form-item>
           <el-form-item label="结算单号：">
-            <el-input v-model="searchForm.settleNo" placeholder="请输入" class="form-input"
-              @keyup.enter.native="getList" />
+            <el-input
+              v-model="searchForm.settleNo"
+              placeholder="请输入"
+              class="form-input"
+              @keyup.enter.native="getList"
+            />
           </el-form-item>
           <el-form-item label=" ">
             <el-button type="primary" icon="el-icon-search" @click="getList">查询</el-button>
@@ -61,21 +77,31 @@
           <el-button type="primary" icon="el-icon-plus" class="form-btn-function" @click="handleReturn">发起退货</el-button>
         </div>
         <div>
-          <el-table v-loading="loadingTable" :data="tableData" style="width: 100%"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleSelectionChange">
+          <el-table
+            v-loading="loadingTable"
+            :data="tableData"
+            style="width: 100%"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            @selection-change="handleSelectionChange"
+          >
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center" :show-overflow-tooltip="true" />
             <el-table-column prop="settleNo" label="关联结算单号" width="200" align="center" :show-overflow-tooltip="true" />
             <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="customerName" label="客户名称" width="150" align="center"
-              :show-overflow-tooltip="true" />
+            <el-table-column
+              prop="customerName"
+              label="客户名称"
+              width="150"
+              align="center"
+              :show-overflow-tooltip="true"
+            />
             <el-table-column prop="projectName" label="项目名称" width="180" :show-overflow-tooltip="true" align="center" />
             <el-table-column prop="auditStatus" label="状态" width="100" align="center">
               <template slot-scope="scope">
-                <span class="status-text status-not-audit" v-if="scope.row.auditStatus == 0">未审核</span>
-                <span class="status-text status-pending" v-if="scope.row.auditStatus == 1">待审核</span>
-                <span class="status-text status-approved" v-if="scope.row.auditStatus == 2">审核通过</span>
-                <span class="status-text status-rejected" v-if="scope.row.auditStatus == 3">审核驳回</span>
+                <span v-if="scope.row.auditStatus == 0" class="status-text status-not-audit">未审核</span>
+                <span v-if="scope.row.auditStatus == 1" class="status-text status-pending">待审核</span>
+                <span v-if="scope.row.auditStatus == 2" class="status-text status-approved">审核通过</span>
+                <span v-if="scope.row.auditStatus == 3" class="status-text status-rejected">审核驳回</span>
               </template>
             </el-table-column>
             <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
@@ -86,16 +112,26 @@
             <el-table-column label="操作" width="300" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button type="text" size="mini" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
-                <el-button type="text" icon="el-icon-chat-line-square"
-                  @click="handleApproval(scope.row)">审核流程</el-button>
+                <el-button
+                  type="text"
+                  icon="el-icon-chat-line-square"
+                  @click="handleApproval(scope.row)"
+                >审核流程</el-button>
               </template>
             </el-table-column>
           </el-table>
           <div class="mt-10">
-            <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total"
-              :page-size="searchForm.pageSize" :current-page="searchForm.pageNum" :page-sizes="[5, 10, 20, 50]"
-              style="margin-top: 20px; text-align: right;" @size-change="handleSizeChange"
-              @current-change="handleCurrentChange" />
+            <el-pagination
+              background
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              :page-size="searchForm.pageSize"
+              :current-page="searchForm.pageNum"
+              :page-sizes="[5, 10, 20, 50]"
+              style="margin-top: 20px; text-align: right;"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
           </div>
         </div>
       </div>
@@ -106,6 +142,8 @@
 <script>
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listSalesReturn, getSalesReturnSum } from '@/api/bus/salesReturn.js'
+import { listProjectLibrary } from '@/api/bus/projectLibrary'
+
 export default {
   data() {
     return {
@@ -121,7 +159,7 @@ export default {
         returnNo: '',
         settleNo: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       sumData: {},
       total: 0,
@@ -143,24 +181,24 @@ export default {
     getCustomerList() {
       listCustomerAll().then(res => {
         console.log(res, '========所有客户')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.customerOptions = res.rows
         }
       })
     },
     getList(val) {
-      if (val == '全部') {
+      if (val === '全部') {
         this.searchForm.auditStatus = ''
-      } else if (val == '待审核') {
+      } else if (val === '待审核') {
         this.searchForm.auditStatus = 1
-      } else if (val == '审核通过') {
+      } else if (val === '审核通过') {
         this.searchForm.auditStatus = 2
-      } else if (val == '审核驳回') {
+      } else if (val === '审核驳回') {
         this.searchForm.auditStatus = 3
       }
       listSalesReturn(this.searchForm).then(res => {
         console.log(res, '=======查询退货列表')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.tableData = res.rows || []
           this.total = res.total || 0
           this.loadingTable = false
@@ -184,7 +222,7 @@ export default {
         returnNo: '',
         settlementNo: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },
@@ -242,7 +280,7 @@ export default {
         projectName: query
       }).then(res => {
         console.log(res, '========查询项目结果')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.projectOptions = res.rows || []
         } else {
           this.projectOptions = []

@@ -44,7 +44,7 @@
           导入
         </el-button>
       </el-upload>
-      <el-button type="warning" icon="el-icon-download" plain   @click="handleImportTemplate">导入模板</el-button>
+      <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -56,7 +56,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
-        <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true"/>
+        <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
         <el-table-column prop="financingLimit" label="垫资额度，单位：万" align="center" width="120" />
         <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
@@ -94,6 +94,7 @@
           :total="total"
           :page.sync="searchForm.pageNum"
           :limit.sync="searchForm.pageSize"
+          :page-sizes="[10, 20, 30, 50, 100]"
           @pagination="getList"
         />
       </div>
@@ -133,7 +134,7 @@ export default {
         customerName: '',
         receiveAmount: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       total: 0,
       receivableNum: null,
@@ -226,7 +227,7 @@ export default {
                     this.exportData = []
                   }, 1000)
                 })
-              }else{
+              } else {
                 this.$message.success('导入数据成功！')
               }
 
@@ -272,7 +273,7 @@ export default {
         customerName: '',
         receiveAmount: null,
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },

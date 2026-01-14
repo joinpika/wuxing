@@ -4,8 +4,12 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith" @submit.native.prevent>
         <el-form-item label="模板名称：">
-          <el-input v-model="searchForm.templateName" placeholder="请输入" class="form-input"
-            @keyup.enter.native.prevent="getList" />
+          <el-input
+            v-model="searchForm.templateName"
+            placeholder="请输入"
+            class="form-input"
+            @keyup.enter.native.prevent="getList"
+          />
         </el-form-item>
         <el-form-item label=" ">
           <el-button v-preventReClick type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
@@ -37,7 +41,7 @@
         </el-table-column>
         <el-table-column prop="exclusiveClientName" label="专属客户" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="190"/>
+        <el-table-column prop="createTime" label="创建时间" align="center" width="190" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -48,9 +52,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -104,7 +113,7 @@ export default {
       labelWith: '120px',
       searchForm: {
         templateName: '',
-        pageSize: 10, // 每页条数
+        pageSize: 100, // 每页条数
         pageNum: 1 // 当前页码
       },
       total: 0, // 总条数
@@ -160,7 +169,7 @@ export default {
     handleReset() {
       this.searchForm = {
         templateName: '',
-        pageSize: 10, // 每页条数
+        pageSize: 100, // 每页条数
         pageNum: 1 // 当前页码
       }
       this.getList()

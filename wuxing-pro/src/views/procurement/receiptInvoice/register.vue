@@ -220,6 +220,7 @@
         :total="total"
         :page.sync="searchParams.pageNum"
         :limit.sync="searchParams.pageSize"
+        :page-sizes="[5, 10, 20, 50, 100]"
         @pagination="getPendingReceiptListTwo"
       />
     </el-card>
@@ -315,7 +316,7 @@ export default {
       // 搜索参数
       searchParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         purchaseOrderNo: '',
         productType: '',
         warehouseId: '',
@@ -519,7 +520,7 @@ export default {
 
       this.searchParams = {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         // warehousingTimeRange: [],
         purchaseOrderNo: '',
         productType: '',

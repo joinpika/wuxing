@@ -98,7 +98,7 @@
           :total="total"
           :page-size="searchForm.pageSize"
           :current-page="searchForm.pageNum"
-          :page-sizes="[5, 10, 20, 50]"
+          :page-sizes="[5, 10, 20, 50,100 ]"
           style="margin-top: 20px; text-align: right;"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -183,7 +183,7 @@ export default {
         customerName: '',
         ourCompany: null,
         projectName: null,
-        pageSize: 10,
+        pageSize: 100,
         pageNum: 1
       },
       templateList: [],
@@ -235,7 +235,7 @@ export default {
     // 获取发货单模板
     getTemplateQuery(id) {
       // listShippingTemplate().then(res => {
-      listShippingTemplate({ category: 1,exclusiveSupplier:0 }).then(res => {
+      listShippingTemplate({ category: 1, exclusiveSupplier: 0 }).then(res => {
         console.log('发货单模板res', res)
         if (res.code === 200) {
           const list = res.rows.map(item => ({ ...item, hover: false, orderId: id }))
@@ -291,7 +291,7 @@ export default {
         customerName: '',
         ourCompany: null,
         projectName: null,
-        pageSize: 10,
+        pageSize: 100,
         pageNum: 1
       }
       this.deliveryDate = []

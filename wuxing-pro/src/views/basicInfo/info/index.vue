@@ -89,7 +89,7 @@
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="productCode" label="产品编码" align="center" :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
-         <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
+        <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ getSteelMillLabel(scope.row.steelMillId) }}
           </template>
@@ -216,7 +216,7 @@ export default {
         material: '', // 材质
         specification: '', // 规格
         steelMillId: '', // 钢厂
-        pageSize: 10,
+        pageSize: 100,
         pageNum: 1
       },
       total: 0,
@@ -326,7 +326,7 @@ export default {
         material: '', // 材质
         specification: '', // 规格
         steelMillId: '', // 钢厂
-        pageSize: 10, // 每页条数
+        pageSize: 100, // 每页条数
         pageNum: 1 // 当前页码
       }
       this.getList()

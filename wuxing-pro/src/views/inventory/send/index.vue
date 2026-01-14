@@ -102,6 +102,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
+        :page-sizes="[5, 10, 20, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -147,7 +148,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         deptId: undefined, // 本方公司
         customerId: undefined, // 客户
         projectId: undefined, // 项目
@@ -403,7 +404,7 @@ export default {
       this.dateRange = []
       this.queryParams = {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         deptId: undefined,
         customerId: undefined,
         projectId: undefined,

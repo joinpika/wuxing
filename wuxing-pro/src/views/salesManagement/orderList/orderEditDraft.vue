@@ -480,6 +480,7 @@
             :total="totalSteel"
             :page.sync="queryParamsSteel.pageNum"
             :limit.sync="queryParamsSteel.pageSize"
+            :page-sizes="[5, 10, 20, 50, 100]"
             @pagination="getSteelList"
           />
         </el-tab-pane>
@@ -681,7 +682,7 @@ export default {
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }, // 弹窗内搜索条件
       projectList: [],
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
@@ -693,7 +694,7 @@ export default {
         steelMillId: '', // 钢厂（对应模板 steelMillId）
         warehouseId: '', // 仓库（对应模板 warehouseId）
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       // 自有库存（用于“自有库存”表格）和已加入订单的数据（用于“新增库存物资信息”表格）
       ownInventory: [],
@@ -758,7 +759,7 @@ export default {
       // 查询参数
       queryParamsSteel: {
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       sendQuirement: '',
       logisticsPrice: '',

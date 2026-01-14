@@ -172,7 +172,7 @@ export default {
         projectName: '',
         projectAddress: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       projectList: [],
       optionsSteelMill: [
@@ -241,7 +241,7 @@ export default {
       },
       currentProduct: null,
       currentPage: 1,
-      pageSize: 10,
+      pageSize: 100,
       total: 0,
       projectNumberList: [],
       projectAddressList: [],

@@ -136,7 +136,7 @@ export default {
         projectId: null,
         settleDate: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       detailId: null,
       customerOptions: [],
@@ -227,7 +227,7 @@ export default {
         projectId: null,
         settleDate: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       }
       this.getList()
     },

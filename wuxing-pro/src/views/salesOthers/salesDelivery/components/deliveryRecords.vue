@@ -39,7 +39,7 @@
           :total="total"
           :page-size="searchForm.pageSize"
           :current-page="searchForm.pageNum"
-          :page-sizes="[5, 10, 20, 50]"
+          :page-sizes="[5, 10, 20, 50,100]"
           style="margin-top: 20px; text-align: right;"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -113,7 +113,7 @@ export default {
       visible: false,
       searchForm: {
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       total: 0
     }

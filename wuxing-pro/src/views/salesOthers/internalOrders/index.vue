@@ -98,6 +98,7 @@
         :total="total"
         :page.sync="searchForm.pageNum"
         :limit.sync="searchForm.pageSize"
+        :page-sizes="[5, 10, 20, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -125,7 +126,7 @@ export default {
         beginTime: '',
         endTime: '',
         pageNum: 1,
-        pageSize: 10
+        pageSize: 100
       },
       total: 0,
       createDateRange: [],

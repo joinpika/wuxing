@@ -194,7 +194,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         name: null,
         category: null,
         key: null,
@@ -209,7 +209,7 @@ export default {
       // 查询参数
       queryProcessParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         name: null,
         category: null,
         key: null,
