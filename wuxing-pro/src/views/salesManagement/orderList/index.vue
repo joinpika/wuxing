@@ -44,7 +44,7 @@
           </el-form-item>
           <el-form-item label="项目名称">
             <el-select
-              v-model="searchForm.projectName"
+              v-model="searchForm.projectId"
               placeholder="请输入查询"
               class="form-input"
               clearable
@@ -58,7 +58,7 @@
           </el-form-item>
           <el-form-item label="开单日期：">
             <el-date-picker
-              v-model="searchForm.orderDate"
+              v-model="searchForm.orderDateList"
               type="daterange"
               value-format="yyyy-MM-dd"
               range-separator="至"
@@ -536,7 +536,7 @@ export default {
         customerId: '',
         deptId: '',
         projectName: '',
-        orderDate: [], // 日期区间清空为数组
+        orderDateList: [], // 日期区间清空为数组
         empName: '',
         orderStatus: null, // ← 新增
         auditStatus: null, // ← 新增
@@ -871,10 +871,11 @@ export default {
         default: // 全部
           break
       }
+      console.log(this.searchForm, '=======this.searchForm')
       const params = {
         ...this.searchForm,
-        beginTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[0] : null,
-        endTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[1] : null
+        beginTime: this.searchForm.orderDateList.length > 0 ? this.searchForm.orderDateList[0] : null,
+        endTime: this.searchForm.orderDateList.length > 0 ? this.searchForm.orderDateList[1] : null
       }
       // 这里可以添加搜索逻辑
       listSalesOrder(params).then(res => {
@@ -999,7 +1000,7 @@ export default {
         customerId: '',
         deptId: '',
         projectName: '',
-        orderDate: [], // 日期区间清空为数组
+        orderDateList: [], // 日期区间清空为数组
         empName: '',
         orderStatus: null,
         auditStatus: null,
