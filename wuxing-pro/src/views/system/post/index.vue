@@ -79,7 +79,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="postList" @selection-change="handleSelectionChange">
+    <el-table ref="postTable" v-loading="loading" :data="postList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="岗位编号" align="center" prop="postId" />
       <el-table-column label="岗位编码" align="center" prop="postCode" />
@@ -120,7 +120,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
 
@@ -211,6 +211,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.postTable.toggleRowSelection(row)
+    },
     /** 查询岗位列表 */
     getList() {
       this.loading = true

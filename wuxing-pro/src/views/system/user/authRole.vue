@@ -34,7 +34,7 @@
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total>0" :total="total" :page.sync="pageNum" :limit.sync="pageSize" :page-sizes="[5, 10, 20, 50, 100]" />
+    <pagination v-show="total>0" :total="total" :page.sync="pageNum" :limit.sync="pageSize" :page-sizes="[10, 20, 30, 50, 100]" />
 
     <el-form label-width="100px">
       <el-form-item style="text-align: center;margin-left:-120px;margin-top:30px;">

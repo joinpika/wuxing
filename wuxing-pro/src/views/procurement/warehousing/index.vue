@@ -95,10 +95,12 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
+        ref="ownTable"
         v-loading="loading"
         :data="warehousingList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
@@ -144,7 +146,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -250,6 +252,9 @@ export default {
     this.getSupplierOptions()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     handleAgree() {
       this.addWarehousingDrawer.visible = false
       this.getList()

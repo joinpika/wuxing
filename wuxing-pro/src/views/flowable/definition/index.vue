@@ -67,7 +67,7 @@
         <div>4、id参数设置为{processDefinitionKey}:{processDefinitionVersion}:{generated-id}，其中generated-id是一个唯一数字，用以保证在集群环境下，流程定义缓存中，流程id的唯一性。</div>
       </template>
     </el-alert>
-    <el-table v-loading="loading" fit :data="definitionList" border @selection-change="handleSelectionChange">
+    <el-table ref="ownTable" v-loading="loading" fit :data="definitionList" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="流程编号" align="center" prop="deploymentId" :show-overflow-tooltip="true" />
       <el-table-column label="流程标识" align="center" prop="flowKey" :show-overflow-tooltip="true" />
@@ -115,7 +115,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
 
@@ -215,7 +215,7 @@
             :total="formTotal"
             :page.sync="formQueryParams.pageNum"
             :limit.sync="formQueryParams.pageSize"
-            :page-sizes="[5, 10, 20, 50, 100]"
+            :page-sizes="[10, 20, 30, 50, 100]"
             @pagination="ListFormDeploy"
           />
         </el-col>
@@ -354,6 +354,9 @@ export default {
     }
   },
   methods: {
+    handleRowClick(row, event, column) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     /** 查询流程定义列表 */
     getList() {
       this.loading = true

@@ -102,7 +102,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
+    <el-table ref="configTable" v-loading="loading" :data="configList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="参数主键" align="center" prop="configId" />
       <el-table-column label="参数名称" align="center" prop="configName" :show-overflow-tooltip="true" />
@@ -144,7 +144,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
 
@@ -237,6 +237,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.configTable.toggleRowSelection(row)
+    },
     /** 查询参数列表 */
     getList() {
       this.loading = true

@@ -153,9 +153,11 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
+        ref="ownTable"
         v-loading="loading"
         :data="applyList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @row-click="handleRowClick"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
@@ -264,7 +266,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -359,6 +361,9 @@ export default {
     this.getProjectOptions()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     // 下推付款成功
     handleAgreeSend(row) {
       const params = { id: row, paymentApplicationStatus: '1' }

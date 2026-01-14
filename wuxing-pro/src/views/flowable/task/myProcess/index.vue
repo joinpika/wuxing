@@ -62,7 +62,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="myProcessList" border @selection-change="handleSelectionChange">
+    <el-table ref="ownTable" v-loading="loading" :data="myProcessList" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="流程编号" align="center" prop="procInsId" :show-overflow-tooltip="true" />
       <el-table-column label="流程名称" align="center" prop="procDefName" :show-overflow-tooltip="true" />
@@ -231,6 +231,10 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     /** 查询流程定义列表 */
     getList() {
       this.loading = true

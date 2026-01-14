@@ -58,7 +58,7 @@
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total>0" :total="total" :page.sync="pageNum" :limit.sync="pageSize" :page-sizes="[5, 10, 20, 50, 100]" />
+    <pagination v-show="total>0" :total="total" :page.sync="pageNum" :limit.sync="pageSize" :page-sizes="[10, 20, 30, 50, 100]" />
   </div>
 </template>
 

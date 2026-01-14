@@ -98,6 +98,7 @@
 
     <div class="form-table">
       <el-table
+        ref="ownTable"
         v-loading="loading"
         :data="tableData"
         style="width: 100%"
@@ -107,6 +108,7 @@
         :summary-method="getSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="100" align="center" />
         <el-table-column label="月份" align="center" pro. p="" width="100" />
@@ -187,7 +189,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -239,6 +241,9 @@ export default {
     this.getSalespersonOptions()
   },
   methods: {
+    handleRowClick(row, column, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     /** 查询推送列表 */
     getList() {
       // this.loading = true;

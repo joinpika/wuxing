@@ -54,6 +54,7 @@
         border
         style="width: 100%; margin-top: 15px"
         @selection-change="handlePendingSelectionChange"
+        @row-click="handlePendingRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="60" align="center" />
@@ -257,6 +258,10 @@ export default {
     console.log('=======:>> ', this.pendingList)
   },
   methods: {
+    handlePendingRowClick(row, column, cell, event) {
+      this.$refs.pendingTable.toggleRowSelection(row)
+    },
+
     // 聚焦时清掉 0
     clearZero(row, key) {
       if (Number(row[key]) === 0) row[key] = ''

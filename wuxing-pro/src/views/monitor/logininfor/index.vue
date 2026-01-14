@@ -99,7 +99,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="tables" v-loading="loading" :data="list" :default-sort="defaultSort" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
+    <el-table ref="tables" v-loading="loading" :data="list" :default-sort="defaultSort" @selection-change="handleSelectionChange" @sort-change="handleSortChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="访问编号" align="center" prop="infoId" />
       <el-table-column label="用户名称" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
@@ -125,7 +125,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
   </div>
@@ -173,6 +173,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, event, column) {
+      this.$refs.tables.toggleRowSelection(row)
+    },
     /** 查询登录日志列表 */
     getList() {
       this.loading = true

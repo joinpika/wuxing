@@ -338,7 +338,7 @@
             <el-button class="mr-10">生成产品清单</el-button>
             <el-button class="mr-10">解冻库存</el-button>
           </div>
-          <el-table :data="tableData" style="width: 100%" @selection-change="handleOwnedSelectionChange">
+          <el-table ref="ownTable" :data="tableData" style="width: 100%" @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="55" />
             <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
@@ -987,6 +987,10 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    handleRowClick(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     handlePreview(row) {
       console.log(row.templateType, '=====预览=====', row)
       generateContractPDF(row.id, row.orderId).then(res => {

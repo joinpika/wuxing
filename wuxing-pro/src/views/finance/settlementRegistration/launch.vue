@@ -40,6 +40,7 @@
     <!-- 本次物流费结算明细 -->
     <div class="form-table">
       <el-table
+        ref="ownTable"
         v-loading="loading"
         :data="tableData"
         style="width: 100%"
@@ -48,6 +49,7 @@
         :summary-method="getSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="客户名称" align="center" prop="companyName" width="150" />
@@ -142,6 +144,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     getList() {
       const params = {
         logisticsCompanyId: this.basicForm.logisticsCompanyId,

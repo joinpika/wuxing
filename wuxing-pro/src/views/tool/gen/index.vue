@@ -91,7 +91,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="tables" v-loading="loading" :data="tableList" :default-sort="defaultSort" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
+    <el-table ref="tables" v-loading="loading" :data="tableList" :default-sort="defaultSort" @selection-change="handleSelectionChange" @sort-change="handleSortChange" @row-click="handleRowClick">
       <el-table-column type="selection" align="center" width="55" />
       <el-table-column label="序号" type="index" width="50" align="center">
         <template slot-scope="scope">
@@ -148,7 +148,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
     <!-- 预览界面 -->
@@ -240,6 +240,9 @@ export default {
     }
   },
   methods: {
+    handleRowClick(row) {
+      this.$refs.tables.toggleRowSelection(row)
+    },
     /** 查询表集合 */
     getList() {
       this.loading = true

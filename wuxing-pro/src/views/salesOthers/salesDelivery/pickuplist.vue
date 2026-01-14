@@ -69,7 +69,7 @@
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
             <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="150" :show-overflow-tooltip="true"/>
+            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="150" :show-overflow-tooltip="true" />
             <!-- <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/> -->
             <!-- <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/> -->
             <el-table-column prop="pickQuantity" label="提单件数" align="center" />
@@ -133,6 +133,7 @@
         :data="unloadedProducts"
         :header-cell-style="{ background: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" />
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -142,8 +143,8 @@
         <el-table-column prop="length" label="米数" align="center" />
         <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="130" :show-overflow-tooltip="true"/>
-        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="130" :show-overflow-tooltip="true"/>
+        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="130" :show-overflow-tooltip="true" />
+        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="130" :show-overflow-tooltip="true" />
         <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="130" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
@@ -151,7 +152,7 @@
         </el-table-column>
         <el-table-column prop="pickQuantity" label="提单件数" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.pickQuantity"  size="small" @input="onPickQuantityInput(scope.row)" />
+            <el-input v-model="scope.row.pickQuantity" size="small" @input="onPickQuantityInput(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="件重吨/件" prop="pieceWeight" align="center" width="150" :show-overflow-tooltip="true">
@@ -161,7 +162,7 @@
         </el-table-column>
         <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
-             <el-input v-model="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
+            <el-input v-model="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -236,18 +237,22 @@ export default {
     this.getCompanyList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.unloadedTable.toggleRowSelection(row)
+    },
+
     onPickQuantityInput(row) {
       // 防止递归调用
       if (this._processingPickupWeight) return
 
-      const q = Number(row.pickQuantity) || 0  // 提单件数
-      const pw = Number(row.pieceWeight) || 0   // 件重吨/件
+      const q = Number(row.pickQuantity) || 0 // 提单件数
+      const pw = Number(row.pieceWeight) || 0 // 件重吨/件
       let weight = Number((q * pw).toFixed(3))
-      const un = Number(row.deliveryWeight) - Number(row.pickedWeight)   // 发货重量-已提单重量
+      const un = Number(row.deliveryWeight) - Number(row.pickedWeight) // 发货重量-已提单重量
       const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
 
-      if (weight > maxWeight){
-         this.$message({
+      if (weight > maxWeight) {
+        this.$message({
           message: '输入的件数错误，超过未提货重量！',
           type: 'warning'
         })
@@ -270,7 +275,7 @@ export default {
       // 防止递归调用
       if (this._processingPickupWeight) return
 
-      let weight = Number(row.pickupWeight) || 0
+      const weight = Number(row.pickupWeight) || 0
       const un = Number(row.deliveryWeight) - Number(row.pickedWeight)
       const maxWeight = Number((isNaN(un) ? 0 : un).toFixed(3))
 
@@ -441,7 +446,7 @@ export default {
 
       // 如果有校验错误，显示错误信息并阻止加入
       if (hasValidationError) {
-        const errorMessage = '以下数据存在问题，请修改后重新加入：\n\n' + errorMessages.join('\n');
+        const errorMessage = '以下数据存在问题，请修改后重新加入：\n\n' + errorMessages.join('\n')
         this.$alert(errorMessage, '数据校验失败', {
           confirmButtonText: '我知道了',
           type: 'error',
@@ -449,8 +454,8 @@ export default {
           closeOnClickModal: false,
           closeOnPressEscape: false,
           center: true
-        });
-        return;
+        })
+        return
       }
 
       console.log(this.selectingList, '=======this.selectingList')
@@ -458,7 +463,7 @@ export default {
         carInfo: '',
         productsData: this.selectingList.map(item => ({
           ...item,
-          unPickupWeight: item.deliveryWeight - item.pickedWeight - item.pickupWeight,
+          unPickupWeight: item.deliveryWeight - item.pickedWeight - item.pickupWeight
         }))
       })
 

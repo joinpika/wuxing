@@ -98,7 +98,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">
+    <el-table ref="roleTable" v-loading="loading" :data="roleList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="角色编号" prop="roleId" width="120" />
       <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" width="150" />
@@ -159,7 +159,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
 
@@ -353,6 +353,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.roleTable.toggleRowSelection(row)
+    },
     /** 查询角色列表 */
     getList() {
       this.loading = true

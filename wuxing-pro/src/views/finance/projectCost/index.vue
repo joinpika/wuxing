@@ -49,32 +49,32 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table v-loading="loading" :data="projectCostList" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column label="月份" align="center" prop="ruleMonth" width="100" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="月份" align="center" prop="ruleMonth" min-width="120" />
+        <el-table-column label="项目名称" align="center" prop="projectName" min-width="200" :show-overflow-tooltip="true" />
         <el-table-column label="材质" align="center" prop="materialType" min-width="150" />
-        <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice" width="120">
+        <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice" min-width="120">
           <template slot-scope="scope">
             <!-- v-if="scope.row.editing" -->
             <el-input v-model="scope.row.designFeeUnitPrice" size="small" placeholder="请输入" />
             <!-- <span v-else>{{ scope.row.designFeeUnitPrice || '0.00' }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice" width="120">
+        <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice" min-width="120">
           <template slot-scope="scope">
             <!-- v-if="scope.row.editing" -->
             <el-input v-model="scope.row.commissionUnitPrice" size="small" placeholder="请输入" />
             <!-- <span v-else>{{ scope.row.commissionUnitPrice || '0.00' }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice" width="120">
+        <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice" min-width="120">
           <template slot-scope="scope">
             <!-- v-if="scope.row.editing" -->
             <el-input v-model="scope.row.otherFeeUnitPrice" size="small" placeholder="请输入" />
             <!-- <span v-else>{{ scope.row.otherFeeUnitPrice || '0.00' }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createByName" width="140" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+        <el-table-column label="创建人" align="center" prop="createByName" min-width="140" />
+        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180" />
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="200">
           <template slot-scope="scope">
             <!-- 编辑状态显示保存和取消按钮 -->
@@ -104,7 +104,7 @@
         :total="total"
         :page.sync="queryForm.pageNum"
         :limit.sync="queryForm.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>

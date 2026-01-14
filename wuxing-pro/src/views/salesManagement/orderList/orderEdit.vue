@@ -444,6 +444,7 @@
             class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleOwnedSelectionChange"
+            @row-click="handleRowClick"
           >
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
@@ -496,7 +497,7 @@
             :total="totalSteel"
             :page.sync="queryParamsSteel.pageNum"
             :limit.sync="queryParamsSteel.pageSize"
-            :page-sizes="[5, 10, 20, 50, 100]"
+            :page-sizes="[10, 20, 30, 50, 100]"
             @pagination="getSteelList"
           />
         </el-tab-pane>
@@ -822,6 +823,10 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    handleRowClick(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     // 获取品种全部数据
     remoteMethod1(query) {
       // 如果查询条件为空，清空选项

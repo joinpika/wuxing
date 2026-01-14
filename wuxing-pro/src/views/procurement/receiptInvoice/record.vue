@@ -141,7 +141,7 @@
             :total="total"
             :page.sync="searchForm.pageNum"
             :limit.sync="searchForm.pageSize"
-            :page-sizes="[5, 10, 20, 50, 100]"
+            :page-sizes="[10, 20, 30, 50, 100]"
             @pagination="getPendingReceiptList"
           />
         </el-card>

@@ -128,6 +128,7 @@
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" />
         <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
@@ -639,7 +640,10 @@ export default {
     }
   },
   methods: {
-
+    handleRowClick(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.multipleTable.toggleRowSelection(row)
+    },
     // 获取合同模板
     getTemplateQuery(customerId, id) {
       getContractTemplateQuery(customerId).then(res => {

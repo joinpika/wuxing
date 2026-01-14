@@ -32,7 +32,7 @@
       </el-col>
     </el-row> -->
     <div class="form-table">
-      <el-table v-loading="loading" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" @selection-change="handleSelectionChange">
+      <el-table ref="ownTable" v-loading="loading" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="月份" align="center" prop="ownMonth" />
         <el-table-column label="费用名称" align="center" prop="feeName" width="150" :show-overflow-tooltip="true" />
@@ -75,7 +75,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -180,6 +180,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     /** 查询项目费用月度汇总列表 */
     getList() {
       this.loading = true

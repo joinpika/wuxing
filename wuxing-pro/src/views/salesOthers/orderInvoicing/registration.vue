@@ -189,12 +189,14 @@
           <div class="form-table">
             <!-- 不开票状态不让选择，不让编辑 -->
             <el-table
+              ref="productsTable"
               :data="productsData"
               show-summary
               :summary-method="getSummaries"
               style="width: 100%;margin:10px 0 80px;"
               :header-cell-style="{ background: '#f5f7fa' }"
               @selection-change="handleSelectionChange"
+              @row-click="handleRowClickProducts"
             >
               <el-table-column :selectable="judgeSelectable" width="60" align="center" type="selection" />
               <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
@@ -251,10 +253,12 @@
         <el-tab-pane label="其他单据" name="second">
           <h4>返利单据</h4>
           <el-table
+            ref="rebateTable"
             :data="rebateData"
             style="width: 100%;margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
             @selection-change="handleFlChange"
+            @row-click="handleRowClickRebate"
           >
             <el-table-column width="60" align="center" type="selection" />
             <el-table-column label="返利单据编号" align="center" prop="rebateNo" />
@@ -279,10 +283,12 @@
           </el-table>
           <h4>承兑贴息单据</h4>
           <el-table
+            ref="acceptTable"
             :data="acceptData"
             style="width: 100%;margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
             @selection-change="handleCtxChange"
+            @row-click="handleRowClickAccept"
           >
             <el-table-column width="60" align="center" type="selection" />
             <el-table-column label="承兑贴息单据编号" align="center" prop="discountNo" />
@@ -307,10 +313,12 @@
           </el-table>
           <h4>违约金单据</h4>
           <el-table
+            ref="breakTable"
             :data="breakData"
             style="width: 100%;margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
             @selection-change="handleBreakChange"
+            @row-click="handleRowClickBreak"
           >
             <el-table-column width="60" align="center" type="selection" />
             <el-table-column label="违约金单据编号" align="center" prop="lateFeeNo" />
@@ -437,6 +445,22 @@ export default {
     // this.getOtherSituation()
   },
   methods: {
+    handleRowClickProducts(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.productsTable.toggleRowSelection(row)
+    },
+    handleRowClickRebate(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.rebateTable.toggleRowSelection(row)
+    },
+    handleRowClickAccept(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.acceptTable.toggleRowSelection(row)
+    },
+    handleRowClickBreak(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.breakTable.toggleRowSelection(row)
+    },
     continueFetch() {
       this.getSalenum()
       this.getBillsDataList()

@@ -88,7 +88,7 @@
             :total="totalDetail"
             :page.sync="queryParams.pageNum"
             :limit.sync="queryParams.pageSize"
-            :page-sizes="[5, 10, 20, 50, 100]"
+            :page-sizes="[10, 20, 30, 50, 100]"
             @pagination="getDetailData"
           />
         </el-tab-pane>

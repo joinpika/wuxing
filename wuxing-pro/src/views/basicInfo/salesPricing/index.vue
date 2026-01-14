@@ -11,14 +11,22 @@
         <el-form-item label="发货省份：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
             <!-- <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" /> -->
-            <el-option v-for="dict in dict.type.bus_ship_province" :key="dict.value" :label="dict.label"
-              :value="dict.value" />
+            <el-option
+              v-for="dict in dict.type.bus_ship_province"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="参考区域+钢厂：">
           <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input">
-            <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
-              :value="dict.value" />
+            <el-option
+              v-for="dict in dict.type.bus_reference_region_mill"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -30,9 +38,18 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button icon="el-icon-upload" class="form-btn" type="primary" plain>
           导入
         </el-button>
@@ -44,16 +61,26 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        @selection-change="handleSelectionChange">
+      <el-table
+        ref="ownTable"
+        :data="productData"
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
+      >
         <el-table-column type="selection" align="center" width="80" fixed />
         <el-table-column prop="material" label="材质" align="center" width="120" fixed />
         <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120" :show-overflow-tooltip="true" fixed>
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.receiveRegion }}</span>
             <el-select v-else v-model="scope.row.receiveRegion" placeholder="请选择" filterable clearable>
-              <el-option v-for="dict in dict.type.bus_ship_province" :key="dict.value" :label="dict.label"
-                :value="dict.value" />
+              <el-option
+                v-for="dict in dict.type.bus_ship_province"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
             </el-select>
           </template>
         </el-table-column>
@@ -63,8 +90,12 @@
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
-              <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
-                :value="dict.value" />
+              <el-option
+                v-for="dict in dict.type.bus_reference_region_mill"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
             </el-select>
           </template></el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="130">
@@ -104,15 +135,24 @@
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button size="small" type="text" @click="handleHistoryPrice(scope.row)">历史价格</el-button>
-            <el-button size="small" type="text" style="color: #f56c6c;"
-              @click="handleDelete('single', scope.row)">删除</el-button>
+            <el-button
+              size="small"
+              type="text"
+              style="color: #f56c6c;"
+              @click="handleDelete('single', scope.row)"
+            >删除</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -134,9 +174,14 @@
         <el-table-column prop="updateTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="totaldetail"
-          :page-size.sync="searchFormDetail.pageSize" :current-page.sync="searchFormDetail.pageNum"
-          @size-change="handleSizeChangeTwo" @current-change="handleCurrentChangeTwo" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="totaldetail"
+          :page-size.sync="searchFormDetail.pageSize"
+          :current-page.sync="searchFormDetail.pageNum"
+          @size-change="handleSizeChangeTwo"
+          @current-change="handleCurrentChangeTwo"
+        />
       </div>
       <div slot="footer" style="text-align: center;">
         <el-button style="width:110px" @click="handleClose">返回</el-button>
@@ -144,8 +189,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -237,7 +289,7 @@ export default {
         '极差': 'priceGap',
         '导入结果': 'importMsg'
       },
-      selectedRows: [],
+      selectedRows: []
     }
   },
   created() {
@@ -246,6 +298,10 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     handleSelectionChange(selection) {
       this.selectedRows = selection
       console.log(this.selectedRows, '======this.99')
@@ -294,13 +350,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -309,7 +365,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -347,13 +403,13 @@ export default {
                 this.getList()
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {

@@ -60,10 +60,12 @@
     </div>
     <div class="form-table">
       <el-table
+        ref="ownTable"
         v-loading="loading"
         :data="BusSalesmanTrackingMonthlyList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="月份" align="center" prop="id" />
@@ -80,7 +82,7 @@
         :total="total"
         :page.sync="queryParams.pageNum"
         :limit.sync="queryParams.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -141,6 +143,9 @@ export default {
     // this.getList();
   },
   methods: {
+    handleRowClick(row, column, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     remoteUser(query) {
       // 如果查询条件为空，清空选项
       if (!query) {

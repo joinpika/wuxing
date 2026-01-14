@@ -71,7 +71,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="listenerList" @selection-change="handleSelectionChange">
+    <el-table ref="ownTable" v-loading="loading" :data="listenerList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="监听类型" align="center" prop="type">
@@ -111,7 +111,7 @@
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
-      :page-sizes="[5, 10, 20, 50, 100]"
+      :page-sizes="[10, 20, 30, 50, 100]"
       @pagination="getList"
     />
 
@@ -231,6 +231,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, event, column) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     /** 查询流程监听列表 */
     getList() {
       this.loading = true

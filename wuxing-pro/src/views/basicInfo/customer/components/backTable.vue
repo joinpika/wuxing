@@ -1,10 +1,7 @@
 <template>
   <div>
-    <el-table
-      :data="tableData"
-      style="width: 100%"
-    >
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table ref="ownTable" :data="tableData" style="width: 100%" @row-click="handleRowClick">
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column
         prop="returnNo"
         label="退货申请单号"
@@ -95,6 +92,10 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, event) {
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     getList() {
       listSalesReturn(this.searchForm).then(res => {
         if (res.code === 200) {

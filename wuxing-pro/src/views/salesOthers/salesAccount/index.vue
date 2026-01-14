@@ -54,10 +54,12 @@
     </div>
     <div class="form-table">
       <el-table
+        ref="ownTable"
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
+        @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="settlNo" align="center" label="结算单编号" width="220" :show-overflow-tooltip="true" />
@@ -162,6 +164,9 @@ export default {
     this.getList()
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     getOpenData() {
       const { projectId, customerId, customerName, projectName } = this.$route.query
       // 补项目

@@ -56,7 +56,7 @@
               <right-toolbar :show-search.sync="showSearch" :columns="columns" @queryTable="getList" />
             </el-row>
 
-            <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
+            <el-table ref="ownTable" v-loading="loading" :data="userList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
               <el-table-column type="selection" width="50" align="center" />
               <el-table-column v-if="columns[0].visible" key="userId" label="用户编号" align="center" prop="userId" />
               <el-table-column v-if="columns[1].visible" key="userName" label="用户名称" align="center" prop="userName" :show-overflow-tooltip="true" />
@@ -93,7 +93,7 @@
               :total="total"
               :page.sync="queryParams.pageNum"
               :limit.sync="queryParams.pageSize"
-              :page-sizes="[5, 10, 20, 50, 100]"
+              :page-sizes="[10, 20, 30, 50, 100]"
               @pagination="getList"
             />
           </el-col>
@@ -338,6 +338,9 @@ export default {
     })
   },
   methods: {
+    handleRowClick(row, column, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     /** 查询用户列表 */
     getList() {
       this.loading = true

@@ -127,7 +127,7 @@
               :total="total"
               :page-size="searchForm.pageSize"
               :current-page="searchForm.pageNum"
-              :page-sizes="[5, 10, 20, 50]"
+              :page-sizes="[10, 20, 30, 50, 100]"
               style="margin-top: 20px; text-align: right;"
               @size-change="handleSizeChange"
               @current-change="handleCurrentChange"

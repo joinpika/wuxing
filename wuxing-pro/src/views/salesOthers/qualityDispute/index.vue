@@ -83,7 +83,6 @@
           prop="auditStatus"
           label="状态"
           align="center"
-          width="150"
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
@@ -132,7 +131,7 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createByName" label="提交人" width="150" align="center" />
+        <el-table-column prop="createByName" label="提交人" align="center" />
         <el-table-column
           prop="createTime"
           label="提交时间"

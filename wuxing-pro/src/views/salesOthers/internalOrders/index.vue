@@ -53,7 +53,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table ref="ownTable" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="orderNo" label="内部订单编号" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="auditStatus" label="状态" align="center" width="150">
@@ -98,7 +98,7 @@
         :total="total"
         :page.sync="searchForm.pageNum"
         :limit.sync="searchForm.pageSize"
-        :page-sizes="[5, 10, 20, 50, 100]"
+        :page-sizes="[10, 20, 30, 50, 100]"
         @pagination="getList"
       />
     </div>
@@ -141,6 +141,9 @@ export default {
     console.log('=====909090')
   },
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     handleClick(tab, event) {
       console.log(tab, event)
       this.activeTab = tab.label
