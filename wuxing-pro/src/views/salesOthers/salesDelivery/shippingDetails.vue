@@ -71,7 +71,7 @@
             v-model="searchForm.deliveryDate"
             type="datetime"
             value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择"
+            placeholder="请选择" 
             class="form-input"
           />
         </el-form-item>
@@ -393,6 +393,15 @@ export default {
     //   this.searchForm.projectId = Number(this.$route.query.projectId) || null
     //   this.getSalenum()
     // }
+    const now = new Date()
+    const pad = n => (n < 10 ? '0' + n : '' + n)
+    const y = now.getFullYear()
+    const m = pad(now.getMonth() + 1)
+    const d = pad(now.getDate())
+    const hh = pad(now.getHours())
+    const mm = pad(now.getMinutes())
+    const ss = pad(now.getSeconds())
+    this.searchForm.deliveryDate = `${y}-${m}-${d} ${hh}:${mm}:${ss}`
   },
   methods: {
     async getOpenData(id) {

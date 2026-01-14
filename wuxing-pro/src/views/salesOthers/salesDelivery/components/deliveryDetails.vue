@@ -41,25 +41,16 @@
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
-        <el-table-column prop="specification" align="center" label="规格" width="150">
-          <template slot-scope="scope">
-            <el-input v-model="scope.row.specification" placeholder="请输入" />
-          </template>
+        <el-table-column prop="specification" align="center" label="规格" width="150"> 
         </el-table-column>
         <el-table-column prop="length" align="center" label="米数" width="100" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="150">
-          <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" />
-          </template>
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="150"> 
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="150">
-          <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryWeight" placeholder="请输入" />
-          </template>
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="150"> 
         </el-table-column>
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号"  />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
       </el-table>
     </div>
