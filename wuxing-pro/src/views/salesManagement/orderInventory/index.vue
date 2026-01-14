@@ -351,7 +351,7 @@
                     />
                   </el-select>
                 </el-form-item> -->
-                <el-form-item label="材质：">
+                <!-- <el-form-item label="材质：">
                   <el-select
                     v-model="searchFormData.material"
                     placeholder="请输入查询"
@@ -365,13 +365,13 @@
                   >
                     <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
                   </el-select>
-                </el-form-item>
-                <!-- <el-form-item label="材质：">
-                  <el-select v-model="searchFormData.material" placeholder="请选择" class="form-input">
+                </el-form-item> -->
+                <el-form-item label="材质：">
+                  <el-select v-model="searchFormData.material" placeholder="请选择" class="form-input" filterable clearable>
                     <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
-                </el-form-item> -->
-                <el-form-item label="规格：">
+                </el-form-item>
+                <!-- <el-form-item label="规格：">
                   <el-select
                     v-model="searchFormData.specification"
                     placeholder="请输入查询"
@@ -384,13 +384,13 @@
                   >
                     <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                   </el-select>
-                </el-form-item>
-                <!-- <el-form-item label="规格：">
-                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input">
+                </el-form-item> -->
+                <el-form-item label="规格：">
+                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input" filterable clearable>
                     <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
-                </el-form-item> -->
-                <el-form-item label="钢厂：">
+                </el-form-item>
+                <!-- <el-form-item label="钢厂：">
                   <el-select
                     v-model="searchFormData.steelMillId"
                     placeholder="请输入查询"
@@ -408,9 +408,9 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item>
-                <!-- <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input">
+                </el-form-item> -->
+                <el-form-item label="钢厂：">
+                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input" filterable clearable>
                     <el-option
                       v-for="item in steelMillIdList"
                       :key="item.value"
@@ -418,8 +418,8 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item> -->
-                <el-form-item label="仓库：">
+                </el-form-item>
+                <!-- <el-form-item label="仓库：">
                   <el-select
                     v-model="searchFormData.warehouseId"
                     placeholder="请输入查询"
@@ -437,9 +437,9 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item>
-                <!-- <el-form-item label="仓库：">
-                  <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input">
+                </el-form-item> -->
+                <el-form-item label="仓库：">
+                  <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input" filterable clearable>
                     <el-option
                       v-for="item in warehouseIdList"
                       :key="item.value"
@@ -447,7 +447,7 @@
                       :value="item.value"
                     />
                   </el-select>
-                </el-form-item> -->
+                </el-form-item>
                 <el-form-item label=" ">
                   <el-button type="primary" @click="getList">搜索</el-button>
                   <el-button @click="handleReset">重置</el-button>
@@ -885,9 +885,9 @@ export default {
     this.getCompanyList()
     // this.getProject()
     this.getGuarantor()
-    // this.getSteel()
-    // this.getWarehouse()
-    // this.getlistProductSpec()
+    this.getSteel()
+    this.getWarehouse()
+    this.getlistProductSpec()
     this.getlistProductMaterial()
     this.getContractMaterialList()
     // this.getlistProductType()
@@ -1510,8 +1510,9 @@ export default {
     // 获取产品规格
     getlistProductSpec() {
       listProductSpec().then(res => {
+        console.log('规格res :>> ', res)
         if (res.code === 200) {
-          this.guigeList = res.data.map(item => ({
+          this.guigeList = res.rows.map(item => ({
             label: item,
             value: item
           }))
@@ -1521,8 +1522,15 @@ export default {
     // 获取产品材质
     getlistProductMaterial(keyWord) {
       listProductMaterial({ material: keyWord }).then(res => {
+        console.log('res :>> ', res)
+
         if (res.code === 200) {
-          this.materialList = res.rows
+          this.materialList = res.rows.map(item => {
+            return {
+              label: item,
+              value: item
+            }
+          })
         }
       })
     },
