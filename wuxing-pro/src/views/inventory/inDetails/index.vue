@@ -61,7 +61,7 @@
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
-        <el-table-column prop="createTime" align="center" label="入库时间" width="210" />
+        <!-- <el-table-column prop="createTime" align="center" label="入库时间" width="210" /> -->
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="材质" width="100" />
         <el-table-column prop="specification" align="center" label="规格" width="130" />
