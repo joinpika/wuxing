@@ -11,22 +11,14 @@
         <el-form-item label="发货省份：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
             <!-- <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" /> -->
-            <el-option
-              v-for="dict in dict.type.bus_ship_province"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+            <el-option v-for="dict in dict.type.bus_ship_province" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="参考区域+钢厂：">
           <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input">
-            <el-option
-              v-for="dict in dict.type.bus_reference_region_mill"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+            <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -38,18 +30,9 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button icon="el-icon-upload" class="form-btn" type="primary" plain>
           导入
         </el-button>
@@ -61,26 +44,19 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table
-        ref="ownTable"
-        :data="productData"
-        style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        @selection-change="handleSelectionChange"
-        @row-click="handleRowClick"
-      >
+      <el-table ref="ownTable" :data="productData" style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleSelectionChange"
+        @row-click="handleRowClick">
         <el-table-column type="selection" align="center" width="80" fixed />
         <el-table-column prop="material" label="材质" align="center" width="120" fixed />
-        <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120" :show-overflow-tooltip="true" fixed>
+        <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120" :show-overflow-tooltip="true"
+          fixed>
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.receiveRegion }}</span>
-            <el-select v-else v-model="scope.row.receiveRegion" placeholder="请选择" filterable clearable>
-              <el-option
-                v-for="dict in dict.type.bus_ship_province"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
+            <el-select v-else v-model="scope.row.receiveRegion" @change="handleChange(scope.row)" placeholder="请选择"
+              filterable clearable>
+              <el-option v-for="dict in dict.type.bus_ship_province" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
             </el-select>
           </template>
         </el-table-column>
@@ -89,38 +65,35 @@
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-select v-else v-model="scope.row.referenceRegionMill" placeholder="请选择" filterable clearable>
-              <el-option
-                v-for="dict in dict.type.bus_reference_region_mill"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
+            <el-select v-else v-model="scope.row.referenceRegionMill" @change="handleChange(scope.row)"
+              placeholder="请选择" filterable clearable>
+              <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
             </el-select>
           </template></el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="130">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
             <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.dailyFourEPrice" @input="handleChange(scope.row)" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="basePremium" label="基础加价" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.basePremium }}</span>
-            <el-input v-else v-model="scope.row.basePremium" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.basePremium" @input="handleChange(scope.row)" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
-            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.priceGap" @input="handleChange(scope.row)" placeholder="请输入" />
           </template>
         </el-table-column>
         <el-table-column prop="freightCost" label="运费" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.freightCost }}</span>
-            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.freightCost" @input="handleChange(scope.row)" placeholder="请输入" />
           </template>
         </el-table-column>
 
@@ -131,28 +104,20 @@
         <el-table-column label="操作" width="300" fixed="right" align="center">
           <!-- <el-table-column label="操作" width="300" align="center"> -->
           <template slot-scope="scope">
-            <el-button v-if="isEdit" size="small" type="text" @click="handleSubmit(scope.row)">保存</el-button>
+            <el-button v-if="isEdit" size="small" :loading="updateAllFlag" type="text"
+              @click="handleSubmit()">保存</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button size="small" type="text" @click="handleHistoryPrice(scope.row)">历史价格</el-button>
-            <el-button
-              size="small"
-              type="text"
-              style="color: #f56c6c;"
-              @click="handleDelete('single', scope.row)"
-            >删除</el-button>
+            <el-button size="small" type="text" style="color: #f56c6c;"
+              @click="handleDelete('single', scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -174,14 +139,9 @@
         <el-table-column prop="updateTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="totaldetail"
-          :page-size.sync="searchFormDetail.pageSize"
-          :current-page.sync="searchFormDetail.pageNum"
-          @size-change="handleSizeChangeTwo"
-          @current-change="handleCurrentChangeTwo"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="totaldetail"
+          :page-size.sync="searchFormDetail.pageSize" :current-page.sync="searchFormDetail.pageNum"
+          @size-change="handleSizeChangeTwo" @current-change="handleCurrentChangeTwo" />
       </div>
       <div slot="footer" style="text-align: center;">
         <el-button style="width:110px" @click="handleClose">返回</el-button>
@@ -189,15 +149,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -231,6 +184,7 @@ export default {
       optionsMaterial: [],
       optionsSteelMill: [],
       productData: [],
+      updateAllFlag: false,
       dialogTitle: '历史记录',
       formData: {
         productCode: '',
@@ -304,7 +258,10 @@ export default {
     },
     handleSelectionChange(selection) {
       this.selectedRows = selection
-      console.log(this.selectedRows, '======this.99')
+    },
+    // 处理输入框变化
+    handleChange(row) {
+      row.needUpdate = true 
     },
     // 获取材质
     getMaterialList() {
@@ -332,7 +289,7 @@ export default {
     getList() {
       listDayPricing(this.searchForm).then(res => {
         if (res.code === 200) {
-          this.productData = res.rows
+          this.productData = res.rows 
           this.total = res.total
         }
       })
@@ -350,13 +307,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -365,7 +322,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -403,13 +360,13 @@ export default {
                 this.getList()
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -430,21 +387,30 @@ export default {
       this.getList()
       this.isEdit = false
     },
-    handleSubmit(row) {
-      const params = {
-        ...row,
-        dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : 0,
-        basePremium: row.basePremium ? Number(row.basePremium) : 0,
-        freightCost: row.freightCost ? Number(row.freightCost) : 0,
-        priceGap: Number(row.priceGap) || 0
-      }
-      updateDayPricing(params).then(res => {
-        if (res.code === 200) {
-          this.isEdit = false
-          this.$message.success('更新成功')
-          this.getList()
+    async handleSubmit() {
+      this.updateAllFlag = true
+      for (const index of this.productData) {
+        if (index.needUpdate) { 
+          const params = {
+            ...index,
+            dailyFourEPrice: index.dailyFourEPrice ? Number(index.dailyFourEPrice) : 0,
+            basePremium: index.basePremium ? Number(index.basePremium) : 0,
+            freightCost: index.freightCost ? Number(index.freightCost) : 0,
+            priceGap: Number(index.priceGap) || 0
+          }
+          try {
+            const res = await updateDayPricing(params) 
+            if (res.code === 200) {
+              this.$message.success('更新成功')
+            }
+          } catch (e) {
+            this.$message.error('更新失败')
+          }
         }
-      })
+      }
+      this.updateAllFlag = false
+      this.isEdit = false
+      this.getList()
     },
     // 历史价格
     handleHistoryPrice(row) {
