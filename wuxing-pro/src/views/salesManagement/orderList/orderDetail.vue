@@ -904,7 +904,7 @@ export default {
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 100
+        pageSize: 10
       }, // 弹窗内搜索条件
       projectList: [],
       formDialog: {

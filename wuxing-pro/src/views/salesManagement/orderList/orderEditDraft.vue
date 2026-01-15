@@ -682,7 +682,7 @@ export default {
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 100
+        pageSize: 10
       }, // 弹窗内搜索条件
       projectList: [],
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）

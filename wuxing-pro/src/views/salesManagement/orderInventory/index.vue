@@ -155,6 +155,14 @@
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
+        <!-- <el-form-item label="合同号：" prop="contractNo">
+          <el-input
+            v-model="searchForm.contractNo"
+            :rows="2"
+            placeholder="请输入"
+            class="form-input"
+          />
+        </el-form-item> -->
         <el-form-item label="是否需要开票：" prop="isInvoice">
           <el-radio-group v-model="searchForm.isInvoice">
             <el-radio label="1">是</el-radio>
@@ -714,7 +722,8 @@ export default {
         contractId: '', // 选择合同
         isInvoice: '1', // 是否需要开票 1-是 0-否
         fileContract: [],
-        material: '' // 合同附件
+        material: '', // 合同附件
+        contractNo: '' // 合同号
       },
       // 新增表单引用
       searchFormRef: null,
@@ -740,6 +749,9 @@ export default {
         // ],
         receiveAddress: [
           { required: true, message: '请输入收货地址', trigger: 'blur' }
+        ],
+        contractNo: [
+          { required: true, message: '请输入合同号', trigger: 'blur' }
         ],
         isFrameContract: [
           { required: true, message: '请选择是否框架合同', trigger: 'change' }
@@ -775,7 +787,7 @@ export default {
       projectForm: {
         projectName: '',
         pageNum: 1,
-        pageSize: 100
+        pageSize: 10
       }, // 弹窗内搜索条件
       projectList: [],
       // 项目选择弹窗相关
