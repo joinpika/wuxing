@@ -127,7 +127,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 100,
+        pageSize: 10,
         name: null,
         createTime: null,
         key: null,

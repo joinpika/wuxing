@@ -750,6 +750,7 @@ export default {
         }
         const pw = Number(product.pieceWeight || 0)
         this.add.form.pieceWeight = pw
+         this.add.form.productId = product.id
         if (this.add.form.quantity) {
           this.add.form.weight = this.add.form.quantity * pw
         }
@@ -1248,6 +1249,7 @@ export default {
     },
     // 新增提交
     submitAddForm() {
+      this.onProductFieldChange()
       this.$refs.addFormRef.validate(valid => {
         if (valid) {
           addStock(this.add.form).then(res => {

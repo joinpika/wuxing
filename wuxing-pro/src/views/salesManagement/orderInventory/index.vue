@@ -1226,7 +1226,6 @@ export default {
     },
     validateTotalAmounts() {
       const invalidItems = []
-
       this.addedItems.forEach((item, index) => {
         const amount = Number(item.amount)
         if (isNaN(amount) || amount < 0) {
@@ -1870,7 +1869,7 @@ export default {
     applySaleRulesToItems() {
       const ruleMap = this.buildSaleRuleMap()
       const toKey = (rrm, m) => `${rrm || ''}#${m || ''}`
-      this.addedItems = (this.addedItems || []).map(item => {
+      this.addedItems.map(item => {
         const key = toKey(item.referenceRegionMill, item.material)
         var rule = ruleMap.get(key)
         if (!rule) {
