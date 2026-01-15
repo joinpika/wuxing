@@ -17,9 +17,9 @@
           <el-input v-model="searchForm.deliveryAddress" class="form-input" placeholder="请输入"
             @keyup.enter.native="getList" />
         </el-form-item>
-        <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" filterable clearable class="form-input" placeholder="请选择">
-            <el-option v-for="item in optionsSteelMill" :key="item.id" :label="item.supplierName" :value="item.id" />
+        <el-form-item label="仓库：">
+          <el-select v-model="searchForm.warehouseId" filterable clearable placeholder="请选择" class="dialog-width">
+            <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -157,6 +157,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
 import { listSalesPricing } from '@/api/bus/salesPricing'
+import { listWarehouse } from '@/api/bus/warehouse.js'
 
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import VueJsonExcel from 'vue-json-excel'
@@ -185,10 +186,7 @@ export default {
         { value: '3', label: '中铁货运' }
       ],
       optionsSteelMill: [],
-      optionsWarehouse: [
-        { value: '1', label: '无锡' },
-        { value: '2', label: '江阴' }
-      ],
+      optionsWarehouse: [],
       optionsDestination: [
         { value: '1', label: '无锡' },
         { value: '2', label: '江阴' }
@@ -272,6 +270,8 @@ export default {
         '材质': 'material',
         '收货区域': 'deliveryAddress',
         '销售加价': 'salesMarkupAmount',
+        '是否一票制': 'isOneTicketStr',
+        '仓库': 'warehouse',
         '钢厂': 'steelMillName',
         '导入结果': 'importMsg'
       }
@@ -283,6 +283,7 @@ export default {
     this.getSteel()
     this.getCustomer()
     this.getlistProductMaterial()
+    this.getWarehouse()
   },
   methods: {
     // 获取产品材质
@@ -296,7 +297,14 @@ export default {
         }
       })
     },
-
+    getWarehouse() {
+      listWarehouse({"warehouseType":1,categoryType:1}).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          console.log('仓库 :>> ', res.rows)
+          this.optionsWarehouse = res.rows
+        }
+      })
+    },
     beforeUpload(file) {
       const that = this
       this.$nextTick(function () {
