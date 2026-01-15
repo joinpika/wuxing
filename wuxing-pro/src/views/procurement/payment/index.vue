@@ -252,16 +252,26 @@
       width="600px"
       append-to-body
     >
-      <el-form ref="paymentForm" :model="paymentDialog" label-width="180px">
-        <el-form-item label="供应商账户名称：">
-          <span>{{ paymentDialog.accountName }}</span>
+      <el-form ref="paymentForm" :model="paymentDialog" :rules="paymentFormRules" label-width="180px">
+        <el-form-item label="供应商账户名称：" prop="accountName">
+          <el-input v-model="paymentDialog.accountName"   />
         </el-form-item>
-        <el-form-item label="供应商对公账户：">
-          <span>{{ paymentDialog.publicAccount }}</span>
+        <el-form-item label="供应商对公账户：" prop="publicAccount">
+          <el-input v-model="paymentDialog.publicAccount"   />
         </el-form-item>
-        <el-form-item label="供应商开户行：">
-          <span>{{ paymentDialog.bankName }}</span>
+        <el-form-item label="供应商开户行：" prop="bankName">
+          <el-input v-model="paymentDialog.bankName"   />
         </el-form-item>
+        <el-form-item label="付款账户名称：" prop="payerAccountName">
+          <el-input v-model="paymentDialog.payerAccountName"   />
+        </el-form-item>
+        <el-form-item label="付款账户：" prop="payerAccountNo">
+          <el-input v-model="paymentDialog.payerAccountNo"   />
+        </el-form-item>
+        <el-form-item label="付款开户行：" prop="payerBankName">
+          <el-input v-model="paymentDialog.payerBankName"   />
+        </el-form-item>
+
         <el-form-item label="本次申请金额：">
           <span>{{ formatAmount(paymentDialog.applyAmount) }} 元</span>
         </el-form-item>
@@ -529,6 +539,26 @@ export default {
         paymentAmount: 0,
         receiptFiles1: [],
         receiptFiles: []
+      },
+      paymentFormRules: {
+        accountName: [
+          { required: true, message: '供应商账户名称不能为空', trigger: 'blur' }
+        ],
+        publicAccount: [
+          { required: true, message: '供应商对公账户不能为空', trigger: 'blur' }
+        ],
+        bankName: [
+          { required: true, message: '供应商开户行不能为空', trigger: 'blur' }
+        ],
+        payerAccountName: [
+          { required: true, message: '付款账户名称不能为空', trigger: 'blur' }
+        ],
+        payerAccountNo: [
+          { required: true, message: '付款账户不能为空', trigger: 'blur' }
+        ],
+        payerBankName: [
+          { required: true, message: '付款开户行不能为空', trigger: 'blur' }
+        ]
       },
       // 新增付款申请抽屉数据
       addPaymentDrawer: {
@@ -932,34 +962,39 @@ export default {
     },
     /** 确认付款 */
     confirmPayment() {
-      if (this.paymentDialog.paymentAmount <= 0) {
-        this.$modal.msgError('付款金额必须大于0')
-        return
-      }
-      this.$modal
-        .confirm('确认进行付款操作？')
-        .then(() => {
-          const params = {
-            applyAmount: this.paymentDialog.applyAmount, // 本次付款金额
-            receiptIds: this.paymentDialog.receiptFiles1.join(','), // 回单id数组
-            id: this.paymentDialog.id, // 采购付款申请单id
-            paymentApplicationNo: this.paymentDialog.paymentApplicationNo, // 采购付款申请单编号
-            steelMillId: this.paymentDialog.steelMillId, // 钢厂id
-            accountName: this.paymentDialog.accountName, // 账户名称
-            publicAccount: this.paymentDialog.publicAccount, // 对公账户
-            paymentStatus: 1// 付款状态
-          }
-          addPaymentAdd(params).then(res => {
-            if (res.code === 200) {
-              this.$modal.msgSuccess('付款成功')
-
-              this.paymentDialog.visible = false
-              // 刷新列表
-              this.getList()
+      this.$refs.paymentForm.validate((valid) => {
+        if (!valid) return
+        if (this.paymentDialog.paymentAmount <= 0) {
+          this.$modal.msgError('付款金额必须大于0')
+          return
+        }
+        this.$modal
+          .confirm('确认进行付款操作？')
+          .then(() => {
+            const params = {
+              applyAmount: this.paymentDialog.applyAmount,
+              receiptIds: this.paymentDialog.receiptFiles1.join(','),
+              id: this.paymentDialog.id,
+              paymentApplicationNo: this.paymentDialog.paymentApplicationNo,
+              steelMillId: this.paymentDialog.steelMillId,
+              accountName: this.paymentDialog.accountName,
+              publicAccount: this.paymentDialog.publicAccount,
+              bankName: this.paymentDialog.bankName,
+              payerAccountName: this.paymentDialog.payerAccountName,
+              payerAccountNo: this.paymentDialog.payerAccountNo,
+              payerBankName: this.paymentDialog.payerBankName,
+              paymentStatus: 1
             }
+            addPaymentAdd(params).then(res => {
+              if (res.code === 200) {
+                this.$modal.msgSuccess('付款成功')
+                this.paymentDialog.visible = false
+                this.getList()
+              }
+            })
           })
-        })
-        .catch(() => {})
+          .catch(() => {})
+      })
     }
   }
 }
