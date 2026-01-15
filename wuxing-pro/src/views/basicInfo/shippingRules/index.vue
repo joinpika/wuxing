@@ -21,20 +21,15 @@
           </el-select>
         </el-form-item> -->
 
-        <el-form-item label="区域：">
-          <el-cascader
-            :key="cascaderKey2"
-            ref="cascader"
-            v-model="areaData2"
-            :options="options"
-            style="width: 100%"
-            filterable
-            clearable
-            :props="{ multiple: false, checkStrictly: true }"
-            :show-all-levels="true"
-            placeholder="请选择省市区"
-            @change="handleChange2($event)"
-          />
+        <el-form-item label="收货区域："> 
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
+            <el-option
+              v-for="dict in dict.type.bus_receive_region"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
         </el-form-item>
 
         <el-form-item label=" ">
@@ -115,9 +110,9 @@
         <!-- <el-form-item label="物流公司" prop="logisticsCompanyName">
           <el-input v-model="formData.logisticsCompanyName" placeholder="请输入" />
         </el-form-item> -->
-        <el-form-item label="仓库" prop="warehouseName">
-          <el-select v-model="formData.warehouseName" filterable clearable placeholder="请选择" class="dialog-width">
-            <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.warehouseName" />
+        <el-form-item label="仓库" prop="warehouseId">
+          <el-select v-model="formData.warehouseId" filterable clearable placeholder="请选择" class="dialog-width">
+            <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.id" />
           </el-select>
         </el-form-item>
         <!-- <el-form-item label="钢厂：" prop="steelMillId">
@@ -131,13 +126,9 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="收货区域：" prop="settlementRoute">
-          <el-select v-model="formData.settlementRoute" placeholder="请选择" class="dialog-width" filterable clearable>
-            <el-option
-              v-for="dict in dict.type.bus_receive_region"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input-plus">
+           <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
           </el-select>
           <!-- <el-cascader
             :key="cascaderKey"
@@ -213,6 +204,7 @@ export default {
       formData: {
         settlementRoute: '', // 运费结算路线
         logisticsCompanyName: '',
+        warehouseId: '',
         warehouseName: '',
         logisticsCompanyId: '',
         steelMillId: '',
@@ -321,14 +313,7 @@ export default {
         // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
         // this.getList()
       })
-    },
-    handleChange2(data) {
-      this.$nextTick(() => {
-        this.searchForm.receiveRegion = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
-        // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
-        // this.getList()
-      })
-    },
+    }, 
     beforeUpload(file) {
       const that = this
       this.$nextTick(function() {
@@ -458,7 +443,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouse({"warehouseType":1,categoryType:1}).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows
@@ -575,6 +560,7 @@ export default {
         warehouseName: this.formData.warehouseName,
         // logisticsCompanyId: this.formData.logisticsCompanyId,
         // destinationFullAddress: this.formData.settlementRoute,
+        warehouseId: this.formData.warehouseId,
         steelMillId: this.formData.steelMillId,
         receiveRegion: this.formData.settlementRoute,
         shippingFee: this.formData.shippingFee
