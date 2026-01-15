@@ -1869,20 +1869,12 @@ export default {
         this.$message.warning(`成功加入 ${toAdd.length} 项，${failedItems.length} 项无法加入`)
       }
     },
-    buildSaleRuleMap() {
-      const map = new Map()
-      const toKey = (rrm, m) => `${rrm || ''}#${m || ''}`
-      for (const rule of this.saleDatas || []) {
-        const key = toKey(rule.referenceRegionMill, rule.material)
-        map.set(key, rule)
-      }
-      return map
-    },
     applySaleRulesToItems() {
-      const ruleMap = this.buildSaleRuleMap()
-      const toKey = (rrm, m) => `${rrm || ''}#${m || ''}`
+      this.saleDatas=[]
+      const ruleMap = new Map()
+      const toKey = (rrm, m,fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
       this.addedItems.map(item => {
-        const key = toKey(item.referenceRegionMill, item.material)
+        const key = toKey(item.referenceRegionMill, item.material,item.salesShippingFee)
         var rule = ruleMap.get(key)
         if (!rule) {
           rule = {
