@@ -518,6 +518,24 @@ export default {
     confirmGenerate() {
       this.$refs.deliveryFormRef.validate(valid => {
         if (valid) {
+          if (this.vehicles.length === 0) {
+            this.$message({
+              type: 'warning',
+              message: '请至少添加一个车辆信息！'
+            })
+            return
+          }
+
+          for (let i = 0; i < this.vehicles.length; i++) {
+            if (!this.vehicles[i].carInfo || this.vehicles[i].carInfo.trim() === '') {
+              this.$message({
+                type: 'warning',
+                message: `请输入第${i + 1}个车辆的车辆信息！`
+              })
+              return
+            }
+          }
+
           const params = {
             pickup: {
               deliveryId: this.queryPickId,
