@@ -378,6 +378,20 @@ export default {
       }).then(() => {
         const index = this.vehicles.findIndex(v => v.id === vehicleId)
         if (index !== -1) {
+          const vehicle = this.vehicles[index]
+
+          // 恢复未提货明细中的已提单重量和未提单重量
+          vehicle.productsData.forEach(product => {
+            const unloadedProduct = this.unloadedProducts.find(u => u.id === product.id)
+            if (unloadedProduct) {
+              const pickupWeight = Number(product.pickupWeight) || 0
+              // 恢复已提单重量（减去该车辆中的提单重量）
+              unloadedProduct.pickedWeight = (Number(unloadedProduct.pickedWeight) || 0) - pickupWeight
+              // 重新计算未提单重量
+              unloadedProduct.unPickupWeight = (Number(unloadedProduct.deliveryWeight) || 0) - unloadedProduct.pickedWeight
+            }
+          })
+
           this.vehicles.splice(index, 1)
           this.$message.success('车辆信息删除成功')
         }
@@ -397,6 +411,18 @@ export default {
         if (vehicle) {
           const index = vehicle.productsData.findIndex(p => p.id === productId)
           if (index !== -1) {
+            const product = vehicle.productsData[index]
+
+            // 恢复未提货明细中的已提单重量和未提单重量
+            const unloadedProduct = this.unloadedProducts.find(u => u.id === product.id)
+            if (unloadedProduct) {
+              const pickupWeight = Number(product.pickupWeight) || 0
+              // 恢复已提单重量（减去该产品在车辆中的提单重量）
+              unloadedProduct.pickedWeight = (Number(unloadedProduct.pickedWeight) || 0) - pickupWeight
+              // 重新计算未提单重量
+              unloadedProduct.unPickupWeight = (Number(unloadedProduct.deliveryWeight) || 0) - unloadedProduct.pickedWeight
+            }
+
             vehicle.productsData.splice(index, 1)
             this.$message.success('产品删除成功')
           }
