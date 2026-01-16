@@ -110,9 +110,15 @@
               />
               <el-table-column prop="material" align="center" label="库存材质" :summary-method="() => ''" />
               <el-table-column prop="specification" align="center" label="规格" :summary-method="() => ''" />
-              <el-table-column prop="length" align="center" label="米数" />
+              <el-table-column prop="length" align="center" label="米数" :summary-method="() => ''"/>
               <el-table-column prop="weight" align="center" label="总重量" />
-              <el-table-column prop="categoryType" align="center" label="类型" :summary-method="() => ''">
+              <el-table-column prop="warehouseType" align="center" label="仓库类型" :summary-method="() => ''">
+                <template slot-scope="scope">
+                  <span v-if="scope.row.warehouseType === 1">自有库</span>
+                  <span v-else-if="scope.row.warehouseType === 2">钢厂库</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="categoryType" align="center" label="仓库种类" :summary-method="() => ''">
                 <template slot-scope="scope">
                   <span v-if="scope.row.categoryType === 1">良品库</span>
                   <span v-else-if="scope.row.categoryType === 2">不良品库</span>
@@ -120,12 +126,12 @@
               </el-table-column>
               <!-- <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" /> -->
               <el-table-column prop="lockWeight" align="center" label="冻结重量" />
-              <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="130" />
+              <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="130" :summary-method="() => ''"/>
               <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" />
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
               <el-table-column prop="weightAfter" align="center" label="可用重量" />
-              <el-table-column prop="quantity" align="center" label="件数" />
-              <el-table-column prop="pieceWeight" align="center" label="件重" />
+              <el-table-column prop="quantity" align="center" label="件数" :summary-method="() => ''"/>
+              <el-table-column prop="pieceWeight" align="center" label="件重" :summary-method="() => ''"/>
               <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
             </el-table>
 
@@ -1127,13 +1133,15 @@ export default {
         if (column.property === 'categoryType' ||
           column.property === 'productType' ||
           column.property === 'material' ||
-          column.property === 'specification') {
+          column.property === 'specification' ||
+          column.property === 'length' ||
+          column.property === 'pieceWeight') {
           sums[index] = ''
           return
         }
 
         // 数值类型的列进行求和
-        if (column.property === 'length' ||
+        if (
           column.property === 'pieceWeight' ||
           column.property === 'quantity' ||
           column.property === 'weight' ||
