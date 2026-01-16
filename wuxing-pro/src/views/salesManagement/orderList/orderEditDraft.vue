@@ -701,11 +701,11 @@ export default {
       addedItems: [], // 加入订单后的目标表格数据
       selectedOwnedRows: [], // 自有库存选中的行
       feeGroup: [
-        { name: '账户余额合计（元）', num: 20493.03 },
-        { name: '已付金额合计（元）', num: 20493.03 },
-        { name: '已收票金额合计（元）', num: 20493.03 },
-        { name: '未收票金额合计（元）', num: 20493.03 },
-        { name: '入库金额（元）', num: 20493.03 }
+        { name: '账户余额合计（元）', num: 0 },
+        { name: '已付金额合计（元）', num: 0 },
+        { name: '已收票金额合计（元）', num: 0 },
+        { name: '未收票金额合计（元）', num: 0 },
+        { name: '入库金额（元）', num: 0 }
       ],
 
       feeTableData: [
