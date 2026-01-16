@@ -429,7 +429,7 @@
             <el-table-column prop="address" align="center" label="操作" fixed="right">
               <template slot-scope="scope">
                 <el-button size="small" type="text" @click="handleDownload(scope.row)">下载</el-button>
-                <el-button size="small" type="text" @click="printContract(scope.row)">打印</el-button>
+                <!-- <el-button size="small" type="text" @click="printContract(scope.row)">打印</el-button> -->
               </template>
             </el-table-column>
           </el-table>

@@ -110,7 +110,7 @@
               />
               <el-table-column prop="material" align="center" label="库存材质" :summary-method="() => ''" />
               <el-table-column prop="specification" align="center" label="规格" :summary-method="() => ''" />
-              <el-table-column prop="length" align="center" label="米数" :summary-method="() => ''"/>
+              <el-table-column prop="length" align="center" label="米数" :summary-method="() => ''" />
               <el-table-column prop="weight" align="center" label="总重量" />
               <el-table-column prop="warehouseType" align="center" label="仓库类型" :summary-method="() => ''">
                 <template slot-scope="scope">
@@ -126,12 +126,12 @@
               </el-table-column>
               <!-- <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" /> -->
               <el-table-column prop="lockWeight" align="center" label="冻结重量" />
-              <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="130" :summary-method="() => ''"/>
+              <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="130" :summary-method="() => ''" />
               <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" />
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
               <el-table-column prop="weightAfter" align="center" label="可用重量" />
-              <el-table-column prop="quantity" align="center" label="件数" :summary-method="() => ''"/>
-              <el-table-column prop="pieceWeight" align="center" label="件重" :summary-method="() => ''"/>
+              <el-table-column prop="quantity" align="center" label="件数" :summary-method="() => ''" />
+              <el-table-column prop="pieceWeight" align="center" label="件重" :summary-method="() => ''" />
               <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
             </el-table>
 
@@ -329,7 +329,7 @@
               <el-table-column fixed="right" align="center" label="操作" width="130">
                 <template slot-scope="scope">
                   <el-button v-if="isEdit" type="text" size="small" @click="saveClick(scope.row)">保存</el-button>
-                  <el-button type="text" size="small" @click="updateClick(scope.row)">编辑</el-button>
+                  <el-button v-if="!isEdit" type="text" size="small" @click="updateClick(scope.row)">编辑</el-button>
                   <el-button v-if="isEdit" type="text" size="small" @click="handleCancel(scope.row)">取消</el-button>
                 </template>
               </el-table-column>
@@ -756,7 +756,7 @@ export default {
         }
         const pw = Number(product.pieceWeight || 0)
         this.add.form.pieceWeight = pw
-         this.add.form.productId = product.id
+        this.add.form.productId = product.id
         if (this.add.form.quantity) {
           this.add.form.weight = this.add.form.quantity * pw
         }

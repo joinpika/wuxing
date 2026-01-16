@@ -474,14 +474,13 @@
             @row-click="handleRowClick"
           >
             <el-table-column type="selection" align="center" width="50" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="200" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" width="200" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="材质" align="center" width="150" />
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" width="150" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" width="200" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" width="200" />
-            <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
             <el-table-column prop="quantityAfter" label="可用件数" align="center" width="200" />
             <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
@@ -489,10 +488,10 @@
             <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
+            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" />
             <!-- <el-table-column prop="createByName" label="创建人" align="center" width="120" /> -->
-            <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
-
-            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
+            <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
+            <el-table-column prop="createTime" label="创建时间" align="center" width="190" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
           <div class="text-right mt-10">
@@ -1870,11 +1869,11 @@ export default {
       }
     },
     applySaleRulesToItems() {
-      this.saleDatas=[]
+      this.saleDatas = []
       const ruleMap = new Map()
-      const toKey = (rrm, m,fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
+      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
       this.addedItems.map(item => {
-        const key = toKey(item.referenceRegionMill, item.material,item.salesShippingFee)
+        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
         var rule = ruleMap.get(key)
         if (!rule) {
           rule = {

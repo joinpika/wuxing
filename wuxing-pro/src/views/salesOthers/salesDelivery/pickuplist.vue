@@ -155,14 +155,14 @@
             <el-input v-model="scope.row.pickQuantity" size="small" @input="onPickQuantityInput(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="件重吨/件" prop="pieceWeight" align="center" width="150" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
-            {{ Number(scope.row.pieceWeight).toFixed(3) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="pickupWeight" label="提单重量" fixed="right" align="center" width="150" :show-overflow-tooltip="true">
+        <el-table-column prop="pickupWeight" label="提单重量" align="center" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-input v-model="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column label="件重吨/件" prop="pieceWeight" align="center" fixed="right" width="150" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>
         </el-table-column>
       </el-table>

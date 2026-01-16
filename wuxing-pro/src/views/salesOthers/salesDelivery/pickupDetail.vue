@@ -39,13 +39,14 @@
           show-summary
           style="width: 100%"
           :header-cell-style="{ background: '#f5f7fa' }"
+          :summary-method="getOwnSummaries"
         >
           <el-table-column type="index" label="序号" width="50" align="center" />
-          <el-table-column prop="productType" label="产品名称" width="180" align="center" />
-          <el-table-column prop="inventoryMaterial" label="库存品牌" width="180" align="center" />
-          <el-table-column prop="contractMaterial" label="合同品牌" width="180" align="center" />
+          <!-- <el-table-column prop="productType" label="产品名称" width="180" align="center" /> -->
+          <el-table-column prop="inventoryMaterial" label="库存材质" width="180" align="center" />
+          <el-table-column prop="contractMaterial" label="合同材质" width="180" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
-          <el-table-column prop="steelMill" label="钢厂" align="center" width="150"/>
+          <el-table-column prop="steelMill" label="钢厂" align="center" width="150" />
           <el-table-column prop="warehouse" label="仓库" width="180" align="center" />
           <el-table-column prop="pickupQuantity" label="提单件数" width="100" align="center" />
           <el-table-column prop="pickupWeight" label="提单件重" width="100" align="center" />
@@ -74,6 +75,50 @@ export default {
     this.getSubDetail()
   },
   methods: {
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'specification' ||
+        column.property === 'warehouse' ||
+        column.property === 'steelMill' ||
+        column.property === 'contractMaterial' ||
+        column.property === 'inventoryMaterial' ||
+          column.property === 'pickupWeight') {
+          sums[index] = ''
+          return
+        }
+
+        // 数值类型的列进行求和
+        if (
+          column.property === 'pickupQuantity' ||
+          column.property === 'unit') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     onBack() {
       this.$router.go(-1)
     },
@@ -86,7 +131,7 @@ export default {
       })
     },
     getSubDetail() {
-      listSalesPickupDetail({pickupId:this.pickupId}).then(res => {
+      listSalesPickupDetail({ pickupId: this.pickupId }).then(res => {
         console.log(res, '========提货副详情')
         if (res.code == 200) {
           // 假设res.data或res.rows是类似dataRes的结构
