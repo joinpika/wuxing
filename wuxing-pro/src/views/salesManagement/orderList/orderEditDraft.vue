@@ -8,14 +8,8 @@
           <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
         </el-form-item>
         <el-form-item label="本方公司：">
-          <el-select
-            v-model="searchForm.ownCompanyId"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            filterable
-            @change="getDeptByCompanyId"
-          >
+          <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input" clearable filterable
+            @change="getDeptByCompanyId">
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
@@ -30,61 +24,37 @@
         </el-form-item>
         <el-form-item label="部门：">
           <el-select v-model="searchForm.department" placeholder="请选择" class="form-input" clearable filterable>
-            <el-option
-              v-for="item in departmentOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+            <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" clearable filterable class="form-input" @change="onCustomerChange">
+          <el-select v-model="searchForm.customerId" placeholder="请选择" clearable filterable class="form-input"
+            @change="onCustomerChange">
             <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <div class="form-line font-gray margin-form">
           <!-- 使用 financialSummary 渲染统计项 -->
-          <div
-            v-for="(item, index) in financialSummary"
-            :key="index"
-            class="mr-20 mb-10"
-            :style="item.color ? { color: item.color } : null"
-          >
+          <div v-for="(item, index) in financialSummary" :key="index" class="mr-20 mb-10"
+            :style="item.color ? { color: item.color } : null">
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
         <el-form-item label="开单人：">
           <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
-            <el-option
-              v-for="item in invoicePersonOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+            <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="开单人日期：">
-          <el-date-picker
-            v-model="searchForm.invoiceDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择"
-            class="form-input"
-          />
+          <el-date-picker v-model="searchForm.invoiceDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择"
+            class="form-input" />
         </el-form-item>
-        <el-form-item label="运费结算路线：">
-          <el-cascader
-            ref="cascader"
-            v-model="areaData"
-            class="form-input"
-            :options="options"
-            filterable
-            :props="{ multiple: false, checkStrictly: true }"
-            :show-all-levels="true"
-            placeholder="请选择省市区"
-            @change="handleChange($event)"
-          />
+        <el-form-item label="运费结算路线：" prop="settlementRoute">
+          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input"
+            @change="onSettlementRouteChange">
+            <el-option v-for="item in settleFullAddressList" :key="item.value" :label="item.label"
+              :value="item.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="选择担保人：">
           <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input" clearable filterable>
@@ -92,41 +62,34 @@
           </el-select>
         </el-form-item>
         <el-form-item label="收货地址：">
-          <el-input
-            v-model="searchForm.receiveAddress"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-          />
-        </el-form-item>
+          <el-input v-model="searchForm.receiveAddress" type="textarea" :rows="2" placeholder="请输入"
+            class="form-input" />
+        </el-form-item> 
         <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable>
-            <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" class="form-input" clearable filterable
+            @change="onReceiveRegionChange">
+            <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="发货省份：">
+          <el-select v-model="searchForm.deliveryProvince" placeholder="请选择" class="form-input" clearable filterable>
+            <el-option v-for="item in deliveryProvinceList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货要求：">
-          <el-input
-            v-model="searchForm.deliveryRequirements"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-          />
+          <el-input v-model="searchForm.deliveryRequirements" type="textarea" :rows="2" placeholder="请输入"
+            class="form-input" />
         </el-form-item>
         <el-form-item label="订单备注：">
           <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="是否框架合同：">
-          <el-radio-group
-            v-model="searchForm.isFrameContract"
-            @change="onFrameContractChange"
-          >
+          <el-radio-group v-model="searchForm.isFrameContract" @change="onFrameContractChange">
             <el-radio label="1">是</el-radio>
             <el-radio label="0">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：">
+        <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同：">
           <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -167,7 +130,7 @@
             </div>
           </div>
 
-        <!-- 参考区域加钢厂+400e网价，产品材质+销售加价+运费+销售发货运费金额 -->
+          <!-- 参考区域加钢厂+400e网价，产品材质+销售加价+运费+销售发货运费金额 -->
         </div>
         <div class="mb-10 mt-10 ml-20 m-flex">
           采购成本价：出厂价加运费
@@ -194,26 +157,16 @@
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px">
               <template slot-scope="scope">
-                <el-input
-                  v-model.number="scope.row.lockQuantityOn"
-                  type="number"
-                  placeholder="请输入件数"
-                  @focus="clearZero(scope.row,'lockQuantityOn')"
-                  @blur="fillZero(scope.row,'lockQuantityOn')"
-                  @input="calcWeight(scope.row)"
-                />
+                <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数"
+                  @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
+                  @input="calcWeight(scope.row)" />
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
             <el-table-column label="重量" align="center" width="130">
               <template slot-scope="scope">
-                <el-input
-                  v-model.number="scope.row.pieceWeightOn"
-                  type="number"
-                  placeholder="请输入重量"
-                  @focus="clearZero(scope.row,'pieceWeightOn')"
-                  @blur="fillZero(scope.row,'pieceWeightOn')"
-                />
+                <el-input v-model.number="scope.row.pieceWeightOn" type="number" placeholder="请输入重量"
+                  @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')" />
               </template>
             </el-table-column>
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
@@ -234,8 +187,8 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
-            <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
+            <el-table-column prop="purchaseUnitPrice" label="库存成本单价" width="120" align="center" />
+            <el-table-column prop="purchaseCostAmount" label="库存成本总价" width="120" align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row) }">
                   {{ getTotalSaleAmount(scope.row) }}
@@ -246,13 +199,45 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="kcjcdj" label="库存成本单价" width="120" align="center" />
-            <el-table-column prop="kcjczj" label="库存成本总价" width="120" align="center" />
-            <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
-            <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
-            <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
+            <el-table-column prop="purchaseCostPrice" label="采购成本(单价)" width="140" align="center" />
+            <el-table-column prop="purchaseCostAmount" label="采购成本(总价)" width="140" align="center">
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getTotalCostAmount(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
+            
+            <el-table-column prop="freightPrice" label="物流结算运价单价" width="150" align="center" />
+            <el-table-column prop="freightTotalAmount" label="运价总金额" width="120" align="center" >
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getFreightTotalAmount(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
+
+            <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" >
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+                  {{ getXsckj(scope.row) }}
+                </span>
+                <!-- 超过 8 位红色提示 -->
+                <div v-if="isOverMax(scope.row)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
-            <el-table-column prop="ml" label="毛利" align="center" />
+            <el-table-column prop="ml" label="毛利" align="center" width="200"/>
             <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
             <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
             <el-table-column prop="priceGap" label="极差" align="center" />
@@ -260,7 +245,8 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
+                <el-button size="small" type="text" style="color: #f56c6c;"
+                  @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -376,12 +362,8 @@
                 </el-form-item> -->
                 <el-form-item label="钢厂：">
                   <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input">
-                    <el-option
-                      v-for="item in steelMillIdList"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
+                    <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </el-form-item>
                 <!-- <el-form-item label="仓库：">
@@ -405,12 +387,8 @@
                 </el-form-item> -->
                 <el-form-item label="仓库：">
                   <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input">
-                    <el-option
-                      v-for="item in warehouseIdList"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
-                    />
+                    <el-option v-for="item in warehouseIdList" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label=" ">
@@ -421,14 +399,8 @@
             </el-col>
           </el-row>
           <!-- 目标表格001 -->
-          <el-table
-            ref="ownTable"
-            :data="ownInventory"
-            style="width: 100%"
-            class="mt-10"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-            @selection-change="handleOwnedSelectionChange"
-          >
+          <el-table ref="ownTable" :data="ownInventory" style="width: 100%" class="mt-10"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleOwnedSelectionChange">
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -442,21 +414,17 @@
             <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
-            <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
+            <el-table-column prop="unitPriceAfter" label="库存成本（单价）" align="center" width="200" />
+            <el-table-column prop="costUnitPrice" label="采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
-            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
+            <el-table-column prop="costTotalAmount" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
           <div class="text-right mt-10">
-            <el-pagination
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="total"
-              :page-size.sync="searchFormData.pageSize"
-              :current-page.sync="searchFormData.pageNum"
-              @size-change="handleSizeChangeOwn"
-              @current-change="handleCurrentChangeOwn"
-            />
+            <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+              :page-size.sync="searchFormData.pageSize" :current-page.sync="searchFormData.pageNum"
+              @size-change="handleSizeChangeOwn" @current-change="handleCurrentChangeOwn" />
           </div>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
@@ -476,13 +444,8 @@
             <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
             <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
           </el-table>
-          <pagination
-            :total="totalSteel"
-            :page.sync="queryParamsSteel.pageNum"
-            :limit.sync="queryParamsSteel.pageSize"
-            :page-sizes="[10, 20, 30, 50, 100]"
-            @pagination="getSteelList"
-          />
+          <pagination :total="totalSteel" :page.sync="queryParamsSteel.pageNum" :limit.sync="queryParamsSteel.pageSize"
+            :page-sizes="[10, 20, 30, 50, 100]" @pagination="getSteelList" />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -504,12 +467,8 @@
     </el-dialog>
 
     <!-- 负库存提示弹框 -->
-    <el-dialog
-      title="销售下单"
-      :visible.sync="negativeStockDialogVisible"
-      width="900px"
-      :before-close="handleNegativeStockClose"
-    >
+    <el-dialog title="销售下单" :visible.sync="negativeStockDialogVisible" width="900px"
+      :before-close="handleNegativeStockClose">
       <div class="dialog-content">
         <p style="text-align: left;" class="mb-20">
           以下产品出现<span style="color:#f56c6c;">负库存</span>情况，请核实库存后下单
@@ -556,12 +515,8 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input
-            v-model="projectForm.projectName"
-            class="form-input"
-            placeholder="请输入项目名称进行搜索"
-            @keyup.enter.native="handleSearch"
-          />
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
@@ -572,14 +527,9 @@
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="projectTotal"
-          :page-size.sync="projectForm.pageSize"
-          :current-page.sync="projectForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
+          :page-size.sync="projectForm.pageSize" :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
@@ -601,8 +551,7 @@ import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
-import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
+import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -612,10 +561,12 @@ import { getProcesser } from '@/api/bus/index.js'
 import { updateAttachment } from '@/api/bus/salesOrderAttachment.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import { listSalesMarkup, getSalesMarkupReceiveRegionList } from '@/api/bus/salesMarkup.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
 import SingleUpload from '@/components/upload/index.vue'
+import { get } from 'sortablejs'
 
 export default {
   name: '',
@@ -661,10 +612,9 @@ export default {
       departmentOptions: [],
       customerNameOptions: [],
       invoicePersonOptions: [],
-      settlementRouteOptions: [
-        { value: 1, label: '路线1' },
-        { value: 2, label: '路线2' }
-      ],
+      deliveryProvinceList: [],
+      receiveRegionList: [],
+      settleFullAddressList: [],
       guarantorOptions: [
         { value: 1, label: '担保人1' },
         { value: 2, label: '担保人2' }
@@ -791,15 +741,121 @@ export default {
     this.getWarehouse()
     this.getlistProductSpec()
     this.getlistProductMaterial()
-    this.getlistProductType()
     this.getList()
     this.getSteelList()
-    this.getRegion()
+    this.getSettleFullAddressList('')
+    this.getDeliveryProvince('')
+    this.getReceiveRegionList('')
   },
   mounted() {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    // 获取省份
+    getDeliveryProvince(keyword) {
+      listReceiveRegion(keyword).then(response => {
+        this.deliveryProvinceList = response.data.map(item => {
+          return {
+            label: item,
+            value: item
+          }
+        })
+      })
+    },
+    // 获取收获区域
+    getReceiveRegionList(keyword) {
+      getSalesMarkupReceiveRegionList(keyword).then(response => {
+        this.receiveRegionList = response.data.map(item => {
+          return {
+            label: item,
+            value: item
+          }
+        })
+      })
+    },
+    // 获取结算地址
+    getSettleFullAddressList(keyword) {
+      getFullAddressList(keyword).then(response => {
+        this.settleFullAddressList = response.data.map(item => {
+          return {
+            label: item,
+            value: item
+          }
+        })
+      })
+    },
+    // 运费结算路线改变时触发
+    onSettlementRouteChange() {
+      console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
+      // 查询收货区域
+      getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.receiveRegion = res.data[0]
+          this.receiveRegionList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        } else if (res.code === 200) {
+          this.searchForm.receiveRegion = ''
+          this.receiveRegionList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+      // 查询发货省份
+      listReceiveRegion(this.searchForm.settlementRoute).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.deliveryProvince = res.data[0]
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        } else if (res.code === 200) {
+          this.searchForm.deliveryProvince = ''
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+     // 收货区域改变时触发
+    onReceiveRegionChange() {
+      console.log('this.searchForm.receiveRegion :>> ', this.searchForm.receiveRegion)
+      // 查询物流运费规则详细
+      getFullAddressList(this.searchForm.receiveRegion).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.settlementRoute = res.data[0]
+          this.settleFullAddressList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        } else if (res.code === 200) {
+          this.searchForm.settlementRoute = ''
+          this.settleFullAddressList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+      // 查询发货省份
+      listReceiveRegion(this.searchForm.receiveRegion).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.deliveryProvince = res.data[0]
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        } else if (res.code === 200) {
+          this.searchForm.deliveryProvince = ''
+          this.deliveryProvinceList = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
     // 获取品种全部数据
     remoteMethod1(query) {
       // 如果查询条件为空，清空选项
@@ -1008,7 +1064,9 @@ export default {
       const paramsOrder = {
         orderId: data.id, // id
         customerId: data.customerId, // 客户id
-        receiveRegion: data.receiveRegion// 收货区域
+        deliveryProvince: data.deliveryProvince, // 发货省份
+        receiveRegion: data.receiveRegion,// 收货区域
+        freightSettlementRoute: data.freightSettlementRoute, // 运费结算线路
       }
       const datas = await this.getOrderItems(paramsOrder)
       // const saleData = await this.getSalesOrder(data.id)
@@ -1042,24 +1100,18 @@ export default {
           lockQuantityOn: item.quantity, // 件数
           pieceWeightOn: item.weight, // 重量
           totalPrice: item.salesReferencePrice,
-          totalPriceChange: item.salesUnitPrice,
-          purchaseCostPrice: item.purchaseUnitPrice,
+          totalPriceChange: item.salesUnitPrice, 
           purchaseCostAmount: item.purchaseAmount,
           deptName: item.warehouseDeptName,
+
           steelMillName: item.steelMill
-        }
+        } 
         result.push(object)
       })
 
       this.addedItems = result
       if (this.addedItems.length === 0) return
-      const materialsDa = this.addedItems.map(item => item.inventoryMaterial)
-      const paramsRegion = {
-        materials: materialsDa, // 材质
-        customerId: this.headerInfo.customerId, // 客户id
-        receiveRegion: this.headerInfo.receiveRegion // 收货区域
-      }
-      this.getreceiveRegion(paramsRegion)
+      this.applySaleRulesToItems() 
     },
 
     initSearchForm(data) {
@@ -1088,11 +1140,6 @@ export default {
         freightSettlementRoute: data.freightSettlementRoute || '',
         fileContract: path
       }
-
-      // 设置级联选择器的值
-      this.$nextTick(() => {
-        this.areaData = codes
-      })
 
       // 初始化文件列表
       if (data.filePath) {
@@ -1194,7 +1241,8 @@ export default {
           })
         }
       }
-
+      this.searchForm.settlementRoute = data.freightSettlementRoute
+      this.searchForm.deliveryProvince = data.deliveryProvince
       // 收获区域
       if (data.receiveRegion) {
         const exists = this.areaPlace.some(item => item.value === data.receiveRegion)
@@ -1228,12 +1276,6 @@ export default {
         }
       }
 
-      // 运费地址 - 如果有的话，解析为级联选择器数据
-      // if (data.freightSettlementRoute) {
-      //   const codes = this.pathToCodes(data.freightSettlementRoute)
-
-      //   this.areaData = codes
-      // }
     },
     // 获取销售订单子表明细
     getOrderItems(params) {
@@ -1241,20 +1283,6 @@ export default {
       return listSalesOrderPrice(params).then(res => {
         if (res.code === 200) {
           return res.rows
-        }
-      })
-    },
-
-    // 通过材质和收货区域查询每日销售定价信息
-    getreceiveRegion(params) {
-      listReceiveMaterials(params).then(res => {
-        if (res.code === 200) {
-          // this.saleDatas = [...this.saleDatas, ...res.data]
-
-          const merged = [...this.saleDatas, ...res.data]
-          const idMap = new Map()
-          merged.forEach(item => idMap.set(item.id, item))
-          this.saleDatas = Array.from(idMap.values())
         }
       })
     },
@@ -1338,16 +1366,48 @@ export default {
     getTotalAmount(row) {
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.totalPriceChange) || 0
-      const total = Number((w * p).toFixed(2))
+      const total = Number((w * p).toFixed(3))
       // 关键：真正写回字段
       row.amount = total
       return total
     },
-    // 实时计算采购总价
+    // 实时计算库存总价
     getTotalSaleAmount(row) {
       const w = Number(row.pieceWeightOn) || 0
+      const p = Number(row.purchaseUnitPrice) || 0
+      return (w * p).toFixed(3) // 保留两位小数
+    },
+    // 实时计算采购总价
+    getTotalCostAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.purchaseCostPrice) || 0
-      return (w * p).toFixed(2) // 保留两位小数
+      return (w * p).toFixed(3) // 保留两位小数
+    },
+    // 实时计算物流总金额
+    getFreightTotalAmount(row) {
+      const w = Number(row.pieceWeightOn) || 0
+      const p = Number(row.freightPrice) || 0
+      return (w * p).toFixed(3) // 保留两位小数
+    },
+    // 实时计算销售参考利润单价
+    getXsckj(row) {
+      const w = Number(row.pieceWeightOn) || 0 // 重量
+      const p = Number(row.totalPriceChange) || 0 // 销售单价
+      const unit = Number(row.purchaseUnitPrice) || 0 // 库存成本单价
+      const pu = Number(row.purchaseCostPrice) || 0 // 采购成本单价
+      const freightPrice = Number(row.freightPrice) || 0 // 物流结算运价单价
+      const xsckj = p - pu - freightPrice || 0 // 销售参考利润单价
+      row.xsckj = xsckj.toFixed(3) // 销售参考利润单价
+
+      row.costTotalAmount = (w * unit).toFixed(3) // 写回字段
+      row.amount = Number((w * p).toFixed(3))
+      row.purchaseCostAmount = Number((w * pu).toFixed(3))
+      row.freightTotalAmount = Number((w * freightPrice).toFixed(3)) // 写回字段
+      row.xscklr = Number((w * xsckj).toFixed(3)) // 销售参考利润
+      
+      // 毛利=	销售总价-库存成本总价-运费总金额-销售参考利润
+      row.ml = Number((row.amount - row.costTotalAmount - row.freightTotalAmount).toFixed(3))
+      return xsckj
     },
     // 是否超过 10 位整数
     isOverMax(row) {
@@ -1380,17 +1440,7 @@ export default {
 
       return true
     },
-    // 获取收获区域
-    getRegion() {
-      listReceiveRegion().then(response => {
-        this.areaPlace = response.data.map(item => {
-          return {
-            label: item,
-            value: item
-          }
-        })
-      })
-    },
+
     // 添加删除方法
     handleDelete(row) {
       this.$confirm('确定要删除该项吗？', '提示', {
@@ -1469,6 +1519,7 @@ export default {
           customerId: this.searchForm.customerId, // 客户ID
           orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
           orderDate: this.searchForm.invoiceDate, // 开单日期
+          deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
           receiveRegion: this.searchForm.receiveRegion, // 收货区域
           freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
           shippingAddress: this.searchForm.receiveAddress, // 收货地址
@@ -1544,17 +1595,6 @@ export default {
       listProductMaterial().then(res => {
         if (res.code === 200) {
           this.materialList = res.rows.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
-    },
-    // 获取产品品种
-    getlistProductType() {
-      listProductType().then(res => {
-        if (res.code === 200) {
-          this.productTypeList = res.data.map(item => ({
             label: item,
             value: item
           }))
@@ -1753,12 +1793,14 @@ export default {
           'material': row.material, // 材质
           'specification': row.specification, // 规格
           'receiveRegion': this.searchForm.receiveRegion, // 收货区域
-          'steelMillId': row.steelMillId // 钢厂id
+          'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
+          'steelMillId': row.steelMillId, // 钢厂id
+          'warehouseId': row.warehouseId, // 仓库id
+          'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
         }
 
         try {
           const salesData = await this.getProductSales(params)
-
           // 检查是否获取到有效的销售价格数据
           if (salesData && salesData.totalPrice) {
             const newRow = JSON.parse(JSON.stringify(row))
@@ -1766,9 +1808,9 @@ export default {
             newRow.contractMaterial = newRow.material // 合同材质
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
+            newRow.purchaseUnitPrice = row.unitPriceAfter // 库存成本单价
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
-
             toAdd.push(newRow)
           } else {
             // 没有获取到有效数据，记录为失败项
@@ -1793,22 +1835,7 @@ export default {
       // 追加满足条件的项到"已加入订单"表格
       if (toAdd.length > 0) {
         this.addedItems = [...toAdd, ...this.addedItems]
-
-        const materialsDatas = [...new Set(toAdd.map(item => item.material))]
-        // 2. 过滤掉本地已存在的材质
-        const needFetch = materialsDatas.filter(
-          m => !this.saleDatas.some(item => item.material === m)
-        )
-
-        // 3. 全是旧材质，直接跳过
-        if (!needFetch.length) return
-
-        const params = {
-          materials: materialsDatas, // 材质
-          customerId: this.searchForm.customerId, // 客户id
-          receiveRegion: this.searchForm.receiveRegion // 收货区域
-        }
-        this.getreceiveRegion(params)
+        this.applySaleRulesToItems()
       }
 
       // 清空选中
@@ -1826,7 +1853,33 @@ export default {
         // this.showFailedItemsDetails(failedItems)
       }
     },
-
+    applySaleRulesToItems() {
+      this.saleDatas = []
+      const ruleMap = new Map()
+      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
+      this.addedItems.map(item => {
+        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
+        var rule = ruleMap.get(key)
+        if (!rule) {
+          rule = {
+            referenceRegionMill: '',
+            dailyFourEPrice: 0,
+            material: '',
+            salesMarkupAmount: 0,
+            salesShippingFee: 0
+          }
+        }
+        rule.referenceRegionMill = item.referenceRegionMill
+        rule.dailyFourEPrice = item.dailyFourEPrice
+        rule.material = item.material
+        rule.salesMarkupAmount = item.salesMarkup
+        rule.salesShippingFee = item.salesShippingFee
+        ruleMap.set(key, rule)
+      })
+      ruleMap.forEach((rule, key) => {
+        this.saleDatas.push(rule)
+      })
+    },
     // 显示不满足条件的项详情
     showFailedItemsDetails(failedItems) {
       const details = failedItems.map((item, index) =>
@@ -1856,6 +1909,7 @@ export default {
             'priceGap': res.data.priceGap,
             'salesShippingFee': res.data.salesShippingFee,
             'referenceRegionMill': res.data.referenceRegionMill,
+            'freightPrice': res.data.freightPrice,
             'purchaseCostPrice': res.data.purchaseCostPrice
           }
           return datas
@@ -2033,7 +2087,7 @@ export default {
     // 根据客户、本方公司、 查询未绑定销售订单的 框架合同
     loadFrameContract(params) {
       listFrameContract(params).then(res => {
-      // listFrameContract().then(res => {
+        // listFrameContract().then(res => {
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
             label: item.contractNo,
@@ -2123,6 +2177,7 @@ export default {
         customerId: this.searchForm.customerId, // 客户ID
         orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
         orderDate: this.searchForm.invoiceDate, // 开单日期
+        deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
         receiveRegion: this.searchForm.receiveRegion, // 收货区域
         freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
         shippingAddress: this.searchForm.receiveAddress, // 收货地址
@@ -2330,13 +2385,15 @@ export default {
   /* color: #f56c6c; */
   font-weight: bold;
 }
+
 /* 提示文字 */
 .over-tip {
   font-size: 14px;
   color: #f56c6c;
   margin-top: 2px;
 }
-.m-flex{
-  flex:1;
+
+.m-flex {
+  flex: 1;
 }
 </style>

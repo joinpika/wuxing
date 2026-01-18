@@ -311,7 +311,7 @@
             <el-table-column prop="freightTotalAmount" label="运价总金额" width="120" align="center" />
             <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
             <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
-            <el-table-column prop="ml" label="毛利" align="center" />
+            <el-table-column prop="ml" label="毛利" align="center" width="200" />
             <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
             <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
             <el-table-column prop="priceGap" label="极差" align="center" />
@@ -485,10 +485,11 @@
             <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
-            <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
+             <el-table-column prop="unitPriceAfter" label="库存成本（单价）" align="center" width="200" />
+            <el-table-column prop="costUnitPrice" label="采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
-            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" />
+            <el-table-column prop="costTotalAmount" label="总成本" align="center" width="200" />
             <!-- <el-table-column prop="createByName" label="创建人" align="center" width="120" /> -->
             <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
             <el-table-column prop="createTime" label="创建时间" align="center" width="190" fixed="right" />
@@ -667,8 +668,7 @@ import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js'
-import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
+import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js' 
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -919,18 +919,18 @@ export default {
       const w = Number(row.pieceWeightOn) || 0 // 重量
       const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
       const p = Number(row.totalPriceChange) || 0 // 销售单价
-      const pu = Number(row.purchaseUnit) || 0 // 采购成本单价
+      const pu = Number(row.purchaseCostPrice) || 0 // 采购成本单价
       const freightPrice = Number(row.freightPrice) || 0 // 物流结算运价单价
       const xsckj = p - pu - freightPrice || 0 // 销售参考利润单价
-      row.xsckj = xsckj.toFixed(2) // 销售参考利润单价
+      row.xsckj = xsckj.toFixed(3) // 销售参考利润单价
 
-      row.costTotalAmount = (w * unit).toFixed(2) // 写回字段
-      row.amount = Number((w * p).toFixed(2))
-      row.purchaseCostAmount = Number((w * pu).toFixed(2))
-      row.freightTotalAmount = Number((w * freightPrice).toFixed(2)) // 写回字段
-      row.xscklr = Number((w * xsckj).toFixed(2)) // 销售参考利润
+      row.costTotalAmount = (w * unit).toFixed(3) // 写回字段
+      row.amount = Number((w * p).toFixed(3))
+      row.purchaseCostAmount = Number((w * pu).toFixed(3))
+      row.freightTotalAmount = Number((w * freightPrice).toFixed(3)) // 写回字段
+      row.xscklr = Number((w * xsckj).toFixed(3)) // 销售参考利润
       // 毛利=	销售总价-库存成本总价-运费总金额-销售参考利润
-      row.ml = Number((row.amount - row.costTotalAmount - row.freightTotalAmount).toFixed(2))
+      row.ml = Number((row.amount - row.costTotalAmount - row.freightTotalAmount).toFixed(3))
     },
     onChange($event) {
       console.log($event, '======')
@@ -1117,12 +1117,6 @@ export default {
       } else {
         callback()
       }
-    },
-    // 通过材质和收货区域查询每日销售定价信息
-    getreceiveRegion(params) {
-      listReceiveMaterials(params).then(res => {
-        this.saleDatas = [...this.saleDatas, ...res.data]
-      })
     },
 
     // 根据件数 * 件重 自动算出总重量
@@ -1379,6 +1373,7 @@ export default {
           customerId: this.searchForm.customerId, // 客户ID
           orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
           orderDate: this.searchForm.invoiceDate, // 开单日期
+          deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
           receiveRegion: this.searchForm.receiveRegion, // 收货区域
           freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
           shippingAddress: this.searchForm.receiveAddress, // 收货地址

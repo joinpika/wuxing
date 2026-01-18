@@ -873,9 +873,12 @@ export default {
       }
       console.log(this.searchForm, '=======this.searchForm')
       const params = {
-        ...this.searchForm,
-        beginTime: this.searchForm.orderDateList.length > 0 ? this.searchForm.orderDateList[0] : null,
-        endTime: this.searchForm.orderDateList.length > 0 ? this.searchForm.orderDateList[1] : null
+        ...this.searchForm
+      }
+      const dateList = this.searchForm && this.searchForm.orderDateList
+      if (Array.isArray(dateList) && dateList.length > 0) {
+        params.beginTime = dateList[0]
+        params.endTime = dateList[1]
       }
       // 这里可以添加搜索逻辑
       listSalesOrder(params).then(res => {
@@ -913,10 +916,11 @@ export default {
         default: // 全部
           break
       }
+      const dateList = this.searchForm && this.searchForm.orderDateList
       const params = {
         ...this.searchForm,
-        beginTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[0] : null,
-        endTime: this.searchForm.orderDate.length > 0 ? this.searchForm.orderDate[1] : null
+        beginTime: Array.isArray(dateList) && dateList.length > 0 ? dateList[0] : null,
+        endTime: Array.isArray(dateList) && dateList.length > 0 ? dateList[1] : null
       }
 
       // 这里可以添加搜索逻辑
@@ -924,7 +928,7 @@ export default {
         if (res.code === 200) {
           //  res里包含的各项统计数据
           const data = res.data
-          const fix = v => Number((v || 0).toFixed(2))
+          const fix = v => Number((v || 0).toFixed(3))
           this.feeGroup = [
             { name: '重量合计（吨）', num: fix(data.totalWeight) },
             { name: '订单金额合计（元）', num: fix(data.totalAmount) },
