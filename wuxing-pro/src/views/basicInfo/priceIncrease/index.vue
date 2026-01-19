@@ -48,7 +48,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <!-- <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" fixed/> -->
         <el-table-column prop="customerName" label="客户" align="center" width="180" fixed />
         <el-table-column prop="material" label="材质" align="center" width="150" :show-overflow-tooltip="true" fixed />

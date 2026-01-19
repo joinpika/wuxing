@@ -63,7 +63,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="companyName" label="公司名称" width="160" align="center" />
         <el-table-column prop="projectCode" label="项目编号" width="160" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="220" align="center" :show-overflow-tooltip="true" />

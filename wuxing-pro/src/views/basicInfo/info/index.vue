@@ -1,15 +1,8 @@
 <template>
   <div class="container">
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
@@ -20,31 +13,17 @@
         <el-form-item label="材质：">
           <!-- <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" @keyup.enter.native="getList" /> -->
           <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
-            <el-option
-              v-for="dict in dict.type.bus_product_material"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="规格：">
-          <el-input
-            v-model="searchForm.specification"
-            placeholder="请输入"
-            class="form-input"
-            @keyup.enter.native="getList"
-          />
+          <el-input v-model="searchForm.specification" placeholder="请输入" class="form-input"
+            @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select
-            v-model="searchForm.steelMillId"
-            filterable
-            clearable
-            placeholder="请选择"
-            class="form-input"
-            @keyup.enter.native="getList"
-          >
+          <el-select v-model="searchForm.steelMillId" filterable clearable placeholder="请选择" class="form-input"
+            @keyup.enter.native="getList">
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -58,27 +37,11 @@
     <!-- 操作按钮区域 -->
     <div class="form-function btn-group">
       <el-button type="primary" class="form-btn" mini plain icon="el-icon-plus" @click="handleAdd">新增</el-button>
-      <el-button
-        class="form-btn"
-        type="primary"
-        mini
-        plain
-        style="margin-right: 18px;"
-        icon="el-icon-download"
-        @click="handleExport"
-      >导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-button class="form-btn" type="primary" mini plain style="margin-right: 18px;" icon="el-icon-download"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button class="form-btn" mini plain type="primary" icon="el-icon-upload">导入</el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
@@ -86,37 +49,33 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="productCode" label="产品编码" align="center" :show-overflow-tooltip="true" />
-        <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
-        <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
-            {{ getSteelMillLabel(scope.row.steelMillId) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="material" label="材质" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="specification" label="规格" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="length" label="米数" align="center" />
-        <el-table-column prop="pieceWeight" label="件重(吨/件)" align="center" width="100" />
-        <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
-          <template slot-scope="scope">
-            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
+        <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+          <el-table-column prop="productCode" label="产品编码" align="center" width="150" :show-overflow-tooltip="true" />
+          <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
+          <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
+            <template slot-scope="scope">
+              {{ getSteelMillLabel(scope.row.steelMillId) }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="material" label="材质" align="center" width="150" :show-overflow-tooltip="true" />
+          <el-table-column prop="specification" label="规格" align="center" width="150" :show-overflow-tooltip="true" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column prop="pieceWeight" label="件重(吨/件)" align="center" width="100" />
+          <el-table-column prop="createByName" label="创建人" align="center" />
+          <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
+          <el-table-column label="操作" width="200" fixed="right" align="center">
+            <template slot-scope="scope">
+              <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+              <el-button size="small" type="text" style="color: #f56c6c;"
+                @click="handleDelete(scope.row)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="text-right mt-10">
+          <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+            :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum"
+            @size-change="handleSizeChange" @current-change="handleCurrentChange" />
+        </div>
     </div>
 
     <!-- 编辑/新增对话框 -->
@@ -136,12 +95,8 @@
           <el-col :span="12">
             <el-form-item label="材质：" prop="material">
               <el-select v-model="formData.material" placeholder="请选择" filterable clearable class="form-input">
-                <el-option
-                  v-for="dict in dict.type.bus_product_material"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
+                <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+                  :value="dict.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -162,12 +117,8 @@
           <el-col :span="12">
             <el-form-item label="钢厂：" prop="steelMillId">
               <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择钢厂" class="form-input">
-                <el-option
-                  v-for="item in steelMillOptions"
-                  :key="item.id"
-                  :label="item.supplierName"
-                  :value="item.id"
-                />
+                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName"
+                  :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -185,15 +136,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'导入结果_' + new Date().getTime() + '.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'导入结果_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -333,13 +277,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -348,7 +292,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -390,13 +334,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {

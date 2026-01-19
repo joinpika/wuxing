@@ -50,7 +50,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="logisticsCompany" label="物流公司" align="center" />
         <!-- <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
@@ -71,7 +71,7 @@
         <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
         <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true"/>
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
         <el-table-column label="操作" width="250" fixed="right" align="center">
           <template slot-scope="scope">

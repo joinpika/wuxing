@@ -57,7 +57,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="200" />
         <el-table-column prop="warehouseName" label="仓库" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="warehouseAddress" label="仓库地址" align="center" width="180" :show-overflow-tooltip="true" />

@@ -49,7 +49,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="customerName" label="客户名称" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
@@ -58,7 +58,7 @@
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
         <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
-        <el-table-column prop="financingLimit" label="垫资额度，单位：万" align="center" width="120" />
+        <el-table-column prop="financingLimit" label="垫资额度，单位：万" align="center" width="180" />
         <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>

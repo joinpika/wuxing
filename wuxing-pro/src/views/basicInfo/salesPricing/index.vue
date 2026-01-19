@@ -46,7 +46,7 @@
     <div class="form-table">
       <el-table ref="ownTable" :data="productData" style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleSelectionChange"
-        @row-click="handleRowClick">
+        @row-click="handleRowClick" max-height="600">
         <el-table-column type="selection" align="center" width="80" fixed />
         <el-table-column prop="material" label="材质" align="center" width="120" fixed />
         <el-table-column prop="receiveRegion" label="发货省份" align="center" width="120" :show-overflow-tooltip="true"
