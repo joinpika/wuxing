@@ -166,7 +166,7 @@
               size="small"
               :loading="updateAllFlag"
               type="text"
-              @click="handleSubmit()"
+              @click="handleSubmit"
             >保存</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
@@ -230,7 +230,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="材质" prop="material">
-              <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" filterable clearable>
+              <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" @keyup.enter.native="submitAddForm" filterable clearable>
                 <el-option
                   v-for="dict in dict.type.bus_product_material"
                   :key="dict.value"
@@ -242,7 +242,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="发货省份" prop="receiveRegion">
-              <el-select v-model="addFormData.receiveRegion" placeholder="请选择发货省份" style="width: 100%" filterable clearable>
+              <el-select v-model="addFormData.receiveRegion" placeholder="请选择发货省份" style="width: 100%" @keyup.enter.native="submitAddForm" filterable clearable>
                 <el-option
                   v-for="dict in dict.type.bus_ship_province"
                   :key="dict.value"
@@ -262,6 +262,7 @@
                 style="width: 100%"
                 filterable
                 clearable
+                @keyup.enter.native="submitAddForm"
               >
                 <el-option
                   v-for="item in specificationOptions"
@@ -281,6 +282,7 @@
                 clearable
                 style="width: 100%"
                 @change="onReferenceRegionMillChange"
+                @keyup.enter.native="submitAddForm"
               >
                 <el-option
                   v-for="dict in dict.type.bus_reference_region_mill"
@@ -295,7 +297,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="当日参考价" prop="dailyReferencePrice">
-              <el-input v-model.number="addFormData.dailyReferencePrice" type="number" placeholder="请输入采购参考价" />
+              <el-input v-model.number="addFormData.dailyReferencePrice" type="number" @keyup.enter.native="submitAddForm" placeholder="请输入采购参考价" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

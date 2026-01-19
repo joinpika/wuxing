@@ -18,7 +18,7 @@
             @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select v-model="searchForm.warehouseId" filterable clearable placeholder="请选择" class="dialog-width">
+          <el-select v-model="searchForm.warehouseId" filterable clearable placeholder="请选择" class="form-input">
             <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -158,8 +158,6 @@ import { listCustomerAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
 import { listSalesPricing } from '@/api/bus/salesPricing'
 import { listWarehouse } from '@/api/bus/warehouse.js'
-
-import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import VueJsonExcel from 'vue-json-excel'
 
 export default {
