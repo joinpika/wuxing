@@ -15,8 +15,12 @@
         </el-form-item> -->
         <el-form-item label="材质：">
           <el-select v-model="searchForm.material" placeholder="请选择" class="form-input" filterable clearable>
-            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
-              :value="dict.value" />
+            <el-option
+              v-for="dict in dict.type.bus_product_material"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="规格" prop="specification" filterable clearable>
@@ -33,12 +37,27 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="success" icon="el-icon-plus" plain mini style="margin-left: -1px;"
-        @click="handleAddRule">新增</el-button>
+      <el-button
+        type="success"
+        icon="el-icon-plus"
+        plain
+        mini
+        style="margin-left: -1px;"
+        @click="handleAddRule"
+      >新增</el-button>
       <el-button type="primary" icon="el-icon-download" mini plain class="form-btn" @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
@@ -60,10 +79,20 @@
         <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
-            <el-select v-else v-model="scope.row.referenceRegionMill" @change="handleChange(scope.row)"
-              placeholder="请选择" filterable clearable>
-              <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
-                :value="dict.value" />
+            <el-select
+              v-else
+              v-model="scope.row.referenceRegionMill"
+              placeholder="请选择"
+              filterable
+              clearable
+              @change="handleChange(scope.row)"
+            >
+              <el-option
+                v-for="dict in dict.type.bus_reference_region_mill"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
             </el-select>
           </template>
         </el-table-column>
@@ -77,63 +106,67 @@
         <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.purchaseMarkupAmount }}</span>
-            <el-input v-else v-model="scope.row.purchaseMarkupAmount" @input="handleChange(scope.row)"
-              placeholder="请输入" />
+            <el-input
+              v-else
+              v-model="scope.row.purchaseMarkupAmount"
+              placeholder="请输入"
+              @input="handleChange(scope.row)"
+            />
           </template>
         </el-table-column>
         <el-table-column prop="discountRate" label="下浮" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.discountRate }}</span>
-            <el-input v-else v-model="scope.row.discountRate" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
 
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
-            <el-input v-else v-model="scope.row.priceGap" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="shippingSubsidy" label="运补" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.shippingSubsidy }}</span>
-            <el-input v-else v-model="scope.row.shippingSubsidy" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.shippingSubsidy" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="tenDaySubsidy" label="旬补差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.tenDaySubsidy }}</span>
-            <el-input v-else v-model="scope.row.tenDaySubsidy" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.tenDaySubsidy" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="monthlyRebate" label="月返" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.monthlyRebate }}</span>
-            <el-input v-else v-model="scope.row.monthlyRebate" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.monthlyRebate" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="quarterlyRebate" label="季度返" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.quarterlyRebate }}</span>
-            <el-input v-else v-model="scope.row.quarterlyRebate" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.quarterlyRebate" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="yearlyRebate" label="年返" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.yearlyRebate }}</span>
-            <el-input v-else v-model="scope.row.yearlyRebate" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.yearlyRebate" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="otherAllowance1" label="其他" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.otherAllowance1 }}</span>
-            <el-input v-else v-model="scope.row.otherAllowance1" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="otherAllowance2" label="其他1" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.otherAllowance2 }}</span>
-            <el-input v-else v-model="scope.row.otherAllowance2" @input="handleChange(scope.row)" placeholder="请输入" />
+            <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
 
@@ -141,8 +174,13 @@
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button v-if="isEdit" :loading="updateAllFlag" size="small" type="text"
-              @click="handleSubmit">保存</el-button>
+            <el-button
+              v-if="isEdit"
+              :loading="updateAllFlag"
+              size="small"
+              type="text"
+              @click="handleSubmit"
+            >保存</el-button>
             <el-button v-if="isEdit" size="small" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button v-if="!isEdit" size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
@@ -150,9 +188,17 @@
         </el-table-column>
       </el-table>
       <div class="pagination-wrapper">
-        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total" :page-size="pageSize"
-          :current-page="currentPage" :page-sizes="[10, 20, 30, 50, 100]" style="margin-top: 20px; text-align: right;"
-          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
+        <el-pagination
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size="pageSize"
+          :current-page="currentPage"
+          :page-sizes="[10, 20, 30, 50, 100]"
+          style="margin-top: 20px; text-align: right;"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -195,8 +241,12 @@
           <el-col :span="12">
             <el-form-item label="材质" prop="material">
               <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" filterable clearable>
-                <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
-                  :value="dict.value" />
+                <el-option
+                  v-for="dict in dict.type.bus_product_material"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -204,19 +254,38 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="规格" prop="specification">
-              <el-select v-model="addFormData.specification" placeholder="请选择规格" style="width: 100%" filterable
-                clearable>
-                <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label"
-                  :value="item.value" />
+              <el-select
+                v-model="addFormData.specification"
+                placeholder="请选择规格"
+                style="width: 100%"
+                filterable
+                clearable
+              >
+                <el-option
+                  v-for="item in specificationOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="区域+钢厂" prop="referenceRegionMill">
-              <el-select v-model="addFormData.referenceRegionMill" placeholder="请选择" filterable clearable
-                style="width: 100%" @change="onReferenceRegionMillChange">
-                <el-option v-for="dict in dict.type.bus_reference_region_mill" :key="dict.value" :label="dict.label"
-                  :value="dict.value" />
+              <el-select
+                v-model="addFormData.referenceRegionMill"
+                placeholder="请选择"
+                filterable
+                clearable
+                style="width: 100%"
+                @change="onReferenceRegionMillChange"
+              >
+                <el-option
+                  v-for="dict in dict.type.bus_reference_region_mill"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -236,14 +305,22 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="采购加价" prop="purchaseMarkupAmount">
-              <el-input v-model.number="addFormData.purchaseMarkupAmount" type="number" placeholder="请输入采购加价"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.purchaseMarkupAmount"
+                type="number"
+                placeholder="请输入采购加价"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="下浮" prop="discountRate">
-              <el-input v-model.number="addFormData.discountRate" type="number" placeholder="请输入下浮"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.discountRate"
+                type="number"
+                placeholder="请输入下浮"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -255,50 +332,78 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="运补" prop="shippingSubsidy">
-              <el-input v-model.number="addFormData.shippingSubsidy" type="number" placeholder="请输入运补"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.shippingSubsidy"
+                type="number"
+                placeholder="请输入运补"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="旬补差" prop="tenDaySubsidy">
-              <el-input v-model.number="addFormData.tenDaySubsidy" type="number" placeholder="请输入旬补差"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.tenDaySubsidy"
+                type="number"
+                placeholder="请输入旬补差"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="月返" prop="monthlyRebate">
-              <el-input v-model.number="addFormData.monthlyRebate" type="number" placeholder="请输入月返"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.monthlyRebate"
+                type="number"
+                placeholder="请输入月返"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="季度返" prop="quarterlyRebate">
-              <el-input v-model.number="addFormData.quarterlyRebate" type="number" placeholder="请输入季度返"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.quarterlyRebate"
+                type="number"
+                placeholder="请输入季度返"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="年返" prop="yearlyRebate">
-              <el-input v-model.number="addFormData.yearlyRebate" type="number" placeholder="请输入年返"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.yearlyRebate"
+                type="number"
+                placeholder="请输入年返"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="其他" prop="otherAllowance1">
-              <el-input v-model.number="addFormData.otherAllowance1" type="number" placeholder="请输入其他"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.otherAllowance1"
+                type="number"
+                placeholder="请输入其他"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="其他1" prop="otherAllowance2">
-              <el-input v-model.number="addFormData.otherAllowance2" type="number" placeholder="请输入其他1"
-                @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.otherAllowance2"
+                type="number"
+                placeholder="请输入其他1"
+                @input="countTotal"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -310,8 +415,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -493,13 +605,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -508,7 +620,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -547,13 +659,13 @@ export default {
               } else {
                 this.$message.success('导入数据成功！')
               }
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {

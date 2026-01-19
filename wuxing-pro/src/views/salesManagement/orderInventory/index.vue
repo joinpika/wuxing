@@ -155,14 +155,14 @@
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <!-- <el-form-item label="合同号：" prop="contractNo">
+        <el-form-item label="合同号：" prop="contractNo">
           <el-input
             v-model="searchForm.contractNo"
             :rows="2"
             placeholder="请输入"
             class="form-input"
           />
-        </el-form-item> -->
+        </el-form-item>
         <el-form-item label="是否需要开票：" prop="isInvoice">
           <el-radio-group v-model="searchForm.isInvoice">
             <el-radio label="1">是</el-radio>
@@ -485,7 +485,7 @@
             <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
-             <el-table-column prop="unitPriceAfter" label="库存成本（单价）" align="center" width="200" />
+            <el-table-column prop="unitPriceAfter" label="库存成本（单价）" align="center" width="200" />
             <el-table-column prop="costUnitPrice" label="采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
@@ -668,7 +668,7 @@ import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
-import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js' 
+import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -1382,6 +1382,7 @@ export default {
           isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
           contractId: this.searchForm.contractId || null, // 合同ID（可选）
           contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
+          // contractNo: this.searchForm.contractNo || null, // 合同编号
           needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
           guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
           guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名

@@ -185,13 +185,12 @@
             <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleToBuy(scope.row)">转采购</el-button>
             <el-button
               v-if="scope.row.orderStatus == 2 &&
-                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
+                (Number(scope.row.deliveryWeight) || 0) <= (Number(scope.row.totalOrderWeight) || 0)"
               type="text"
               @click="sendGo(scope.row)"
             >发货</el-button>
             <el-button
-              v-if="scope.row.orderStatus == 2 &&
-                (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
+              v-if="scope.row.orderStatus == 2 "
               type="text"
               @click="settleGo(scope.row)"
             >结算</el-button>
