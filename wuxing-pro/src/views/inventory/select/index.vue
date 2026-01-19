@@ -59,9 +59,14 @@
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item label="产品名称：" prop="productType">
-                <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input" filterable clearable>
-                  <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
+              <el-form-item label="材质：" prop="material">
+                <el-select v-model="queryParams.material" placeholder="请选择" class="form-input" filterable clearable>
+                  <el-option
+                    v-for="dict in dict.type.bus_product_material"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
                 </el-select>
               </el-form-item>
               <el-form-item label=" ">
@@ -207,15 +212,20 @@
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item label="产品名称：" prop="productType">
+              <el-form-item label="材质：" prop="material">
                 <el-select
-                  v-model="queryParamsSteel.productType"
+                  v-model="queryParamsSteel.material"
                   placeholder="请选择"
                   class="form-input"
                   filterable
                   clearable
                 >
-                  <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
+                  <el-option
+                    v-for="dict in dict.type.bus_product_material"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
                 </el-select>
               </el-form-item>
               <el-form-item label=" ">
@@ -527,6 +537,7 @@ import { listStockStatistics, listStock, getStockExport, updateStock, addStock }
 import { listProductType, listProductMaterial, listProductSpec, listProductLength, queryProductUnique } from '@/api/bus/product.js'
 
 export default {
+  dicts: ['bus_product_material'],
   components: {
     VueJsonExcel
   },
@@ -542,8 +553,7 @@ export default {
       },
       isEdit: false,
       specificationOptions: [],
-      companyOptions: [],
-      optionsProduct: [],
+      companyOptions: [], 
       queryParams: {
         deptId: null,
         steelMillId: null,
@@ -718,8 +728,7 @@ export default {
     this.getListSteelMill()
     this.getWarehouse(1)
 
-    this.getCompanyList()
-    this.getProductList()
+    this.getCompanyList() 
     this.getList()
     this.getSteelList()
     this.getSpecification()
@@ -764,7 +773,7 @@ export default {
         this.$message.error('查询产品失败')
       })
     },
-    // 钢厂改变时查询仓库
+    // 钢厂改变时查询对应材质等
     onSteelMillChange() {
       const { steelMillId } = this.add.form || {}
       if (!steelMillId) {
@@ -1005,18 +1014,7 @@ export default {
           }))
         }
       })
-    },
-    // 获取产品品种
-    getProductList() {
-      listProductType().then(res => {
-        if (res.code === 200) {
-          this.optionsProduct = res.rows.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
-    },
+    }, 
     // 获取统计数据
     getpanelList() {
       console.log('暂未实现 :>> ', '暂未实现')

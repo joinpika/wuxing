@@ -126,7 +126,7 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="收货区域：" prop="settlementRoute">
-          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input-plus">
+          <el-select v-model="formData.settlementRoute" placeholder="请选择" clearable filterable class="form-input-plus">
            <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
                 :value="dict.value" />
           </el-select>
