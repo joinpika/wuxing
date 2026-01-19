@@ -48,9 +48,9 @@
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="steelMill" label="钢厂" align="center" width="150" />
           <el-table-column prop="warehouse" label="仓库" width="180" align="center" />
-          <el-table-column prop="pickupQuantity" label="提单件数" width="100" align="center" />
-          <el-table-column prop="pickupWeight" label="提单件重" width="100" align="center" />
-          <el-table-column prop="unit" label="提货重量" width="120" fixed="right" align="center" />
+          <el-table-column prop="pickupQuantity" label="提单件数" align="center" />
+          <el-table-column prop="unit" label="提货重量" width="120" align="center" />
+          <el-table-column prop="pickupWeight" label="提单件重" align="center" fixed="right" />
         </el-table>
       </div>
     </div>
