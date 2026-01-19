@@ -20,7 +20,7 @@
           />
         </el-form-item>
         <el-form-item label="本方单位：">
-          <el-select v-model="searchForm.ourCompany" placeholder="请选择" class="form-input" clearable filterable>
+          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>

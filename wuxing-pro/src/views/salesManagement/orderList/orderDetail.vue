@@ -369,11 +369,23 @@
             <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
             <el-table-column prop="amount" align="center" label="总价/元" width="150" />
-            <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="150" />
-            <el-table-column prop="purchaseAmount" align="center" label="采购成本总价" width="150" />
-            <el-table-column prop="logisticsUnitPrice" align="center" label="物流结算运价" width="150" />
-            <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" />
-            <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" />
+            <el-table-column prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" width="150" />
+            <el-table-column prop="purchaseAmount" align="center" label="采购成本总价" width="150" >
+              <template slot-scope="scope">
+                {{ getPurchaseTotalAmount(scope.row) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="freightPrice" align="center" label="物流结算运价(参考)" width="150" />
+            <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" >
+              <template slot-scope="scope">
+                {{ getFreightTotalAmount(scope.row) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" >
+              <template slot-scope="scope">
+                {{ getSalesRefProfitUnit(scope.row) }}
+              </template>
+            </el-table-column>
             <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
             <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
             <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
@@ -987,6 +999,28 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    getPurchaseTotalAmount(row) {
+      const w = Number(row.weight) || 0
+      const p = Number(row.purchaseCostPrice) || 0
+      return (w * p).toFixed(3) // 保留两位小数
+    },
+    getFreightTotalAmount(row) {
+      const w = Number(row.weight) || 0
+      const p = Number(row.freightPrice) || 0
+      return (w * p).toFixed(3) // 保留两位小数
+    },
+    getSalesRefProfitUnit(row) {
+      const w = Number(row.weight) || 0 // 重量
+      const p = Number(row.salesUnitPrice) || 0 // 销售单价
+      const pu = Number(row.purchaseCostPrice) || 0 // 采购成本单价
+      const freightPrice = Number(row.freightPrice) || 0 // 物流结算运价单价
+      const xsckj = Number((p - pu - freightPrice).toFixed(3)) || 0 // 销售参考利润单价
+      row.xsckj = xsckj.toFixed(3) // 销售参考利润单价
+ 
+      row.salesRefProfit = Number((w * xsckj).toFixed(3)) // 销售参考利润
+       
+      return xsckj
+    },
     handleRowClick(row, column, event) {
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.ownTable.toggleRowSelection(row)
@@ -1705,6 +1739,7 @@ export default {
         result.push(object)
       })
       this.tableData = result
+      console.info(this.tableData, 'tableData')
       this.getreceiveRegion()
     },
     handleClick(tab, event) {

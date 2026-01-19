@@ -351,7 +351,7 @@ export default {
     },
     // 查询仓库信息
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouse({"warehouseType":1,categoryType:1}).then(res => {
         if (res.code === 200) {
           this.warehouseList = res.rows
         }
