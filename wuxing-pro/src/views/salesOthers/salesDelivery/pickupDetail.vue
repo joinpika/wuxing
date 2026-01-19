@@ -49,8 +49,8 @@
           <el-table-column prop="steelMill" label="钢厂" align="center" width="150" />
           <el-table-column prop="warehouse" label="仓库" width="180" align="center" />
           <el-table-column prop="pickupQuantity" label="提单件数" align="center" />
-          <el-table-column prop="unit" label="提货重量" width="120" align="center" />
-          <el-table-column prop="pickupWeight" label="提单件重" align="center" fixed="right" />
+          <el-table-column prop="pickupWeight" label="提货重量" width="120" align="center" />
+          <el-table-column prop="unit" label="提单件重" align="center" fixed="right" />
         </el-table>
       </div>
     </div>
@@ -86,7 +86,7 @@ export default {
         column.property === 'steelMill' ||
         column.property === 'contractMaterial' ||
         column.property === 'inventoryMaterial' ||
-          column.property === 'pickupWeight') {
+          column.property === 'unit') {
           sums[index] = ''
           return
         }
@@ -94,7 +94,7 @@ export default {
         // 数值类型的列进行求和
         if (
           column.property === 'pickupQuantity' ||
-          column.property === 'unit') {
+          column.property === 'pickupWeight') {
           const values = data.map(item => Number(item[column.property] || 0))
           if (!values.every(value => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
