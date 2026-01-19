@@ -337,6 +337,7 @@
                   />
                 </template>
               </el-table-column>
+              <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
               <el-table-column fixed="right" align="center" label="操作" width="130">
                 <template slot-scope="scope">
                   <el-button v-if="isEdit" type="text" size="small" @click="saveClick(scope.row)">保存</el-button>
@@ -345,7 +346,6 @@
                 </template>
               </el-table-column>
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
-              <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
             </el-table>
 
             <pagination
@@ -739,7 +739,6 @@ export default {
     // this.getSteelStatistics()
   },
   methods: {
-
     onProductFieldChange() {
       const { steelMillId, material, specification, length } = this.add.form || {}
       if (!steelMillId || !material || !specification || !length) {
