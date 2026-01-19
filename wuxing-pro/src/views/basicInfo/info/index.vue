@@ -94,7 +94,7 @@
           </el-col> -->
           <el-col :span="12">
             <el-form-item label="材质：" prop="material">
-              <el-select v-model="formData.material" placeholder="请选择" filterable clearable class="form-input">
+              <el-select v-model="formData.material" placeholder="请选择" filterable clearable class="form-input" @keyup.enter.native="submitForm">
                 <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
                   :value="dict.value" />
               </el-select>
@@ -104,19 +104,19 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="规格：" prop="specification">
-              <el-input v-model="formData.specification" placeholder="请输入规格" class="form-input" />
+              <el-input v-model="formData.specification" placeholder="请输入规格" class="form-input" @keyup.enter.native="submitForm"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="米数：" prop="length">
-              <el-input v-model="formData.length" placeholder="请输入米数" class="form-input" />
+              <el-input v-model="formData.length" placeholder="请输入米数" class="form-input" @keyup.enter.native="submitForm"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="钢厂：" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择钢厂" class="form-input">
+              <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择钢厂" class="form-input" @keyup.enter.native="submitForm">
                 <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName"
                   :value="item.id" />
               </el-select>
@@ -124,7 +124,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="件重(吨/件)" prop="pieceWeight">
-              <el-input v-model="formData.pieceWeight" placeholder="请输入件重" class="form-input" />
+              <el-input v-model="formData.pieceWeight" placeholder="请输入件重" class="form-input" @keyup.enter.native="submitForm"/>
             </el-form-item>
           </el-col>
         </el-row>
