@@ -309,7 +309,11 @@
                 v-model.number="addFormData.purchaseMarkupAmount"
                 type="number"
                 placeholder="请输入采购加价"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'purchaseMarkupAmount')"
+                @blur="fillZero(addFormData, 'purchaseMarkupAmount')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -319,7 +323,11 @@
                 v-model.number="addFormData.discountRate"
                 type="number"
                 placeholder="请输入下浮"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'discountRate')"
+                @blur="fillZero(addFormData, 'discountRate')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -327,7 +335,16 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="极差" prop="priceGap">
-              <el-input v-model.number="addFormData.priceGap" type="number" placeholder="请输入极差" @input="countTotal" />
+              <el-input
+                v-model.number="addFormData.priceGap"
+                type="number"
+                placeholder="请输入极差"
+                :min="0"
+                @input="countTotal"
+                @focus="clearZero(addFormData, 'priceGap')"
+                @blur="fillZero(addFormData, 'priceGap')"
+                @keyup.enter.native="submitAddForm"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -336,7 +353,11 @@
                 v-model.number="addFormData.shippingSubsidy"
                 type="number"
                 placeholder="请输入运补"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'shippingSubsidy')"
+                @blur="fillZero(addFormData, 'shippingSubsidy')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -348,7 +369,11 @@
                 v-model.number="addFormData.tenDaySubsidy"
                 type="number"
                 placeholder="请输入旬补差"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'tenDaySubsidy')"
+                @blur="fillZero(addFormData, 'tenDaySubsidy')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -358,7 +383,11 @@
                 v-model.number="addFormData.monthlyRebate"
                 type="number"
                 placeholder="请输入月返"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'monthlyRebate')"
+                @blur="fillZero(addFormData, 'monthlyRebate')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -370,7 +399,11 @@
                 v-model.number="addFormData.quarterlyRebate"
                 type="number"
                 placeholder="请输入季度返"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'quarterlyRebate')"
+                @blur="fillZero(addFormData, 'quarterlyRebate')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -380,7 +413,11 @@
                 v-model.number="addFormData.yearlyRebate"
                 type="number"
                 placeholder="请输入年返"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'yearlyRebate')"
+                @blur="fillZero(addFormData, 'yearlyRebate')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -392,7 +429,11 @@
                 v-model.number="addFormData.otherAllowance1"
                 type="number"
                 placeholder="请输入其他"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'otherAllowance1')"
+                @blur="fillZero(addFormData, 'otherAllowance1')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -402,7 +443,11 @@
                 v-model.number="addFormData.otherAllowance2"
                 type="number"
                 placeholder="请输入其他1"
+                :min="0"
                 @input="countTotal"
+                @focus="clearZero(addFormData, 'otherAllowance2')"
+                @blur="fillZero(addFormData, 'otherAllowance2')"
+                @keyup.enter.native="submitAddForm"
               />
             </el-form-item>
           </el-col>
@@ -592,6 +637,23 @@ export default {
     this.getListSteelMill()
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      console.log('row', row)
+      console.log('key', key)
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+
+      // 2. 负数/0 拦截
+      const val = Number(row[key])
+      if (val < 0) {
+        row[key] = 0 // 静默重置
+        this.countTotal()
+      }
+    },
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
@@ -815,7 +877,7 @@ export default {
         referenceRegionMill: '',
         dailyFourEPrice: null,
         discountRate: 0,
-        purchaseMarkupAmount: null,
+        purchaseMarkupAmount: 0,
         priceGap: 0,
         shippingSubsidy: 0,
         tenDaySubsidy: 0,

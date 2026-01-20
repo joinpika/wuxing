@@ -230,7 +230,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="材质" prop="material">
-              <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" @keyup.enter.native="submitAddForm" filterable clearable>
+              <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" filterable clearable @keyup.enter.native="submitAddForm">
                 <el-option
                   v-for="dict in dict.type.bus_product_material"
                   :key="dict.value"
@@ -242,7 +242,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="发货省份" prop="receiveRegion">
-              <el-select v-model="addFormData.receiveRegion" placeholder="请选择发货省份" style="width: 100%" @keyup.enter.native="submitAddForm" filterable clearable>
+              <el-select v-model="addFormData.receiveRegion" placeholder="请选择发货省份" style="width: 100%" filterable clearable @keyup.enter.native="submitAddForm">
                 <el-option
                   v-for="dict in dict.type.bus_ship_province"
                   :key="dict.value"
@@ -277,7 +277,7 @@
             <el-form-item label="参考区域+钢厂" prop="referenceRegionMill">
               <el-select
                 v-model="addFormData.referenceRegionMill"
-                placeholder="请选择"
+                placeholder="请选择参考区域+钢厂"
                 filterable
                 clearable
                 style="width: 100%"
@@ -297,12 +297,12 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="当日参考价" prop="dailyReferencePrice">
-              <el-input v-model.number="addFormData.dailyReferencePrice" type="number" @keyup.enter.native="submitAddForm" placeholder="请输入采购参考价" />
+              <el-input v-model.number="addFormData.dailyReferencePrice" type="number" placeholder="请输入当日参考价" @keyup.enter.native="submitAddForm" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="每日400E网价" prop="dailyFourEPrice">
-              <el-input v-model.number="addFormData.dailyFourEPrice" disabled type="number" placeholder="请选择区域+钢厂" />
+              <el-input v-model.number="addFormData.dailyFourEPrice" disabled type="number" placeholder="请选择每日400E网价" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -313,14 +313,26 @@
                 v-model.number="addFormData.basePremium"
                 type="number"
                 placeholder="请输入基础加价"
+                :min="0"
                 @input="countTotal"
                 @keyup.enter.native="submitAddForm"
+                @focus="clearZero(addFormData, 'basePremium')"
+                @blur="fillZero(addFormData, 'basePremium')"
               />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="极差" prop="priceGap">
-              <el-input v-model.number="addFormData.priceGap" type="number" placeholder="请输入极差" @input="countTotal" @keyup.enter.native="submitAddForm" />
+              <el-input
+                v-model.number="addFormData.priceGap"
+                type="number"
+                placeholder="请输入极差"
+                :min="0"
+                @input="countTotal"
+                @keyup.enter.native="submitAddForm"
+                @focus="clearZero(addFormData, 'priceGap')"
+                @blur="fillZero(addFormData, 'priceGap')"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -331,8 +343,11 @@
                 v-model.number="addFormData.freightCost"
                 type="number"
                 placeholder="请输入运补"
+                :min="0"
                 @input="countTotal"
                 @keyup.enter.native="submitAddForm"
+                @focus="clearZero(addFormData, 'freightCost')"
+                @blur="fillZero(addFormData, 'freightCost')"
               />
             </el-form-item>
           </el-col>
@@ -495,6 +510,23 @@ export default {
     this.getSpecification()
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      console.log('row', row)
+      console.log('key', key)
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+
+      // 2. 负数/0 拦截
+      const val = Number(row[key])
+      if (val < 0) {
+        row[key] = 0 // 静默重置
+        this.countTotal()
+      }
+    },
     // 取消新增
     cancelAdd() {
       this.addDialogVisible = false
