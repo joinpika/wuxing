@@ -1884,7 +1884,7 @@ export default {
         rule.dailyFourEPrice = item.dailyFourEPrice
         rule.material = item.material
         rule.salesMarkupAmount = item.salesMarkup
-        rule.salesShippingFee = item.salesShippingFee
+        rule.salesShippingFee = item.salesShippingFee || 0
         ruleMap.set(key, rule)
       })
       ruleMap.forEach((rule, key) => {

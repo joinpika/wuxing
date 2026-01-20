@@ -12,13 +12,10 @@
           />
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-input
-            v-model="searchForm.customerName"
-            class="form-input"
-            placeholder="请输入"
-            @keyup.enter.native="getList"
-          />
-        </el-form-item>
+            <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable>
+              <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+          </el-form-item>
         <el-form-item label="本方单位：">
           <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
@@ -26,7 +23,7 @@
         </el-form-item>
         <el-form-item label="项目名称：">
           <el-select
-            v-model="searchForm.projectName"
+            v-model="searchForm.projectId"
             placeholder="请输入查询"
             class="form-input"
             clearable
@@ -171,9 +168,9 @@
 </template>
 <script>
 import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingTemplate } from '@/api/bus/salesDelivery'
-import { listOurCompanyAll } from '@/api/bus/index'
+import { listOurCompanyAll,listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js' 
 
 export default {
   data() {
@@ -197,6 +194,7 @@ export default {
       orderSerialNo: this.$route.query.orderSerialNo || '',
       projectId: this.$route.query.projectId || null,
       customerId: this.$route.query.customerId || null,
+      customerNameList: [],
       visible: false
       // salesOrderId: this.$route.query.salesOrderId || null,
     }
@@ -207,8 +205,22 @@ export default {
     }
     this.getCompanyList() // 本方单位
     this.getList()
+    this.getCustomer()
+    this.remoteMethod('')
   },
   methods: {
+    // 获取客户信息
+    getCustomer() {
+      // 这里可以添加搜索逻辑
+      listCustomerAll().then(res => {
+        if (res.code === 200) {
+          this.customerNameList = res.rows.map(item => ({
+            label: item.customerName,
+            value: item.id
+          }))
+        }
+      })
+    },
     // 预览
     handlePreview(row) {
       console.log('=====预览=====', row)
@@ -314,11 +326,7 @@ export default {
       }, `salesDelivery_${new Date().getTime()}.xlsx`)
     },
     remoteMethod(query) {
-      // 如果查询条件为空，清空选项
-      if (!query) {
-        this.projectOptions = []
-        return
-      }
+ 
       // 设置加载状态
       this.loading = true
       // 调用项目库接口查询数据

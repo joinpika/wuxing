@@ -156,9 +156,11 @@
         <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
         <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
+        <el-table-column prop="specification" align="center" label="规格" width="100" />
+        <el-table-column prop="length" align="center" label="米数" width="100" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="120" />
-        <el-table-column prop="specification" align="center" label="规格" width="100" />
+
         <el-table-column prop="settleUnitPrice" align="center" label="结算单价" width="100">
           <template slot-scope="{ row }">
             <el-input v-model="row.settleUnitPrice" placeholder="请输入" @input="updateSettleTotal(row)" />
@@ -661,7 +663,7 @@ export default {
           return
         }
         // 剔除无需合计的字段: 结算运费单价
-        if (index === 4 || index === 5 || index === 6 || index === 7 || index === 11 || index === 12 || index === 13 || index === 14 || index === 15) {
+        if (index === 3||index === 4 || index === 5 || index === 6 || index === 7 ||  index === 12 || index === 13  || index === 15) {
           sums[index] = ''
           return
         }

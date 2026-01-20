@@ -554,7 +554,7 @@ export default {
       },
       isEdit: false,
       specificationOptions: [],
-      companyOptions: [], 
+      companyOptions: [],
       queryParams: {
         deptId: null,
         steelMillId: null,
@@ -729,7 +729,7 @@ export default {
     this.getListSteelMill()
     this.getWarehouse(1)
 
-    this.getCompanyList() 
+    this.getCompanyList()
     this.getList()
     this.getSteelList()
     this.getSpecification()
@@ -1014,7 +1014,7 @@ export default {
           }))
         }
       })
-    }, 
+    },
     // 获取统计数据
     getpanelList() {
       console.log('暂未实现 :>> ', '暂未实现')
@@ -1177,7 +1177,8 @@ export default {
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'abnormalDescription' || 
+        if (column.property==='warehouseName' ||
+          column.property === 'abnormalDescription' ||
           column.property === 'material' ||
           column.property === 'specification' ||
           column.property === 'length' ||
@@ -1186,7 +1187,7 @@ export default {
           return
         }
 
-        // 数值类型的列进行求和 
+        // 数值类型的列进行求和
           const values = data.map(item => Number(item[column.property] || 0))
           if (!values.every(value => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
@@ -1201,7 +1202,7 @@ export default {
             sums[index] = sums[index].toFixed(2)
           } else {
             sums[index] = ''
-          } 
+          }
       })
 
       // 设置合计行的标题

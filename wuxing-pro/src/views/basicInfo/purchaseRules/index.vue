@@ -714,11 +714,9 @@ export default {
     },
     // 重置搜索条件
     handleReset() {
-      this.searchForm = {
-        steelMillId: null,
-        material: '',
-        specification: ''
-      }
+      this.searchForm.steelMillId = null
+      this.searchForm.material = ''
+      this.searchForm.specification = ''
       this.getList()
     },
     // 获取仓库全部数据
