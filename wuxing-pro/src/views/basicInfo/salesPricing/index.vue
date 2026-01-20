@@ -297,7 +297,15 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="当日参考价" prop="dailyReferencePrice">
-              <el-input v-model.number="addFormData.dailyReferencePrice" type="number" placeholder="请输入当日参考价" @keyup.enter.native="submitAddForm" />
+              <el-input
+                v-model.number="addFormData.dailyReferencePrice"
+                type="number"
+                placeholder="请输入当日参考价"
+                :min="0"
+                @keyup.enter.native="submitAddForm"
+                @focus="clearZero(addFormData, 'dailyReferencePrice')"
+                @blur="fillZero(addFormData, 'dailyReferencePrice')"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
