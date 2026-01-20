@@ -1063,7 +1063,7 @@ export default {
           return
         }
         // 剔除无需合计的字段: 结算运费单价
-        if (index === 3 ||index === 4 || index === 5 || index === 6 || index === 15) {
+        if (index === 3 || index === 4 || index === 5 || index === 6 || index === 15) {
           sums[index] = ''
           return
         }
@@ -1089,7 +1089,7 @@ export default {
 </script>
 <style scoped>
 .form-input-plus {
-  width: 300px;
+  width: 220px;
 }
 
 .form-submit {

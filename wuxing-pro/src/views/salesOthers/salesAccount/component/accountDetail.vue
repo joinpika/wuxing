@@ -43,15 +43,15 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" show-summary style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" show-summary style="width: 100%" :summary-method="getSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="55" align="center" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
         <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
-        <el-table-column prop="material" align="center" label="库存材质" width="120" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
-        <el-table-column prop="specification" align="center" label="规格" width="100" />
-        <el-table-column prop="length" align="center" label="米数" width="100" />
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数" />
         <el-table-column prop="steelMill" align="center" label="钢厂" width="120" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="120" />
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="100" />
@@ -65,9 +65,15 @@
     </div>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="tableData" :fields="excelFields" 
-      :name="excelFileName" worksheet="sheet1"
-      class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="tableData"
+      :fields="excelFields"
+      :name="excelFileName"
+      worksheet="sheet1"
+      class="hidden"
+    />
   </div>
 </template>
 <script>
@@ -120,7 +126,7 @@ export default {
         '本次结算件数': 'settleQuantity',
         '本次结算重量/T': 'settleWeight',
         '结算单价': 'settleUnitPrice',
-        '结算总价': 'settlementAmount' 
+        '结算总价': 'settlementAmount'
       }
     }
   },
@@ -145,6 +151,36 @@ export default {
     // this.getSubJs()
   },
   methods: {
+    getSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计'
+          return
+        }
+        // 剔除无需合计的字段: 结算运费单价
+        if (index === 3 || index === 4 || index === 5 || index === 6 || index === 7 || index === 13 || index === 15) {
+          sums[index] = ''
+          return
+        }
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // sums[index]++
+        } else {
+          sums[index] = ''
+        }
+      })
+      return sums
+    },
     getCompanyList() {
       listOurCompanyAll().then(res => {
         // console.log(res, '========所有本方公司')
@@ -205,7 +241,7 @@ export default {
         })
         return
       }
-     
+
       this.excelFileName = this.settleForm.settlNo + (this.settleForm.settleType === 1 ? '蓝字' : '红字') + '结算明细.xlsx'
       this.showExcelExport = true
       this.$nextTick(() => {

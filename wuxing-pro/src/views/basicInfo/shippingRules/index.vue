@@ -21,7 +21,7 @@
           </el-select>
         </el-form-item> -->
 
-        <el-form-item label="收货区域："> 
+        <el-form-item label="收货区域：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
             <el-option
               v-for="dict in dict.type.bus_receive_region"
@@ -126,9 +126,13 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="收货区域：" prop="settlementRoute">
-          <el-select v-model="formData.settlementRoute" placeholder="请选择" clearable filterable class="form-input-plus">
-           <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
-                :value="dict.value" />
+          <el-select v-model="formData.settlementRoute" placeholder="请选择" clearable filterable class="dialog-width">
+            <el-option
+              v-for="dict in dict.type.bus_receive_region"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
           </el-select>
           <!-- <el-cascader
             :key="cascaderKey"
@@ -313,7 +317,7 @@ export default {
         // this.searchFormData.destinationFullAddress = this.searchForm.settlementRoute
         // this.getList()
       })
-    }, 
+    },
     beforeUpload(file) {
       const that = this
       this.$nextTick(function() {
@@ -443,7 +447,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({"warehouseType":1,categoryType:1}).then(res => {
+      listWarehouse({ 'warehouseType': 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows
