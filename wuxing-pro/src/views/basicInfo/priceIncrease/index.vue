@@ -282,11 +282,20 @@
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
-            <!-- 是否一票制（0-否 1-是 2已修改） -->
-            <span v-if="scope.row.isOneTicket === 0">否</span>
-            <span v-else-if="scope.row.isOneTicket === 1">是</span>
-            <span v-else-if="scope.row.isOneTicket === 2">已修改</span>
+            <span v-if="!isEdit">{{ scope.row.isOneTicket === 1 ? '是' : '否' }}</span>
+            <!-- 是否一票制（0-否 1-是） -->
+            <el-select
+              v-else
+              v-model="scope.row.isOneTicket"
+              placeholder="请选择"
+              style="width: 100%"
+              @change="handleChange(scope.row)"
+            >
+              <el-option label="否" :value="0" />
+              <el-option label="是" :value="1" />
+            </el-select>
           </template>
+
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column
@@ -758,7 +767,7 @@ export default {
     this.getList()
     this.getSteel()
     this.getCustomer()
-    this.getlistProductMaterial()
+    // this.getlistProductMaterial()
     this.getWarehouse()
   },
   methods: {
@@ -924,7 +933,6 @@ export default {
       for (const item of this.tableData) {
         if (item.needUpdate) {
           const params = {
-            isOneTicket: 2,
             id: item.id,
             customerCode: item.customerCode,
             customerName: item.customerName,
@@ -940,9 +948,11 @@ export default {
             salesShippingFee: item.salesShippingFee
               ? Number(item.salesShippingFee)
               : null,
+            isOneTicket:item.isOneTicket,
             steelMillId: item.steelMillId,
             customerId: item.customerId
           }
+          console.info(params,'params')
           const res = await updateSalesMarkup(params)
           if (res.code === 200) {
             this.$message.success('更新成功')

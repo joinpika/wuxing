@@ -154,7 +154,7 @@
       >
         <el-table-column type="index" label="序号" width="70" align="center" />
         <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
-        <el-table-column prop="contractMaterial" align="center" label="库存材质" width="120" />
+        <el-table-column prop="material" align="center" label="库存材质" width="120" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
         <el-table-column prop="specification" align="center" label="规格" width="100" />
         <el-table-column prop="length" align="center" label="米数" width="100" />
