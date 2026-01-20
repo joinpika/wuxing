@@ -418,7 +418,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,

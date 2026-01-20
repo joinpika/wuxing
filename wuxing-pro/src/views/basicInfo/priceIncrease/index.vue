@@ -24,21 +24,11 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="材质：">
-          <el-select
-            v-model="searchForm.material"
-            placeholder="请选择"
-            filterable
-            clearable
-            class="form-input"
-          >
-            <el-option
-              v-for="item in materialList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+        <el-form-item label="材质："> 
+          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
+          </el-select> 
         </el-form-item>
         <el-form-item label="收货地址：">
           <el-input
@@ -410,12 +400,8 @@
                 filterable
                 clearable
               >
-                <el-option
-                  v-for="item in materialList"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+                  :value="dict.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -603,7 +589,7 @@ export default {
   components: {
     VueJsonExcel
   },
-  dicts: ['bus_receive_region', 'bus_reference_region_mill'],
+  dicts: ['bus_receive_region', 'bus_reference_region_mill', 'bus_product_material'],
   data() {
     return {
       labelWidth: '120px',
@@ -821,17 +807,17 @@ export default {
         toNumberOrZero(salesShippingFee)
       this.addFormData.totalMarkup = totalMarkup
     },
-    // 获取产品材质
-    getlistProductMaterial() {
-      listSalesPricing('').then((res) => {
-        if (res.code === 200) {
-          this.materialList = res.data.map((item) => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
-    },
+    // // 获取产品材质
+    // getlistProductMaterial() {
+    //   listSalesPricing('').then((res) => {
+    //     if (res.code === 200) {
+    //       this.materialList = res.data.map((item) => ({
+    //         label: item,
+    //         value: item
+    //       }))
+    //     }
+    //   })
+    // },
     getWarehouse() {
       listWarehouse({ warehouseType: 1, categoryType: 1 }).then((res) => {
         if (res.code === 200 && res.rows.length > 0) {
