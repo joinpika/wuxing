@@ -907,7 +907,7 @@ export default {
               // 设置单价与总价（总价基于当前 deliveryWeight 或 deliveryedWeight）
               this.$set(r, 'freightUnitPrice', unit)
               const weight = Number(r.deliveryWeight || r.deliveryedWeight || null)
-              const total = unit * weight
+              const total = Number((unit * weight).toFixed(3))
               this.$set(r, 'freightTotal', total)
             })
           }
@@ -924,10 +924,11 @@ export default {
       this.$set(row, 'deliveryQuantity', value)
       const pieceWeight = Number(row.pieceWeight || 0)
       // 发货重量 = 发货件数 * 件重
-      this.$set(row, 'deliveryWeight', quantity * pieceWeight)
+      const weight = Number((quantity * pieceWeight).toFixed(3))
+      this.$set(row, 'deliveryWeight', weight)
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
       const unitPrice = Number(row.freightUnitPrice || 0)
-      this.$set(row, 'freightTotal', unitPrice * quantity * pieceWeight)
+      this.$set(row, 'freightTotal', Number((unitPrice * weight).toFixed(3)))
     },
     // 编辑发货重量（实时）
     onChangeWeight(value, row) {
@@ -938,7 +939,7 @@ export default {
       this.$set(row, 'deliveryWeight', value)
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
       const unitPrice = Number(row.freightUnitPrice || 0)
-      this.$set(row, 'freightTotal', unitPrice * weight)
+      this.$set(row, 'freightTotal', Number((unitPrice * weight).toFixed(3)))
       // 可选：打印调试信息
     },
 

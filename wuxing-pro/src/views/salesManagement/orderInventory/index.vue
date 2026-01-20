@@ -155,14 +155,14 @@
             <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="合同号：" prop="contractNo">
+        <!-- <el-form-item label="合同号：" prop="contractNo">
           <el-input
             v-model="searchForm.contractNo"
             :rows="2"
             placeholder="请输入"
             class="form-input"
           />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="是否需要开票：" prop="isInvoice">
           <el-radio-group v-model="searchForm.isInvoice">
             <el-radio label="1">是</el-radio>
