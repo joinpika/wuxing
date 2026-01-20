@@ -1740,7 +1740,34 @@ export default {
       })
       this.tableData = result
       console.info(this.tableData, 'tableData')
-      this.getreceiveRegion()
+      this.applySaleRulesToItems() 
+    },
+    applySaleRulesToItems() {
+      this.saleDatas = []
+      const ruleMap = new Map()
+      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
+      this.tableData.map(item => {
+        const key = toKey(item.referenceRegionMill, item.inventoryMaterial, item.salesShippingFee)
+        var rule = ruleMap.get(key)
+        if (!rule) {
+          rule = {
+            referenceRegionMill: '',
+            dailyFourEPrice: 0,
+            material: '',
+            salesMarkupAmount: 0,
+            salesShippingFee: 0
+          }
+        }
+        rule.referenceRegionMill = item.referenceRegionMill
+        rule.dailyFourEPrice = item.dailyFourEPrice
+        rule.material = item.inventoryMaterial
+        rule.salesMarkupAmount = item.salesMarkup
+        rule.salesShippingFee = item.salesShippingFee || 0  
+        ruleMap.set(key, rule)
+      })
+      ruleMap.forEach((rule, key) => {
+        this.saleDatas.push(rule)
+      })
     },
     handleClick(tab, event) {
       // 当切换到合同信息标签页时，加载合同数据
