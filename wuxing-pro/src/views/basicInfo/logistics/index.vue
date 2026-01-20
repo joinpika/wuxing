@@ -5,24 +5,37 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="物流公司：">
-          <el-input v-model="searchForm.logisticsCompany" class="form-input" placeholder="请输入"
-            @keyup.enter.native="handleQuery" />
+          <el-input
+            v-model="searchForm.logisticsCompany"
+            class="form-input"
+            placeholder="请输入"
+            @keyup.enter.native="handleQuery"
+          />
         </el-form-item>
-        <el-form-item label="钢厂：">
+        <!-- <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" filterable clearable class="form-input" placeholder="请选择">
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="仓库：">
           <el-select v-model="searchForm.warehouseId" filterable clearable class="form-input" placeholder="请选择">
             <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="结算运费地址：">
-          <el-select v-model="searchForm.destinationFullAddress" placeholder="请选择" filterable clearable
-            style="width: 100%">
-            <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
-              :value="dict.value" />
+          <el-select
+            v-model="searchForm.destinationFullAddress"
+            placeholder="请选择"
+            filterable
+            clearable
+            style="width: 100%"
+          >
+            <el-option
+              v-for="dict in dict.type.bus_receive_region"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -35,11 +48,27 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" style="margin-right: 18px;" plain mini class="form-btn"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-button
+        type="primary"
+        icon="el-icon-download"
+        style="margin-right: 18px;"
+        plain
+        mini
+        class="form-btn"
+        @click="handleExport"
+      >导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -62,8 +91,13 @@
             {{ getWareHouseLabel(scope.row.warehouseId) }}
           </template>
         </el-table-column>
-        <el-table-column prop="destinationFullAddress" label="结算运费地址（目的地）" align="center" width="200"
-          :show-overflow-tooltip="true">
+        <el-table-column
+          prop="destinationFullAddress"
+          label="结算运费地址（目的地）"
+          align="center"
+          width="200"
+          :show-overflow-tooltip="true"
+        >
           <template slot-scope="scope">
             {{ scope.row.destinationFullAddress.replace(/,/g, "") }}
           </template>
@@ -71,7 +105,7 @@
         <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
         <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true"/>
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true" />
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
         <el-table-column label="操作" width="250" fixed="right" align="center">
           <template slot-scope="scope">
@@ -81,9 +115,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -116,8 +155,12 @@
           <el-col :span="24">
             <el-form-item label="运费结算路线：" prop="settlementRoute">
               <el-select v-model="formData.settlementRoute" placeholder="请选择" filterable clearable style="width: 100%">
-                <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
-                  :value="dict.value" />
+                <el-option
+                  v-for="dict in dict.type.bus_receive_region"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
               </el-select>
               <!-- <el-cascader
                 :key="cascaderKey"
@@ -155,8 +198,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -308,13 +358,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -323,7 +373,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -359,13 +409,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
