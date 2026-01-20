@@ -39,7 +39,10 @@
       </el-row>
       <el-row class="mb-10">
         <el-col :span="6">
-          <span class="font-gray">委托代表联系方式：</span><span>{{ info.clientPhone }}</span>
+          <span class="font-gray">委托代表：</span><span>{{ info.clientPersion }}</span>
+        </el-col>
+        <el-col :span="6">
+          <span class="font-gray">委托代表电话：</span><span>{{ info.clientPhone }}</span>
         </el-col>
         <el-col :span="6">
           <span class="font-gray">行号：</span><span>{{ info.lineNumber }}</span>

@@ -24,8 +24,13 @@
           </el-col>
         </el-row>
         <el-row>
-          <el-col :span="22">
-            <el-form-item label="委托代表联系方式：" prop="clientPhone">
+          <el-col :span="11">
+            <el-form-item label="委托代表：" prop="clientPersion">
+              <el-input v-model="formData.clientPersion" placeholder="请输入" style="width:100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="11">
+            <el-form-item label="委托代表电话：" prop="clientPhone">
               <el-input v-model="formData.clientPhone" placeholder="请输入" style="width:100%" />
             </el-form-item>
           </el-col>
@@ -192,6 +197,7 @@ export default {
       formData: {
         customerCode: '',
         customerName: '',
+        clientPersion: '',
         clientPhone: '',
         lineNumber: '',
         detailedAddress: '',
@@ -534,6 +540,7 @@ export default {
         if (valid && shipDataValid) {
           const params = {
             customerCode: this.formData.customerCode,
+            clientPersion: this.formData.clientPersion,
             clientPhone: this.formData.clientPhone,
             lineNumber: this.formData.lineNumber,
             customerName: this.formData.customerName,
