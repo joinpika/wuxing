@@ -12,15 +12,25 @@
           <el-col :span="8">
             <el-form-item label="本方公司" prop="deptId">
               <el-select v-model="form.deptId" placeholder="请选择本方公司" style="width: 100%" filterable clearable>
-                <el-option v-for="item in ourCompanyOptions" :key="item.value" :label="item.label"
-                  :value="item.value" />
+                <el-option
+                  v-for="item in ourCompanyOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="供应商名称" prop="supplierName">
-              <el-select v-model="form.supplierName" placeholder="请选择供应商名称" style="width: 100%" filterable clearable
-                @change="handleSupplierChange($event)">
+              <el-select
+                v-model="form.supplierName"
+                placeholder="请选择供应商名称"
+                style="width: 100%"
+                filterable
+                clearable
+                @change="handleSupplierChange"
+              >
                 <el-option v-for="item in supplierOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -70,7 +80,7 @@
       </div>
 
       <!-- 123 -->
-      <el-table :data="productList" border stripe v-loading="loading">
+      <el-table v-loading="loading" :data="productList" border stripe>
         <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" align="center">
           <template #default="scope">
@@ -82,40 +92,83 @@
         </el-table-column> -->
         <el-table-column label="材质" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.material" placeholder="请选择材质" size="small"
-              filterable clearable @change="handleMaterialList(scope.row)">
-              <el-option v-for="item in materialOptions" :key="item.value" :label="item.label"
-                :value="item.value" />
+            <el-select
+              v-model="scope.row.material"
+              placeholder="请选择材质"
+              size="small"
+              filterable
+              clearable
+              @change="handleMaterialList(scope.row)"
+            >
+              <el-option
+                v-for="item in materialOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </template>
         </el-table-column>
         <el-table-column label="规格" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.specification" placeholder="请选择规格" :disabled="!scope.row.material"
-              size="small" filterable clearable @change="handleSpecList(scope.row)">
-              <el-option v-for="item in scope.row.specificationOptions" :key="item.value" :label="item.label"
-                :value="item.value" />
+            <el-select
+              v-model="scope.row.specification"
+              placeholder="请选择规格"
+              :disabled="!scope.row.material"
+              size="small"
+              filterable
+              clearable
+              @change="handleSpecList(scope.row)"
+            >
+              <el-option
+                v-for="item in scope.row.specificationOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </template>
         </el-table-column>
         <el-table-column label="米数" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.meterLength" :disabled="!scope.row.specification" placeholder="请选择米数"
-              size="small" filterable clearable @change="handleSupplierList(scope.row)">
-              <el-option v-for="item in scope.row.meterLengthOptions" :key="item.value" :label="item.label"
-                :value="item.value" />
+            <el-select
+              v-model="scope.row.meterLength"
+              :disabled="!scope.row.specification"
+              placeholder="请选择米数"
+              size="small"
+              filterable
+              clearable
+              @change="handleProductList(scope.row)"
+            >
+              <el-option
+                v-for="item in scope.row.meterLengthOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="钢厂" align="center">
+        <!-- <el-table-column label="钢厂" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.steelMillId" :disabled="!scope.row.meterLength" placeholder="请选择钢厂"
-              size="small" filterable clearable @change="handleProductInfo(scope.row)">
-              <el-option v-for="item in scope.row.steelMillOptions" :key="item.id" :label="item.label"
-                :value="item.value" />
+            <el-select
+              v-model="scope.row.steelMillId"
+              :disabled="!scope.row.meterLength"
+              placeholder="请选择钢厂"
+              size="small"
+              filterable
+              clearable
+              @change="handleProductInfo(scope.row)"
+            >
+              <el-option
+                v-for="item in scope.row.steelMillOptions"
+                :key="item.id"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="仓库" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.warehouse" placeholder="请选择仓库" size="small" filterable clearable>
@@ -126,36 +179,69 @@
         <el-table-column label="件重" align="center" prop="pieceWeight" />
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.warehousingPieces" type="number" :min="0" :precision="0"
-              controls-position="right" size="small" @input="calculateWarehousingWeight(scope.row)"
-              @focus="clearZero(scope.row, 'warehousingPieces')" @blur="handlePriceBlur(scope.row)" />
+            <el-input
+              v-model="scope.row.warehousingPieces"
+              type="number"
+              :min="0"
+              :precision="0"
+              controls-position="right"
+              size="small"
+              @input="calculateWarehousingWeight(scope.row)"
+              @focus="clearZero(scope.row, 'warehousingPieces')"
+              @blur="handlePriceBlur(scope.row)"
+            />
           </template>
         </el-table-column>
         <el-table-column label="入库重量" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.warehousingWeight" type="number" :min="0" :precision="0"
-              controls-position="right" size="small" @input="calculateTotalAmount(scope.row)"
-              @focus="clearZero(scope.row, 'warehousingWeight')" @blur="fillZero(scope.row, 'warehousingWeight')" />
+            <el-input
+              v-model="scope.row.warehousingWeight"
+              type="number"
+              :min="0"
+              :precision="0"
+              controls-position="right"
+              size="small"
+              @input="calculateTotalAmount(scope.row)"
+              @focus="clearZero(scope.row, 'warehousingWeight')"
+              @blur="fillZero(scope.row, 'warehousingWeight')"
+            />
           </template>
         </el-table-column>
         <el-table-column label="入库单价" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.unitPrice" type="number" :min="0" :precision="0" controls-position="right"
-              size="small" @input="calculateTotalAmount(scope.row)" @focus="clearZero(scope.row, 'unitPrice')"
-              @blur="fillZero(scope.row, 'unitPrice')" />
+            <el-input
+              v-model="scope.row.unitPrice"
+              type="number"
+              :min="0"
+              :precision="0"
+              controls-position="right"
+              size="small"
+              @input="calculateTotalAmount(scope.row)"
+              @focus="clearZero(scope.row, 'unitPrice')"
+              @blur="fillZero(scope.row, 'unitPrice')"
+            />
           </template>
         </el-table-column>
         <el-table-column label="入库总价" align="center">
           <template #default="scope">
-            <el-input v-model="scope.row.totalAmount" disabled size="small" @focus="clearZero(scope.row, 'totalAmount')"
-              @blur="fillZero(scope.row, 'totalAmount')" />
+            <el-input
+              v-model="scope.row.totalAmount"
+              disabled
+              size="small"
+              @focus="clearZero(scope.row, 'totalAmount')"
+              @blur="fillZero(scope.row, 'totalAmount')"
+            />
             <!-- <el-input v-model="scope.row.totalAmount" size="small" /> -->
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right">
           <template #default="scope">
-            <el-button type="danger" size="mini" icon="el-icon-delete"
-              @click="deleteProductItem(scope.$index)">删除</el-button>
+            <el-button
+              type="danger"
+              size="mini"
+              icon="el-icon-delete"
+              @click="deleteProductItem(scope.$index)"
+            >删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -183,7 +269,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addInbound } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
-import { listProduct, listSupplierList, listLengthList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
+import { listProduct, listSupplierList, listLengthList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductSpecificationList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 
 export default {
   name: 'AddWarehousing',
@@ -276,7 +362,7 @@ export default {
         { label: '沙钢', value: 'shagang' }
       ],
       currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
-      loading: false,
+      loading: false
     }
   },
   computed: {
@@ -300,8 +386,8 @@ export default {
     // 组件创建时获取产品数据
     // this.getProductData()
     this.getSerialNo()
-    this.getMaterial()
-    this.getProductType()
+    // this.getMaterial()
+    // this.getProductType()
     // this.getSpecification()
     // this.getSteel()
     // this.getInfo()
@@ -309,6 +395,24 @@ export default {
     this.getContractTemplate()
   },
   methods: {
+    handleProductList(row) {
+      if (!row.meterLength) return
+      row.infoId = ''
+      row.pieceWeight = 0
+
+      const params = {
+        material: row.material,
+        specification: row.specification,
+        length: row.meterLength,
+        steelMillId: this.form.supplierName
+      }
+      listProduct(params).then(res => {
+        if (res.code === 200) {
+          row.infoId = res.rows[0].id
+          row.pieceWeight = res.rows[0].pieceWeight
+        }
+      })
+    },
     handlePriceBlur(row) {
       this.fillZero(row, 'warehousingPieces')
       if (Number(row.warehousingPieces) <= 0) {
@@ -351,7 +455,7 @@ export default {
     },
     // 查询仓库信息
     getWarehouse() {
-      listWarehouse({"warehouseType":1,categoryType:1}).then(res => {
+      listWarehouse({ 'warehouseType': 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {
           this.warehouseList = res.rows
         }
@@ -385,7 +489,7 @@ export default {
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
-        console.log(res,'========材质')
+        console.log(res, '========材质')
         if (res.code === 200) {
           this.materialOptions = res.rows.map(item => ({
             label: item,
@@ -458,12 +562,12 @@ export default {
       row.meterLengthOptions = []
       row.steelMillOptions = []
       const params = {
-        productType: row.variety,
-        material: row.material
+        material: row.material,
+        steelMillId: this.form.supplierName
       }
-      listProductSpecificationList(params).then(res => {
+      listSpecificationsBySupplierMaterial(params).then(res => {
         if (res.code === 200) {
-          row.specificationOptions = res.rows.map(item => ({
+          row.specificationOptions = res.data.map(item => ({
             label: item,
             value: item
           }))
@@ -482,11 +586,11 @@ export default {
       row.meterLengthOptions = []
       row.steelMillOptions = []
       const params = {
-        productType: row.variety,
         material: row.material,
-        specification: row.specification
+        specification: row.specification,
+        steelMillId: this.form.supplierName
       }
-      listLengthList(params).then(res => {
+      listLengthsBySupplierMaterialSpec(params).then(res => {
         if (res.code === 200) {
           row.meterLengthOptions = res.data.map(item => ({
             label: item,
@@ -714,8 +818,8 @@ export default {
       }
     },
     // 供应商改变
-    handleSupplierChange($event) {
-      if (!$event) {
+    handleSupplierChange(value) {
+      if (!value) {
         this.finaData = {
           accountBalance: '0.00',
           receivedInvoiceAmount: '0.00',
@@ -723,7 +827,39 @@ export default {
         }
         return
       }
-      getSteelMillFinance($event).then(res => {
+      this.getSupplierFinance(value)
+      this.getProductMaterials()
+    },
+    // 根据供应商查询材质
+    getProductMaterials() {
+      if (!this.form.supplierName) {
+        this.materialOptions = []
+        return
+      }
+      const params = {
+        steelMillId: this.form.supplierName
+      }
+      listProductMaterials(params).then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+          console.log('first', this.materialOptions)
+        }
+      })
+    },
+    // 查询供应商财务信息
+    getSupplierFinance(id) {
+      if (!id) {
+        this.finaData = {
+          accountBalance: '0.00',
+          receivedInvoiceAmount: '0.00',
+          unReceivedInvoiceAmount: '0.00'
+        }
+        return
+      }
+      getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
           this.finaData = res.data.total
         }
@@ -837,7 +973,7 @@ export default {
               'weight': item.warehousingWeight, // 重量
               'unitPrice': item.unitPrice, // 单价
               'amount': item.totalAmount, // 金额
-              'steelMillId': item.steelMillId, // 钢厂id
+              'steelMillId': this.form.supplierName, // 钢厂id
               'warehouseId': item.warehouse// 仓库id
             }
           })
@@ -854,19 +990,19 @@ export default {
           // 提交逻辑
           this.$confirm('确认提交入库申请', '入库申请', {
             confirmButtonText: '确定',
-            cancelButtonText: '取消',
+            cancelButtonText: '取消'
           }).then(() => {
-            this.loading = true; // 开始加载
+            this.loading = true // 开始加载
             addInbound(params)
               .then((res) => {
-                if (res.code == 200) {
-                  this.loading = false; // 加载结束
+                if (res.code === 200) {
+                  this.loading = false // 加载结束
                   this.$modal.msgSuccess('提交成功')
                   // 成功后关闭抽屉并刷新父组件列表
                   this.$emit('success')
                 }
               }).catch((error) => {
-                this.loading = false;
+                this.loading = false
                 console.error('采购入库申请失败:', error)
                 this.$modal.msgError('提交失败，请重试')
               })

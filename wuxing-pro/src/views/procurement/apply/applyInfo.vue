@@ -202,7 +202,7 @@
       <!-- 操作按钮 -->
       <div class="action-buttons">
         <el-button @click="cancelEdit">返回</el-button>
-        <el-button type="primary" @click="saveOrder">下推付款申请</el-button>
+        <el-button type="primary" :loading="pushLoading" @click="saveOrder">下推付款申请</el-button>
 
       </div>
     </div>
@@ -231,6 +231,7 @@ export default {
   },
   data() {
     return {
+      pushLoading: false, // 新增付款申请加载中
       amountErrors: [],
       fileContract: [],
       // 基本信息
@@ -362,6 +363,9 @@ export default {
     },
     // 下推付款申请
     async saveOrder() {
+      /* 已经有一条请求在飞，直接 return */
+      if (this.pushLoading) return
+
       if (this.completedList.length === 0) {
         this.$message.warning('暂无已采明细，无法下推')
         return
@@ -381,6 +385,7 @@ export default {
           }
         }
       }
+
       // 1. 按供应商分组
       const groupMap = {}
       this.completedList.forEach(table => {
@@ -394,6 +399,9 @@ export default {
         // 把当前表格所有行 push 进去
         table.items.forEach(row => groupMap[sid].push(row))
       })
+
+      /* 加锁 */
+      this.pushLoading = true
 
       // 2. 组装后端要的格式
       const postData = {}
@@ -425,7 +433,7 @@ export default {
       console.log('postData :>> ', postData)
       // 3. 调接口
       try {
-        const res = await addPushPayment(postData,this.detailData.id)
+        const res = await addPushPayment(postData, this.detailData.id)
         // this.$message.success('下推付款申请成功')
         this.$emit('aggree', this.detailData.id)
         if (res.data && res.data.length > 0) {
@@ -436,6 +444,9 @@ export default {
       } catch (error) {
         console.error('下推失败:', error)
         this.$message.error('下推付款申请失败：' + (error.msg || error.message))
+      } finally {
+        /* 无论成功失败都解锁 */
+        this.pushLoading = false
       }
     },
     getReview(data) {
@@ -443,7 +454,7 @@ export default {
       //   purchasePaymentId: data
       // }
       addBatchPushPayment(data, {}).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
         }
       })

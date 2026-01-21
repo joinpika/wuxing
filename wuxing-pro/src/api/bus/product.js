@@ -61,6 +61,15 @@ export function listProductTypeCompany(query) {
   })
 }
 
+// 根据供应商查询材质列表
+export function listProductMaterials(query) {
+  return request({
+    url: '/bus/product/materialsBySupplier',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询产品规格
 export function listProductSpec(query) {
   return request({
@@ -88,7 +97,7 @@ export function listProductLength(query) {
     params: query
   })
 }
- 
+
 // 查询产品
 export function queryProductUnique(query) {
   return request({
@@ -97,8 +106,6 @@ export function queryProductUnique(query) {
     params: query
   })
 }
-
-
 
 // 根据品种获取对应的材质列表
 export function listProductMaterList(query) {
@@ -115,6 +122,24 @@ export function listProductSpecificationList(query) {
     url: '/bus/product/specification',
     method: 'post',
     data: query
+  })
+}
+
+// 根据供应商ID和材质查询规格列表
+export function listSpecificationsBySupplierMaterial(query) {
+  return request({
+    url: '/bus/product/specificationsBySupplierMaterial',
+    method: 'get',
+    params: query
+  })
+}
+
+// 根据供应商ID、材质、规格查询米数列表
+export function listLengthsBySupplierMaterialSpec(query) {
+  return request({
+    url: '/bus/product/lengthsBySupplierMaterialSpec',
+    method: 'get',
+    params: query
   })
 }
 

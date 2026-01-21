@@ -129,7 +129,7 @@
               @change="handleMaterialList(scope.row)"
             >
               <el-option
-                v-for="item in scope.row.materialOptions"
+                v-for="item in materialOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
@@ -166,7 +166,7 @@
               size="small"
               filterable
               clearable
-              @change="handleSupplierList(scope.row)"
+              @change="handleProductList(scope.row)"
             >
               <el-option
                 v-for="item in scope.row.meterLengthOptions"
@@ -177,7 +177,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="供应商" align="center" width="120px">
+        <!-- <el-table-column label="供应商" align="center" width="120px">
           <template #default="scope">
             <el-select
               v-model="scope.row.steelMillId"
@@ -196,12 +196,12 @@
               />
             </el-select>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="件重" align="center" width="100px">
           <template #default="scope">
             <el-input
               v-model="scope.row.pieceWeight"
-              :disabled="!scope.row.steelMillId"
+              :disabled="!scope.row.meterLength"
               type="number"
               :min="0"
               :precision="0"
@@ -218,7 +218,7 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.purchasePieces"
-              :disabled="!scope.row.steelMillId"
+              :disabled="!scope.row.meterLength"
               type="number"
               :min="0"
               :precision="0"
@@ -235,7 +235,7 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.purchaseWeight"
-              :disabled="!scope.row.steelMillId"
+              :disabled="!scope.row.meterLength"
               type="number"
               :min="0"
               :precision="0"
@@ -251,7 +251,7 @@
           <template #default="scope">
             <el-input
               v-model="scope.row.purchasePrice"
-              :disabled="!scope.row.steelMillId"
+              :disabled="!scope.row.meterLength"
               type="number"
               :min="0"
               :precision="0"
@@ -300,8 +300,8 @@
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { addPurchasePaymentAdd } from '@/api/bus/purchasePayment.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
-import { listProduct, listProductMaterial, listProductType, listProductTypeCompany, listProductSpec, listProductLength } from '@/api/bus/product.js'
-import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
+import { listProduct, listProductMaterial, listProductType, listProductTypeCompany, listProductSpec, listProductLength, listProductMaterials, listSpecificationsBySupplierMaterial } from '@/api/bus/product.js'
+import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 import { purchasePayAudit } from '@/api/bus/purchaseDetail.js'
 export default {
   name: 'AddPaymentInfo',
@@ -439,7 +439,7 @@ export default {
     // this.getProductData()
     // this.getMaterial()
     // this.getProductType()
-    this.getProductMaterial()
+    // this.getProductMaterial()
     // this.getSpecification()
     // this.getSteel()
     this.getProductLength()
@@ -563,7 +563,7 @@ export default {
         }
       })
     },
-    // 根据品种材质获取规格列表
+    // 根据供应商材质获取规格列表
     handleMaterialList(row) {
       if (!row.material) return
 
@@ -576,12 +576,15 @@ export default {
       row.specificationOptions = []
       row.meterLengthOptions = []
       row.steelMillOptions = []
-      const params = { 
-        material: row.material
+      const params = {
+        material: row.material,
+        steelMillId: this.form.supplierName
       }
-      listProductSpecificationList(params).then(res => {
+      console.log('params', params)
+      listSpecificationsBySupplierMaterial(params).then(res => {
+        console.log('材质', res)
         if (res.code === 200) {
-          row.specificationOptions = res.rows.map(item => ({
+          row.specificationOptions = res.data.map(item => ({
             label: item,
             value: item
           }))
@@ -601,9 +604,10 @@ export default {
       row.steelMillOptions = []
       const params = {
         material: row.material,
-        specification: row.specification
+        specification: row.specification,
+        steelMillId: this.form.supplierName
       }
-      listLengthList(params).then(res => {
+      listLengthsBySupplierMaterialSpec(params).then(res => {
         if (res.code === 200) {
           row.meterLengthOptions = res.data.map(item => ({
             label: item,
@@ -612,7 +616,27 @@ export default {
         }
       })
     },
+    // 根据材质规格米数获取产品列表
+    handleProductList(row) {
+      if (!row.meterLength) return
+      row.infoId = ''
+      row.pieceWeight = 0
 
+      const params = {
+        material: row.material,
+        specification: row.specification,
+        length: row.meterLength,
+        steelMillId: this.form.supplierName
+      }
+      listProduct(params).then(res => {
+        if (res.code === 200) {
+          row.infoId = res.rows[0].id
+          row.pieceWeight = res.rows[0].pieceWeight
+
+          this.fetchMarkupForRow(row)
+        }
+      })
+    },
     // 根据品种材质规格米数获取供应商列表
     handleSupplierList(row) {
       if (!row.meterLength) return
@@ -642,7 +666,7 @@ export default {
       row.infoId = ''
       row.pieceWeight = 0
 
-      const params = { 
+      const params = {
         material: row.material,
         specification: row.specification,
         length: row.meterLength,
@@ -679,14 +703,14 @@ export default {
     },
     async fetchMarkupForRow(row) {
       // 1. 直接取出页面字段（保持原名）
-      const { variety, material, specification, meterLength, steelMillId } = row
+      const { material, specification, meterLength } = row
 
       // 2. 映射成接口字段
-      const productType = variety
       const length = meterLength
+      const steelMillId = this.form.supplierName
 
       // 3. 五要素齐全再查
-      if (!productType || !material || !specification || !length || !steelMillId) return
+      if (!material || !specification || !length || !steelMillId) return
       // 4. 调接口
       try {
         const res = await getMarkup({
@@ -733,11 +757,18 @@ export default {
     // 供应商改变
     handleSupplierChange(value) {
       this.getSupplierFinance(value)
-      this.getProductType()
+      this.getProductMaterials()
     },
     // 查询供应商财务信息
     getSupplierFinance(id) {
-      if (!id) return
+      if (!id) {
+        this.finaData = {
+          accountBalance: '0.00',
+          receivedInvoiceAmount: '0.00',
+          unReceivedInvoiceAmount: '0.00'
+        }
+        return
+      }
       getSteelMillFinance(id).then(res => {
         if (res.code === 200) {
           this.finaData = res.data.total
@@ -773,6 +804,25 @@ export default {
             label: item,
             value: item
           }))
+        }
+      })
+    },
+    // 根据供应商查询材质
+    getProductMaterials() {
+      if (!this.form.supplierName) {
+        this.materialOptions = []
+        return
+      }
+      const params = {
+        steelMillId: this.form.supplierName
+      }
+      listProductMaterials(params).then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+          console.log('first', this.materialOptions)
         }
       })
     },
@@ -1053,7 +1103,7 @@ export default {
           }
           // 2. 统一数值校验
           const errRows = this.productList.filter(
-            row => row.steelMillId && (
+            row => (
               Number(row.pieceWeight) <= 0 ||
           Number(row.purchasePieces) <= 0 ||
           Number(row.purchaseWeight) <= 0 ||
@@ -1076,7 +1126,7 @@ export default {
               return {
                 // paymentId: this.form.paymentNo, // 付款单id
                 productId: item.infoId, // 产品id
-                steelMillId: item.steelMillId, // 供应商id
+                steelMillId: this.form.supplierName, // 供应商id
                 purchasePieces: item.purchasePieces, // 采购件数
                 purchaseWeight: item.purchaseWeight, // 采购重量
                 pieceWeight: item.pieceWeight, // 件重
@@ -1116,7 +1166,7 @@ export default {
     },
     getReview(id) {
       purchasePayAudit({}, id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
           this.$parent.getList()
         }
