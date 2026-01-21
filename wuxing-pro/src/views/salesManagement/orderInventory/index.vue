@@ -128,7 +128,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="发货省份：">
-          <el-select v-model="searchForm.deliveryProvince" placeholder="请选择" clearable filterable class="form-input">
+          <el-select v-model="searchForm.deliveryProvince" 
+            placeholder="请选择" @change="onDeliveryProvinceChange" clearable filterable class="form-input">
             <el-option v-for="item in deliveryProvinceList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -1493,6 +1494,10 @@ export default {
           }))
         }
       })
+    },
+    onDeliveryProvinceChange(value){
+      console.log('value :>> ', value)
+      this.searchForm.deliveryProvince = value
     },
     // 打开项目选择弹窗
     openProjectDialog() {
