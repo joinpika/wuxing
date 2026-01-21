@@ -286,7 +286,7 @@
               <el-table-column prop="quantity" align="center" label="件数" width="150">
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.quantity }}</span>
-                  <el-input v-else v-model="scope.row.quantity" placeholder="请输入" />
+                  <el-input v-else v-model="scope.row.quantity" @input="handleQuantityChange(scope.row)" placeholder="请输入" />
                   <!-- <el-input v-model.number="scope.row.pieceCount" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
@@ -300,14 +300,14 @@
               <el-table-column prop="plannedWeight" align="center" label="计划生产量" width="150">
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.plannedWeight }}</span>
-                  <el-input v-else v-model="scope.row.plannedWeight" placeholder="请输入" />
+                  <el-input v-else v-model="scope.row.plannedWeight" @input="handlePlannedWeightChange(scope.row)" placeholder="请输入" />
                   <!-- <el-input v-model.number="scope.row.planned_weight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
               <el-table-column prop="actualWeight" align="center" label="已生产量" width="150">
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.actualWeight }}</span>
-                  <el-input v-else v-model="scope.row.actualWeight" placeholder="请输入" />
+                  <el-input v-else v-model="scope.row.actualWeight" @input="handlePlannedWeightChange(scope.row)" placeholder="请输入" />
                   <!-- <el-input v-model.number="scope.row.actual_weight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
@@ -739,6 +739,12 @@ export default {
     // this.getSteelStatistics()
   },
   methods: {
+    handlePlannedWeightChange(row) { 
+      row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
+    },
+    handleQuantityChange(row) {
+      row.weight = (row.quantity * row.pieceWeight).toFixed(2)
+    },
     onProductFieldChange() {
       const { steelMillId, material, specification, length } = this.add.form || {}
       if (!steelMillId || !material || !specification || !length) {
@@ -767,7 +773,7 @@ export default {
         this.add.form.pieceWeight = pw
         this.add.form.productId = product.id
         if (this.add.form.quantity) {
-          this.add.form.weight = this.add.form.quantity * pw
+          this.add.form.weight = (this.add.form.quantity * pw).toFixed(2)
         }
       }).catch(() => {
         this.$message.error('查询产品失败')
