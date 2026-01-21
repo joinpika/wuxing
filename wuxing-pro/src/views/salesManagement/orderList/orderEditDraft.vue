@@ -2341,7 +2341,7 @@ export default {
         salesUnitPrice: item.totalPriceChange ?? 0 // 销售单价（手工改）
         // amount: item.amount ?? 0 // 总价 = 重量 * 单价
       }))
-
+      console.log('details', details)
       return updateBatchUpdate(details).then(res => {
         if (res.code === 200) {
           this.$message.success('订单子表更新成功')
