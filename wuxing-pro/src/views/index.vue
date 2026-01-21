@@ -8,13 +8,23 @@
           <el-badge :value="totalPage" class="badge" type="danger"></el-badge>
           <span class="dashboard-card-more" @click="handleMore('todo')">更多</span>
         </div>
+        <!-- 添加loading效果 -->
+        <div v-if="loading" class="loading-overlay">
+          <i class="el-icon-loading"></i>
+          <span>加载中...</span>
+        </div>
         <el-divider></el-divider>
-        <div class="dashboard-card-content">
+        <div class="dashboard-card-content" v-loading="loading">
           <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx" @click="handleClick(item)">
             <span class="dashboard-link pointer">{{ item.procDefName }}</span>
             <span class="dashboard-card-date">{{ item.createTime }}</span>
           </div>
         </div>
+        <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize" :page-sizes="[10, 20, 30, 50, 100]" 
+          @pagination="getTodoList" 
+          :loading="loading"/>
+
       </div>
       <!-- <div class="dashboard-card">
         <div class="dashboard-card-header">
@@ -56,6 +66,12 @@ export default {
     return {
       todoList: [],
       totalPage: 0,
+      loading: false, // 添加loading状态
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10
+      },
+      total: 0,
       msgList: [
         { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
         { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
@@ -74,15 +90,19 @@ export default {
   },
   methods: {
     getTodoList() {
+      this.loading = true; // 开始加载
       let params = {
-        pageNum: 1,
-        pageSize: 10
+        pageNum: this.queryParams.pageNum,
+        pageSize: this.queryParams.pageSize
       }
       listTodoTask(params).then(res => {
         if (res.code === 200) {
           this.todoList = res.data.records || []
+          this.total = res.data.total
           this.totalPage = res.data.total
         }
+      }).finally(() => {
+        this.loading = false; // 无论成功或失败都结束加载
       })
     },
     handleClick(item) {
@@ -108,6 +128,32 @@ export default {
   min-height: 100vh;
   box-sizing: border-box;
 
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: 6px;
+    
+    i {
+      font-size: 24px;
+      color: #409EFF;
+      margin-bottom: 8px;
+    }
+    
+    span {
+      color: #666;
+      font-size: 14px;
+    }
+  }
+
   .dashboard-top {
     display: flex;
     gap: 24px;
@@ -120,6 +166,7 @@ export default {
       padding: 20px 24px 16px 24px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
       min-width: 380px;
+      position: relative;
 
       .dashboard-card-header {
         display: flex;

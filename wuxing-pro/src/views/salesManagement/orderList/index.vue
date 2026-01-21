@@ -798,7 +798,7 @@ export default {
     handleView(row) {
       console.log('查看详情 :>> ', row)
       if (row.orderStatus === 1) {
-        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id }})
+        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id,  row: JSON.stringify(row) }})
       } else if (row.orderStatus === 0) {
         this.$router.push({
           path: '/salesManagement/orderEditDraft',

@@ -312,12 +312,20 @@
     </el-dialog>
 
     <!-- </div> -->
+
+    <div class="form-submit"
+      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId">
+      <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
+        @click="onReview('approve')">通过</el-button>
+      <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
+        @click="onReview('reject')">拒绝</el-button>
+    </div>
   </div>
 </template>
 
 <script>
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { uiUtil } from '@/utils/uiUtil.js'
@@ -347,48 +355,22 @@ export default {
         approvalComment: ''
       },
       financialRaw: {}, // 财务对象
-      productList: [
-        {
-          index: 1,
-          type: '螺纹',
-          stockMaterial: 'HRB400E',
-          contractMaterial: 'HRB400E',
-          spec: 'φ22',
-          length: 9,
-          steelMill: '马钢',
-          warehouse: '总仓',
-          pieceWeight: 2.1,
-          pieceCount: 3,
-          weight: 5.00,
-          referencePrice: 300,
-          salePrice: 300,
-          totalPrice: 63000,
-          purchasePrice: 200,
-          purchaseCost: 30000
-        },
-        {
-          index: 2,
-          type: '螺纹',
-          stockMaterial: 'HRB400E',
-          contractMaterial: 'HRB400E',
-          spec: 'φ22',
-          length: 9,
-          steelMill: '马钢',
-          warehouse: '总仓',
-          pieceWeight: 1.76,
-          pieceCount: 3,
-          weight: 5.00,
-          referencePrice: 219,
-          salePrice: 219,
-          totalPrice: 43990,
-          purchasePrice: 200,
-          purchaseCost: 43000
-        }
-      ]
+      productList: [],
+      rowData: this.$route.query.row || {},
+      infoData: {
+        processInstanceId: '',
+        id: null,
+      },
+      flowRecordList: [],
+      userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
     }
   },
 
   created() {
+    this.infoData.processInstanceId = JSON.parse(this.rowData)?.processInstanceId || ''
+    this.infoData.id = JSON.parse(this.rowData)?.id || null
+    this.getFlowRecordList(this.infoData.processInstanceId)
+    console.log(JSON.parse(this.$route.query.row), '=====1111',)
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.$route.query.id)
@@ -410,6 +392,18 @@ export default {
         }
       })
     },
+    getFlowRecordList(id) {
+      console.log(id, '=====id')
+      const params = { procInsId: id, }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        if (res.code == 200) {
+          this.flowRecordList = res.data.flowList || [];
+        }
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
+    },
     onReview(type) {
       // 验证必要参数是否存在
       // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
@@ -429,15 +423,17 @@ export default {
           return true
         }
       }).then(({ value }) => {
+        console.log(value, '=====value')
         // 构建审批参数
         const params = {
           comment: value.trim(),
-          instanceId: this.isRowData.processInstanceId,
+          instanceId: this.infoData.processInstanceId,
           taskId: this.flowRecordList[0]?.taskId || '',
           variables: {
-            id: this.isRowData.id
+            id: this.infoData.id
           }
         }
+        console.log(params,'-====-kkl')
         // 根据审批类型调用不同的处理方法
         if (type === 'approve') {
           this.taskComplete(params)
@@ -445,6 +441,7 @@ export default {
           this.taskReject(params)
         }
       }).catch(() => {
+        console.log('======取消')
         // 用户取消审批
         this.$message({
           type: 'info',
@@ -489,18 +486,7 @@ export default {
         this.getFlowRecordList(row.processInstanceId)
       }
     },
-
-    // 审核流程
-    getFlowRecordList(id) {
-      const params = { procInsId: id }
-      flowRecord(params).then(res => {
-        if (res.code === 200) {
-          this.flowRecordList = res.data.flowList || []
-        }
-      }).catch((res) => {
-        this.$message.error(res.msg)
-      })
-    },
+   
     // 获取客户财务信息
     getCustomerFinance(customerId) {
       return getCustomerFinanceStatus(customerId).then(res => {
