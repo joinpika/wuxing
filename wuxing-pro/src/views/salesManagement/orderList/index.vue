@@ -461,7 +461,7 @@
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" width="140px">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" />
+            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" @input="calcWeight(scope.row)" />
           </template>
         </el-table-column>
         <!-- 重量（可编辑） -->
@@ -638,6 +638,12 @@ export default {
     }
   },
   methods: {
+    // 根据件数 * 件重 自动算出总重量
+    calcWeight(row) {
+      const qty = Number(row.lockQuantity) || 0
+      const unit = Number(row.pieceWeight) || 0
+      row.lockWeight = (qty * unit).toFixed(3) // 保留 2 位小数
+    },
     handleRowClick(row, column, event) {
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.multipleTable.toggleRowSelection(row)
