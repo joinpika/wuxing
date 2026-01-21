@@ -2344,18 +2344,20 @@ export default {
     },
     // 更新订单子表
     updateItem() {
+      console.log('this.addedItems', this.addedItems)
       const details = this.addedItems.map(item => ({
-        id: item.id,
+        ...item,
+        // id: item.id,
         salesOrderId: this.idOnly, // 销售订单ID
-        updateBy: this.id, // 更新人ID
-        productId: item.productId, // 产品ID
-        warehouseDeptId: item.deptId, // 仓库本方公司ID
-        steelMillId: item.steelMillId || null, // 钢厂ID（可选）
-        warehouseId: item.warehouseId || null, // 仓库ID（可选）
+        // updateBy: this.id, // 更新人ID
+        // productId: item.productId, // 产品ID
+        // warehouseDeptId: item.warehouseDeptId, // 仓库本方公司ID
+        // steelMillId: item.steelMillId || null, // 钢厂ID（可选）
+        // warehouseId: item.warehouseId || null, // 仓库ID（可选）
         quantity: item.lockQuantityOn ?? 0, // 订单件数
         weight: item.pieceWeightOn ?? 0, // 订单重量
-        salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
-        amount: item.amount ?? 0 // 总价 = 重量 * 单价
+        salesUnitPrice: item.totalPriceChange ?? 0 // 销售单价（手工改）
+        // amount: item.amount ?? 0 // 总价 = 重量 * 单价
       }))
 
       return updateBatchUpdate(details).then(res => {
