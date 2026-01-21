@@ -656,7 +656,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
-import { updateAttachment } from '@/api/bus/salesOrderAttachment.js'
+import { updateAttachment, delSalesOrderAttachment } from '@/api/bus/salesOrderAttachment.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listSalesMarkup, getSalesMarkupReceiveRegionList } from '@/api/bus/salesMarkup.js'
@@ -675,6 +675,7 @@ export default {
   },
   data() {
     return {
+      originAttachmentIds: [], // 新增
       loadingProduct: false,
       loadingMaterial: false,
       loadingSpecification: false,
@@ -1167,6 +1168,7 @@ export default {
         freightSettlementRoute: data.freightSettlementRoute // 运费结算线路
       }
       const datas = await this.getOrderItems(paramsOrder)
+      console.log('datas111', datas)
       // const saleData = await this.getSalesOrder(data.id)
 
       // this.financialSummary = {
@@ -1246,7 +1248,10 @@ export default {
           url: data.filePath
         }]
       }
-
+      console.log('附件data', data)
+      // 关键：把初始附件 id 记下来，用于后续差异对比
+      this.originAttachmentIds = (data.files && data.files.length > 0) ? data.files.map(item => item.id) : []
+      console.log('this.originAttachmentIds', this.originAttachmentIds)
       // 设置下拉选项的默认值
       this.setDefaultOptions(data)
     },
@@ -2114,26 +2119,27 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
-      // 构造新增/草稿 参数
-      // const params = this.buildOrderBase()
-      // params.order.orderStatus = 0
-      // params.order.auditStatus = 0
 
-      // this.draftLoading = true
+      const currentFiles = this.searchForm.fileContract || []
+      // 计算被删掉的附件
+      console.log('this.originAttachmentIds', this.originAttachmentIds)
+      // const deletedIds = this.originAttachmentIds.filter(id => !currentIds.includes(id))
 
-      // updateSalesOrder(params).then(res => {
-      //   if (res.code === 200) {
-      //     this.$message.success('销售订单草稿保存成功')
-      //     this.$router.push({ path: '/salesManagement/orderList' })
-      //   }
-      // }).finally(() => {
-      //   this.draftLoading = false
-      // })
+      /* 1. 全删才调删除接口 */
+      const allCleared = this.originAttachmentIds.length > 0 && currentFiles.length === 0
 
       try {
         await this.updateMain()
-        await this.updateFile()
         await this.updateItem()
+
+        if (allCleared) {
+          await this.deleteFile(this.originAttachmentIds) // 后端支持批量删除
+          this.originAttachmentIds = []
+        }
+        if (currentFiles.length) {
+          await this.updateFile()
+          this.originAttachmentIds = []
+        }
         this.$message.success('销售订单草稿保存成功')
         this.$router.push({ path: '/salesManagement/orderList' })
       } catch (e) {
@@ -2306,6 +2312,16 @@ export default {
         return res
       })
     },
+    // 删除订单附件
+    deleteFile(param) {
+      console.log('param', param)
+      return delSalesOrderAttachment(param).then(res => {
+        if (res.code === 200) {
+          this.$message.success('订单附件删除成功')
+        }
+        return res
+      })
+    },
     // 更新订单附件
     updateFile() {
       const files = this.searchForm.fileContract.map(file => ({
@@ -2354,11 +2370,31 @@ export default {
     async handleConfirmOrder() {
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
+
+      const currentFiles = this.searchForm.fileContract || []
+      // 计算被删掉的附件
+      console.log('this.originAttachmentIds', this.originAttachmentIds)
+      // const deletedIds = this.originAttachmentIds.filter(id => !currentIds.includes(id))
+
+      /* 1. 全删才调删除接口 */
+      const allCleared = this.originAttachmentIds.length > 0 && currentFiles.length === 0
       // 这里可以添加下单逻辑
       try {
+        // await this.updateMain()
+        // await this.updateFile()
+        // await this.updateItem()
+
         await this.updateMain()
-        await this.updateFile()
         await this.updateItem()
+
+        if (allCleared) {
+          await this.deleteFile(this.originAttachmentIds) // 后端支持批量删除
+          this.originAttachmentIds = []
+        }
+        if (currentFiles.length) {
+          await this.updateFile()
+          this.originAttachmentIds = []
+        }
 
         // 3. 都成功后，再提交审批流
         const res = await getProcesser(this.idOnly)

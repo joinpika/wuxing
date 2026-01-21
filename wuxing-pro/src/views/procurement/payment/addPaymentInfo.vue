@@ -122,7 +122,6 @@
           <template #default="scope">
             <el-select
               v-model="scope.row.material"
-              :disabled="!scope.row.variety"
               placeholder="请选择材质"
               size="small"
               filterable
@@ -439,7 +438,8 @@ export default {
     // 组件创建时获取产品数据
     // this.getProductData()
     // this.getMaterial()
-    this.getProductType()
+    // this.getProductType()
+    this.getProductMaterial()
     // this.getSpecification()
     // this.getSteel()
     this.getProductLength()
@@ -551,10 +551,10 @@ export default {
       row.meterLengthOptions = []
       row.steelMillOptions = []
       if (!row.variety) return
-      const params = {
-        productType: row.variety
-      }
-      listProductMaterList(params).then(res => {
+      // const params = {
+      //   productType: row.variety
+      // }
+      listProductMaterList().then(res => {
         if (res.code === 200) {
           row.materialOptions = res.rows.map(item => ({
             label: item,
@@ -792,6 +792,18 @@ export default {
             value: item
           }))
           console.log('first', this.productDataList)
+        }
+      })
+    },
+    // 查询产品材质
+    getProductMaterial() {
+      listProductMaterList().then(res => {
+        if (res.code === 200) {
+          this.materialOptions = res.rows.map(item => ({
+            label: item,
+            value: item
+          }))
+          console.log('first', this.materialOptions)
         }
       })
     },
