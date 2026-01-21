@@ -576,8 +576,7 @@ export default {
       row.specificationOptions = []
       row.meterLengthOptions = []
       row.steelMillOptions = []
-      const params = {
-        productType: row.variety,
+      const params = { 
         material: row.material
       }
       listProductSpecificationList(params).then(res => {
@@ -601,7 +600,6 @@ export default {
       row.meterLengthOptions = []
       row.steelMillOptions = []
       const params = {
-        productType: row.variety,
         material: row.material,
         specification: row.specification
       }
@@ -625,7 +623,6 @@ export default {
 
       row.steelMillOptions = []
       const params = {
-        productType: row.variety,
         material: row.material,
         specification: row.specification,
         length: row.meterLength
@@ -645,8 +642,7 @@ export default {
       row.infoId = ''
       row.pieceWeight = 0
 
-      const params = {
-        productType: row.variety,
+      const params = { 
         material: row.material,
         specification: row.specification,
         length: row.meterLength,
@@ -834,19 +830,19 @@ export default {
     //     })
     // },
     // 根据产品数据生成品种选项
-    generateVarietyOptions() {
-      const varietySet = new Set()
-      this.productDataList.forEach((product) => {
-        if (product.productType) {
-          varietySet.add(product.productType)
-        }
-      })
+    // generateVarietyOptions() {
+    //   const varietySet = new Set()
+    //   this.productDataList.forEach((product) => {
+    //     if (product.productType) {
+    //       varietySet.add(product.productType)
+    //     }
+    //   })
 
-      this.varietyOptions = Array.from(varietySet).map((variety) => ({
-        label: variety,
-        value: variety
-      }))
-    },
+    //   this.varietyOptions = Array.from(varietySet).map((variety) => ({
+    //     label: variety,
+    //     value: variety
+    //   }))
+    // },
     addProductItem() {
       // 新增产品项
       this.productList.push({

@@ -972,6 +972,7 @@ export default {
           .confirm('确认进行付款操作？')
           .then(() => {
             const params = {
+              purchaseId: this.paymentDialog.purchaseId, // 采购申请订单ID
               applyAmount: this.paymentDialog.applyAmount,
               receiptIds: this.paymentDialog.receiptFiles1.join(','),
               id: this.paymentDialog.id,

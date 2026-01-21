@@ -1195,8 +1195,8 @@ export default {
           ...item,
           material: item.inventoryMaterial, // 库存材质
           warehouseName: item.warehouse,
-          quantityAfter: item.availableQuantity,
-          weightAfter: item.availableWeight,
+          // quantityAfter: item.availableQuantity,
+          // weightAfter: item.availableWeight,
           lockQuantityOn: item.quantity, // 件数
           pieceWeightOn: item.weight, // 重量
           totalPrice: item.salesReferencePrice,

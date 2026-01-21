@@ -425,7 +425,7 @@ export default {
       console.log('postData :>> ', postData)
       // 3. 调接口
       try {
-        const res = await addPushPayment(postData)
+        const res = await addPushPayment(postData,this.detailData.id)
         // this.$message.success('下推付款申请成功')
         this.$emit('aggree', this.detailData.id)
         if (res.data && res.data.length > 0) {
