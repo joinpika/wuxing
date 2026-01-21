@@ -370,18 +370,18 @@
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
             <el-table-column prop="amount" align="center" label="总价/元" width="150" />
             <el-table-column prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" width="150" />
-            <el-table-column prop="purchaseAmount" align="center" label="采购成本总价" width="150" >
+            <el-table-column prop="purchaseAmount" align="center" label="采购成本总价" width="150">
               <template slot-scope="scope">
                 {{ getPurchaseTotalAmount(scope.row) }}
               </template>
             </el-table-column>
             <el-table-column prop="freightPrice" align="center" label="物流结算运价(参考)" width="150" />
-            <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" >
+            <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150">
               <template slot-scope="scope">
                 {{ getFreightTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" >
+            <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150">
               <template slot-scope="scope">
                 {{ getSalesRefProfitUnit(scope.row) }}
               </template>
@@ -742,7 +742,7 @@
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" width="140px">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" />
+            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数" @input="calcWeight(scope.row)" />
           </template>
         </el-table-column>
         <!-- 重量（可编辑） -->
@@ -999,6 +999,12 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 根据件数 * 件重 自动算出总重量
+    calcWeight(row) {
+      const qty = Number(row.lockQuantity) || 0
+      const unit = Number(row.pieceWeight) || 0
+      row.lockWeight = (qty * unit).toFixed(3) // 保留 2 位小数
+    },
     getPurchaseTotalAmount(row) {
       const w = Number(row.weight) || 0
       const p = Number(row.purchaseCostPrice) || 0
@@ -1016,9 +1022,9 @@ export default {
       const freightPrice = Number(row.freightPrice) || 0 // 物流结算运价单价
       const xsckj = Number((p - pu - freightPrice).toFixed(3)) || 0 // 销售参考利润单价
       row.xsckj = xsckj.toFixed(3) // 销售参考利润单价
- 
+
       row.salesRefProfit = Number((w * xsckj).toFixed(3)) // 销售参考利润
-       
+
       return xsckj
     },
     handleRowClick(row, column, event) {
@@ -1740,7 +1746,7 @@ export default {
       })
       this.tableData = result
       console.info(this.tableData, 'tableData')
-      this.applySaleRulesToItems() 
+      this.applySaleRulesToItems()
     },
     applySaleRulesToItems() {
       this.saleDatas = []
@@ -1762,7 +1768,7 @@ export default {
         rule.dailyFourEPrice = item.dailyFourEPrice
         rule.material = item.inventoryMaterial
         rule.salesMarkupAmount = item.salesMarkup
-        rule.salesShippingFee = item.salesShippingFee || 0  
+        rule.salesShippingFee = item.salesShippingFee || 0
         ruleMap.set(key, rule)
       })
       ruleMap.forEach((rule, key) => {
