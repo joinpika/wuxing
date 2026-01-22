@@ -82,12 +82,12 @@
         <el-table-column prop="deptName" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
-            {{ scope.row.isFrameworkContract === 1 ? '是' : '否' }}
+            {{ scope.row.frameContract === 1 ? '是' : '否' }}
           </template>
         </el-table-column>
-        <el-table-column prop="length" label="是否有效" align="center">
+        <el-table-column prop="effectiveStatus" label="是否有效" align="center">
           <template slot-scope="scope">
-            {{ scope.row.isValid === 1 ? '是' : '否' }}
+            {{ scope.row.effectiveStatus === 1 ? '是' : '否' }}
           </template>
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
@@ -123,7 +123,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="合同编号：" prop="contractNo">
-              <el-input v-model="formData.contractNo" disabled placeholder="请输入合同编号" class="form-input" />
+              <el-input v-model="formData.contractNo" placeholder="请输入合同编号" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -315,17 +315,7 @@ export default {
         pageNum: 1
       },
       total: 0,
-      productData: [
-        {
-          contractNo: 'HT-2025-06-19-001', // 合同编号
-          supplierName: '宝武钢铁', // 供应商名称（可换成真实字段）
-          deptName: '华东事业部', // 本方公司
-          frameContract: 1, // 是框架合同
-          effectiveStatus: 1, // 有效
-          createByName: '张三',
-          createTime: '2025-06-19 10:30:00'
-        }
-      ],
+      productData: [],
       // 钢厂
       steelMillOptions: [],
       dialogVisible: false,
@@ -555,7 +545,8 @@ export default {
         this.$refs.formRef && this.$refs.formRef.clearValidate()
       })
       this.formData = {
-        contractNo: 'CGHT' + this.generateRandomString3(),
+        // contractNo: 'CGHT' + this.generateRandomString3(),
+        contractNo: '',
         deptId: '',
         effectiveDate: null,
         expirationDate: '',

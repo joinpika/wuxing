@@ -42,3 +42,12 @@ export function delBusPurchaseContract(id) {
     method: 'delete'
   })
 }
+
+// 根据供应商、本方公司、是框架合同 查询框架合同、是否有效为有效
+export function listUnboundContract(query) {
+  return request({
+    url: '/bus/busPurchaseContract/unboundList',
+    method: 'get',
+    params: query
+  })
+}

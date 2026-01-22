@@ -267,6 +267,7 @@
 </template>
 
 <script>
+import { listUnboundContract } from '@/api/bus/busPurchaseContract.js'
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listContractTemplate } from '@/api/bus/customerLateFee.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -399,7 +400,7 @@ export default {
     // this.getSteel()
     // this.getInfo()
     this.getWarehouse()
-    this.getContractTemplate()
+    // this.getContractTemplate()
   },
   methods: {
     handleProductList(row) {
@@ -439,10 +440,21 @@ export default {
     },
     // 查询合同模板列表
     getContractTemplate() {
-      listContractTemplate().then(res => {
+      if (!this.form.supplierName || !this.form.deptId) {
+        this.$message.warning('请先选择供应商和本方公司')
+        return
+      }
+      // listContractTemplate().then(res => {
+      const param = {
+        supplierId: this.form.supplierName,
+        deptId: this.form.deptId,
+        frameContract: 1,
+        effectiveStatus: 1
+      }
+      listUnboundContract(param).then(res => {
         if (res.code === 200) {
           this.contractOptions = res.rows.map(item => ({
-            label: item.templateName,
+            label: item.contractNo,
             value: item.id
           }))
         }
@@ -878,7 +890,7 @@ export default {
 
     // 新增产品项
     addProductItem() {
-      if(!this.form.supplierName){
+      if (!this.form.supplierName) {
         this.$modal.msgError('请先选择供应商')
         return
       }
@@ -1029,6 +1041,8 @@ export default {
     handleContractChange(value) {
       if (value === 'no') {
         this.form.contractId = ''
+      } else {
+        this.getContractTemplate()
       }
     }
   }
