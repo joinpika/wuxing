@@ -396,7 +396,6 @@ export default {
   },
   methods: {
     handleProductList(row) {
-      if (!row.meterLength) return
       row.infoId = ''
       row.pieceWeight = 0
 
@@ -872,6 +871,10 @@ export default {
 
     // 新增产品项
     addProductItem() {
+      if(!this.form.supplierName){
+        this.$modal.msgError('请先选择供应商')
+        return
+      }
       this.productList.push({
         infoId: '',
         variety: '',
