@@ -266,8 +266,8 @@
         <el-table-column prop="purchaseAmount" label="采购总价" align="center" />
         <!-- <el-table-column v-if="true" prop="infoId" label="产品id" align="center" /> -->
         <!-- <el-table-column prop="totalMarkup" label="采购成本单价" align="center" /> -->
-        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" />
-        <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" align="center" />
+        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="150" :show-overflow-tooltip="true"/>
+        <el-table-column prop="dailyFourEPrice" label="钢铁网400E基价" align="center" width="150" :show-overflow-tooltip="true"/>
         <el-table-column prop="priceGap" label="极差" align="center" />
         <el-table-column prop="purchaseMarkupAmount" label="采购加价" align="center" />
         <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
@@ -276,7 +276,7 @@
         <el-table-column prop="yearlyRebate" label="年返" align="center" />
         <el-table-column prop="shippingSubsidy" label="运补" align="center" />
         <el-table-column prop="otherAllowance1" label="其他" align="center" />
-        <el-table-column label="操作" align="center" fixed="right">
+        <el-table-column label="操作" align="center" width="140" fixed="right">
           <template #default="scope">
             <el-button
               type="danger"
@@ -618,7 +618,6 @@ export default {
     },
     // 根据材质规格米数获取产品列表
     handleProductList(row) {
-      if (!row.meterLength) return
       row.infoId = ''
       row.pieceWeight = 0
 
@@ -776,7 +775,6 @@ export default {
       })
     },
     // 添加产品项
-    // addProductItem
     // 查询钢厂全部信息
     getSteel() {
       listSteelMill().then(res => {
@@ -894,6 +892,10 @@ export default {
     //   }))
     // },
     addProductItem() {
+      if(!this.form.supplierName){
+        this.$modal.msgError('请先选择供应商')
+        return
+      }
       // 新增产品项
       this.productList.push({
         infoId: '',
