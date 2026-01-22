@@ -50,7 +50,7 @@
         </el-table-column>
         <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="150"> 
         </el-table-column>
-        <el-table-column prop="deliveryNo" align="center" label="发货编号"  />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
       </el-table>
     </div>

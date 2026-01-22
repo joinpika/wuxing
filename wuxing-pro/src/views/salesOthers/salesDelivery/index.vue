@@ -84,7 +84,7 @@
             <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
             <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button type="text" @click="handlePrint(scope.row)">打印</el-button>
-            <el-button type="text">订单详情</el-button>
+            <el-button type="text" @click="onDetail(scope.row)">订单详情</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -256,6 +256,9 @@ export default {
           // this.specialList = list.filter(item => item.templateType === 2)
         }
       })
+    },
+    onDetail(row){
+      this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id}})
     },
     // 打开生成合同弹框
     handlePrint(row) {

@@ -66,7 +66,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="salesDeptName" label="销售方" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="buyerDeptName" label="购买方" align="center" />
+        <el-table-column prop="buyerDeptName" label="购买方" align="center" :show-overflow-tooltip="true"/>
         <el-table-column prop="salesPieces" label="销售件数" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="salesWeight" label="销售重量(吨)" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" width="200" :show-overflow-tooltip="true" />
@@ -200,7 +200,8 @@ export default {
         this.$router.push({
           path: '/salesOthers/internalDetail',
           query: {
-            id: row.id
+            id: row.id,
+            row: JSON.stringify(row)
           }
         })
       }

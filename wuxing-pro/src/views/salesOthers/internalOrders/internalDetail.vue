@@ -47,7 +47,8 @@
           <el-table-column prop="salesPrice" label="销售单价/元" align="center" width="120">
             <template slot-scope="scope">
               <span v-if="!isEdit">{{ scope.row.salesPrice }}</span>
-              <el-input v-else v-model="scope.row.salesPrice" placeholder="请输入" @input="calculateTotalPrice(scope.row)" />
+              <el-input v-else v-model="scope.row.salesPrice" placeholder="请输入"
+                @input="calculateTotalPrice(scope.row)" />
             </template>
           </el-table-column>
           <el-table-column prop="totalPrice" label="总价/元" align="center" width="120" />
@@ -60,10 +61,20 @@
         <el-button @click="returnBack">返回</el-button>
       </div>
     </div>
+
+    <div class="form-submit"
+      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId">
+      <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
+        @click="onReview('approve')">通过</el-button>
+      <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
+        @click="onReview('reject')">拒绝</el-button>
+    </div>
   </div>
 </template>
 <script>
 import { listInternalSalesOrderItem, updateInternalSalesOrderItem, getInternalSalesOrderInternal } from '@/api/bus/salesInvoice'
+import { flowRecord } from '@/api/flowable/finished'
+import { passTask, rejectTask } from '@/api/bus/index.js'
 export default {
   data() {
     return {
@@ -71,9 +82,20 @@ export default {
       basicInfo: {},
       tableData: [],
       queryId: Number(this.$route.query.id) || null,
+      rowData: this.$route.query.row || {},
+      infoData: {
+        processInstanceId: '',
+        id: null,
+      },
+      flowRecordList: [],
+      userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
     }
   },
   created() {
+    this.infoData.processInstanceId = JSON.parse(this.rowData)?.processInstanceId || ''
+    this.infoData.id = JSON.parse(this.rowData)?.id || null
+    this.getFlowRecordList(this.infoData.processInstanceId)
+    console.log(JSON.parse(this.$route.query.row), '=====1111',)
     this.getMainInfo()
     this.getList()
   },
@@ -107,6 +129,95 @@ export default {
       } else {
         row.totalPrice = 0
       }
+    },
+    getFlowRecordList(id) {
+      console.log(id, '=====id')
+      const params = { procInsId: id, }
+      flowRecord(params).then(res => {
+        console.log(res, '=====rex')
+        if (res.code == 200) {
+          this.flowRecordList = res.data.flowList || [];
+        }
+      }).catch((res) => {
+        this.$message.error(res.msg)
+      })
+    },
+    onReview(type) {
+      // 验证必要参数是否存在
+      // if (!this.isRowData.processInstanceId || !this.flowRecordList.length || !this.flowRecordList[0].taskId) {
+      //     this.$message.error('审批信息不完整，无法进行审批操作');
+      //     return;
+      // }
+      const approvalType = type === 'approve' ? '通过' : '拒绝'
+      this.$prompt(`流程审批 - ${approvalType}`, {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入审批意见',
+        inputValidator: (value) => {
+          if (!value || value.trim() === '') {
+            return '审批意见不能为空'
+          }
+          return true
+        }
+      }).then(({ value }) => {
+        console.log(value, '=====value')
+        // 构建审批参数
+        const params = {
+          comment: value.trim(),
+          instanceId: this.infoData.processInstanceId,
+          taskId: this.flowRecordList[0]?.taskId || '',
+          variables: {
+            id: this.infoData.id
+          }
+        }
+        console.log(params, '-====-kkl')
+        // 根据审批类型调用不同的处理方法
+        if (type === 'approve') {
+          this.taskComplete(params)
+        } else if (type === 'reject') {
+          this.taskReject(params)
+        }
+      }).catch(() => {
+        console.log('======取消')
+        // 用户取消审批
+        this.$message({
+          type: 'info',
+          message: '已取消审批操作'
+        })
+      })
+    },
+    taskComplete(params) {
+      // 处理审批通过
+      passTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批通过!')
+            this.$router.push('/index')
+          } else {
+            this.$message.error(res.msg || '审批操作失败')
+          }
+        })
+        .catch(error => {
+          console.error('审批通过失败:', error)
+          this.$message.error('网络错误，请稍后重试')
+        })
+    },
+    taskReject(params) {
+      // 处理审批拒绝
+      rejectTask(params)
+        .then(res => {
+          if (res.code === 200) {
+            this.$message.success('审批驳回!')
+            this.$router.push('/index')
+          } else {
+            this.$message.error(res.msg || '驳回操作失败')
+          }
+        })
+        .catch(error => {
+          console.error('审批驳回失败:', error)
+          this.$message.error('网络错误，请稍后重试')
+        })
     },
     statusType(status) {
       switch (status) {

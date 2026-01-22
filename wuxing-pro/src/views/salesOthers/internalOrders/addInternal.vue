@@ -74,8 +74,8 @@
             width="120"
             :show-overflow-tooltip="true"
           />
-          <el-table-column prop="settlementAmount" align="center" label="总价/元" />
-          <el-table-column prop="settleNo" align="center" label="结算单号" width="180" />
+          <el-table-column prop="settlementAmount" align="center" label="总价/元" width="130" :show-overflow-tooltip="true"/>
+          <el-table-column prop="settleNo" align="center" label="结算单号" width="200" :show-overflow-tooltip="true"/>
           <el-table-column prop="settleDate" align="center" label="结算时间" width="180" fixed="right" />
         </el-table>
         <pagination
