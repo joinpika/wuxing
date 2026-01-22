@@ -208,6 +208,7 @@
                   v-model.number="scope.row.lockQuantityOn"
                   type="number"
                   placeholder="请输入件数"
+                  :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')"
                   @blur="fillZero(scope.row, 'lockQuantityOn')"
                   @input="calcWeight(scope.row)"
@@ -221,6 +222,7 @@
                   v-model.number="scope.row.pieceWeightOn"
                   type="number"
                   placeholder="请输入重量"
+                  :min="0"
                   @focus="clearZero(scope.row, 'pieceWeightOn')"
                   @blur="fillZero(scope.row, 'pieceWeightOn')"
                 />

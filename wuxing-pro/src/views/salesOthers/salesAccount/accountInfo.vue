@@ -163,17 +163,17 @@
 
         <el-table-column prop="settleUnitPrice" align="center" label="结算单价" width="100">
           <template slot-scope="{ row }">
-            <el-input v-model="row.settleUnitPrice" placeholder="请输入" @input="updateSettleTotal(row)" />
+            <el-input v-model="row.settleUnitPrice" type="number" placeholder="请输入" :min="0" @input="updateSettleTotal(row)" />
           </template>
         </el-table-column>
         <el-table-column prop="settleQuantity" align="center" label="本次结算件数" width="140">
           <template slot-scope="{ row }">
-            <el-input v-model="row.settleQuantity" placeholder="请输入" @input="handleSettleQuantityChange(row)" />
+            <el-input v-model="row.settleQuantity" type="number" placeholder="请输入" :min="0" @input="handleSettleQuantityChange(row)" />
           </template>
         </el-table-column>
         <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" width="140">
           <template #default="{ row }">
-            <el-input v-model="row.settleWeight" placeholder="请输入" @input="onSettleWeightInput($event, row)" />
+            <el-input v-model="row.settleWeight" type="number" placeholder="请输入" :min="0" @input="onSettleWeightInput($event, row)" />
           </template>
         </el-table-column>
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="100" />

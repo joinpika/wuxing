@@ -151,13 +151,25 @@
             <el-input
               v-model="scope.row.deliveryQuantity"
               placeholder="请输入"
+              type="number"
+              :min="0"
               @input="onChangeQuantity($event, scope.row)"
+              @focus="clearZero(scope.row, 'deliveryQuantity')"
+              @blur="fillZero(scope.row, 'deliveryQuantity')"
             />
           </template>
         </el-table-column>
         <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryWeight" placeholder="0" @input="onChangeWeight($event, scope.row)" />
+            <el-input
+              v-model="scope.row.deliveryWeight"
+              placeholder="0"
+              type="number"
+              :min="0"
+              @input="onChangeWeight($event, scope.row)"
+              @focus="clearZero(scope.row, 'deliveryWeight')"
+              @blur="fillZero(scope.row, 'deliveryWeight')"
+            />
           </template>
         </el-table-column>
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
@@ -275,7 +287,7 @@
   </div>
 </template>
 <script>
-import { listSalesDetails, addSalesDelivery, listUnDeliveredSalesOrder, settleUnitPrice } from '@/api/bus/salesDelivery' // 未发货明细
+import { addSalesDelivery, listUnDeliveredSalesOrder, settleUnitPrice } from '@/api/bus/salesDelivery' // 未发货明细
 import { listSteelMillAll, listCustomerAll, listOrderNoAll } from '@/api/bus/index.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
@@ -404,6 +416,14 @@ export default {
     this.searchForm.deliveryDate = `${y}-${m}-${d} ${hh}:${mm}:${ss}`
   },
   methods: {
+    // 聚焦时清掉 0
+    clearZero(row, key) {
+      if (Number(row[key]) === 0) row[key] = ''
+    },
+    // 失焦时补回 0
+    fillZero(row, key) {
+      if (row[key] === '' || row[key] == null) row[key] = 0
+    },
     async getOpenData(id) {
       const params = { id: id }
       const res = await listSalesOrder(params)
@@ -567,6 +587,7 @@ export default {
           this.projectOptions = []
         }
       }).catch(error => {
+        console.error('获取项目列表失败:', error)
         this.projectOptions = []
       }).finally(() => {
         this.loading = false
@@ -947,32 +968,34 @@ export default {
     handleSubmit() {
       console.log(this.shipData, '======发货明细', this.unshipData)
 
-      // 校验发货明细中的发货重量是否超过未发货重量
-      let hasWeightValidationError = false
-      const weightErrorMessages = []
+      // 校验发货明细中的发货件数和发货重量必须大于0
+      let hasValidationErrors = false
+      const validationErrorMessages = []
 
       this.shipData.forEach((item, index) => {
+        const deliveryQuantity = Number(item.deliveryQuantity) || 0
         const deliveryWeight = Number(item.deliveryWeight) || 0
-        const unDeliveredWeight = Number(item.unDeliveredWeight) || 0
 
+        // 检查发货件数是否大于0
+        if (deliveryQuantity <= 0) {
+          hasValidationErrors = true
+        }
+
+        // 检查发货重量是否大于0
+        if (deliveryWeight <= 0) {
+          hasValidationErrors = true
+        }
+
+        // 检查发货重量是否超过未发货重量
+        const unDeliveredWeight = Number(item.unDeliveredWeight) || 0
         if (deliveryWeight > unDeliveredWeight) {
-          hasWeightValidationError = true
-          weightErrorMessages.push(`❌ 第${index + 1}行：发货重量超出限制\n   当前重量：${deliveryWeight}T\n   未发货重量：${unDeliveredWeight.toFixed(3)}T\n   超出：${(deliveryWeight - unDeliveredWeight).toFixed(3)}T`)
+          hasValidationErrors = true
         }
       })
 
-      // 如果有重量校验错误，显示错误信息并阻止发货
-      if (hasWeightValidationError) {
-        const errorMessage = '以下发货明细存在发货重量超限问题，请修改后重新确认发货：\n\n' + weightErrorMessages.join('\n')
-        this.$alert(errorMessage, '发货重量校验失败', {
-          confirmButtonText: '我知道了',
-          type: 'error',
-          dangerouslyUseHTMLString: false,
-          closeOnClickModal: false,
-          closeOnPressEscape: false,
-          center: true
-        })
-        return
+      // 如果有任何校验错误，显示错误信息并阻止发货
+      if (hasValidationErrors) {
+        this.$message.error('发货件数和发货重量必须大于0且发货重量必须小于等于未发货重量，请修改后再提交！')
       }
 
       console.log(this.salesOrderOptions, '======salesOrderOptions')
@@ -989,7 +1012,7 @@ export default {
             delivery: {
               salesOrderId: this.searchForm.salesOrderNo, // 销售单号id
               salesOrderNo: this.searchForm.salesOrderNo,
-              deptId: this.salesOrderOptions.find(item => item.id == this.searchForm.salesOrderNo).deptId, // 销售单号携带的本方公司id,
+              deptId: this.salesOrderOptions.find(item => item.id === this.searchForm.salesOrderNo).deptId, // 销售单号携带的本方公司id,
               customerId: this.searchForm.customerId,
               projectId: this.searchForm.projectId,
               deliveryDate: this.searchForm.deliveryDate,
@@ -1024,14 +1047,13 @@ export default {
               deliveryQuantity: item.deliveryQuantity,
               deliveryWeight: item.deliveryWeight,
               freightUnitPrice: item.freightUnitPrice,
-              freightTotal: item.freightTotal,
-              deliveryQuantity: item.deliveryQuantity
+              freightTotal: item.freightTotal
             })
           })
           console.log(params, '======确认发货参数')
           addSalesDelivery(params).then(res => {
             console.log(res, '======确认发货')
-            if (res.code == 200) {
+            if (res.code === 200) {
               this.$message({
                 type: 'success',
                 message: '发货成功！'

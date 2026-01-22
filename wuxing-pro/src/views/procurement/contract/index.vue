@@ -15,7 +15,7 @@
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="供应商名称：">
           <el-select
-            v-model="searchForm.steelMillId"
+            v-model="searchForm.supplierId"
             filterable
             clearable
             placeholder="请选择"
@@ -77,10 +77,10 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="productCode" label="合同编号" align="center" min-width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="steelMillId" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deptId" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="isFrameworkContract" label="是否框架合同" align="center">
+        <el-table-column prop="contractNo" label="合同编号" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="supplierName" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="deptName" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
             {{ scope.row.isFrameworkContract === 1 ? '是' : '否' }}
           </template>
@@ -96,12 +96,12 @@
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
-            <!-- <el-button
+            <el-button
               size="small"
               type="text"
               style="color: #f56c6c;"
               @click="handleDelete(scope.row)"
-            >删除</el-button> -->
+            >删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -122,8 +122,8 @@
       <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="合同编号：" prop="productCode">
-              <el-input v-model="formData.productCode" disabled placeholder="请输入合同编号" class="form-input" />
+            <el-form-item label="合同编号：" prop="contractNo">
+              <el-input v-model="formData.contractNo" disabled placeholder="请输入合同编号" class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -147,33 +147,32 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="供应商名称：" prop="steelMillId">
+            <el-form-item label="供应商名称：" prop="supplierId">
               <el-select
-                v-model="formData.steelMillId"
+                v-model="formData.supplierId"
                 filterable
                 clearable
                 placeholder="请选择"
                 class="form-input"
-                @keyup.enter.native="submitForm"
               >
                 <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="是否框架合同：" prop="isFrameworkContract">
-              <el-radio-group v-model="formData.isFrameworkContract" class="form-input" @keyup.enter.native="submitForm">
-                <el-radio label="是" :value="1" />
-                <el-radio label="否" :value="0" />
+            <el-form-item label="是否框架合同：" prop="frameContract">
+              <el-radio-group v-model="formData.frameContract" class="form-input" @keyup.enter.native="submitForm">
+                <el-radio :label="1">是</el-radio>
+                <el-radio :label="0">否</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="合同开始日期:" prop="contractStartDate">
+            <el-form-item label="合同开始日期:" prop="effectiveDate">
               <el-date-picker
-                v-model="formData.contractStartDate"
+                v-model="formData.effectiveDate"
                 class="form-input"
                 value-format="yyyy-MM-dd"
                 type="date"
@@ -182,9 +181,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="合同结束日期:" prop="contractEndDate">
+            <el-form-item label="合同结束日期:" prop="expirationDate">
               <el-date-picker
-                v-model="formData.contractEndDate"
+                v-model="formData.expirationDate"
                 class="form-input"
                 value-format="yyyy-MM-dd"
                 type="date"
@@ -202,9 +201,8 @@
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="合同简介：" prop="contractIntroduction">
-              <el-input v-model="formData.contractIntroduction" placeholder="请输入合同简介" type="textarea" :rows="3" style="width: 600px" />
-              <!-- <el-input v-model="formData.contractIntroduction" placeholder="请输入合同简介" type="textarea" :rows="3" style="width: 100%" /> -->
+            <el-form-item label="合同简介：" prop="introduction">
+              <el-input v-model="formData.introduction" placeholder="请输入合同简介" type="textarea" :rows="3" style="width: 600px" @keyup.enter.native="submitForm" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -212,6 +210,66 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleClose">取消</el-button>
         <el-button type="primary" @click="submitForm">确定</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 查看对话框 -->
+    <el-dialog :title="viewDialogTitle" :visible.sync="viewDialogVisible" width="800px" :before-close="closeViewDialog">
+      <el-form label-width="120px">
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="合同编号：">
+              <span>{{ viewData.contractNo }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="本方公司：">
+              <span>{{ viewData.deptName }}</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="供应商名称：">
+              <span>{{ viewData.supplierName }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="是否框架合同：">
+              <span>{{ viewData.frameContract === 1 ? '是' : '否' }}</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="合同开始日期:">
+              <span>{{ viewData.effectiveDate }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合同结束日期:">
+              <span>{{ viewData.expirationDate }}</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="合同附件：">
+              <a v-if="viewData.fileName" :href="viewData.fileName" target="_blank" download style="color: #409EFF; text-decoration: underline;">{{ viewData.contractName }}</a>
+              <span v-else>无附件</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="合同简介：">
+              <span>{{ viewData.introduction }}</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="closeViewDialog">关闭</el-button>
       </div>
     </el-dialog>
 
@@ -229,8 +287,9 @@
 </template>
 
 <script>
-import { listProduct, addProduct, updateProduct, delProduct, importProduct } from '@/api/bus/product.js'
+import { importProduct } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listBusPurchaseContract, addBusPurchaseContract, updateBusPurchaseContract, delBusPurchaseContract } from '@/api/bus/busPurchaseContract.js'
 import VueJsonExcel from 'vue-json-excel'
 import { getToken } from '@/utils/auth'
 import { listOurCompanyAll } from '@/api/bus/index.js'
@@ -258,11 +317,11 @@ export default {
       total: 0,
       productData: [
         {
-          productCode: 'HT-2025-06-19-001', // 合同编号
-          steelMillId: '宝武钢铁', // 供应商名称（可换成真实字段）
-          deptId: '华东事业部', // 本方公司
-          isFrameworkContract: 1, // 是框架合同
-          isValid: 1, // 有效
+          contractNo: 'HT-2025-06-19-001', // 合同编号
+          supplierName: '宝武钢铁', // 供应商名称（可换成真实字段）
+          deptName: '华东事业部', // 本方公司
+          frameContract: 1, // 是框架合同
+          effectiveStatus: 1, // 有效
           createByName: '张三',
           createTime: '2025-06-19 10:30:00'
         }
@@ -272,32 +331,32 @@ export default {
       dialogVisible: false,
       dialogTitle: '新增产品',
       formData: {
-        productCode: '',
+        contractNo: '',
         deptId: '',
-        steelMillId: null,
-        isFrameworkContract: '',
-        contractStartDate: '',
-        contractEndDate: '',
+        effectiveDate: null,
+        expirationDate: '',
+        frameContract: 1,
+        introduction: '',
         fileName: '',
-        contractIntroduction: ''
+        supplierId: ''
       },
       formRules: {
-        productCode: [
+        contractNo: [
           { required: true, message: '请输入合同编号', trigger: 'blur' }
         ],
         deptId: [
           { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
-        steelMillId: [
+        supplierId: [
           { required: true, message: '请选择供应商', trigger: 'change' }
         ],
-        isFrameworkContract: [
+        frameContract: [
           { required: true, message: '请选择是否框架合同', trigger: 'change' }
         ],
-        contractStartDate: [
+        effectiveDate: [
           { required: true, message: '请选择合同开始日期', trigger: 'change' }
         ],
-        contractEndDate: [
+        expirationDate: [
           { required: true, message: '请选择合同结束日期', trigger: 'change' }
         ],
         fileName: [
@@ -310,6 +369,10 @@ export default {
       headersObj: {
         Authorization: 'Bearer ' + getToken()
       },
+      // 查看对话框相关
+      viewDialogVisible: false,
+      viewDialogTitle: '查看合同',
+      viewData: {},
       // 导出相关配置
       showExcelExport: false,
       exportData: [],
@@ -362,6 +425,7 @@ export default {
       const item = this.steelMillOptions.find(o => o.id === value)
       return item ? item.supplierName : ''
     },
+
     // 查询钢厂全部信息
     getSteel() {
       listSteelMill().then(res => {
@@ -373,13 +437,16 @@ export default {
     },
     // 搜索功能
     getList() {
-      // listProduct(this.searchForm).then(res => {
-      //   if (res.code === 200) {productData
-      //     console.log('res.rows :>> ', res.rows)
-      //     this.productData = res.rows
-      //     this.total = res.total
-      //   }
-      // })
+      const params = {
+        ...this.searchForm
+      }
+      listBusPurchaseContract(params).then(res => {
+        if (res.code === 200) {
+          console.log('res.rows :>> ', res.rows)
+          this.productData = res.rows
+          this.total = res.total
+        }
+      })
     },
     handleImportTemplate() {
       this.download('bus/product/importTemplate', {
@@ -488,14 +555,14 @@ export default {
         this.$refs.formRef && this.$refs.formRef.clearValidate()
       })
       this.formData = {
-        productCode: 'CGHT' + this.generateRandomString3(),
+        contractNo: 'CGHT' + this.generateRandomString3(),
         deptId: '',
-        steelMillId: null,
-        isFrameworkContract: '',
-        contractStartDate: '',
-        contractEndDate: '',
+        effectiveDate: null,
+        expirationDate: '',
+        frameContract: 1,
+        introduction: '',
         fileName: '',
-        contractIntroduction: ''
+        supplierId: ''
       }
       this.currentProduct = null
       this.dialogVisible = true
@@ -505,41 +572,30 @@ export default {
       console.log('row :>> ', row)
       this.dialogTitle = '编辑合同'
       this.formData = {
-        productCode: row.productCode || '',
-        deptId: row.deptId || '',
-        steelMillId: row.steelMillId || null,
-        isFrameworkContract: row.isFrameworkContract || '',
-        contractStartDate: row.contractStartDate || '',
-        contractEndDate: row.contractEndDate || '',
-        fileName: row.fileName || '',
-        contractIntroduction: row.contractIntroduction || ''
+        ...row
       }
       this.currentProduct = row
       this.dialogVisible = true
     },
     // 查看合同
     handleView(row) {
-      this.dialogTitle = '查看合同'
-      this.formData = {
-        productCode: row.productCode || '',
-        deptId: row.deptId || '',
-        steelMillId: row.steelMillId || null,
-        isFrameworkContract: row.isFrameworkContract || '',
-        contractStartDate: row.contractStartDate || '',
-        contractEndDate: row.contractEndDate || '',
-        fileName: row.fileName || '',
-        contractIntroduction: row.contractIntroduction || ''
-      }
-      this.dialogVisible = true
+      this.viewDialogTitle = '查看合同'
+      this.viewData = { ...row }
+      this.viewDialogVisible = true
+    },
+    // 关闭查看对话框
+    closeViewDialog() {
+      this.viewDialogVisible = false
+      this.viewData = {}
     },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      this.$confirm('确定要删除该合同吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delProduct(row.id).then(res => {
+        delBusPurchaseContract(row.id).then(res => {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
@@ -568,20 +624,13 @@ export default {
     submitForm() {
       this.$refs.formRef.validate((valid) => {
         const params = {
-          productCode: this.formData.productCode,
-          deptId: this.formData.deptId,
-          steelMillId: this.formData.steelMillId,
-          isFrameworkContract: this.formData.isFrameworkContract,
-          contractStartDate: this.formData.contractStartDate,
-          contractEndDate: this.formData.contractEndDate,
-          fileName: this.formData.fileName,
-          contractIntroduction: this.formData.contractIntroduction
+          ...this.formData
         }
         if (valid) {
           if (this.currentProduct) {
             params.id = this.currentProduct.id
             // 编辑模式
-            updateProduct(params).then(res => {
+            updateBusPurchaseContract(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('编辑成功')
                 this.getList()
@@ -589,7 +638,7 @@ export default {
             })
           } else {
             // 新增模式
-            addProduct(params).then(res => {
+            addBusPurchaseContract(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('新增成功')
                 this.getList()

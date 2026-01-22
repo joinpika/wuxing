@@ -250,6 +250,7 @@
                   v-model.number="scope.row.lockQuantityOn"
                   type="number"
                   placeholder="请输入件数"
+                  :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')"
                   @blur="fillZero(scope.row, 'lockQuantityOn')"
                   @input="calcWeight(scope.row)"
@@ -262,6 +263,7 @@
                 <el-input
                   v-model.number="scope.row.pieceWeightOn"
                   type="number"
+                  :min="0"
                   placeholder="请输入重量"
                   @focus="clearZero(scope.row, 'pieceWeightOn')"
                   @blur="fillZero(scope.row, 'pieceWeightOn')"
@@ -1144,6 +1146,7 @@ export default {
     fillZero(row, key) {
       if (row[key] === '' || row[key] == null) row[key] = 0
     },
+
     // 获取发货要求
     getSendQuirement() {
       const { customerId, projectId } = this.searchForm
