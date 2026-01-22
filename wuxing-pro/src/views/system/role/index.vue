@@ -98,7 +98,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="roleTable" v-loading="loading" :data="roleList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table ref="roleTable" v-loading="loading" :data="roleList" max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="角色编号" prop="roleId" width="120" />
       <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" width="150" />

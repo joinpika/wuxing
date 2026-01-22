@@ -12,10 +12,10 @@
           />
         </el-form-item>
         <el-form-item label="客户名称：">
-            <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable>
-              <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-          </el-form-item>
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable>
+            <el-option v-for="item in customerNameList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="本方单位：">
           <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" clearable filterable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
@@ -64,7 +64,7 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%">
+      <el-table :data="tableData" style="width: 100%" max-height="600">
         <el-table-column prop="deliveryDate" align="center" label="发货日期" width="180" />
         <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200" />
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
@@ -168,9 +168,9 @@
 </template>
 <script>
 import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingTemplate } from '@/api/bus/salesDelivery'
-import { listOurCompanyAll,listCustomerAll } from '@/api/bus/index'
+import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
-import { previewFileWithKKFileView } from '@/utils/filePreview.js' 
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
   data() {
@@ -257,8 +257,8 @@ export default {
         }
       })
     },
-    onDetail(row){
-      this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id}})
+    onDetail(row) {
+      this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id }})
     },
     // 打开生成合同弹框
     handlePrint(row) {
@@ -329,7 +329,6 @@ export default {
       }, `salesDelivery_${new Date().getTime()}.xlsx`)
     },
     remoteMethod(query) {
- 
       // 设置加载状态
       this.loading = true
       // 调用项目库接口查询数据

@@ -112,7 +112,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="handleQuery" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="ledgerList" border show-summary :summary-method="getOwnSummaries" style="width: 100%">
+    <el-table :data="ledgerList" border show-summary :summary-method="getOwnSummaries" style="width: 100%" max-height="600">
       <!-- <el-table-column prop="date" align="center" label="日期" width="130" /> -->
       <el-table-column
         prop="deptName"

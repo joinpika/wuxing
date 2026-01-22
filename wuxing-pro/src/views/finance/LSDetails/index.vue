@@ -79,6 +79,7 @@
         :data="lsDetailsList"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
       >
         <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" width="150" :show-overflow-tooltip="true" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200px" :show-overflow-tooltip="true" />

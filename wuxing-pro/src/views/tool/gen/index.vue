@@ -91,7 +91,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="tables" v-loading="loading" :data="tableList" :default-sort="defaultSort" @selection-change="handleSelectionChange" @sort-change="handleSortChange" @row-click="handleRowClick">
+    <el-table ref="tables" v-loading="loading" :data="tableList" :default-sort="defaultSort" max-height="600" @selection-change="handleSelectionChange" @sort-change="handleSortChange" @row-click="handleRowClick">
       <el-table-column type="selection" align="center" width="55" />
       <el-table-column label="序号" type="index" width="50" align="center">
         <template slot-scope="scope">

@@ -79,7 +79,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="postTable" v-loading="loading" :data="postList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table ref="postTable" v-loading="loading" :data="postList" max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="岗位编号" align="center" prop="postId" />
       <el-table-column label="岗位编码" align="center" prop="postCode" />

@@ -89,7 +89,7 @@
           </template>
 </el-table-column>
 </el-table> -->
-      <el-table :data="tableData" border style="width: 100%" class="custom-table" :span-method="arraySpanMethod">
+      <el-table :data="tableData" border style="width: 100%" class="custom-table" :span-method="arraySpanMethod" max-height="600">
         <el-table-column prop="salesman" label="业务员姓名" align="center" />
         <el-table-column prop="phone" label="手机号" align="center" />
         <el-table-column prop="department" label="部门" align="center" />

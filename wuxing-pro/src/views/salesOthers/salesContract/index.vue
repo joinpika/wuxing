@@ -31,7 +31,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="contractNo" label="合同编号" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" label="本方公司" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="customerName" label="客户名称" align="center" width="150" :show-overflow-tooltip="true" />

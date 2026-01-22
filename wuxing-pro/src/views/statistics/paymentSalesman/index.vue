@@ -71,7 +71,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="paymentList" border show-summary style="width: 100%">
+    <el-table :data="paymentList" border show-summary style="width: 100%" max-height="600">
       <el-table-column align="center" prop="salesmanName" label="业务员" />
       <el-table-column align="center" prop="deptName" label="公司" />
       <el-table-column align="center" prop="projectName" label="项目" :show-overflow-tooltip="true" />

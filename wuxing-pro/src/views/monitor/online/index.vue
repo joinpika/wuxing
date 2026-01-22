@@ -27,6 +27,7 @@
       v-loading="loading"
       :data="list.slice((pageNum-1)*pageSize,pageNum*pageSize)"
       style="width: 100%;"
+      max-height="600"
     >
       <el-table-column label="序号" type="index" align="center">
         <template slot-scope="scope">

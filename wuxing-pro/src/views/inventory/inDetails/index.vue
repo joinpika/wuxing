@@ -57,7 +57,7 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @body-scroll="onScroll">
+      <el-table :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />

@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form v-show="showSearch" ref="queryForm" :model="queryParams" size="small" :inline="true" label-width="68px">
       <el-form-item label="收款单号" prop="collectionNo">
         <el-input
           v-model="queryParams.collectionNo"
@@ -50,12 +50,13 @@
         />
       </el-form-item>
       <el-form-item label="收款时间" prop="collectionDate">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.collectionDate"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择收款时间">
-        </el-date-picker>
+          placeholder="请选择收款时间"
+        />
       </el-form-item>
       <el-form-item label="是否承兑，0否，1是" prop="isAcceptance">
         <el-input
@@ -98,12 +99,13 @@
         />
       </el-form-item>
       <el-form-item label="创建时间" prop="createdTime">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.createdTime"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择创建时间">
-        </el-date-picker>
+          placeholder="请选择创建时间"
+        />
       </el-form-item>
       <el-form-item label="更新人" prop="updatedBy">
         <el-input
@@ -114,12 +116,13 @@
         />
       </el-form-item>
       <el-form-item label="更新时间" prop="updatedTime">
-        <el-date-picker clearable
+        <el-date-picker
           v-model="queryParams.updatedTime"
+          clearable
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择更新时间">
-        </el-date-picker>
+          placeholder="请选择更新时间"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -130,50 +133,50 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesCollection:add']"
           type="primary"
           plain
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['bus:salesCollection:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesCollection:edit']"
           type="success"
           plain
           icon="el-icon-edit"
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['bus:salesCollection:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesCollection:remove']"
           type="danger"
           plain
           icon="el-icon-delete"
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['bus:salesCollection:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
+          v-hasPermi="['bus:salesCollection:export']"
           type="warning"
           plain
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['bus:salesCollection:export']"
         >导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table v-loading="loading" :data="salesCollectionList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="salesCollectionList" max-height="600" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键ID" align="center" prop="id" />
       <el-table-column label="收款单号" align="center" prop="collectionNo" />
@@ -209,23 +212,23 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            v-hasPermi="['bus:salesCollection:edit']"
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['bus:salesCollection:edit']"
           >修改</el-button>
           <el-button
+            v-hasPermi="['bus:salesCollection:remove']"
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['bus:salesCollection:remove']"
           >删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -256,12 +259,13 @@
           <el-input v-model="form.collectionAmount" placeholder="请输入收款金额" />
         </el-form-item>
         <el-form-item label="收款时间" prop="collectionDate">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.collectionDate"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择收款时间">
-          </el-date-picker>
+            placeholder="请选择收款时间"
+          />
         </el-form-item>
         <el-form-item label="是否承兑，0否，1是" prop="isAcceptance">
           <el-input v-model="form.isAcceptance" placeholder="请输入是否承兑，0否，1是" />
@@ -282,23 +286,25 @@
           <el-input v-model="form.createdBy" placeholder="请输入创建人" />
         </el-form-item>
         <el-form-item label="创建时间" prop="createdTime">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.createdTime"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择创建时间">
-          </el-date-picker>
+            placeholder="请选择创建时间"
+          />
         </el-form-item>
         <el-form-item label="更新人" prop="updatedBy">
           <el-input v-model="form.updatedBy" placeholder="请输入更新人" />
         </el-form-item>
         <el-form-item label="更新时间" prop="updatedTime">
-          <el-date-picker clearable
+          <el-date-picker
             v-model="form.updatedTime"
+            clearable
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择更新时间">
-          </el-date-picker>
+            placeholder="请选择更新时间"
+          />
         </el-form-item>
         <el-form-item label="删除标记：0-正常 1-删除" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标记：0-正常 1-删除" />
@@ -313,10 +319,10 @@
 </template>
 
 <script>
-import { listSalesCollection, getSalesCollection, delSalesCollection, addSalesCollection, updateSalesCollection } from "@/api/bus/salesCollection";
+import { listSalesCollection, getSalesCollection, delSalesCollection, addSalesCollection, updateSalesCollection } from '@/api/bus/salesCollection'
 
 export default {
-  name: "SalesCollection",
+  name: 'SalesCollection',
   data() {
     return {
       // 遮罩层
@@ -334,7 +340,7 @@ export default {
       // 销售收款主表格数据
       salesCollectionList: [],
       // 弹出层标题
-      title: "",
+      title: '',
       // 是否显示弹出层
       open: false,
       // 查询参数
@@ -358,59 +364,59 @@ export default {
         createdBy: null,
         createdTime: null,
         updatedBy: null,
-        updatedTime: null,
+        updatedTime: null
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
         collectionNo: [
-          { required: true, message: "收款单号不能为空", trigger: "blur" }
+          { required: true, message: '收款单号不能为空', trigger: 'blur' }
         ],
         deptId: [
-          { required: true, message: "本方公司ID不能为空", trigger: "blur" }
+          { required: true, message: '本方公司ID不能为空', trigger: 'blur' }
         ],
         deptName: [
-          { required: true, message: "本方公司名称不能为空", trigger: "blur" }
+          { required: true, message: '本方公司名称不能为空', trigger: 'blur' }
         ],
         companyId: [
-          { required: true, message: "客户ID不能为空", trigger: "blur" }
+          { required: true, message: '客户ID不能为空', trigger: 'blur' }
         ],
         companyName: [
-          { required: true, message: "客户名称不能为空", trigger: "blur" }
+          { required: true, message: '客户名称不能为空', trigger: 'blur' }
         ],
         collectionAmount: [
-          { required: true, message: "收款金额不能为空", trigger: "blur" }
+          { required: true, message: '收款金额不能为空', trigger: 'blur' }
         ],
         collectionDate: [
-          { required: true, message: "收款时间不能为空", trigger: "blur" }
+          { required: true, message: '收款时间不能为空', trigger: 'blur' }
         ],
         isAcceptance: [
-          { required: true, message: "是否承兑，0否，1是不能为空", trigger: "blur" }
+          { required: true, message: '是否承兑，0否，1是不能为空', trigger: 'blur' }
         ],
         createdBy: [
-          { required: true, message: "创建人不能为空", trigger: "blur" }
-        ],
+          { required: true, message: '创建人不能为空', trigger: 'blur' }
+        ]
       }
-    };
+    }
   },
   created() {
-    this.getList();
+    this.getList()
   },
   methods: {
     /** 查询销售收款主列表 */
     getList() {
-      this.loading = true;
+      this.loading = true
       listSalesCollection(this.queryParams).then(response => {
-        this.salesCollectionList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+        this.salesCollectionList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      this.open = false
+      this.reset()
     },
     // 表单重置
     reset() {
@@ -435,70 +441,70 @@ export default {
         updatedBy: null,
         updatedTime: null,
         delFlag: null
-      };
-      this.resetForm("form");
+      }
+      this.resetForm('form')
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
+      this.resetForm('queryForm')
+      this.handleQuery()
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加销售收款主";
+      this.reset()
+      this.open = true
+      this.title = '添加销售收款主'
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
+      this.reset()
       const id = row.id || this.ids
       getSalesCollection(id).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改销售收款主";
-      });
+        this.form = response.data
+        this.open = true
+        this.title = '修改销售收款主'
+      })
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
+      this.$refs['form'].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
             updateSalesCollection(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
+              this.$modal.msgSuccess('修改成功')
+              this.open = false
+              this.getList()
+            })
           } else {
             addSalesCollection(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
+              this.$modal.msgSuccess('新增成功')
+              this.open = false
+              this.getList()
+            })
           }
         }
-      });
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const ids = row.id || this.ids;
+      const ids = row.id || this.ids
       this.$modal.confirm('是否确认删除销售收款主编号为"' + ids + '"的数据项？').then(function() {
-        return delSalesCollection(ids);
+        return delSalesCollection(ids)
       }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+        this.getList()
+        this.$modal.msgSuccess('删除成功')
+      }).catch(() => {})
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -507,5 +513,5 @@ export default {
       }, `salesCollection_${new Date().getTime()}.xlsx`)
     }
   }
-};
+}
 </script>

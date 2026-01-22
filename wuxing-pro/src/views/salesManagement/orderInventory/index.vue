@@ -128,8 +128,14 @@
           </el-select>
         </el-form-item>
         <el-form-item label="发货省份：">
-          <el-select v-model="searchForm.deliveryProvince" 
-            placeholder="请选择" @change="onDeliveryProvinceChange" clearable filterable class="form-input">
+          <el-select
+            v-model="searchForm.deliveryProvince"
+            placeholder="请选择"
+            clearable
+            filterable
+            class="form-input"
+            @change="onDeliveryProvinceChange"
+          >
             <el-option v-for="item in deliveryProvinceList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
@@ -471,6 +477,7 @@
             style="width: 100%"
             class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            max-height="600"
             @selection-change="handleOwnedSelectionChange"
             @row-click="handleRowClick"
           >
@@ -724,7 +731,7 @@ export default {
         fileContract: [],
         material: '', // 合同附件
         contractNo: '', // 合同号
-        deliveryProvince: '', // 发货省份
+        deliveryProvince: '' // 发货省份
       },
       // 新增表单引用
       searchFormRef: null,
@@ -1429,7 +1436,7 @@ export default {
         if (res.code === 200) {
           this.searchForm.deliveryProvince = res.data[0] || ''
           this.deliveryProvinceList = res.data
-        } 
+        }
       })
     },
     // 收货区域改变时触发
@@ -1462,7 +1469,7 @@ export default {
         }
       })
     },
-    onDeliveryProvinceChange(value){
+    onDeliveryProvinceChange(value) {
       console.log('value :>> ', value)
       // this.searchForm.deliveryProvince = value
     },

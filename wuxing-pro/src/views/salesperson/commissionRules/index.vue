@@ -75,6 +75,7 @@
         v-loading="loading"
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @selection-change="handleSelectionChange"
       >
         <el-table-column label="年月" align="center" prop="ownDate" />

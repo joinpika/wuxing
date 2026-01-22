@@ -53,7 +53,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="commissionList" border show-summary style="width: 100%">
+    <el-table :data="commissionList" border show-summary style="width: 100%" max-height="600">
       <el-table-column align="center" prop="name" label="项目名称" />
       <el-table-column align="center" prop="settleWeight" label="结算数量" />
       <el-table-column

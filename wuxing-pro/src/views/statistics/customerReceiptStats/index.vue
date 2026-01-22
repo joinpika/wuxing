@@ -84,6 +84,7 @@
       show-summary
       :span-method="objectSpanMethod"
       style="width: 100%"
+      max-height="600"
     >
       <el-table-column
         align="center"

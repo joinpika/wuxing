@@ -94,7 +94,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="settlementList" border show-summary :summary-method="getOwnSummaries" style="width: 100%">
+    <el-table :data="settlementList" border show-summary :summary-method="getOwnSummaries" style="width: 100%" max-height="600">
       <el-table-column align="center" type="index" label="序号" width="50" />
       <el-table-column
         align="center"

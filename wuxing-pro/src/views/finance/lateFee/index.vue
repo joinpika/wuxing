@@ -68,6 +68,7 @@
         v-loading="loading"
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >

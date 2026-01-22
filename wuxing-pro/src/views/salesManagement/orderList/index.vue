@@ -127,6 +127,7 @@
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
@@ -798,7 +799,7 @@ export default {
     handleView(row) {
       console.log('查看详情 :>> ', row)
       if (row.orderStatus === 1) {
-        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id,  row: JSON.stringify(row) }})
+        this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id, row: JSON.stringify(row) }})
       } else if (row.orderStatus === 0) {
         this.$router.push({
           path: '/salesManagement/orderEditDraft',

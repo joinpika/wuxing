@@ -136,6 +136,7 @@
         v-loading="loading"
         :data="paymentList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @row-click="handleRowClick"
         @selection-change="handleSelectionChange"
       >
@@ -254,22 +255,22 @@
     >
       <el-form ref="paymentForm" :model="paymentDialog" :rules="paymentFormRules" label-width="180px">
         <el-form-item label="供应商账户名称：" prop="accountName">
-          <el-input v-model="paymentDialog.accountName"   />
+          <el-input v-model="paymentDialog.accountName" />
         </el-form-item>
         <el-form-item label="供应商对公账户：" prop="publicAccount">
-          <el-input v-model="paymentDialog.publicAccount"   />
+          <el-input v-model="paymentDialog.publicAccount" />
         </el-form-item>
         <el-form-item label="供应商开户行：" prop="bankName">
-          <el-input v-model="paymentDialog.bankName"   />
+          <el-input v-model="paymentDialog.bankName" />
         </el-form-item>
         <el-form-item label="付款账户名称：" prop="payerAccountName">
-          <el-input v-model="paymentDialog.payerAccountName"   />
+          <el-input v-model="paymentDialog.payerAccountName" />
         </el-form-item>
         <el-form-item label="付款账户：" prop="payerAccountNo">
-          <el-input v-model="paymentDialog.payerAccountNo"   />
+          <el-input v-model="paymentDialog.payerAccountNo" />
         </el-form-item>
         <el-form-item label="付款开户行：" prop="payerBankName">
-          <el-input v-model="paymentDialog.payerBankName"   />
+          <el-input v-model="paymentDialog.payerBankName" />
         </el-form-item>
 
         <el-form-item label="本次申请金额：">

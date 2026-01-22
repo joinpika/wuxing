@@ -97,6 +97,7 @@
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
       >
         <el-table-column label="业务员姓名" align="center" width="120" prop="salesmanName" />
         <el-table-column label="部门" align="center" prop="departmentName" width="200" :show-overflow-tooltip="true" />

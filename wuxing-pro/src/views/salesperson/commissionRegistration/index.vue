@@ -53,6 +53,7 @@
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
       >
         <el-table-column label="登记月份" align="center" prop="registrationMonth" />
         <el-table-column label="单据编号" align="center" prop="registrationNo" />

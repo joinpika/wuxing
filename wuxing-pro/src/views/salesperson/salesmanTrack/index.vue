@@ -64,6 +64,7 @@
         v-loading="loading"
         :data="BusSalesmanTrackingMonthlyList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >

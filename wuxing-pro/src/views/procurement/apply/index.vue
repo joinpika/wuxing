@@ -157,6 +157,7 @@
         v-loading="loading"
         :data="applyList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @row-click="handleRowClick"
         @selection-change="handleSelectionChange"
       >

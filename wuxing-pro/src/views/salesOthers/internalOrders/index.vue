@@ -53,7 +53,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table ref="ownTable" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @row-click="handleRowClick">
+      <el-table ref="ownTable" :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="orderNo" label="内部订单编号" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="auditStatus" label="状态" align="center" width="150">
@@ -66,7 +66,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="salesDeptName" label="销售方" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="buyerDeptName" label="购买方" align="center" :show-overflow-tooltip="true"/>
+        <el-table-column prop="buyerDeptName" label="购买方" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="salesPieces" label="销售件数" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="salesWeight" label="销售重量(吨)" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" width="200" :show-overflow-tooltip="true" />

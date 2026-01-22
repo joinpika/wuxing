@@ -474,6 +474,7 @@
             style="width: 100%"
             class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            max-height="600"
             @selection-change="handleOwnedSelectionChange"
           >
             <el-table-column type="selection" align="center" width="50" />

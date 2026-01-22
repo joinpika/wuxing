@@ -107,6 +107,7 @@
         show-summary
         :summary-method="getSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >

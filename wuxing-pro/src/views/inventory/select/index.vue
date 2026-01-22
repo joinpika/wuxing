@@ -103,6 +103,7 @@
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
               :summary-method="getOwnSummaries"
+              max-height="600"
             >
               <el-table-column prop="steelMillName" align="center" label="钢厂" width="140" />
               <el-table-column prop="deptName" align="center" label="本方公司" width="210" />
@@ -275,6 +276,7 @@
               :summary-method="getStockSummaries"
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+              max-height="600"
             >
               <el-table-column prop="steelMillName" align="center" label="钢厂" width="150" />
               <el-table-column prop="warehouseName" align="center" label="仓库" width="160" />
@@ -286,7 +288,7 @@
               <el-table-column prop="quantity" align="center" label="件数" width="150">
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.quantity }}</span>
-                  <el-input v-else v-model="scope.row.quantity" @input="handleQuantityChange(scope.row)" placeholder="请输入" />
+                  <el-input v-else v-model="scope.row.quantity" placeholder="请输入" @input="handleQuantityChange(scope.row)" />
                   <!-- <el-input v-model.number="scope.row.pieceCount" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
@@ -300,14 +302,14 @@
               <el-table-column prop="plannedWeight" align="center" label="计划生产量" width="150">
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.plannedWeight }}</span>
-                  <el-input v-else v-model="scope.row.plannedWeight" @input="handlePlannedWeightChange(scope.row)" placeholder="请输入" />
+                  <el-input v-else v-model="scope.row.plannedWeight" placeholder="请输入" @input="handlePlannedWeightChange(scope.row)" />
                   <!-- <el-input v-model.number="scope.row.planned_weight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
               <el-table-column prop="actualWeight" align="center" label="已生产量" width="150">
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.actualWeight }}</span>
-                  <el-input v-else v-model="scope.row.actualWeight" @input="handlePlannedWeightChange(scope.row)" placeholder="请输入" />
+                  <el-input v-else v-model="scope.row.actualWeight" placeholder="请输入" @input="handlePlannedWeightChange(scope.row)" />
                   <!-- <el-input v-model.number="scope.row.actual_weight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
@@ -739,7 +741,7 @@ export default {
     // this.getSteelStatistics()
   },
   methods: {
-    handlePlannedWeightChange(row) { 
+    handlePlannedWeightChange(row) {
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
     },
     handleQuantityChange(row) {
@@ -1176,14 +1178,14 @@ export default {
       sums[0] = '合计'
       return sums
     },
-    //钢厂库存合计
+    // 钢厂库存合计
     getStockSummaries(param) {
       const { columns, data } = param
       const sums = []
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
-        if (column.property==='warehouseName' ||
+        if (column.property === 'warehouseName' ||
           column.property === 'abnormalDescription' ||
           column.property === 'material' ||
           column.property === 'specification' ||
@@ -1194,21 +1196,21 @@ export default {
         }
 
         // 数值类型的列进行求和
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
+        const values = data.map(item => Number(item[column.property] || 0))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // 保留两位小数
+          sums[index] = sums[index].toFixed(2)
+        } else {
+          sums[index] = ''
+        }
       })
 
       // 设置合计行的标题

@@ -91,7 +91,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="ownTable" v-loading="loading" :data="jobList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table ref="ownTable" v-loading="loading" :data="jobList" max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="任务编号" width="100" align="center" prop="jobId" />
       <el-table-column label="任务名称" align="center" prop="jobName" :show-overflow-tooltip="true" />

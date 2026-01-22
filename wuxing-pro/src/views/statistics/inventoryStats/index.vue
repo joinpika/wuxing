@@ -64,6 +64,7 @@
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         :summary-method="getOwnSummaries"
+        max-height="600"
       >
         <el-table-column label="产品信息" align="center">
           <!-- <el-table-column align="center" prop="productType" label="品种" width="100" /> -->

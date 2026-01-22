@@ -82,6 +82,7 @@
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
       >
         <el-table-column
           label="物流运费结算单据"

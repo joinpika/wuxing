@@ -82,6 +82,7 @@
             :data="tableData"
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            max-height="600"
             @selection-change="handleSelectionChange"
           >
             <el-table-column type="selection" width="55" align="center" />

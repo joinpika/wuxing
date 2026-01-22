@@ -52,7 +52,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="payList" border show-summary style="width: 100%">
+    <el-table :data="payList" border show-summary style="width: 100%" max-height="600">
       <el-table-column prop="supplierName" align="center" label="供应商名称" />
       <el-table-column prop="paidAmount" align="center" label="已付金额" />
       <el-table-column prop="receivedAmount" align="center" label="入库金额" />
