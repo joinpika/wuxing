@@ -3,11 +3,20 @@
   <div class="form-con">
     <div class="form-bg-gray">
       <el-button
+        v-if="pickBy === 0"
         type="primary"
         icon="el-icon-plus"
         class="form-btn-plus"
         @click="handleEdit('add', '')"
       >新增提货</el-button>
+
+      <el-button
+        v-if="pickBy === 1"
+        type="primary"
+        icon="el-icon-plus"
+        class="form-btn-plus"
+        @click="handlePickByPangMao"
+      >委托胖猫</el-button>
     </div>
     <div class="mt-10 mb-10">
       <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -87,7 +96,7 @@
   </div>
 </template>
 <script>
-import { listSalesPickup, generatePickupPDF, generatePickup } from '@/api/bus/salesPickup.js'
+import { listSalesPickup, generatePickupPDF, generatePickup, createZhaogangOrder } from '@/api/bus/salesPickup.js'
 import { listShippingTemplate } from '@/api/bus/salesDelivery'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
@@ -104,6 +113,10 @@ export default {
     customerId: {
       type: Number,
       default: null
+    },
+    pickBy: {
+      type: Number,
+      default: 0
     }
   },
   data() {
@@ -115,12 +128,12 @@ export default {
         pageNum: 1,
         pageSize: 100
       },
+      //提货类型：0-自主发货，1-胖猫。
       total: 0
     }
   },
   created() {
     this.getThList()
-    console.log(this.id, '========ppppppplllllllllllid')
   },
   methods: {
     // 预览
@@ -196,6 +209,20 @@ export default {
           this.total = res.total
         }
       })
+    },
+    handlePickByPangMao() {
+      this.$confirm('是否确认委托胖猫提货？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        createZhaogangOrder(this.id).then(res => {
+          if (res.code === 200) {
+            this.$message.success('委托成功')
+            this.getThList()
+          }
+        })
+      }).catch(() => {})
     }
   }
 }

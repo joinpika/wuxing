@@ -7,7 +7,7 @@
           <delivery-details :id="queryId" :delivery-no="queryPickNo"/>
         </el-tab-pane>
         <el-tab-pane label="提货记录" name="second">
-          <delivery-records :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" />
+          <delivery-records :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" :pickBy="queryPickBy" />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -27,11 +27,13 @@ export default {
       activeName: 'first',
       queryId: this.$route.query.id ? Number(this.$route.query.id) : null,
       queryPickNo: this.$route.query.deliveryNo || '',
-      queryCustomerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : null
+      queryCustomerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : null,
+      queryPickBy: this.$route.query.pickBy ? Number(this.$route.query.pickBy) : 0
     }
   },
   created() {
     this.activeName = this.queryType;
+    console.log(this.queryPickBy, '========queryPickBy')
   },
   methods: {
     handleClick(tab, event) {

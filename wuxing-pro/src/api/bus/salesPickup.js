@@ -58,3 +58,12 @@ export function generatePickup(templateId, pickupId) {
     method: 'post'
   })
 }
+
+// 找钢网委托
+export function createZhaogangOrder(deliveryId) {
+  return request({
+    url: '/bus/salesPickup/createZhaogangOrder/' + deliveryId,
+    method: 'post'
+  })
+}
+

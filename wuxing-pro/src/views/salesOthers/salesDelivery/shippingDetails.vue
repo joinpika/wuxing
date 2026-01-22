@@ -94,20 +94,14 @@
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货地址：" prop="receiverAddress">
-          <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" />
+        <el-form-item label="是否委托胖猫：" prop="pickBy">
+          <el-radio-group v-model="searchForm.pickBy" @change="handlePickByChange">
+            <el-radio :label="0">自主发货</el-radio>
+            <el-radio :label="1">胖猫</el-radio>
+          </el-radio-group>
         </el-form-item>
-        <el-form-item label="收货单位：">
-          <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
-        <el-form-item label="收货联系人/电话：" prop="receiverContact">
-          <el-input v-model="searchForm.receiverContact" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
-        <el-form-item label="发货要求：">
-          <el-input v-model="searchForm.shippingRequirement" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
-        <el-form-item label="收货区域：" prop="settlementRoute">
-          <!-- <el-cascader
+        <el-form-item label="省市区：" prop="receiverProvince">
+          <el-cascader
             ref="cascader"
             v-model="areaData"
             class="form-input-plus"
@@ -116,8 +110,25 @@
             :props="{ multiple: false, checkStrictly: true }"
             :show-all-levels="true"
             placeholder="请选择省市区"
-            @change="handleChange($event)"
-          /> -->
+            @change="handleProvinceChange($event)"
+          />
+        </el-form-item>
+        <el-form-item label="收货地址：" prop="receiverAddress">
+          <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="收货单位：">
+          <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="收货联系人：" prop="receiverContact">
+          <el-input v-model="searchForm.receiverContact" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="收货联系人电话：" prop="receiverPhone">
+          <el-input v-model="searchForm.receiverPhone" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="发货要求：">
+          <el-input v-model="searchForm.shippingRequirement" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="收货区域：" prop="settlementRoute">
           <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input-plus">
             <el-option
               v-for="dict in dict.type.bus_receive_region"
@@ -311,6 +322,10 @@ export default {
         deliveryDate: '',
         estimatedArrivalDate: '',
         logisticsCompany: '',
+        pickBy: 0,
+        receiverProvince:'',
+        receiverCity:'',
+        receiverArea:'',
         receiverAddress: '',
         receiverName: '',
         receiverContact: '',
@@ -319,6 +334,9 @@ export default {
         settlementRoute: '' // 运费结算路线
       },
       rules: {
+        receiverProvince: [
+          { required: false, message: '请选择省市区', trigger: 'change' }
+        ],
         customerId: [
           { required: true, message: '请选择客户名称', trigger: 'blur' }
         ],
@@ -478,15 +496,26 @@ export default {
         this.changeOrder(data.id)
       }
     },
-    handleChange(data) {
+    // 委托胖猫 change 事件
+    handlePickByChange(val) {
+      if (val === 1) {
+        this.$set(this.rules, 'receiverProvince', [{ required: true, message: '请选择省市区', trigger: 'change' }])
+      } else {
+        this.$set(this.rules, 'receiverProvince', [{ required: false, message: '请选择省市区', trigger: 'change' }])
+        this.$refs.searchFormRef && this.$refs.searchFormRef.clearValidate(['receiverProvince'])
+      }
+    },
+    handleProvinceChange(data) {
       this.$nextTick(() => {
-        this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
-        this.destinationFullAddress = this.searchForm.settlementRoute
-        this.searchForm.settlementFreightAddress = this.searchForm.settlementRoute
-        console.log('this.searchForm.路线 :>> ', this.searchForm.settlementRoute)
-        // this.getList()
-        // 当结算路线变更，尝试更新 shipData 中的结算运费单价
-        this.handleParamsChange()
+        const checkedNodes = this.$refs['cascader'].getCheckedNodes()
+        if (checkedNodes && checkedNodes.length > 0 && checkedNodes[0].pathLabels) {
+          this.searchForm.receiverProvince = checkedNodes[0].pathLabels[0] || ''
+          this.searchForm.receiverCity = checkedNodes[0].pathLabels[1] || ''
+          if(this.searchForm.receiverCity==='市辖区'){
+            this.searchForm.receiverCity=this.searchForm.receiverProvince
+          }
+          this.searchForm.receiverArea = checkedNodes[0].pathLabels[2] || ''
+        }
       })
     },
     getMill() {
@@ -1019,10 +1048,15 @@ export default {
               estimatedArrivalDate: this.searchForm.estimatedArrivalDate,
               receiverName: this.searchForm.receiverName,
               receiverContact: this.searchForm.receiverContact,
+              receiverPhone: this.searchForm.receiverPhone,
+              receiverProvince: this.searchForm.receiverProvince,
+              receiverCity: this.searchForm.receiverCity,
+              receiverArea: this.searchForm.receiverArea,
               receiverAddress: this.searchForm.receiverAddress,
               shippingRequirement: this.searchForm.shippingRequirement,
               logisticsCompany: this.searchForm.logisticsCompany,
               settlementFreightAddress: this.searchForm.settlementFreightAddress,
+              pickBy: this.searchForm.pickBy,
               totalWeight: totalWeight, // 计算的总重量
               totalQuantity: totalQuantity // 计算的总件数
             },

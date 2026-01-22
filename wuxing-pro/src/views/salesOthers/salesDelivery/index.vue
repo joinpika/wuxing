@@ -296,7 +296,8 @@ export default {
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
-          customerId: row.customerId
+          customerId: row.customerId,
+          pickBy: row.pickBy
         }
       })
     },
