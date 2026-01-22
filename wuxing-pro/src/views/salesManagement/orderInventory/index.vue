@@ -124,13 +124,13 @@
             filterable
             @change="onReceiveRegionChange"
           >
-            <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in receiveRegionList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货省份：">
           <el-select v-model="searchForm.deliveryProvince" 
             placeholder="请选择" @change="onDeliveryProvinceChange" clearable filterable class="form-input">
-            <el-option v-for="item in deliveryProvinceList" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in deliveryProvinceList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货要求：">
@@ -723,7 +723,8 @@ export default {
         isInvoice: '1', // 是否需要开票 1-是 0-否
         fileContract: [],
         material: '', // 合同附件
-        contractNo: '' // 合同号
+        contractNo: '', // 合同号
+        deliveryProvince: '', // 发货省份
       },
       // 新增表单引用
       searchFormRef: null,
@@ -1265,23 +1266,13 @@ export default {
     // 获取省份
     getDeliveryProvince(keyword) {
       listReceiveRegion(keyword).then(response => {
-        this.deliveryProvinceList = response.data.map(item => {
-          return {
-            label: item,
-            value: item
-          }
-        })
+        this.deliveryProvinceList = response.data
       })
     },
     // 获取收获区域
     getReceiveRegionList(keyword) {
       getSalesMarkupReceiveRegionList(keyword).then(response => {
-        this.receiveRegionList = response.data.map(item => {
-          return {
-            label: item,
-            value: item
-          }
-        })
+        this.receiveRegionList = response.data
       })
     },
     // 获取结算地址
@@ -1428,35 +1419,17 @@ export default {
       console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
       // 查询收货区域
       getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
-        if (res.code === 200 && res.data.length === 1) {
-          this.searchForm.receiveRegion = res.data[0]
-          this.receiveRegionList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        } else if (res.code === 200) {
-          this.searchForm.receiveRegion = ''
-          this.receiveRegionList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+        if (res.code === 200) {
+          this.searchForm.receiveRegion = res.data[0] || ''
+          this.receiveRegionList = res.data
         }
       })
       // 查询发货省份
       listReceiveRegion(this.searchForm.settlementRoute).then(res => {
-        if (res.code === 200 && res.data.length === 1) {
-          this.searchForm.deliveryProvince = res.data[0]
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        } else if (res.code === 200) {
-          this.searchForm.deliveryProvince = ''
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
+        if (res.code === 200) {
+          this.searchForm.deliveryProvince = res.data[0] || ''
+          this.deliveryProvinceList = res.data
+        } 
       })
     },
     // 收货区域改变时触发
@@ -1482,22 +1455,16 @@ export default {
       listReceiveRegion(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {
           this.searchForm.deliveryProvince = res.data[0]
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.deliveryProvinceList = res.data
         } else if (res.code === 200) {
           this.searchForm.deliveryProvince = ''
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.deliveryProvinceList = res.data
         }
       })
     },
     onDeliveryProvinceChange(value){
       console.log('value :>> ', value)
-      this.searchForm.deliveryProvince = value
+      // this.searchForm.deliveryProvince = value
     },
     // 打开项目选择弹窗
     openProjectDialog() {
