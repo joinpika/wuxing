@@ -361,7 +361,7 @@ export default {
         { label: '首钢', value: 'shougang' },
         { label: '沙钢', value: 'shagang' }
       ],
-      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
+      currentTime: this.$moment().format('YYYYMMDDHHmmssSSS'), // 当前时间
       loading: false
     }
   },
@@ -867,7 +867,7 @@ export default {
     },
     // 获取新增流水号
     getSerialNo() {
-      this.form.warehousingNo = 'RK' + new Date().getTime() + this.generateRandomString5()
+      this.form.warehousingNo = 'RK' + this.currentTime + this.generateRandomString5()
     },
 
     // 新增产品项
