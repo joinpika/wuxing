@@ -52,16 +52,20 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item v-if="form.relatedContract === 'yes'" label="请选择合同" prop="contractId">
+          <el-col v-if="form.relatedContract === 'yes'" :span="8">
+            <el-form-item label="请选择合同" prop="contractId">
               <el-select v-model="form.contractId" placeholder="请选择合同" style="width: 100%">
                 <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
-            <el-form-item v-if="form.relatedContract === 'no'" label="合同附件：" prop="fileContract">
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="合同附件" prop="fileContract">
               <single-upload v-model="form.fileContract" />
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="8">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入备注信息" />
@@ -327,6 +331,9 @@ export default {
         ],
         contractId: [
           { required: false, message: '请选择合同', trigger: 'change' }
+        ],
+        fileContract: [
+          { required: true, message: '请上传合同附件', trigger: 'change' }
         ]
       },
       warehouseList: [],

@@ -41,7 +41,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="入库日期:">
+        <el-form-item label="创建时间:">
           <el-date-picker
             v-model="dateRange"
             class="form-input"
@@ -77,10 +77,10 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="productCode" label="合同编号" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="material" label="供应商名称" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="specification" label="本方公司" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="length" label="是否框架合同" align="center">
+        <el-table-column prop="productCode" label="合同编号" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="steelMillId" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="deptId" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="isFrameworkContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
             {{ scope.row.isFrameworkContract === 1 ? '是' : '否' }}
           </template>
@@ -118,27 +118,28 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
-      <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="800px" :before-close="handleClose">
+      <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="产品编码：" prop="productCode">
-              <el-input v-model="formData.productCode" disabled placeholder="请输入产品编码" class="form-input" />
+            <el-form-item label="合同编号：" prop="productCode">
+              <el-input v-model="formData.productCode" disabled placeholder="请输入合同编号" class="form-input" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="品种：" prop="productType">
-              <el-input v-model="formData.productType" placeholder="请输入品种" class="form-input" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
-            <el-form-item label="材质：" prop="material">
-              <el-select v-model="formData.material" placeholder="请选择" filterable clearable class="form-input" @keyup.enter.native="submitForm">
+            <el-form-item label="本方公司：" prop="deptId" style="margin-bottom: 10px">
+              <el-select
+                v-model="formData.deptId"
+                placeholder="请选择本方公司"
+                filterable
+                clearable
+                class="form-input"
+              >
                 <el-option
-                  v-for="dict in dict.type.bus_product_material"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
+                  v-for="item in deptOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
                 />
               </el-select>
             </el-form-item>
@@ -146,32 +147,64 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="规格：" prop="specification">
-              <el-input v-model="formData.specification" placeholder="请输入规格" class="form-input" @keyup.enter.native="submitForm" />
+            <el-form-item label="供应商名称：" prop="steelMillId">
+              <el-select
+                v-model="formData.steelMillId"
+                filterable
+                clearable
+                placeholder="请选择"
+                class="form-input"
+                @keyup.enter.native="submitForm"
+              >
+                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="米数：" prop="length">
-              <el-input v-model="formData.length" placeholder="请输入米数" class="form-input" @keyup.enter.native="submitForm" />
+            <el-form-item label="是否框架合同：" prop="isFrameworkContract">
+              <el-radio-group v-model="formData.isFrameworkContract" class="form-input" @keyup.enter.native="submitForm">
+                <el-radio label="是" :value="1" />
+                <el-radio label="否" :value="0" />
+              </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="钢厂：" prop="steelMillId">
-              <el-select v-model="formData.steelMillId" filterable clearable placeholder="请选择钢厂" class="form-input" @keyup.enter.native="submitForm">
-                <el-option
-                  v-for="item in steelMillOptions"
-                  :key="item.id"
-                  :label="item.supplierName"
-                  :value="item.id"
-                />
-              </el-select>
+            <el-form-item label="合同开始日期:" prop="contractStartDate">
+              <el-date-picker
+                v-model="formData.contractStartDate"
+                class="form-input"
+                value-format="yyyy-MM-dd"
+                type="date"
+                placeholder="选择日期"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="件重(吨/件)" prop="pieceWeight">
-              <el-input v-model="formData.pieceWeight" placeholder="请输入件重" class="form-input" @keyup.enter.native="submitForm" />
+            <el-form-item label="合同结束日期:" prop="contractEndDate">
+              <el-date-picker
+                v-model="formData.contractEndDate"
+                class="form-input"
+                value-format="yyyy-MM-dd"
+                type="date"
+                placeholder="选择日期"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="合同附件：" prop="fileName">
+              <single-upload v-model="formData.fileName" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="合同简介：" prop="contractIntroduction">
+              <el-input v-model="formData.contractIntroduction" placeholder="请输入合同简介" type="textarea" :rows="3" style="width: 600px" />
+              <!-- <el-input v-model="formData.contractIntroduction" placeholder="请输入合同简介" type="textarea" :rows="3" style="width: 100%" /> -->
             </el-form-item>
           </el-col>
         </el-row>
@@ -193,7 +226,7 @@
       class="hidden"
     />
   </div>
-  </div></template>
+</template>
 
 <script>
 import { listProduct, addProduct, updateProduct, delProduct, importProduct } from '@/api/bus/product.js'
@@ -201,11 +234,13 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import VueJsonExcel from 'vue-json-excel'
 import { getToken } from '@/utils/auth'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import SingleUpload from '@/components/upload/index.vue'
 
 export default {
   dicts: ['bus_product_material'],
   components: {
-    VueJsonExcel
+    VueJsonExcel,
+    SingleUpload
   },
   data() {
     return {
@@ -221,43 +256,52 @@ export default {
         pageNum: 1
       },
       total: 0,
-      productData: [],
+      productData: [
+        {
+          productCode: 'HT-2025-06-19-001', // 合同编号
+          steelMillId: '宝武钢铁', // 供应商名称（可换成真实字段）
+          deptId: '华东事业部', // 本方公司
+          isFrameworkContract: 1, // 是框架合同
+          isValid: 1, // 有效
+          createByName: '张三',
+          createTime: '2025-06-19 10:30:00'
+        }
+      ],
       // 钢厂
       steelMillOptions: [],
       dialogVisible: false,
       dialogTitle: '新增产品',
       formData: {
         productCode: '',
-        // productType: '', // 品种
-        material: '', // 材质
-        specification: '', // 规格
-        length: null, // 米数
-        steelMillId: null, // 钢厂
-        pieceWeight: null // 件重
+        deptId: '',
+        steelMillId: null,
+        isFrameworkContract: '',
+        contractStartDate: '',
+        contractEndDate: '',
+        fileName: '',
+        contractIntroduction: ''
       },
       formRules: {
         productCode: [
-          { required: true, message: '请输入产品编码', trigger: 'blur' }
+          { required: true, message: '请输入合同编号', trigger: 'blur' }
         ],
-        // productType: [
-        //   { required: true, message: '请输入品种', trigger: 'blur' }
-        // ],
-        material: [
-          { required: true, message: '请输入材质', trigger: 'blur' }
-        ],
-        specification: [
-          { required: true, message: '请输入规格', trigger: 'blur' }
-        ],
-        length: [
-          { required: true, message: '请输入米数', trigger: 'blur' },
-          { pattern: /^\d+$/, message: '米数必须为整数', trigger: 'blur' }
+        deptId: [
+          { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         steelMillId: [
-          { required: true, message: '请选择钢厂', trigger: 'change' }
+          { required: true, message: '请选择供应商', trigger: 'change' }
         ],
-        pieceWeight: [
-          { required: true, message: '请输入件重', trigger: 'blur' },
-          { pattern: /^-?\d+(\.\d{1,3})?$/, message: '件重最多保留三位小数', trigger: 'blur' }
+        isFrameworkContract: [
+          { required: true, message: '请选择是否框架合同', trigger: 'change' }
+        ],
+        contractStartDate: [
+          { required: true, message: '请选择合同开始日期', trigger: 'change' }
+        ],
+        contractEndDate: [
+          { required: true, message: '请选择合同结束日期', trigger: 'change' }
+        ],
+        fileName: [
+          { required: true, message: '请上传合同附件', trigger: 'change' }
         ]
       },
       currentProduct: null,
@@ -439,30 +483,53 @@ export default {
     },
     // 新增产品
     handleAdd() {
-      this.dialogTitle = '新增产品'
-      this.getSerialNo()
-      // this.$refs.formRef && this.$refs.formRef.resetFields()
+      this.dialogTitle = '新增合同'
       this.$nextTick(() => {
         this.$refs.formRef && this.$refs.formRef.clearValidate()
       })
       this.formData = {
-        productCode: 'CP' + this.generateRandomString3(),
-        // productType: '', // 品种
-        material: '', // 材质
-        specification: '', // 规格
-        length: null, // 米数
-        steelMillId: null, // 钢厂
-        pieceWeight: null // 件重
+        productCode: 'CGHT' + this.generateRandomString3(),
+        deptId: '',
+        steelMillId: null,
+        isFrameworkContract: '',
+        contractStartDate: '',
+        contractEndDate: '',
+        fileName: '',
+        contractIntroduction: ''
       }
       this.currentProduct = null
-      // this.dialogVisible = true
+      this.dialogVisible = true
     },
     // 编辑产品
     handleEdit(row) {
       console.log('row :>> ', row)
-      this.dialogTitle = '编辑产品'
-      this.formData = { ...row }
+      this.dialogTitle = '编辑合同'
+      this.formData = {
+        productCode: row.productCode || '',
+        deptId: row.deptId || '',
+        steelMillId: row.steelMillId || null,
+        isFrameworkContract: row.isFrameworkContract || '',
+        contractStartDate: row.contractStartDate || '',
+        contractEndDate: row.contractEndDate || '',
+        fileName: row.fileName || '',
+        contractIntroduction: row.contractIntroduction || ''
+      }
       this.currentProduct = row
+      this.dialogVisible = true
+    },
+    // 查看合同
+    handleView(row) {
+      this.dialogTitle = '查看合同'
+      this.formData = {
+        productCode: row.productCode || '',
+        deptId: row.deptId || '',
+        steelMillId: row.steelMillId || null,
+        isFrameworkContract: row.isFrameworkContract || '',
+        contractStartDate: row.contractStartDate || '',
+        contractEndDate: row.contractEndDate || '',
+        fileName: row.fileName || '',
+        contractIntroduction: row.contractIntroduction || ''
+      }
       this.dialogVisible = true
     },
     // 删除产品
@@ -502,12 +569,13 @@ export default {
       this.$refs.formRef.validate((valid) => {
         const params = {
           productCode: this.formData.productCode,
-          // productType: this.formData.productType, // 品种
-          material: this.formData.material, // 材质
-          specification: this.formData.specification, // 规格
-          length: this.formData.length, // 米数
-          steelMillId: this.formData.steelMillId, // 钢厂
-          pieceWeight: this.formData.pieceWeight // 件重
+          deptId: this.formData.deptId,
+          steelMillId: this.formData.steelMillId,
+          isFrameworkContract: this.formData.isFrameworkContract,
+          contractStartDate: this.formData.contractStartDate,
+          contractEndDate: this.formData.contractEndDate,
+          fileName: this.formData.fileName,
+          contractIntroduction: this.formData.contractIntroduction
         }
         if (valid) {
           if (this.currentProduct) {
