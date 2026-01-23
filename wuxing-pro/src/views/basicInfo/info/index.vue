@@ -82,11 +82,11 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules">
         <el-row>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="产品编码：" prop="productCode">
               <el-input v-model="formData.productCode" disabled placeholder="请输入产品编码" class="form-input" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <!-- <el-col :span="12">
             <el-form-item label="品种：" prop="productType">
               <el-input v-model="formData.productType" placeholder="请输入品种" class="form-input" />
@@ -231,10 +231,7 @@ export default {
     this.getSteel()
   },
   methods: {
-    // 获取新增流水号
-    getSerialNo() {
-      this.formData.productCode = 'CP' + this.generateRandomString5()
-    },
+ 
     // 下拉单选数据转换
     getSteelMillLabel(value) {
       const item = this.steelMillOptions.find(o => o.id === value)
@@ -364,7 +361,6 @@ export default {
     // 新增产品
     handleAdd() {
       this.dialogTitle = '新增产品'
-      this.getSerialNo()
       // this.$refs.formRef && this.$refs.formRef.resetFields()
       this.$nextTick(() => {
         this.$refs.formRef && this.$refs.formRef.clearValidate()

@@ -11,7 +11,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="本方公司" prop="deptId">
-              <el-select v-model="form.deptId" placeholder="请选择本方公司" style="width: 100%" filterable clearable>
+              <el-select v-model="form.deptId" placeholder="请选择本方公司" style="width: 100%" filterable clearable @change="handleOurCompanyChange">
                 <el-option
                   v-for="item in ourCompanyOptions"
                   :key="item.value"
@@ -296,7 +296,7 @@ export default {
   data() {
     return {
       materialOptions: [],
-      contractOptions: [{ label: '合同1号', value: 1 }, { label: '合同2号', value: 2 }, { label: '合同3号', value: 3 }],
+      contractOptions: [],
       curMaterialMap: {},
       curSpecMap: {},
       curLengthMap: {},
@@ -440,10 +440,16 @@ export default {
     },
     // 查询合同模板列表
     getContractTemplate() {
-      if (!this.form.supplierName || !this.form.deptId) {
-        this.$message.warning('请先选择供应商和本方公司')
+      if (this.form.contractId === 'no') {
+        this.contractOptions = []
         return
       }
+      if (!this.form.supplierName || !this.form.deptId) {
+        this.$message.warning('请先选择供应商和本方公司')
+        this.contractOptions = []
+        return
+      }
+
       // listContractTemplate().then(res => {
       const param = {
         supplierId: this.form.supplierName,
@@ -453,7 +459,7 @@ export default {
       }
       listUnboundContract(param).then(res => {
         if (res.code === 200) {
-          this.contractOptions = res.rows.map(item => ({
+          this.contractOptions = res.data.map(item => ({
             label: item.contractNo,
             value: item.id
           }))
@@ -507,7 +513,6 @@ export default {
     // 查询产品材质
     getMaterial() {
       listProductMaterial().then(res => {
-        console.log(res, '========材质')
         if (res.code === 200) {
           this.materialOptions = res.rows.map(item => ({
             label: item,
@@ -835,9 +840,21 @@ export default {
         console.error('查询加价失败:', e)
       }
     },
+    handleOurCompanyChange(value) {
+      if (!value) {
+        this.form.contractId = ''
+        this.contractOptions = []
+        return
+      }
+      if (this.form.relatedContract === 'yes' && this.form.supplierName && this.form.deptId) {
+        this.getContractTemplate()
+      }
+    },
     // 供应商改变
     handleSupplierChange(value) {
       if (!value) {
+        this.form.contractId = ''
+        this.contractOptions = []
         this.finaData = {
           accountBalance: '0.00',
           receivedInvoiceAmount: '0.00',
@@ -847,6 +864,9 @@ export default {
       }
       this.getSupplierFinance(value)
       this.getProductMaterials()
+      if (this.form.relatedContract === 'yes' && this.form.supplierName && this.form.deptId) {
+        this.getContractTemplate()
+      }
     },
     // 根据供应商查询材质
     getProductMaterials() {
@@ -863,7 +883,6 @@ export default {
             label: item,
             value: item
           }))
-          console.log('first', this.materialOptions)
         }
       })
     },
