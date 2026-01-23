@@ -41,6 +41,21 @@
           @close="drawerVisible = false"
         />
       </el-drawer>
+      <!-- 下推入库抽屉 -->
+      <el-drawer
+        title="下推入库"
+        :visible.sync="drawerVisible2"
+        direction="rtl"
+        size="90%"
+        :before-close="handleDrawerClose2"
+      >
+        <ApplyInfoWare
+          v-if="drawerVisible2"
+          :detail-data="currentDetailPush2"
+          @aggree="handleAgreeSend"
+          @close="drawerVisible2 = false"
+        />
+      </el-drawer>
 
       <!-- 搜索组件 -->
       <el-form
@@ -194,6 +209,17 @@
             <span v-else-if="scope.row.paymentApplicationStatus == 1">已下推</span>
           </template>
         </el-table-column>
+        <el-table-column
+          label="入库申请单状态"
+          align="center"
+          prop="paymentApplicationStatus2"
+          width="130"
+        >
+          <template slot-scope="scope">
+            <span v-if="scope.row.paymentApplicationStatus2 == 0">未下推</span>
+            <span v-else-if="scope.row.paymentApplicationStatus2 == 1">已下推</span>
+          </template>
+        </el-table-column>
         <el-table-column label="付款状态" align="center" prop="paymentStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.paymentStatus == 1">未付款</span>
@@ -228,7 +254,7 @@
           label="操作"
           align="center"
           class-name="small-padding fixed-width"
-          width="300"
+          width="400"
           fixed="right"
         >
           <template slot-scope="scope">
@@ -248,6 +274,15 @@
               icon="el-icon-sort"
               @click="handlePushView(scope.row)"
             >下推付款</el-button>
+            <!-- v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus2 === 0" -->
+            <el-button
+              v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
+              v-hasPermi="['procurement:apply:push']"
+              size="mini"
+              type="text"
+              icon="el-icon-sort"
+              @click="handlePushView2(scope.row)"
+            >下推入库</el-button>
             <!-- @click="handlePushWarehouse(scope.row)" -->
             <!-- :disabled="scope.row.auditStatus !== '2'" -->
             <el-button
@@ -276,6 +311,7 @@
 
 <script>
 import ApplyInfo from './applyInfo.vue'
+import ApplyInfoWare from './applyInfoWare.vue'
 import ApplyInfoDetail from './applyInfoDetail.vue'
 import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
 import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
@@ -286,7 +322,8 @@ export default {
   name: 'ProcurementApply',
   components: {
     ApplyInfo,
-    ApplyInfoDetail
+    ApplyInfoDetail,
+    ApplyInfoWare
   },
   dicts: [
     'procurement_audit_status',
@@ -347,11 +384,13 @@ export default {
       projectOptions: [],
       // 抽屉显示状态
       drawerVisible: false,
+      drawerVisible2: false,
       drawerDetailVisible: false,
 
       // 当前详情数据
       currentDetail: {},
       loading2: false,
+      currentDetailPush2: {},
       currentDetailPush: {}
     }
   },
@@ -364,6 +403,21 @@ export default {
   methods: {
     handleRowClick(row, column, cell, event) {
       this.$refs.ownTable.toggleRowSelection(row)
+    },
+    // 下推入库成功
+    handleAgreeSend2(row) {
+      const params = { id: row, paymentApplicationStatus2: '1' }
+      updatePurchase(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('下推入库成功')
+          this.drawerVisible2 = false
+          this.getList()
+        } else {
+          this.$message.error('订单状态更新失败')
+        }
+      }).catch(error => {
+        console.error('请求错误:', error)
+      })
     },
     // 下推付款成功
     handleAgreeSend(row) {
@@ -616,6 +670,19 @@ export default {
       }
       this.drawerDetailVisible = true
     },
+    /** 下推入库按钮操作 */
+    async handlePushView2(row) {
+      console.log('查看付款明细 :>> ', row)
+      // 查询待采明细
+      const details = await this.getpurchaseDetail(row.id)
+      console.log('details :>> ', details)
+      // 模拟获取详情数据
+      this.currentDetailPush2 = {
+        ...row,
+        items: details
+      }
+      this.drawerVisible2 = true
+    },
     /** 下推付款按钮操作 */
     async handlePushView(row) {
       console.log('查看付款明细 :>> ', row)
@@ -649,6 +716,12 @@ export default {
           row: JSON.stringify(row)
         }
       })
+    },
+    /** 抽屉关闭事件 */
+    handleDrawerClose2(done) {
+      this.currentDetail = {}
+      this.drawerVisible2 = false
+      done()
     },
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {
