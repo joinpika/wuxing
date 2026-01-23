@@ -428,7 +428,9 @@ export default {
     // 搜索功能
     getList() {
       const params = {
-        ...this.searchForm
+        ...this.searchForm,
+        startTime: this.dateRange[0],
+        endTime: this.dateRange[1]
       }
       listBusPurchaseContract(params).then(res => {
         if (res.code === 200) {
@@ -450,6 +452,7 @@ export default {
         pageSize: 100,
         pageNum: 1
       }
+      this.dateRange = []
       this.getList()
     },
     beforeUpload(file) {

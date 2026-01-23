@@ -9,7 +9,7 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="物流公司名称：">
-          <el-input v-model="searchForm.logisticsCompanyName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.companyName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
@@ -26,13 +26,13 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="warehouseCode" label="物流公司名称" align="center" />
-        <el-table-column prop="warehouseName" label="联系人" align="center" />
-        <el-table-column prop="warehouseAddress" label="联系电话" align="center" />
+        <el-table-column prop="companyName" label="物流公司名称" align="center" />
+        <el-table-column prop="contact" label="联系人" align="center" />
+        <el-table-column prop="siteContact" label="联系电话" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" min-width="130" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
-        <el-table-column prop="updateTime" label="更新时间" align="center" />
+        <el-table-column prop="updateTime" label="更新时间" align="center" min-width="130" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
@@ -56,14 +56,14 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
       <!-- <el-form ref="formRef" :model="formData" :inline="true" label-width="100px" :rules="formRules"> -->
       <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules" style="padding:0 20px">
-        <el-form-item label="物流公司名称：" prop="warehouseName">
-          <el-input v-model="formData.warehouseName" placeholder="请输入" class="form-input-all" />
+        <el-form-item label="物流公司名称：" prop="companyName">
+          <el-input v-model="formData.companyName" placeholder="请输入" class="form-input-all" />
         </el-form-item>
-        <el-form-item label="联系人：" prop="warehouseAddress">
-          <el-input v-model="formData.warehouseAddress" placeholder="请输入" class="form-input-all" />
+        <el-form-item label="联系人：" prop="contact">
+          <el-input v-model="formData.contact" placeholder="请输入" class="form-input-all" />
         </el-form-item>
-        <el-form-item label="联系电话：" prop="warehouseAddress">
-          <el-input v-model="formData.warehouseAddress" placeholder="请输入" class="form-input-all" />
+        <el-form-item label="联系电话：" prop="siteContact">
+          <el-input v-model="formData.siteContact" placeholder="请输入" class="form-input-all" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -86,7 +86,7 @@
 </template>
 
 <script>
-import { listWarehouse, addWarehouse, updateWarehouse, delWarehouse, importWarehouse } from '@/api/bus/warehouse.js'
+import { listBusLogisticsCompany, addBusLogisticsCompany, updateBusLogisticsCompany, delBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMillAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
@@ -99,9 +99,7 @@ export default {
     return {
       labelWith: '140px',
       searchForm: {
-        steelMill: '',
-        warehouseAddress: '',
-        warehouseType: null,
+        companyName: '',
         pageNum: 1,
         pageSize: 100
       },
@@ -180,7 +178,7 @@ export default {
       })
     },
     getList() {
-      listWarehouse(this.searchForm).then(res => {
+      listBusLogisticsCompany(this.searchForm).then(res => {
         console.log(res, '======res主表')
         if (res.code === 200) {
           this.productData = res.rows
@@ -191,9 +189,7 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        steelMill: '',
-        warehouseAddress: '',
-        warehouseType: null,
+        companyName: '',
         pageNum: 1,
         pageSize: 100
       }
@@ -334,8 +330,8 @@ export default {
         type: 'warning'
       }).then(() => {
         // 在实际应用中，这里应该调用API删除数据
-        delWarehouse(row.id).then(res => {
-          if (res.code == 200) {
+        delBusLogisticsCompany(row.id).then(res => {
+          if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
           }
@@ -361,25 +357,18 @@ export default {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
           const params = {
-            warehouseName: this.formData.warehouseName,
-            warehouseAddress: this.formData.warehouseAddress,
-            warehouseType: this.formData.warehouseType,
-            categoryType: this.formData.categoryType,
-            warehouseCode: this.formData.warehouseCode,
-            contactPerson: this.formData.contactPerson,
-            contactPhone: this.formData.contactPhone,
-            remark: this.formData.remark
+            ...this.formData
           }
           if (this.currentProduct) {
             params.id = this.currentProduct.id
-            updateWarehouse(params).then(res => {
+            updateBusLogisticsCompany(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('编辑成功')
                 this.getList()
               }
             })
           } else {
-            addWarehouse(params).then(res => {
+            addBusLogisticsCompany(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('新增成功')
                 this.getList()

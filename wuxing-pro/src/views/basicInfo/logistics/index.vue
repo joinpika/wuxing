@@ -5,12 +5,15 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="物流公司：">
-          <el-input
+          <!-- <el-input
             v-model="searchForm.logisticsCompany"
             class="form-input"
             placeholder="请输入"
             @keyup.enter.native="handleQuery"
-          />
+          /> -->
+          <el-select v-model="searchForm.logisticsCompanyId" filterable clearable class="form-input" placeholder="请选择">
+            <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
         <!-- <el-form-item label="钢厂：">
           <el-select v-model="searchForm.steelMillId" filterable clearable class="form-input" placeholder="请选择">
@@ -80,7 +83,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="logisticsCompany" label="物流公司" align="center" />
+        <el-table-column prop="logisticsCompany" label="物流公司" align="center" min-width="130" />
         <!-- <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
             {{ getSteelMillLabel(scope.row.steelMillId) }}
@@ -131,8 +134,10 @@
       <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules" style="padding:0 30px">
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="物流公司" prop="logisticsCompany">
-              <el-input v-model="formData.logisticsCompany" placeholder="请输入" />
+            <el-form-item label="物流公司" prop="logisticsCompanyId">
+              <el-select v-model="formData.logisticsCompanyId" filterable clearable style="width: 100%" placeholder="请选择">
+                <el-option v-for="item in optionsCompany" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
             </el-form-item>
           </el-col>
 
@@ -231,7 +236,7 @@ export default {
       options: regionData,
       labelWidth: '120px',
       searchForm: {
-        logisticsCompany: '',
+        logisticsCompanyId: '',
         steelMillId: null,
         warehouseId: null,
         destination: '',
@@ -247,7 +252,7 @@ export default {
       dialogTitle: '新增模板',
       formData: {
         settlementRoute: '', // 运费结算路线
-        logisticsCompany: '',
+        // logisticsCompany: '',
         logisticsCompanyId: '',
         steelMillId: '',
         warehouseId: '',
@@ -259,7 +264,7 @@ export default {
         // createdBy: ''
       },
       formRules: {
-        logisticsCompany: [
+        logisticsCompanyId: [
           { required: true, message: '请输入物流公司', trigger: 'change' }
         ],
         steelMillId: [
@@ -649,7 +654,7 @@ export default {
       // 新增物流模板
       const params = {
         // logisticsCompanyId: data.data,
-        logisticsCompany: this.formData.logisticsCompany,
+        logisticsCompanyId: this.formData.logisticsCompanyId,
         destinationFullAddress: this.formData.settlementRoute,
         // steelMillId: this.formData.steelMillId,
         warehouseId: this.formData.warehouseId,
