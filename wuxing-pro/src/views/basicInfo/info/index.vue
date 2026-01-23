@@ -216,8 +216,6 @@ export default {
       excelFields: {
         '材质': 'material',
         '规格': 'specification',
-        '产品编码': 'productCode',
-        // '品种': 'productType',
         '米数': 'length',
         '件重(吨/件)': 'pieceWeight',
         '钢厂': 'steelMillName',

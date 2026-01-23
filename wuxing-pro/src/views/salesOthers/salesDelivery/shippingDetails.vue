@@ -682,7 +682,7 @@ export default {
         console.log('this.searchForm :>> ', this.searchForm)
       })
     },
-    // 获取结算路线
+    // 获取省市区
     getAreaData(data) {
       // 关键：清空 → 重建 → 赋值
       this.areaData = []

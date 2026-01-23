@@ -9,7 +9,8 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="仓库地址：">
-          <el-input v-model="searchForm.warehouseAddress" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.warehouseAddress" placeholder="请输入" class="form-input"
+            @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="仓库类型：">
           <el-select v-model="searchForm.warehouseType" filterable clearable placeholder="请选择" class="form-input">
@@ -27,27 +28,11 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" class="form-btn" icon="el-icon-plus" mini plain @click="handleAdd">新增</el-button>
-      <el-button
-        type="primary"
-        class="form-btn"
-        style="margin-right: 18px;"
-        mini
-        plain
-        icon="el-icon-download"
-        @click="handleExport"
-      >导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-button type="primary" class="form-btn" style="margin-right: 18px;" mini plain icon="el-icon-download"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
@@ -57,10 +42,17 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600">
         <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="200" />
         <el-table-column prop="warehouseName" label="仓库" align="center" width="180" :show-overflow-tooltip="true" />
-        <el-table-column prop="warehouseAddress" label="仓库地址" align="center" width="180" :show-overflow-tooltip="true" />
+        <el-table-column prop="warehouseName" label="省市区" align="center" width="180" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            {{ scope.row.province }} {{ scope.row.city }} {{ scope.row.area }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="warehouseAddress" label="仓库地址" align="center" width="180"
+          :show-overflow-tooltip="true" />
         <el-table-column prop="warehouseType" label="仓库类型" align="center">
           <template slot-scope="scope">
             {{ scope.row.warehouseType === 1 ? '自有库' : '钢厂库' }}
@@ -86,14 +78,9 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="searchForm.pageSize"
-          :current-page.sync="searchForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
+          @current-change="handleCurrentChange" />
       </div>
     </div>
 
@@ -103,6 +90,11 @@
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules" style="padding:0 20px">
         <el-form-item label="仓库名称：" prop="warehouseName">
           <el-input v-model="formData.warehouseName" placeholder="请输入" class="form-input-all" />
+        </el-form-item>
+        <el-form-item label="省市区：" prop="province">
+          <el-cascader ref="cascader" v-model="areaData" class="form-input-plus" :options="options" filterable
+            :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
+            @change="handleProvinceChange($event)" />
         </el-form-item>
         <el-form-item label="仓库地址：" prop="warehouseAddress">
           <el-input v-model="formData.warehouseAddress" placeholder="请输入" class="form-input-all" />
@@ -125,9 +117,6 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item label="仓库编码：" prop="warehouseCode">
-          <el-input v-model="formData.warehouseCode" disabled class="form-input-all" placeholder="请输入" />
-        </el-form-item>
         <el-form-item label="联系人：" prop="contactPerson">
           <el-input v-model="formData.contactPerson" class="form-input-all" placeholder="请输入" />
         </el-form-item>
@@ -145,15 +134,8 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime()+'.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -162,6 +144,7 @@ import { listWarehouse, addWarehouse, updateWarehouse, delWarehouse, importWareh
 import { listSteelMillAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
+import { regionData } from 'element-china-area-data'
 
 export default {
   components: {
@@ -169,6 +152,8 @@ export default {
   },
   data() {
     return {
+      areaData: [],
+      options: regionData,
       labelWith: '120px',
       searchForm: {
         steelMill: '',
@@ -183,10 +168,12 @@ export default {
       dialogTitle: '',
       formData: {
         warehouseName: '',
+        province: '',
+        city: '',
+        area: '',
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
-        warehouseCode: '',
         contactPerson: '',
         contactPhone: '',
         remark: ''
@@ -195,6 +182,9 @@ export default {
       formRules: {
         warehouseName: [
           { required: true, message: '请输入仓库名称', trigger: 'blur' }
+        ],
+        province: [
+          { required: true, message: '请选择省市区', trigger: 'change' }
         ],
         warehouseAddress: [
           { required: true, message: '请输入仓库地址', trigger: 'blur' }
@@ -225,7 +215,6 @@ export default {
       showExcelExport: false,
       exportData: [],
       excelFields: {
-        '仓库编码': 'warehouseCode',
         '仓库名称': 'warehouseName',
         '仓库地址': 'warehouseAddress',
         '钢厂名称': 'steelMillName',
@@ -243,6 +232,19 @@ export default {
     this.getList()
   },
   methods: {
+    handleProvinceChange(data) {
+      this.$nextTick(() => {
+        const checkedNodes = this.$refs['cascader'].getCheckedNodes()
+        if (checkedNodes && checkedNodes.length > 0 && checkedNodes[0].pathLabels) {
+          this.formData.province = checkedNodes[0].pathLabels[0] || ''
+          this.formData.city = checkedNodes[0].pathLabels[1] || ''
+          if (this.formData.city === '市辖区') {
+            this.formData.city = this.formData.province
+          }
+          this.formData.area = checkedNodes[0].pathLabels[2] || ''
+        }
+      })
+    },
     getMill() {
       listSteelMillAll().then(res => {
         console.log(res, '======res钢厂')
@@ -274,13 +276,12 @@ export default {
     // 新增仓库
     handleAdd() {
       this.dialogTitle = '新增仓库'
-
+      this.areaData = []
       this.formData = {
         warehouseName: '',
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
-        warehouseCode: 'ck' + this.generateRandomString3(), // 产品编码
         contactPerson: '',
         contactPhone: '',
         remark: ''
@@ -307,13 +308,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -322,7 +323,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -359,13 +360,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -395,8 +396,34 @@ export default {
     handleEdit(row) {
       this.dialogTitle = '编辑仓库'
       this.formData = { ...row }
+      if (row.province && row.city && row.area) {
+        this.areaData = this.getAreaCode(row.province, row.city, row.area)
+      } else {
+        this.areaData = []
+      }
       this.currentProduct = row
       this.dialogVisible = true
+    },
+    getAreaCode(province, city, area) {
+      if (!province || !city || !area) return []
+      const pNode = this.options.find(p => p.label === province)
+      if (!pNode) return []
+
+      let cNode = pNode.children && pNode.children.find(c => c.label === city)
+      if (!cNode && pNode.children) {
+        // 兼容直辖市
+        const district = pNode.children.find(c => c.label === '市辖区')
+        if (district) {
+          cNode = district
+        }
+      }
+
+      if (!cNode) return []
+
+      const aNode = cNode.children && cNode.children.find(a => a.label === area)
+      if (!aNode) return []
+
+      return [pNode.value, cNode.value, aNode.value]
     },
     // 删除产品
     handleDelete(row) {
@@ -423,7 +450,6 @@ export default {
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
-        warehouseCode: '',
         contactPerson: '',
         contactPhone: ''
       }
@@ -434,10 +460,12 @@ export default {
         if (valid) {
           const params = {
             warehouseName: this.formData.warehouseName,
+            province: this.formData.province,
+            city: this.formData.city,
+            area: this.formData.area,
             warehouseAddress: this.formData.warehouseAddress,
             warehouseType: this.formData.warehouseType,
             categoryType: this.formData.categoryType,
-            warehouseCode: this.formData.warehouseCode,
             contactPerson: this.formData.contactPerson,
             contactPhone: this.formData.contactPhone,
             remark: this.formData.remark
