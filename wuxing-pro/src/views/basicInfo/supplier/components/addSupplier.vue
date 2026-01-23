@@ -2,13 +2,7 @@
   <div>
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" :label-width="labelWidth" :rules="formRules" style="padding:0 20px">
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="供应商编码：" prop="supplierCode">
-              <!-- :disabled="currentProduct !== null" -->
-              <el-input v-model="formData.supplierCode" disabled placeholder="请输入" />
-            </el-form-item>
-          </el-col>
+        <el-row> 
           <el-col :span="12">
             <el-form-item label="供应商名称：" prop="supplierName">
               <el-input v-model="formData.supplierName" placeholder="请输入" />
@@ -76,7 +70,6 @@ export default {
       dialogTitle: '',
       currentProduct: {},
       formData: {
-        supplierCode: '',
         supplierName: '',
         detailedAddress: '',
         contactPerson: '',
@@ -86,10 +79,7 @@ export default {
         publicAccount: '',
         bankAddress: ''
       },
-      formRules: {
-        supplierCode: [
-          { required: false, message: '请输入供应商编码', trigger: 'blur' }
-        ],
+      formRules: { 
         supplierName: [
           { required: true, message: '请输入供应商名称', trigger: 'blur' }
         ],
@@ -130,12 +120,7 @@ export default {
 
       // 2. 等 DOM 更新完，Element 已把空值缓存为初始值
       this.$nextTick(() => {
-        // 3. 如果是新增，生成默认的供应商编码
-        if (type === 'add') {
-          this.formData.supplierCode = 'GYS' + this.generateRandomNumber() + '0001'
-        }
-        // 4. 如果是编辑，再把真实数据写进去（此时不会覆盖初始值缓存）
-        else if (type === 'edit') {
+         if (type === 'edit') {
           this.currentProduct = row
           this.formData = { ...row }
         }
@@ -147,7 +132,6 @@ export default {
     handleClose() {
       this.dialogVisible = false
       this.formData = {
-        supplierCode: '',
         supplierName: '',
         detailedAddress: '',
         contactPerson: '',
@@ -167,7 +151,6 @@ export default {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
           const params = {
-            supplierCode: this.formData.supplierCode,
             supplierName: this.formData.supplierName,
             detailedAddress: this.formData.detailedAddress,
             contactPerson: this.formData.contactPerson,
