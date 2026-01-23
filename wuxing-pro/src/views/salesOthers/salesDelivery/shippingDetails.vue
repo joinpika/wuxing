@@ -75,7 +75,7 @@
             class="form-input"
           />
         </el-form-item>
-        <el-form-item label="预计到货时间：">
+        <el-form-item label="预计到货时间：" prop="estimatedArrivalDate">
           <el-date-picker
             v-model="searchForm.estimatedArrivalDate"
             type="datetime"
@@ -349,9 +349,9 @@ export default {
         deliveryDate: [
           { required: true, message: '请选择发货时间', trigger: 'blur' }
         ],
-        // estimatedArrivalDate: [
-        //   { required: true, message: '请选择预计到货时间', trigger: 'change' }
-        // ],
+        estimatedArrivalDate: [
+          { required: false, message: '请选择预计到货时间', trigger: 'change' }
+        ],
         logisticsCompany: [
           { required: true, message: '请选择物流公司', trigger: 'blur' }
         ],
@@ -500,9 +500,11 @@ export default {
     handlePickByChange(val) {
       if (val === 1) {
         this.$set(this.rules, 'receiverProvince', [{ required: true, message: '请选择省市区', trigger: 'change' }])
+        this.$set(this.rules, 'estimatedArrivalDate', [{ required: true, message: '请选择预计到货时间', trigger: 'change' }])
       } else {
         this.$set(this.rules, 'receiverProvince', [{ required: false, message: '请选择省市区', trigger: 'change' }])
-        this.$refs.searchFormRef && this.$refs.searchFormRef.clearValidate(['receiverProvince'])
+        this.$set(this.rules, 'estimatedArrivalDate', [{ required: false, message: '请选择预计到货时间', trigger: 'change' }])
+        this.$refs.searchFormRef && this.$refs.searchFormRef.clearValidate(['receiverProvince', 'estimatedArrivalDate'])
       }
     },
     handleProvinceChange(data) {
