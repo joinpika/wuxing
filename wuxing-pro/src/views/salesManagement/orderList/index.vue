@@ -2,13 +2,41 @@
   <div class="container">
     <div class="padding-form mb-10">
       <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="全部" name="first" />
-        <el-tab-pane label="草稿" name="second" />
-        <el-tab-pane label="待审核" name="third" />
-        <el-tab-pane label="执行中" name="fourth" />
-        <el-tab-pane label="已完结" name="five" />
-        <el-tab-pane label="审核驳回" name="six" />
-        <el-tab-pane label="作废" name="seven" />
+        <el-tab-pane name="first">
+          <span slot="label" class="custom-tab-label">
+            全部<span class="tab-count">{{ statusCounts.first }}</span>
+          </span>
+        </el-tab-pane>
+        <el-tab-pane name="second">
+          <span slot="label" class="custom-tab-label">
+            草稿<span class="tab-count">{{ statusCounts.second }}</span>
+          </span>
+        </el-tab-pane>
+        <el-tab-pane name="third">
+          <span slot="label" class="custom-tab-label">
+            待审核<span class="tab-count">{{ statusCounts.third }}</span>
+          </span>
+        </el-tab-pane>
+        <el-tab-pane name="fourth">
+          <span slot="label" class="custom-tab-label">
+            执行中<span class="tab-count">{{ statusCounts.fourth }}</span>
+          </span>
+        </el-tab-pane>
+        <el-tab-pane name="five">
+          <span slot="label" class="custom-tab-label">
+            已完结<span class="tab-count">{{ statusCounts.five }}</span>
+          </span>
+        </el-tab-pane>
+        <el-tab-pane name="six">
+          <span slot="label" class="custom-tab-label">
+            审核驳回<span class="tab-count">{{ statusCounts.six }}</span>
+          </span>
+        </el-tab-pane>
+        <el-tab-pane name="seven">
+          <span slot="label" class="custom-tab-label">
+            作废<span class="tab-count">{{ statusCounts.seven }}</span>
+          </span>
+        </el-tab-pane>
       </el-tabs>
       <!-- 草稿页隐藏统计卡片 -->
       <div
@@ -530,6 +558,16 @@ export default {
         { name: '未开票金额合计（元）', num: 0 },
         { name: '逾期未收违约金合计（元）', num: 0 }
       ],
+      // 各状态订单数量统计
+      statusCounts: {
+        first: 0,   // 全部
+        second: 0,  // 草稿
+        third: 0,   // 待审核
+        fourth: 0,  // 执行中
+        five: 0,    // 已完结
+        six: 0,     // 审核驳回
+        seven: 0    // 作废
+      },
       searchForm: {
         orderSerialNo: '',
         customerId: '',
@@ -623,9 +661,11 @@ export default {
     }
   },
   watch: {
-
+    // 移除statusCounts监听，保持初始化时的值不变
+    // 表格total值会根据条件实时查询更新
   },
   created() {
+    this.initStatusCounts()
     this.getList()
     this.getCustomer()
     this.getProject()
@@ -891,14 +931,66 @@ export default {
           this.tableData = res.rows
           this.total = res.total
           this.loadingAll = false
+          // 不再在此处统计状态数量，因为已在初始化时获取且保持不变
+          // statusCounts由initStatusCounts一次性获取，tab切换时不更新
         }
+      })
+    },
+    // 计算各状态订单数量
+    calculateStatusCounts(rows) {
+      // 重置计数器
+      Object.keys(this.statusCounts).forEach(key => {
+        this.statusCounts[key] = 0
+      })
+      
+      // 统计各状态数量
+      rows.forEach(row => {
+        switch (row.orderStatus) {
+          case 0: // 草稿
+            this.statusCounts.second++
+            this.statusCounts.first++ // 全部也加1
+            break
+          case 1: // 待审核
+            this.statusCounts.third++
+            this.statusCounts.first++ // 全部也加1
+            break
+          case 2: // 执行中
+            this.statusCounts.fourth++
+            this.statusCounts.first++ // 全部也加1
+            break
+          case 3: // 已完结
+            this.statusCounts.five++
+            this.statusCounts.first++ // 全部也加1
+            break
+          case 4: // 作废
+            this.statusCounts.seven++
+            this.statusCounts.first++ // 全部也加1
+            break
+          case 5: // 审核驳回
+            this.statusCounts.six++
+            this.statusCounts.first++ // 全部也加1
+            break
+        }
+      })
+    },
+    // 初始化获取所有状态的订单数量统计
+    initStatusCounts() {
+      // 获取所有订单数据用于统计
+      const params = {
+        pageSize: 10000, // 获取足够多的数据进行统计
+        pageNum: 1
+      }
+      
+      listSalesOrder(params).then(res => {
+        if (res.code === 200) {
+          this.calculateStatusCounts(res.rows)
+        }
+      }).catch(error => {
+        console.error('初始化状态统计失败:', error)
       })
     },
     // 获取订单列表也库存统计
     getTotal() {
-      // 1. 清空旧条件
-      this.searchForm.orderStatus = null
-      this.searchForm.auditStatus = null
       switch (this.activeTab) {
         case 'second': // 草稿
           this.searchForm.orderStatus = 0
@@ -1022,6 +1114,7 @@ export default {
     handleClick(tab) {
       this.activeTab = tab.name
       this.searchForm.pageNum = 1
+      // statusCounts保持初始化时的值不变，只更新表格数据和统计信息
       this.getList()
       this.getTotal()
     },
@@ -1204,6 +1297,30 @@ export default {
 <style scoped>
 .container {
   padding: 20px;
+}
+
+/* 自定义标签页样式 */
+.custom-tab-label {
+  position: relative;
+  display: inline-block;
+  padding-right: 20px; /* 为数字标签预留空间 */
+}
+
+.tab-count {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  background-color: #409eff;
+  color: white;
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 12px;
+  min-width: 16px;
+  height: 16px;
+  line-height: 12px;
+  text-align: center;
+  font-weight: bold;
+  box-sizing: border-box;
 }
 
 .font-gray {
