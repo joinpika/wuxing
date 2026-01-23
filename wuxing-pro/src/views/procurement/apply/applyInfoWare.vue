@@ -1,127 +1,16 @@
 <template>
   <div class="apply-info">
-    <!-- 第一部分：详情信息 -->
-    <!-- <div class="detail-section">
-      <h3>基本信息</h3>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="本方公司">{{
-          detailData.deptName
-        }}</el-descriptions-item>
-        <el-descriptions-item label="客户名称">{{
-          detailData.customerName
-        }}</el-descriptions-item>
-        <el-descriptions-item label="销售订单编号">{{
-          detailData.salesOrderNo
-        }}</el-descriptions-item>
-        <el-descriptions-item label="项目名称">{{
-          detailData.projectName
-        }}</el-descriptions-item>
-        <el-descriptions-item label="创建人">{{
-          detailData.createBy
-        }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{
-          parseTime(detailData.createTime)
-        }}</el-descriptions-item>
-      </el-descriptions>
-    </div> -->
-
-    <!-- 上传采购合同 -->
-    <!-- <div class="contract-section" style="margin-top: 20px">
-      <h3>采购合同</h3>
-      <multiple-upload v-model="fileContract" accept=".jpg,.jpeg,.png,.pdf" />
-    </div> -->
-
     <!-- 第二部分：待采明细 -->
-    <div class="pending-section" style="margin-top: 30px">
-      <div class="section-header">
-        <h3>待采明细</h3>
-        <div class="header-actions">
-          <el-button
-            size="small"
-            type="primary"
-            @click="exportPurchaseDetail"
-          >导出</el-button>
-          <el-button
-            size="small"
-            type="primary"
-            @click="addCompletedItem"
-          >选择供应商</el-button>
-        </div>
-      </div>
-      <el-table
-        ref="pendingTable"
-        :data="pendingList"
-        border
-        style="width: 100%; margin-top: 15px"
-        @selection-change="handlePendingSelectionChange"
-        @row-click="handlePendingRowClick"
-      >
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column type="index" label="序号" width="60" align="center" />
-        <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-        <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="specification" label="规格" align="center" />
-        <el-table-column prop="length" label="米数" align="center" />
-        <el-table-column
-          prop="requiredPurchasePieces"
-          label="需采购件数"
-          align="center"
-        />
-        <el-table-column
-          prop="requiredPurchaseWeight"
-          label="需采购重量"
-          align="center"
-        />
-      </el-table>
-    </div>
 
     <!-- 第三部分：已采明细 -->
     <div class="completed-section" style="margin-top: 30px">
-      <div class="section-header">
-        <h3>已采明细</h3>
-        <div class="header-actions" />
-      </div>
-
       <!-- 动态生成的已采明细表格 -->
       <div
-        v-for="(completedTable, index) in completedList"
-        :key="index"
         class="completed-item"
         style="margin-bottom: 30px"
       >
-        <!-- 每个已采明细表格后面的供应商选择 -->
-        <div
-          class="supplier-selection"
-          style="margin-top: 15px; display: flex; align-items: center"
-        >
-          <span style="margin-right: 10px">选择供应商：</span>
-          <el-select
-            v-model="completedTable.selectedSupplier"
-            filterable
-            clearable
-            placeholder="选择供应商"
-            size="small"
-            style="width: 200px"
-            @change="handleSupplierChange($event, index)"
-          >
-            <el-option
-              v-for="item in supplierOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-          <el-button
-            size="small"
-            type="danger"
-            style="margin-left: 10px"
-            @click="removeCompletedItem(index)"
-          >
-            删除
-          </el-button>
-        </div>
         <el-table
-          :data="completedTable.items"
+          :data="pendingList"
           border
           style="width: 100%; margin-top: 15px"
         >
@@ -135,17 +24,33 @@
           <el-table-column prop="material" label="材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
-          <el-table-column
-            prop="requiredPurchasePieces"
-            label="已采购件数"
-            align="center"
-          />
-          <el-table-column
-            prop="requiredPurchaseWeight"
-            label="已采购重量"
-            align="center"
-          />
-          <el-table-column prop="costPrice" label="采购价" align="center">
+          <el-table-column prop="steelMillName" label="钢厂" align="center" />
+          <el-table-column prop="length" label="仓库" align="center" />
+          <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center">
+            <template slot-scope="scope">
+              <el-input
+                v-model="scope.row.costPrice"
+                size="mini"
+                placeholder="请输入需采购件数"
+                @input="handlePriceEdit(scope.row)"
+                @focus="clearZero(scope.row,'costPrice')"
+                @blur="fillZero(scope.row,'costPrice')"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column prop="requiredPurchaseWeight" label="需采购重量" align="center">
+            <template slot-scope="scope">
+              <el-input
+                v-model="scope.row.costPrice"
+                size="mini"
+                placeholder="请输入需采购重量"
+                @input="handlePriceEdit(scope.row)"
+                @focus="clearZero(scope.row,'costPrice')"
+                @blur="fillZero(scope.row,'costPrice')"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column prop="costPrice" label="采购单价" align="center">
             <template slot-scope="scope">
               <el-input
                 v-model="scope.row.costPrice"
@@ -159,7 +64,7 @@
             </template>
           </el-table-column>
           <!-- <el-table-column prop="purchaseTotalAmount" label="采购总价" align="center" /> -->
-          <el-table-column label="采购总价" align="center" prop="purchaseTotalAmount">
+          <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount">
             <template slot-scope="scope">
               {{ scope.row.purchaseTotalAmount }}
             </template>
@@ -171,30 +76,37 @@
           />
           <el-table-column
             prop="referenceRegionMill"
-            label="区域+钢厂"
+            label="钢厂"
             align="center"
-          />
+          >
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.referenceRegionMill" placeholder="请选择" class="form-input" filterable clearable @change="handleChange(scope.row)">
+                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="referenceRegionMill"
+            label="仓库"
+            align="center"
+          >
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.referenceRegionWarehouse" placeholder="请选择" class="form-input" filterable clearable>
+                <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </template>
+          </el-table-column>
           <el-table-column
             prop="dailyFourEPrice"
-            label="钢铁网400E基价"
+            label="总件数"
             align="center"
           />
-          <el-table-column prop="priceGap" label="极差" align="center" />
+          <el-table-column prop="priceGap" label="总重量" align="center" />
           <el-table-column
             prop="purchaseMarkupAmount"
-            label="采购加价"
+            label="件重"
             align="center"
           />
-          <el-table-column prop="tenDaySubsidy" label="旬补差" align="center" />
-          <el-table-column prop="monthlyRebate" label="月返" align="center" />
-          <el-table-column prop="quarterlyRebate" label="季度返" align="center" />
-          <el-table-column prop="yearlyRebate" label="年返" align="center" />
-          <el-table-column
-            prop="shippingSubsidy"
-            label="运补"
-            align="center"
-          />
-          <el-table-column prop="otherAllowance1" label="其他" align="center" />
         </el-table>
 
       </div>
@@ -217,6 +129,7 @@ import { addPushPayment, addBatchPushPayment } from '@/api/bus/purchasePayment.j
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { batchPurchasePayApply } from '@/api/bus/purchaseDetail.js'
+import { listWarehouse } from '@/api/bus/warehouse.js'
 
 export default {
   name: 'ApplyInfo',
@@ -231,9 +144,12 @@ export default {
   },
   data() {
     return {
+      tableData: [],
       pushLoading: false, // 新增付款申请加载中
       amountErrors: [],
+      optionsWarehouse: [],
       fileContract: [],
+      optionsSteelMill: [],
       // 基本信息
       basicInfo: {},
       // 待采明细列表
@@ -257,8 +173,32 @@ export default {
     this.getSupplierOptions()
     this.pendingList = this.detailData.items
     console.log('=======:>> ', this.pendingList)
+    this.getListSteelMill()
+    this.getWarehouse()
   },
   methods: {
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouse().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
+    },
+    // 获取钢厂全部数据
+    getListSteelMill() {
+      listSteelMill().then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.rows.map(item => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        }
+      })
+    },
     handlePendingRowClick(row, column, cell, event) {
       this.$refs.pendingTable.toggleRowSelection(row)
     },

@@ -560,13 +560,13 @@ export default {
       ],
       // 各状态订单数量统计
       statusCounts: {
-        first: 0,   // 全部
-        second: 0,  // 草稿
-        third: 0,   // 待审核
-        fourth: 0,  // 执行中
-        five: 0,    // 已完结
-        six: 0,     // 审核驳回
-        seven: 0    // 作废
+        first: 0, // 全部
+        second: 0, // 草稿
+        third: 0, // 待审核
+        fourth: 0, // 执行中
+        five: 0, // 已完结
+        six: 0, // 审核驳回
+        seven: 0 // 作废
       },
       searchForm: {
         orderSerialNo: '',
@@ -942,7 +942,7 @@ export default {
       Object.keys(this.statusCounts).forEach(key => {
         this.statusCounts[key] = 0
       })
-      
+
       // 统计各状态数量
       rows.forEach(row => {
         switch (row.orderStatus) {
@@ -980,7 +980,7 @@ export default {
         pageSize: 10000, // 获取足够多的数据进行统计
         pageNum: 1
       }
-      
+
       listSalesOrder(params).then(res => {
         if (res.code === 200) {
           this.calculateStatusCounts(res.rows)

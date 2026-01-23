@@ -272,17 +272,18 @@
               size="mini"
               type="text"
               icon="el-icon-sort"
-              @click="handlePushView(scope.row)"
-            >下推付款</el-button>
-            <!-- v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus2 === 0" -->
+              @click="handlePushView2(scope.row)"
+            >下推入库</el-button>
             <el-button
               v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
               v-hasPermi="['procurement:apply:push']"
               size="mini"
               type="text"
               icon="el-icon-sort"
-              @click="handlePushView2(scope.row)"
-            >下推入库</el-button>
+              @click="handlePushView(scope.row)"
+            >下推付款</el-button>
+            <!-- v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus2 === 0" -->
+
             <!-- @click="handlePushWarehouse(scope.row)" -->
             <!-- :disabled="scope.row.auditStatus !== '2'" -->
             <el-button
