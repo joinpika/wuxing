@@ -3,13 +3,7 @@
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="60%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" label-width="100px" :rules="formRules">
-        <el-row>
-          <el-col :span="11">
-            <el-form-item label="客户编码：" prop="customerCode">
-              <!-- :disabled="isType === 'edit'" -->
-              <el-input v-model="formData.customerCode" disabled placeholder="请输入" style="width:100%" />
-            </el-form-item>
-          </el-col>
+        <el-row> 
           <el-col :span="11">
             <el-form-item label="客户名称：" prop="customerName">
               <el-input v-model="formData.customerName" placeholder="请输入" style="width:100%" />
@@ -195,7 +189,6 @@ export default {
     return {
       dialogVisible: false,
       formData: {
-        customerCode: '',
         customerName: '',
         clientPersion: '',
         clientPhone: '',
@@ -229,10 +222,7 @@ export default {
       ],
       isType: '',
       dialogTitle: '',
-      formRules: {
-        // customerCode: [
-        //   { required: true, message: '请输入客户编码', trigger: 'blur' }
-        // ],
+      formRules: { 
         customerName: [
           { required: true, message: '请输入客户名称', trigger: 'blur' }
         ],
@@ -369,8 +359,6 @@ export default {
     open(type, row) {
       this.isType = type
       if (type === 'add') {
-        this.formData.customerCode = 'KH' + this.generateRandomString3()
-        console.log(this.formData.customerCode, '=====this.formData222')
         this.dialogTitle = '新增客户'
       } else if (type === 'edit') {
         this.getRequire(row.id)
@@ -467,7 +455,6 @@ export default {
     // 关闭对话框
     handleClose() {
       this.formData = {
-        customerCode: '',
         customerName: '',
         clientPhone: '',
         lineNumber: '',
@@ -539,7 +526,6 @@ export default {
         // 如果表单验证和shipData验证都通过
         if (valid && shipDataValid) {
           const params = {
-            customerCode: this.formData.customerCode,
             clientPersion: this.formData.clientPersion,
             clientPhone: this.formData.clientPhone,
             lineNumber: this.formData.lineNumber,
@@ -558,7 +544,7 @@ export default {
             interestRate: this.formData.interestRate ? Number(this.formData.interestRate) : null,
             empInterestRate: this.formData.empInterestRate ? Number(this.formData.empInterestRate) : null
           }
-          params.shipData = this.formData.shipData.map(item => ({
+          params.shipData = this.formData.shipData.filter(item => item.projectId).map(item => ({
             shippingAddress: item.shippingAddress,
             projectId: item.projectId,
             shippingRequirements: item.shippingRequirements,
