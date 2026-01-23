@@ -181,7 +181,8 @@
           label="关联采购申请单"
           align="center"
           prop="purchaseNo"
-          width="130px"
+          width="200px"
+          :show-overflow-tooltip="true"
         />
         <el-table-column label="附件" align="center" width="100">
           <template slot-scope="scope">
