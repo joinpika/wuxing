@@ -34,6 +34,17 @@ export function addData(data) {
   })
 }
 
+ 
+// 导入
+export function importDictData(data) {
+  return request({
+    url: '/system/dict/data/importData',
+    method: 'post',
+    data: data,
+    headers: { 'Content-Type': 'multipart/form-data;charset=utf-8' }
+  })
+}
+
 // 修改字典数据
 export function updateData(data) {
   return request({
@@ -50,3 +61,5 @@ export function delData(dictCode) {
     method: 'delete'
   })
 }
+
+
