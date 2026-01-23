@@ -144,6 +144,14 @@
           fixed
         />
         <el-table-column
+          prop="warehouse"
+          label="仓库"
+          align="center"
+          width="150"
+          :show-overflow-tooltip="true"
+          fixed
+        />
+        <el-table-column
           prop="deliveryAddress"
           label="收货区域"
           align="center"
@@ -1189,5 +1197,9 @@ export default {
   font-weight: bold;
   color: #000;
   margin-bottom: 10px;
+}
+
+::v-deep .el-table .cell{
+  position: static;
 }
 </style>
