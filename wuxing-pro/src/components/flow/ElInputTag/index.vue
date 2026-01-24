@@ -131,7 +131,7 @@ export default {
     },
 
     tagChange() {
-      this.$emit('input', this.innerTags)
+      this.$emit('input', this.innerTags.join(','))
     }
   }
 }

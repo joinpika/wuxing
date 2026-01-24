@@ -175,14 +175,21 @@ export default {
     },
     userList: {
       handler(newVal) {
-        debugger
-        if (StrUtil.isNotBlank(newVal) && this.selectUserList.length > 0) {
+        if (StrUtil.isNotBlank(newVal) && this.selectUserList) {
             this.$nextTick(() => {
-              this.$refs.dataTable.clearSelection();
-              this.selectUserList?.split(',').forEach(key => {
-                this.$refs.dataTable.toggleRowSelection(newVal.find(
+              let rows = [];
+              if (Array.isArray(this.selectUserList)) {
+                rows = this.selectUserList;
+              } else if (typeof this.selectUserList === 'string') {
+                rows = this.selectUserList.split(',');
+              }
+              rows.forEach(key => {
+                const row = newVal.find(
                   item => key == item.userId
-                ), true)
+                );
+                if (row) {
+                  this.$refs.dataTable.toggleRowSelection(row, true);
+                }
               });
             });
         }
@@ -212,7 +219,7 @@ export default {
     },
     // 保存选中的数据id,row-key就是要指定一个key标识这一行的数据
     getRowKey (row) {
-      return row.id
+      return row.userId
     },
     // 筛选节点
     filterNode(value, data) {
