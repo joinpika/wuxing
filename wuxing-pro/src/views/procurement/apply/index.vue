@@ -52,7 +52,7 @@
         <ApplyInfoWare
           v-if="drawerVisible2"
           :detail-data="currentDetailPush2"
-          @aggree="handleAgreeSend"
+          @aggree="handleAgreeSend2"
           @close="drawerVisible2 = false"
         />
       </el-drawer>
@@ -407,18 +407,18 @@ export default {
     },
     // 下推入库成功
     handleAgreeSend2(row) {
-      const params = { id: row, paymentApplicationStatus2: '1' }
-      updatePurchase(params).then(res => {
-        if (res.code === 200) {
-          this.$message.success('下推入库成功')
-          this.drawerVisible2 = false
-          this.getList()
-        } else {
-          this.$message.error('订单状态更新失败')
-        }
-      }).catch(error => {
-        console.error('请求错误:', error)
-      })
+      // const params = { id: row, pushStorageStatus: '1' }
+      // updatePurchase(params).then(res => {
+      //   if (res.code === 200) {
+      this.$message.success('下推入库成功')
+      this.drawerVisible2 = false
+      this.getList()
+      // } else {
+      //   this.$message.error('订单状态更新失败')
+      // }
+      // }).catch(error => {
+      //   console.error('请求错误:', error)
+      // })
     },
     // 下推付款成功
     handleAgreeSend(row) {

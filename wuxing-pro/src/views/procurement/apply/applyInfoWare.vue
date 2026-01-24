@@ -576,7 +576,8 @@ export default {
           'quantity': row.quantity,
           'purchaseUnitPrice': row.purchaseCostUnitPrice,
           'outboundSteelMillId': row.steelMillIdOut,
-          'outboundWarehouseId': row.warehouseIdOut
+          'outboundWarehouseId': row.warehouseIdOut,
+          'purchaseOrderItemId': row.applicationId
         }
       })
       console.log('postData', postData)
@@ -584,7 +585,7 @@ export default {
       try {
         await addPushInventory(postData)
         this.$message.success('下推入库申请成功')
-        this.$emit('close')
+        this.$emit('aggree')
         // if (res.data && res.data.length > 0) {
         // this.getReview(res.data.join(','))
         // }
