@@ -77,7 +77,7 @@
             >
               <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
             </el-select> -->
-            <el-select v-model="searchForm.projectId" filterable clearable :loading="loading" class="form-input">
+            <el-select v-model="searchForm.projectId"  filterable clearable :loading="loading" class="form-input">
               <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" style="width:600px"/>
               <el-pagination @current-change="handlePageChange" :current-page.sync="currentPage" 
                 :page-size="pageSizePro" :total="totalPro" >
@@ -615,6 +615,10 @@ export default {
       }).then(res => {
         if (res.code === 200) {
           console.log(res,'=====resjdksjdksj')
+          res.rows.push({
+            projectName: '无',
+            id: 0
+          })
           this.projectOptions = res.rows || []
           this.totalPro = res.total
         } else {
@@ -642,7 +646,7 @@ export default {
         projectName: query
       }).then(res => {
         if (res.code === 200) {
-          this.projectOptions = res.rows || []
+          this.projectOptions = res.rows || [] 
         } else {
           this.projectOptions = []
         }
