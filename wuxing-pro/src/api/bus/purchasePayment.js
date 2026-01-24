@@ -52,6 +52,15 @@ export function addPushPayment(data, purchaseId) {
   })
 }
 
+// 下推入库申请
+export function addPushInventory(data) {
+  return request({
+    url: '/system/inbound/push',
+    method: 'post',
+    data: data
+  })
+}
+
 // 新增采购付款申请
 export function addPurchasePaymentAdd(data) {
   return request({

@@ -10,54 +10,151 @@
       </el-tabs>
 
       <!-- 查看明细抽屉 -->
-      <el-drawer title="采购申请详情" :visible.sync="drawerDetailVisible" direction="rtl" size="90%"
-        :before-close="handleDrawerClose">
-        <apply-info-detail v-if="drawerDetailVisible" :detail-data="currentDetail" @close="drawerDetailVisible = false"
-          @aggree="handleAgree" @reject="handleReject" />
+      <el-drawer
+        title="采购申请详情"
+        :visible.sync="drawerDetailVisible"
+        direction="rtl"
+        size="90%"
+        :before-close="handleDrawerClose"
+      >
+        <apply-info-detail
+          v-if="drawerDetailVisible"
+          :detail-data="currentDetail"
+          @close="drawerDetailVisible = false"
+          @aggree="handleAgree"
+          @reject="handleReject"
+        />
       </el-drawer>
 
       <!-- 下推付款抽屉 -->
-      <el-drawer title="下推付款" :visible.sync="drawerVisible" direction="rtl" size="90%"
-        :before-close="handleDrawerClose">
-        <apply-info v-if="drawerVisible" :detail-data="currentDetailPush" @aggree="handleAgreeSend"
-          @close="drawerVisible = false" />
+      <el-drawer
+        title="下推付款"
+        :visible.sync="drawerVisible"
+        direction="rtl"
+        size="90%"
+        :before-close="handleDrawerClose"
+      >
+        <apply-info
+          v-if="drawerVisible"
+          :detail-data="currentDetailPush"
+          @aggree="handleAgreeSend"
+          @close="drawerVisible = false"
+        />
       </el-drawer>
       <!-- 下推入库抽屉 -->
-      <el-drawer title="下推入库" :visible.sync="drawerVisible2" direction="rtl" size="90%"
-        :before-close="handleDrawerClose2">
-        <ApplyInfoWare v-if="drawerVisible2" :detail-data="currentDetailPush2" @aggree="handleAgreeSend"
-          @close="drawerVisible2 = false" />
+      <el-drawer
+        title="下推入库"
+        :visible.sync="drawerVisible2"
+        direction="rtl"
+        size="90%"
+        :before-close="handleDrawerClose2"
+      >
+        <ApplyInfoWare
+          v-if="drawerVisible2"
+          :detail-data="currentDetailPush2"
+          @aggree="handleAgreeSend"
+          @close="drawerVisible2 = false"
+        />
       </el-drawer>
 
       <!-- 搜索组件 -->
-      <el-form v-show="showSearch" ref="queryForm" :model="queryParams" :inline="true" :label-width="labelWidth">
-        <el-form-item label="采购申请编号:" prop="applicationNo">
-          <el-input v-model="queryParams.applicationNo" placeholder="请输入采购申请单编号" clearable class="form-input"
-            @keyup.enter.native="handleQuery" />
+      <el-form
+        v-show="showSearch"
+        ref="queryForm"
+        :model="queryParams"
+        :inline="true"
+        :label-width="labelWidth"
+      >
+        <el-form-item
+          label="采购申请编号:"
+          prop="applicationNo"
+        >
+          <el-input
+            v-model="queryParams.applicationNo"
+            placeholder="请输入采购申请单编号"
+            clearable
+            class="form-input"
+            @keyup.enter.native="handleQuery"
+          />
         </el-form-item>
-        <el-form-item label="销售订单编号:" prop="salesOrderNo">
-          <el-input v-model="queryParams.salesOrderNo" placeholder="请输入销售订单编号" clearable class="form-input"
-            @keyup.enter.native="handleQuery" />
+        <el-form-item
+          label="销售订单编号:"
+          prop="salesOrderNo"
+        >
+          <el-input
+            v-model="queryParams.salesOrderNo"
+            placeholder="请输入销售订单编号"
+            clearable
+            class="form-input"
+            @keyup.enter.native="handleQuery"
+          />
         </el-form-item>
         <el-form-item label="本方公司:" prop="deptId" style="margin-bottom: 10px">
-          <el-select v-model="queryParams.deptId" placeholder="请选择本方公司" filterable clearable class="form-input">
-            <el-option v-for="item in deptOptions" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select
+            v-model="queryParams.deptId"
+            placeholder="请选择本方公司"
+            filterable
+            clearable
+            class="form-input"
+          >
+            <el-option
+              v-for="item in deptOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="客户名称:" prop="customerId">
-          <el-select v-model="queryParams.customerId" placeholder="请选择客户名称" filterable clearable class="form-input">
-            <el-option v-for="item in customerOptions" :key="item.value" :label="item.label" :value="item.value" />
+        <el-form-item
+          label="客户名称:"
+          prop="customerId"
+        >
+          <el-select
+            v-model="queryParams.customerId"
+            placeholder="请选择客户名称"
+            filterable
+            clearable
+            class="form-input"
+          >
+            <el-option
+              v-for="item in customerOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称:">
-          <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
-            :remote="true" :remote-method="remoteMethod" :loading="loading">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
+          <el-select
+            v-model="queryParams.projectId"
+            placeholder="请输入查询"
+            class="form-input"
+            clearable
+            filterable
+            :remote="true"
+            :remote-method="remoteMethod"
+            :loading="loading"
+          >
+            <el-option
+              v-for="item in projectOptions"
+              :key="item.id"
+              :label="item.projectName"
+              :value="item.id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
-          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          <el-button
+            type="primary"
+            icon="el-icon-search"
+            size="mini"
+            @click="handleQuery"
+          >搜索</el-button>
+          <el-button
+            icon="el-icon-refresh"
+            size="mini"
+            @click="resetQuery"
+          >重置</el-button>
         </el-form-item>
       </el-form>
 
@@ -70,19 +167,30 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table ref="ownTable" v-loading="loading" :data="applyList" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        max-height="600" @row-click="handleRowClick" @selection-change="handleSelectionChange">
+      <el-table
+        ref="ownTable"
+        v-loading="loading"
+        :data="applyList"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
+        @row-click="handleRowClick"
+        @selection-change="handleSelectionChange"
+      >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="客户名称" align="center" prop="customerName" width="150" :show-overflow-tooltip="true"/>
-        <el-table-column label="本方公司" align="center" prop="deptName" width="150" :show-overflow-tooltip="true"/>
-        <el-table-column label="项目名称" align="center" prop="projectName" width="220" :show-overflow-tooltip="true" />
-        <el-table-column label="采购件数" align="center" prop="totalPieces" />
-        <el-table-column label="采购重量" align="center" prop="totalWeight" />
+        <el-table-column
+          label="采购申请单编号"
+          align="center"
+          prop="applicationNo"
+          width="220"
+          :show-overflow-tooltip="true"
+        />
+        <el-table-column
+          label="销售订单编号"
+          align="center"
+          prop="salesOrderNo"
+          width="220"
+          :show-overflow-tooltip="true"
+        />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.auditStatus == 1">待审核</span>
@@ -90,23 +198,26 @@
             <span v-else-if="scope.row.auditStatus == 3">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column label="入库状态" align="center" prop="storageStatus">
-          <template slot-scope="scope">
-            <span v-if="scope.row.storageStatus == 1">未入库</span>
-            <span v-else-if="scope.row.storageStatus == 2">入库中</span>
-            <span v-else-if="scope.row.storageStatus == 3">已入库</span>
-          </template>
-        </el-table-column>
-        <!-- <el-table-column label="入库申请单状态" align="center" prop="paymentApplicationStatus2" width="130">
-          <template slot-scope="scope">
-            <span v-if="scope.row.paymentApplicationStatus2 == 0">未下推</span>
-            <span v-else-if="scope.row.paymentApplicationStatus2 == 1">已下推</span>
-          </template>
-        </el-table-column> -->
-        <el-table-column label="付款申请单状态" align="center" prop="paymentApplicationStatus" width="130">
+        <el-table-column
+          label="付款申请单状态"
+          align="center"
+          prop="paymentApplicationStatus"
+          width="130"
+        >
           <template slot-scope="scope">
             <span v-if="scope.row.paymentApplicationStatus == 0">未下推</span>
             <span v-else-if="scope.row.paymentApplicationStatus == 1">已下推</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="入库申请单状态"
+          align="center"
+          prop="pushStorageStatus"
+          width="130"
+        >
+          <template slot-scope="scope">
+            <span v-if="scope.row.pushStorageStatus == 0">未下推</span>
+            <span v-else-if="scope.row.pushStorageStatus == 1">已下推</span>
           </template>
         </el-table-column>
         <el-table-column label="付款状态" align="center" prop="paymentStatus">
@@ -116,33 +227,85 @@
             <span v-else-if="scope.row.paymentStatus == 3">已付款</span>
           </template>
         </el-table-column>
-        <el-table-column label="采购申请单编号" align="center" prop="applicationNo" width="220"
-          :show-overflow-tooltip="true" />
-        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="220" :show-overflow-tooltip="true" />
-        <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" max-width="400" min-width='200' fixed="right">
+        <el-table-column label="入库状态" align="center" prop="storageStatus">
           <template slot-scope="scope">
-            <el-button v-hasPermi="['procurement:apply:query']" size="mini" type="text" icon="el-icon-view"
-              style="margin-right: 5px" @click="handleView(scope.row)">查看明细</el-button>
-            <el-button v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
-              v-hasPermi="['procurement:apply:push']" size="mini" type="text" icon="el-icon-sort"
-              @click="handlePushView2(scope.row)">下推入库</el-button>
-            <el-button v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
-              v-hasPermi="['procurement:apply:push']" size="mini" type="text" icon="el-icon-sort"
-              @click="handlePushView(scope.row)">下推付款</el-button>
+            <span v-if="scope.row.storageStatus == 1">未入库</span>
+            <span v-else-if="scope.row.storageStatus == 2">入库中</span>
+            <span v-else-if="scope.row.storageStatus == 3">已入库</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="本方公司" align="center" prop="deptName" width="190" />
+        <el-table-column label="客户名称" align="center" prop="customerName" width="190" />
+        <el-table-column label="项目名称" align="center" prop="projectName" width="220" :show-overflow-tooltip="true" />
+        <el-table-column label="采购件数" align="center" prop="totalPieces" />
+        <el-table-column label="采购重量" align="center" prop="totalWeight" />
+        <el-table-column label="创建人" align="center" prop="createBy" />
+        <el-table-column
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          width="180"
+        >
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
+          width="400"
+          fixed="right"
+        >
+          <template slot-scope="scope">
+            <el-button
+              v-hasPermi="['procurement:apply:query']"
+              size="mini"
+              type="text"
+              icon="el-icon-view"
+              style="margin-right: 5px"
+              @click="handleView(scope.row)"
+            >查看明细</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 2 && scope.row.pushStorageStatus === 0"
+              v-hasPermi="['procurement:apply:push']"
+              size="mini"
+              type="text"
+              icon="el-icon-sort"
+              @click="handlePushView2(scope.row)"
+            >下推入库</el-button>
+            <el-button
+              v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
+              v-hasPermi="['procurement:apply:push']"
+              size="mini"
+              type="text"
+              icon="el-icon-sort"
+              @click="handlePushView(scope.row)"
+            >下推付款</el-button>
             <!-- v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus2 === 0" -->
 
             <!-- @click="handlePushWarehouse(scope.row)" -->
             <!-- :disabled="scope.row.auditStatus !== '2'" -->
-            <el-button size="mini" type="text" icon="el-icon-chat-line-square" class="form-btn-function"
-              @click="handleApproval(scope.row)">审核流程</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-chat-line-square"
+              class="form-btn-function"
+              @click="handleApproval(scope.row)"
+            >审核流程</el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <!-- 分页组件 -->
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        :page-sizes="[10, 20, 30, 50, 100]" @pagination="getList" />
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        :page-sizes="[10, 20, 30, 50, 100]"
+        @pagination="getList"
+      />
     </div>
   </div>
 </template>
@@ -152,7 +315,7 @@ import ApplyInfo from './applyInfo.vue'
 import ApplyInfoWare from './applyInfoWare.vue'
 import ApplyInfoDetail from './applyInfoDetail.vue'
 import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
-import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
+import { getPurchaseDetailEcho, getPurchaseDetailEchoPush } from '@/api/bus/purchaseDetail.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 
@@ -475,6 +638,13 @@ export default {
         return res.data
       })
     },
+    // 入库产品明细
+    getPurchasePushDetail(params) {
+      return getPurchaseDetailEchoPush(params).then(res => {
+        console.log('入库产品明细 :>> ', res)
+        return res.data
+      })
+    },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
@@ -510,9 +680,9 @@ export default {
     },
     /** 下推入库按钮操作 */
     async handlePushView2(row) {
-      console.log('查看付款明细 :>> ', row)
+      console.log('查看入库明细 :>> ', row)
       // 查询待采明细
-      const details = await this.getpurchaseDetail(row.id)
+      const details = await this.getPurchasePushDetail(row.id)
       console.log('details :>> ', details)
       // 模拟获取详情数据
       this.currentDetailPush2 = {
@@ -586,17 +756,16 @@ export default {
           // });
           this.$modal.msgSuccess('下推入库成功')
         })
-        .catch(() => { })
+        .catch(() => {})
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.form-input {
-  width: 220px;
+.form-input{
+  width:220px;
 }
-
 .el-tabs {
   margin-bottom: 20px;
 }

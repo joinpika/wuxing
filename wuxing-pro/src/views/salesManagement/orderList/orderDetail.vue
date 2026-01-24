@@ -337,12 +337,13 @@
             <el-button type="primary" class="mr-10" @click="handleToBuy">转采购</el-button>
             <!-- 3. 按钮替换 -->
             <download-excel
-              class="export-excel-wrapper mr-10" style="display: inline-block; margin-left: 10px;"
+              class="export-excel-wrapper mr-10"
+              style="display: inline-block; margin-left: 10px;"
               :data="tableData"
               :fields="excelFields"
               name="产品清单.xls"
             >
-              <el-button >生成产品清单</el-button>
+              <el-button>生成产品清单</el-button>
             </download-excel>
             <el-button class="mr-10">解冻库存</el-button>
           </div>
@@ -753,6 +754,8 @@
         <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
         <el-table-column prop="quantity" label="件数" width="120" align="center" />
         <el-table-column prop="weight" label="重量" width="120" align="center" />
+        <el-table-column prop="purchasedQuantity" label="未采购件数" width="120" align="center" />
+        <el-table-column prop="purchasedWeight" label="未采购重量" width="120" align="center" />
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" width="140px">
           <template slot-scope="scope">
@@ -762,7 +765,7 @@
         <!-- 重量（可编辑） -->
         <el-table-column label="需采购重量" align="center" width="140px">
           <template slot-scope="scope">
-            <el-input v-model.number="scope.row.lockWeight" type="number" placeholder="请输入重量" />
+            <el-input v-model.number="scope.row.lockWeight" type="number" placeholder="请输入重量" @input="validateWeight(scope.row)" />
           </template>
         </el-table-column>
 
@@ -924,7 +927,7 @@ export default {
         '合同材质': 'contractMaterial',
         '规格': 'specification',
         '米数': 'length',
-        '件重': 'pieceWeight',
+        '件重': 'pieceWeight'
       },
       rulesDialog: {
         //  projectId: [
@@ -1023,11 +1026,39 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 重量输入校验
+    validateWeight(row) {
+      const weight = Number(row.lockWeight) || 0
+      const maxWeight = Number(row.purchasedWeight) || 0
+
+      if (weight > maxWeight) {
+        this.$message.warning(`需采购重量不能超过未采购重量 ${maxWeight}`)
+        row.lockWeight = maxWeight
+      }
+    },
     // 根据件数 * 件重 自动算出总重量
     calcWeight(row) {
       const qty = Number(row.lockQuantity) || 0
       const unit = Number(row.pieceWeight) || 0
-      row.lockWeight = (qty * unit).toFixed(3) // 保留 2 位小数
+      const maxQty = Number(row.purchasedQuantity) || 0
+      const maxWeight = Number(row.purchasedWeight) || 0
+      // 校验：不能超过未采购件数
+      if (qty > maxQty) {
+        this.$message.warning(`需采购件数不能超过未采购件数 ${maxQty}`)
+        row.lockQuantity = maxQty
+      }
+      // 自动计算重量
+      const calculatedWeight = (qty * unit).toFixed(3)
+      // row.lockWeight = calculatedWeight
+
+      // 3. 重量超限，直接取最大
+      if (calculatedWeight > maxWeight) {
+        row.lockWeight = maxWeight
+        row.lockQuantity = maxQty // 直接取最大件数
+        // this.$message.warning(`重量超过 ${maxWeight}，已自动调整`)
+      } else {
+        row.lockWeight = calculatedWeight
+      }
     },
     getPurchaseTotalAmount(row) {
       const w = Number(row.weight) || 0

@@ -51,6 +51,14 @@ export function getPurchaseDetailEcho(id) {
   })
 }
 
+// 查询采购申请单明细列表
+export function getPurchaseDetailEchoPush(id) {
+  return request({
+    url: '/bus/purchaseDetail/pushIn/' + id,
+    method: 'get'
+  })
+}
+
 // 待采明细导出
 export function getPurchaseDetailExport(id) {
   return request({

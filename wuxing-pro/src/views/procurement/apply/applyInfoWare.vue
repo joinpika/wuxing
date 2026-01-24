@@ -25,40 +25,46 @@
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" align="center" />
-          <el-table-column prop="length" label="仓库" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" align="center" />
           <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center">
             <template slot-scope="scope">
               <el-input
-                v-model="scope.row.costPrice"
+                v-model="scope.row.requiredPurchasePieces"
                 size="mini"
+                type="number"
+                :min="0"
                 placeholder="请输入需采购件数"
-                @input="handlePriceEdit(scope.row)"
-                @focus="clearZero(scope.row,'costPrice')"
-                @blur="fillZero(scope.row,'costPrice')"
+                @input="calcWeight(scope.row)"
+                @focus="clearZero(scope.row,'requiredPurchasePieces')"
+                @blur="fillZero(scope.row,'requiredPurchasePieces')"
               />
             </template>
           </el-table-column>
           <el-table-column prop="requiredPurchaseWeight" label="需采购重量" align="center">
             <template slot-scope="scope">
               <el-input
-                v-model="scope.row.costPrice"
+                v-model="scope.row.requiredPurchaseWeight"
                 size="mini"
+                type="number"
+                :min="0"
                 placeholder="请输入需采购重量"
                 @input="handlePriceEdit(scope.row)"
-                @focus="clearZero(scope.row,'costPrice')"
-                @blur="fillZero(scope.row,'costPrice')"
+                @focus="clearZero(scope.row,'requiredPurchaseWeight')"
+                @blur="fillZero(scope.row,'requiredPurchaseWeight')"
               />
             </template>
           </el-table-column>
-          <el-table-column prop="costPrice" label="采购单价" align="center">
+          <el-table-column prop="purchaseCostUnitPrice" label="采购单价" align="center">
             <template slot-scope="scope">
               <el-input
-                v-model="scope.row.costPrice"
+                v-model="scope.row.purchaseCostUnitPrice"
                 size="mini"
-                placeholder="请输入采购价"
+                placeholder="请输入采购单价"
+                type="number"
+                :min="0"
                 @input="handlePriceEdit(scope.row)"
-                @focus="clearZero(scope.row,'costPrice')"
-                @blur="fillZero(scope.row,'costPrice')"
+                @focus="clearZero(scope.row,'purchaseCostUnitPrice')"
+                @blur="fillZero(scope.row,'purchaseCostUnitPrice')"
               />
               <!-- <div v-if="scope.row.costPrice<=0" class="error-txt">必须大于0</div> -->
             </template>
@@ -70,40 +76,69 @@
             </template>
           </el-table-column>
           <el-table-column
-            prop="purchaseCostUnitPrice"
+            prop="purchaseCostUnitPriceBasic"
             label="采购成本单价"
             align="center"
           />
+          <!-- 钢厂下拉 - 根据产品ID动态加载 -->
           <el-table-column
-            prop="referenceRegionMill"
+            prop="steelMillId"
             label="钢厂"
             align="center"
+            width="180"
           >
             <template slot-scope="scope">
-              <el-select v-model="scope.row.referenceRegionMill" placeholder="请选择" class="form-input" filterable clearable @change="handleChange(scope.row)">
-                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+              <el-select
+                v-model="scope.row.steelMillIdOut"
+                placeholder="请选择钢厂"
+                class="form-input"
+                filterable
+                clearable
+                @change="handleSteelMillChange(scope.row)"
+              >
+                <el-option
+                  v-for="item in getSteelMillOptions(scope.row)"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </template>
           </el-table-column>
+          <!-- 仓库下拉 - 根据产品ID和钢厂ID动态加载 -->
           <el-table-column
-            prop="referenceRegionMill"
+            prop="warehouseId"
             label="仓库"
             align="center"
+            width="180"
           >
             <template slot-scope="scope">
-              <el-select v-model="scope.row.referenceRegionWarehouse" placeholder="请选择" class="form-input" filterable clearable>
-                <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+              <el-select
+                v-model="scope.row.warehouseIdOut"
+                placeholder="请选择仓库"
+                class="form-input"
+                filterable
+                clearable
+                :disabled="!scope.row.steelMillId"
+                @change="fetchMarkupForRow(scope.row)"
+              >
+                <el-option
+                  v-for="item in getWarehouseOptions(scope.row)"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </template>
           </el-table-column>
           <el-table-column
-            prop="dailyFourEPrice"
+            prop="quantity"
             label="总件数"
             align="center"
           />
-          <el-table-column prop="priceGap" label="总重量" align="center" />
+          <el-table-column prop="weight" label="总重量" align="center" />
           <el-table-column
-            prop="purchaseMarkupAmount"
+            prop="pieceWeight"
             label="件重"
             align="center"
           />
@@ -125,11 +160,12 @@
 import { parseTime } from '@/utils/ruoyi'
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { addPushPayment, addBatchPushPayment } from '@/api/bus/purchasePayment.js'
+import { addPushPayment, addBatchPushPayment, addPushInventory } from '@/api/bus/purchasePayment.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { batchPurchasePayApply } from '@/api/bus/purchaseDetail.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listStockProduct, listStockWarehouseList, listGetStock } from '@/api/bus/stock.js'
 
 export default {
   name: 'ApplyInfo',
@@ -144,6 +180,9 @@ export default {
   },
   data() {
     return {
+      // 行级选项缓存
+      steelMillOptionsMap: {},
+      warehouseOptionsMap: {},
       tableData: [],
       pushLoading: false, // 新增付款申请加载中
       amountErrors: [],
@@ -171,12 +210,180 @@ export default {
   created() {
     console.log('detailData :>>', this.detailData)
     this.getSupplierOptions()
-    this.pendingList = this.detailData.items
+    this.pendingList = this.detailData.items.map(item => ({
+      ...item,
+      purchaseCostUnitPriceBasic: item.purchaseCostUnitPrice,
+      purchaseTotalAmount: item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0,
+      steelMillIdOut: item.steelMillId, // 绑定下拉框的字段
+      warehouseIdOut: item.warehouseId
+    }))
     console.log('=======:>> ', this.pendingList)
     this.getListSteelMill()
     this.getWarehouse()
+    this.initOptions()
   },
   methods: {
+    // 根据件数 * 件重 自动算出总重量
+    calcWeight(row) {
+      const qty = Number(row.requiredPurchasePieces) || 0
+      const unit = Number(row.pieceWeight) || 0
+      row.requiredPurchaseWeight = (qty * unit).toFixed(3) // 保留 2 位小数
+      this.handlePriceEdit(row)
+    },
+    async fetchMarkupForRow(row) {
+      // 1. 直接取出页面字段（保持原名）
+      const warehouseId = row.warehouseIdOut
+      const steelMillId = row.steelMillIdOut
+
+      // 3. 五要素齐全再查
+      if (!warehouseId || !steelMillId) return
+      // 4. 调接口
+      try {
+        const res = await listGetStock({
+          warehouseId,
+          steelMillId
+        })
+        const m = res.data || {}
+        // 1. 加价字段
+        // ✅ 使用 this.$set 确保响应式更新
+        this.$set(row, 'quantity', m.quantity ?? 0) // 总件数
+        this.$set(row, 'weight', m.weight ?? 0) // 总重量
+        // 2. 自动算重量、总价（根据你们规则来）
+        // this.calcWeightAndTotal(row)
+      } catch (e) {
+        console.error('查询加价失败:', e)
+      }
+    },
+    // 获取钢厂选项（同步返回，从缓存取）
+    getSteelMillOptions(row) {
+      const key = String(row.productId)
+      // 如果缓存没有，触发加载（异步，下次渲染时会有数据）
+      if (!this.steelMillOptionsMap[key]) {
+        this.loadSteelMillOptions(row.productId)
+        // 如果有默认值，先返回默认选项让下拉框能显示
+        if (row.steelMillIdOut && row.steelMillName) {
+          this.fetchMarkupForRow(row)
+          return [{ label: row.steelMillName, value: row.steelMillId }]
+        }
+        return []
+      }
+      return this.steelMillOptionsMap[key]
+    },
+    // 获取仓库选项（同步返回，从缓存取）
+    getWarehouseOptions(row) {
+      const key = `${row.productId}_${row.steelMillId}`
+      if (!row.steelMillId) return []
+
+      if (!this.warehouseOptionsMap[key]) {
+        this.loadWarehouseOptions(row.productId, row.steelMillId)
+        // 如果有默认值，先返回默认选项
+        if (row.warehouseIdOut && row.warehouseName) {
+          this.fetchMarkupForRow(row)
+          return [{ label: row.warehouseName, value: row.warehouseId }]
+        }
+        return []
+      }
+      return this.warehouseOptionsMap[key]
+    },
+    // 页面加载时预加载所有选项
+    async initOptions() {
+      const productIds = [...new Set(this.pendingList.map(row => row.productId))]
+      console.log('productIds', productIds)
+      // 并行加载所有钢厂选项
+      await Promise.all(productIds.map(id => this.loadSteelMillOptions(id)))
+
+      // 并行加载所有仓库选项（需要等钢厂加载完，因为需要 steelMillId）
+      const warehousePromises = []
+      this.pendingList.forEach(row => {
+        if (row.steelMillId) {
+          warehousePromises.push(this.loadWarehouseOptions(row.productId, row.steelMillId))
+        }
+      })
+      console.log('first23344', Promise.all(warehousePromises))
+      await Promise.all(warehousePromises)
+    },
+    // ========== 异步加载数据到缓存 ==========
+
+    // 加载钢厂选项
+    async loadSteelMillOptions(productId) {
+      if (!productId) return
+      const key = String(productId)
+
+      // 避免重复加载
+      if (this.steelMillOptionsMap[key]) return
+
+      try {
+        const res = await listStockProduct({ productId })
+        if (res.code === 200 && res.data) {
+          const options = res.data.map(item => ({
+            label: item.steelMillName,
+            value: item.steelMillId
+          }))
+          // 使用 Vue.set 确保响应式
+          this.$set(this.steelMillOptionsMap, key, options)
+        }
+      } catch (error) {
+        console.error('加载钢厂失败:', error)
+      }
+    },
+
+    // 加载仓库选项
+    async loadWarehouseOptions(productId, steelMillId) {
+      if (!productId || !steelMillId) return
+      const key = `${productId}_${steelMillId}`
+
+      if (this.warehouseOptionsMap[key]) return
+
+      try {
+        const res = await listStockWarehouseList({ productId, steelMillId })
+        if (res.code === 200 && res.data) {
+          const options = res.data.map(item => ({
+            label: item.warehouseName,
+            value: item.warehouseId
+          }))
+          this.$set(this.warehouseOptionsMap, key, options)
+        }
+      } catch (error) {
+        console.error('加载仓库失败:', error)
+      }
+    },
+
+    // 钢厂变化时清空仓库并加载仓库数据
+    async handleSteelMillChange(row) {
+      // 清空仓库选择
+      row.warehouseId = ''
+      // 清空仓库选项缓存
+      this.$set(this.rowWarehouseOptions, row.id, [])
+
+      if (!row.steelMillId || !row.productId) return
+
+      // 自动加载仓库数据
+      await this.loadWarehouseData(row)
+      this.fetchMarkupForRow(row)
+    },
+
+    // 加载仓库数据
+    async loadWarehouseData(row) {
+      try {
+        const params = {
+          productId: row.productId,
+          steelMillId: row.steelMillId
+        }
+        const res = await listStockWarehouseList(params)
+        if (res.code === 200 && res.rows.length > 0) {
+          const options = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.warehouseId
+          }))
+          this.$set(this.rowWarehouseOptions, row.id, options)
+        } else {
+          this.$set(this.rowWarehouseOptions, row.id, [])
+        }
+      } catch (error) {
+        console.error('加载仓库数据失败:', error)
+        this.$message.error('加载仓库数据失败')
+      }
+    },
     // 获取仓库全部数据
     getWarehouse() {
       listWarehouse().then(res => {
@@ -184,6 +391,40 @@ export default {
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id
+          }))
+        }
+      })
+    },
+    // 根据产品id获取钢厂数据
+    getSteelMillByProductId(row) {
+      if (!row.productId) {
+        this.$message.warning('产品ID不存在')
+        return
+      }
+      const params = { productId: row.productId }
+      listStockProduct(params).then(res => {
+        console.log('first', res)
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.data.map(item => ({
+            label: item.steelMillName,
+            value: item.steelMillId
+          }))
+        }
+      })
+    },
+    // 根据产品id和钢厂id获取仓库列表
+    getkWarehouseBy(row) {
+      if (!row.steelMillId) {
+        this.$message.warning('请先选择钢厂')
+        this.optionsWarehouse = []
+        return
+      }
+      const params = { productId: row.productId, steelMillId: row.steelMillId }
+      listStockWarehouseList(params).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.warehouseId
           }))
         }
       })
@@ -306,10 +547,6 @@ export default {
       /* 已经有一条请求在飞，直接 return */
       if (this.pushLoading) return
 
-      if (this.completedList.length === 0) {
-        this.$message.warning('暂无已采明细，无法下推')
-        return
-      }
       if (this.amountErrors.length) {
         this.$message.error(
           `存在 ${this.amountErrors.length} 条明细采购总价整数超过 11 位，请调整后重新提交！`
@@ -319,66 +556,38 @@ export default {
       /* ===== 采购价必须 > 0 ===== */
       for (const table of this.completedList) {
         for (const row of table.items) {
-          if (Number(row.costPrice) <= 0) {
+          if (Number(row.purchaseCostUnitPrice) <= 0) {
             this.$message.error('存在采购价≤0 的明细，请检查后再提交！')
             return
           }
         }
       }
 
-      // 1. 按供应商分组
-      const groupMap = {}
-      this.completedList.forEach(table => {
-        const sid = table.selectedSupplier
-        console.log('供应商sid :>> ', sid)
-        if (!sid) {
-          this.$message.warning('存在未选择供应商的表格')
-          throw new Error('supplier empty')
-        }
-        if (!groupMap[sid]) groupMap[sid] = []
-        // 把当前表格所有行 push 进去
-        table.items.forEach(row => groupMap[sid].push(row))
-      })
-
       /* 加锁 */
       this.pushLoading = true
 
-      // 2. 组装后端要的格式
-      const postData = {}
-      Object.keys(groupMap).forEach(supplierId => {
-        postData[supplierId] = groupMap[supplierId].map(row => {
-          console.log('groupMaprow :>> ', row)
-          return {
-            id: row.id, // 明细id
-            applicationId: this.detailData.id, // 采购申请单ID
-            productId: row.productId, // 产品ID（页面暂无，传null）
-            productType: row.productType, // 产品名称
-            material: row.material, // 材质
-            specification: row.specification, // 规格
-            length: row.length, // 米数
-            pieceWeight: null, // 件重（页面暂无，传null）
-            steelMillId: row.steelMillId, // 钢厂ID
-            steelMillName: row.steelMillName, // 钢厂名称
-            requiredPurchasePieces: row.requiredPurchasePieces, // 需采购件数
-            requiredPurchaseWeight: row.requiredPurchaseWeight, // 需采购重量
-            purchaseCostUnitPrice: row.purchaseCostUnitPrice, // 采购成本单价
-            purchaseUnitPrice: row.costPrice, // 采购单价
-            purchaseTotalAmount: row.purchaseTotalAmount, // 采购总价
-            purchaseStatus: 3, // 采购状态：1-待采购
-            remark: '', // 备注
-            params: {}
-          }
-        })
+      const postData = this.pendingList.map(row => {
+        console.log('first343434', row)
+        return {
+          'salesOrderItemId': row.salesOrderDetailId,
+          'productId': row.productId,
+          'steelMillId': row.steelMillId,
+          'warehouseId': row.warehouseId,
+          'quantity': row.quantity,
+          'purchaseUnitPrice': row.purchaseCostUnitPrice,
+          'outboundSteelMillId': row.steelMillIdOut,
+          'outboundWarehouseId': row.warehouseIdOut
+        }
       })
-      console.log('postData :>> ', postData)
+      console.log('postData', postData)
       // 3. 调接口
       try {
-        const res = await addPushPayment(postData, this.detailData.id)
-        // this.$message.success('下推付款申请成功')
-        this.$emit('aggree', this.detailData.id)
-        if (res.data && res.data.length > 0) {
-          this.getReview(res.data.join(','))
-        }
+        await addPushInventory(postData)
+        this.$message.success('下推入库申请成功')
+        this.$emit('close')
+        // if (res.data && res.data.length > 0) {
+        // this.getReview(res.data.join(','))
+        // }
         // 成功后可选择关闭标签页或刷新
         // this.$tab.closeOpenPage({ path: '/purchase/apply' })
       } catch (error) {
@@ -436,7 +645,7 @@ export default {
     // 处理采购价编辑
     handlePriceEdit(row) {
       // 强制数字
-      const price = Number(row.costPrice) || 0
+      const price = Number(row.purchaseCostUnitPrice) || 0
       const weight = Number(row.requiredPurchaseWeight) || 0
       // 实时写回
       row.purchaseTotalAmount = (price * weight).toFixed(2)
