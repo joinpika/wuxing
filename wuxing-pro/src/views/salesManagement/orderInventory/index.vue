@@ -483,9 +483,9 @@
             @selection-change="handleOwnedSelectionChange"
             @row-click="handleRowClick"
           >
-            <el-table-column type="selection" align="center" width="50" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" width="160" :show-overflow-tooltip="true" fixed/>
-            <el-table-column prop="warehouseName" label="仓库" align="center" width="160" :show-overflow-tooltip="true" fixed/>
+            <el-table-column type="selection"  align="center" width="50" :selectable="checkSelectable" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="100" :show-overflow-tooltip="true" fixed/>
+            <el-table-column prop="warehouseName" label="仓库" align="center" width="140" :show-overflow-tooltip="true" fixed/>
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="材质" align="center" width="120" :show-overflow-tooltip="true" fixed/>
             <el-table-column prop="specification" label="规格" align="center" fixed/>
@@ -922,8 +922,13 @@ export default {
   methods: {
     // 点击行选中复选框
     handleRowClick(row, column, event) {
-    // 通过ref获取表格实例，切换当前行的选中状态
+      if (row.warehouseType === 2) return // 如果不可选，点击行也不应选中
+      // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.ownTable.toggleRowSelection(row)
+    },
+    // 检查是否可选
+    checkSelectable(row) {
+      return row.warehouseType === 1
     },
     calcCostTotal(row) {
       console.log(row, '======')
@@ -1727,21 +1732,16 @@ export default {
     },
 
     // 获取自有库数据
-    async getList() {
-      const param = {
-        destinationFullAddress: this.searchForm.settlementRoute || '' // 目的地地址
-      }
-      // 获取参考运费单价
-      const price = await listLogistics(param)
-      const logisticsFee = price.code === 200 && price.data ? price.data : 0
+    async getList() { 
+      //获取销售发货运费
+      this.searchFormData.receiveRegion = this.searchForm.receiveRegion
 
       // 获取自有库存列表
       listWarehouseSnapshot(this.searchFormData).then(res => {
         if (res.code === 200) {
           this.ownInventory = res.rows.map(item => {
             return {
-              ...item,
-              logisticsFee: logisticsFee
+              ...item
             }
           })
           this.total = res.total

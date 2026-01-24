@@ -1835,13 +1835,7 @@ export default {
     },
 
     // 获取自有库数据
-    async getList() {
-      const param = {
-        destinationFullAddress: this.searchForm.settlementRoute || '' // 目的地地址
-      }
-      // 获取参考运费单价
-      const price = await listLogistics(param)
-      const logisticsFee = price.code === 200 && price.data ? price.data : 0
+    async getList() { 
 
       // 获取自有库存列表
       listWarehouseSnapshot(this.searchFormData).then(res => {
