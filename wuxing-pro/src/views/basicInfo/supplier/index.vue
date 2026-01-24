@@ -28,11 +28,11 @@
           </template>
         </el-table-column>
         <el-table-column prop="supplierCode" label="供应商编码" align="center" width="150" />
-        <el-table-column prop="detailedAddress" label="地址" align="center" width="180" :show-overflow-tooltip="true" />
-        <el-table-column prop="contactPerson" label="联系人" align="center" width="120" :show-overflow-tooltip="true" />
+        <el-table-column prop="detailedAddress" label="地址" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="contactPerson" label="联系人" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="contactPhone" label="联系电话" align="center" width="150" />
         <el-table-column prop="createByName" label="创建人" align="center" width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
+        <el-table-column prop="createTime" label="创建时间" align="center" min-width="170" />
         <el-table-column label="操作" width="350" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
@@ -74,32 +74,7 @@ export default {
         pageSize: 100
       },
       total: 0,
-      pagedProductData: [
-        {
-          supplierCode: '01',
-          supplierName: '江苏',
-          detailedAddress: '江苏省无锡市滨湖区',
-          contactPerson: '张三',
-          contactPhone: '13800000000',
-          id: 1
-        },
-        {
-          supplierCode: '02',
-          supplierName: '中国',
-          detailedAddress: '中国北京市海淀区',
-          contactPerson: '李四',
-          contactPhone: '13900000000',
-          id: 2
-        },
-        {
-          supplierCode: '03',
-          supplierName: '上海',
-          detailedAddress: '上海市浦东新区',
-          contactPerson: '王五',
-          contactPhone: '13600000000',
-          id: 3
-        }
-      ]
+      pagedProductData: []
     }
   },
   created() {

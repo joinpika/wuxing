@@ -3,115 +3,55 @@
   <div class="container">
     <div class="form-table">
       <h4 class="mb-10">发货明细</h4>
-      <el-form
-        ref="searchFormRef"
-        :inline="true"
-        :rules="rules"
-        :model="searchForm"
-        label-width="150px"
-        :validate-on-rule-change="false"
-      >
+      <el-form ref="searchFormRef" :inline="true" :rules="rules" :model="searchForm" label-width="150px"
+        :validate-on-rule-change="false">
         <el-form-item label="客户名称：" prop="customerId">
           <!-- disabled -->
-          <el-select
-            v-model="searchForm.customerId"
-            placeholder="请选择"
-            class="form-input"
-            filterable
-            clearable
-            @change="getProject($event)"
-          >
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" filterable clearable
+            @change="getProject($event)">
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：" prop="projectId">
           <!-- disabled -->
-          <el-select
-            v-model="searchForm.projectId"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loading"
-            @change="getProject($event)"
-          >
-            <el-option
-              v-for="item in projectOptions"
-              :key="item.id"
-              :label="item.projectName"
-              :value="item.id"
-              style="width:300px"
-            />
+          <el-select v-model="searchForm.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading" @change="getProject($event)">
+            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
+              style="width:300px" />
           </el-select>
         </el-form-item>
         <el-form-item label="销售单号：" prop="salesOrderNo">
           <!-- disabled -->
-          <el-select
-            v-model="searchForm.salesOrderNo"
-            :disabled="!searchForm.customerId || !searchForm.projectId"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            filterable
-            @change="changeOrder($event)"
-          >
-            <el-option
-              v-for="item in salesOrderOptions"
-              :key="item.id"
-              :label="item.orderSerialNo"
-              :value="item.id"
-              style="width:220px"
-            />
+          <el-select v-model="searchForm.salesOrderNo" :disabled="!searchForm.customerId || !searchForm.projectId"
+            placeholder="请选择" class="form-input" clearable filterable @change="changeOrder($event)">
+            <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo" :value="item.id"
+              style="width:220px" />
           </el-select>
         </el-form-item>
         <el-form-item label="发货时间：" prop="deliveryDate">
-          <el-date-picker
-            v-model="searchForm.deliveryDate"
-            type="datetime"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择"
-            class="form-input"
-          />
+          <el-date-picker v-model="searchForm.deliveryDate" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
+            placeholder="请选择" class="form-input" />
         </el-form-item>
         <el-form-item label="预计到货时间：" prop="estimatedArrivalDate">
-          <el-date-picker
-            v-model="searchForm.estimatedArrivalDate"
-            type="datetime"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择"
-            class="form-input"
-          />
+          <el-date-picker v-model="searchForm.estimatedArrivalDate" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
+            placeholder="请选择" class="form-input" />
         </el-form-item>
         <el-form-item label="物流公司：" prop="logisticsCompany">
-          <el-select
-            v-model="searchForm.logisticsCompany"
-            placeholder="请选择"
-            class="form-input"
-            @change="handleParamsChange"
-          >
+          <el-select v-model="searchForm.logisticsCompany" placeholder="请选择" class="form-input"
+            @change="handleParamsChange">
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="是否委托胖猫：" prop="pickBy">
-          <el-radio-group v-model="searchForm.pickBy" @change="handlePickByChange">
+          <el-radio-group v-model="searchForm.pickBy" @change="handlePickByChange" class="form-input">
             <el-radio :label="0">自主发货</el-radio>
             <el-radio :label="1">胖猫</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="省市区：" prop="receiverProvince">
-          <el-cascader
-            ref="cascader"
-            v-model="areaData"
-            class="form-input-plus"
-            :options="options"
-            filterable
-            :props="{ multiple: false, checkStrictly: true }"
-            :show-all-levels="true"
-            placeholder="请选择省市区"
-            @change="handleProvinceChange($event)"
-          />
+          <el-cascader ref="cascader" v-model="areaData" class="form-input-plus" :options="options" filterable
+            :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
+            @change="handleProvinceChange($event)" />
         </el-form-item>
         <el-form-item label="收货地址：" prop="receiverAddress">
           <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" />
@@ -125,30 +65,25 @@
         <el-form-item label="收货联系人电话：" prop="receiverPhone">
           <el-input v-model="searchForm.receiverPhone" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
-        <el-form-item label="发货要求：">
-          <el-input v-model="searchForm.shippingRequirement" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
         <el-form-item label="收货区域：" prop="settlementRoute">
-          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable class="form-input-plus">
-            <el-option
-              v-for="dict in dict.type.bus_receive_region"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
+          <el-select v-model="searchForm.settlementRoute" placeholder="请选择" clearable filterable
+            class="form-input-plus">
+            <el-option v-for="dict in dict.type.bus_receive_region" :key="dict.value" :label="dict.label"
+              :value="dict.value" />
           </el-select>
         </el-form-item>
+        <div>
+          <el-form-item label="发货要求：">
+            <el-input v-model="searchForm.shippingRequirement" type="textarea" placeholder="请输入"
+              style="width:600px" />
+          </el-form-item>
+        </div>
       </el-form>
     </div>
     <div class="form-table">
       <h4 class="mb-10">发货明细</h4>
-      <el-table
-        :data="shipData"
-        style="width: 100%"
-        show-summary
-        :summary-method="getSummaries"
-        :header-cell-style="{ background: '#f5f7fa' }"
-      >
+      <el-table :data="shipData" style="width: 100%" show-summary :summary-method="getSummaries"
+        :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
@@ -159,28 +94,16 @@
         <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
         <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
           <template slot-scope="scope">
-            <el-input
-              v-model="scope.row.deliveryQuantity"
-              placeholder="请输入"
-              type="number"
-              :min="0"
-              @input="onChangeQuantity($event, scope.row)"
-              @focus="clearZero(scope.row, 'deliveryQuantity')"
-              @blur="fillZero(scope.row, 'deliveryQuantity')"
-            />
+            <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
+              @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
+              @blur="fillZero(scope.row, 'deliveryQuantity')" />
           </template>
         </el-table-column>
         <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
           <template slot-scope="scope">
-            <el-input
-              v-model="scope.row.deliveryWeight"
-              placeholder="0"
-              type="number"
-              :min="0"
-              @input="onChangeWeight($event, scope.row)"
-              @focus="clearZero(scope.row, 'deliveryWeight')"
-              @blur="fillZero(scope.row, 'deliveryWeight')"
-            />
+            <el-input v-model="scope.row.deliveryWeight" placeholder="0" type="number" :min="0"
+              @input="onChangeWeight($event, scope.row)" @focus="clearZero(scope.row, 'deliveryWeight')"
+              @blur="fillZero(scope.row, 'deliveryWeight')" />
           </template>
         </el-table-column>
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
@@ -192,12 +115,8 @@
         <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
         <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
-            <el-button
-              type="text"
-              style="color: #f56c6c;"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-            >删除</el-button>
+            <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete"
+              @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -211,13 +130,8 @@
           </el-select>
         </el-form-item> -->
         <el-form-item label="材质：">
-          <el-select
-            v-model="unshippedForm.inventoryMaterial"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            filterable
-          >
+          <el-select v-model="unshippedForm.inventoryMaterial" placeholder="请选择" class="form-input" clearable
+            filterable>
             <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
@@ -227,26 +141,14 @@
           </el-select>
         </el-form-item>
         <el-form-item label="钢厂：">
-          <el-select
-            v-model="unshippedForm.steelMillId"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            filterable
-            @change="handleParamsChange"
-          >
+          <el-select v-model="unshippedForm.steelMillId" placeholder="请选择" class="form-input" clearable filterable
+            @change="handleParamsChange">
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="仓库：">
-          <el-select
-            v-model="unshippedForm.warehouseId"
-            placeholder="请选择"
-            class="form-input"
-            clearable
-            filterable
-            @change="handleParamsChange"
-          >
+          <el-select v-model="unshippedForm.warehouseId" placeholder="请选择" class="form-input" clearable filterable
+            @change="handleParamsChange">
             <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -256,13 +158,8 @@
         </el-form-item>
       </el-form>
       <el-button type="primary" icon="el-icon-plus" @click="handleAdd">加入发货</el-button>
-      <el-table
-        ref="unshipTable"
-        :data="unshipData"
-        style="width: 100%;margin:10px 0 80px;"
-        :header-cell-style="{ background: '#f5f7fa' }"
-        @selection-change="handleSelectionChange"
-      >
+      <el-table ref="unshipTable" :data="unshipData" style="width: 100%;margin:10px 0 80px;"
+        :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
         <el-table-column width="60" align="center" type="selection" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
@@ -281,14 +178,9 @@
         <el-table-column label="订单总重量/T" align="center" prop="weight" width="150" fixed="right" />
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="total"
-          :page-size.sync="unshippedForm.pageSize"
-          :current-page.sync="unshippedForm.pageNum"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+          :page-size.sync="unshippedForm.pageSize" :current-page.sync="unshippedForm.pageNum"
+          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
     </div>
     <div class="form-submit">
@@ -323,9 +215,9 @@ export default {
         estimatedArrivalDate: '',
         logisticsCompany: '',
         pickBy: 0,
-        receiverProvince:'',
-        receiverCity:'',
-        receiverArea:'',
+        receiverProvince: '',
+        receiverCity: '',
+        receiverArea: '',
         receiverAddress: '',
         receiverName: '',
         receiverContact: '',
@@ -513,8 +405,8 @@ export default {
         if (checkedNodes && checkedNodes.length > 0 && checkedNodes[0].pathLabels) {
           this.searchForm.receiverProvince = checkedNodes[0].pathLabels[0] || ''
           this.searchForm.receiverCity = checkedNodes[0].pathLabels[1] || ''
-          if(this.searchForm.receiverCity==='市辖区'){
-            this.searchForm.receiverCity=this.searchForm.receiverProvince
+          if (this.searchForm.receiverCity === '市辖区') {
+            this.searchForm.receiverCity = this.searchForm.receiverProvince
           }
           this.searchForm.receiverArea = checkedNodes[0].pathLabels[2] || ''
         }
