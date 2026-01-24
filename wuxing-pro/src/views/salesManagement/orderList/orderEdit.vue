@@ -252,6 +252,12 @@
                 </div>
               </template>
             </el-table-column>
+            <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" />
+            <el-table-column prop="unitPriceAfterAmount" label="库存成本总价" width="120" align="center" >
+              <template slot-scope="scope">
+                {{ getUnitPriceAfterAmount(scope.row) }}
+              </template>
+            </el-table-column>
             <el-table-column prop="purchaseCostPrice" label="采购成本单价" width="120" align="center" />
             <el-table-column prop="purchaseCostAmount" label="采购成本总价" width="120" align="center">
               <template slot-scope="scope">
@@ -264,8 +270,6 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="kcjcdj" label="库存成本单价" width="120" align="center" />
-            <el-table-column prop="kcjczj" label="库存成本总价" width="120" align="center" />
             <el-table-column prop="wlsjfjdj" label="物流结算运价单价" width="150" align="center" />
             <el-table-column prop="wlsjfzj" label="运价总金额" width="120" align="center" />
             <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
@@ -826,6 +830,11 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    getUnitPriceAfterAmount(row) {
+      const w = Number(row.weight) || 0
+      const p = Number(row.unitPriceAfter) || 0
+      return (w * p).toFixed(2) // 保留两位小数
+    },
     handleRowClick(row, column, event) {
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.ownTable.toggleRowSelection(row)
