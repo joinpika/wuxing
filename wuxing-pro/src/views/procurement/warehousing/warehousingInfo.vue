@@ -147,7 +147,7 @@ export default {
         return 0
       }
       return this.info.productList.reduce((sum, item) => {
-        return sum + (parseFloat(item.weight) || 0)
+        return Number((sum + (parseFloat(item.weight) || 0)).toFixed(3))
       }, 0)
     },
     /** 计算入库总金额 */

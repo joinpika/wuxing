@@ -781,9 +781,8 @@ export default {
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal
         // 确保 deliveryQuantity/deliveryWeight 字段存在
-        if (newRow.deliveryQuantity === undefined) newRow.deliveryQuantity = item.unDeliveredQuantity
-        if (newRow.deliveryWeight === undefined) newRow.deliveryWeight = item.unDeliveredWeight
-
+        newRow.deliveryQuantity = item.unDeliveredQuantity
+        newRow.deliveryWeight = item.unDeliveredWeight  
         this.shipData.push(newRow)
         addedCount++
       })
@@ -1022,7 +1021,8 @@ export default {
           sums[index] = values.reduce((prev, curr) => {
             const value = Number(curr)
             if (!isNaN(value)) {
-              return prev + curr
+              // 解决精度丢失
+              return Number((prev + curr).toFixed(3))
             } else {
               return prev
             }

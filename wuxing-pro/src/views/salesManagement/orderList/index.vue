@@ -705,6 +705,7 @@ export default {
         return {
           productId: item.productId, // 产品ID
           salesOrderId: item.salesOrderId, // 订单ID
+          salesOrderItemId: item.id, // 订单子项ID
           steelMillId: item.steelMillId, // 钢厂id
           needPurchaseQuantity: item.lockQuantity, // 需采购件数
           needPurchaseWeight: item.lockWeight, // 需采购重量
