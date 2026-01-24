@@ -577,7 +577,7 @@ export default {
           'purchaseUnitPrice': row.purchaseCostUnitPrice,
           'outboundSteelMillId': row.steelMillIdOut,
           'outboundWarehouseId': row.warehouseIdOut,
-          'purchaseOrderItemId': row.applicationId
+          'purchaseOrderItemId': row.id
         }
       })
       console.log('postData', postData)
