@@ -781,8 +781,8 @@ export default {
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal
         // 确保 deliveryQuantity/deliveryWeight 字段存在
-        if (newRow.deliveryQuantity === undefined) newRow.deliveryQuantity = 0
-        if (newRow.deliveryWeight === undefined) newRow.deliveryWeight = weight
+        if (newRow.deliveryQuantity === undefined) newRow.deliveryQuantity = item.unDeliveredQuantity
+        if (newRow.deliveryWeight === undefined) newRow.deliveryWeight = item.unDeliveredWeight
 
         this.shipData.push(newRow)
         addedCount++

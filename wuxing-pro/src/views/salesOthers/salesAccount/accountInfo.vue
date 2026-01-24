@@ -120,7 +120,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="是否审核：" prop="isBlueHidden">
-              <el-radio-group v-model="settleForm.isBlueHidden" class="form-input">
+              <el-radio-group v-model="settleForm.isBlueHidden" @change="changeIsBlueHidden" class="form-input">
                 <el-radio label="1">是</el-radio>
                 <el-radio label="0">否</el-radio>
               </el-radio-group>
@@ -277,6 +277,9 @@ export default {
         const data = res.rows[0]
         this.initSearchForm(data)
       }
+    },
+    changeIsBlueHidden() {
+      this.getList()
     },
     initSearchForm(data) {
       this.settleForm = {

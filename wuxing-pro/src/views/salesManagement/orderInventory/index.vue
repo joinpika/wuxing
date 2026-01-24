@@ -219,9 +219,9 @@
           <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" width="130px" fixed />
+            <el-table-column prop="material" label="库存材质" align="center" min-width="130px" fixed />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="130px" fixed>
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="130px" fixed>
               <template slot-scope="scope">
                 <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable>
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
@@ -236,7 +236,7 @@
               prop="warehouseName"
               label="仓库"
               align="center"
-              width="150"
+              min-width="130"
               :show-overflow-tooltip="true"
               fixed
             />
