@@ -92,7 +92,7 @@
           <el-input v-model="formData.warehouseName" placeholder="请输入" class="form-input-all" />
         </el-form-item>
         <el-form-item label="省市区：" prop="province">
-          <el-cascader ref="cascader" v-model="areaData" class="form-input-plus" :options="options" filterable
+          <el-cascader ref="cascader" v-model="formData.areaData" class="form-input-plus" :options="options" filterable
             :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
             @change="handleProvinceChange($event)" />
         </el-form-item>
@@ -183,9 +183,9 @@ export default {
         warehouseName: [
           { required: true, message: '请输入仓库名称', trigger: 'blur' }
         ],
-        province: [
-          { required: true, message: '请选择省市区', trigger: 'change' }
-        ],
+        // province: [
+        //   { required: true, message: '请选择省市区', trigger: 'change' }
+        // ],
         warehouseAddress: [
           { required: true, message: '请输入仓库地址', trigger: 'blur' }
         ],

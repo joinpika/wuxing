@@ -961,9 +961,14 @@ export default {
             customerId: item.customerId
           }
           console.info(params,'params')
-          const res = await updateSalesMarkup(params)
-          if (res.code === 200) {
-            this.$message.success('更新成功')
+          try {
+            const res = await updateSalesMarkup(params)
+            if (res.code === 200) {
+              this.$message.success('更新成功')
+            }
+          } catch (e) {
+            this.updateAllFlag = false
+            this.$message.error(e.message || '更新失败')
           }
         }
       }

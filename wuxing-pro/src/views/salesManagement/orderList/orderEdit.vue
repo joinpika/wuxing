@@ -1181,12 +1181,7 @@ export default {
       this.addedItems = result
       if (this.addedItems.length === 0) return
       const materialsDa = this.addedItems.map(item => item.inventoryMaterial)
-      const paramsRegion = {
-        materials: materialsDa, // 材质
-        customerId: this.headerInfo.customerId, // 客户id
-        receiveRegion: this.headerInfo.receiveRegion // 收货区域
-      }
-      this.getreceiveRegion(paramsRegion)
+      this.applySaleRulesToItems()
 
       // 深拷贝原始数据
       this.originalAddedItems = JSON.parse(JSON.stringify(this.addedItems))
@@ -1942,12 +1937,8 @@ export default {
         // 3. 全是旧材质，直接跳过
         if (!needFetch.length) return
 
-        const params = {
-          materials: materialsDatas, // 材质
-          customerId: this.searchForm.customerId, // 客户id
-          receiveRegion: this.searchForm.receiveRegion // 收货区域
-        }
-        this.getreceiveRegion(params)
+        this.applySaleRulesToItems()
+        
       }
 
       // 清空选中
@@ -1965,7 +1956,33 @@ export default {
         // this.showFailedItemsDetails(failedItems)
       }
     },
-
+    applySaleRulesToItems() {
+      this.saleDatas = []
+      const ruleMap = new Map()
+      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
+      this.addedItems.map(item => {
+        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
+        var rule = ruleMap.get(key)
+        if (!rule) {
+          rule = {
+            referenceRegionMill: '',
+            dailyFourEPrice: 0,
+            material: '',
+            salesMarkupAmount: 0,
+            salesShippingFee: 0
+          }
+        }
+        rule.referenceRegionMill = item.referenceRegionMill
+        rule.dailyFourEPrice = item.dailyFourEPrice
+        rule.material = item.material
+        rule.salesMarkupAmount = item.salesMarkup
+        rule.salesShippingFee = item.salesShippingFee || 0
+        ruleMap.set(key, rule)
+      })
+      ruleMap.forEach((rule, key) => {
+        this.saleDatas.push(rule)
+      })
+    },
     // 显示不满足条件的项详情
     showFailedItemsDetails(failedItems) {
       const details = failedItems.map((item, index) =>

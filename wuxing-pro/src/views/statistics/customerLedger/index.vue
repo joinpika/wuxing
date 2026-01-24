@@ -115,15 +115,15 @@
     <el-table :data="ledgerList" border show-summary :summary-method="getOwnSummaries" style="width: 100%" max-height="600">
       <!-- <el-table-column prop="date" align="center" label="日期" width="130" /> -->
       <el-table-column
-        prop="deptName"
-        align="center"
-        label="本方公司"
-        width="180"
-      />
-      <el-table-column
         prop="customerName"
         align="center"
         label="客户名称"
+        width="180"
+      />
+      <el-table-column
+        prop="deptName"
+        align="center"
+        label="本方公司"
         width="180"
       />
       <el-table-column
