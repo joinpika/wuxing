@@ -675,7 +675,8 @@ export default {
           sums[index] = values.reduce((prev, curr) => {
             const value = Number(curr)
             if (!isNaN(value)) {
-              return prev + curr
+              // 解决精度丢失
+              return Number((prev + curr).toFixed(3))
             } else {
               return prev
             }

@@ -601,7 +601,34 @@ export default {
         result.push(object)
       })
       this.productList = result
-      this.getreceiveRegion()
+      this.applySaleRulesToItems()
+    },
+        applySaleRulesToItems() {
+      this.saleDatas = []
+      const ruleMap = new Map()
+      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
+      this.addedItems.map(item => {
+        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
+        var rule = ruleMap.get(key)
+        if (!rule) {
+          rule = {
+            referenceRegionMill: '',
+            dailyFourEPrice: 0,
+            material: '',
+            salesMarkupAmount: 0,
+            salesShippingFee: 0
+          }
+        }
+        rule.referenceRegionMill = item.referenceRegionMill
+        rule.dailyFourEPrice = item.dailyFourEPrice
+        rule.material = item.material
+        rule.salesMarkupAmount = item.salesMarkup
+        rule.salesShippingFee = item.salesShippingFee || 0
+        ruleMap.set(key, rule)
+      })
+      ruleMap.forEach((rule, key) => {
+        this.saleDatas.push(rule)
+      })
     },
     handleClose() {
       this.dialogVisible = false

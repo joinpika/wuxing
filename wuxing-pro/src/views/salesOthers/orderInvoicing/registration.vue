@@ -864,17 +864,28 @@ export default {
           sums[index] = '总价'
           return
         }
-        if (index === 3 || index === 4 || index === 5 || index === 6 || index === 7 ||
-            index === 12 || index === 14 || index === 16) {
+        // 只合计结算件数(7)、结算重量(8)、开票总金额(10)、结算总金额(12)、运价总价(14)
+        if (![7, 8, 10, 12, 14].includes(index)) {
           sums[index] = ''
           return
         }
-        const values = data.map(item => Number(item[column.property]))
+        const values = data.map(item => {
+          // 针对运价总价，如果数据中没有值，则手动计算
+          if (index === 14) {
+            const val = Number(item[column.property])
+            if (!isNaN(val)) return val
+            const p = parseFloat(item.freightUnitPrice) || 0
+            const w = parseFloat(item.settleWeight) || 0
+            return p * w
+          }
+          return Number(item[column.property])
+        })
         if (!values.every(value => isNaN(value))) {
           sums[index] = values.reduce((prev, curr) => {
             const value = Number(curr)
             if (!isNaN(value)) {
-              return prev + curr
+              // 解决精度丢失
+              return Number((prev + curr).toFixed(3))
             } else {
               return prev
             }

@@ -703,7 +703,7 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div class="action-buttons">
+    <div class="action-buttons" v-if="detailData.orderStatus !== 4">
       <el-button type="primary" @click="sendGo">发货</el-button>
       <el-button type="primary" @click="settleGo">结算</el-button>
       <el-button type="primary" @click="openGo">开票</el-button>

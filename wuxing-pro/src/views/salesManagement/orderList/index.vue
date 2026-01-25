@@ -869,6 +869,10 @@ export default {
     // 审核跳转到查看详情页
     handleView(row) {
       console.log('查看详情 :>> ', row)
+      //如果驳回的，跳转到订单编辑
+      if(row.orderStatus===5){
+        this.$router.push({ path: '/salesManagement/orderEditDraft', query: { id: row.id } })
+      }
       if (row.orderStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id, row: JSON.stringify(row) }})
       } else if (row.orderStatus === 0) {
