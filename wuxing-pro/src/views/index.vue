@@ -14,7 +14,7 @@
           <span>加载中...</span>
         </div>
         <el-divider></el-divider>
-        <div class="dashboard-card-content" v-loading="loading">
+        <div class="dashboard-card-content">
           <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx" @click="handleClick(item)">
             <span class="dashboard-link pointer">{{ item.procDefName }}</span>
             <span class="dashboard-card-date">{{ item.createTime }}</span>
@@ -23,7 +23,7 @@
         <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
           :limit.sync="queryParams.pageSize" :page-sizes="[10, 20, 30, 50, 100]" 
           @pagination="getTodoList" 
-          :loading="loading"/>
+         />
 
       </div>
       <!-- <div class="dashboard-card">
