@@ -88,6 +88,9 @@ export default {
   created() {
     this.getTodoList()
   },
+  activated() {
+    this.getTodoList()
+  },
   methods: {
     getTodoList() {
       this.loading = true; // 开始加载

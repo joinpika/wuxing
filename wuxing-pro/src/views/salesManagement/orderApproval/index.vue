@@ -313,7 +313,7 @@
 
     <!-- </div> -->
 
-    <div v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId"
+    <div v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId" 
       class="form-submit"
     >
       <el-button
