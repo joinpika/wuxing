@@ -171,7 +171,7 @@
           </div>
         </div>
         <el-row>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="项目名称：" prop="projectName">
               <el-select
                 v-model="form.projectName"
@@ -193,7 +193,7 @@
                 />
               </el-select>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item label="返利金额:" prop="rebateAmount">
               <div class="rebate-amount-container">
@@ -220,8 +220,6 @@
               </div>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="月份:" prop="rebateMonth">
               <el-date-picker
