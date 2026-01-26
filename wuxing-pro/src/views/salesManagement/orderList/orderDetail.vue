@@ -1017,15 +1017,43 @@ export default {
       deleteDetails: []
     }
   },
-
+  watch: {
+    // 监听路由 params 变化（因为 id 在 params 中）
+    '$route.params.id': {
+      immediate: true,
+      handler(newId, oldId) {
+        if (newId) {
+          this.id = newId
+          this.searchFormContract.orderId = newId
+          this.resetData()
+          this.getOrderDetail(newId)
+        }
+      }
+    }
+  },
   created() {
     // 在组件创建时执行的逻辑
-    this.id = this.$route.query.id
+    this.id = this.$route.params.id || this.$route.query.id
     this.searchFormContract.orderId = this.id
     this.type = this.$route.query.type
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 添加重置数据方法
+    resetData() {
+      this.headerInfo = {}
+      this.financialSummary = {}
+      this.financialOrder = {}
+      this.detailData = {}
+      this.tableData = []
+      this.contractList = []
+      this.settlementData = []
+      this.recordData = []
+      this.customerLateFee = []
+      this.salespersonLateFee = []
+      this.updataDetails = []
+      this.activeName = 'first' // 重置标签页
+    },
     // 重量输入校验
     validateWeight(row) {
       const weight = Number(row.lockWeight) || 0
@@ -1904,7 +1932,7 @@ export default {
         lockQuantity: row.quantity, // 需采购件数默认=件数
         lockWeight: row.weight // 需采购重量默认=重量
       }))
-      console.log('this.addedItems :>> ', this.addedItems)
+
       /* 2. 打开弹窗 */
       this.dialogVisible = true
     },
