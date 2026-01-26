@@ -466,6 +466,8 @@
             <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
             <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
+            <el-table-column prop="orderQuantity" label="已下单件数" align="center" width="100" />
+            <el-table-column prop="orderWeight" label="已下单重量" align="center" width="100" />
             <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
             <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
