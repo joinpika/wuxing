@@ -466,7 +466,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批通过!')
-            this.$router.push({ path: '/index/' + this.infoData.id })
+            this.$router.push({ path: '/index'})
           } else {
             this.$message.error(res.msg || '审批操作失败')
           }
@@ -482,7 +482,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批驳回!')
-            this.$router.push({ path: '/index/' + this.infoData.id})
+            this.$router.push({ path: '/index'})
           } else {
             this.$message.error(res.msg || '驳回操作失败')
           }

@@ -66,17 +66,11 @@ export const constantRoutes = [
     component: Layout,
     redirect: 'index',
     children: [
-      {
+     {
         path: 'index',
         component: () => import('@/views/index'),
         name: 'Index',
         meta: { title: '首页', icon: 'dashboard', affix: true }
-      },
-      {
-        path: 'index/:id(\\d+)',
-        component: () => import('@/views/index'),
-        name: 'Index',
-        meta: { title: '首页', icon: 'dashboard', affix: true,activeMenu: '/index' }
       }
     ]
   },
