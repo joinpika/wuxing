@@ -180,14 +180,14 @@
             </el-select>
           </template>
         </el-table-column>
-        <!-- <el-table-column label="仓库（钢厂库）" align="center">
+        <el-table-column label="仓库（钢厂库）" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.warehouse" placeholder="请选择仓库" size="small" filterable clearable>
-              <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id" />
+            <el-select v-model="scope.row.warehouseSupplier" placeholder="请选择仓库" size="small" filterable clearable>
+              <el-option v-for="item in warehouseListSupplier" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="总重量" align="center" prop="totalWeight" /> -->
+        <el-table-column label="总重量" align="center" prop="totalWeight" />
         <el-table-column label="件重" align="center" prop="pieceWeight" />
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
@@ -282,6 +282,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addInbound } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
+import { listGetStock } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listLengthList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductSpecificationList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 
 export default {
@@ -346,6 +347,7 @@ export default {
         ]
       },
       warehouseList: [],
+      warehouseListSupplier: [],
       // 产品明细列表
       productList: [],
       // 产品数据列表（从API获取）
@@ -427,6 +429,7 @@ export default {
           row.pieceWeight = res.rows[0].pieceWeight
         }
       })
+      this.getWarehouseSupplier(row)
     },
     handlePriceBlur(row) {
       this.fillZero(row, 'warehousingPieces')
@@ -490,6 +493,33 @@ export default {
       listWarehouse({ 'warehouseType': 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {
           this.warehouseList = res.rows
+        }
+      })
+    },
+    // 获取总重量接口
+    getTotalWeight(row) {
+      const param = {
+        steelMillId: this.form.supplierName,
+        productId: row.infoId,
+        warehouseId: row.warehouseId
+      }
+      // listGetStock(param).then(res => {
+      //   console.log('仓库信息 :>> ', res)
+      //   if (res.code === 200) {
+      //     this.warehouseListSupplier = res.data
+      //   }
+      // })
+    },
+    // 查询仓库信息
+    getWarehouseSupplier(row) {
+      const param = {
+        steelMillId: this.form.supplierName,
+        productId: row.infoId
+      }
+      listGetStock(param).then(res => {
+        console.log('仓库信息 :>> ', res)
+        if (res.code === 200) {
+          this.warehouseListSupplier = res.data
         }
       })
     },
