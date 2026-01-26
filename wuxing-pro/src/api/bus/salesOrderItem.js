@@ -44,19 +44,19 @@ export function updateSalesOrderBatch(data) {
   })
 }
 
-// 批量修改销售订单明细
-export function updateBatchUpdate(data) {
+// 批量修改销售订单明细--orderStatus==0 为修改草稿，1==确认下单
+export function updateBatchUpdate(data,orderStatus) {
   return request({
-    url: '/bus/salesOrderItem/batchUpdate',
+    url: '/bus/salesOrderItem/batchUpdate/' + orderStatus,
     method: 'put',
     data: data
   })
 }
 
 // 删除销售订单明细
-export function delSalesOrderItem(id) {
+export function delSalesOrderItem(orderStatus,id) {
   return request({
-    url: '/bus/salesOrderItem/' + id,
+    url: '/bus/salesOrderItem/' + orderStatus + '/' + id,
     method: 'delete'
   })
 }

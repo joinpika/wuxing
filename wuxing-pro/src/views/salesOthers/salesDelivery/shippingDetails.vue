@@ -232,9 +232,9 @@ export default {
         customerId: [
           { required: true, message: '请选择客户名称', trigger: 'blur' }
         ],
-        projectId: [
-          { required: true, message: '请选择项目名称', trigger: 'blur' }
-        ],
+        // projectId: [
+        //   { required: true, message: '请选择项目名称', trigger: 'blur' }
+        // ],
         salesOrderNo: [
           { required: true, message: '请选择销售单号', trigger: 'blur' }
         ],

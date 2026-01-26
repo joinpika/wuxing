@@ -618,7 +618,7 @@
 // import { v4 as uuidv4 } from 'uuid'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateBatchUpdate, updateSalesOrderBatch } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateSalesOrderBatch } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'

@@ -645,7 +645,7 @@
 // import { v4 as uuidv4 } from 'uuid'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateBatchUpdate } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItem, listSalesOrderPrice, delSalesOrderItem, updateBatchUpdate } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
@@ -1557,11 +1557,18 @@ export default {
         const index = this.addedItems.indexOf(row)
         if (index > -1) {
           const deletedItem = this.addedItems.splice(index, 1)[0]
-
-          // 删除对应的销售加价规则
-          this.removeSalePriceRule(deletedItem)
-
-          this.$message.success('删除成功')
+          if(deletedItem.id){
+            // 调用删除接口
+            delSalesOrderItem(0,deletedItem.id).then(res => {
+              if (res.code === 200) {
+                // 删除对应的销售加价规则
+                this.removeSalePriceRule(deletedItem)
+                this.$message.success('删除成功')
+              } else {
+                this.$message.error('删除失败：' + res.msg)
+              }
+            })
+          }
         }
       }).catch(() => {
         this.$message.info('已取消删除')
@@ -1858,8 +1865,7 @@ export default {
         if (res.code === 200) {
           this.ownInventory = res.rows.map(item => {
             return {
-              ...item,
-              logisticsFee: logisticsFee
+              ...item 
             }
           })
           this.total = res.total
@@ -2127,7 +2133,7 @@ export default {
 
       try {
         await this.updateMain()
-        await this.updateItem()
+        await this.updateItem(0)
 
         if (allCleared) {
           await this.deleteFile(this.originAttachmentIds) // 后端支持批量删除
@@ -2340,7 +2346,7 @@ export default {
       })
     },
     // 更新订单子表
-    updateItem() {
+    updateItem(orderStatus) {
       console.log('this.addedItems', this.addedItems)
       const details = this.addedItems.map(item => ({
         ...item,
@@ -2357,7 +2363,7 @@ export default {
         // amount: item.amount ?? 0 // 总价 = 重量 * 单价
       }))
 
-      return updateBatchUpdate(details).then(res => {
+      return updateBatchUpdate(details,orderStatus).then(res => {
         if (res.code === 200) {
           this.$message.success('订单子表更新成功')
         }
@@ -2384,7 +2390,7 @@ export default {
         // await this.updateItem()
 
         await this.updateMain()
-        await this.updateItem()
+        await this.updateItem(1)
 
         if (allCleared) {
           await this.deleteFile(this.originAttachmentIds) // 后端支持批量删除
