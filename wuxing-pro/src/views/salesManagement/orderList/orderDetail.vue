@@ -113,7 +113,7 @@
             <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
             <div class="mr-10">应收款 ：{{ financialSummary.shouldReceiveAmount }}元</div>
             <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
-            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}元</div>
+            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}万元</div>
           </div>
         </div>
       </div>
@@ -703,9 +703,10 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div class="action-buttons" v-if="detailData.orderStatus !== 4">
+    <div v-if="detailData.orderStatus !== 4" class="action-buttons">
       <el-button type="primary" @click="sendGo">发货</el-button>
-      <el-button type="primary" @click="settleGo">结算</el-button>
+      <!-- 先确认值是否正确 -->
+      <el-button :disabled="Number(detailData.totalSettledWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="settleGo">结算</el-button>
       <el-button type="primary" @click="openGo">开票</el-button>
       <el-button v-if="type = 'second'" @click="orderEdit">订单编辑</el-button>
       <el-button @click="projectEdit">项目编辑</el-button>
@@ -1018,7 +1019,6 @@ export default {
   },
 
   created() {
-    console.log('first', this.detailData.filePath)
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.searchFormContract.orderId = this.id
@@ -1772,6 +1772,7 @@ export default {
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
       }
+      console.log('this.detailData :>> ', this.detailData)
       const result = []
       datas.forEach((item, index) => {
         const object = {
@@ -1903,6 +1904,7 @@ export default {
         lockQuantity: row.quantity, // 需采购件数默认=件数
         lockWeight: row.weight // 需采购重量默认=重量
       }))
+      console.log('this.addedItems :>> ', this.addedItems)
       /* 2. 打开弹窗 */
       this.dialogVisible = true
     },

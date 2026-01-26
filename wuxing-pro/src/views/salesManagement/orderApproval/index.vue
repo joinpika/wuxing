@@ -30,7 +30,7 @@
             <div class="mr-10">应收款 ：<span style="color: #f30000;">{{ financialSummary.shouldReceiveAmount }}元</span>
             </div>
             <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
-            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}元</div>
+            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}万元</div>
           </div>
         </div>
       </div>
@@ -313,12 +313,24 @@
 
     <!-- </div> -->
 
-    <div class="form-submit"
-      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId">
-      <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
-        @click="onReview('approve')">通过</el-button>
-      <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
-        @click="onReview('reject')">拒绝</el-button>
+    <div
+      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId"
+      class="form-submit"
+    >
+      <el-button
+        type="primary"
+        icon="el-icon-document-checked"
+        class="form-btn"
+        mini
+        @click="onReview('approve')"
+      >通过</el-button>
+      <el-button
+        type="danger"
+        icon="el-icon-document-delete"
+        class="form-btn"
+        mini
+        @click="onReview('reject')"
+      >拒绝</el-button>
     </div>
   </div>
 </template>
@@ -359,10 +371,10 @@ export default {
       rowData: this.$route.query.row || {},
       infoData: {
         processInstanceId: '',
-        id: null,
+        id: null
       },
       flowRecordList: [],
-      userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
+      userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null
     }
   },
 
@@ -370,7 +382,7 @@ export default {
     this.infoData.processInstanceId = JSON.parse(this.rowData)?.processInstanceId || ''
     this.infoData.id = JSON.parse(this.rowData)?.id || null
     this.getFlowRecordList(this.infoData.processInstanceId)
-    console.log(JSON.parse(this.$route.query.row), '=====1111',)
+    console.log(JSON.parse(this.$route.query.row), '=====1111')
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.$route.query.id)
@@ -394,11 +406,11 @@ export default {
     },
     getFlowRecordList(id) {
       console.log(id, '=====id')
-      const params = { procInsId: id, }
+      const params = { procInsId: id }
       flowRecord(params).then(res => {
         console.log(res, '=====rex')
         if (res.code == 200) {
-          this.flowRecordList = res.data.flowList || [];
+          this.flowRecordList = res.data.flowList || []
         }
       }).catch((res) => {
         this.$message.error(res.msg)
@@ -433,7 +445,7 @@ export default {
             id: this.infoData.id
           }
         }
-        console.log(params,'-====-kkl')
+        console.log(params, '-====-kkl')
         // 根据审批类型调用不同的处理方法
         if (type === 'approve') {
           this.taskComplete(params)
@@ -486,7 +498,7 @@ export default {
         this.getFlowRecordList(row.processInstanceId)
       }
     },
-   
+
     // 获取客户财务信息
     getCustomerFinance(customerId) {
       return getCustomerFinanceStatus(customerId).then(res => {
@@ -531,6 +543,7 @@ export default {
         receiveRegion: data.receiveRegion// 收货区域
       }
       const datas = await this.getOrderItems(paramsOrder)
+      console.log(datas, '=====datas')
       // 订单主表
       this.headerInfo = {
         ...data
@@ -603,7 +616,7 @@ export default {
       this.productList = result
       this.applySaleRulesToItems()
     },
-        applySaleRulesToItems() {
+    applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
       const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
@@ -684,7 +697,7 @@ export default {
         if (res.code === 200) {
           const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
           this.$message.success(message)
-          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
         } else {
           this.$message.error('订单状态更新失败')
           console.error('API返回错误:', res)

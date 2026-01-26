@@ -161,7 +161,6 @@
       >
         <el-table-column type="selection" width="55" />
         <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
-        <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
         <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
         <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
@@ -194,6 +193,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
         <el-table-column prop="orderCreatorName" label="创建人" align="center" width="120" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
         <el-table-column prop="invoicedAmount" label="操作" align="center" width="220" fixed="right">
@@ -219,7 +219,8 @@
               @click="sendGo(scope.row)"
             >发货</el-button>
             <el-button
-              v-if="scope.row.orderStatus == 2 "
+              v-if="scope.row.orderStatus == 2 &&
+                (Number(scope.row.totalSettledWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
               type="text"
               @click="settleGo(scope.row)"
             >结算</el-button>
@@ -803,12 +804,17 @@ export default {
         }
         result.push(object)
       })
+      if (result.every(item => !item.purchasedQuantity)) {
+        this.$message.warning('暂无采购数据，无法转采购')
+        return
+      }
       this.saleOrderItems = result.map(res => ({
         ...res, // 先完整复制
         lockQuantity: res.quantity, // 需采购件数默认=件数
         lockWeight: res.weight, // 需采购重量默认=重量
         customerId: row.customerId // 客户id
       }))
+      console.log('this.saleOrderItems :>> ', this.saleOrderItems)
       /* 2. 打开弹窗 */
       this.dialogSaleOrderVisible = true
     },
@@ -869,9 +875,9 @@ export default {
     // 审核跳转到查看详情页
     handleView(row) {
       console.log('查看详情 :>> ', row)
-      //如果驳回的，跳转到订单编辑
-      if(row.orderStatus===5){
-        this.$router.push({ path: '/salesManagement/orderEditDraft', query: { id: row.id } })
+      // 如果驳回的，跳转到订单编辑
+      if (row.orderStatus === 5) {
+        this.$router.push({ path: '/salesManagement/orderEditDraft', query: { id: row.id }})
       }
       if (row.orderStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval', query: { id: row.id, row: JSON.stringify(row) }})
