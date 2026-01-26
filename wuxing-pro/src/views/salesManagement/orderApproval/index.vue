@@ -600,11 +600,11 @@ export default {
           salesUnitPrice: item.salesUnitPrice, // 销售单价
           amount: item.amount, // 总价(元)
           purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
-          purchaseAmount: item.purchaseUnitPrice * item.weight, // 采购成本(采购总价)
+          purchaseAmount: (item.purchaseUnitPrice * item.weight).toFixed(3), // 采购成本(采购总价)
           freightPrice: item.freightPrice, // 物流结算运价1
-          freightRate: item.freightPrice * item.weight, // 运价总金额1
-          totalPrice: item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice, // 销售参考利润单价1
-          totalPriceAll: (item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight, // 销售参考利润1
+          freightRate: (item.freightPrice * item.weight).toFixed(3), // 运价总金额1
+          totalPrice: (item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice).toFixed(3), // 销售参考利润单价1
+          totalPriceAll: ((item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight).toFixed(3), // 销售参考利润1
           referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
           dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
           priceGap: item.priceGap, // 极差
