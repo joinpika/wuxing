@@ -42,7 +42,7 @@
     <!-- 表格上方按钮 -->
     <div class="form-function btn-group">
       <el-button
-        v-hasPermi="['finance:lateFee:add']"
+        v-hasPermi="['bus:customerLateFee:add']"
         class="form-btn"
         type="primary"
         plain
@@ -51,7 +51,7 @@
         @click="handleAdd('add', '')"
       >新增</el-button>
       <el-button
-        v-hasPermi="['finance:lateFee:export']"
+        v-hasPermi="['bus:customerLateFee:export']"
         class="form-btn"
         type="warning"
         plain
