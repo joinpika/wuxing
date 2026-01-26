@@ -883,7 +883,7 @@ export default {
           }
         })
       } else {
-        this.$router.push({ path: '/salesManagement/orderDetail', query: { id: row.id, type: this.activeName }})
+        this.$router.push({ path: '/salesManagement/orderDetail/index/' + row.id, query: { type: this.activeName }})
       }
     },
     // 获取项目

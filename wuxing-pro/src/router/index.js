@@ -179,6 +179,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/salesManagement/orderDetail',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/salesManagement/orderList/orderDetail'),
+        name: 'OrderDetail',
+        meta: { title: '订单详情', activeMenu: '/salesManagement/orderList' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载
