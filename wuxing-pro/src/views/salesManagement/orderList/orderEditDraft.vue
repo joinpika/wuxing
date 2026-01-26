@@ -21,7 +21,7 @@
         </el-form-item>
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
-          <el-input v-model="searchForm.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
+          <el-input v-model="searchForm.projectName" placeholder="请选择项目" class="form-input" readonly @focus="openProjectDialog" />
         </el-form-item>
         <el-form-item label="业务员：">
           <el-select v-model="searchForm.salesman" placeholder="请选择" class="form-input" clearable filterable>

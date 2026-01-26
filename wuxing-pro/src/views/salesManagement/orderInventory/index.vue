@@ -856,7 +856,7 @@ export default {
         { label: '已收款', value: '0元' },
         { label: '应收款', value: '0元', color: 'red' },
         { label: '账期', value: '0天' },
-        { label: '额度', value: '0元' }
+        { label: '额度', value: '0万元' }
       ],
       salesmanNames: '', // 业务员名称
       // 页面总数/统计（getList 中使用）
@@ -1635,7 +1635,7 @@ export default {
         { label: '已收款', value: (r.receivedAmount || 0) + '元' },
         { label: '应收款', value: (r.shouldReceiveAmount || 0) + '元', color: 'red' },
         { label: '账期', value: (r.accountPeriod || 0) + '天' },
-        { label: '额度', value: (r.financingLimit || 0) + '元' }
+        { label: '额度', value: (r.financingLimit || 0) + '万元' }
       ]
     },
     // 获取项目名称
