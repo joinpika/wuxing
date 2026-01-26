@@ -180,6 +180,14 @@
             </el-select>
           </template>
         </el-table-column>
+        <!-- <el-table-column label="仓库（钢厂库）" align="center">
+          <template #default="scope">
+            <el-select v-model="scope.row.warehouse" placeholder="请选择仓库" size="small" filterable clearable>
+              <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column label="总重量" align="center" prop="totalWeight" /> -->
         <el-table-column label="件重" align="center" prop="pieceWeight" />
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
