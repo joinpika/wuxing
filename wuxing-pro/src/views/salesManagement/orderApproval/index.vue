@@ -199,10 +199,10 @@
           <el-table-column prop="amount" align="center" label="总价(元)" width="100" />
           <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="100" />
           <el-table-column prop="purchaseAmount" align="center" label="采购成本" width="100" />
-          <el-table-column prop="wlsjfjdj" align="center" label="物流结算运价" width="150" />
-          <el-table-column prop="wlsjfzj" align="center" label="运价总金额" width="120" />
-          <el-table-column prop="xsckj" align="center" label="销售参考利润单价" width="150" />
-          <el-table-column prop="xscklr" align="center" label="销售参考利润" width="150" />
+          <el-table-column prop="freightPrice" align="center" label="物流结算运价" width="150" />
+          <el-table-column prop="freightRate" align="center" label="运价总金额" width="120" />
+          <el-table-column prop="totalPrice" align="center" label="销售参考利润单价" width="150" />
+          <el-table-column prop="totalPriceAll" align="center" label="销售参考利润" width="150" />
           <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
           <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
           <el-table-column prop="priceGap" align="center" label="极差" />
@@ -600,11 +600,11 @@ export default {
           salesUnitPrice: item.salesUnitPrice, // 销售单价
           amount: item.amount, // 总价(元)
           purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
-          purchaseAmount: item.purchaseAmount, // 采购成本(采购总价)
-          // 物流结算运价1
-          // 运价总金额1
-          // 销售参考利润单价1
-          // 销售参考利润1
+          purchaseAmount: item.purchaseUnitPrice * item.weight, // 采购成本(采购总价)
+          freightPrice: item.freightPrice, // 物流结算运价1
+          freightRate: item.freightPrice * item.weight, // 运价总金额1
+          totalPrice: item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice, // 销售参考利润单价1
+          totalPriceAll: (item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight, // 销售参考利润1
           referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
           dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
           priceGap: item.priceGap, // 极差
@@ -614,6 +614,7 @@ export default {
         result.push(object)
       })
       this.productList = result
+      console.log(this.productList, 'productList')
       this.applySaleRulesToItems()
     },
     applySaleRulesToItems() {
