@@ -183,11 +183,11 @@
         <el-table-column label="仓库（钢厂库）" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.warehouseSupplier" placeholder="请选择仓库" size="small" filterable clearable>
-              <el-option v-for="item in warehouseListSupplier" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
+              <el-option v-for="item in scope.row.warehouseSupplierOptions || []" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="总重量" align="center" prop="totalWeight" />
+        <el-table-column label="总重量" align="center" prop="totalWeightSupplier" />
         <el-table-column label="件重" align="center" prop="pieceWeight" />
         <el-table-column label="入库件数" width="120" align="center">
           <template #default="scope">
@@ -282,7 +282,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addInbound } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
-import { listGetStock } from '@/api/bus/stock.js'
+import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listLengthList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductSpecificationList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 
 export default {
@@ -424,12 +424,15 @@ export default {
         steelMillId: this.form.supplierName
       }
       listProduct(params).then(res => {
-        if (res.code === 200) {
+        if (res.code === 200 && res.rows && res.rows.length > 0) {
           row.infoId = res.rows[0].id
           row.pieceWeight = res.rows[0].pieceWeight
+          // 在 infoId 设置完成后调用仓库查询
+          this.getWarehouseSupplier(row)
+        } else {
+          console.log('未找到对应的产品信息')
         }
       })
-      this.getWarehouseSupplier(row)
     },
     handlePriceBlur(row) {
       this.fillZero(row, 'warehousingPieces')
@@ -501,25 +504,40 @@ export default {
       const param = {
         steelMillId: this.form.supplierName,
         productId: row.infoId,
-        warehouseId: row.warehouseId
+        warehouseId: row.warehouseSupplier
       }
-      // listGetStock(param).then(res => {
-      //   console.log('仓库信息 :>> ', res)
-      //   if (res.code === 200) {
-      //     this.warehouseListSupplier = res.data
-      //   }
-      // })
+      console.log('param :>> ', param)
+      listGetStock(param).then(res => {
+        console.log('仓库信息 :>> ', res)
+        if (res.code === 200) {
+          console.log('总重量 :>> ', res.data.weight)
+          row.totalWeightSupplier = res.data.weight || 0
+        }
+      })
     },
     // 查询仓库信息
     getWarehouseSupplier(row) {
+      // 确保 infoId 存在再进行请求
+      if (!row.infoId) {
+        console.log('产品ID不存在，无法查询仓库信息', row)
+        return
+      }
       const param = {
         steelMillId: this.form.supplierName,
         productId: row.infoId
       }
-      listGetStock(param).then(res => {
-        console.log('仓库信息 :>> ', res)
+      console.log('仓库查询 :>> ', param)
+      listStockWarehouseList(param).then(res => {
+        console.log('仓库信息123 :>> ', res)
         if (res.code === 200) {
-          this.warehouseListSupplier = res.data
+          // 为当前行单独存储钢厂仓库列表
+          row.warehouseSupplierOptions = res.data
+          // 默认选择第一个仓库（如果存在）
+          if (res.data && res.data.length > 0) {
+            row.warehouseSupplier = res.data[0].warehouseId
+
+            this.getTotalWeight(row)
+          }
         }
       })
     },
@@ -963,6 +981,9 @@ export default {
         totalAmount: 0,
         referenceCostPrice: '',
         unitPrice: 0,
+        warehouseSupplier: '', // 仓库（钢厂库）默认值
+        totalWeightSupplier: 0,
+        warehouseSupplierOptions: [], // 仓库（钢厂库）选项
         materialOptions: [],
         specificationOptions: [],
         meterLengthOptions: [],

@@ -25,7 +25,7 @@ export function listStockWarehouseList(query) {
   })
 }
 
-// 根据产品id和钢厂id获取仓库列表
+// 根据产品id，仓库id，钢厂id获取唯一库存
 export function listGetStock(query) {
   return request({
     url: '/bus/stock/getStock',
