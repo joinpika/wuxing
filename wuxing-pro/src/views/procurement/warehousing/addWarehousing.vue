@@ -1130,7 +1130,8 @@ export default {
               'unitPrice': item.unitPrice, // 单价
               'amount': item.totalAmount, // 金额
               'steelMillId': this.form.supplierName, // 钢厂id
-              'warehouseId': item.warehouse// 仓库id
+              'warehouseId': item.warehouse, // 仓库id
+              'steelMillWarehouseId': item.warehouseSupplier// 钢厂仓库id
             }
           })
           const params = {
