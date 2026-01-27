@@ -194,7 +194,7 @@
             <span v-else>否</span>
           </template>
         </el-table-column>
-       
+
         <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
         <el-table-column prop="orderCreatorName" label="创建人" align="center" width="120" />
@@ -214,7 +214,7 @@
               type="text"
               @click="handleGenerateContract(scope.row)"
             >生成合同</el-button>
-            <el-button v-if="scope.row.orderStatus === 2" type="text" @click="handleToBuy(scope.row)">转采购</el-button>
+            <el-button v-if="scope.row.orderStatus === 2 && scope.row.allProductDetailIsZero === 1" type="text" @click="handleToBuy(scope.row)">转采购</el-button>
             <el-button
               v-if="scope.row.orderStatus == 2 &&
                 (Number(scope.row.deliveryWeight) || 0) < (Number(scope.row.totalOrderWeight) || 0)"
@@ -698,7 +698,7 @@ export default {
     // 重量输入校验
     validateWeight(row) {
       const weight = Number(row.lockWeight) || 0
-      const maxWeight = Number(row.purchasedWeight) || 0
+      const maxWeight = Number(row.unpurchasedWeight) || 0
 
       if (weight > maxWeight) {
         this.$message.warning(`需采购重量不能超过未采购重量 ${maxWeight}`)
@@ -709,8 +709,8 @@ export default {
     calcWeight(row) {
       const qty = Number(row.lockQuantity) || 0
       const unit = Number(row.pieceWeight) || 0
-      const maxQty = Number(row.purchasedQuantity) || 0
-      const maxWeight = Number(row.purchasedWeight) || 0
+      const maxQty = Number(row.unpurchasedQuantity) || 0
+      const maxWeight = Number(row.unpurchasedWeight) || 0
       // 校验：不能超过未采购件数
       if (qty > maxQty) {
         this.$message.warning(`需采购件数不能超过未采购件数 ${maxQty}`)

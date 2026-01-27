@@ -755,16 +755,8 @@
         <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
         <el-table-column prop="quantity" label="件数" width="120" align="center" />
         <el-table-column prop="weight" label="重量" width="120" align="center" />
-        <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center">
-          <template slot-scope="scope">
-            {{ scope.row.quantity - scope.row.purchasedQuantity }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center">
-          <template slot-scope="scope">
-            {{ scope.row.weight - scope.row.purchasedWeight }}
-          </template>
-        </el-table-column>
+        <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center" />
+        <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center" />
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" width="140px">
           <template slot-scope="scope">
@@ -1065,7 +1057,7 @@ export default {
     // 重量输入校验
     validateWeight(row) {
       const weight = Number(row.lockWeight) || 0
-      const maxWeight = Number(row.purchasedWeight) || 0
+      const maxWeight = Number(row.unpurchasedWeight) || 0
 
       if (weight > maxWeight) {
         this.$message.warning(`需采购重量不能超过未采购重量 ${maxWeight}`)
@@ -1076,8 +1068,8 @@ export default {
     calcWeight(row) {
       const qty = Number(row.lockQuantity) || 0
       const unit = Number(row.pieceWeight) || 0
-      const maxQty = Number(row.purchasedQuantity) || 0
-      const maxWeight = Number(row.purchasedWeight) || 0
+      const maxQty = Number(row.unpurchasedQuantity) || 0
+      const maxWeight = Number(row.unpurchasedWeight) || 0
       // 校验：不能超过未采购件数
       if (qty > maxQty) {
         this.$message.warning(`需采购件数不能超过未采购件数 ${maxQty}`)
@@ -1938,7 +1930,9 @@ export default {
       this.addedItems = this.selectedOwnedRows.map(row => ({
         ...JSON.parse(JSON.stringify(row)), // 先完整复制
         lockQuantity: row.quantity, // 需采购件数默认=件数
-        lockWeight: row.weight // 需采购重量默认=重量
+        lockWeight: row.weight, // 需采购重量默认=重量
+        unpurchasedQuantity: row.quantity - row.purchasedQuantity || 0,
+        unpurchasedWeight: row.weight - row.purchasedWeight || 0
       }))
 
       /* 2. 打开弹窗 */
