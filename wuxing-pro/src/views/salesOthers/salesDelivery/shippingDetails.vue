@@ -159,7 +159,7 @@
       </el-form>
       <el-button type="primary" icon="el-icon-plus" @click="handleAdd">加入发货</el-button>
       <el-table ref="unshipTable" :data="unshipData" style="width: 100%;margin:10px 0 80px;"
-        :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange">
+        :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange" @row-click="handleRowClick">
         <el-table-column width="60" align="center" type="selection" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
@@ -650,6 +650,9 @@ export default {
     },
     handleSelectionChange(val) {
       this.selectingList = val
+    },
+    handleRowClick(row) {
+      this.$refs.unshipTable.toggleRowSelection(row)
     },
     // 加入发货
     async handleAdd() {
