@@ -3,8 +3,14 @@
     <div style="text-align: left;">
       <!-- 点击按钮上传样式 -->
       <div class="upload-button-wrapper">
-        <el-upload ref="uploadImage" action="#" :http-request="httpRequest" :before-upload="beforeAvatarUpload"
-          :show-file-list="false" :accept="formattedAccept">
+        <el-upload
+          ref="uploadImage"
+          action="#"
+          :http-request="httpRequest"
+          :before-upload="beforeAvatarUpload"
+          :show-file-list="false"
+          :accept="formattedAccept"
+        >
           <el-button size="small" icon="el-icon-upload" type="primary">点击上传</el-button>
         </el-upload>
       </div>
@@ -54,21 +60,7 @@ export default {
       dialogVisible: false,
       disabled: false,
       fileName: '', // 保存原始文件名
-      localImageUrl:null,
-    }
-  },
-  // 添加监听器，当value变化时重置fileName
-  watch: {
-    value: {
-      handler(newVal) {
-        // 简化逻辑：只要value变化，就重置内部状态
-        this.fileName = ''
-        // 如果value为空，同时重置localImageUrl
-        if (!newVal) {
-          this.localImageUrl = null
-        }
-      },
-      immediate: true
+      localImageUrl: null
     }
   },
   computed: {
@@ -91,7 +83,21 @@ export default {
       return ''
     }
   },
-  created(){
+  // 添加监听器，当value变化时重置fileName
+  watch: {
+    value: {
+      handler(newVal) {
+        // 简化逻辑：只要value变化，就重置内部状态
+        this.fileName = ''
+        // 如果value为空，同时重置localImageUrl
+        if (!newVal) {
+          this.localImageUrl = null
+        }
+      },
+      immediate: true
+    }
+  },
+  created() {
     console.log(this.value, '==========va8888lue')
   },
   methods: {
@@ -150,13 +156,13 @@ export default {
       try {
         const result = await upload(file)
         if (result.code === 200 && result.data) {
-          console.log(result.data, '==========r9999',file)
+          console.log(result.data, '==========r9999', file)
           this.$message.success('上传成功！')
           // 保存原始文件名
           this.fileName = file.name
           // 将完整的result.data对象赋值给imageUrl
           this.imageUrl = result.data
-          console.log(this.imageUrl, '==========lplplp',result.data)
+          console.log(this.imageUrl, '==========lplplp', result.data)
           /* === 关键：通知父组件 === */
           this.$emit('success', result.data)
         } else {

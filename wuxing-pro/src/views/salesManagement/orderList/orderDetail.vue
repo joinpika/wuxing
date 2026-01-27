@@ -707,7 +707,7 @@
       <el-button :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="sendGo">发货</el-button>
       <!-- 先确认值是否正确 -->
       <el-button :disabled="Number(detailData.totalSettledWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="settleGo">结算</el-button>
-      <el-button type="primary" @click="openGo">开票</el-button>
+      <el-button type="primary" :disabled="Number(detailData.unInvoiceAmount) <= 0" @click="openGo">开票</el-button>
       <el-button v-if="type = 'second'" @click="orderEdit">订单编辑</el-button>
       <el-button @click="projectEdit">项目编辑</el-button>
     </div>
@@ -1929,8 +1929,8 @@ export default {
       // 深拷贝 + 默认赋值
       this.addedItems = this.selectedOwnedRows.map(row => ({
         ...JSON.parse(JSON.stringify(row)), // 先完整复制
-        lockQuantity: row.quantity, // 需采购件数默认=件数
-        lockWeight: row.weight, // 需采购重量默认=重量
+        lockQuantity: row.quantity - row.purchasedQuantity || 0, // 需采购件数默认=件数
+        lockWeight: row.weight - row.purchasedWeight || 0, // 需采购重量默认=重量
         unpurchasedQuantity: row.quantity - row.purchasedQuantity || 0,
         unpurchasedWeight: row.weight - row.purchasedWeight || 0
       }))

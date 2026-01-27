@@ -820,8 +820,8 @@ export default {
 
       this.saleOrderItems = result.map(res => ({
         ...res, // 先完整复制
-        lockQuantity: res.quantity, // 需采购件数默认=件数
-        lockWeight: res.weight, // 需采购重量默认=重量
+        lockQuantity: res.quantity - res.purchasedQuantity || 0, // 需采购件数默认=件数
+        lockWeight: res.weight - res.purchasedWeight || 0, // 需采购重量默认=重量
         unpurchasedQuantity: res.quantity - res.purchasedQuantity || 0,
         unpurchasedWeight: res.weight - res.purchasedWeight || 0,
         customerId: row.customerId // 客户id
