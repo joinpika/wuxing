@@ -244,6 +244,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/basicInfo/customerDetail',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/basicInfo/customer/customerDetail'),
+        name: 'CustomerDetail',
+        meta: { title: '客户详情', activeMenu: '/basicInfo/customerDetail' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

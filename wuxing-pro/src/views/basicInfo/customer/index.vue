@@ -5,7 +5,8 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.customerName" placeholder="请输入" class="form-input"
+            @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="应收款金额：">
           <el-select v-model="searchForm.receiveAmount" filterable clearable placeholder="请选择" class="form-input">
@@ -26,20 +27,13 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn" @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" plain mini style="margin-right: 18px;" class="form-btn" @click="handleExport">导出</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
+      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn"
+        @click="handleAdd('add', '')">新增</el-button>
+      <el-button type="primary" icon="el-icon-download" plain mini style="margin-right: 18px;" class="form-btn"
+        @click="handleExport">导出</el-button>
+      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+        :headers="headersObj" accept=".xlsx,.xls">
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -49,16 +43,26 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600">
         <el-table-column prop="customerName" label="客户名称" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
         </el-table-column>
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
-        <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
         <el-table-column prop="financingLimit" label="垫资额度（万）" align="center" width="180" />
+        <el-table-column prop="interestRate" label="计息方式" align="center" width="140" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <span>{{ getInterestRateLabel(scope.row.interestRate) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="interestRuleType" label="计息规则" align="center" width="140" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <span>{{ getInterestType(scope.row.interestRuleType) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>
@@ -73,6 +77,7 @@
         <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" width="160" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="180px" />
+        <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>
@@ -89,14 +94,8 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         /> -->
-        <pagination
-          v-show="total>0"
-          :total="total"
-          :page.sync="searchForm.pageNum"
-          :limit.sync="searchForm.pageSize"
-          :page-sizes="[10, 20, 30, 50, 100]"
-          @pagination="getList"
-        />
+        <pagination v-show="total > 0" :total="total" :page.sync="searchForm.pageNum" :limit.sync="searchForm.pageSize"
+          :page-sizes="[10, 20, 30, 50, 100]" @pagination="getList" />
       </div>
     </div>
 
@@ -104,15 +103,8 @@
     <add-info ref="addInfoRef" />
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :name="'import_result_' + new Date().getTime()+'.xlsx'"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -166,7 +158,18 @@ export default {
         '开户地址': 'bankAddress',
         '账期（天）': 'accountPeriod',
         '导入结果': 'importMsg'
-      }
+      },
+      optionsInterest: [
+        { value: 0, label: '不计算利息' },
+        { value: 1, label: '按年' },
+        { value: 2, label: '按月' },
+        { value: 3, label: '按日（利率）' },
+        { value: 4, label: '按日（单价）' }
+      ],
+      optionsSalesperson: [
+        { value: 1, label: '按利率' },
+        { value: 2, label: '按日（单价）' }
+      ],
     }
   },
   created() {
@@ -176,13 +179,13 @@ export default {
   methods: {
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -191,7 +194,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -231,13 +234,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -315,12 +318,22 @@ export default {
     },
     handleDetail(row) {
       this.$router.push({
-        path: '/basicInfo/customerDetail',
+        path: '/basicInfo/customerDetail/index/' + row.id,
         query: {
           id: row.id
         }
       })
+    },
+    // 根据 interestRate 值获取对应的标签
+    getInterestRateLabel(value) {
+      const option = this.optionsSalesperson.find(item => item.value === Number(value))
+      return option ? option.label : ''
+    },
+    getInterestType(value) {
+      const option = this.optionsInterest.find(item => item.value === Number(value))
+      return option ? option.label : ''
     }
+    
   }
 }
 </script>

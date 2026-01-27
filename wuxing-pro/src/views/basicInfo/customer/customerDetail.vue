@@ -47,7 +47,15 @@
         <el-col :span="6">
           <span class="font-gray">行号：</span><span>{{ info.lineNumber }}</span>
         </el-col>
+          <el-col :span="6">
+          <span class="font-gray">计息方式：</span><span>{{ getInterestRateLabel(info.interestRate) }}</span>
+        </el-col>
       </el-row>
+       <el-row class="mb-10">
+        <el-col :span="6">
+          <span class="font-gray">计息规则：</span><span>{{ getInterestType(info.interestRuleType) }}</span>
+        </el-col>
+        </el-row>
       <div class="mt-20 card-list">
         <!-- <div v-for="item in feeGroup">
                 <el-card shadow="hover" class="card-font">
@@ -109,7 +117,7 @@
     </div>
     <div class="padding-form">
       <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="计息规则" name="first">
+        <!-- <el-tab-pane label="计息规则" name="first">
           <div class="font-bold mb-10">客户计息</div>
           <el-form ref="formRef" :model="formData" label-width="120px" :rules="formRules">
             <el-row>
@@ -134,7 +142,7 @@
                   </el-input>
                 </el-form-item>
               </el-col>
-            </el-row>
+            </el-row> -->
             <!-- <div class="font-bold mb-10">业务员计息</div>
             <el-row>
               <el-col :span="6">
@@ -169,12 +177,12 @@
                 </el-form-item>
               </el-col>
             </el-row> -->
-          </el-form>
+          <!-- </el-form>
           <div class="mt-10 mb-10">
             <el-button type="primary" @click="onEdit">编辑</el-button>
             <el-button v-if="!isCalculation" type="primary" @click="onSave">保存</el-button>
           </div>
-        </el-tab-pane>
+        </el-tab-pane> -->
         <el-tab-pane label="订单信息" name="second">
           <order-table :id="queryId" />
         </el-tab-pane>
@@ -257,7 +265,7 @@ export default {
         { value: 1, label: '按利率' },
         { value: 2, label: '按日（单价）' }
       ],
-      activeName: 'first',
+      activeName: 'second',
       isCalculation: true,
       info: {},
       queryId: this.$route.query.id ? Number(this.$route.query.id) : 1
@@ -326,6 +334,15 @@ export default {
         }
       })
       this.isCalculation = true
+    },
+    // 根据 interestRate 值获取对应的标签
+    getInterestRateLabel(value) {
+      const option = this.optionsSalesperson.find(item => item.value === Number(value))
+      return option ? option.label : ''
+    },
+    getInterestType(value) {
+      const option = this.optionsInterest.find(item => item.value === Number(value))
+      return option ? option.label : ''
     },
     handleClick(tab, event) {
     }
