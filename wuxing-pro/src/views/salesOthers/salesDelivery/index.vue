@@ -373,7 +373,7 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesOthers/shippingDetails/index/' + this.customerId
+          path: '/salesOthers/shippingDetails/index/' + (this.searchForm.customerId || 1)
         })
       }
     },

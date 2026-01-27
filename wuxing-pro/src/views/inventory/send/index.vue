@@ -14,16 +14,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="项目名称：">
-          <el-select
-            v-model="queryParams.projectId"
-            placeholder="请输入查询"
-            class="form-input"
-            clearable
-            filterable
-            :remote="true"
-            :remote-method="remoteMethod"
-            :loading="loading"
-          >
+          <el-select v-model="queryParams.projectId" placeholder="请输入查询" class="form-input" clearable filterable
+            :remote="true" :remote-method="remoteMethod" :loading="loading">
             <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id" />
           </el-select>
         </el-form-item>
@@ -32,10 +24,20 @@
             <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item> -->
-        <el-form-item label="材质：">
+        <!-- <el-form-item label="材质：">
           <el-select v-model="queryParams.material" placeholder="请选择材质" class="form-input" filterable clearable>
             <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
+        </el-form-item> -->
+        <el-form-item label="库存材质：">
+          <el-select v-model="queryParams.material" placeholder="请选择材质" class="form-input" filterable clearable>
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" /></el-select>
+        </el-form-item>
+        <el-form-item label="合同材质：">
+          <el-select v-model="queryParams.contractMaterial" placeholder="请选择材质" class="form-input" filterable clearable>
+            <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+              :value="dict.value" /> </el-select>
         </el-form-item>
         <el-form-item label="仓库：" prop="warehouseId">
           <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input" filterable clearable>
@@ -48,15 +50,8 @@
           </el-select>
         </el-form-item>
         <el-form-item label="发货时间：">
-          <el-date-picker
-            v-model="dateRange"
-            class="form-input"
-            value-format=" yyyy-MM-dd"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          />
+          <el-date-picker v-model="dateRange" class="form-input" value-format=" yyyy-MM-dd" type="daterange"
+            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
@@ -67,20 +62,14 @@
 
     <!-- 导出区域 -->
     <div class="form-function btn-group">
-      <el-button
-        v-hasPermi="['system:post:export']"
-        type="primary"
-        class="form-btn"
-        plain
-        icon="el-icon-download"
-        size="mini"
-        @click="handleExport"
-      >导出</el-button>
+      <el-button v-hasPermi="['system:post:export']" type="primary" class="form-btn" plain icon="el-icon-download"
+        size="mini" @click="handleExport">导出</el-button>
     </div>
 
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600">
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
         <el-table-column prop="customerName" align="center" label="客户" width="160" />
@@ -88,7 +77,7 @@
         <el-table-column prop="createTime" align="center" label="发货时间" width="200" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" width="130" />
-        <el-table-column prop="material" align="center" label="合同材质" width="130" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="130" />
         <el-table-column prop="specification" align="center" label="规格" width="130" />
         <el-table-column prop="length" align="center" label="米数" width="100" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" width="130" />
@@ -98,25 +87,13 @@
         <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
       </el-table>
-      <pagination
-        :total="total"
-        :page.sync="queryParams.pageNum"
-        :limit.sync="queryParams.pageSize"
-        :page-sizes="[10, 20, 30, 50, 100]"
-        @pagination="getList"
-      />
+      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        :page-sizes="[10, 20, 30, 50, 100]" @pagination="getList" />
     </div>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel
-      v-if="showExcelExport"
-      ref="excelExport"
-      :data="exportData"
-      :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()"
-      worksheet="导入结果"
-      class="hidden"
-    />
+    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
+      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
   </div>
 </template>
 
@@ -132,6 +109,9 @@ import { getToken } from '@/utils/auth'
 export default {
   // 发库明细
   name: 'Send',
+  dicts: [
+    'bus_product_material',
+  ],
   data() {
     return {
       specificationOptions: [],
@@ -154,6 +134,7 @@ export default {
         projectId: undefined, // 项目
         // productType: undefined, // 品种
         material: undefined, // 材质
+        contractMaterial: undefined, // 合同材质
         warehouseId: undefined, // 仓库
         specification: undefined // 规格
         // beginTime: undefined,       // 发货开始时间
@@ -191,7 +172,8 @@ export default {
       excelFields: {
         '客户编码': 'customerCode',
         '客户': 'customerName',
-        '材质': 'material',
+        '库存材质': 'material',
+        '合同材质': 'contractMaterial',
         '收货地址': 'deliveryAddress',
         '参考区域+钢厂': 'referenceRegionMill',
         '销售加价总和': 'salesMarkupAmount',
@@ -217,13 +199,13 @@ export default {
   methods: {
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function() {
+      this.$nextTick(function () {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -232,7 +214,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
+        this.$nextTick(function () {
           that.uploadLoading = false
         })
         return false
@@ -270,13 +252,13 @@ export default {
                 })
               }
 
-              that.$nextTick(function() {
+              that.$nextTick(function () {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
+            that.$nextTick(function () {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -410,6 +392,7 @@ export default {
         projectId: undefined,
         productType: undefined,
         material: undefined,
+        contractMaterial: undefined,
         warehouseId: undefined,
         specification: undefined
       }

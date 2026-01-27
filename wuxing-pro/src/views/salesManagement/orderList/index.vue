@@ -110,6 +110,16 @@
         @row-click="handleRowClick">
         <el-table-column type="selection" width="55" />
         <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
+        <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
+          <template slot-scope="scope">
+            <span v-if="scope.row.orderStatus === 0">草稿</span>
+            <span v-else-if="scope.row.orderStatus === 1">待审核</span>
+            <span v-else-if="scope.row.orderStatus === 2">发货中</span>
+            <span v-else-if="scope.row.orderStatus === 3">已完成</span>
+            <span v-else-if="scope.row.orderStatus === 4">作废</span>
+            <span v-else-if="scope.row.orderStatus === 5">驳回</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
         <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
         <el-table-column prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" align="center" />
@@ -131,16 +141,7 @@
             <span v-else>否</span>
           </template>
         </el-table-column>
-        <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
-          <template slot-scope="scope">
-            <span v-if="scope.row.orderStatus === 0">草稿</span>
-            <span v-else-if="scope.row.orderStatus === 1">待审核</span>
-            <span v-else-if="scope.row.orderStatus === 2">发货中</span>
-            <span v-else-if="scope.row.orderStatus === 3">已完成</span>
-            <span v-else-if="scope.row.orderStatus === 4">作废</span>
-            <span v-else-if="scope.row.orderStatus === 5">驳回</span>
-          </template>
-        </el-table-column>
+       
         <el-table-column prop="orderSerialNo" label="销售单号" width="200" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="contractNo" label="关联框架合同号" width="180" align="center" />
         <el-table-column prop="orderCreatorName" label="创建人" align="center" width="120" />
