@@ -61,7 +61,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="合同附件" prop="fileContract">
-              <single-upload v-model="form.fileContract" />
+              <single-upload v-model="form.fileContract" @success="onUploadSuccess" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -182,7 +182,7 @@
         </el-table-column>
         <el-table-column label="仓库（钢厂库）" align="center">
           <template #default="scope">
-            <el-select v-model="scope.row.warehouseSupplier" placeholder="请选择仓库" size="small" filterable clearable>
+            <el-select v-model="scope.row.warehouseSupplier" placeholder="请选择仓库" size="small" filterable clearable @change="handleWarehouseSupplierChange(scope.row)">
               <el-option v-for="item in scope.row.warehouseSupplierOptions || []" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
             </el-select>
           </template>
@@ -413,6 +413,16 @@ export default {
     // this.getContractTemplate()
   },
   methods: {
+    onUploadSuccess(res) {
+    // 1. 赋值（v-model 已自动完成）
+    // 2. 立即让表单重新校验该字段
+      this.$nextTick(() => {
+        this.$refs.form.validateField('fileContract')
+      })
+    },
+    handleWarehouseSupplierChange(row) {
+      this.getTotalWeight(row)
+    },
     handleProductList(row) {
       row.infoId = ''
       row.pieceWeight = 0
