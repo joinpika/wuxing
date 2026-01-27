@@ -530,7 +530,7 @@ import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { generateContract, generateContractPDF } from '@/api/bus/contractTemplate.js'
 import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
 import { listContractTemplate } from '@/api/bus/contractTemplate.js'
-import { listSalesOrder, updateSalesOrder, addSalesOrder, finance } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder, addSalesOrder, finance, countStatus } from '@/api/bus/salesOrder.js'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listOurCompanyAll, listProjectAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -681,7 +681,7 @@ export default {
     // 表格total值会根据条件实时查询更新
   },
   created() {
-    this.initStatusCounts()
+    this.initStatusCounts(this.searchForm)
     this.getList()
     this.getCustomer()
     this.getProject()
@@ -987,58 +987,21 @@ export default {
           // statusCounts由initStatusCounts一次性获取，tab切换时不更新
         }
       })
-    },
-    // 计算各状态订单数量
-    calculateStatusCounts(rows) {
-      // 重置计数器
-      Object.keys(this.statusCounts).forEach(key => {
-        this.statusCounts[key] = 0
-      })
+        this.initStatusCounts(params)
 
-      // 统计各状态数量
-      rows.forEach(row => {
-        switch (row.orderStatus) {
-          case 0: // 草稿
-            this.statusCounts.second++
-            this.statusCounts.first++ // 全部也加1
-            break
-          case 1: // 待审核
-            this.statusCounts.third++
-            this.statusCounts.first++ // 全部也加1
-            break
-          case 2: // 执行中
-            this.statusCounts.fourth++
-            this.statusCounts.first++ // 全部也加1
-            break
-          case 3: // 已完结
-            this.statusCounts.five++
-            this.statusCounts.first++ // 全部也加1
-            break
-          case 4: // 作废
-            this.statusCounts.seven++
-            this.statusCounts.first++ // 全部也加1
-            break
-          case 5: // 审核驳回
-            this.statusCounts.six++
-            this.statusCounts.first++ // 全部也加1
-            break
-        }
-      })
     },
-    // 初始化获取所有状态的订单数量统计
-    initStatusCounts() {
-      // 获取所有订单数据用于统计
-      const params = {
-        pageSize: 10000, // 获取足够多的数据进行统计
-        pageNum: 1
-      }
-
-      listSalesOrder(params).then(res => {
-        if (res.code === 200) {
-          this.calculateStatusCounts(res.rows)
+    initStatusCounts(params) {
+      countStatus(params).then(res => {
+        if (res.code === 200 && res.data) {
+          const data = res.data
+          this.statusCounts.first = data.totalCount || 0
+          this.statusCounts.second = data.draftCount || 0
+          this.statusCounts.third = data.orderedCount || 0
+          this.statusCounts.fourth = data.deliveringCount || 0
+          this.statusCounts.five = data.finishedCount || 0
+          this.statusCounts.six = data.rejectedCount || 0
+          this.statusCounts.seven = data.voidedCount || 0
         }
-      }).catch(error => {
-        console.error('初始化状态统计失败:', error)
       })
     },
     // 获取订单列表也库存统计

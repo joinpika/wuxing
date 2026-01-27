@@ -60,3 +60,12 @@ export function finance(query) {
     params: query
   })
 }
+
+// 查询各个状态下订单数量
+export function countStatus(query) {
+  return request({
+    url: '/bus/salesOrder/count/status',
+    method: 'get',
+    params: query
+  })
+}
