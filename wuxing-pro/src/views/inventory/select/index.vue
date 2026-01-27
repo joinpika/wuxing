@@ -89,12 +89,12 @@
               </el-table-column>
               <el-table-column prop="warehouseName" align="center" label="仓库" width="150"
                 :show-overflow-tooltip="true" />
-              <el-table-column prop="warehouseType" align="center" label="仓库类型" :summary-method="() => ''">
+              <!-- <el-table-column prop="warehouseType" align="center" label="仓库类型" :summary-method="() => ''">
                 <template slot-scope="scope">
                   <span v-if="scope.row.warehouseType === 1">自有库</span>
                   <span v-else-if="scope.row.warehouseType === 2">钢厂库</span>
                 </template>
-              </el-table-column>
+              </el-table-column> -->
               <el-table-column prop="quantity" align="center" label="件数" :summary-method="() => ''" />
               <el-table-column prop="weight" align="center" label="总重量" />
               <el-table-column prop="lockWeight" align="center" label="冻结重量" />

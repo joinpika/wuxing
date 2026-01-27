@@ -378,8 +378,8 @@
             <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
             <el-table-column prop="amount" align="center" label="总价/元" width="150" />
-            <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价(参考)" width="150" />
-            <el-table-column prop="unitPriceAfterAmount" align="center" label="库存成本总价(参考)" width="150">
+            <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="150" />
+            <el-table-column prop="unitPriceAfterAmount" align="center" label="库存成本总价" width="150">
               <template slot-scope="scope">
                 {{ getUnitPriceAfterAmount(scope.row) }}
               </template>
