@@ -195,8 +195,9 @@ export default {
       projectId: this.$route.query.projectId || null,
       customerId: this.$route.query.customerId || null,
       customerNameList: [],
-      visible: false
+      visible: false,
       // salesOrderId: this.$route.query.salesOrderId || null,
+      randomCount: this.generateRandomTwoDigit(),
     }
   },
   created() {
@@ -351,6 +352,10 @@ export default {
         this.loading = false
       })
     },
+    // 生成随机两位数 (10-99)
+    generateRandomTwoDigit() {
+      return Math.floor(Math.random() * 90) + 10
+    },
     handleSubmit() {
       // if (this.multipleSelection.length == 0) {
       //     this.$message({
@@ -373,7 +378,7 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesOthers/shippingDetails/index/' + (this.searchForm.customerId || 1)
+          path: '/salesOthers/shippingDetails/index/' + this.randomCount
         })
       }
     },

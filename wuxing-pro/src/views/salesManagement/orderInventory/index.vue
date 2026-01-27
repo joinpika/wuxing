@@ -501,8 +501,8 @@
             <el-table-column prop="costTotalAmount" label="总成本" align="center" width="100" />
             <!-- <el-table-column prop="createByName" label="创建人" align="center" width="120" /> -->
             <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="120" />
-            <el-table-column prop="deptName" label="本方公司" width="150" align="center" :show-overflow-tooltip="true" />
-            <el-table-column prop="createTime" label="创建时间" align="center" width="190" fixed="right" />
+            <el-table-column prop="deptName" label="本方公司" width="150" align="center" fixed="right" :show-overflow-tooltip="true" />
+            <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="190" fixed="right" /> -->
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
           <div class="text-right mt-10">
@@ -518,8 +518,8 @@
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
           <el-table :data="steelWareHouseList" style="width: 100%">
-            <el-table-column prop="steelMillName" label="钢厂" align="center" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="材质" align="center" />
             <el-table-column prop="specification" label="规格" align="center" />
@@ -531,7 +531,7 @@
             <el-table-column prop="plannedWeight" label="计划生产量" align="center" width="150" />
             <el-table-column prop="actualWeight" label="已生产量" align="center" width="150" />
             <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
-            <el-table-column prop="createTime" label="创建时间" align="center" width="160" />
+            <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="160" /> -->
             <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
           </el-table>
           <pagination

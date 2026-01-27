@@ -267,7 +267,7 @@ export const constantRoutes = [
         path: 'index/:id(\\d+)',
         component: () => import('@/views/salesManagement/orderInventory'),
         name: 'OrderInventory',
-        meta: { title: '库存详情', activeMenu: '/salesManagement/orderInventory' }
+        meta: { title: '销售下单', activeMenu: '/salesManagement/orderInventory' }
       }
     ]
   },
