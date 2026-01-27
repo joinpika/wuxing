@@ -284,24 +284,25 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listLengthList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductSpecificationList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 
 export default {
   name: 'AddWarehousing',
   components: {
     SingleUpload
   },
-  props: {
-    // 接收父组件传递的本方公司选项
-    ourCompanyOptions: {
-      type: Array,
-      default: () => []
-    },
-    // 接收父组件传递的供应商选项
-    supplierOptions: {
-      type: Array,
-      default: () => []
-    }
-  },
+  // props: {
+  //   // 接收父组件传递的本方公司选项
+  //   ourCompanyOptions: {
+  //     type: Array,
+  //     default: () => []
+  //   },
+  //   // 接收父组件传递的供应商选项
+  //   supplierOptions: {
+  //     type: Array,
+  //     default: () => []
+  //   }
+  // },
   data() {
     return {
       materialOptions: [],
@@ -380,7 +381,11 @@ export default {
         { label: '沙钢', value: 'shagang' }
       ],
       currentTime: this.$moment().format('YYYYMMDDHHmmssSSS'), // 当前时间
-      loading: false
+      loading: false,
+      // 本方公司选项
+      deptOptions: [],
+      // 供应商选项
+      supplierOptions: []
     }
   },
   computed: {
@@ -404,6 +409,8 @@ export default {
     // 组件创建时获取产品数据
     // this.getProductData()
     this.getSerialNo()
+    this.getDeptOptions()
+    this.getSupplierOptions()
     // this.getMaterial()
     // this.getProductType()
     // this.getSpecification()
@@ -413,6 +420,44 @@ export default {
     // this.getContractTemplate()
   },
   methods: {
+    /** 获取供应商选项 */
+    getSupplierOptions() {
+      listSteelMill({ pageNum: 1, pageSize: 1000 })
+        .then((response) => {
+          this.supplierOptions = response.rows.map((item) => ({
+            label: item.supplierName,
+            value: item.id
+          }))
+        })
+        .catch((error) => {
+          console.error('获取供应商列表失败:', error)
+          // 备用模拟数据
+          this.supplierOptions = [
+            { label: '供应商A', value: 'supplierA' },
+            { label: '供应商B', value: 'supplierB' },
+            { label: '供应商C', value: 'supplierC' }
+          ]
+        })
+    },
+    /** 获取本方公司选项 */
+    getDeptOptions() {
+      listOurCompanyAll()
+        .then((response) => {
+          this.ourCompanyOptions = response.data.map((item) => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
+        })
+        .catch((error) => {
+          console.error('获取本方公司列表失败:', error)
+          // 备用模拟数据
+          this.ourCompanyOptions = [
+            { label: '本公司A', value: '1' },
+            { label: '本公司B', value: '2' },
+            { label: '本公司C', value: '3' }
+          ]
+        })
+    },
     onUploadSuccess(res) {
     // 1. 赋值（v-model 已自动完成）
     // 2. 立即让表单重新校验该字段
@@ -1109,7 +1154,10 @@ export default {
                   this.loading = false // 加载结束
                   this.$modal.msgSuccess('提交成功')
                   // 成功后关闭抽屉并刷新父组件列表
-                  this.$emit('success')
+                  // this.$emit('success')
+                  this.$router.push({
+                    path: '/warehousing/warehousing'
+                  })
                 }
               }).catch((error) => {
                 this.loading = false

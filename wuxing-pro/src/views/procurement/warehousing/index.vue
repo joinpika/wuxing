@@ -339,7 +339,10 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.addWarehousingDrawer.visible = true
+      // this.addWarehousingDrawer.visible = true
+      this.$router.push({
+        path: '/warehousing/addWarehousing'
+      })
     },
     // 查询采购入库详情
     getInboundList(id) {
