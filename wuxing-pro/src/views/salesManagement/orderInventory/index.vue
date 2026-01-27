@@ -294,17 +294,6 @@
               </template>
             </el-table-column>
             <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
-            <el-table-column prop="purchaseCostPrice" label="采购成本单价(参考)" width="110" align="center" />
-            <el-table-column prop="purchaseCostAmount" label="采购成本总价(参考)" width="110" align="center">
-              <template slot-scope="scope">
-                <span :class="{ 'amount-over': isOverMax(scope.row.purchaseCostAmount) }">
-                  {{ scope.row.purchaseCostAmount }}
-                </span>
-                <div v-if="isOverMax(scope.row.purchaseCostAmount)" class="over-tip">
-                  不能超过8位整数！
-                </div>
-              </template>
-            </el-table-column>
             <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" />
             <el-table-column prop="costTotalAmount" label="库存成本总价" width="120" align="center">
               <template slot-scope="scope">
@@ -312,6 +301,17 @@
                   {{ scope.row.costTotalAmount }}
                 </span>
                 <div v-if="isOverMax(scope.row.costTotalAmount)" class="over-tip">
+                  不能超过8位整数！
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="purchaseCostPrice" label="采购成本单价(参考)" width="110" align="center" />
+            <el-table-column prop="purchaseCostAmount" label="采购成本总价(参考)" width="110" align="center">
+              <template slot-scope="scope">
+                <span :class="{ 'amount-over': isOverMax(scope.row.purchaseCostAmount) }">
+                  {{ scope.row.purchaseCostAmount }}
+                </span>
+                <div v-if="isOverMax(scope.row.purchaseCostAmount)" class="over-tip">
                   不能超过8位整数！
                 </div>
               </template>

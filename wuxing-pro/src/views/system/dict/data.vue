@@ -42,11 +42,13 @@
         <el-button type="primary" plain icon="el-icon-download" size="mini" @click="handleImportTemplate"
           v-hasPermi="['system:dict:export']">导入模板</el-button>
       </el-col>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
-        <el-button class="form-btn" mini plain type="primary" icon="el-icon-upload">导入</el-button>
-      </el-upload>
+      <el-col :span="1.5">
+        <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
+          :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
+          :headers="headersObj" accept=".xlsx,.xls">
+          <el-button class="form-btn" plain type="primary" size="mini" icon="el-icon-upload">导入</el-button>
+        </el-upload>
+      </el-col>
       <el-col :span="1.5">
         <el-button type="warning" plain icon="el-icon-close" size="mini" @click="handleClose">关闭</el-button>
       </el-col>

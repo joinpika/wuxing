@@ -639,7 +639,8 @@ export default {
       templateList: [],
       specialList: [],
       type: '',
-      loadingAll: true
+      loadingAll: true,
+      randomCount: this.generateRandomTwoDigit(), // 生成随机两位数
     }
   },
   computed: {
@@ -695,6 +696,10 @@ export default {
     }
   },
   methods: {
+    // 生成随机两位数 (10-99)
+    generateRandomTwoDigit() {
+      return Math.floor(Math.random() * 90) + 10
+    },
     // 重量输入校验
     validateWeight(row) {
       const weight = Number(row.lockWeight) || 0
@@ -1197,7 +1202,7 @@ export default {
     },
     // 新增销售订单
     handleAdd() {
-      this.$router.push({ path: '/salesManagement/orderInventory' })
+      this.$router.push({ path: '/salesManagement/orderInventory/index/'+this.randomCount})
     },
     // 编辑模板
     handleEdit(row) {
