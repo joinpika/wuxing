@@ -704,7 +704,7 @@
       </el-tabs>
     </div>
     <div v-if="detailData.orderStatus !== 4" class="action-buttons">
-      <el-button type="primary" @click="sendGo">发货</el-button>
+      <el-button :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="sendGo">发货</el-button>
       <!-- 先确认值是否正确 -->
       <el-button :disabled="Number(detailData.totalSettledWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="settleGo">结算</el-button>
       <el-button type="primary" @click="openGo">开票</el-button>
@@ -755,8 +755,16 @@
         <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
         <el-table-column prop="quantity" label="件数" width="120" align="center" />
         <el-table-column prop="weight" label="重量" width="120" align="center" />
-        <el-table-column prop="purchasedQuantity" label="未采购件数" width="120" align="center" />
-        <el-table-column prop="purchasedWeight" label="未采购重量" width="120" align="center" />
+        <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center">
+          <template slot-scope="scope">
+            {{ scope.row.quantity - scope.row.purchasedQuantity }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center">
+          <template slot-scope="scope">
+            {{ scope.row.weight - scope.row.purchasedWeight }}
+          </template>
+        </el-table-column>
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" width="140px">
           <template slot-scope="scope">
