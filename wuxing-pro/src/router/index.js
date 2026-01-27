@@ -257,6 +257,7 @@ export const constantRoutes = [
       }
     ]
   },
+  // 销售下单
   {
     path: '/salesManagement/orderInventory',
     component: Layout,
@@ -270,6 +271,20 @@ export const constantRoutes = [
       }
     ]
   },
+  // 采购入库
+  {
+    path: '/warehousing/addWarehousing',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/procurement/warehousing/addWarehousing'),
+        name: 'addWarehousing',
+        meta: { title: '库存详情', activeMenu: '/warehousing/addWarehousing' }
+      }
+    ]
+  }
 ]
 
 // 动态路由，基于用户权限动态去加载
@@ -347,8 +362,8 @@ export const dynamicRoutes = [
 ]
 
 // 防止连续点击多次路由报错
-let routerPush = Router.prototype.push;
-let routerReplace = Router.prototype.replace;
+const routerPush = Router.prototype.push
+const routerReplace = Router.prototype.replace
 // push
 Router.prototype.push = function push(location) {
   return routerPush.call(this, location).catch(err => err)

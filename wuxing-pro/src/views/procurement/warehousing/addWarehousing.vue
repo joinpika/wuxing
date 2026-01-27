@@ -353,6 +353,7 @@ export default {
       productList: [],
       // 产品数据列表（从API获取）
       productDataList: [],
+      ourCompanyOptions: [],
       // 下拉选项数据（从父组件传递）
       // ourCompanyOptions 和 supplierOptions 现在通过props接收
       varietyOptions: [
@@ -1156,7 +1157,7 @@ export default {
                   // 成功后关闭抽屉并刷新父组件列表
                   // this.$emit('success')
                   this.$router.push({
-                    path: '/warehousing/warehousing'
+                    path: '/procurement/warehousing/warehousing'
                   })
                 }
               }).catch((error) => {
@@ -1171,7 +1172,10 @@ export default {
     // 取消
     cancel() {
       // 直接关闭抽屉
-      this.$emit('close')
+      // this.$emit('close')
+      this.$router.push({
+        path: '/procurement/warehousing/warehousing'
+      })
     },
     // 处理合同选择变化
     handleContractChange(value) {

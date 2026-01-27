@@ -239,6 +239,7 @@ export default {
         visible: false,
         title: '新增入库'
       },
+      randomCount: this.generateRandomTwoDigit(), // 生成随机两位数
       // 查看明细抽屉数据
       viewWarehousingDrawer: {
         visible: false,
@@ -247,12 +248,22 @@ export default {
       }
     }
   },
+  activated() {
+    this.getTodoList()
+    this.getList()
+    this.getDeptOptions()
+    this.getSupplierOptions()
+  },
   created() {
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()
   },
   methods: {
+    // 生成随机两位数 (10-99)
+    generateRandomTwoDigit() {
+      return Math.floor(Math.random() * 90) + 10
+    },
     handleRowClick(row, column, cell, event) {
       this.$refs.ownTable.toggleRowSelection(row)
     },
@@ -341,7 +352,7 @@ export default {
     handleAdd() {
       // this.addWarehousingDrawer.visible = true
       this.$router.push({
-        path: '/warehousing/addWarehousing'
+        path: '/warehousing/addWarehousing/index/' + this.randomCount
       })
     },
     // 查询采购入库详情
