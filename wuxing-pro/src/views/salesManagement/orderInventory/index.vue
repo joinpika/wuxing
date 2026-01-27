@@ -490,12 +490,10 @@
             <el-table-column prop="material" label="材质" align="center" width="120" :show-overflow-tooltip="true" fixed/>
             <el-table-column prop="specification" label="规格" align="center" fixed/>
             <el-table-column prop="length" label="米数" align="center" fixed/>
-            <el-table-column prop="quantityAfter" label="可用件数" align="center" width="100" />
-            <el-table-column prop="weightAfter" label="可用重量" align="center" width="100" />
+            <el-table-column prop="couldSaleQuantity" label="可售件数" align="center" width="100" />
+            <el-table-column prop="couldSaleWeight" label="可售重量" align="center" width="100" />
             <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="100" />
-            <el-table-column prop="lockWeight" label="冻结重量" align="center" width="100" />
-            <el-table-column prop="orderQuantity" label="已下单件数" align="center" width="100" />
-            <el-table-column prop="orderWeight" label="已下单重量" align="center" width="100" />
+            <el-table-column prop="lockWeight" label="冻结重量" align="center" width="100" /> 
             <el-table-column prop="unitPriceAfter" label="库存成本（单价）" align="center" width="130" />
             <el-table-column prop="costUnitPrice" label="采购成本（单价）" align="center" width="130" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
@@ -586,17 +584,17 @@
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" align="center" />
           <el-table-column prop="warehouseName" label="仓库" align="center" />
-          <el-table-column prop="quantityAfter" label="库存可用件数" align="center" width="120">
+          <el-table-column prop="couldSaleQuantity" label="库存可售件数" align="center" width="120">
             <template slot-scope="scope">
-              <span :class="{ 'negative-number': scope.row.quantityAfter < 0 }">
-                {{ scope.row.quantityAfter }}
+              <span :class="{ 'negative-number': scope.row.couldSaleQuantity < 0 }">
+                {{ scope.row.couldSaleQuantity }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="weightAfter" label="库存可用重量" align="center" width="120">
+          <el-table-column prop="couldSaleWeight" label="库存可售重量" align="center" width="120">
             <template slot-scope="scope">
-              <span :class="{ 'negative-number': scope.row.weightAfter < 0 }">
-                {{ scope.row.weightAfter }}
+              <span :class="{ 'negative-number': scope.row.couldSaleWeight < 0 }">
+                {{ scope.row.couldSaleWeight }}
               </span>
             </template>
           </el-table-column>
@@ -1408,8 +1406,8 @@ export default {
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
           contractMaterial: item.contractMaterial, // 合同材质（可编辑）
-          availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
-          availableWeight: item.weightAfter ?? 0, // 库存可用重量
+          availableQuantity: item.couldSaleQuantity ?? 0, // 库存可售件数
+          availableWeight: item.couldSaleWeight ?? 0, // 库存可售重量
           quantity: item.lockQuantityOn ?? 0, // 订单件数
           weight: item.pieceWeightOn ?? 0, // 订单重量
           salesReferencePrice: item.totalPrice ?? 0, // 销售参考单价
