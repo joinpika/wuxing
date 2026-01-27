@@ -47,13 +47,13 @@
         <el-col :span="6">
           <span class="font-gray">行号：</span><span>{{ info.lineNumber }}</span>
         </el-col>
-          <el-col :span="6">
-          <span class="font-gray">计息方式：</span><span>{{ getInterestRateLabel(info.interestRate) }}</span>
-        </el-col>
+         <el-col :span="6">
+          <span class="font-gray">计息规则：</span><span>{{ getInterestType(info.interestRuleType) }}</span>
+        </el-col> 
       </el-row>
        <el-row class="mb-10">
         <el-col :span="6">
-          <span class="font-gray">计息规则：</span><span>{{ getInterestType(info.interestRuleType) }}</span>
+          <span class="font-gray">利率/单价：</span><span>{{ getInterestRateLabel(info.interestRate,info.interestRuleType) }}</span>
         </el-col>
         </el-row>
       <div class="mt-20 card-list">
@@ -260,11 +260,7 @@ export default {
         { value: 2, label: '按月' },
         { value: 3, label: '按日（利率）' },
         { value: 4, label: '按日（单价）' }
-      ],
-      optionsSalesperson: [
-        { value: 1, label: '按利率' },
-        { value: 2, label: '按日（单价）' }
-      ],
+      ], 
       activeName: 'second',
       isCalculation: true,
       info: {},
@@ -336,9 +332,8 @@ export default {
       this.isCalculation = true
     },
     // 根据 interestRate 值获取对应的标签
-    getInterestRateLabel(value) {
-      const option = this.optionsSalesperson.find(item => item.value === Number(value))
-      return option ? option.label : ''
+    getInterestRateLabel(value,type) {
+       return type==4 ? value+' 元/吨/天' : value+' %'
     },
     getInterestType(value) {
       const option = this.optionsInterest.find(item => item.value === Number(value))

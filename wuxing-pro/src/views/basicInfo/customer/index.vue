@@ -53,14 +53,14 @@
         <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
         <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
         <el-table-column prop="financingLimit" label="垫资额度（万）" align="center" width="180" />
-        <el-table-column prop="interestRate" label="计息方式" align="center" width="140" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
-            <span>{{ getInterestRateLabel(scope.row.interestRate) }}</span>
-          </template>
-        </el-table-column>
         <el-table-column prop="interestRuleType" label="计息规则" align="center" width="140" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span>{{ getInterestType(scope.row.interestRuleType) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="interestRate" label="利率/单价" align="center" width="140" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <span>{{ getInterestRateLabel(scope.row.interestRate,scope.row.interestRuleType) }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
@@ -161,15 +161,11 @@ export default {
       },
       optionsInterest: [
         { value: 0, label: '不计算利息' },
-        { value: 1, label: '按年' },
-        { value: 2, label: '按月' },
+        { value: 1, label: '按年（利率）' },
+        { value: 2, label: '按月（利率）' },
         { value: 3, label: '按日（利率）' },
         { value: 4, label: '按日（单价）' }
-      ],
-      optionsSalesperson: [
-        { value: 1, label: '按利率' },
-        { value: 2, label: '按日（单价）' }
-      ],
+      ], 
     }
   },
   created() {
@@ -325,9 +321,8 @@ export default {
       })
     },
     // 根据 interestRate 值获取对应的标签
-    getInterestRateLabel(value) {
-      const option = this.optionsSalesperson.find(item => item.value === Number(value))
-      return option ? option.label : ''
+    getInterestRateLabel(value,type) { 
+      return type==4 ? value+' 元/吨/天' : value+' %'
     },
     getInterestType(value) {
       const option = this.optionsInterest.find(item => item.value === Number(value))
