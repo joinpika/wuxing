@@ -625,6 +625,8 @@ export default {
         if (res.code === 200) {
           console.log(res,'=====resjdksjdksj')
           this.projectOptions = res.rows || []
+          // 在数组开头添加"无"选项
+          this.projectOptions.unshift({ projectName: '无', id: 0 })
           this.totalPro = res.total
         } else {
           this.projectOptions = []
