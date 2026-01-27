@@ -31,7 +31,7 @@
           <span class="font-gray">账期：</span><span>{{ info.accountPeriod }}</span>
         </el-col>
         <el-col :span="6">
-          <span class="font-gray">垫资额度：</span><span>{{ info.financingLimit }}</span>
+          <span class="font-gray">垫资额度（万）：</span><span>{{ info.financingLimit }}</span>
         </el-col>
         <el-col :span="6">
           <span class="font-gray">开票备注：</span><span>{{ info.invoiceNotes }}</span>
