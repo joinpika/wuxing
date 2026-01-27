@@ -116,7 +116,7 @@
         </el-form-item> -->
         <el-form-item label="仓库" prop="warehouseId">
           <el-select v-model="formData.warehouseId" filterable clearable placeholder="请选择" class="dialog-width">
-            <el-option v-for="item in optionsWarehouse" :key="item.warehouseName" :label="item.warehouseName" :value="item.id" />
+            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <!-- <el-form-item label="钢厂：" prop="steelMillId">
