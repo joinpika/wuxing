@@ -66,7 +66,7 @@ export const constantRoutes = [
     component: Layout,
     redirect: 'index',
     children: [
-     {
+      {
         path: 'index',
         component: () => import('@/views/index'),
         name: 'Index',
@@ -215,6 +215,32 @@ export const constantRoutes = [
         component: () => import('@/views/salesManagement/orderApproval'),
         name: 'OrderApproval',
         meta: { title: '订单详情', activeMenu: '/salesManagement/orderApproval' }
+      }
+    ]
+  },
+  {
+    path: '/salesOthers/shipped',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/salesOthers/salesDelivery/shipped'),
+        name: 'Shipped',
+        meta: { title: '发货详情', activeMenu: '/salesOthers/shipped' }
+      }
+    ]
+  },
+  {
+    path: '/salesOthers/shippingDetails',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/salesOthers/salesDelivery/shippingDetails'),
+        name: 'ShippingDetails',
+        meta: { title: '发货详情', activeMenu: '/salesOthers/shippingDetails' }
       }
     ]
   },

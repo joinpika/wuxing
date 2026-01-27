@@ -292,7 +292,7 @@ export default {
     handleDetail(row) {
       console.log(row, '========发货详情')
       this.$router.push({
-        path: '/salesOthers/shipped',
+        path: '/salesOthers/shipped/index/' + row.id,
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
@@ -361,7 +361,7 @@ export default {
       // }
       if (this.orderSerialNo) {
         this.$router.push({
-          path: '/salesOthers/shippingDetails',
+          path: '/salesOthers/shippingDetails/index/' + this.customerId,
           query: {
             orderSerialNo: this.orderSerialNo,
             customerId: this.customerId,
@@ -373,13 +373,13 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesOthers/shippingDetails'
+          path: '/salesOthers/shippingDetails/index/' + this.customerId
         })
       }
     },
     handleEdit(row) {
       this.$router.push({
-        path: '/salesOthers/shipped',
+        path: '/salesOthers/shipped/index/' + row.id,
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,

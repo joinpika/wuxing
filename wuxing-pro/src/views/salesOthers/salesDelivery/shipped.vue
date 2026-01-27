@@ -33,7 +33,6 @@ export default {
   },
   created() {
     this.activeName = this.queryType;
-    console.log(this.queryPickBy, '========queryPickBy')
   },
   methods: {
     handleClick(tab, event) {
