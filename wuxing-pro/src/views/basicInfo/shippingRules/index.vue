@@ -20,7 +20,11 @@
             <el-option v-for="item in receiveRegionList" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item> -->
-
+        <el-form-item label="仓库:" prop="warehouseId">
+          <el-select v-model="searchForm.warehouseId" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="收货区域：">
           <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
             <el-option
@@ -450,13 +454,17 @@ export default {
       listWarehouse({ 'warehouseType': 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
-          this.optionsWarehouse = res.rows
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
         }
       })
     },
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
+        warehouseId: '',
         logisticsCompanyId: '',
         steelMill: '',
         receiveRegion: '',

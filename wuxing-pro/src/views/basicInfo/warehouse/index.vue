@@ -8,14 +8,24 @@
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
           </el-select>
         </el-form-item> -->
-        <el-form-item label="仓库地址：">
-          <el-input v-model="searchForm.warehouseAddress" placeholder="请输入" class="form-input"
-            @keyup.enter.native="getList" />
+        <el-form-item label="仓库名称：">
+          <el-input
+            v-model="searchForm.warehouseName"
+            placeholder="请输入"
+            class="form-input"
+            @keyup.enter.native="getList"
+          />
         </el-form-item>
         <el-form-item label="仓库类型：">
           <el-select v-model="searchForm.warehouseType" filterable clearable placeholder="请选择" class="form-input">
             <el-option label="自有库" value="1" />
             <el-option label="钢厂库" value="2" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="仓库种类：">
+          <el-select v-model="searchForm.categoryType" filterable clearable placeholder="请选择" class="form-input">
+            <el-option label="良品库" value="1" />
+            <el-option label="不良品库" value="2" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -28,11 +38,27 @@
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
       <el-button type="primary" class="form-btn" icon="el-icon-plus" mini plain @click="handleAdd">新增</el-button>
-      <el-button type="primary" class="form-btn" style="margin-right: 18px;" mini plain icon="el-icon-download"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-button
+        type="primary"
+        class="form-btn"
+        style="margin-right: 18px;"
+        mini
+        plain
+        icon="el-icon-download"
+        @click="handleExport"
+      >导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" mini plain icon="el-icon-upload">
           导入
         </el-button>
@@ -42,8 +68,12 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        max-height="600">
+      <el-table
+        :data="productData"
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
+      >
         <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="200" />
         <el-table-column prop="warehouseName" label="仓库" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="warehouseName" label="省市区" align="center" width="180" :show-overflow-tooltip="true">
@@ -51,8 +81,13 @@
             {{ scope.row.province }} {{ scope.row.city }} {{ scope.row.area }}
           </template>
         </el-table-column>
-        <el-table-column prop="warehouseAddress" label="仓库地址" align="center" width="180"
-          :show-overflow-tooltip="true" />
+        <el-table-column
+          prop="warehouseAddress"
+          label="仓库地址"
+          align="center"
+          width="180"
+          :show-overflow-tooltip="true"
+        />
         <el-table-column prop="warehouseType" label="仓库类型" align="center">
           <template slot-scope="scope">
             {{ scope.row.warehouseType === 1 ? '自有库' : '钢厂库' }}
@@ -78,9 +113,14 @@
         </el-table-column>
       </el-table>
       <div class="text-right mt-10">
-        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
-          :page-size.sync="searchForm.pageSize" :current-page.sync="searchForm.pageNum" @size-change="handleSizeChange"
-          @current-change="handleCurrentChange" />
+        <el-pagination
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          :page-size.sync="searchForm.pageSize"
+          :current-page.sync="searchForm.pageNum"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </div>
 
@@ -92,9 +132,17 @@
           <el-input v-model="formData.warehouseName" placeholder="请输入" class="form-input-all" />
         </el-form-item>
         <el-form-item label="省市区：" prop="province">
-          <el-cascader ref="cascader" v-model="formData.areaData" class="form-input-plus" :options="options" filterable
-            :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
-            @change="handleProvinceChange($event)" />
+          <el-cascader
+            ref="cascader"
+            v-model="formData.areaData"
+            class="form-input-plus"
+            :options="options"
+            filterable
+            :props="{ multiple: false, checkStrictly: true }"
+            :show-all-levels="true"
+            placeholder="请选择省市区"
+            @change="handleProvinceChange($event)"
+          />
         </el-form-item>
         <el-form-item label="仓库地址：" prop="warehouseAddress">
           <el-input v-model="formData.warehouseAddress" placeholder="请输入" class="form-input-all" />
@@ -134,8 +182,15 @@
     </el-dialog>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -308,13 +363,13 @@ export default {
     },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -323,7 +378,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -360,13 +415,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
