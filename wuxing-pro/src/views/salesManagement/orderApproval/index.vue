@@ -313,23 +313,13 @@
 
     <!-- </div> -->
 
-    <div v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId" 
-      class="form-submit"
-    >
-      <el-button
-        type="primary"
-        icon="el-icon-document-checked"
-        class="form-btn"
-        mini
-        @click="onReview('approve')"
-      >通过</el-button>
-      <el-button
-        type="danger"
-        icon="el-icon-document-delete"
-        class="form-btn"
-        mini
-        @click="onReview('reject')"
-      >拒绝</el-button>
+    <div
+      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId"
+      class="form-submit">
+      <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
+        @click="onReview('approve')">通过</el-button>
+      <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
+        @click="onReview('reject')">拒绝</el-button>
     </div>
   </div>
 </template>
@@ -422,22 +412,24 @@ export default {
       //     return;
       // }
       const approvalType = type === 'approve' ? '通过' : '拒绝'
+      const isApprove = type === 'approve';
       this.$prompt(`流程审批 - ${approvalType}`, {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         inputType: 'textarea',
-        inputPlaceholder: '请输入审批意见',
+        inputPlaceholder: isApprove ? '请输入审批意见（选填）' : '请输入审批意见（必填）',
+        inputValue: '', // 确保每次都是空值
         inputValidator: (value) => {
-          if (!value || value.trim() === '') {
-            return '审批意见不能为空'
+          // 审批拒绝时意见必填，审批通过时意见可选
+          if (!isApprove && (!value || value.trim() === '')) {
+            return '审批意见不能为空';
           }
-          return true
+          return true;
         }
       }).then(({ value }) => {
-        console.log(value, '=====value')
         // 构建审批参数
         const params = {
-          comment: value.trim(),
+          comment: value.trim() || '同意',
           instanceId: this.infoData.processInstanceId,
           taskId: this.flowRecordList[0]?.taskId || '',
           variables: {
@@ -466,7 +458,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批通过!')
-            this.$router.push({ path: '/index'})
+            this.$router.push({ path: '/index' })
           } else {
             this.$message.error(res.msg || '审批操作失败')
           }
@@ -482,7 +474,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批驳回!')
-            this.$router.push({ path: '/index'})
+            this.$router.push({ path: '/index' })
           } else {
             this.$message.error(res.msg || '驳回操作失败')
           }
@@ -697,7 +689,7 @@ export default {
         if (res.code === 200) {
           const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
           this.$message.success(message)
-          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         } else {
           this.$message.error('订单状态更新失败')
           console.error('API返回错误:', res)

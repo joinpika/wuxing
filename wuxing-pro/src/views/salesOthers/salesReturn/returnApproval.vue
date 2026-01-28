@@ -72,7 +72,8 @@
         <el-table-column label="运费结算总价" align="center" prop="deliveryFreightTotal" width="150" fixed="right" />
       </el-table>
     </div>
-    <div class="form-submit" v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId">
+    <div class="form-submit"
+      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId">
       <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
         @click="onReview('approve')">通过</el-button>
       <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -169,13 +170,16 @@ export default {
       //     return;
       // }
       const approvalType = type === 'approve' ? '通过' : '拒绝';
+      const isApprove = type === 'approve';
       this.$prompt(`流程审批 - ${approvalType}`, {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         inputType: 'textarea',
-        inputPlaceholder: '请输入审批意见',
+        inputPlaceholder: isApprove ? '请输入审批意见（选填）' : '请输入审批意见（必填）',
+        inputValue: '', // 确保每次都是空值
         inputValidator: (value) => {
-          if (!value || value.trim() === '') {
+          // 审批拒绝时意见必填，审批通过时意见可选
+          if (!isApprove && (!value || value.trim() === '')) {
             return '审批意见不能为空';
           }
           return true;
@@ -183,7 +187,7 @@ export default {
       }).then(({ value }) => {
         // 构建审批参数
         const params = {
-          comment: value.trim(),
+          comment: value.trim() || '同意',
           instanceId: this.infoData.processInstanceId,
           taskId: this.flowRecordList[0]?.taskId || '',
           variables: {
