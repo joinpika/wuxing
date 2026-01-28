@@ -502,7 +502,7 @@ export default {
     },
     handleApproval(row) {
       this.$router.push({
-        path: '/salesManagement/review',
+        path: '/salesManagement/review/index/' + row.id,
         query: {
           row: JSON.stringify(row)
         }

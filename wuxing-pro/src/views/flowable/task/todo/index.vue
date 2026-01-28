@@ -168,7 +168,7 @@ export default {
     handleProcess(row) {
       console.log(row, '========row')
       this.$router.push({
-        path: '/salesManagement/review',
+        path: '/salesManagement/review/index/' + row.taskId,
         query: {
           item: JSON.stringify(row)
         }

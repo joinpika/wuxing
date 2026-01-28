@@ -111,7 +111,7 @@ export default {
     handleClick(item) {
       console.log(item, '======item')
       this.$router.push({
-        path: '/salesManagement/review',
+        path: '/salesManagement/review/index' + item.id,
         query: {
           item: JSON.stringify(item)
         }
