@@ -24,9 +24,9 @@
           <el-table-column prop="material" label="材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
-          <el-table-column prop="steelMillName" label="钢厂" align="center" />
-          <el-table-column prop="warehouseName" label="仓库" align="center" />
-          <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center">
+          <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true"/>
+          <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true"/>
+          <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center" width="120">
             <template slot-scope="scope">
               <el-input
                 v-model="scope.row.requiredPurchasePieces"
@@ -40,7 +40,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column prop="requiredPurchaseWeight" label="需采购重量" align="center">
+          <el-table-column prop="requiredPurchaseWeight" label="需采购重量" align="center" width="120">
             <template slot-scope="scope">
               <el-input
                 v-model="scope.row.requiredPurchaseWeight"
@@ -54,7 +54,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column prop="purchaseCostUnitPrice" label="采购单价" align="center">
+          <el-table-column prop="purchaseCostUnitPrice" label="采购单价" align="center" width="120">
             <template slot-scope="scope">
               <el-input
                 v-model="scope.row.purchaseCostUnitPrice"
@@ -70,7 +70,7 @@
             </template>
           </el-table-column>
           <!-- <el-table-column prop="purchaseTotalAmount" label="采购总价" align="center" /> -->
-          <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount">
+          <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="130">
             <template slot-scope="scope">
               {{ scope.row.purchaseTotalAmount }}
             </template>
@@ -79,6 +79,7 @@
             prop="purchaseCostUnitPriceBasic"
             label="采购成本单价"
             align="center"
+            width="120"
           />
           <!-- 钢厂下拉 - 根据产品ID动态加载 -->
           <el-table-column
@@ -91,7 +92,6 @@
               <el-select
                 v-model="scope.row.steelMillIdOut"
                 placeholder="请选择钢厂"
-                class="form-input"
                 filterable
                 clearable
                 @change="handleSteelMillChange(scope.row)"
@@ -116,7 +116,6 @@
               <el-select
                 v-model="scope.row.warehouseIdOut"
                 placeholder="请选择仓库"
-                class="form-input"
                 filterable
                 clearable
                 :disabled="!scope.row.steelMillId"
@@ -141,6 +140,7 @@
             prop="pieceWeight"
             label="件重"
             align="center"
+            fixed="right"
           />
         </el-table>
 
