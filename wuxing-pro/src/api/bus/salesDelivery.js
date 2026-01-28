@@ -102,6 +102,15 @@ export function voidSalesDelivery(deliveryId, data) {
   })
 }
 
+// 变更发货仓库
+export function changeWarehouse(data, deliveryId) {
+  return request({
+    url: '/bus/salesDelivery/changeWarehouse/' + deliveryId,
+    method: 'post',
+    data: data
+  })
+}
+
 // 查询发货单模板
 export function listShippingTemplate(query) {
   return request({

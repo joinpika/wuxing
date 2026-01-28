@@ -35,6 +35,7 @@
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
       <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
+      <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">变更仓库</el-button>
     </div>
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -96,11 +97,51 @@
         <el-button type="primary" @click="confirmRecall">确认召回</el-button>
       </div>
     </el-dialog>
+
+    <!-- 变更仓库弹窗 -->
+    <el-dialog title="变更仓库" :visible.sync="changeWarehouseVisible" width="90%" append-to-body>
+      <el-table :data="changeWarehouseTableData" style="width: 100%" @selection-change="handleChangeWarehouseSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column prop="material" align="center" label="库存材质" width="100" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
+        <el-table-column prop="specification" align="center" label="规格" width="100" />
+        <el-table-column prop="length" align="center" label="米数" width="100" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
+          <template slot-scope="scope">
+            <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleBatchSteelMillChange(val)">
+              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleBatchWarehouseChange(val, scope.row)">
+              <el-option v-for="item in scope.row.warehouseOptions" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="120">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数" size="small" type="number" @input="handleChangeWarehouseQuantityChange(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="120">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleChangeWarehouseWeightChange(scope.row)" />
+          </template>
+        </el-table-column> 
+        <el-table-column prop="warehouseDeptName" align="center" label="采购方" width="200" :show-overflow-tooltip="true" />
+      </el-table>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="changeWarehouseVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmChangeWarehouse">确 定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
 import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
-import { getSalesDelivery, voidSalesDelivery } from '@/api/bus/salesDelivery.js'
+import { getSalesDelivery, voidSalesDelivery, changeWarehouse } from '@/api/bus/salesDelivery.js'
 import { queryWarehouseByProductAndSteelMill } from '@/api/bus/warehouseSnapshot.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 export default {
@@ -121,7 +162,10 @@ export default {
       infoData: {},
       recallVisible: false,
       selectedRecallRows: [],
-      steelMillOptions: []
+      steelMillOptions: [],
+      changeWarehouseVisible: false,
+      changeWarehouseTableData: [],
+      selectedChangeWarehouseRows: []
     }
   },
   created() {
@@ -130,6 +174,121 @@ export default {
     this.getDetailSub()
   },
   methods: {
+    // 变更仓库
+    handleChangeWarehouse() {
+      this.changeWarehouseVisible = true
+      this.changeWarehouseTableData = JSON.parse(JSON.stringify(this.tableData))
+      this.changeWarehouseTableData.forEach(row => {
+        row.originDeliveryQuantity = row.deliveryQuantity
+        row.originDeliveryWeight = row.deliveryWeight
+        // 假设 pickedQuantity 和 pickedWeight 是从后端获取的，如果未提供，默认为 0
+        row.pickedQuantity = row.pickedQuantity || 0
+        row.pickedWeight = row.pickedWeight || 0
+
+        if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
+          row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
+        }
+        this.$set(row, 'warehouseOptions', [])
+        if (row.productId && row.steelMillId) {
+          queryWarehouseByProductAndSteelMill(row.productId, row.steelMillId).then(res => {
+            if (res.code === 200) {
+              row.warehouseOptions = res.data || []
+            }
+          })
+        }
+      })
+      this.getSteelMills()
+    },
+    handleBatchSteelMillChange(val) {
+      const option = this.steelMillOptions.find(item => item.id === val)
+      const steelMillName = option ? option.supplierName : ''
+
+      this.changeWarehouseTableData.forEach(row => {
+        row.steelMillId = val
+        row.steelMillName = steelMillName
+        row.warehouseId = null
+        row.warehouse = ''
+        row.warehouseOptions = []
+
+        if (row.productId && val) {
+          queryWarehouseByProductAndSteelMill(row.productId, val).then(res => {
+            if (res.code === 200) {
+              row.warehouseOptions = res.data || []
+            }
+          })
+        }
+      })
+    },
+    handleBatchWarehouseChange(val, triggeringRow) {
+      const selectedOption = triggeringRow.warehouseOptions.find(item => item.warehouseId === val)
+      this.changeWarehouseTableData.forEach(row => {
+        row.warehouseId = val
+        if (selectedOption) {
+          row.warehouse = selectedOption.warehouseName
+          row.warehouseDeptId = selectedOption.deptId
+          row.warehouseDeptName = selectedOption.deptName
+        }
+      })
+    },
+    handleChangeWarehouseSelectionChange(val) {
+      this.selectedChangeWarehouseRows = val
+    },
+    handleChangeWarehouseQuantityChange(row) {
+      const maxQuantity = row.originDeliveryQuantity - row.pickedQuantity
+      if (row.deliveryQuantity > maxQuantity) {
+        this.$message.warning(`变更件数不能超过(原发货件数 - 已提货件数): ${maxQuantity}`)
+        row.deliveryQuantity = maxQuantity
+      }
+      if (row.pieceWeight) {
+        if (row.deliveryQuantity === maxQuantity) {
+          // If max quantity, calculate max weight
+          const maxWeight = row.originDeliveryWeight - row.pickedWeight
+          row.deliveryWeight = parseFloat(maxWeight.toFixed(3))
+        } else {
+          row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+        }
+      }
+    },
+    handleChangeWarehouseWeightChange(row) {
+      const maxWeight = row.originDeliveryWeight - row.pickedWeight
+      if (row.deliveryWeight > maxWeight) {
+        this.$message.warning(`变更重量不能超过(原发货重量 - 已提货重量): ${maxWeight}`)
+        row.deliveryWeight = maxWeight
+      }
+    },
+    confirmChangeWarehouse() {
+      if (this.selectedChangeWarehouseRows.length === 0) {
+        this.$message.warning('请选择要变更仓库的发货明细')
+        return
+      }
+      // 校验必填项
+      for (const row of this.selectedChangeWarehouseRows) {
+        if (!row.steelMillId) {
+          this.$message.warning(`未选择钢厂`)
+          return
+        }
+        if (!row.warehouseId) {
+          this.$message.warning(`未选择仓库`)
+          return
+        }
+        if (!row.warehouseDeptId) {
+          this.$message.warning(`对应仓库缺少部门信息，请重新选择仓库`)
+          return
+        }
+      }
+      this.$confirm('确认变更选中发货明细的仓库吗？', '提示', {
+        type: 'warning'
+      }).then(() => { 
+        const body = this.selectedChangeWarehouseRows
+        changeWarehouse(body, this.id).then(res => {
+          if (res.code === 200) {
+            this.$message.success('变更仓库成功')
+            this.changeWarehouseVisible = false
+            this.$emit('refresh')
+          }
+        })
+      })
+    },
     handleRecall() {
       this.recallVisible = true
       this.recallTableData = JSON.parse(JSON.stringify(this.tableData))

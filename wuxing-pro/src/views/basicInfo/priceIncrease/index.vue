@@ -958,6 +958,7 @@ export default {
               : null,
             isOneTicket:item.isOneTicket,
             steelMillId: item.steelMillId,
+            warehouseId: item.warehouseId,
             customerId: item.customerId
           }
           console.info(params,'params')
