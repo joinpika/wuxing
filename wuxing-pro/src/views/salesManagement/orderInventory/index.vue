@@ -1724,7 +1724,7 @@ export default {
     },
     // 返回上一级
     returnBack() {
-      this.$router.push({ path: '/salesManagement/orderList' })
+      this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
     },
     // 保存到草稿
     saveDraft() {
@@ -2047,7 +2047,7 @@ export default {
         addSalesOrder(params).then(res => {
           if (res.code === 200) {
             this.$message.success('销售订单草稿保存成功')
-            this.$router.push({ path: '/salesManagement/orderList' })
+            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
           }
         }).finally(() => {
           this.draftLoading = false
@@ -2216,7 +2216,7 @@ export default {
           .then(res => {
             if (res.code === 200) {
               this.$message.success('销售订单已下单成功')
-              this.$router.push({ path: '/salesManagement/orderList' })
+              this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
             }
           })
           .catch(() => {
