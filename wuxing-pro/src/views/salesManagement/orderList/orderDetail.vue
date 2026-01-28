@@ -346,6 +346,8 @@
               <el-button>生成产品清单</el-button>
             </download-excel>
             <el-button class="mr-10">解冻库存</el-button>
+            <el-button class="mr-10">发起借调</el-button>
+            <el-button type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
           </div>
           <el-table ref="ownTable" :data="tableData" style="width: 100%" @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="55" />
@@ -359,6 +361,11 @@
             <el-table-column prop="pieceWeight" align="center" label="件重" />
             <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
+            <el-table-column prop="excessWeight" align="center" label="超量重量">
+              <template slot-scope="scope">
+                <span style="color: red">{{ scope.row.excessWeight }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" width="150" />
             <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" width="150" />
             <el-table-column prop="settledWeight" align="center" label="结算总重量" width="150" />
@@ -888,6 +895,110 @@
         <el-button @click="visible = false">关闭</el-button>
       </span>
     </el-dialog>
+
+    <!-- 借调审核弹窗 -->
+    <el-dialog title="借调审核" :visible.sync="secondmentAuditVisible" width="80%" append-to-body>
+      <div class="secondment-audit-info">
+        <el-row :gutter="24" class="mb-20">
+          <el-col :span="6">
+            <span class="font-gray">客户：</span><span >{{ secondmentAuditData.customerName || '--' }}</span>
+          </el-col>
+           <el-col :span="6">
+            <span class="font-gray">项目：</span><span >{{ secondmentAuditData.projectName || '--' }}</span>
+          </el-col> 
+          <el-col :span="6">
+            <span class="font-gray">开单人：</span>{{ secondmentAuditData.orderCreatorName || '--' }}
+          </el-col>
+          <el-col :span="6">
+            <span class="font-gray">本方公司：</span>{{ secondmentAuditData.deptName || '--' }}
+          </el-col>
+        </el-row>
+        <div class="ship-title mb-10">
+          <div class="title-line" />
+          <div>超量订单明细</div>
+        </div>
+        <div v-if="secondmentAuditData.excessDetails.length > 0">
+          <div v-for="(item, index) in secondmentAuditData.excessDetails" :key="index" class="excess-item mb-10">
+            <el-card shadow="never">
+              <el-row :gutter="24">
+                <el-col :span="6"><span class="font-gray">库存材质：</span>{{ item.inventoryMaterial }}</el-col>
+                <el-col :span="6"><span class="font-gray">合同材质：</span>{{ item.contractMaterial }}</el-col> 
+                <el-col :span="6"><span class="font-gray">仓库：</span>{{ item.warehouse }}</el-col>
+                <el-col :span="6"><span class="font-gray">钢厂：</span>{{ item.steelMill }}</el-col>
+              </el-row> 
+              <el-row :gutter="24">
+                <el-col :span="12"><span class="font-gray" style="color: red">超量重量：{{ item.excessWeight }}</span></el-col>
+              </el-row>
+              <div class="ship-title mt-10">
+                  <div class="title-line" />
+                  <div>可借调明细：</div>
+                </div>
+                <el-row :gutter="24" class="mt-10">
+                    <el-col :span="12">
+                      <span class="font-gray">切换材质：</span>
+                      <el-select v-model="item.queryMaterial" placeholder="请选择材质" size="mini" filterable @change="queryBorrowable(item)" style="width: 150px;">
+                        <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+                         :value="dict.value" />
+                      </el-select>
+                    </el-col>
+                    <el-col :span="12">
+                      <span class="font-gray">切换仓库：</span>
+                      <el-select v-model="item.queryWarehouseId" placeholder="请选择仓库" size="mini" filterable @change="queryBorrowable(item)" style="width: 150px;">
+                        <el-option v-for="option in warehouseOptions" :key="option.id" :label="option.warehouseName" :value="option.id" />
+                      </el-select>
+                    </el-col>
+              </el-row>
+              <div class="mt-10" v-if="item.borrowableList && item.borrowableList.length > 0">
+                <el-table :data="item.borrowableList" border style="margin-top: 10px;" @selection-change="(val) => handleSelectionChange(item, val)">
+                  <el-table-column type="selection" width="55" />
+                  <el-table-column prop="customerName" label="客户" width="100" show-overflow-tooltip/>
+                  <el-table-column prop="projectName" label="项目" width="200" show-overflow-tooltip/>
+                  <el-table-column prop="material" label="材质" width="80" />
+                  <el-table-column prop="specification" label="规格" width="80" />
+                  <el-table-column prop="length" label="米数" width="80" />
+                  <el-table-column label="借调件数" width="120">
+                    <template slot-scope="scope">
+                      <el-input 
+                        v-model="scope.row.borrowQuantity" 
+                        placeholder="借调件数" 
+                        size="mini" 
+                        type="number"
+                        @input="handleBorrowQuantityChange(scope.row)"
+                      />
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="借调重量" width="120">
+                    <template slot-scope="scope">
+                      <el-input 
+                        v-model="scope.row.borrowWeight" 
+                        placeholder="借调重量" 
+                        size="mini" 
+                        type="number"
+                        @input="handleBorrowWeightChange(scope.row)"
+                        @focus="handleBorrowWeight(scope.row)"
+                      />
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="availableWeight" label="可借调量" width="90" />
+                  <el-table-column prop="orderCreatorName" label="开单人" width="80" />
+                  <el-table-column prop="orderDate" label="下单日期" width="165" show-overflow-tooltip />
+                </el-table>
+              </div>
+              <div v-else class="mt-10 font-gray text-center">
+                暂无可借调明细
+              </div>
+            </el-card>
+          </div>
+        </div>
+        <div v-else class="text-center font-gray" style="padding: 20px;">
+          暂无超量明细
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="secondmentAuditVisible = false">关 闭</el-button>
+        <el-button type="primary" @click="handleSecondmentConfirm">确 认</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -906,13 +1017,14 @@ import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory } from '@/api/bus/index.js'
-import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
-import { listSalesOrder, updateSalesOrder, updateSalesOrderProject } from '@/api/bus/salesOrder.js'
+import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+import { listWarehouse } from '@/api/bus/warehouse.js'
 import JsonExcel from 'vue-json-excel'
 
 export default {
@@ -920,6 +1032,7 @@ export default {
     SingleUpload,
     'download-excel': JsonExcel
   },
+  dicts: ['bus_product_material'],
   data() {
     return {
       excelFields: {
@@ -998,6 +1111,12 @@ export default {
       circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
       activeName: 'first',
       tableData: [],
+      secondmentAuditData: {
+        customerName: '',
+        createBy: '',
+        projectName: '',
+        excessDetails: []
+      },
       tableContractData: [],
       // 历史合同
       restContracts: [],
@@ -1014,7 +1133,10 @@ export default {
       templateList: [],
       specialList: [],
       updataDetails: [],
-      deleteDetails: []
+      deleteDetails: [],
+      secondmentAuditVisible: false,
+      warehouseOptions: [],
+      materialOptions: []
     }
   },
   watch: {
@@ -1039,6 +1161,138 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    // 借调审核
+    async handleSecondmentAudit() {
+      // 获取当前订单的客户、开单人、项目信息
+      this.secondmentAuditData.customerName = this.detailData.customerName
+      this.secondmentAuditData.orderCreatorId = this.detailData.orderCreatorId
+      this.secondmentAuditData.orderCreatorName = this.detailData.orderCreatorName
+      this.secondmentAuditData.projectName = this.detailData.projectName
+      this.secondmentAuditData.deptName = this.detailData.deptName
+      
+      // 筛选出超量的订单明细 (excessWeight > 0)
+      this.secondmentAuditData.excessDetails = this.tableData.filter(item => item.excessWeight && parseFloat(item.excessWeight) > 0)
+      
+      // 获取仓库列表
+      if (this.warehouseOptions.length === 0) {
+        try {
+          const res = await listWarehouse({warehouseType: 1,categoryType: 1})
+          if (res.code === 200) {
+            this.warehouseOptions = res.rows || []
+          }
+        } catch (error) {
+          console.error('获取仓库列表失败:', error)
+        }
+      }
+
+      // 查询可借调明细
+      if (this.secondmentAuditData.excessDetails.length > 0) {
+        for (const item of this.secondmentAuditData.excessDetails) {
+          this.$set(item, 'borrowableList', [])
+          // 初始化筛选条件
+          this.$set(item, 'queryMaterial', item.inventoryMaterial || item.contractMaterial)
+          this.$set(item, 'queryWarehouseId', item.warehouseId)
+
+          this.queryBorrowable(item)
+        }
+      }
+
+      this.secondmentAuditVisible = true
+    },
+    // 借调确认
+    handleSecondmentConfirm() {
+      const borrowList = []
+      // 遍历所有超量明细
+      for (const excessItem of this.secondmentAuditData.excessDetails) {
+        const selectedItems = excessItem.selectedBorrowItems || []
+        if (selectedItems.length > 0) {
+          // 遍历选中的可借调明细
+          let borrowTotalWeight= 0
+          for (const borrowItem of selectedItems) {
+            if (borrowItem.borrowWeight && parseFloat(borrowItem.borrowWeight) > 0) {
+              const weight = parseFloat(borrowItem.borrowWeight)
+              borrowTotalWeight = borrowTotalWeight + weight
+              // 计算件数：如果有件重，则计算件数，否则为0
+              const pieceWeight = borrowItem.pieceWeight || excessItem.pieceWeight
+              let quantity = 0
+              if (pieceWeight && parseFloat(pieceWeight) > 0) {
+                 quantity = Math.round(weight / parseFloat(pieceWeight))
+              } 
+              borrowList.push({
+                sourceItemId: excessItem.id, // 原订单明细ID
+                targetItemId: borrowItem.orderItemId, // 被借调订单明细ID
+                productId: borrowItem.productId,
+                material: borrowItem.material,
+                warehouseId: borrowItem.warehouseId,
+                steelMillId: borrowItem.steelMillId, // 需要确保 borrowItem 中有此字段
+                warehouseDeptId: borrowItem.warehouseDeptId, // 需要确保 borrowItem 中有此字段，或者从 warehouseDeptName 推导？通常后端返回
+                quantity: quantity,
+                weight: weight
+              })
+            }
+          }
+          if(borrowTotalWeight > excessItem.excessWeight){
+            this.$message.error(`借调重量不能超过超量重量: ${excessItem.excessWeight}`)
+            return
+          }
+        }
+      }
+
+      if (borrowList.length === 0) {
+        this.$message.warning('请选择借调明细并填写借调重量')
+        return
+      }
+
+      this.$confirm('确认提交借调申请吗？', '提示', {
+        type: 'warning'
+      }).then(() => {
+        borrowSalesOrder(this.id, borrowList).then(res => {
+          if (res.code === 200) {
+            this.$message.success('借调成功')
+            this.secondmentAuditVisible = false
+            this.getOrderDetail(this.id) // 刷新详情
+          }
+        })
+      })
+    },
+    // 处理表格选择变化
+    handleSelectionChange(item, val) {
+      this.$set(item, 'selectedBorrowItems', val)
+    },
+    // 查询借调明细
+    async queryBorrowable(item) {
+      if (item.productId && item.queryWarehouseId) {
+        try {
+          const params = {
+            warehouseId: item.queryWarehouseId,
+            productId: item.productId,
+            material: item.queryMaterial,
+            specification: item.specification,
+            length: item.length
+          }
+          const res = await queryBorrowableSalesOrderItem(params)
+          if (res.code === 200) {
+            this.$set(item, 'borrowableList', res.data || [])
+            this.$set(item, 'selectedBorrowItems', [])
+          }
+        } catch (error) {
+          console.error('查询可借调明细失败:', error)
+        }
+      }
+    },
+    handleBorrowQuantityChange(row) { 
+      const borrowWeight = Number(row.borrowQuantity) * Number(row.pieceWeight) || 0
+      row.borrowWeight = borrowWeight
+      this.handleBorrowWeightChange(row)
+    },
+    handleBorrowWeightChange(row) {  
+      const availableWeight = parseFloat(row.availableWeight) || 0
+      if (row.borrowWeight > availableWeight) {
+        this.$message.warning(`借调重量不能超过可借调量: ${availableWeight}`)
+        row.borrowWeight = availableWeight
+        row.borrowQuantity=1
+      }
+    }, 
     // 添加重置数据方法
     resetData() {
       this.headerInfo = {}

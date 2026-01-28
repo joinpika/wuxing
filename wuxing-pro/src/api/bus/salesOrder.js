@@ -69,3 +69,12 @@ export function countStatus(query) {
     params: query
   })
 }
+
+// 借调确认
+export function borrowSalesOrder(id, data) {
+  return request({
+    url: '/bus/salesOrder/borrow/' + id,
+    method: 'post',
+    data: data
+  })
+}

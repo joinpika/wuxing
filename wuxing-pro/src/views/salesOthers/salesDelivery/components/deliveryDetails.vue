@@ -233,6 +233,27 @@ export default {
     handleChangeWarehouseSelectionChange(val) {
       this.selectedChangeWarehouseRows = val
     },
+    handleRecallQuantityChange(row) {
+      const maxQuantity = row.originDeliveryQuantity
+      if (row.deliveryQuantity > maxQuantity) {
+        this.$message.warning(`召回件数不能超过原发货件数: ${maxQuantity}`)
+        row.deliveryQuantity = maxQuantity
+      }
+      if (row.pieceWeight) {
+        if (row.deliveryQuantity === maxQuantity) {
+          row.deliveryWeight = row.originDeliveryWeight
+        } else {
+          row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+        }
+      }
+    },
+    handleRecallWeightChange(row) {
+      const maxWeight = row.originDeliveryWeight
+      if (row.deliveryWeight > maxWeight) {
+        this.$message.warning(`召回重量不能超过原发货重量: ${maxWeight}`)
+        row.deliveryWeight = maxWeight
+      }
+    },
     handleChangeWarehouseQuantityChange(row) {
       const maxQuantity = row.originDeliveryQuantity - row.pickedQuantity
       if (row.deliveryQuantity > maxQuantity) {
