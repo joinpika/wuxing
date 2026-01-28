@@ -1,6 +1,16 @@
 <!-- api 销售订单 -->
 <template>
   <div>
+    <div class="first-text">
+      <el-button
+        type="primary"
+        class="form-btn"
+        icon="el-icon-download"
+        mini
+        plain
+        @click="handleExport"
+      >导出</el-button>
+    </div>
     <el-table :data="orderTableData" style="width: 100%">
       <el-table-column prop="orderSerialNo" label="销售单号" align="center" width="200" :show-overflow-tooltip="true" />
       <el-table-column prop="deptName" label="本方单位" align="center" width="180" />
@@ -70,6 +80,12 @@ export default {
     this.getOrderTableData()
   },
   methods: {
+    // 标记功能
+    handleExport() {
+      this.download('bus/salesOrder/export', {
+        ...this.searchForm
+      }, `订单信息_${new Date().getTime()}.xlsx`)
+    },
     getOrderTableData() {
       // listSalesOrder({ customerId: this.id }).then(res => {
       listSalesOrder(this.searchForm).then(res => {
@@ -90,4 +106,8 @@ export default {
   }
 }
 </script>
-<style scoped></style>
+<style scoped>
+.first-text{
+  margin: 5px 0;
+}
+</style>
