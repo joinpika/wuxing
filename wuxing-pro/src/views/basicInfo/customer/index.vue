@@ -5,8 +5,24 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWidth">
         <el-form-item label="客户名称：">
-          <el-input v-model="searchForm.customerName" placeholder="请输入" class="form-input"
-            @keyup.enter.native="getList" />
+          <el-input
+            v-model="searchForm.customerName"
+            placeholder="请输入"
+            class="form-input"
+            @keyup.enter.native="getList"
+          />
+        </el-form-item>
+        <el-form-item label="本方公司" prop="deptId">
+          <el-select
+            v-model="searchForm.deptId"
+            placeholder="请选择本方公司"
+            filterable
+            clearable
+            size="small"
+            class="form-input"
+          >
+            <el-option v-for="item in deptOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="应收款金额：">
           <el-select v-model="searchForm.receiveAmount" filterable clearable placeholder="请选择" class="form-input">
@@ -20,20 +36,42 @@
       </el-form>
     </div>
 
-    <el-card shadow="hover" style="width:200px;text-align: center;">
+    <!-- <el-card shadow="hover" style="width:200px;text-align: center;">
       <div style="font-weight: bold;font-size: 18px;margin-bottom: 10px;"> {{ receivableNum }} </div>
       <div style="font-size: 14px;">应收款</div>
-    </el-card>
+    </el-card> -->
 
     <!-- 操作按钮区域 -->
     <div class="form-function" style="display: flex;">
-      <el-button type="primary" icon="el-icon-plus" plain mini class="form-btn"
-        @click="handleAdd('add', '')">新增</el-button>
-      <el-button type="primary" icon="el-icon-download" plain mini style="margin-right: 18px;" class="form-btn"
-        @click="handleExport">导出</el-button>
-      <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
-        :show-file-list="false" :http-request="upLoadExcel" class="inline-block" :file-list="fileList"
-        :headers="headersObj" accept=".xlsx,.xls">
+      <el-button
+        type="primary"
+        icon="el-icon-plus"
+        plain
+        mini
+        class="form-btn"
+        @click="handleAdd('add', '')"
+      >新增</el-button>
+      <el-button
+        type="primary"
+        icon="el-icon-download"
+        plain
+        mini
+        style="margin-right: 18px;"
+        class="form-btn"
+        @click="handleExport"
+      >导出</el-button>
+      <el-upload
+        v-loading="uploadLoading"
+        action="none"
+        :before-upload="beforeUpload"
+        :auto-upload="true"
+        :show-file-list="false"
+        :http-request="upLoadExcel"
+        class="inline-block"
+        :file-list="fileList"
+        :headers="headersObj"
+        accept=".xlsx,.xls"
+      >
         <el-button type="primary" class="form-btn" plain mini icon="el-icon-upload">
           导入
         </el-button>
@@ -43,8 +81,14 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        max-height="600">
+      <el-table
+        :data="tableData"
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
+        show-summary
+        :summary-method="getOwnSummaries"
+      >
         <el-table-column prop="customerName" label="客户名称" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
@@ -94,8 +138,14 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         /> -->
-        <pagination v-show="total > 0" :total="total" :page.sync="searchForm.pageNum" :limit.sync="searchForm.pageSize"
-          :page-sizes="[10, 20, 30, 50, 100]" @pagination="getList" />
+        <pagination
+          v-show="total > 0"
+          :total="total"
+          :page.sync="searchForm.pageNum"
+          :limit.sync="searchForm.pageSize"
+          :page-sizes="[10, 20, 30, 50, 100]"
+          @pagination="getList"
+        />
       </div>
     </div>
 
@@ -103,8 +153,15 @@
     <add-info ref="addInfoRef" />
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :name="'import_result_' + new Date().getTime() + '.xlsx'" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'import_result_' + new Date().getTime() + '.xlsx'"
+      worksheet="导入结果"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -112,6 +169,7 @@
 import { listCustomer, getCustomerReceivable, importCustomer } from '@/api/bus/customer.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 
 import AddInfo from './components/addInfo.vue'
 export default {
@@ -121,10 +179,13 @@ export default {
   },
   data() {
     return {
+      // 本方公司选项
+      deptOptions: [],
       labelWidth: '120px',
       searchForm: {
         customerName: '',
         receiveAmount: null,
+        deptId: null,
         pageNum: 1,
         pageSize: 100
       },
@@ -165,23 +226,88 @@ export default {
         { value: 2, label: '按月（利率）' },
         { value: 3, label: '按日（利率）' },
         { value: 4, label: '按日（单价）' }
-      ], 
+      ]
     }
   },
   created() {
     this.getList()
+    this.getDeptOptions()
     this.getPay()
   },
   methods: {
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'deptName' ||
+            column.property === 'accountPeriod' ||
+            column.property === 'financingLimit' ||
+            column.property === 'interestRuleType' ||
+            column.property === 'interestRate' ||
+            column.property === 'accountAge') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'shouldReceiveAmount' ||
+            column.property === 'overdueReceiveAmount' ||
+            column.property === 'totalLatFee' ||
+            column.property === 'settledLatFee' ||
+            column.property === 'unsettledLatFee') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    /** 获取本方公司选项 */
+    getDeptOptions() {
+      listOurCompanyAll()
+        .then((response) => {
+          this.deptOptions = response.data.map((item) => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
+        })
+        .catch((error) => {
+          console.error('获取本方公司列表失败:', error)
+          // 备用模拟数据
+          this.deptOptions = [
+            { value: 1, label: '本公司' },
+            { value: 2, label: '分公司A' },
+            { value: 3, label: '分公司B' }
+          ]
+        })
+    },
     beforeUpload(file) {
       const that = this
-      this.$nextTick(function () {
+      this.$nextTick(function() {
         that.uploadLoading = true
       })
 
       if (file.size >= 10971520) {
         this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -190,7 +316,7 @@ export default {
 
       if (!typeList.includes(file.name.split('.').pop())) {
         this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function () {
+        this.$nextTick(function() {
           that.uploadLoading = false
         })
         return false
@@ -230,13 +356,13 @@ export default {
                 this.$message.success('导入数据成功！')
               }
 
-              that.$nextTick(function () {
+              that.$nextTick(function() {
                 that.uploadLoading = false
               })
             }
           })
           .catch((error) => {
-            that.$nextTick(function () {
+            that.$nextTick(function() {
               that.uploadLoading = false
             })
             if (error.message === '请求超时') {
@@ -271,6 +397,7 @@ export default {
       this.searchForm = {
         customerName: '',
         receiveAmount: null,
+        deptId: null,
         pageNum: 1,
         pageSize: 100
       }
@@ -321,14 +448,14 @@ export default {
       })
     },
     // 根据 interestRate 值获取对应的标签
-    getInterestRateLabel(value,type) { 
-      return type==4 ? value+' 元/吨/天' : value+' %'
+    getInterestRateLabel(value, type) {
+      return type == 4 ? value + ' 元/吨/天' : value + ' %'
     },
     getInterestType(value) {
       const option = this.optionsInterest.find(item => item.value === Number(value))
       return option ? option.label : ''
     }
-    
+
   }
 }
 </script>
