@@ -66,7 +66,7 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" max-height="600">
         <el-table-column prop="deliveryDate" align="center" label="发货日期" width="180" />
-        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200" />
+        <el-table-column prop="warehouseName" align="center" label="仓库名称" width="130" :show-overflow-tooltip="true" />
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
         <el-table-column prop="totalWeight" align="center" label="发货重量/T" width="100" />
         <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true" />
@@ -76,6 +76,7 @@
         <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
         <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
         <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200" />
         <el-table-column prop="departmentName" align="center" label="业务部门" width="100" />
         <el-table-column prop="orderCreatorName" align="center" label="业务员" width="100" />
         <el-table-column prop="createByName" align="center" label="操作人" width="100" />

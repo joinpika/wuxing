@@ -271,7 +271,6 @@ export const constantRoutes = [
       }
     ]
   },
-  // 采购入库
   {
     path: '/warehousing/addWarehousing',
     component: Layout,
@@ -284,7 +283,7 @@ export const constantRoutes = [
         meta: { title: '新增采购入库', activeMenu: '/warehousing/addWarehousing' }
       }
     ]
-  }
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

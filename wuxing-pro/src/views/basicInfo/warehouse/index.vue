@@ -135,7 +135,7 @@
           <el-cascader
             ref="cascader"
             v-model="formData.areaData"
-            class="form-input-plus"
+            class="form-input-all"
             :options="options"
             filterable
             :props="{ multiple: false, checkStrictly: true }"
@@ -452,9 +452,9 @@ export default {
       this.dialogTitle = '编辑仓库'
       this.formData = { ...row }
       if (row.province && row.city && row.area) {
-        this.areaData = this.getAreaCode(row.province, row.city, row.area)
+        this.$set(this.formData, 'areaData', this.getAreaCode(row.province, row.city, row.area))
       } else {
-        this.areaData = []
+        this.$set(this.formData, 'areaData', [])
       }
       this.currentProduct = row
       this.dialogVisible = true

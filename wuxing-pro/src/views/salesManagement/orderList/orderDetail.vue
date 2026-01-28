@@ -786,7 +786,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogFirstVisible = false">返回</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">提交审核</el-button>
+        <el-button type="primary" @click="handleConfirmOrder">提交</el-button>
       </div>
     </el-dialog>
 
