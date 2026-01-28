@@ -295,7 +295,8 @@ export default {
       selectingList: [],
       salesOrderOptions: [],
       total: 0,
-      logisticsOptions: []
+      logisticsOptions: [],
+      rowData: JSON.parse(this.$route.query.selectList)[0]
     }
   },
   created() {
@@ -306,6 +307,7 @@ export default {
     this.getMill()
     this.getWarehouse()
     this.getLogistics()
+    console.log(this.rowData,'=======opopopo')
   },
   methods: {
     getWarehouseType(row, value) {

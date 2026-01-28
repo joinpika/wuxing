@@ -274,9 +274,11 @@ export default {
     },
     // 发起退货逻辑
     handleReturn() {
-      this.$message({
-        message: '功能开发中',
-        type: 'warning'
+      this.$router.push({
+        path: '/salesOthers/initiateReturn',
+        query:{
+          selectList: JSON.stringify(this.selectList)
+        }
       })
     },
     // 查看详情逻辑
