@@ -67,7 +67,7 @@ function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
       } else if (route.component === 'InnerLink') {
         route.component = InnerLink
       } else {
-        route.component = loadView(route.component, route.name)
+        route.component = loadView(route.component)
       }
     }
     if (route.children != null && route.children && route.children.length) {
@@ -110,21 +110,12 @@ export function filterDynamicRoutes(routes) {
   return res
 }
 
-export const loadView = (view, name) => {
+export const loadView = (view) => {
   if (process.env.NODE_ENV === 'development') {
-    return (resolve) => require([`@/views/${view}`], (res) => {
-      if (name) {
-        res.default.name = name
-      }
-      resolve(res)
-    })
+    return (resolve) => require([`@/views/${view}`], resolve)
   } else {
-    return () => import(`@/views/${view}`).then(res => {
-      if (name) {
-        return { ...res.default, name: name }
-      }
-      return res.default
-    })
+    // 使用 import 实现生产环境的路由懒加载
+    return () => import(`@/views/${view}`)
   }
 }
 
