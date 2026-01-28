@@ -2,7 +2,7 @@
     <div class="container-review">
         <el-card class="box-card">
             <div slot="header" class="clearfix">
-                <span>审核记录</span>
+                <span>审核记录 {{ flowRecordList.length > 0  }} -- {{ flowRecordList[0].assigneeId === userId }} -- {{ Object.keys(itemData).length !== 0 || (flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId) }}</span>
                 <div v-if="isFinish">
                     <div style="float: right;"
                         v-if="Object.keys(itemData).length !== 0 || (flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId)">
@@ -124,7 +124,7 @@ export default {
         // 查询当前数据是否审核完结
         onFinishTask(taskId) {
             processVariables(taskId).then(res => {
-                console.log(res, '=====res8888')
+                console.log(res, '=====res8888',res.data.PROCESSRESULT,'======lll=',!res.data.PROCESSRESULT)
                 if (res.code === 200) {
                     if (!res.data.PROCESSRESULT) {
                         this.isFinish = true;    // 数据审核完结
