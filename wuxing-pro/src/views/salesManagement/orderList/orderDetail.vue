@@ -707,7 +707,7 @@
       <el-button :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="sendGo">发货</el-button>
       <!-- 先确认值是否正确 -->
       <el-button :disabled="Number(detailData.totalSettledWeight || 0) >= Number(detailData.totalOrderWeight || 0)" type="primary" @click="settleGo">结算</el-button>
-      <el-button type="primary" :disabled="Number(detailData.unInvoiceAmount) <= 0" @click="openGo">开票</el-button>
+      <el-button type="primary" :disabled="Number(detailData.totalInvoicedWeight || 0) >= Number(detailData.totalOrderWeight || 0)" @click="openGo">开票</el-button>
       <el-button v-if="type = 'second'" @click="orderEdit">订单编辑</el-button>
       <el-button @click="projectEdit">项目编辑</el-button>
     </div>

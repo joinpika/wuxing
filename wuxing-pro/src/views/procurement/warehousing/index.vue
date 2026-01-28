@@ -248,12 +248,25 @@ export default {
       }
     }
   },
+  watch: {
+    '$route.query'(newQuery) {
+      if (newQuery.needRefresh === '1') {
+        this.getList()
+        // 清除标记
+        this.$router.replace({
+          path: this.$route.path,
+          query: {}
+        })
+      }
+    }
+  },
   activated() {
     this.getTodoList()
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()
   },
+
   created() {
     this.getList()
     this.getDeptOptions()

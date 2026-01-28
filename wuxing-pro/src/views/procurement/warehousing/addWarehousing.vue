@@ -277,13 +277,12 @@
 <script>
 import { listUnboundContract } from '@/api/bus/busPurchaseContract.js'
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
-import { listContractTemplate } from '@/api/bus/customerLateFee.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { addInbound } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
-import { listProduct, listSupplierList, listLengthList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductSpecificationList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
+import { listProduct, listSupplierList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 
 export default {
@@ -386,7 +385,10 @@ export default {
       // 本方公司选项
       deptOptions: [],
       // 供应商选项
-      supplierOptions: []
+      supplierOptions: [],
+      // 缓存变量
+      cachedFormData: null,
+      cachedProductList: null
     }
   },
   computed: {
@@ -419,6 +421,24 @@ export default {
     // this.getInfo()
     this.getWarehouse()
     // this.getContractTemplate()
+  },
+  activated() {
+    // 页面被激活时的操作，恢复之前保存的数据
+    if (this.cachedFormData) {
+      this.form = { ...this.cachedFormData }
+    }
+    if (this.cachedProductList) {
+      this.productList = [...this.cachedProductList]
+    }
+    // 重新获取选项数据
+    this.getDeptOptions()
+    this.getSupplierOptions()
+    this.getWarehouse()
+  },
+  deactivated() {
+    // 页面被停用时的操作，保存当前数据
+    this.cachedFormData = { ...this.form }
+    this.cachedProductList = [...this.productList]
   },
   methods: {
     /** 获取供应商选项 */
@@ -1158,7 +1178,8 @@ export default {
                   // 成功后关闭抽屉并刷新父组件列表
                   // this.$emit('success')
                   this.$router.push({
-                    path: '/procurement/warehousing/warehousing'
+                    path: '/procurement/warehousing/warehousing',
+                    query: { needRefresh: '1' }
                   })
                 }
               }).catch((error) => {
@@ -1174,8 +1195,18 @@ export default {
     cancel() {
       // 直接关闭抽屉
       // this.$emit('close')
-      this.$router.push({
-        path: '/procurement/warehousing/warehousing'
+      // 询问用户是否确定离开，因为当前填写的数据可能会丢失
+      this.$confirm('确定要离开当前页面吗？您填写的数据将不会被保存。', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.$router.push({
+          path: '/procurement/warehousing/warehousing'
+        })
+      }).catch(() => {
+        // 用户取消了操作
+        console.log('用户取消了离开操作')
       })
     },
     // 处理合同选择变化

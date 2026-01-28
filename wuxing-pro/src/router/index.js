@@ -281,7 +281,7 @@ export const constantRoutes = [
         path: 'index/:id(\\d+)',
         component: () => import('@/views/procurement/warehousing/addWarehousing'),
         name: 'addWarehousing',
-        meta: { title: '库存详情', activeMenu: '/warehousing/addWarehousing' }
+        meta: { title: '新增采购入库', activeMenu: '/warehousing/addWarehousing' }
       }
     ]
   }
