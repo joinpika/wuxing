@@ -34,6 +34,7 @@
     </el-row>
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
+      <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
     </div>
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -55,11 +56,53 @@
       </el-table>
     </div>
 
+
+    <!-- 召回弹窗 -->
+    <el-dialog title="发货召回" :visible.sync="recallVisible" width="90%" append-to-body>
+      <el-table :data="recallTableData" @selection-change="handleRecallSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column prop="material" align="center" label="库存材质" width="100" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
+        <el-table-column prop="specification" align="center" label="规格" width="100" />
+        <el-table-column prop="length" align="center" label="米数" width="100" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
+          <template slot-scope="scope">
+            <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
+              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
+              <el-option v-for="item in scope.row.warehouseOptions" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryQuantity" align="center" label="召回件数" width="120">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数" size="small" type="number" @input="handleRecallQuantityChange(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T" width="120">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="warehouseDeptName" align="center" label="采购方" width="200" :show-overflow-tooltip="true" />
+      </el-table>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="recallVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmRecall">确认召回</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
 import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
-import { getSalesDelivery } from '@/api/bus/salesDelivery.js'
+import { getSalesDelivery, voidSalesDelivery } from '@/api/bus/salesDelivery.js'
+import { queryWarehouseByProductAndSteelMill } from '@/api/bus/warehouseSnapshot.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
 export default {
   props: {
     id: {
@@ -74,7 +117,11 @@ export default {
   data() {
     return {
       tableData: [],
-      infoData: {}
+      recallTableData: [],
+      infoData: {},
+      recallVisible: false,
+      selectedRecallRows: [],
+      steelMillOptions: []
     }
   },
   created() {
@@ -83,6 +130,73 @@ export default {
     this.getDetailSub()
   },
   methods: {
+    handleRecall() {
+      this.recallVisible = true
+      this.recallTableData = JSON.parse(JSON.stringify(this.tableData))
+      this.recallTableData.forEach(row => {
+        row.originDeliveryQuantity = row.deliveryQuantity
+        row.originDeliveryWeight = row.deliveryWeight
+        if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
+          row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
+        }
+        this.$set(row, 'warehouseOptions', [])
+        if (row.productId && row.steelMillId) {
+          queryWarehouseByProductAndSteelMill(row.productId, row.steelMillId).then(res => {
+            if (res.code === 200) {
+              row.warehouseOptions = res.data || []
+            }
+          })
+        }
+      })
+      this.getSteelMills()
+    },
+    handleRecallSelectionChange(val) {
+      this.selectedRecallRows = val
+    },
+    confirmRecall() {
+      if (this.selectedRecallRows.length === 0) {
+        this.$message.warning('请选择要召回的发货明细')
+        return
+      }
+      // 校验必填项
+      for (const row of this.selectedRecallRows) {
+        if (!row.steelMillId) {
+          this.$message.warning(`未选择钢厂`)
+          return
+        }
+        if (!row.warehouseId) {
+          this.$message.warning(`未选择仓库`)
+          return
+        }
+        if (!row.warehouseDeptId) {
+          this.$message.warning(`对应仓库缺少部门信息，请重新选择仓库`)
+          return
+        }
+      }
+      this.$confirm('确认召回选中的发货明细吗？', '提示', {
+        type: 'warning'
+      }).then(() => {
+        const recallDtos = this.selectedRecallRows.map(row => ({
+          deliveryDetailId: row.id,
+          warehouseId: row.warehouseId,
+          warehouseDeptId: row.warehouseDeptId,
+          steelMillId: row.steelMillId,
+          productId: row.productId,
+          quantity: row.deliveryQuantity,
+          weight: row.deliveryWeight,
+          steelMillName: row.steelMillName,
+          warehouse: row.warehouse
+        }))
+        voidSalesDelivery(this.id, recallDtos).then(res => {
+          if (res.code === 200) {
+            this.$message.success('召回成功')
+            this.recallVisible = false
+            this.getDetailSub()
+            this.$emit('refresh')
+          }
+        })
+      })
+    },
     getDetaiMain() {
       getSalesDelivery(this.id).then(res => {
         console.log(res, '========销售发货主详细')
@@ -100,6 +214,56 @@ export default {
       })
     },
     handleExport() {
+    },
+    getSteelMills() {
+      listSteelMill().then(res => {
+        if (res.code === 200) {
+          this.steelMillOptions = res.rows || []
+        }
+      })
+    },
+    handleSteelMillChange(val, row) {
+      const option = this.steelMillOptions.find(item => item.id === val)
+      if (option) {
+        row.steelMillName = option.supplierName
+      }
+      row.warehouseId = null
+      row.warehouse = ''
+      row.warehouseOptions = []
+      if (row.productId && val) {
+        queryWarehouseByProductAndSteelMill(row.productId, val).then(res => {
+          if (res.code === 200) {
+            row.warehouseOptions = res.data || []
+          }
+        })
+      }
+    },
+    handleWarehouseChange(val, row) {
+      const option = row.warehouseOptions.find(item => item.warehouseId === val)
+      if (option) {
+        row.warehouse = option.warehouseName
+        row.warehouseDeptId = option.deptId
+        row.warehouseDeptName = option.deptName
+      }
+    },
+    handleRecallQuantityChange(row) {
+      if (row.deliveryQuantity > row.originDeliveryQuantity) {
+        this.$message.warning(`召回件数不能超过原发货件数 ${row.originDeliveryQuantity}`)
+        row.deliveryQuantity = row.originDeliveryQuantity
+      }
+      if (row.pieceWeight) {
+        if (row.deliveryQuantity === row.originDeliveryQuantity) {
+          row.deliveryWeight = row.originDeliveryWeight
+        } else {
+          row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+        }
+      }
+    },
+    handleRecallWeightChange(row) {
+      if (row.deliveryWeight > row.originDeliveryWeight) {
+        this.$message.warning(`召回重量不能超过原发货重量 ${row.originDeliveryWeight}`)
+        row.deliveryWeight = row.originDeliveryWeight
+      }
     }
   }
 }

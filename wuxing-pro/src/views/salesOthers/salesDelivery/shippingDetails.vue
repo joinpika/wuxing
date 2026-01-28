@@ -90,9 +90,9 @@
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
-        <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
-        <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
-        <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="150">
+        <el-table-column label="钢厂" align="center" prop="steelMill"  :show-overflow-tooltip="true" />
+        <el-table-column label="仓库" align="center" prop="warehouse"  :show-overflow-tooltip="true" />
+        <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="110">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
               @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
@@ -106,9 +106,15 @@
               @blur="fillZero(scope.row, 'deliveryWeight')" />
           </template>
         </el-table-column>
-        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
-        <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="150" />
+        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="120" />
+        <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
+          <template slot-scope="scope">
+            <span style="color: red">{{ scope.row.excessWeight }}</span>
+          </template>
+        </el-table-column>
+         <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" />
+        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="120" />
+       
         <el-table-column label="订单件数" align="center" prop="quantity" />
         <el-table-column label="订单重量" align="center" prop="weight" width="150" />
         <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
@@ -166,16 +172,21 @@
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
-        <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
-        <el-table-column label="仓库" align="center" prop="warehouse" width="180" :show-overflow-tooltip="true" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="150" />
-        <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" width="150" />
-        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" width="150" />
-        <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="150" />
-        <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="150" />
-        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="150" />
+        <el-table-column label="钢厂" align="center" prop="steelMill" width="120" :show-overflow-tooltip="true" />
+        <el-table-column label="仓库" align="center" prop="warehouse" width="120" :show-overflow-tooltip="true" />
+        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="130" />
+        <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="130">
+          <template slot-scope="scope">
+            <span style="color: red">{{ scope.row.excessWeight }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" width="130" />
+        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" width="130" />
+        <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
+        <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="130" />
+        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="130" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
-        <el-table-column label="订单总重量/T" align="center" prop="weight" width="150" fixed="right" />
+        <el-table-column label="订单总重量/T" align="center" prop="weight" width="130" fixed="right" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
@@ -784,8 +795,14 @@ export default {
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal
         // 确保 deliveryQuantity/deliveryWeight 字段存在
-        newRow.deliveryQuantity = item.unDeliveredQuantity
-        newRow.deliveryWeight = item.unDeliveredWeight  
+        if(item.excessWeight > 0) {
+          newRow.deliveryQuantity = 0
+          newRow.deliveryWeight = 0  
+        }else {
+          newRow.deliveryQuantity = item.unDeliveredQuantity
+          newRow.deliveryWeight = item.unDeliveredWeight  
+        }
+        
         this.shipData.push(newRow)
         addedCount++
       })

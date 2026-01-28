@@ -93,6 +93,15 @@ export function generateDeliveryPDF(templateId, pickupId) {
   })
 }
 
+// 召回（作废）销售发货
+export function voidSalesDelivery(deliveryId, data) {
+  return request({
+    url: '/bus/salesDelivery/void/' + deliveryId,
+    method: 'post',
+    data: data
+  })
+}
+
 // 查询发货单模板
 export function listShippingTemplate(query) {
   return request({

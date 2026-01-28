@@ -82,3 +82,11 @@ export function importStock(data) {
   })
 }
 
+// 查询仓库
+export function queryWarehouseByProductAndSteelMill(productId, steelMillId) {
+  return request({
+    url: `/bus/BusWarehouseSnapshot/query/${productId}/${steelMillId}`,
+    method: 'get'
+  })
+}
+
