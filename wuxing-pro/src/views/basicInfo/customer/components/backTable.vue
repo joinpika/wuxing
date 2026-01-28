@@ -1,5 +1,15 @@
 <template>
   <div>
+    <div class="first-text">
+      <el-button
+        type="primary"
+        class="form-btn"
+        icon="el-icon-download"
+        mini
+        plain
+        @click="handleExport"
+      >导出</el-button>
+    </div>
     <el-table ref="ownTable" :data="tableData" style="width: 100%" @row-click="handleRowClick">
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column
@@ -92,6 +102,12 @@ export default {
     this.getList()
   },
   methods: {
+    // 标记功能
+    handleExport() {
+      this.download('bus/salesReturn/export', {
+        ...this.searchForm
+      }, `退货信息_${new Date().getTime()}.xlsx`)
+    },
     handleRowClick(row, column, event) {
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.ownTable.toggleRowSelection(row)
@@ -118,5 +134,7 @@ export default {
 }
 </script>
 <style scoped>
-
+.first-text{
+  margin: 5px 0;
+}
 </style>

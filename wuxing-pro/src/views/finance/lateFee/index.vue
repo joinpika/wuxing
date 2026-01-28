@@ -542,11 +542,11 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download(
-        'finance/lateFee/export',
+        'bus/customerLateFee/export',
         {
           ...this.queryParams
         },
-        `lateFee_${new Date().getTime()}.xlsx`
+        `客户滞纳金_${new Date().getTime()}.xlsx`
       )
     },
     /** 下载附件 */

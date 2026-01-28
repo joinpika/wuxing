@@ -372,7 +372,7 @@ export default {
     handleExport() {
       this.download('bus/salesInvoiceProduct/export', {
         ...this.invoiceForm
-      }, `customer_${new Date().getTime()}.xlsx`)
+      }, `开票产品明细_${new Date().getTime()}.xlsx`)
     },
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
