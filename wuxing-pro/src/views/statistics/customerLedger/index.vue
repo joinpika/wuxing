@@ -67,9 +67,9 @@
           end-placeholder="结束日期"
         />
       </el-form-item>
-      <el-form-item label="业务员" prop="salesperson">
+      <el-form-item label="业务员" prop="salesmanName">
         <el-select
-          v-model="queryParams.salesperson"
+          v-model="queryParams.salesmanName"
           placeholder="请选择业务员"
           filterable
           clearable
@@ -145,24 +145,6 @@
         label="物流公司"
         width="160"
       />
-      <el-table-column
-        prop="orderDate"
-        align="center"
-        label="下单日期"
-        width="190"
-      />
-      <el-table-column
-        prop="orderNo"
-        align="center"
-        label="销售订单编号"
-        width="210"
-      />
-      <el-table-column
-        prop="settleNo"
-        align="center"
-        label="结算单"
-        width="210"
-      />
       <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
       <el-table-column
         prop="material"
@@ -237,6 +219,19 @@
         prop="shouldReceive"
         align="center"
         label="应收金额"
+      />
+      <el-table-column
+        prop="orderDate"
+        align="center"
+        label="下单日期"
+        width="190"
+      />
+      <el-table-column
+        prop="orderNo"
+        align="center"
+        :show-overflow-tooltip="true"
+        label="销售订单编号"
+        min-width="270"
         fixed="right"
       />
     </el-table>
@@ -382,17 +377,16 @@ export default {
             column.property === 'contractMaterial' ||
             column.property === 'specification' ||
             column.property === 'length' ||
+            column.property === 'invoiceUnitPrice' ||
             column.property === 'freightUnitPrice') {
           sums[index] = ''
           return
         }
-
         // 数值类型的列进行求和
         if (column.property === 'settleQuantity' ||
             column.property === 'settleWeight' ||
             column.property === 'settleAmout' ||
             column.property === 'invoiceWeight' ||
-            column.property === 'invoiceUnitPrice' ||
             column.property === 'invoiceAmout' ||
             column.property === 'freightAmount' ||
             column.property === 'collectionAmount' ||
@@ -453,7 +447,7 @@ export default {
         variety: '',
         material: '',
         specification: '',
-        salesperson: '',
+        salesmanName: '',
         dateSearch: '',
         timePeriod: ''
       }
