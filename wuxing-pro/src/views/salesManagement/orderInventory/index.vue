@@ -1462,7 +1462,7 @@ export default {
           departmentId: this.searchForm.department || null, // 部门ID（可选）
           customerId: this.searchForm.customerId, // 客户ID
           orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
-          orderDate: this.searchForm.invoiceDate, // 开单日期
+          orderDate: this.$moment(this.searchForm.invoiceDate).format('YYYY-MM-DD HH:mm:ss'), // 开单日期
           deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
           receiveRegion: this.searchForm.receiveRegion, // 收货区域
           freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
@@ -1807,7 +1807,7 @@ export default {
     },
     // 返回上一级
     returnBack() {
-      this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+      this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
     },
     // 保存到草稿
     saveDraft() {
@@ -2130,7 +2130,7 @@ export default {
         addSalesOrder(params).then(res => {
           if (res.code === 200) {
             this.$message.success('销售订单草稿保存成功')
-            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
           }
         }).finally(() => {
           this.draftLoading = false
@@ -2299,7 +2299,7 @@ export default {
           .then(res => {
             if (res.code === 200) {
               this.$message.success('销售订单已下单成功')
-              this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+              this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
             }
           })
           .catch(() => {
