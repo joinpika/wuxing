@@ -355,7 +355,7 @@ export default {
     handleApproval(row) {
       console.log(row, '=======发起审批')
       this.$router.push({
-        path: '/salesManagement/review/index/' + row.id,
+        path: '/salesManagement/review',
         query: {
           row: JSON.stringify(row)
         }

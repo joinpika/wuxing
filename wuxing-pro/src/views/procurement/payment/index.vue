@@ -598,7 +598,7 @@ export default {
     },
     handleApproval(row) {
       this.$router.push({
-        path: '/salesManagement/review/index/' + row.id,
+        path: '/salesManagement/review',
         query: {
           row: JSON.stringify(row)
         }

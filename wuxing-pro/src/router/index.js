@@ -284,19 +284,6 @@ export const constantRoutes = [
       }
     ]
   },
-  {
-    path: '/salesManagement/review',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
-        path: 'index/:id(\\d+)',
-        component: () => import('@/views/review/index'),
-        name: 'Review',
-        meta: { title: '审核订单', activeMenu: '/review' }
-      }
-    ]
-  },
 ]
 
 // 动态路由，基于用户权限动态去加载
