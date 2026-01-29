@@ -98,8 +98,8 @@
               <el-table-column prop="quantity" align="center" label="库存件数" :summary-method="() => ''" />
               <el-table-column prop="weight" align="center" label="库存重量" />
               <el-table-column prop="lockWeight" align="center" label="在途重量" />
-              <el-table-column prop="orderWeight" align="center" label="已下单量" />
-              <el-table-column prop="couldSaleWeight" align="center" label="可开单量" />
+              <el-table-column prop="orderWeight" align="center" label="已售重量" />
+              <el-table-column prop="couldSaleWeight" align="center" label="可售重量" />
               <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="130"
                 :summary-method="() => ''" />
               <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" />
