@@ -367,7 +367,7 @@ export default {
       // }
       if (this.orderSerialNo) {
         this.$router.push({
-          path: '/salesOthers/shippingDetails/index/' + this.customerId,
+          path: '/salesOthers/shippingDetails',
           query: {
             orderSerialNo: this.orderSerialNo,
             customerId: this.customerId,
@@ -379,7 +379,7 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesOthers/shippingDetails/index/' + this.randomCount
+          path: '/salesOthers/shippingDetails'
         })
       }
     },

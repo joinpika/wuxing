@@ -1616,7 +1616,7 @@ export default {
     // 发货跳转
     sendGo() {
       this.$router.push({
-        path: '/salesOthers/shippingDetails/index/' + this.id,
+        path: '/salesOthers/shippingDetails',
         query: {
           id: this.id
           // orderSerialNo: this.headerInfo.orderSerialNo

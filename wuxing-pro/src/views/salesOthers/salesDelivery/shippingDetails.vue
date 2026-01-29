@@ -946,6 +946,7 @@ export default {
       // 如果有任何校验错误，显示错误信息并阻止发货
       if (hasValidationErrors) {
         this.$message.error('发货件数和发货重量必须大于0且发货重量必须小于等于未发货重量，请修改后再提交！')
+        return
       }
 
       console.log(this.salesOrderOptions, '======salesOrderOptions')
@@ -1013,6 +1014,8 @@ export default {
                 type: 'success',
                 message: '发货成功！'
               })
+              // 关闭当前tag
+              this.$store.dispatch('tagsView/delView', this.$route)
               this.$router.push('/salesManagement/salesDelivery')
             }
           })

@@ -232,19 +232,6 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/salesOthers/shippingDetails',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
-        path: 'index/:id(\\d+)',
-        component: () => import('@/views/salesOthers/salesDelivery/shippingDetails'),
-        name: 'ShippingDetails',
-        meta: { title: '发货详情', activeMenu: '/salesOthers/shippingDetails' }
-      }
-    ]
-  },
-  {
     path: '/basicInfo/customerDetail',
     component: Layout,
     hidden: true,
