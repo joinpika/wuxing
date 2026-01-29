@@ -24,8 +24,8 @@
           <el-table-column prop="material" label="材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
-          <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true"/>
-          <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true"/>
+          <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
+          <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
           <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center" width="120">
             <template slot-scope="scope">
               <el-input
@@ -72,7 +72,7 @@
           <!-- <el-table-column prop="purchaseTotalAmount" label="采购总价" align="center" /> -->
           <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="130">
             <template slot-scope="scope">
-              {{ scope.row.purchaseTotalAmount }}
+              {{ (scope.row.purchaseTotalAmount || 0).toFixed(2) }}
             </template>
           </el-table-column>
           <el-table-column
@@ -83,7 +83,7 @@
           />
           <!-- 钢厂下拉 - 根据产品ID动态加载 -->
           <el-table-column
-            prop="steelMillId"
+            prop="steelMillIdOut"
             label="钢厂"
             align="center"
             width="180"
@@ -107,8 +107,8 @@
           </el-table-column>
           <!-- 仓库下拉 - 根据产品ID和钢厂ID动态加载 -->
           <el-table-column
-            prop="warehouseId"
-            label="仓库"
+            prop="warehouseIdOut"
+            label="仓库（钢厂库）"
             align="center"
             width="180"
           >
@@ -118,7 +118,7 @@
                 placeholder="请选择仓库"
                 filterable
                 clearable
-                :disabled="!scope.row.steelMillId"
+                :disabled="!scope.row.steelMillIdOut"
                 @change="fetchMarkupForRow(scope.row)"
               >
                 <el-option
@@ -213,9 +213,7 @@ export default {
     this.pendingList = this.detailData.items.map(item => ({
       ...item,
       purchaseCostUnitPriceBasic: item.purchaseCostUnitPrice,
-      purchaseTotalAmount: item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0,
-      steelMillIdOut: item.steelMillId, // 绑定下拉框的字段
-      warehouseIdOut: item.warehouseId
+      purchaseTotalAmount: item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0
     }))
     console.log('=======:>> ', this.pendingList)
     this.getListSteelMill()
@@ -258,15 +256,10 @@ export default {
     getSteelMillOptions(row) {
       const key = String(row.productId)
       // 如果缓存没有，触发加载（异步，下次渲染时会有数据）
-      if (!this.steelMillOptionsMap[key]) {
-        this.loadSteelMillOptions(row.productId)
-        // 如果有默认值，先返回默认选项让下拉框能显示
-        if (row.steelMillIdOut && row.steelMillName) {
-          this.fetchMarkupForRow(row)
-          return [{ label: row.steelMillName, value: row.steelMillId }]
-        }
-        return []
-      }
+      // if (!this.steelMillOptionsMap[key]) {
+      //   this.loadSteelMillOptions(row.productId)
+      //   return []
+      // }
       return this.steelMillOptionsMap[key]
     },
     // 获取仓库选项（同步返回，从缓存取）
@@ -274,15 +267,15 @@ export default {
       const key = `${row.productId}_${row.steelMillId}`
       if (!row.steelMillId) return []
 
-      if (!this.warehouseOptionsMap[key]) {
-        this.loadWarehouseOptions(row.productId, row.steelMillId)
-        // 如果有默认值，先返回默认选项
-        if (row.warehouseIdOut && row.warehouseName) {
-          this.fetchMarkupForRow(row)
-          return [{ label: row.warehouseName, value: row.warehouseId }]
-        }
-        return []
-      }
+      // if (!this.warehouseOptionsMap[key]) {
+      // this.loadWarehouseOptions(row.productId, row.steelMillId)
+      // 如果有默认值，先返回默认选项
+      // if (row.warehouseIdOut && row.warehouseName) {
+      //   this.fetchMarkupForRow(row)
+      //   return [{ label: row.warehouseName, value: row.warehouseId }]
+      // }
+      //   return []
+      // }
       return this.warehouseOptionsMap[key]
     },
     // 页面加载时预加载所有选项
@@ -294,13 +287,19 @@ export default {
 
       // 并行加载所有仓库选项（需要等钢厂加载完，因为需要 steelMillId）
       const warehousePromises = []
+      const warehouseKeys = new Set()
       this.pendingList.forEach(row => {
-        if (row.steelMillId) {
-          warehousePromises.push(this.loadWarehouseOptions(row.productId, row.steelMillId))
+        if (row.steelMillIdOut) {
+          // warehousePromises.push(this.loadWarehouseOptions(row.productId, row.steelMillIdOut))
+          const key = `${row.productId}_${row.steelMillIdOut}`
+          if (!warehouseKeys.has(key)) {
+            warehouseKeys.add(key)
+            warehousePromises.push(this.loadWarehouseOptions(row.productId, row.steelMillIdOut))
+          }
         }
       })
-      console.log('first23344', Promise.all(warehousePromises))
-      await Promise.all(warehousePromises)
+      const results = await Promise.all(warehousePromises)
+      console.log('仓库加载完成:', results)
     },
     // ========== 异步加载数据到缓存 ==========
 
@@ -319,8 +318,19 @@ export default {
             label: item.steelMillName,
             value: item.steelMillId
           }))
+          console.log('钢厂下拉选择 :>> ', options)
           // 使用 Vue.set 确保响应式
           this.$set(this.steelMillOptionsMap, key, options)
+
+          if (options.length > 0) {
+          // 应该只给当前 productId 对应的行赋值
+            this.pendingList
+              .filter(row => String(row.productId) === key)
+              .forEach(row => {
+                this.$set(row, 'steelMillIdOut', options[0].value)
+                this.handleSteelMillChange(row)
+              })
+          }
         }
       } catch (error) {
         console.error('加载钢厂失败:', error)
@@ -341,7 +351,20 @@ export default {
             label: item.warehouseName,
             value: item.warehouseId
           }))
+          console.log('仓库下拉选择 :>> ', options)
           this.$set(this.warehouseOptionsMap, key, options)
+          // 自动填充默认值：只给当前组合且未赋值的行
+          this.pendingList
+            .filter(row =>
+              String(row.productId) === String(productId) &&
+            String(row.steelMillIdOut) === String(steelMillId) &&
+            !row.warehouseIdOut
+            )
+            .forEach(row => {
+              this.$set(row, 'warehouseIdOut', options[0].value)
+              // 只有真正赋值后才查询库存
+              this.fetchMarkupForRow(row)
+            })
         }
       } catch (error) {
         console.error('加载仓库失败:', error)
@@ -350,12 +373,13 @@ export default {
 
     // 钢厂变化时清空仓库并加载仓库数据
     async handleSteelMillChange(row) {
+      console.log('钢厂编号 :>> ', row)
       // 清空仓库选择
       row.warehouseId = ''
       // 清空仓库选项缓存
       this.$set(this.rowWarehouseOptions, row.id, [])
 
-      if (!row.steelMillId || !row.productId) return
+      // if (!row.steelMillIdOut || !row.productId) return
 
       // 自动加载仓库数据
       await this.loadWarehouseData(row)
@@ -376,6 +400,14 @@ export default {
             value: item.warehouseId
           }))
           this.$set(this.rowWarehouseOptions, row.id, options)
+
+          if (options.length > 0) {
+            this.pendingList.forEach(row => {
+              this.$set(row, 'warehouseIdOut', options[0].value)
+              // 触发仓库变更事件，获取库存信息
+              this.fetchMarkupForRow(row)
+            })
+          }
         } else {
           this.$set(this.rowWarehouseOptions, row.id, [])
         }

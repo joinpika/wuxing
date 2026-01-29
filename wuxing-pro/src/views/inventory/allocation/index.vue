@@ -10,6 +10,12 @@
       </el-tabs>
 
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
+        <el-form-item label="调拨类型：" prop="transferType">
+          <el-select v-model="queryParams.transferType" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option label="公司调拨" :value="1" />
+            <el-option label="内部调拨" :value="2" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="调出公司：" prop="outDeptid">
           <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
@@ -47,11 +53,18 @@
     <div class="form-table">
       <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="180" />
+        <el-table-column prop="transferType" align="center" label="调拨类型" width="180" />
         <el-table-column prop="auditStatus" align="center" label="审核状态">
           <template slot-scope="scope">
             <span v-if="scope.row.auditStatus === 1">待审核</span>
             <span v-if="scope.row.auditStatus === 2">审核通过</span>
             <span v-if="scope.row.auditStatus === 3">审核驳回</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="auditStatus" align="center" label="入库状态">
+          <template slot-scope="scope">
+            <span v-if="scope.row.auditStatus === 1">在途</span>
+            <span v-if="scope.row.auditStatus === 2">入库</span>
           </template>
         </el-table-column>
         <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />

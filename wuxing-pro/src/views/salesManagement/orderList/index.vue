@@ -177,7 +177,7 @@
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="orderDate" label="开单日期" width="160" align="center" :show-overflow-tooltip="true"/>
+        <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
         <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.orderStatus === 0">草稿</span>
@@ -728,16 +728,14 @@ export default {
       this.loading = true
       // 调用项目库接口查询数据
       listProjectLibrary({
-        pageNum: this.currentPage,
+        currentPage: this.currentPage,
         pageSize: 100
       }).then(res => {
         if (res.code === 200) {
           console.log(res, '=====resjdksjdksj')
           this.projectOptions = res.rows || []
-          // 只在第一页的数据前添加"无"选项
-          if (this.currentPage === 1) {
-            this.projectOptions.unshift({ projectName: '无', id: 0 })
-          }
+          // 在数组开头添加"无"选项
+          this.projectOptions.unshift({ projectName: '无', id: 0 })
           this.totalPro = res.total
         } else {
           this.projectOptions = []

@@ -1,8 +1,7 @@
 <template>
   <div class="container">
-    <div class="form-head mb-10 back-head">
+    <!-- <div class="form-head mb-10 back-head">
       <div class="text-one">
-        <!-- <span class="icon">叉号</span> -->
         <i class="el-icon-circle-close icon" />
         <span>订单被驳回</span>
       </div>
@@ -10,8 +9,7 @@
         <div style="padding-bottom:8px">审批人：11，审批时间：11</div>
         <div>审批意见：12233</div>
       </div>
-
-    </div>
+    </div> -->
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form

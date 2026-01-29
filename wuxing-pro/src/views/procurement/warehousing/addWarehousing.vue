@@ -104,7 +104,7 @@
               clearable
               @change="handleMaterialList(scope.row)"
             >
-              <el-option
+              <el-optionmaterialOptions
                 v-for="item in materialOptions"
                 :key="item.value"
                 :label="item.label"
