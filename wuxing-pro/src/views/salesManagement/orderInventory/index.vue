@@ -2521,11 +2521,4 @@ export default {
   font-size: 20px;
   font-weight:500;
 }
-::v-deep .el-row {
-  margin-bottom: 8px;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-  }
 </style>
