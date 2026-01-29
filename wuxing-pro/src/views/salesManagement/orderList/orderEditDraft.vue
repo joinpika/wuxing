@@ -845,8 +845,10 @@ export default {
 
   created() {
     this.idOnly = this.$route.query.id
-    this.processId = this.$route.query.processId
-    this.getFlowRecordList(this.processId)
+    this.processId = this.$route.query.processId || ''
+    if(this.processId){
+      this.getFlowRecordList(this.processId)
+    }
     this.getOrderDetail(this.idOnly)
     // 回显
     this.invoicePersonOptions = [{ label: this.name, value: this.id }]
@@ -873,9 +875,6 @@ export default {
   methods: {
     getFlowRecordList(id) {
         console.log(id, '=====id')
-        if(!id){
-          return
-        }
         const params = { procInsId: id }
         flowRecord(params).then(res => {
           console.log(res, '=====rex')
