@@ -9,7 +9,7 @@
         label-width="120px"
         class="demo-form-inline"
       >
-        <el-row>
+        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item prop="ownCompanyId" label="本方公司：">
               <el-select
@@ -55,7 +55,7 @@
         <!-- <el-form-item label="流水号：">
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
         </el-form-item> -->
-        <el-row>
+        <el-row class="row-form">
           <el-col :span="24">
             <el-form-item label="客户名称：" prop="customerId">
               <el-select
@@ -82,7 +82,7 @@
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
-        <el-row>
+        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item label="运费结算路线：" prop="settlementRoute">
               <el-select
@@ -131,7 +131,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <el-row class="row-form">
           <el-col :span="12">
             <el-form-item label="发货要求：">
               <el-input
@@ -155,7 +155,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <el-row class="row-form">
           <el-col :span="12">
             <el-form-item label="订单备注：">
               <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
@@ -177,7 +177,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item label="是否需要开票：" prop="isInvoice">
               <el-radio-group v-model="searchForm.isInvoice">
@@ -2217,7 +2217,7 @@ export default {
 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
-        item => Number(item.lockQuantityOn) < 0 || Number(item.pieceWeightOn) < 0
+        item => Number(item.weightAfter) < Number(item.pieceWeightOn)
       )
       if (negativeRows.length) {
         this.negativeStockData = negativeRows // 关键赋值
@@ -2520,5 +2520,10 @@ export default {
   color:#ec0001;
   font-size: 20px;
   font-weight:500;
+}
+.row-form{
+  .el-col{
+    height: 50px;
+  }
 }
 </style>
