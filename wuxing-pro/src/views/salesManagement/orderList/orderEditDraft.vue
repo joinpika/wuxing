@@ -1,5 +1,15 @@
 <template>
   <div class="container">
+    <div class="mb-10 back-head">
+      <div class="text-one">
+        <i class="el-icon-circle-close icon" />
+        <span>订单被驳回</span>
+      </div>
+      <div class="text-two">
+        <div style="padding-bottom:8px">审批人：11，审批时间：11</div>
+        <div>审批意见：12233</div>
+      </div>
+    </div>
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
@@ -1559,9 +1569,9 @@ export default {
         const index = this.addedItems.indexOf(row)
         if (index > -1) {
           const deletedItem = this.addedItems.splice(index, 1)[0]
-          if(deletedItem.id){
+          if (deletedItem.id) {
             // 调用删除接口
-            delSalesOrderItem(0,deletedItem.id).then(res => {
+            delSalesOrderItem(0, deletedItem.id).then(res => {
               if (res.code === 200) {
                 // 删除对应的销售加价规则
                 this.removeSalePriceRule(deletedItem)
@@ -1860,14 +1870,13 @@ export default {
     },
 
     // 获取自有库数据
-    async getList() { 
-
+    async getList() {
       // 获取自有库存列表
       listWarehouseSnapshot(this.searchFormData).then(res => {
         if (res.code === 200) {
           this.ownInventory = res.rows.map(item => {
             return {
-              ...item 
+              ...item
             }
           })
           this.total = res.total
@@ -2365,7 +2374,7 @@ export default {
         // amount: item.amount ?? 0 // 总价 = 重量 * 单价
       }))
 
-      return updateBatchUpdate(details,orderStatus).then(res => {
+      return updateBatchUpdate(details, orderStatus).then(res => {
         if (res.code === 200) {
           this.$message.success('订单子表更新成功')
         }
@@ -2420,6 +2429,28 @@ export default {
 </script>
 
 <style scoped>
+.back-head{
+   border-radius: 10px;
+   padding: 10px;
+  background-color: #fff3f3;
+  height: 90px;
+  border:2px solid #ff2f2f;
+}
+.text-one{
+  font-size: 15px;
+  font-weight: 550;
+}
+.text-two{
+  font-size: 14px;
+  margin:6px 0 6px 32px;
+}
+.icon{
+  /* width: 20px; */
+  margin:0 5px;
+  color:#ec0001;
+  font-size: 20px;
+  font-weight:500;
+}
 .form-input {
   width: 220px;
 }

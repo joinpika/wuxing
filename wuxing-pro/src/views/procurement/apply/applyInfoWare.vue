@@ -606,6 +606,7 @@ export default {
           'steelMillId': row.steelMillId,
           'warehouseId': row.warehouseId,
           'quantity': row.quantity,
+          'weight': row.weight,
           'purchaseUnitPrice': row.purchaseCostUnitPrice,
           'outboundSteelMillId': row.steelMillIdOut,
           'outboundWarehouseId': row.warehouseIdOut,
