@@ -794,8 +794,10 @@ export default {
         let newRow = JSON.parse(JSON.stringify(item))
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal 
-         //可发货重量 = 订单重量-发货重量 - 超量重量
-        newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight||0 - item.excessWeight||0).toFixed(3)
+         //可发货重量 = 订单重量- 发货重量 - 超量重量
+         console.log(item.weight, item.deliveryedWeight, item.excessWeight, '======可发货重量')
+        newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
+        console.log(newRow.couldDeliveryWeight, '======可发货重量')
         newRow.couldDeliveryQuantity = Math.ceil(item.couldDeliveryWeight/ item.pieceWeight)
         
         newRow.deliveryWeight = item.couldDeliveryWeight  
