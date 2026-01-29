@@ -55,9 +55,9 @@
 
     <el-table ref="ownTable" v-loading="loading" :data="todoList" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="任务编号" align="center" prop="taskId" :show-overflow-tooltip="true" />
+      <!-- <el-table-column label="任务编号" align="center" prop="taskId" :show-overflow-tooltip="true" /> -->
       <el-table-column label="流程名称" align="center" prop="procDefName" />
-      <el-table-column label="信息摘要" align="center" prop="description" />
+      <!-- <el-table-column label="信息摘要" align="center" prop="description" /> -->
       <el-table-column label="当前节点" align="center" prop="taskName" />
       <el-table-column label="流程版本" align="center">
         <template slot-scope="scope">

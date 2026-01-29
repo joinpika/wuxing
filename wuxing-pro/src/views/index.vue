@@ -16,7 +16,7 @@
         <el-divider></el-divider>
         <div class="dashboard-card-content">
           <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx" @click="handleClick(item)">
-            <span class="dashboard-link pointer">{{ item.procDefName }}</span>
+            <span class="dashboard-link pointer" style="color:#3E80F5">{{item.taskName}}发起的{{ item.procDefName }}</span>
             <span class="dashboard-card-date">{{ item.createTime }}</span>
           </div>
         </div>
@@ -24,7 +24,6 @@
           :limit.sync="queryParams.pageSize" :page-sizes="[10, 20, 30, 50, 100]" 
           @pagination="getTodoList" 
          />
-
       </div>
       <!-- <div class="dashboard-card">
         <div class="dashboard-card-header">

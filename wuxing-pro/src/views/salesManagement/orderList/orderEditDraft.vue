@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <div class="form-head mb-10 back-head" v-if="headerInfo.orderStatus == 5">
+    <div class="mb-10 back-head" v-if="headerInfo.orderStatus == 5">
         <div class="text-one">
           <i class="el-icon-circle-close icon" />
           <div>订单被驳回</div>
@@ -2447,13 +2447,6 @@ export default {
 </script>
 
 <style scoped>
-.back-head{
-   border-radius: 10px;
-   padding: 10px;
-  background-color: #fff3f3;
-  height: 90px;
-  border:2px solid #ff2f2f;
-}
 .text-one{
   font-size: 15px;
   font-weight: 550;
@@ -2598,6 +2591,8 @@ export default {
 .back-head{
   background-color: #fff3f3;
   border:2px solid #ff2f2f;
+  border-radius: 10px;
+  padding:10px;
 }
 .text-one{
   font-size: 15px;
@@ -2606,7 +2601,7 @@ export default {
 }
 .text-two{
   font-size: 14px;
-  margin:6px 0 6px 32px;
+  margin:6px 0 6px 30px;
 }
 .icon{
   margin:0 5px;
