@@ -793,17 +793,13 @@ export default {
 
         let newRow = JSON.parse(JSON.stringify(item))
         newRow.freightUnitPrice = unitPrice
-        newRow.freightTotal = freightTotal
-        // 确保 deliveryQuantity/deliveryWeight 字段存在
-        if(item.excessWeight > 0) {
-          newRow.deliveryQuantity = 0
-          newRow.deliveryWeight = 0  
-        }else {
-          newRow.deliveryQuantity = item.unDeliveredQuantity
-          newRow.deliveryWeight = item.unDeliveredWeight  
-        }
-        //可发货重量 = 订单重量-发货重量 - 超量重量
-        newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
+        newRow.freightTotal = freightTotal 
+         //可发货重量 = 订单重量-发货重量 - 超量重量
+        newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight||0 - item.excessWeight||0).toFixed(3)
+        newRow.couldDeliveryQuantity = Math.ceil(couldDeliveryWeight/ item.pieceWeight)
+        
+        newRow.deliveryWeight = item.couldDeliveryWeight  
+        newRow.deliveryQuantity = item.couldDeliveryQuantity
 
         this.shipData.push(newRow)
         addedCount++
@@ -890,6 +886,12 @@ export default {
       const pieceWeight = Number(row.pieceWeight || 0)
       // 发货重量 = 发货件数 * 件重
       const weight = Number((quantity * pieceWeight).toFixed(3))
+      if(weight > Number(row.couldDeliveryWeight || 0)){
+        this.$message.error('发货重量不能超过可发货重量')
+        this.$set(row, 'deliveryQuantity', Math.ceil(row.couldDeliveryWeight / pieceWeight))
+        this.$set(row, 'deliveryWeight', row.couldDeliveryWeight)
+        return
+      }
       this.$set(row, 'deliveryWeight', weight)
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
       const unitPrice = Number(row.freightUnitPrice || 0)
@@ -899,7 +901,11 @@ export default {
     onChangeWeight(value, row) {
       // value 为输入的新值（字符串或数字）
       const weight = Number(value || 0)
-
+      if(weight > Number(row.couldDeliveryWeight || 0)){
+        this.$message.error('发货重量不能超过可发货重量')
+        this.$set(row, 'deliveryWeight', row.couldDeliveryWeight)
+        return
+      }
       // 保证 row 的 deliveryWeight 为数值或字符串一致
       this.$set(row, 'deliveryWeight', value)
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
