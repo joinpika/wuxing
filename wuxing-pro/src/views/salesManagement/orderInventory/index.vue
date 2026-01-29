@@ -1,15 +1,5 @@
 <template>
   <div class="container">
-    <!-- <div class="form-head mb-10 back-head">
-      <div class="text-one">
-        <i class="el-icon-circle-close icon" />
-        <span>订单被驳回</span>
-      </div>
-      <div class="text-two">
-        <div style="padding-bottom:8px">审批人：11，审批时间：11</div>
-        <div>审批意见：12233</div>
-      </div>
-    </div> -->
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form
@@ -229,7 +219,7 @@
             </el-form-item>
           </el-col>
           <el-col v-if="saleDatas.length <= 1" :span="18">
-            <div style="display:flex">
+            <div style="display:flex; font-size: 14px;">
               <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
                 销售加价规则：
                 <div style="display: flex; flex-direction: column; gap: 4px;">
@@ -321,8 +311,8 @@
               :show-overflow-tooltip="true"
               fixed
             />
-            <el-table-column prop="couldSaleQuantity" label="可售件数" width="120" align="center" />
-            <el-table-column prop="couldSaleWeight" label="可售重量" width="120" align="center" />
+            <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
+            <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px">
@@ -2531,7 +2521,11 @@ export default {
   font-size: 20px;
   font-weight:500;
 }
-.el-row {
-  margin-bottom: -2px !important;
-}
+::v-deep .el-row {
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+  }
 </style>

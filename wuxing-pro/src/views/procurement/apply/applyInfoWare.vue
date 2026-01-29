@@ -30,12 +30,13 @@
           <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center" width="120">
             <template slot-scope="scope">
               <el-input
-                v-model="scope.row.requiredPurchasePieces"
+                v-model.number="scope.row.requiredPurchasePieces"
                 size="mini"
                 type="number"
                 :min="0"
+                :precision="1"
                 placeholder="请输入需采购件数"
-                @input="calcWeight(scope.row)"
+                @input="limitDecimalPrecision(scope.row, 'requiredPurchasePieces', 1); calcWeight(scope.row)"
                 @focus="clearZero(scope.row,'requiredPurchasePieces')"
                 @blur="fillZero(scope.row,'requiredPurchasePieces')"
               />
@@ -48,8 +49,9 @@
                 size="mini"
                 type="number"
                 :min="0"
+                :precision="3"
                 placeholder="请输入需采购重量"
-                @input="handlePriceEdit(scope.row)"
+                @input="limitDecimalPrecision(scope.row, 'requiredPurchaseWeight', 3); handlePriceEdit(scope.row)"
                 @focus="clearZero(scope.row,'requiredPurchaseWeight')"
                 @blur="fillZero(scope.row,'requiredPurchaseWeight')"
               />
@@ -63,7 +65,8 @@
                 placeholder="请输入采购单价"
                 type="number"
                 :min="0"
-                @input="handlePriceEdit(scope.row)"
+                :precision="3"
+                @input="limitDecimalPrecision(scope.row, 'purchaseCostUnitPrice', 3); handlePriceEdit(scope.row)"
                 @focus="clearZero(scope.row,'purchaseCostUnitPrice')"
                 @blur="fillZero(scope.row,'purchaseCostUnitPrice')"
               />
@@ -423,6 +426,22 @@ export default {
       } catch (error) {
         console.error('加载仓库数据失败:', error)
         this.$message.error('加载仓库数据失败')
+      }
+    },
+
+    // 限制小数位数
+    limitDecimalPrecision(row, fieldName, precision) {
+      const value = row[fieldName]
+      if (value !== undefined && value !== null && value !== '') {
+        // 将值转换为数字
+        const numericValue = Number(value)
+        if (!isNaN(numericValue)) {
+          // 根据指定精度进行四舍五入
+          const multiplier = Math.pow(10, precision)
+          const roundedValue = Math.round(numericValue * multiplier) / multiplier
+          // 更新字段值
+          row[fieldName] = roundedValue
+        }
       }
     },
     // 获取仓库全部数据

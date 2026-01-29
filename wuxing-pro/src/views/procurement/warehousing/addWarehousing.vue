@@ -198,7 +198,7 @@
               :precision="0"
               controls-position="right"
               size="small"
-              @input="calculateWarehousingWeight(scope.row)"
+              @input="limitDecimalPrecision(scope.row, 'warehousingPieces', 1); calculateWarehousingWeight(scope.row)"
               @focus="clearZero(scope.row, 'warehousingPieces')"
               @blur="handlePriceBlur(scope.row)"
             />
@@ -213,7 +213,7 @@
               :precision="0"
               controls-position="right"
               size="small"
-              @input="calculateTotalAmount(scope.row)"
+              @input="limitDecimalPrecision(scope.row, 'warehousingWeight', 3); calculateTotalAmount(scope.row)"
               @focus="clearZero(scope.row, 'warehousingWeight')"
               @blur="fillZero(scope.row, 'warehousingWeight')"
             />
@@ -228,7 +228,7 @@
               :precision="0"
               controls-position="right"
               size="small"
-              @input="calculateTotalAmount(scope.row)"
+              @input="limitDecimalPrecision(scope.row, 'unitPrice', 3); calculateTotalAmount(scope.row)"
               @focus="clearZero(scope.row, 'unitPrice')"
               @blur="fillZero(scope.row, 'unitPrice')"
             />
@@ -441,6 +441,21 @@ export default {
     this.cachedProductList = [...this.productList]
   },
   methods: {
+    // 限制小数位数
+    limitDecimalPrecision(row, fieldName, precision) {
+      const value = row[fieldName]
+      if (value !== undefined && value !== null && value !== '') {
+        // 将值转换为数字
+        const numericValue = Number(value)
+        if (!isNaN(numericValue)) {
+          // 根据指定精度进行四舍五入
+          const multiplier = Math.pow(10, precision)
+          const roundedValue = Math.round(numericValue * multiplier) / multiplier
+          // 更新字段值
+          row[fieldName] = roundedValue
+        }
+      }
+    },
     /** 获取供应商选项 */
     getSupplierOptions() {
       listSteelMill({ pageNum: 1, pageSize: 1000 })
