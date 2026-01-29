@@ -194,23 +194,29 @@ export default {
 
       .dashboard-card-content {
         margin-top: 12px;
+        margin-left: 20px;
 
         .dashboard-card-item {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 6px 0;
-
+          padding: 6px 0 12px 0;
+          border-bottom: 1px solid #DCDCDC;
+        
+          &:last-child {
+            border-bottom: none;
+          }
+        
           .dashboard-link {
             text-decoration: none;
             font-size: 14px;
-
+        
             &:hover {
               text-decoration: underline;
               color: #409EFF;
             }
           }
-
+        
           .dashboard-card-date {
             color: #999;
             font-size: 12px;
@@ -218,6 +224,7 @@ export default {
             white-space: nowrap;
           }
         }
+
       }
     }
   }

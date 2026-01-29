@@ -5,31 +5,29 @@
       <div class="form-detail-title">
         <div class="form-detail-left">
           这是客户名称{{ headerInfo.customerName }}工程有限公司
-          <span class="form-process">执行中</span>
-          <span class="form-done">已完结</span>
-          <span class="form-cancel">已作废</span>
-          <span class="form-audit">待审核</span>
+          <span class="form-audit" v-if="headerInfo.orderStatus === 0">草稿</span>
+          <span class="form-audit" v-if="headerInfo.orderStatus === 1">待审核</span>
+          <span class="form-process" v-if="headerInfo.orderStatus === 2">发货中</span>
+          <span class="form-done" v-if="headerInfo.orderStatus === 3">已完成</span>
+          <span class="form-cancel" v-if="headerInfo.orderStatus === 4">作废</span>
+          <span class="form-cancel" v-if="headerInfo.orderStatus === 5">驳回</span>
         </div>
         <div class="form-detail-right">
           <el-row>
-            <el-col :span="11" style="display: flex; align-items: center;">
+            <el-col :span="12" style="display: flex; align-items: center;">
               <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
               <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
-                <span
-                  class="form-font-fray"
-                  style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-                >
+                <span class="form-font-fray"
+                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                   {{ headerInfo.orderSerialNo }}
                 </span>
               </el-tooltip>
             </el-col>
-            <el-col :span="5" style="text-align: left;display: flex; align-items: center;padding-left: 10px;">
+            <el-col :span="4" style="text-align: left;display: flex; align-items: center;padding-left: 10px;">
               <span class="form-font-fray" style="padding-right:5px">开单人:</span>
               <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
-                <span
-                  class="form-font-fray"
-                  style="width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-                >
+                <span class="form-font-fray"
+                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                   {{ detailData.orderCreatorName }}
                 </span>
               </el-tooltip>
@@ -317,13 +315,8 @@
             <el-button class="mr-10">发起借调</el-button>
             <el-button type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
           </div>
-          <el-table
-            ref="ownTable"
-            :data="tableData"
-            style="width: 100%;margin-bottom: 100px;"
-            @selection-change="handleOwnedSelectionChange"
-            @row-click="handleRowClick"
-          >
+          <el-table ref="ownTable" :data="tableData" style="width: 100%;margin-bottom: 100px;"
+            @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="55" />
             <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" fixed />
@@ -580,7 +573,7 @@
             <div class="top-bar">
               <span class="rule-txt">客户计息规则：{{ interestRuleText(interest.interestRuleType) }}计息，利率 {{
                 interest.interestRuleType
-              }}%</span>
+                }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -951,7 +944,7 @@
               </el-row>
               <el-row :gutter="24">
                 <el-col :span="12"><span class="font-gray" style="color: red">超量重量：{{ item.excessWeight
-                }}</span></el-col>
+                    }}</span></el-col>
               </el-row>
               <div class="ship-title mt-10">
                 <div class="title-line" />
@@ -2427,7 +2420,7 @@ export default {
 }
 
 .ship-font {
-  color:#828382;
+  color: #828382;
   font-size: 13px;
 }
 
@@ -2631,13 +2624,11 @@ bars {
 
 .form-detail-left {
   /* width: 40%; */
-
 }
 
 .form-detail-right {
-  /* width: 50%; */
+  width: 60%;
   text-align: right;
-
 }
 
 .form-process {

@@ -41,18 +41,18 @@
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="60" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="库存材质" width="120" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
-        <el-table-column prop="specification" align="center" label="规格" width="150"> 
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格"> 
         </el-table-column>
-        <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
+        <el-table-column prop="length" align="center" label="米数"/>
+        <el-table-column prop="steelMillName" align="center" label="钢厂" min-width="120" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="150"> 
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" min-width="150"> 
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="150"> 
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" min-width="150"> 
         </el-table-column>
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" min-width="200" :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
       </el-table>
     </div>

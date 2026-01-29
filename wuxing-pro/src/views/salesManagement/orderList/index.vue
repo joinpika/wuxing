@@ -177,7 +177,7 @@
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
+        <el-table-column prop="orderDate" label="开单日期" width="160" align="center" />
         <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.orderStatus === 0">草稿</span>
