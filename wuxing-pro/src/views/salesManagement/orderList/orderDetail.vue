@@ -83,14 +83,48 @@
       </div>
     </div>
     <div class="form-con">
+      <el-descriptions border :column="2" :contentStyle="{ 'width': '35%' }"
+        :labelStyle="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }">
+        <el-descriptions-item label="区域信息">
+          运费结算路线：{{ detailData.freightSettlementRoute || '--' }}，
+          收货区域：{{ detailData.receiveRegion || '--' }}，
+          发货省份：{{ detailData.deliveryProvince || '--' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="合同信息">
+          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}，
+          合同编号：{{ detailData.contractNo || '--' }}
+        </el-descriptions-item>
 
+        <el-descriptions-item label="收货地址">
+          {{ detailData.shippingAddress || '--' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="订单备注">
+          {{ detailData.orderNotes || '--' }}
+        </el-descriptions-item>
+
+        <el-descriptions-item label="发货要求" :span="2">
+          {{ detailData.deliveryRequirements || '--' }}
+        </el-descriptions-item>
+
+        <el-descriptions-item label="销售加价规则">
+          <div v-for="item in saleDatas" :key="item.id">
+            {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+            {{ item.material }}（{{ item.salesMarkupAmount }}元）
+            运费{{ item.salesShippingFee }}元；
+          </div>
+        </el-descriptions-item>
+        <el-descriptions-item label="附件">
+          <div v-if="detailData.filePath && detailData.filePath.length > 0">
+            <div v-for="(file, index) in detailData.filePath" :key="index">
+              <a :href="file" target="_blank">{{ file }}</a>
+            </div>
+          </div>
+          <div v-else>无</div>
+        </el-descriptions-item>
+      </el-descriptions>
     </div>
 
-
-
-
-
-    <div class="form-con">
+    <!-- <div class="form-con">
       <p>单位信息</p>
       <div class="form-desc">
         <div class="mr-20"><el-avatar :size="40" :src="circleUrl" /></div>
@@ -120,101 +154,22 @@
           </div>
         </div>
       </div>
-      <div class="form-info mt-10">
-        <el-row class="mb-10">
-          <el-col :span="6">
-            <span class="form-gray">销售流水号:</span><span class="font-high">{{ detailData.orderSerialNo }}</span>
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">业务员:</span>{{ detailData.empName }}
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">部门:</span>{{ detailData.departmentName }}
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">发货要求:</span>{{ detailData.deliveryRequirements }}
-          </el-col>
-        </el-row>
-        <el-row class="mb-10">
-          <el-col :span="6">
-            <span class="form-gray">运费结算路线:</span>{{ detailData.freightSettlementRoute }}
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">是否有框架合同:</span> {{ detailData.isFrameworkContract }}
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">框架合同:</span><span class="font-high form-under-line">{{ detailData.contractNo
-            }}</span>
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">备注:</span>{{ detailData.orderNotes }}
-          </el-col>
-        </el-row>
-        <el-row class="mb-10">
-          <el-col :span="12">
-            <span class="form-gray">收货地址:</span>{{ detailData.shippingAddress }}
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">开单人:</span>{{ detailData.orderCreatorName }}
-          </el-col>
-          <el-col :span="6">
-            <span class="form-gray">开单日期:</span>{{ detailData.orderDate }}
-          </el-col>
-        </el-row>
-        <el-row class="mb-10">
-          <el-col :span="12">
-            <div class="file-list">
-              <!-- <a href="#" class="file-link">{{ detailData.filePath }}</a> -->
-              <div v-for="(file, index) in detailData.filePath" :key="index" class="file-item">
-                <a :href="file" class="file-link" target="_blank">{{ file }}</a>
-              </div>
-              <div v-if="!detailData.filePath || detailData.filePath.length === 0">无附件</div>
-            </div>
-          </el-col>
-        </el-row>
-        <el-row class="mb-10">
-          <el-col :span="12">
-            <span class="form-gray">担保人:</span>{{ detailData.guarantorName }}
-          </el-col>
-          <el-col :span="12">
-            <span class="form-gray">是否需要开票:</span>{{ detailData.needInvoice }}
-          </el-col>
-        </el-row>
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="form-gray">销售加价规则：</span>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <div v-for="item in saleDatas" :key="item.id">
-                {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-                {{ item.material }}（{{ item.salesMarkupAmount }}元）
-                运费{{ item.salesShippingFee }}元；
-              </div>
-            </div>
-          </div>
-        </div>
+    </div> -->
 
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="form-gray">采购成本价：</span>
-            <span class="value">出厂价加运费</span>
-          </div>
-        </div>
-      </div>
-    </div>
     <div>
       <el-row class="mb-10">
         <el-col :span="6">
           <div class="form-shipment">
             <div class="ship-title">
               <div class="title-line" />
-              <div>发货情况</div>
+              <div style="color:#000">发货情况</div>
             </div>
             <div class="mt-20">
               <el-row>
                 <el-col :span="8">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalWeight }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalWeight }}</div>
                       <div class="form-gray ship-font">总订单重量</div>
                     </div>
                     <div class="ship-line" />
@@ -223,7 +178,7 @@
                 <el-col :span="8">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.deliveryWeight }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.deliveryWeight }}</div>
                       <div class="form-gray ship-font">已发货重量</div>
                     </div>
                     <div class="ship-line" />
@@ -232,7 +187,7 @@
                 <el-col :span="8">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.unDeliveryWeight }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.unDeliveryWeight }}</div>
                       <div class="form-gray ship-font">未发货重量</div>
                     </div>
                     <div class="ship-line-write" />
@@ -246,14 +201,14 @@
           <div class="form-finance">
             <div class="ship-title">
               <div class="title-line" />
-              <div>财务情况</div>
+              <div style="color:#000">财务情况</div>
             </div>
             <div class="mt-20">
               <el-row>
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalAmount }}</div>
                       <div class="form-gray ship-font">订单总金额</div>
                     </div>
                     <div class="ship-line" />
@@ -262,7 +217,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalSettledWeight }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalSettledWeight }}</div>
                       <div class="form-gray ship-font">总结算重量</div>
                     </div>
                     <div class="ship-line" />
@@ -271,7 +226,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalSettledAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalSettledAmount }}</div>
                       <div class="form-gray ship-font">总结算金额</div>
                     </div>
                     <div class="ship-line" />
@@ -280,7 +235,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalInvoicedAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalInvoicedAmount }}</div>
                       <div class="form-gray ship-font">已开票金额</div>
                     </div>
                     <div class="ship-line" />
@@ -289,7 +244,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalUnInvoicedAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalUnInvoicedAmount }}</div>
                       <div class="form-gray ship-font">剩余开票金额</div>
                     </div>
                     <div class="ship-line" />
@@ -298,7 +253,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalLogisticsFeeAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalLogisticsFeeAmount }}</div>
                       <div class="form-gray ship-font">物流运费金额</div>
                     </div>
                     <div class="ship-line" />
@@ -307,7 +262,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalCustomerLateFeeAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalCustomerLateFeeAmount }}</div>
                       <div class="form-gray ship-font">客户违约金金额</div>
                     </div>
                     <div class="ship-line" />
@@ -316,7 +271,7 @@
                 <el-col :span="3">
                   <div class="ship-content">
                     <div class="ship-item">
-                      <div class="mb-10">{{ financialOrder.totalEmpLateFeeAmount }}</div>
+                      <div class="mb-10 text-center">{{ financialOrder.totalEmpLateFeeAmount }}</div>
                       <div class="form-gray ship-font">业务员滞纳金额</div>
                     </div>
                     <div class="ship-line-write" />
@@ -328,14 +283,14 @@
         </el-col>
       </el-row>
     </div>
-    <div class="form-con">
+    <div class="form-con" style="margin-bottom: 100px;">
       <!-- <el-tabs v-model="activeName" class="custom-tabs" @tab-click="handleClick"> -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="基础信息" name="first">
-          <div class="ship-title mt-10 mb-10">
+          <!-- <div class="ship-title mt-10 mb-10">
             <div class="title-line" />
             <div>产品明细</div>
-          </div>
+          </div> -->
           <div class="detail-form mt-10 mb-10">
             <el-button type="primary" class="mr-10" @click="handleToBuy">转采购</el-button>
             <!-- 3. 按钮替换 -->
@@ -351,13 +306,12 @@
             @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="55" />
             <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-            <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
-            <el-table-column prop="contractMaterial" align="center" label="合同材质" />
-            <el-table-column prop="specification" align="center" label="规格" />
-            <el-table-column prop="length" align="center" label="米数" />
-            <el-table-column prop="steelMill" align="center" label="钢厂" width="120" />
-            <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
-            <el-table-column prop="pieceWeight" align="center" label="件重" />
+            <el-table-column prop="inventoryMaterial" align="center" label="库存材质" fixed/>
+            <el-table-column prop="contractMaterial" align="center" label="合同材质" fixed/>
+            <el-table-column prop="specification" align="center" label="规格" fixed/>
+            <el-table-column prop="length" align="center" label="米数" fixed/>
+            <el-table-column prop="steelMill" align="center" label="钢厂" width="120" fixed/>
+            <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" fixed/>
             <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
             <el-table-column prop="excessWeight" align="center" label="超量重量">
@@ -414,14 +368,16 @@
             <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
             <el-table-column prop="priceGap" align="center" label="极差" />
             <el-table-column prop="salesMarkup" align="center" label="销售加价" />
-            <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
+            <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" width="150" />
+            <el-table-column prop="pieceWeight" align="center" label="件重" fixed="right"/>
+
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="合同信息" name="second">
-          <div class="ship-title mt-10 mb-10">
+          <!-- <div class="ship-title mt-10 mb-10">
             <div class="title-line" />
             <div>合同附件</div>
-          </div>
+          </div> -->
 
           <el-row class="mt-10 mb-10 file-form">
             <el-col :span="3">
@@ -477,7 +433,7 @@
         </el-tab-pane>
         <el-tab-pane label="发货记录" name="third">
           <div class="detail-form mt-10 mb-10">
-            <el-button type="primary" class="mr-10" @click="sendGo">发货</el-button>
+            <el-button type="primary" class="mr-10 form-btn" @click="sendGo">发货</el-button>
           </div>
           <el-table :data="tableContractData" style="width: 100%">
             <el-table-column type="index" align="center" label="序号" width="55" />
@@ -716,7 +672,8 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div v-if="detailData.orderStatus !== 4" class="action-buttons">
+    <div v-if="detailData.orderStatus !== 4" class="action-buttons form-submit">
+      <!-- action-buttons -->
       <el-button :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0)"
         type="primary" @click="sendGo">发货</el-button>
       <!-- 先确认值是否正确 -->
@@ -2335,9 +2292,9 @@ export default {
 }
 
 .ship-line {
-  width: 2px;
+  width: 1px;
   height: 45px;
-  background-color: #999;
+  background-color: #DFDFDF;
 }
 
 .ship-line-write {
@@ -2347,6 +2304,7 @@ export default {
 }
 
 .ship-font {
+  color:#828382;
   font-size: 13px;
 }
 
@@ -2459,15 +2417,12 @@ bars {
 }
 
 .action-buttons {
-  margin-top: 30px;
+  /* margin-top: 30px;
   display: flex;
   justify-content: center;
-  /* 水平居中 */
   align-items: center;
-  /* 垂直居中 */
   gap: 15px;
-  /* 按钮间距 */
-  padding: 20px 0;
+  padding: 20px 0; */
 }
 
 .action-buttons .el-button {
@@ -2552,12 +2507,12 @@ bars {
 }
 
 .form-detail-left {
-  width: 40%;
+  /* width: 40%; */
 
 }
 
 .form-detail-right {
-  width: 50%;
+  /* width: 50%; */
   text-align: right;
 
 }

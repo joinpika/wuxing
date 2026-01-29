@@ -110,7 +110,7 @@
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true" />
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
-        <el-table-column label="操作" width="250" fixed="right" align="center">
+        <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
