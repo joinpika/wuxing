@@ -945,7 +945,7 @@ export default {
       console.log(row.orderStatus, '查看详情 :>> ', row)
       // 如果驳回的，跳转到订单编辑
       if (row.orderStatus === 5) {
-        this.$router.push({ path: '/salesManagement/orderEditDraft/index/' + row.id, query: { id: row.id }})
+        this.$router.push({ path: '/salesManagement/orderEditDraft/index/' + row.id, query: { id: row.id, processId:row.processInstanceId}})
       } else if (row.orderStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval/index/' + row.id, query: { id: row.id, row: JSON.stringify(row) }})
       } else if (row.orderStatus === 0) {

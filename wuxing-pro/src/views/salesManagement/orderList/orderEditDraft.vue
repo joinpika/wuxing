@@ -1,14 +1,14 @@
 <template>
   <div class="container">
-    <div class="mb-10 back-head">
-      <div class="text-one">
-        <i class="el-icon-circle-close icon" />
-        <span>订单被驳回</span>
-      </div>
-      <div class="text-two">
-        <div style="padding-bottom:8px">审批人：11，审批时间：11</div>
-        <div>审批意见：12233</div>
-      </div>
+    <div class="form-head mb-10 back-head" v-if="headerInfo.orderStatus == 5">
+        <div class="text-one">
+          <i class="el-icon-circle-close icon" />
+          <div>订单被驳回</div>
+        </div>
+        <div class="text-two">
+          <div style="padding-bottom:8px">审批人：{{flowRecordInfo.taskName}}，审批时间：{{ flowRecordInfo.finishTime }}</div>
+          <div>审批意见：{{flowRecordInfo.comment.comment  }}</div>
+        </div>
     </div>
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
@@ -676,6 +676,7 @@ import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listSalesMarkup, getSalesMarkupReceiveRegionList } from '@/api/bus/salesMarkup.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import { flowRecord } from "@/api/flowable/finished";
 import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
 import SingleUpload from '@/components/upload/index.vue'
@@ -819,6 +820,7 @@ export default {
       totalSteel: 0,
       steelWareHouseList: [],
       idOnly: '',
+      processId:null,
       areaPlace: [],
       // 查询参数
       queryParamsSteel: {
@@ -828,7 +830,9 @@ export default {
       sendQuirement: '',
       logisticsPrice: '',
       saleDatas: [],
-      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
+      flowRecordInfo:{},
+      headerInfo:{},
     }
   },
   computed: {
@@ -841,6 +845,8 @@ export default {
 
   created() {
     this.idOnly = this.$route.query.id
+    this.processId = this.$route.query.processId
+    this.getFlowRecordList(this.processId)
     this.getOrderDetail(this.idOnly)
     // 回显
     this.invoicePersonOptions = [{ label: this.name, value: this.id }]
@@ -865,6 +871,18 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    getFlowRecordList(id) {
+        console.log(id, '=====id')
+        const params = { procInsId: id }
+        flowRecord(params).then(res => {
+          console.log(res, '=====rex')
+          if (res.code == 200) {
+            this.flowRecordInfo = res.data.flowList[0] || {};
+          }
+        }).catch((res) => {
+          this.$message.error(res.msg)
+        })
+    },
     // 获取省份
     getDeliveryProvince(keyword) {
       listReceiveRegion(keyword).then(response => {
@@ -2576,4 +2594,26 @@ export default {
 .m-flex {
   flex: 1;
 }
+
+.back-head{
+  background-color: #fff3f3;
+  border:2px solid #ff2f2f;
+}
+.text-one{
+  font-size: 15px;
+  font-weight: 550;
+  display: flex;
+}
+.text-two{
+  font-size: 14px;
+  margin:6px 0 6px 32px;
+}
+.icon{
+  margin:0 5px;
+  color:#ec0001;
+  font-size: 20px;
+  display: inline-block;
+  padding-top:2px;
+}
+
 </style>
