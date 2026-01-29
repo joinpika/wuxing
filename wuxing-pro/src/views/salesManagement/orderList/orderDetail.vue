@@ -903,14 +903,14 @@
                   <el-table-column prop="length" label="米数" width="80" />
                   <el-table-column label="借调件数" width="120">
                     <template slot-scope="scope">
-                      <el-input v-model="scope.row.borrowQuantity" placeholder="借调件数" size="mini" type="number"
+                      <el-input v-model="scope.row.borrowQuantity" placeholder="请输入" size="mini" type="number"
                         @input="handleBorrowQuantityChange(scope.row)" />
                     </template>
                   </el-table-column>
                   <el-table-column label="借调重量" width="120">
                     <template slot-scope="scope">
-                      <el-input v-model="scope.row.borrowWeight" placeholder="借调重量" size="mini" type="number"
-                        @input="handleBorrowWeightChange(scope.row)" @focus="handleBorrowWeight(scope.row)" />
+                      <el-input v-model="scope.row.borrowWeight" placeholder="请输入" size="mini" type="number"
+                        @input="handleBorrowWeightChange(scope.row)" />
                     </template>
                   </el-table-column>
                   <el-table-column prop="availableWeight" label="可借调量" width="90" />
@@ -1206,7 +1206,12 @@ export default {
           }
           const res = await queryBorrowableSalesOrderItem(params)
           if (res.code === 200) {
-            this.$set(item, 'borrowableList', res.data || [])
+            const list = (res.data || []).map(item => ({
+              ...item,
+              borrowQuantity: undefined,
+              borrowWeight: undefined
+            }))
+            this.$set(item, 'borrowableList', list)
             this.$set(item, 'selectedBorrowItems', [])
           }
         } catch (error) {
