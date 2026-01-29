@@ -1062,7 +1062,7 @@ import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
-import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder,getSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
@@ -2031,10 +2031,9 @@ export default {
     },
     // 获取销售订单明细
     async getOrderDetail(id) {
-      const params = { id: id }
-      const res = await listSalesOrder(params)
+      const res = await getSalesOrder(id)
       // 处理返回的数据
-      const data = res.rows[0]
+      const data = res.data
 
       // 订单主表
       this.headerInfo = {
