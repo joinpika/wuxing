@@ -873,6 +873,9 @@ export default {
   methods: {
     getFlowRecordList(id) {
         console.log(id, '=====id')
+        if(!id){
+          return
+        }
         const params = { procInsId: id }
         flowRecord(params).then(res => {
           console.log(res, '=====rex')
