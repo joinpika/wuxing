@@ -26,6 +26,7 @@
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
           <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
+          <el-table-column prop="warehouseId" label="仓库ID" align="center" width="120" :show-overflow-tooltip="true" />
           <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center" width="120">
             <template slot-scope="scope">
               <el-input
@@ -72,7 +73,7 @@
           <!-- <el-table-column prop="purchaseTotalAmount" label="采购总价" align="center" /> -->
           <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="130">
             <template slot-scope="scope">
-              {{ (scope.row.purchaseTotalAmount || 0).toFixed(2) }}
+              {{ scope.row.purchaseTotalAmount ? Number(scope.row.purchaseTotalAmount).toFixed(2) : '0.00' }}
             </template>
           </el-table-column>
           <el-table-column
@@ -210,11 +211,18 @@ export default {
   created() {
     console.log('detailData :>>', this.detailData)
     this.getSupplierOptions()
-    this.pendingList = this.detailData.items.map(item => ({
-      ...item,
-      purchaseCostUnitPriceBasic: item.purchaseCostUnitPrice,
-      purchaseTotalAmount: item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0
-    }))
+    item => {
+
+    }
+    this.pendingList = this.detailData.items.map(item => {
+      console.log('item123 :>> ', item)
+      return {
+        ...item,
+        purchaseCostUnitPriceBasic: item.purchaseCostUnitPrice,
+        purchaseTotalAmount: item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0
+      }
+    })
+
     console.log('=======:>> ', this.pendingList)
     this.getListSteelMill()
     this.getWarehouse()
@@ -225,7 +233,8 @@ export default {
     calcWeight(row) {
       const qty = Number(row.requiredPurchasePieces) || 0
       const unit = Number(row.pieceWeight) || 0
-      row.requiredPurchaseWeight = (qty * unit).toFixed(3) // 保留 2 位小数
+      // 保持数字类型，不格式化，让输入框可编辑
+      row.requiredPurchaseWeight = Math.round(qty * unit * 1000) / 1000 // 保留3位精度但不转字符串
       this.handlePriceEdit(row)
     },
     async fetchMarkupForRow(row) {
@@ -374,8 +383,8 @@ export default {
     // 钢厂变化时清空仓库并加载仓库数据
     async handleSteelMillChange(row) {
       console.log('钢厂编号 :>> ', row)
-      // 清空仓库选择
-      row.warehouseId = ''
+      // 清空仓库选择，但保留原来的仓库ID
+      row.warehouseIdOut = ''
       // 清空仓库选项缓存
       this.$set(this.rowWarehouseOptions, row.id, [])
 
@@ -605,8 +614,8 @@ export default {
           'productId': row.productId,
           'steelMillId': row.steelMillId,
           'warehouseId': row.warehouseId,
-          'quantity': row.quantity,
-          'weight': row.weight,
+          'quantity': row.requiredPurchasePieces,
+          'weight': row.requiredPurchaseWeight,
           'purchaseUnitPrice': row.purchaseCostUnitPrice,
           'outboundSteelMillId': row.steelMillIdOut,
           'outboundWarehouseId': row.warehouseIdOut,
@@ -682,7 +691,7 @@ export default {
       const price = Number(row.purchaseCostUnitPrice) || 0
       const weight = Number(row.requiredPurchaseWeight) || 0
       // 实时写回
-      row.purchaseTotalAmount = (price * weight).toFixed(2)
+      row.purchaseTotalAmount = Math.round(price * weight * 100) / 100 // 保留2位精度
 
       // 2. 立即校验整数位数
       const intPart = String(Math.floor(Number(row.purchaseTotalAmount)))

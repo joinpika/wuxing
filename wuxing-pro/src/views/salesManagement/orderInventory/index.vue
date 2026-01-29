@@ -2531,4 +2531,7 @@ export default {
   font-size: 20px;
   font-weight:500;
 }
+.el-row {
+  margin-bottom: -2px !important;
+}
 </style>
