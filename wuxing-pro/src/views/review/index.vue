@@ -2,10 +2,9 @@
     <div class="container-review">
         <el-card class="box-card">
             <div slot="header" class="clearfix">
-                <span>审核记录 {{ flowRecordList.length > 0  }} -- {{ flowRecordList[0].assigneeId === userId }} -- {{ Object.keys(itemData).length !== 0 || (flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId) }}</span>
-                <div v-if="isFinish">
-                    <div style="float: right;"
-                        v-if="Object.keys(itemData).length !== 0 || (flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId)">
+                <span>审核记录 未完成审核:{{isFinish}} -- 权限：{{ flowRecordList[0].assigneeId === userId }}</span>
+                <div v-if="isFinish && flowRecordList[0].assigneeId === userId">
+                    <div style="float: right;" >
                         <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
                             @click="onReview('approve')">通过</el-button>
                         <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -73,7 +72,7 @@
 <script>
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from "@/api/flowable/finished";
-import { passTask, rejectTask, processVariables } from '@/api/bus/index.js'
+import { passTask, rejectTask } from '@/api/bus/index.js'
 export default {
     data() {
         return {
@@ -113,25 +112,12 @@ export default {
                 console.log(res, '=====rex')
                 if (res.code == 200) {
                     this.flowRecordList = res.data.flowList || [];
-                    if (this.flowRecordList.length > 0) {
-                        this.onFinishTask(this.flowRecordList[0].taskId)
+                    if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment ) {  // 审批完成（comment有值）不让审批;comment==null，允许审批
+                        this.isFinish = true; 
                     }
                 }
             }).catch((res) => {
                 this.$message.error(res.msg)
-            })
-        },
-        // 查询当前数据是否审核完结
-        onFinishTask(taskId) {
-            processVariables(taskId).then(res => {
-                console.log(res, '=====res8888',res.data.PROCESSRESULT,'======lll=',!res.data.PROCESSRESULT)
-                if (res.code === 200) {
-                    if (!res.data.PROCESSRESULT) {
-                        this.isFinish = true;    // 数据审核完结
-                    }
-                } else {
-                    this.$message.error(res.msg);
-                }
             })
         },
         onReview(type) {

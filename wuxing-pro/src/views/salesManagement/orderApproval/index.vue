@@ -313,8 +313,7 @@
 
     <!-- </div> -->
 
-    <div
-      v-if="JSON.parse(rowData).auditStatus == 1 && flowRecordList.length > 0 && flowRecordList[0].assigneeId === userId"
+    <div v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && flowRecordList[0].assigneeId === userId"
       class="form-submit">
       <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
         @click="onReview('approve')">通过</el-button>
@@ -363,7 +362,8 @@ export default {
         id: null
       },
       flowRecordList: [],
-      userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null
+      userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
+      isFinish: false,
     }
   },
 
@@ -400,6 +400,9 @@ export default {
         console.log(res, '=====rex')
         if (res.code == 200) {
           this.flowRecordList = res.data.flowList || []
+          if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) {  // 审批完成（comment有值）不让审批;comment==null，允许审批
+            this.isFinish = true;
+          }
         }
       }).catch((res) => {
         this.$message.error(res.msg)
