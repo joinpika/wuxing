@@ -168,6 +168,11 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="公司印章" prop="sealUrl">
+              <single-upload v-model="form.sealUrl" />
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
@@ -231,11 +236,12 @@ import {
 } from '@/api/system/dept'
 import Treeselect from '@riophae/vue-treeselect'
 import '@riophae/vue-treeselect/dist/vue-treeselect.css'
+import SingleUpload from '@/components/upload/index.vue'
 
 export default {
   name: 'Dept',
   dicts: ['sys_normal_disable'],
-  components: { Treeselect },
+  components: { Treeselect, SingleUpload },
   data() {
     return {
       // 遮罩层
@@ -328,7 +334,8 @@ export default {
         phone: undefined,
         email: undefined,
         status: '0',
-        companyType: 2 // 默认设置为部门
+        companyType: 2, // 默认设置为部门
+        sealUrl: undefined
       }
       this.resetForm('form')
     },

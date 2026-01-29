@@ -106,7 +106,7 @@
               @blur="fillZero(scope.row, 'deliveryWeight')" />
           </template>
         </el-table-column>
-        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="120" />
+        <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" />
         <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
           <template slot-scope="scope">
             <span style="color: red">{{ scope.row.excessWeight }}</span>
@@ -791,7 +791,7 @@ export default {
         // 计算总运费（保持现有规则，数值类型）
         const freightTotal = unitPrice * weight
 
-        const newRow = JSON.parse(JSON.stringify(item))
+        let newRow = JSON.parse(JSON.stringify(item))
         newRow.freightUnitPrice = unitPrice
         newRow.freightTotal = freightTotal
         // 确保 deliveryQuantity/deliveryWeight 字段存在
@@ -802,7 +802,9 @@ export default {
           newRow.deliveryQuantity = item.unDeliveredQuantity
           newRow.deliveryWeight = item.unDeliveredWeight  
         }
-        
+        //可发货重量 = 订单重量-发货重量 - 超量重量
+        newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
+
         this.shipData.push(newRow)
         addedCount++
       })
