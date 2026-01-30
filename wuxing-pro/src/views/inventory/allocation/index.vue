@@ -51,7 +51,7 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table show-summary v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getOwnSummaries">
         <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="180" />
         <el-table-column prop="transferType" align="center" label="调拨类型" width="180" />
         <el-table-column prop="auditStatus" align="center" label="审核状态">
@@ -219,6 +219,46 @@ export default {
 
   },
   methods: {
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'transferType' ||
+            column.property === 'auditStatus'
+        ) {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'totalWeight' ||
+            column.property === 'totalQuantity'
+        ) {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     handleApproval(row) {
       console.log(row, '=======发起审批')
       this.$router.push({

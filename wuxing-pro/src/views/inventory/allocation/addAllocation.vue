@@ -48,7 +48,7 @@
               <el-table-column prop="weightOnWay" label="在途重量" width="120" align="center" />
               <el-table-column prop="pieceWeight" label="件重" align="center" />
               <!-- 件数（可编辑） -->
-              <el-table-column label="件数" align="center" width="130px">
+              <el-table-column prop="lockQuantityOn" label="件数" align="center" width="130px">
                 <template slot-scope="scope">
                   <el-input
                     v-model.number="scope.row.lockQuantityOn"
@@ -65,7 +65,7 @@
                 </template>
               </el-table-column>
               <!-- 重量（可编辑） -->
-              <el-table-column label="重量" align="center" width="130">
+              <el-table-column prop="pieceWeightOn" label="重量" align="center" width="130">
                 <template slot-scope="scope">
                   <el-input
                     v-model.number="scope.row.pieceWeightOn"
