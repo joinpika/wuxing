@@ -14,11 +14,11 @@
             <el-table-column prop="warehouseName" label="调出仓库" align="center" />
             <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
             <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
-            <el-table-column prop="quantityOnWay" label="在途件数" width="120" align="center" />
-            <el-table-column prop="weightOnWay" label="在途重量" width="120" align="center" />
+            <el-table-column prop="lockQuantity" label="在途件数" width="120" align="center" />
+            <el-table-column prop="lockWeight" label="在途重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center" width="130px">
+            <el-table-column prop="lockQuantityOn" label="件数" align="center" width="130px">
               <template slot-scope="scope">
                 <el-input
                   v-model.number="scope.row.lockQuantityOn"
@@ -30,12 +30,12 @@
                   placeholder="请输入件数"
                   @focus="clearZero(scope.row, 'lockQuantityOn')"
                   @blur="handleBlur(scope.row)"
-                  @input="calcWeight(scope.row)"
+                  @input="limitDecimalPrecision(scope.row, 'lockQuantityOn', 1); calcWeight(scope.row)"
                 />
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center" width="130">
+            <el-table-column prop="pieceWeightOn" label="重量" align="center" width="130">
               <template slot-scope="scope">
                 <el-input
                   v-model.number="scope.row.pieceWeightOn"
@@ -47,7 +47,7 @@
                   placeholder="请输入重量"
                   @focus="clearZero(scope.row, 'pieceWeightOn')"
                   @blur="fillZero(scope.row, 'pieceWeightOn')"
-                  @input="validateDirectWeightInput(scope.row)"
+                  @input="limitDecimalPrecision(scope.row, 'pieceWeightOn', 3); validateDirectWeightInput(scope.row)"
                 />
               </template>
             </el-table-column>
@@ -397,6 +397,21 @@ export default {
 
   },
   methods: {
+    // 限制小数位数
+    limitDecimalPrecision(row, fieldName, precision) {
+      const value = row[fieldName]
+      if (value !== undefined && value !== null && value !== '') {
+        // 将值转换为数字
+        const numericValue = Number(value)
+        if (!isNaN(numericValue)) {
+          // 根据指定精度进行四舍五入
+          const multiplier = Math.pow(10, precision)
+          const roundedValue = Math.round(numericValue * multiplier) / multiplier
+          // 更新字段值
+          row[fieldName] = roundedValue
+        }
+      }
+    },
     getOwnSummaries(param) {
       const { columns, data } = param
       const sums = []
@@ -486,13 +501,15 @@ export default {
         /* ---------- 1. 订单主表（公共部分） ---------- */
         main: {
           outDeptId: this.queryParams.outDeptid, // 调出公司
-          inDeptId: this.queryParams.inDeptid // 调入公司
+          inDeptId: this.queryParams.inDeptid, // 调入公司
+          inventoryStatus: 1 // 调拨类型
         },
 
         /* ---------- 2. 订单产品明细 ---------- */
         details: this.addedItems.map(item => ({
           productId: item.productId, // 产品ID
           steelMillId: item.steelMillId || null, // 钢厂ID
+          deptId: item.deptId || null, // 本方公司ID
           outWarehouseId: item.warehouseId || null, // 出库仓库
           inWarehouseId: item.warehouseNameOn || null, // 入库仓库
           quantity: item.lockQuantityOn ?? 0, // 订单件数
@@ -506,41 +523,34 @@ export default {
     },
     // 提交
     handleSaveDraft() {
-      this.$refs.queryForm.validate((valid) => {
-        if (valid) {
-          if (!this.addedItems || this.addedItems.length === 0) {
-            this.$message.warning('请先选择并加入至少一条库存物资信息后再提交')
-            return
-          }
-          // if (!this.validateTotalAmounts()) return
-          // 2. 统一数值校验
-          const errRows = this.addedItems.filter(
-            row => (
-              Number(row.lockQuantityOn) <= 0 ||
+      if (!this.addedItems || this.addedItems.length === 0) {
+        this.$message.warning('请先选择并加入至少一条库存物资信息后再提交')
+        return
+      }
+      // if (!this.validateTotalAmounts()) return
+      // 2. 统一数值校验
+      const errRows = this.addedItems.filter(
+        row => (
+          Number(row.lockQuantityOn) <= 0 ||
           Number(row.pieceWeightOn) <= 0
-            )
-          )
-          if (errRows.length) {
-            this.$modal.msgError(
-              `存在件数/重量为 0 的明细，请检查后再提交！`
-            )
-            return
+        )
+      )
+      if (errRows.length) {
+        this.$modal.msgError(
+          `存在件数/重量为 0 的明细，请检查后再提交！`
+        )
+        return
+      }
+      // 构造新增/草稿 参数
+      const params = this.buildOrderBase()
+      console.log('新增params', params)
+      addTransfer(params).then(res => {
+        if (res.code === 200) {
+          if (res.data) {
+            this.getReview(res.data)
           }
-          // 构造新增/草稿 参数
-          const params = this.buildOrderBase()
-          console.log('新增params', params)
-          addTransfer(params).then(res => {
-            if (res.code === 200) {
-              if (res.data) {
-                this.getReview(res.data)
-              }
-              // this.$message.success('库存调拨提交成功')
-              this.$router.push({ path: '/inventory/allocation' })
-            }
-          })
-        } else {
-          this.$message.error('请完善必填信息后再提交')
-          return false
+          // this.$message.success('库存调拨提交成功')
+          this.$router.push({ path: '/inventory/allocation' })
         }
       })
     },

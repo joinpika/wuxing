@@ -10,10 +10,10 @@
       </el-tabs>
 
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
-        <el-form-item label="调拨类型：" prop="transferType">
-          <el-select v-model="queryParams.transferType" placeholder="请选择" class="form-input" filterable clearable>
-            <el-option label="公司调拨" :value="1" />
-            <el-option label="内部调拨" :value="2" />
+        <el-form-item label="调拨类型：" prop="inventoryStatus">
+          <el-select v-model="queryParams.inventoryStatus" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option label="公司调拨" :value="0" />
+            <el-option label="内部调拨" :value="1" />
           </el-select>
         </el-form-item>
         <el-form-item label="调出公司：" prop="outDeptid">
@@ -53,7 +53,12 @@
     <div class="form-table">
       <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getOwnSummaries">
         <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="200" />
-        <el-table-column prop="transferType" align="center" label="调拨类型" width="180" />
+        <el-table-column prop="inventoryStatus" align="center" label="调拨类型" width="180">
+          <template slot-scope="scope">
+            <span v-if="scope.row.inventoryStatus === 0">公司调拨</span>
+            <span v-if="scope.row.inventoryStatus === 1">内部调拨</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="auditStatus" align="center" label="审核状态">
           <template slot-scope="scope">
             <span v-if="scope.row.auditStatus === 1">待审核</span>
@@ -61,10 +66,10 @@
             <span v-if="scope.row.auditStatus === 3">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column prop="auditStatus" align="center" label="入库状态">
+        <el-table-column prop="storageStatus" align="center" label="入库状态">
           <template slot-scope="scope">
-            <span v-if="scope.row.auditStatus === 1">在途</span>
-            <span v-if="scope.row.auditStatus === 2">入库</span>
+            <span v-if="scope.row.storageStatus === 0">在途</span>
+            <span v-if="scope.row.storageStatus === 1">入库</span>
           </template>
         </el-table-column>
         <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />
@@ -76,7 +81,7 @@
         <el-table-column fixed="right" align="center" label="操作" width="240">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
-            <el-button type="text" style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
+            <el-button v-if="scope.row.storageStatus === 0" type="text" style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
             <el-button
               v-if="scope.row.auditStatus === 1"
               type="text"
@@ -171,7 +176,7 @@
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
 import Check from './check.vue'
-import { listTransfer } from '@/api/bus/transfer.js'
+import { listTransfer, listTransferIn } from '@/api/bus/transfer.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { inventoryTransferAudit } from '@/api/bus/purchaseDetail.js'
 
@@ -201,7 +206,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 100,
-        auditStatus: '',
+        inventoryStatus: '',
         outDeptid: '',
         inDeptid: ''
       },
@@ -227,6 +232,14 @@ export default {
         type: 'warning'
       }).then(() => {
         console.log('object :>> ', row)
+        listTransferIn({ id: row.id }).then(res => {
+          if (res.code === 200) {
+            this.$message.success('入库成功')
+            this.getList()
+          } else {
+            this.$message.error('入库失败')
+          }
+        })
       })
     },
     getOwnSummaries(param) {

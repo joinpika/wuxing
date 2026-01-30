@@ -9,6 +9,15 @@ export function listTransfer(query) {
   })
 }
 
+// 入库
+export function listTransferIn(data) {
+  return request({
+    url: '/bus/transfer/updateInventory',
+    method: 'put',
+    data: data
+  })
+}
+
 // 查询库存调拨主表详细
 export function getTransfer(id) {
   return request({
