@@ -311,8 +311,8 @@
             >
               <el-button>生成产品清单</el-button>
             </download-excel>
-            <el-button class="mr-10">解冻库存</el-button>
-            <el-button class="mr-10">发起借调</el-button>
+            <el-button class="mr-10" @click="handleThaw">解冻库存</el-button>
+            <el-button class="mr-10" @click="handleBorrow">发起借调</el-button>
             <el-button type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
           </div>
           <el-table ref="ownTable" :data="tableData" style="width: 100%;margin-bottom: 100px;"
@@ -1180,7 +1180,8 @@ export default {
       deleteDetails: [],
       secondmentAuditVisible: false,
       warehouseOptions: [],
-      materialOptions: []
+      materialOptions: [],
+      
     }
   },
   watch: {
@@ -2243,8 +2244,15 @@ export default {
     },
     handleClose() {
       this.dialogVisible = false
-    }
-
+    },
+    // 解冻库存
+    handleThaw(){
+      this.$message.warning('功能开发中')
+    },
+    // 发起借调
+    handleBorrow(){
+      this.$message.warning('功能开发中')
+    },
   }
 }
 </script>

@@ -131,7 +131,7 @@
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="客户名称" align="center" prop="customerName" width="130" />
+        <el-table-column label="客户名称" align="center" prop="customerName" width="130" :show-overflow-tooltip="true"/>
         <el-table-column label="本方公司" align="center" prop="deptName" width="170" :show-overflow-tooltip="true" />
         <el-table-column label="项目名称" align="center" prop="projectName" width="220" :show-overflow-tooltip="true" />
         <el-table-column label="采购件数" align="center" prop="totalPieces" />
