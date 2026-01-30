@@ -28,9 +28,21 @@
               </el-card>
             </div>
             <!-- 搜索区域 -->
-            <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
+            <el-form
+              ref="queryForm"
+              :inline="true"
+              :model="queryParams"
+              size="small"
+              :label-width="labelWidth"
+            >
               <el-form-item label="本方公司：" prop="deptId">
-                <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" filterable clearable>
+                <el-select
+                  v-model="queryParams.deptId"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
                   <el-option
                     v-for="item in companyOptions"
                     :key="item.deptId"
@@ -40,7 +52,13 @@
                 </el-select>
               </el-form-item>
               <el-form-item label="钢厂：" prop="steelMillId">
-                <el-select v-model="queryParams.steelMillId" placeholder="请选择" class="form-input" filterable clearable>
+                <el-select
+                  v-model="queryParams.steelMillId"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
                   <el-option
                     v-for="item in optionsSteelMill"
                     :key="item.value"
@@ -50,7 +68,13 @@
                 </el-select>
               </el-form-item>
               <el-form-item label="仓库：" prop="warehouseId">
-                <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input" filterable clearable>
+                <el-select
+                  v-model="queryParams.warehouseId"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
                   <el-option
                     v-for="item in optionsWarehouse"
                     :key="item.value"
@@ -60,7 +84,13 @@
                 </el-select>
               </el-form-item>
               <el-form-item label="材质：" prop="material">
-                <el-select v-model="queryParams.material" placeholder="请选择" class="form-input" filterable clearable>
+                <el-select
+                  v-model="queryParams.material"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
                   <el-option
                     v-for="dict in dict.type.bus_product_material"
                     :key="dict.value"
@@ -70,8 +100,19 @@
                 </el-select>
               </el-form-item>
               <el-form-item label=" ">
-                <el-button type="primary" icon="el-icon-search" size="mini" @click="getList">搜索</el-button>
-                <el-button icon="el-icon-refresh" size="mini" @click="resetQueryOwn">重置</el-button>
+                <el-button
+                  type="primary"
+                  icon="el-icon-search"
+                  size="mini"
+                  @click="getList"
+                  >搜索</el-button
+                >
+                <el-button
+                  icon="el-icon-refresh"
+                  size="mini"
+                  @click="resetQueryOwn"
+                  >重置</el-button
+                >
               </el-form-item>
             </el-form>
             <!-- 导出区域 -->
@@ -85,7 +126,8 @@
                     plain
                     icon="el-icon-download"
                     @click="handleExport"
-                  >导出</el-button>
+                    >导出</el-button
+                  >
                 </el-col>
                 <!-- <el-col :span="1.5">
                   <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
@@ -105,11 +147,36 @@
               :summary-method="getOwnSummaries"
               max-height="600"
             >
-              <el-table-column prop="steelMillName" align="center" label="钢厂" width="140" />
-              <el-table-column prop="material" align="center" label="库存材质" :summary-method="() => ''" />
-              <el-table-column prop="specification" align="center" label="规格" :summary-method="() => ''" />
-              <el-table-column prop="length" align="center" label="米数" :summary-method="() => ''" />
-              <el-table-column prop="categoryType" align="center" label="仓库种类" :summary-method="() => ''">
+              <el-table-column
+                prop="steelMillName"
+                align="center"
+                label="钢厂"
+                width="140"
+              />
+              <el-table-column
+                prop="material"
+                align="center"
+                label="库存材质"
+                :summary-method="() => ''"
+              />
+              <el-table-column
+                prop="specification"
+                align="center"
+                label="规格"
+                :summary-method="() => ''"
+              />
+              <el-table-column
+                prop="length"
+                align="center"
+                label="米数"
+                :summary-method="() => ''"
+              />
+              <el-table-column
+                prop="categoryType"
+                align="center"
+                label="仓库种类"
+                :summary-method="() => ''"
+              >
                 <template slot-scope="scope">
                   <span v-if="scope.row.categoryType === 1">良品库</span>
                   <span v-else-if="scope.row.categoryType === 2">不良品库</span>
@@ -128,11 +195,28 @@
                   <span v-else-if="scope.row.warehouseType === 2">钢厂库</span>
                 </template>
               </el-table-column> -->
-              <el-table-column prop="quantity" align="center" label="库存件数" :summary-method="() => ''" />
+              <el-table-column
+                prop="quantity"
+                align="center"
+                label="库存件数"
+                :summary-method="() => ''"
+              />
               <el-table-column prop="weight" align="center" label="库存重量" />
-              <el-table-column prop="lockWeight" align="center" label="在途重量" />
-              <el-table-column prop="orderWeight" align="center" label="已售重量" />
-              <el-table-column prop="couldSaleWeight" align="center" label="可售重量" />
+              <el-table-column
+                prop="lockWeight"
+                align="center"
+                label="在途重量"
+              />
+              <el-table-column
+                prop="orderWeight"
+                align="center"
+                label="已售重量"
+              />
+              <el-table-column
+                prop="couldSaleWeight"
+                align="center"
+                label="可售重量"
+              />
               <el-table-column
                 prop="unitPriceAfter"
                 align="center"
@@ -140,9 +224,25 @@
                 width="130"
                 :summary-method="() => ''"
               />
-              <el-table-column prop="costTotalAmount" align="center" label="库存成本总金额" width="130" />
-              <el-table-column prop="deptName" align="center" label="本方公司" width="210" />
-              <el-table-column prop="pieceWeight" align="center" label="件重" :summary-method="() => ''" fixed="right" />
+              <el-table-column
+                prop="costTotalAmount"
+                align="center"
+                label="库存成本总金额"
+                width="130"
+              />
+              <el-table-column
+                prop="deptName"
+                align="center"
+                label="本方公司"
+                width="210"
+              />
+              <el-table-column
+                prop="pieceWeight"
+                align="center"
+                label="件重"
+                :summary-method="() => ''"
+                fixed="right"
+              />
               <!-- <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" /> -->
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
               <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" /> -->
@@ -237,15 +337,33 @@
                 </el-select>
               </el-form-item>
               <el-form-item label=" ">
-                <el-button type="primary" icon="el-icon-search" size="mini" @click="getSteelList">搜索</el-button>
-                <el-button icon="el-icon-refresh" size="mini" @click="resetQuerySteel">重置</el-button>
+                <el-button
+                  type="primary"
+                  icon="el-icon-search"
+                  size="mini"
+                  @click="getSteelList"
+                  >搜索</el-button
+                >
+                <el-button
+                  icon="el-icon-refresh"
+                  size="mini"
+                  @click="resetQuerySteel"
+                  >重置</el-button
+                >
               </el-form-item>
             </el-form>
             <!-- 导出区域 -->
             <div class="mb-20">
               <el-row :gutter="10" class="mb8">
                 <el-col :span="1.5">
-                  <el-button type="primary" class="form-btn" plain icon="el-icon-plus" @click="handleAdd">新增</el-button>
+                  <el-button
+                    type="primary"
+                    class="form-btn"
+                    plain
+                    icon="el-icon-plus"
+                    @click="handleAdd"
+                    >新增</el-button
+                  >
                 </el-col>
                 <el-col :span="1.5">
                   <el-button
@@ -254,7 +372,8 @@
                     plain
                     icon="el-icon-download"
                     @click="handleExportGc"
-                  >导出</el-button>
+                    >导出</el-button
+                  >
                 </el-col>
                 <el-col :span="1.5">
                   <el-upload
@@ -269,10 +388,23 @@
                     :headers="headersObj"
                     accept=".xlsx,.xls"
                   >
-                    <el-button class="form-btn-plus" type="info" plain icon="el-icon-upload">导入</el-button>
-                  </el-upload></el-col>
+                    <el-button
+                      class="form-btn-plus"
+                      type="info"
+                      plain
+                      icon="el-icon-upload"
+                      >导入</el-button
+                    >
+                  </el-upload></el-col
+                >
                 <el-col :span="1.5">
-                  <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
+                  <el-button
+                    type="warning"
+                    icon="el-icon-download"
+                    plain
+                    @click="handleImportTemplate"
+                    >导入模板</el-button
+                  >
                 </el-col>
               </el-row>
             </div>
@@ -285,14 +417,53 @@
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
               max-height="600"
             >
-              <el-table-column prop="steelMillName" align="center" label="钢厂" width="130" :show-overflow-tooltip="true" />
-              <el-table-column prop="warehouseName" align="center" label="仓库" width="130" :show-overflow-tooltip="true" />
+              <el-table-column
+                prop="steelMillName"
+                align="center"
+                label="钢厂"
+                width="130"
+                :show-overflow-tooltip="true"
+              />
+              <el-table-column
+                prop="warehouseName"
+                align="center"
+                label="仓库"
+                width="130"
+                :show-overflow-tooltip="true"
+              />
               <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-              <el-table-column prop="material" align="center" label="库存材质" width="100" :show-overflow-tooltip="true" />
-              <el-table-column prop="specification" align="center" label="规格" width="100" :show-overflow-tooltip="true" />
-              <el-table-column prop="length" align="center" label="米数" width="80" />
-              <el-table-column prop="pieceWeight" align="center" label="件重" width="80" />
-              <el-table-column prop="quantity" align="center" label="件数" width="100">
+              <el-table-column
+                prop="material"
+                align="center"
+                label="库存材质"
+                width="100"
+                :show-overflow-tooltip="true"
+              />
+              <el-table-column
+                prop="specification"
+                align="center"
+                label="规格"
+                width="100"
+                :show-overflow-tooltip="true"
+              />
+              <el-table-column
+                prop="length"
+                align="center"
+                label="米数"
+                width="80"
+              />
+              <el-table-column
+                prop="pieceWeight"
+                align="center"
+                label="件重"
+                width="80"
+              />
+              <el-table-column
+                prop="quantity"
+                align="center"
+                label="件数"
+                width="100"
+              >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.quantity }}</span>
                   <el-input
@@ -304,14 +475,28 @@
                   <!-- <el-input v-model.number="scope.row.pieceCount" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
-              <el-table-column prop="weight" align="center" label="总重量" width="100">
+              <el-table-column
+                prop="weight"
+                align="center"
+                label="总重量"
+                width="100"
+              >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.weight }}</span>
-                  <el-input v-else v-model="scope.row.weight" placeholder="请输入" />
+                  <el-input
+                    v-else
+                    v-model="scope.row.weight"
+                    placeholder="请输入"
+                  />
                   <!-- <el-input v-model.number="scope.row.totalWeight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
-              <el-table-column prop="plannedWeight" align="center" label="计划生产量" width="130">
+              <el-table-column
+                prop="plannedWeight"
+                align="center"
+                label="计划生产量"
+                width="130"
+              >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.plannedWeight }}</span>
                   <el-input
@@ -323,7 +508,12 @@
                   <!-- <el-input v-model.number="scope.row.planned_weight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
-              <el-table-column prop="actualWeight" align="center" label="已生产量" width="130">
+              <el-table-column
+                prop="actualWeight"
+                align="center"
+                label="已生产量"
+                width="130"
+              >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.actualWeight }}</span>
                   <el-input
@@ -335,8 +525,18 @@
                   <!-- <el-input v-model.number="scope.row.actual_weight" size="small" class="form-input" /> -->
                 </template>
               </el-table-column>
-              <el-table-column prop="Unproduced" align="center" label="未生产量" />
-              <el-table-column prop="plannedDate" align="center" label="计划生产日期" width="180" :show-overflow-tooltip="true">
+              <el-table-column
+                prop="Unproduced"
+                align="center"
+                label="未生产量"
+              />
+              <el-table-column
+                prop="plannedDate"
+                align="center"
+                label="计划生产日期"
+                width="180"
+                :show-overflow-tooltip="true"
+              >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.plannedDate }}</span>
                   <el-date-picker
@@ -349,9 +549,17 @@
                   />
                 </template>
               </el-table-column>
-              <el-table-column prop="abnormalDescription" align="center" label="异常情况说明" min-width="140" :show-overflow-tooltip="true">
+              <el-table-column
+                prop="abnormalDescription"
+                align="center"
+                label="异常情况说明"
+                min-width="140"
+                :show-overflow-tooltip="true"
+              >
                 <template slot-scope="scope">
-                  <span v-if="!isEdit">{{ scope.row.abnormalDescription }}</span>
+                  <span v-if="!isEdit">{{
+                    scope.row.abnormalDescription
+                  }}</span>
                   <el-input
                     v-else
                     v-model.number="scope.row.abnormalDescription"
@@ -361,12 +569,41 @@
                   />
                 </template>
               </el-table-column>
-              <el-table-column prop="createTime" label="创建时间" align="center" width="180" :show-overflow-tooltip="true" />
-              <el-table-column fixed="right" align="center" label="操作" width="130">
+              <el-table-column
+                prop="createTime"
+                label="创建时间"
+                align="center"
+                width="180"
+                :show-overflow-tooltip="true"
+              />
+              <el-table-column
+                fixed="right"
+                align="center"
+                label="操作"
+                width="130"
+              >
                 <template slot-scope="scope">
-                  <el-button v-if="isEdit" type="text" size="small" @click="saveClick(scope.row)">保存</el-button>
-                  <el-button v-if="!isEdit" type="text" size="small" @click="updateClick(scope.row)">编辑</el-button>
-                  <el-button v-if="isEdit" type="text" size="small" @click="handleCancel(scope.row)">取消</el-button>
+                  <el-button
+                    v-if="isEdit"
+                    type="text"
+                    size="small"
+                    @click="saveClick(scope.row)"
+                    >保存</el-button
+                  >
+                  <el-button
+                    v-if="!isEdit"
+                    type="text"
+                    size="small"
+                    @click="updateClick(scope.row)"
+                    >编辑</el-button
+                  >
+                  <el-button
+                    v-if="isEdit"
+                    type="text"
+                    size="small"
+                    @click="handleCancel(scope.row)"
+                    >取消</el-button
+                  >
                 </template>
               </el-table-column>
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
@@ -385,7 +622,12 @@
     </div>
 
     <!-- 用户导入对话框 -->
-    <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
+    <el-dialog
+      :title="upload.title"
+      :visible.sync="upload.open"
+      width="400px"
+      append-to-body
+    >
       <el-upload
         ref="upload"
         :limit="1"
@@ -402,7 +644,9 @@
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <div slot="tip" class="el-upload__tip text-center">
           <div slot="tip" class="el-upload__tip">
-            <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的用户数据
+            <el-checkbox
+              v-model="upload.updateSupport"
+            />是否更新已经存在的用户数据
           </div>
           <span>仅允许导入xls、xlsx格式文件。</span>
           <el-link
@@ -410,7 +654,8 @@
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
             @click="importTemplate"
-          >下载模板</el-link>
+            >下载模板</el-link
+          >
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -431,8 +676,19 @@
     />
 
     <!-- 新增对话框 -->
-    <el-dialog :title="add.title" :visible.sync="add.open" width="800px" append-to-body>
-      <el-form ref="addFormRef" :model="add.form" :rules="add.rules" label-width="120px" style="margin:0 10px">
+    <el-dialog
+      :title="add.title"
+      :visible.sync="add.open"
+      width="800px"
+      append-to-body
+    >
+      <el-form
+        ref="addFormRef"
+        :model="add.form"
+        :rules="add.rules"
+        label-width="120px"
+        style="margin: 0 10px"
+      >
         <el-row>
           <el-col :span="12">
             <el-form-item label="钢厂" prop="steelMillId">
@@ -444,20 +700,35 @@
                 clearable
                 @change="onSteelMillChange"
               >
-                <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option
+                  v-for="item in optionsSteelMill"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="仓库" prop="warehouseId">
-              <el-select v-model="add.form.warehouseId" placeholder="请选择" style="width: 100%" filterable clearable>
-                <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
+              <el-select
+                v-model="add.form.warehouseId"
+                placeholder="请选择"
+                style="width: 100%"
+                filterable
+                clearable
+              >
+                <el-option
+                  v-for="item in optionsWarehouse"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-
           <!-- <el-form-item label="品种" prop="productType">
               <el-select v-model="add.form.productType" placeholder="请选择" style="width: 100%" filterable clearable>
                 <el-option
@@ -478,7 +749,12 @@
                 clearable
                 @change="onMaterialChange"
               >
-                <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option
+                  v-for="item in materialOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -513,37 +789,64 @@
                 clearable
                 @change="onProductFieldChange"
               >
-                <el-option v-for="item in lengthOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option
+                  v-for="item in lengthOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="件重" prop="pieceWeight">
-              <el-input v-model.number="add.form.pieceWeight" disabled type="number" placeholder="请输入件重" />
+              <el-input
+                v-model.number="add.form.pieceWeight"
+                disabled
+                type="number"
+                placeholder="请输入件重"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="件数" prop="quantity">
-              <el-input v-model.number="add.form.quantity" type="number" placeholder="请输入件数" @input="calculateWeight" />
+              <el-input
+                v-model.number="add.form.quantity"
+                type="number"
+                placeholder="请输入件数"
+                @input="calculateWeight"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="总重量" prop="weight">
-              <el-input v-model.number="add.form.weight" type="number" placeholder="请输入总重量" />
+              <el-input
+                v-model.number="add.form.weight"
+                type="number"
+                placeholder="请输入总重量"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="计划生产量" prop="plannedWeight">
-              <el-input v-model.number="add.form.plannedWeight" type="number" placeholder="请输入计划生产量" />
+              <el-input
+                v-model.number="add.form.plannedWeight"
+                type="number"
+                placeholder="请输入计划生产量"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="已生产量" prop="actualWeight">
-              <el-input v-model.number="add.form.actualWeight" type="number" placeholder="请输入已生产量" />
+              <el-input
+                v-model.number="add.form.actualWeight"
+                type="number"
+                placeholder="请输入已生产量"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -561,12 +864,22 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="未生产量">
-              <el-input :value="(add.form.plannedWeight || 0) - (add.form.actualWeight || 0)" disabled />
+              <el-input
+                :value="
+                  (add.form.plannedWeight || 0) - (add.form.actualWeight || 0)
+                "
+                disabled
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-form-item label="异常情况说明" prop="abnormalDescription">
-          <el-input v-model="add.form.abnormalDescription" type="textarea" placeholder="请输入异常情况说明" :rows="3" />
+          <el-input
+            v-model="add.form.abnormalDescription"
+            type="textarea"
+            placeholder="请输入异常情况说明"
+            :rows="3"
+          />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -579,20 +892,39 @@
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import { getToken } from '@/utils/auth'
-import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
-import { importBusWarehouseSnapshot, importStock } from '@/api/bus/warehouseSnapshot.js'
-import { listWarehouseSnapshot, getBusWarehouseSnapshotExport, listWarehouseStatistics } from '@/api/bus/warehouseSnapshot.js'
-import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
-import VueJsonExcel from 'vue-json-excel'
-import { listStockStatistics, listStock, getStockExport, updateStock, addStock } from '@/api/bus/stock.js'
-import { listProductType, listProductMaterial, listProductSpec, listProductLength, queryProductUnique } from '@/api/bus/product.js'
+import { getToken } from "@/utils/auth";
+import { listSteelMill } from "@/api/bus/steelMill.js";
+import { listWarehouse, listGoods } from "@/api/bus/warehouse.js";
+import {
+  importBusWarehouseSnapshot,
+  importStock,
+} from "@/api/bus/warehouseSnapshot.js";
+import {
+  listWarehouseSnapshot,
+  getBusWarehouseSnapshotExport,
+  listWarehouseStatistics,
+} from "@/api/bus/warehouseSnapshot.js";
+import { listOurCompanyAll, getProductAll } from "@/api/bus/index.js";
+import VueJsonExcel from "vue-json-excel";
+import {
+  listStockStatistics,
+  listStock,
+  getStockExport,
+  updateStock,
+  addStock,
+} from "@/api/bus/stock.js";
+import {
+  listProductType,
+  listProductMaterial,
+  listProductSpec,
+  listProductLength,
+  queryProductUnique,
+} from "@/api/bus/product.js";
 
 export default {
-  dicts: ['bus_product_material'],
+  dicts: ["bus_product_material"],
   components: {
-    VueJsonExcel
+    VueJsonExcel,
   },
   data() {
     return {
@@ -602,7 +934,7 @@ export default {
       lengthOptions: [],
       materialOptions: [],
       headersObj: {
-        Authorization: 'Bearer ' + getToken()
+        Authorization: "Bearer " + getToken(),
       },
       isEdit: false,
       specificationOptions: [],
@@ -613,144 +945,152 @@ export default {
         warehouseId: null,
         productType: null,
         pageNum: 1,
-        pageSize: 100
+        pageSize: 100,
       },
       // 自有库存
       // 统计
       panelList: [
-        { value: '100', label: '总件数' },
-        { value: '100', label: '总重量' },
-        { value: '100', label: '冻结重量' },
-        { value: '100', label: '可用重量' },
-        { value: '100', label: '总金额' }
+        { value: "100", label: "总件数" },
+        { value: "100", label: "总重量" },
+        { value: "100", label: "冻结重量" },
+        { value: "100", label: "可用重量" },
+        { value: "100", label: "总金额" },
       ],
       // 本方公司
       companyData: [
-        { value: '1', label: '公司1' },
-        { value: '2', label: '公司2' }
+        { value: "1", label: "公司1" },
+        { value: "2", label: "公司2" },
       ],
       // 仓库
       // 钢厂
       // 产品名称
-      labelWidth: '100px',
+      labelWidth: "100px",
       // 标签页
-      activeName: 'first',
+      activeName: "first",
       // 查询参数
       total: 0,
 
       // 日期范围
       // dateRange: [],
       // 自有库存数据
-      ownWareHouseList: [{
-        'id': 1,
-        'ownCompany': '宝山钢铁集团有限公司',
-        'steelMill': '宝山钢铁集团有限公司',
-        'warehouse': '保税仓库A区',
-        'variety': '热轧卷板',
-        'material': 'Q235B',
-        'specification': '3.0 * 1250*C',
-        'meterCount': 1250.50,
-        'pieceWeight': 2850.75,
-        'pieceCount': 0,
-        'totalWeight': 0,
-        'plannedProductionQuantity': 0
-      }],
+      ownWareHouseList: [
+        {
+          id: 1,
+          ownCompany: "宝山钢铁集团有限公司",
+          steelMill: "宝山钢铁集团有限公司",
+          warehouse: "保税仓库A区",
+          variety: "热轧卷板",
+          material: "Q235B",
+          specification: "3.0 * 1250*C",
+          meterCount: 1250.5,
+          pieceWeight: 2850.75,
+          pieceCount: 0,
+          totalWeight: 0,
+          plannedProductionQuantity: 0,
+        },
+      ],
       // 用户导入参数
       upload: {
         // 是否显示弹出层（用户导入）
         open: false,
         // 弹出层标题（用户导入）
-        title: '',
+        title: "",
         // 是否禁用上传
         isUploading: false,
         // 是否更新已经存在的用户数据
         updateSupport: 0,
         // 设置上传的请求头部
-        headers: { Authorization: 'Bearer ' + getToken() },
+        headers: { Authorization: "Bearer " + getToken() },
         // 上传的地址
-        url: process.env.VUE_APP_BASE_API + '/system/user/importData'
+        url: process.env.VUE_APP_BASE_API + "/system/user/importData",
       },
 
       // 钢厂库存
       panelListSteel: [
-        { value: '1000', label: '总件数' },
-        { value: '1000', label: '总重量' }
+        { value: "1000", label: "总件数" },
+        { value: "1000", label: "总重量" },
       ],
       // 查询参数
       queryParamsSteel: {
         pageNum: 1,
         pageSize: 100,
-        steelMillId: '',
-        warehouseId: '',
-        productType: ''
+        steelMillId: "",
+        warehouseId: "",
+        productType: "",
       },
       totalSteel: 0,
       optionsSteelMill: [], // 钢厂
       optionsWarehouse: [], // 仓库
-      steelWareHouseList: [{
-        'id': 1,
-        'ownCompany': '宝山钢铁集团有限公司',
-        'steelMill': '宝山钢铁集团有限公司',
-        'warehouse': '保税仓库A区',
-        'variety': '热轧卷板',
-        'material': 'Q235B',
-        'specification': '3.0 * 1250*C',
-        'meterCount': 1250.50,
-        'pieceWeight': 2850.75,
-        'pieceCount': 0,
-        'totalWeight': 0,
-        'plannedProductionQuantity': 0
-      }],
+      steelWareHouseList: [
+        {
+          id: 1,
+          ownCompany: "宝山钢铁集团有限公司",
+          steelMill: "宝山钢铁集团有限公司",
+          warehouse: "保税仓库A区",
+          variety: "热轧卷板",
+          material: "Q235B",
+          specification: "3.0 * 1250*C",
+          meterCount: 1250.5,
+          pieceWeight: 2850.75,
+          pieceCount: 0,
+          totalWeight: 0,
+          plannedProductionQuantity: 0,
+        },
+      ],
       // 导入
 
       // 新增对话框相关数据
       add: {
-        title: '',
+        title: "",
         open: false,
         form: {},
         rules: {
           steelMillId: [
-            { required: true, message: '请选择钢厂', trigger: 'change' }
+            { required: true, message: "请选择钢厂", trigger: "change" },
           ],
           warehouseId: [
-            { required: true, message: '请选择仓库', trigger: 'change' }
+            { required: true, message: "请选择仓库", trigger: "change" },
           ],
           productType: [
-            { required: true, message: '请选择品种', trigger: 'change' }
+            { required: true, message: "请选择品种", trigger: "change" },
           ],
           length: [
-            { required: true, message: '请选择品种', trigger: 'change' }
+            { required: true, message: "请选择米数", trigger: "change" },
           ],
           material: [
-            { required: true, message: '请输入材质', trigger: 'blur' }
+            { required: true, message: "请输入材质", trigger: "blur" },
           ],
           specification: [
-            { required: true, message: '请输入规格', trigger: 'blur' }
+            { required: true, message: "请输入规格", trigger: "blur" },
           ],
           pieceWeight: [
-            { required: true, message: '请输入件重', trigger: 'blur' },
-            { type: 'number', message: '件重必须为数字', trigger: 'blur' }
+            { required: true, message: "请输入件重", trigger: "blur" },
+            { type: "number", message: "件重必须为数字", trigger: "blur" },
           ],
           quantity: [
-            { required: true, message: '请输入件数', trigger: 'blur' },
-            { type: 'number', message: '件数必须为数字', trigger: 'blur' }
+            { required: true, message: "请输入件数", trigger: "blur" },
+            { type: "number", message: "件数必须为数字", trigger: "blur" },
           ],
           weight: [
-            { required: true, message: '请输入总重量', trigger: 'blur' },
-            { type: 'number', message: '总重量必须为数字', trigger: 'blur' }
+            { required: true, message: "请输入总重量", trigger: "blur" },
+            { type: "number", message: "总重量必须为数字", trigger: "blur" },
           ],
           plannedWeight: [
-            { required: true, message: '请输入计划生产量', trigger: 'blur' },
-            { type: 'number', message: '计划生产量必须为数字', trigger: 'blur' }
+            { required: true, message: "请输入计划生产量", trigger: "blur" },
+            {
+              type: "number",
+              message: "计划生产量必须为数字",
+              trigger: "blur",
+            },
           ],
           actualWeight: [
-            { required: true, message: '请输入已生产量', trigger: 'blur' },
-            { type: 'number', message: '已生产量必须为数字', trigger: 'blur' }
-          ]
+            { required: true, message: "请输入已生产量", trigger: "blur" },
+            { type: "number", message: "已生产量必须为数字", trigger: "blur" },
+          ],
           // plannedDate: [
           //   { required: true, message: '请选择计划生产日期', trigger: 'change' }
           // ]
-        }
+        },
       },
 
       // 导出相关配置
@@ -759,348 +1099,393 @@ export default {
 
       excelFields: {
         // 钢厂库存字段
-        '库存材质': 'material',
-        '规格': 'specification',
-        '米数': 'length',
-        '件重': 'pieceWeight',
-        '件数': 'quantity',
-        '总重量': 'weight',
-        '钢厂名称': 'steelMillName',
-        '仓库名称': 'warehouseName',
-        '计划生产量': 'plannedProductionQuantity',
-        '已生产量': 'actualWeight',
-        '未生产量': 'unfinishedWeight',
-        '计划生产日期': 'plannedDate',
-        '异常情况说明': 'abnormalDescription',
-        '导入消息': 'importMsg'
-      }
-    }
+        库存材质: "material",
+        规格: "specification",
+        米数: "length",
+        件重: "pieceWeight",
+        件数: "quantity",
+        总重量: "weight",
+        钢厂名称: "steelMillName",
+        仓库名称: "warehouseName",
+        计划生产量: "plannedProductionQuantity",
+        已生产量: "actualWeight",
+        未生产量: "unfinishedWeight",
+        计划生产日期: "plannedDate",
+        异常情况说明: "abnormalDescription",
+        导入消息: "importMsg",
+      },
+    };
   },
   created() {
-    this.getListOwn()
-    this.getListSteelMill()
-    this.getWarehouse(1)
+    this.getListOwn();
+    this.getListSteelMill();
+    this.getWarehouse(1);
 
-    this.getCompanyList()
-    this.getList()
-    this.getSteelList()
-    this.getSpecification()
-    this.getMaterial()
-    this.getLength()
+    this.getCompanyList();
+    this.getList();
+    this.getSteelList();
+    this.getSpecification();
+    this.getMaterial();
+    this.getLength();
     // this.getOwnStatistics()
     // this.getSteelStatistics()
   },
   methods: {
     handlePlannedWeightChange(row) {
-      row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
+      row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2);
     },
     handleQuantityChange(row) {
-      row.weight = (row.quantity * row.pieceWeight).toFixed(2)
+      row.weight = (row.quantity * row.pieceWeight).toFixed(2);
     },
     onProductFieldChange() {
-      const { steelMillId, material, specification, length } = this.add.form || {}
+      const { steelMillId, material, specification, length } =
+        this.add.form || {};
       if (!steelMillId || !material || !specification || !length) {
-        this.add.form.pieceWeight = null
-        this.$message.error('请选择钢厂、材质、规格、米数')
-        return
+        this.add.form.pieceWeight = null;
+        this.$message.error("请选择钢厂、材质、规格、米数");
+        return;
       }
-      const params = { steelMillId, material, specification, length }
-      queryProductUnique(params).then(res => {
-        let product = null
-        if (res && res.code === 200) {
-          if (Array.isArray(res.data) && res.data.length > 0) {
-            product = res.data[0]
-          } else if (Array.isArray(res.rows) && res.rows.length > 0) {
-            product = res.rows[0]
-          } else if (res.data && typeof res.data === 'object') {
-            product = res.data
+      const params = { steelMillId, material, specification, length };
+      queryProductUnique(params)
+        .then((res) => {
+          let product = null;
+          if (res && res.code === 200) {
+            if (Array.isArray(res.data) && res.data.length > 0) {
+              product = res.data[0];
+            } else if (Array.isArray(res.rows) && res.rows.length > 0) {
+              product = res.rows[0];
+            } else if (res.data && typeof res.data === "object") {
+              product = res.data;
+            }
           }
-        }
-        if (!product) {
-          this.$message.error('该钢厂不存在此产品')
-          this.add.form.pieceWeight = null
-          return
-        }
-        const pw = Number(product.pieceWeight || 0)
-        this.add.form.pieceWeight = pw
-        this.add.form.productId = product.id
-        if (this.add.form.quantity) {
-          this.add.form.weight = (this.add.form.quantity * pw).toFixed(2)
-        }
-      }).catch(() => {
-        this.$message.error('查询产品失败')
-      })
+          if (!product) {
+            this.$message.error("该钢厂不存在此产品");
+            this.add.form.pieceWeight = null;
+            return;
+          }
+          const pw = Number(product.pieceWeight || 0);
+          this.add.form.pieceWeight = pw;
+          this.add.form.productId = product.id;
+          if (this.add.form.quantity) {
+            this.add.form.weight = (this.add.form.quantity * pw).toFixed(2);
+          }
+        })
+        .catch(() => {
+          this.$message.error("查询产品失败");
+        });
     },
     // 钢厂改变时查询对应材质等
     onSteelMillChange() {
-      const { steelMillId } = this.add.form || {}
+      const { steelMillId } = this.add.form || {};
       if (!steelMillId) {
-        this.$message.error('请选择钢厂')
-        return
+        this.add.form.material = "";
+        this.add.form.specification = "";
+        this.add.form.length = "";
+        this.add.form.pieceWeight = "";
+        this.materialOptions = [];
+        this.specificationOptions = [];
+        this.lengthOptions = [];
+        // 清除校验
+        this.$nextTick(() => {
+          this.$refs.addFormRef.clearValidate([
+            "material",
+            "specification",
+            "length",
+          ]);
+        });
+        return;
       }
-      this.getMaterial({ 'steelMillId': steelMillId })
-      this.getSpecification({ 'steelMillId': steelMillId })
-      this.getLength({ 'steelMillId': steelMillId })
+      this.getMaterial({ steelMillId: steelMillId });
+      this.getSpecification({ steelMillId: steelMillId });
+      this.getLength({ steelMillId: steelMillId });
     },
     onMaterialChange() {
-      const { steelMillId } = this.add.form || {}
+      console.log("更新了 :>> ");
+      const { steelMillId } = this.add.form || {};
+      this.specificationOptions = [];
+      this.lengthOptions = [];
+      this.add.form.specification = "";
+      this.add.form.length = "";
+      this.add.form.pieceWeight = "";
+      // 清除校验防止立马报红
+      this.$nextTick(() => {
+        this.$refs.addFormRef.clearValidate(["specification", "length"]);
+      });
+
       if (!steelMillId) {
-        this.$message.error('请选择钢厂')
-        return
+        this.$message.error("请选择钢厂");
+        return;
       }
-      this.getSpecification({ 'steelMillId': steelMillId, 'material': this.add.form.material })
-      this.getLength({ 'steelMillId': steelMillId, 'material': this.add.form.material })
+      this.getSpecification({
+        steelMillId: steelMillId,
+        material: this.add.form.material,
+      });
+      this.getLength({
+        steelMillId: steelMillId,
+        material: this.add.form.material,
+      });
     },
     onSpecificationChange() {
-      const { steelMillId } = this.add.form || {}
+      const { steelMillId } = this.add.form || {};
       if (!steelMillId) {
-        this.$message.error('请选择钢厂')
-        return
+        this.$message.error("请选择钢厂");
+        return;
       }
-      this.getLength({ 'steelMillId': steelMillId, 'material': this.add.form.material, 'specification': this.add.form.specification })
+      this.lengthOptions = [];
+      this.add.form.length = "";
+      this.add.form.pieceWeight = "";
+      // 清除校验防止立马报红
+      this.$nextTick(() => {
+        this.$refs.addFormRef.clearValidate(["length"]);
+      });
+      this.getLength({
+        steelMillId: steelMillId,
+        material: this.add.form.material,
+        specification: this.add.form.specification,
+      });
     },
 
     // 查询产品材质
     getMaterial(query) {
-      listProductMaterial(query).then(res => {
+      listProductMaterial(query).then((res) => {
         if (res.code === 200) {
-          this.materialOptions = res.rows.map(item => ({
+          this.materialOptions = res.rows.map((item) => ({
             label: item,
-            value: item
-          }))
+            value: item,
+          }));
         }
-      })
+      });
     },
     // 查询产品规格
     getSpecification(query) {
-      listProductSpec(query).then(res => {
+      listProductSpec(query).then((res) => {
         if (res.code === 200) {
-          this.specificationOptions = res.rows.map(item => ({
+          this.specificationOptions = res.rows.map((item) => ({
             label: item,
-            value: item
-          }))
+            value: item,
+          }));
         }
-      })
+      });
     },
     // 查询产品米数
     getLength(query) {
-      listProductLength(query).then(res => {
+      listProductLength(query).then((res) => {
         if (res.code === 200) {
-          this.lengthOptions = res.data.map(item => ({
+          this.lengthOptions = res.data.map((item) => ({
             label: item,
-            value: item
-          }))
+            value: item,
+          }));
         }
-      })
+      });
     },
     // 计算总重量
     calculateWeight() {
       // 如果件重存在
       if (!this.add.form.pieceWeight) {
-        this.$message.error('钢厂、材质、规格、米数 无对应产品！请确认。')
-        return
+        this.$message.error("钢厂、材质、规格、米数 无对应产品！请确认。");
+        return;
       }
       // 如果件数存在
       if (!this.add.form.quantity) {
-        this.$message.error('请输入件数')
-        return
+        this.$message.error("请输入件数");
+        return;
       }
-      this.add.form.weight = this.add.form.quantity * this.add.form.pieceWeight
+      this.add.form.weight = this.add.form.quantity * this.add.form.pieceWeight;
     },
     upLoadExcel(file, type) {
-      console.log('upLoadExcel 方法被调用', file)
-      console.log('type 方法被调用', type)
-      const that = this
-      const formData = new FormData()
-      let uploadPromise
-      formData.append('file', file.file)
+      console.log("upLoadExcel 方法被调用", file);
+      console.log("type 方法被调用", type);
+      const that = this;
+      const formData = new FormData();
+      let uploadPromise;
+      formData.append("file", file.file);
       if (file.file) {
-        if (type === 'inAdd') {
-          uploadPromise = importBusWarehouseSnapshot(formData)
-        } else if (type === 'update') {
-          uploadPromise = importStock(formData)
+        if (type === "inAdd") {
+          uploadPromise = importBusWarehouseSnapshot(formData);
+        } else if (type === "update") {
+          uploadPromise = importStock(formData);
         }
         const timeoutPromise = new Promise(
-          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
-        )
+          (_, reject) => setTimeout(() => reject(new Error("请求超时")), 180000) // 180000 毫秒 = 3 分钟
+        );
         Promise.race([uploadPromise, timeoutPromise])
           .then((res) => {
             if (res !== undefined) {
-              this.getList()
-              this.getSteelList()
+              this.getList();
+              this.getSteelList();
 
               // 导入成功后将返回的数据导出到Excel
               if (res.data && Array.isArray(res.data)) {
-                console.log('导入数据', res.data)
-                this.$message.error(res.msg || '导入数据失败')
-                this.exportData = res.data
-                this.showExcelExport = true
+                console.log("导入数据", res.data);
+                this.$message.error(res.msg || "导入数据失败");
+                this.exportData = res.data;
+                this.showExcelExport = true;
                 this.$nextTick(() => {
                   // 触发导出按钮的点击事件
                   if (this.$refs.excelExport) {
-                    this.$refs.excelExport.$el.click()
+                    this.$refs.excelExport.$el.click();
                   }
                   // 重置导出状态
                   setTimeout(() => {
-                    this.showExcelExport = false
-                    this.exportData = []
-                  }, 1000)
-                })
+                    this.showExcelExport = false;
+                    this.exportData = [];
+                  }, 1000);
+                });
               } else {
-                this.$message.success('导入数据成功！')
+                this.$message.success("导入数据成功！");
               }
 
-              that.$nextTick(function() {
-                that.uploadLoading = false
-              })
+              that.$nextTick(function () {
+                that.uploadLoading = false;
+              });
             }
           })
           .catch((error) => {
-            that.$nextTick(function() {
-              that.uploadLoading = false
-            })
-            if (error.message === '请求超时') {
-              this.$message.error('导入数据超时，请稍后重试。')
+            that.$nextTick(function () {
+              that.uploadLoading = false;
+            });
+            if (error.message === "请求超时") {
+              this.$message.error("导入数据超时，请稍后重试。");
             } else {
-              this.$message.error('导入失败')
+              this.$message.error("导入失败");
             }
-          })
+          });
       } else {
-        this.$message.error('导入失败')
+        this.$message.error("导入失败");
       }
     },
     beforeUpload(file) {
-      const that = this
-      this.$nextTick(function() {
-        that.uploadLoading = true
-      })
+      const that = this;
+      this.$nextTick(function () {
+        that.uploadLoading = true;
+      });
 
       if (file.size >= 10971520) {
-        this.$message.warning('文件大小不超过10M')
-        this.$nextTick(function() {
-          that.uploadLoading = false
-        })
-        return false
+        this.$message.warning("文件大小不超过10M");
+        this.$nextTick(function () {
+          that.uploadLoading = false;
+        });
+        return false;
       }
-      const typeList = ['xls', 'xlsx']
+      const typeList = ["xls", "xlsx"];
 
-      if (!typeList.includes(file.name.split('.').pop())) {
-        this.$message.warning('请检查上传的文件格式')
-        this.$nextTick(function() {
-          that.uploadLoading = false
-        })
-        return false
+      if (!typeList.includes(file.name.split(".").pop())) {
+        this.$message.warning("请检查上传的文件格式");
+        this.$nextTick(function () {
+          that.uploadLoading = false;
+        });
+        return false;
       }
     },
     handleCancel(row) {
-      this.getList()
-      this.isEdit = false
+      this.getList();
+      this.isEdit = false;
     },
     // 获取自由库存统计
     getOwnStatistics() {
-      listWarehouseStatistics(this.queryParams).then(res => {
+      listWarehouseStatistics(this.queryParams).then((res) => {
         if (res.code === 200) {
-          this.panelList = res.data
+          this.panelList = res.data;
         }
-      })
+      });
     },
     // 获取钢厂库存统计
     getSteelStatistics() {
-      listStockStatistics(this.queryParamsSteel).then(res => {
+      listStockStatistics(this.queryParamsSteel).then((res) => {
         if (res.code === 200) {
-          this.panelListSteel = res.data
+          this.panelListSteel = res.data;
         }
-      })
+      });
     },
     /** 查询列表 */
     getList() {
-      this.loading = true
-      listWarehouseSnapshot(this.queryParams).then(response => {
-        this.ownWareHouseList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-      this.getOwnStatistics()
+      this.loading = true;
+      listWarehouseSnapshot(this.queryParams).then((response) => {
+        this.ownWareHouseList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+      this.getOwnStatistics();
     },
     /** 查询钢厂库存列表 */
     getSteelList() {
-      this.loading = true
-      listStock(this.queryParamsSteel).then(response => {
-        this.steelWareHouseList = response.rows.map(item => ({
+      this.loading = true;
+      listStock(this.queryParamsSteel).then((response) => {
+        this.steelWareHouseList = response.rows.map((item) => ({
           ...item,
-          Unproduced: item.plannedWeight - item.actualWeight
-        }))
-        this.totalSteel = response.total
-        this.loading = false
-      })
-      this.getSteelStatistics()
+          Unproduced: item.plannedWeight - item.actualWeight,
+        }));
+        this.totalSteel = response.total;
+        this.loading = false;
+      });
+      this.getSteelStatistics();
     },
     getCompanyList() {
-      listOurCompanyAll().then(res => {
+      listOurCompanyAll().then((res) => {
         if (res.code === 200) {
-          this.companyOptions = res.data
+          this.companyOptions = res.data;
         }
-      })
+      });
     },
     // 获取钢厂全部数据
     getListSteelMill() {
-      listSteelMill().then(res => {
+      listSteelMill().then((res) => {
         if (res.code === 200 && res.rows.length > 0) {
-          this.optionsSteelMill = res.rows.map(item => ({
+          this.optionsSteelMill = res.rows.map((item) => ({
             label: item.supplierName,
-            value: item.id
-          }))
+            value: item.id,
+          }));
         }
-      })
+      });
     },
     // 切换tab时调用
     switchTab(tab) {
-      if (tab.name === 'first') {
-        this.getWarehouse(1)
-      } else if (tab.name === 'second') {
-        this.getWarehouse(2)
+      if (tab.name === "first") {
+        this.getWarehouse(1);
+      } else if (tab.name === "second") {
+        this.getWarehouse(2);
       }
     },
     // 获取仓库全部数据
     getWarehouse(type) {
-      listGoods({ 'warehouseType': type }).then(res => {
-        this.optionsWarehouse = []
+      listGoods({ warehouseType: type }).then((res) => {
+        this.optionsWarehouse = [];
         if (res.code === 200 && res.rows.length > 0) {
-          this.optionsWarehouse = res.rows.map(item => ({
+          this.optionsWarehouse = res.rows.map((item) => ({
             label: item.warehouseName,
-            value: item.id
-          }))
+            value: item.id,
+          }));
         }
-      })
+      });
     },
     // 获取统计数据
     getpanelList() {
-      console.log('暂未实现 :>> ', '暂未实现')
+      console.log("暂未实现 :>> ", "暂未实现");
     },
     getListOwn() {
-      console.log(this.queryParams)
+      console.log(this.queryParams);
     },
     getListSteel() {
-      listWarehouseSnapshot(this.queryParamsSteel).then(response => {
-        this.steelWareHouseList = response.rows
-        this.totalSteel = response.total
-      })
+      listWarehouseSnapshot(this.queryParamsSteel).then((response) => {
+        this.steelWareHouseList = response.rows;
+        this.totalSteel = response.total;
+      });
     },
     /** 搜索按钮操作 */
     handleQueryOwn() {
-      this.queryParams.pageNum = 1
-      this.getList()
+      this.queryParams.pageNum = 1;
+      this.getList();
     },
 
     handleQuerySteel() {
       this.queryParamsSteel = {
         pageNum: 1,
         pageSize: 100,
-        steelMillId: '',
-        warehouseId: '',
-        productType: ''
-      }
-      this.getListSteel()
+        steelMillId: "",
+        warehouseId: "",
+        productType: "",
+      };
+      this.getListSteel();
     },
     /** 重置按钮操作 */
     resetQueryOwn() {
@@ -1110,163 +1495,168 @@ export default {
         warehouseId: null,
         productType: null,
         pageNum: 1,
-        pageSize: 100
-      }
-      this.handleQueryOwn()
+        pageSize: 100,
+      };
+      this.handleQueryOwn();
     },
     updateKc() {
-      this.getSteelList()
-      this.$message.success('更新成功')
+      this.getSteelList();
+      this.$message.success("更新成功");
     },
     resetQuerySteel() {
       this.queryParamsSteel = {
         pageNum: 1,
         pageSize: 100,
-        steelMillId: '',
-        warehouseId: '',
-        productType: ''
-      }
-      this.getSteelList()
+        steelMillId: "",
+        warehouseId: "",
+        productType: "",
+      };
+      this.getSteelList();
     },
     // 钢厂库存导出
     async handleExportGc() {
       const params = {
-        ...this.queryParamsSteel
-      }
+        ...this.queryParamsSteel,
+      };
       try {
-        const res = await getStockExport(params)
-        this.downloadFile(res, 1) // 复用上面的通用下载方法
+        const res = await getStockExport(params);
+        this.downloadFile(res, 1); // 复用上面的通用下载方法
       } catch (e) {
-        console.error(e)
-        this.$message.error('导出失败')
+        console.error(e);
+        this.$message.error("导出失败");
       }
     },
     /** 导出按钮操作 */
     async handleExport() {
       const params = {
-        ...this.queryParams
-      }
+        ...this.queryParams,
+      };
       try {
-        const res = await getBusWarehouseSnapshotExport(params)
-        this.downloadFile(res, 2) // 复用上面的通用下载方法
+        const res = await getBusWarehouseSnapshotExport(params);
+        this.downloadFile(res, 2); // 复用上面的通用下载方法
       } catch (e) {
-        console.error(e)
-        this.$message.error('导出失败')
+        console.error(e);
+        this.$message.error("导出失败");
       }
     },
     downloadFile(axiosRes, type) {
-      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
-      let fileName
+      const blob = axiosRes.data || axiosRes; // 兼容只传 Blob
+      let fileName;
       if (type === 1) {
-        fileName = `钢厂库存明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+        fileName = `钢厂库存明细_${new Date().getTime()}.xlsx`; // 后端没给文件名时默认
       } else {
-        fileName = `自有库存明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
+        fileName = `自有库存明细_${new Date().getTime()}.xlsx`; // 后端没给文件名时默认
       }
       if (window.navigator && window.navigator.msSaveOrOpenBlob) {
         // IE/Edge
-        window.navigator.msSaveOrOpenBlob(blob, fileName)
+        window.navigator.msSaveOrOpenBlob(blob, fileName);
       } else {
-        const url = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.style.display = 'none'
-        link.href = url
-        link.download = fileName
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(url)
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.style.display = "none";
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
       }
-      this.$message.success('导出成功')
+      this.$message.success("导出成功");
     },
     // 操作列
     // 自有库存表格合计方法
     getOwnSummaries(param) {
-      const { columns, data } = param
-      const sums = []
+      const { columns, data } = param;
+      const sums = [];
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'categoryType' ||
-          column.property === 'productType' ||
-          column.property === 'material' ||
-          column.property === 'specification' ||
-          column.property === 'length' ||
-          column.property === 'pieceWeight') {
-          sums[index] = ''
-          return
+        if (
+          column.property === "categoryType" ||
+          column.property === "productType" ||
+          column.property === "material" ||
+          column.property === "specification" ||
+          column.property === "length" ||
+          column.property === "pieceWeight"
+        ) {
+          sums[index] = "";
+          return;
         }
 
         // 数值类型的列进行求和
         if (
-          column.property === 'pieceWeight' ||
-          column.property === 'quantity' ||
-          column.property === 'weight' ||
-          column.property === 'lockWeight' ||
-          column.property === 'weightAfter' ||
-          column.property === 'costTotalAmount') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
+          column.property === "pieceWeight" ||
+          column.property === "quantity" ||
+          column.property === "weight" ||
+          column.property === "lockWeight" ||
+          column.property === "weightAfter" ||
+          column.property === "costTotalAmount"
+        ) {
+          const values = data.map((item) => Number(item[column.property] || 0));
+          if (!values.every((value) => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
+              const value = Number(curr);
               if (!isNaN(value)) {
-                return prev + curr
+                return prev + curr;
               } else {
-                return prev
+                return prev;
               }
-            }, 0)
+            }, 0);
             // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
+            sums[index] = sums[index].toFixed(2);
           } else {
-            sums[index] = ''
+            sums[index] = "";
           }
         } else {
-          sums[index] = ''
+          sums[index] = "";
         }
-      })
+      });
 
       // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
+      sums[0] = "合计";
+      return sums;
     },
     // 钢厂库存合计
     getStockSummaries(param) {
-      const { columns, data } = param
-      const sums = []
+      const { columns, data } = param;
+      const sums = [];
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'warehouseName' ||
-          column.property === 'abnormalDescription' ||
-          column.property === 'material' ||
-          column.property === 'specification' ||
-          column.property === 'length' ||
-          column.property === 'pieceWeight' ||
-          column.label === '操作') {
-          sums[index] = ''
-          return
+        if (
+          column.property === "warehouseName" ||
+          column.property === "abnormalDescription" ||
+          column.property === "material" ||
+          column.property === "specification" ||
+          column.property === "length" ||
+          column.property === "pieceWeight" ||
+          column.label === "操作"
+        ) {
+          sums[index] = "";
+          return;
         }
 
         // 数值类型的列进行求和
-        const values = data.map(item => Number(item[column.property] || 0))
-        if (!values.every(value => isNaN(value))) {
+        const values = data.map((item) => Number(item[column.property] || 0));
+        if (!values.every((value) => isNaN(value))) {
           sums[index] = values.reduce((prev, curr) => {
-            const value = Number(curr)
+            const value = Number(curr);
             if (!isNaN(value)) {
-              return prev + curr
+              return prev + curr;
             } else {
-              return prev
+              return prev;
             }
-          }, 0)
+          }, 0);
           // 保留两位小数
-          sums[index] = sums[index].toFixed(2)
+          sums[index] = sums[index].toFixed(2);
         } else {
-          sums[index] = ''
+          sums[index] = "";
         }
-      })
+      });
 
       // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
+      sums[0] = "合计";
+      return sums;
     },
 
     // 保存
@@ -1277,56 +1667,68 @@ export default {
         plannedWeight: row.plannedWeight ? Number(row.plannedWeight) : null, // 计划生产量
         actualWeight: row.actualWeight ? Number(row.actualWeight) : null, // 已生产量量
         plannedDate: row.plannedDate, // 计划生产日期
-        abnormalDescription: row.abnormalDescription// 异常情况说明
-      }
-      updateStock(params).then(res => {
+        abnormalDescription: row.abnormalDescription, // 异常情况说明
+      };
+      updateStock(params).then((res) => {
         if (res.code === 200) {
-          this.isEdit = false
-          this.$message.success('更新成功')
-          row.Unproduced = row.plannedWeight - row.actualWeight
-          this.getSteelList()
+          this.isEdit = false;
+          this.$message.success("更新成功");
+          row.Unproduced = row.plannedWeight - row.actualWeight;
+          this.getSteelList();
         }
-      })
+      });
     },
     // 编辑
     updateClick(row) {
-      this.isEdit = true
+      this.isEdit = true;
     },
     /** 导入按钮操作 */
     handleImport() {
-      this.upload.title = '初始库存导入'
-      this.upload.open = true
+      this.upload.title = "初始库存导入";
+      this.upload.open = true;
     },
     /** 下载模板操作 */
     importTemplate() {
-      this.download('system/user/importTemplate', {
-      }, `user_template_${new Date().getTime()}.xlsx`)
+      this.download(
+        "system/user/importTemplate",
+        {},
+        `user_template_${new Date().getTime()}.xlsx`
+      );
     },
     // 文件上传中处理
     handleFileUploadProgress(event, file, fileList) {
-      this.upload.isUploading = true
+      this.upload.isUploading = true;
     },
     // 文件上传成功处理
     handleFileSuccess(response, file, fileList) {
-      this.upload.open = false
-      this.upload.isUploading = false
-      this.$refs.upload.clearFiles()
-      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
-      this.getListOwn()
+      this.upload.open = false;
+      this.upload.isUploading = false;
+      this.$refs.upload.clearFiles();
+      this.$alert(
+        "<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" +
+          response.msg +
+          "</div>",
+        "导入结果",
+        { dangerouslyUseHTMLString: true }
+      );
+      this.getListOwn();
     },
     handleImportTemplate() {
-      this.download('bus/stock/importTemplate', {
-      }, `钢厂库存导入模板_${new Date().getTime()}.xlsx`)
+      this.download(
+        "bus/stock/importTemplate",
+        {},
+        `钢厂库存导入模板_${new Date().getTime()}.xlsx`
+      );
     },
     // 提交上传文件
     submitFileForm() {
-      this.$refs.upload.submit()
+      this.$refs.upload.submit();
     },
     // 新增按钮操作
     handleAdd() {
-      this.resetAdd()
-      this.add.open = true
-      this.add.title = '添加钢厂库存'
+      this.resetAdd();
+      this.add.open = true;
+      this.add.title = "添加钢厂库存";
     },
     // 重置新增表单
     resetAdd() {
@@ -1343,40 +1745,42 @@ export default {
         plannedWeight: null,
         actualWeight: null,
         plannedDate: null,
-        abnormalDescription: null
-      }
+        abnormalDescription: null,
+      };
       this.$nextTick(() => {
         if (this.$refs.addFormRef) {
-          this.$refs.addFormRef.clearValidate()
+          this.$refs.addFormRef.clearValidate();
         }
-      })
+      });
     },
     // 新增提交
     submitAddForm() {
-      this.onProductFieldChange()
-      this.$refs.addFormRef.validate(valid => {
+      this.onProductFieldChange();
+      this.$refs.addFormRef.validate((valid) => {
         if (valid) {
-          addStock(this.add.form).then(res => {
-            if (res.code === 200) {
-              this.$modal.msgSuccess('新增成功')
-              this.add.open = false
-              this.getSteelList()
-            } else {
-              this.$modal.msgError(res.msg || '新增失败')
-            }
-          }).catch(err => {
-            this.$modal.msgError('新增失败')
-            console.error(err)
-          })
+          addStock(this.add.form)
+            .then((res) => {
+              if (res.code === 200) {
+                this.$modal.msgSuccess("新增成功");
+                this.add.open = false;
+                this.getSteelList();
+              } else {
+                this.$modal.msgError(res.msg || "新增失败");
+              }
+            })
+            .catch((err) => {
+              this.$modal.msgError("新增失败");
+              console.error(err);
+            });
         }
-      })
+      });
     },
     // 取消新增
     cancelAdd() {
-      this.add.open = false
-    }
-  }
-}
+      this.add.open = false;
+    },
+  },
+};
 </script>
 <style scoped>
 .panel {
