@@ -290,9 +290,9 @@
           <el-table show-summary :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" min-width="130px" fixed />
+            <el-table-column prop="material" label="库存材质" align="center" min-width="150" fixed :show-overflow-tooltip="true"/>
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="130px" fixed>
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="180" fixed>
               <template slot-scope="scope">
                 <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable>
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
@@ -650,8 +650,8 @@
           <el-table-column label="序号" type="index" width="60" align="center" />
           <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-          <el-table-column prop="material" label="库存材质" align="center" />
-          <el-table-column prop="contractMaterial" label="合同材质" align="center" />
+          <el-table-column prop="material" label="库存材质" align="center" min-width="160" :show-overflow-tooltip="true"/>
+          <el-table-column prop="contractMaterial" label="合同材质" align="center" min-width="160" :show-overflow-tooltip="true"/>
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" align="center" />
