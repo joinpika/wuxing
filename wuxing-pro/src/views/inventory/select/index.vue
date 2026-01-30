@@ -269,7 +269,7 @@
                     :headers="headersObj"
                     accept=".xlsx,.xls"
                   >
-                    <el-button class="form-btn-plus" type="info" plain icon="el-icon-upload">库存更新</el-button>
+                    <el-button class="form-btn-plus" type="info" plain icon="el-icon-upload">导入</el-button>
                   </el-upload></el-col>
                 <el-col :span="1.5">
                   <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
