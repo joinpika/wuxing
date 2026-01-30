@@ -52,7 +52,7 @@
     <!-- 表格区域 -->
     <div class="form-table">
       <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getOwnSummaries">
-        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="180" />
+        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="200" />
         <el-table-column prop="transferType" align="center" label="调拨类型" width="180" />
         <el-table-column prop="auditStatus" align="center" label="审核状态">
           <template slot-scope="scope">
@@ -73,9 +73,10 @@
         <el-table-column prop="totalWeight" align="center" label="总重量" />
         <el-table-column prop="createBy" align="center" label="发起人" />
         <el-table-column prop="createTime" align="center" label="发起时间" width="180" />
-        <el-table-column fixed="right" align="center" label="操作" width="200">
+        <el-table-column fixed="right" align="center" label="操作" width="240">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
+            <el-button type="text" style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
             <el-button
               v-if="scope.row.auditStatus === 1"
               type="text"
@@ -219,6 +220,15 @@ export default {
 
   },
   methods: {
+    handleViewOpen(row) {
+      this.$confirm('是否确认入库？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        console.log('object :>> ', row)
+      })
+    },
     getOwnSummaries(param) {
       const { columns, data } = param
       const sums = []
