@@ -25,7 +25,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="templateName" label="模板名称" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="category" label="分类" align="center">
           <template slot-scope="scope">

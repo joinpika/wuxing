@@ -71,7 +71,6 @@
       <el-table
         :data="productData"
         style="width: 100%"
-        show-summary
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
       >
