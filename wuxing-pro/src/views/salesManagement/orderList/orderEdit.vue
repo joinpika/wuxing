@@ -2,46 +2,70 @@
   <div class="container">
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
-      <el-form :inline="true" :model="searchForm" label-width="110px" class="demo-form-inline">
-        <el-form-item label="流水号：">
-          <el-input v-model="searchForm.orderSerialNo" disabled placeholder="请输入" class="form-input" />
-          <!-- <el-input v-model="serialNo" disabled placeholder="请输入" class="form-input" /> -->
-        </el-form-item>
-        <el-form-item label="本方公司：">
-          <el-select
-            v-model="searchForm.ownCompanyId"
-            placeholder="请选择"
-            class="form-input"
-            disabled
-            @change="getDeptByCompanyId"
-          >
-            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="项目名称" prop="projectName">
-          <!-- 只读输入框，点击触发弹窗 -->
-          <el-input v-model="searchForm.projectName" disabled placeholder="请选择项目" readonly @focus="openProjectDialog" />
-        </el-form-item>
-        <el-form-item label="业务员：">
-          <el-select v-model="searchForm.salesman" disabled placeholder="请选择" class="form-input">
-            <el-option v-for="item in salesmanOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="部门：">
-          <el-select v-model="searchForm.department" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in departmentOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" disabled placeholder="请选择" class="form-input" @change="onCustomerChange">
-            <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
+      <el-form :model="searchForm" label-width="110px" class="demo-form-inline">
+        <el-row class="row-form">
+          <el-col :span="6">
+            <el-form-item prop="ownCompanyId" label="本方公司：">
+              <el-select
+                v-model="searchForm.ownCompanyId"
+                placeholder="请选择"
+                class="form-input"
+                clearable
+                filterable
+                disabled
+                @change="getDeptByCompanyId"
+              >
+                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="项目名称" prop="projectName">
+              <!-- 只读输入框，点击触发弹窗 -->
+              <el-input
+                v-model="searchForm.projectName"
+                placeholder="请选择项目"
+                class="form-input"
+                readonly
+                clearable
+                disabled
+                @focus="openProjectDialog"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="业务员：">
+              <el-select v-model="searchForm.salesman" disabled placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in salesmanOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="部门：" prop="department">
+              <el-select v-model="searchForm.department" disabled placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row class="row-form">
+          <el-col :span="24">
+            <el-form-item label="客户名称：" prop="customerId">
+              <el-select
+                v-model="searchForm.customerId"
+                placeholder="请选择"
+                class="form-input"
+                clearable
+                filterable
+                disabled
+                @change="onCustomerChange"
+              >
+                <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <div class="form-line font-gray margin-form">
           <!-- 使用 financialSummary 渲染统计项 -->
           <div
@@ -53,130 +77,188 @@
             {{ item.label }}：{{ item.value }}
           </div>
         </div>
-        <el-form-item label="开单人：">
-          <el-select v-model="searchForm.invoicePerson" disabled placeholder="请选择" class="form-input">
-            <el-option
-              v-for="item in invoicePersonOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开单人日期：">
-          <el-date-picker
-            v-model="searchForm.invoiceDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择"
-            class="form-input"
-            disabled
-          />
-        </el-form-item>
-        <el-form-item label="运费结算路线：">
-          <el-cascader
-            ref="cascader"
-            v-model="areaData"
-            class="form-input"
-            :options="options"
-            filterable
-            :props="{ multiple: false, checkStrictly: true }"
-            :show-all-levels="true"
-            placeholder="请选择省市区"
-            disabled
-            @change="handleChange($event)"
-          />
-        </el-form-item>
-        <el-form-item label="选择担保人：">
-          <el-select v-model="searchForm.guarantor" disabled placeholder="请选择" class="form-input">
-            <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="收货地址：">
-          <el-input
-            v-model="searchForm.receiveAddress"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-            disabled
-          />
-        </el-form-item>
-        <el-form-item label="收货区域：">
-          <el-select v-model="searchForm.receiveRegion" disabled placeholder="请选择" class="form-input">
-            <el-option v-for="item in areaPlace" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="发货要求：">
-          <el-input
-            v-model="searchForm.deliveryRequirements"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-            disabled
-          />
-        </el-form-item>
-        <el-form-item label="订单备注：">
-          <el-input v-model="searchForm.orderRemark" disabled type="textarea" :rows="2" placeholder="请输入" class="form-input" />
-        </el-form-item>
-        <el-form-item label="是否框架合同：">
-          <el-radio-group
-            v-model="searchForm.isFrameContract"
-            disabled
-            @change="onFrameContractChange"
-          >
-            <el-radio label="1">是</el-radio>
-            <el-radio label="0">否</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="searchForm.isFrameContract=='1'" label="选择合同：">
-          <el-select v-model="searchForm.contractId" disabled placeholder="请选择" class="form-input">
-            <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="是否需要开票：">
-          <el-radio-group v-model="searchForm.isInvoice" disabled>
-            <el-radio label="1">是</el-radio>
-            <el-radio label="0">否</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="附件：" prop="fileContract">
-          <multiple-upload v-model="searchForm.fileContract" :disabled="true" />
-        </el-form-item>
-        <!-- <el-button size="small" @click="logFileContract">打印 fileContract</el-button> -->
-        <!-- <el-form-item label="附件：">
-          <el-upload
-            class="avatar-uploader"
-            multiple
-            accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
-            :file-list="uploadedFiles"
-            action="/api/upload"
-          >
-            <el-button size="small" type="primary">上传</el-button>
-            <div slot="tip" class="el-upload__tip">
-              可传多个，doc/docx/pdf/jpg/jpeg/png/xlsx，单文件不超过 5MB
-            </div>
-          </el-upload>
-        </el-form-item> -->
-      </el-form>
-      <div style="display:flex">
-        <div class="mb-10 mt-10 ml-20 m-flex" style="display: flex; gap:20px; align-items: flex-start;">
-          销售加价规则：
-          <div style="display: flex; flex-direction: column; gap: 4px;">
-            <div v-for="item in saleDatas" :key="item.id">
-              {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-              {{ item.material }}（{{ item.salesMarkupAmount }}元）
-              运费{{ item.salesShippingFee }}元；
-            </div>
-          </div>
+        <el-row class="row-form">
+          <el-col :span="6">
+            <el-form-item label="运费结算路线：" prop="settlementRoute">
+              <el-select
+                v-model="searchForm.settlementRoute"
+                placeholder="请选择"
+                clearable
+                filterable
+                disabled
+                class="form-input"
+                @change="onSettlementRouteChange"
+              >
+                <el-option
+                  v-for="item in settleFullAddressList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="发货省份：">
+              <el-select
+                v-model="searchForm.deliveryProvince"
+                placeholder="请选择"
+                clearable
+                filterable
+                disabled
+                class="form-input"
+                @change="onDeliveryProvinceChange"
+              >
+                <el-option v-for="item in deliveryProvinceList" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收货区域：">
+              <el-select
+                v-model="searchForm.receiveRegion"
+                placeholder="请选择"
+                class="form-input"
+                clearable
+                filterable
+                disabled
+                @change="onReceiveRegionChange"
+              >
+                <el-option v-for="item in receiveRegionList" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="发货要求：">
+              <el-input
+                v-model="searchForm.deliveryRequirements"
+                type="textarea"
+                :rows="2"
+                disabled
+                placeholder="请输入"
+                class="form-input"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="收货地址：" prop="receiveAddress">
+              <el-input
+                v-model="searchForm.receiveAddress"
+                type="textarea"
+                :rows="2"
+                disabled
+                placeholder="请输入"
+                class="form-input"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="订单备注：">
+              <el-input v-model="searchForm.orderRemark" disabled type="textarea" :rows="2" placeholder="请输入" class="form-input" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="是否框架合同：" prop="isFrameContract">
+              <el-radio-group v-model="searchForm.isFrameContract" disabled @change="onFrameContractChange">
+                <el-radio label="1">是</el-radio>
+                <el-radio label="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同：" prop="contractId">
+              <el-select v-model="searchForm.contractId" disabled placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="6">
+            <el-form-item label="是否需要开票：" prop="isInvoice">
+              <el-radio-group v-model="searchForm.isInvoice" disabled>
+                <el-radio label="1">是</el-radio>
+                <el-radio label="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开单人：" prop="invoicePerson">
+              <el-select v-model="searchForm.invoicePerson" disabled placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开单人日期：" prop="invoiceDate">
+              <el-date-picker
+                v-model="searchForm.invoiceDate"
+                type="date"
+                disabled
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+                class="form-input"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="选择担保人：">
+              <el-select v-model="searchForm.guarantor" disabled placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="saleDatas.length <= 1 ? 6 : 6">
+            <el-form-item label="附件：" prop="fileContract">
+              <multiple-upload v-model="searchForm.fileContract" />
+            </el-form-item>
+          </el-col>
+          <el-col v-if="saleDatas.length <= 1" :span="18">
+            <div style="display:flex; font-size: 14px;">
+              <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
+                销售加价规则：
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <div v-for="item in saleDatas" :key="item.id">
+                    {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                    {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                    运费{{ item.salesShippingFee }}元；
+                  </div>
+                </div>
 
-        <!-- 参考区域加钢厂+400e网价，产品材质+销售加价+运费+销售发货运费金额 -->
-        </div>
-        <div class="mb-10 mt-10 ml-20 m-flex">
-          采购成本价：出厂价加运费
-        </div>
-      </div>
+              </div>
+              <div class="mb-10 mt-10 ml-20 m-flex">
+                采购成本价：出厂价加运费
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+        <!-- 多行布局时，销售加价另起一行 -->
+        <el-row v-if="saleDatas.length > 1">
+          <el-col :span="24">
+            <div style="display:flex">
+              <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
+                销售加价规则：
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <div v-for="item in saleDatas" :key="item.id">
+                    {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                    {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                    运费{{ item.salesShippingFee }}元；
+                  </div>
+                </div>
+              </div>
+              <div class="mb-10 mt-10 ml-20 m-flex">
+                采购成本价：出厂价加运费
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+      </el-form>
     </div>
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
@@ -253,7 +335,7 @@
               </template>
             </el-table-column>
             <el-table-column prop="unitPriceAfter" label="库存成本单价" width="120" align="center" />
-            <el-table-column prop="unitPriceAfterAmount" label="库存成本总价" width="120" align="center" >
+            <el-table-column prop="unitPriceAfterAmount" label="库存成本总价" width="120" align="center">
               <template slot-scope="scope">
                 {{ getUnitPriceAfterAmount(scope.row) }}
               </template>
@@ -293,10 +375,8 @@
       <el-tabs v-model="activeNameNew" @tab-click="handleClickNew">
         <el-tab-pane label="自有库存" name="first">
           <el-row>
-            <el-col :span="3">
-              <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
-            </el-col>
-            <el-col :span="21">
+
+            <el-col :span="24">
               <el-form :inline="true" :model="searchFormData" label-width="60px">
                 <!-- <el-form-item label="品种：">
                   <el-select
@@ -349,7 +429,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="材质：">
-                  <el-select v-model="searchFormData.material" placeholder="请选择" class="form-input">
+                  <el-select v-model="searchFormData.material" placeholder="请选择" class="form-input-select">
                     <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
                 </el-form-item>
@@ -373,7 +453,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="规格：">
-                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input">
+                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input-select">
                     <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
                 </el-form-item>
@@ -397,7 +477,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input">
+                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select">
                     <el-option
                       v-for="item in steelMillIdList"
                       :key="item.value"
@@ -426,7 +506,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="仓库：">
-                  <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input">
+                  <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input-select">
                     <el-option
                       v-for="item in warehouseIdList"
                       :key="item.value"
@@ -442,6 +522,9 @@
               </el-form>
             </el-col>
           </el-row>
+          <div>
+            <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
+          </div>
           <!-- 目标表格001 -->
           <el-table
             ref="ownTable"
@@ -1841,8 +1924,7 @@ export default {
     },
 
     // 获取自有库数据
-    async getList() { 
-
+    async getList() {
       // 获取自有库存列表
       listWarehouseSnapshot(this.searchFormData).then(res => {
         if (res.code === 200) {
@@ -1940,7 +2022,6 @@ export default {
         if (!needFetch.length) return
 
         this.applySaleRulesToItems()
-        
       }
 
       // 清空选中
@@ -2370,9 +2451,11 @@ export default {
 
 <style scoped>
 .form-input {
-  width: 220px;
+  width:100%
 }
-
+.form-input-select{
+  width: 200px;
+}
 .container {
   padding: 10px 15px;
   background-color: #F3F3F3;
@@ -2491,5 +2574,10 @@ export default {
 }
 .m-flex{
   flex:1;
+}
+.row-form{
+  .el-col{
+    height: 50px;
+  }
 }
 </style>

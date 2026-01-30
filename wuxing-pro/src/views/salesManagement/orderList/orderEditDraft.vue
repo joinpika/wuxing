@@ -132,7 +132,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row class="row-form">
+        <el-row>
           <el-col :span="12">
             <el-form-item label="发货要求：">
               <el-input
@@ -156,7 +156,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row class="row-form">
+        <el-row>
           <el-col :span="12">
             <el-form-item label="订单备注：">
               <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
@@ -178,7 +178,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row class="row-form">
+        <el-row>
           <el-col :span="6">
             <el-form-item label="是否需要开票：" prop="isInvoice">
               <el-radio-group v-model="searchForm.isInvoice">
@@ -396,10 +396,7 @@
       <el-tabs v-model="activeNameNew" @tab-click="handleClickNew">
         <el-tab-pane label="自有库存" name="first">
           <el-row>
-            <el-col :span="3">
-              <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
-            </el-col>
-            <el-col :span="21">
+            <el-col :span="24">
               <el-form :inline="true" :model="searchFormData" label-width="60px">
                 <!-- <el-form-item label="品种：">
                   <el-select
@@ -545,6 +542,9 @@
               </el-form>
             </el-col>
           </el-row>
+          <div>
+            <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
+          </div>
           <!-- 目标表格001 -->
           <el-table
             ref="ownTable"
@@ -912,7 +912,7 @@ export default {
   created() {
     this.idOnly = this.$route.query.id
     this.processId = this.$route.query.processId || ''
-    if(this.processId){
+    if (this.processId) {
       this.getFlowRecordList(this.processId)
     }
     this.getOrderDetail(this.idOnly)

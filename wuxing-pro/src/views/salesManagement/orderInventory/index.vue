@@ -131,7 +131,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row class="row-form">
+        <el-row>
           <el-col :span="12">
             <el-form-item label="发货要求：">
               <el-input
@@ -155,7 +155,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row class="row-form">
+        <el-row>
           <el-col :span="12">
             <el-form-item label="订单备注：">
               <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
@@ -177,7 +177,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row class="row-form">
+        <el-row>
           <el-col :span="6">
             <el-form-item label="是否需要开票：" prop="isInvoice">
               <el-radio-group v-model="searchForm.isInvoice">
