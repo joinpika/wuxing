@@ -287,7 +287,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table show-summary :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" min-width="130px" fixed />
@@ -545,6 +545,7 @@
           </div>
           <!-- 目标表格001 -->
           <el-table
+            show-summary
             ref="ownTable"
             :data="ownInventory"
             style="width: 100%"
@@ -588,7 +589,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
-          <el-table :data="steelWareHouseList" style="width: 100%">
+          <el-table show-summary :data="steelWareHouseList" style="width: 100%">
             <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" />
             <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -645,7 +646,7 @@
         </p>
 
         <!-- 负库存表格 -->
-        <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
+        <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
           <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->

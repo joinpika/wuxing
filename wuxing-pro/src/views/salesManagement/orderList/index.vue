@@ -167,6 +167,7 @@
     </div>
     <div class="form-table">
       <el-table
+        show-summary
         ref="multipleTable"
         v-loading="loadingAll"
         :data="tableData"
@@ -499,7 +500,7 @@
       width="75%"
       :before-close="handleSaleOrderClose"
     >
-      <el-table :data="saleOrderItems" style="width: 100%" border>
+      <el-table show-summary :data="saleOrderItems" style="width: 100%" border>
 
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />

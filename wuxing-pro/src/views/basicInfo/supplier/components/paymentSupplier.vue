@@ -17,7 +17,7 @@
     <!-- 付款产品明细表格 -->
     <div class="table-container" style="margin-top: 20px;">
       <div class="table-title">付款产品明细</div>
-      <el-table :data="detailData.item" border stripe>
+      <el-table :data="detailData.item" border stripe show-summary>
         <el-table-column type="index" label="序号" width="60" align="center" />
         <!-- <el-table-column prop="productType" label="品种" min-width="100" align="center" /> -->
         <el-table-column prop="specification" label="规格" min-width="100" align="center" />

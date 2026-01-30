@@ -100,6 +100,7 @@
         :data="warehousingList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        show-summary
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >

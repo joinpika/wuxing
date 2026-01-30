@@ -48,7 +48,7 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="projectCostList" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table show-summary v-loading="loading" :data="projectCostList" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column label="月份" align="center" prop="ruleMonth" min-width="120" />
         <el-table-column label="项目名称" align="center" prop="projectName" min-width="200" :show-overflow-tooltip="true" />
         <el-table-column label="材质" align="center" prop="materialType" min-width="150" />

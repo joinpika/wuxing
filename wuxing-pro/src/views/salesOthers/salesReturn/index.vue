@@ -78,6 +78,7 @@
         </div>
         <div>
           <el-table
+            show-summary
             v-loading="loadingTable"
             :data="tableData"
             style="width: 100%"

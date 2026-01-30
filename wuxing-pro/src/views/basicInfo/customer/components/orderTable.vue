@@ -11,7 +11,7 @@
         @click="handleExport"
       >导出</el-button>
     </div>
-    <el-table :data="orderTableData" style="width: 100%">
+    <el-table show-summary :data="orderTableData" style="width: 100%">
       <el-table-column prop="orderSerialNo" label="销售单号" align="center" width="200" :show-overflow-tooltip="true" />
       <el-table-column prop="deptName" label="本方单位" align="center" width="180" />
       <el-table-column prop="projectName" label="项目名称" align="center" width="200" :show-overflow-tooltip="true" />

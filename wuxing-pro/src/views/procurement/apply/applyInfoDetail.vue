@@ -41,6 +41,7 @@
         ref="pendingTable"
         :data="detailData.items"
         border
+        show-summary
         style="width: 100%; margin-top: 15px"
       >
         <el-table-column type="index" label="序号" width="60" align="center" />

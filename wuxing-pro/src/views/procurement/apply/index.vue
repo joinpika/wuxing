@@ -122,6 +122,7 @@
         :data="applyList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        show-summary
         @row-click="handleRowClick"
         @selection-change="handleSelectionChange"
       >

@@ -12,6 +12,7 @@
     </div>
     <div class="form-table">
       <el-table
+        show-summary
         :data="tableData"
         style="width: 100%"
       >

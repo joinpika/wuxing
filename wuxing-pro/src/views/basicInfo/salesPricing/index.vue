@@ -73,6 +73,7 @@
         ref="ownTable"
         :data="productData"
         style="width: 100%"
+        show-summary
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
@@ -194,7 +195,7 @@
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogHistoryVisible" width="70%" :before-close="handleClose">
-      <el-table :data="historyData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="historyData" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="material" label="材质" align="center" />
         <el-table-column prop="receiveRegion" label="收货区域" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />

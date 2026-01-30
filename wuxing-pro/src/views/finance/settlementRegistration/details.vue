@@ -61,6 +61,7 @@
           <el-table
             v-loading="loading"
             :data="detailList"
+            show-summary
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
           >

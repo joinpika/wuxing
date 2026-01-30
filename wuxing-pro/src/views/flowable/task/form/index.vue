@@ -40,7 +40,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="ownTable" v-loading="loading" :data="formList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table show-summary ref="ownTable" v-loading="loading" :data="formList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="表单主键" align="center" prop="formId" />
       <el-table-column label="表单名称" align="center" prop="formName" />

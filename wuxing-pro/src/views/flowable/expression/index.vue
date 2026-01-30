@@ -71,7 +71,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="ownTable" v-loading="loading" :data="expressionList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table show-summary ref="ownTable" v-loading="loading" :data="expressionList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" />
       <el-table-column label="名称" align="center" prop="name" />

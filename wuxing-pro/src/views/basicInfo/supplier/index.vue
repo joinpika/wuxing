@@ -21,7 +21,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="pagedProductData" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="supplierName" label="供应商名称" align="center" width="160" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.supplierName }}</el-link>

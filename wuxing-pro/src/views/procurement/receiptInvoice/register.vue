@@ -36,7 +36,7 @@
         <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddInvoice">新增票据</el-button>
       </div>
 
-      <el-table :data="invoiceList" border stripe>
+      <el-table :data="invoiceList" border stripe show-summary>
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column label="发票号" prop="invoiceNo" align="center">
           <template slot-scope="scope">
@@ -179,7 +179,7 @@
         </el-upload></div>
 
       <!-- 待收票明细表格 -->
-      <el-table :data="pendingReceiptList" stripe :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="pendingReceiptList" stripe show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column label="入库单编号" prop="purchaseOrderNo" align="center" width="210px" />
         <el-table-column

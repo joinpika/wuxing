@@ -122,6 +122,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table
+        show-summary
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"

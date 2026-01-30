@@ -49,7 +49,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-        <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+        <el-table :data="productData" style="width: 100%;" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
           <el-table-column prop="productCode" label="产品编码" align="center" width="150" :show-overflow-tooltip="true" />
           <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
           <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">

@@ -12,6 +12,7 @@
         <el-table
           :data="pendingList"
           border
+          show-summary
           style="width: 100%; margin-top: 15px"
         >
           <el-table-column

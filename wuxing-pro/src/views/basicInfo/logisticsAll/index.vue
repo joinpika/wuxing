@@ -25,7 +25,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="productData" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="companyName" label="物流公司名称" align="center" />
         <el-table-column prop="contact" label="联系人" align="center" />
         <el-table-column prop="siteContact" label="联系电话" align="center" />

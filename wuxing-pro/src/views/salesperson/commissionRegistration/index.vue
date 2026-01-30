@@ -49,6 +49,7 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
+        show-summary
         v-loading="loading"
         :data="tableData"
         style="width: 100%"

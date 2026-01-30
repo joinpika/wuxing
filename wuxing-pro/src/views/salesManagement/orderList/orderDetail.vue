@@ -315,7 +315,7 @@
             <el-button class="mr-10" @click="handleBorrow">发起借调</el-button>
             <el-button type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
           </div>
-          <el-table ref="ownTable" :data="tableData" style="width: 100%;margin-bottom: 100px;"
+          <el-table show-summary ref="ownTable" :data="tableData" style="width: 100%;margin-bottom: 100px;"
             @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="55" />
             <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
@@ -453,7 +453,7 @@
           <div class="detail-form mt-10 mb-10">
             <el-button type="primary" class="mr-10 form-btn" @click="sendGo">发货</el-button>
           </div>
-          <el-table :data="tableContractData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="tableContractData" style="width: 100%;margin-bottom: 100px;">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" width="180" />
             <el-table-column prop="projectName" align="center" label="项目名称" width="180" />
@@ -479,7 +479,7 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="结算记录" name="fourth">
-          <el-table :data="settlementData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="settlementData" style="width: 100%;margin-bottom: 100px;">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleNo" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
@@ -498,7 +498,7 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="five">
-          <el-table :data="recordData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="recordData" style="width: 100%;margin-bottom: 100px;">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleId" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
@@ -584,7 +584,7 @@
             </div>
             <span class="amount-value">{{ customerFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table :data="customerLateFee" style="width: 100%;margin-bottom: 100px;" border>
+            <el-table show-summary :data="customerLateFee" style="width: 100%;margin-bottom: 100px;" border>
               <el-table-column prop="companyName" align="center" label="客户名称" width="180" />
               <el-table-column prop="deptName" align="center" label="本方公司" width="180" />
               <el-table-column prop="penaltyStatus" align="center" label="审核状态" width="180">
@@ -613,7 +613,7 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table :data="customerLateFeeDetail" style="width: 100%" border>
+            <el-table show-summary :data="customerLateFeeDetail" style="width: 100%" border>
               <el-table-column prop="salesOrderTime" align="center" label="日期" />
               <el-table-column prop="unpayOrderAmount" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
@@ -638,7 +638,7 @@
             </div>
             <span class="amount-value">{{ saleFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table :data="salespersonLateFeeDetail" style="width: 100%;margin-bottom: 100px;" border>
+            <el-table show-summary :data="salespersonLateFeeDetail" style="width: 100%;margin-bottom: 100px;" border>
               <el-table-column prop="orderDetail" align="center" label="业务员名称" width="180" />
               <el-table-column prop="auditStatus" align="center" label="审核状态" width="180">
                 <template slot-scope="scope">
@@ -666,7 +666,7 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table :data="salespersonLateFee" style="width: 100%" border>
+            <el-table show-summary :data="salespersonLateFee" style="width: 100%" border>
               <el-table-column prop="deductionDate" align="center" label="日期" />
               <el-table-column prop="unpayOrderFee" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
@@ -677,7 +677,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="销售退货" name="nine">
-          <el-table :data="rejectData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="rejectData" style="width: 100%;margin-bottom: 100px;">
             <el-table-column prop="returnNo" align="center" label="退货申请单号" width="180" />
             <el-table-column prop="settleId" align="center" label="关联结算单号" width="180" />
             <el-table-column prop="customerName" align="center" label="客户名称" />
@@ -757,7 +757,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
-      <el-table :data="addedItems" style="width: 100%" border>
+      <el-table show-summary :data="addedItems" style="width: 100%" border>
 
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />

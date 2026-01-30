@@ -76,6 +76,7 @@
     <div class="form-table">
       <el-table
         v-loading="loading"
+        show-summary
         :data="lsDetailsList"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"

@@ -72,6 +72,7 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
+        show-summary
         v-loading="loading"
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"

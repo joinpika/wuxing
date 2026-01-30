@@ -32,7 +32,7 @@
       </el-col>
     </el-row> -->
     <div class="form-table">
-      <el-table ref="ownTable" v-loading="loading" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+      <el-table ref="ownTable" v-loading="loading" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="月份" align="center" prop="ownMonth" />
         <el-table-column label="费用名称" align="center" prop="feeName" width="150" :show-overflow-tooltip="true" />

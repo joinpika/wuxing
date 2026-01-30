@@ -84,7 +84,7 @@
       </div>
 
       <!-- 123 -->
-      <el-table v-loading="loading" :data="productList" border stripe>
+      <el-table v-loading="loading" :data="productList" border stripe show-summary>
         <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" align="center">
           <template #default="scope">

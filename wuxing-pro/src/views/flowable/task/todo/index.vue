@@ -53,7 +53,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="ownTable" v-loading="loading" :data="todoList" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table show-summary ref="ownTable" v-loading="loading" :data="todoList" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <!-- <el-table-column label="任务编号" align="center" prop="taskId" :show-overflow-tooltip="true" /> -->
       <el-table-column label="流程名称" align="center" prop="procDefName" />

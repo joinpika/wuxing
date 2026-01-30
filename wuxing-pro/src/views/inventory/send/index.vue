@@ -68,7 +68,7 @@
 
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      <el-table show-summary :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600">
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />

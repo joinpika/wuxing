@@ -52,6 +52,7 @@
         ref="pendingTable"
         :data="pendingList"
         border
+        show-summary
         style="width: 100%; margin-top: 15px"
         @selection-change="handlePendingSelectionChange"
         @row-click="handlePendingRowClick"
@@ -123,6 +124,7 @@
         <el-table
           :data="completedTable.items"
           border
+          show-summary
           style="width: 100%; margin-top: 15px"
         >
           <el-table-column

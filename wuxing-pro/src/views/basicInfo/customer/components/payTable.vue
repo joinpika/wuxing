@@ -10,7 +10,7 @@
         @click="handleExport"
       >导出</el-button>
     </div>
-    <el-table :data="recordsableData" style="width: 100%">
+    <el-table show-summary :data="recordsableData" style="width: 100%">
       <el-table-column prop="collectionNo" label="收款单号" />
       <el-table-column prop="deptName" label="收款单位" />
       <el-table-column prop="collectionAmount" label="收款金额" />

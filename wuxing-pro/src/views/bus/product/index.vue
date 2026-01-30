@@ -135,7 +135,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table ref="ownTable" v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table ref="ownTable" v-loading="loading" :data="productList" show-summary @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键ID" align="center" prop="id" />
       <el-table-column label="产品编码" align="center" prop="productCode" />
