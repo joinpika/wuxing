@@ -198,7 +198,7 @@
             >下推入库</el-button>
             <el-button
               v-if="scope.row.auditStatus === 2 && scope.row.paymentApplicationStatus === 0"
-              v-hasPermi="['procurement:apply:push']"
+              v-hasPermi="['procurement:apply:pushPay']"
               size="mini"
               type="text"
               icon="el-icon-sort"
@@ -211,6 +211,7 @@
             <el-button
               size="mini"
               type="text"
+              v-hasPermi="['procurement:apply:test']"
               icon="el-icon-chat-line-square"
               class="form-btn-function"
               @click="handleApproval(scope.row)"

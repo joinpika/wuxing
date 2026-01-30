@@ -94,12 +94,13 @@
         <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
-            <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
-            <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="text" @click="handleView(scope.row)" v-hasPermi="['procurement:contract:check']">查看</el-button>
+            <el-button size="small" type="text" @click="handleEdit(scope.row)" v-hasPermi="['procurement:contract:edit']">编辑</el-button>
             <el-button
               size="small"
               type="text"
               style="color: #f56c6c;"
+              v-hasPermi="['bus:busPurchaseContract:remove']"
               @click="handleDelete(scope.row)"
             >删除</el-button>
           </template>
