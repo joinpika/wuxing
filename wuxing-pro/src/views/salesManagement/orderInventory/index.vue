@@ -765,7 +765,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 
 export default {
-  name: '',
+  name: 'OrderInventory',
   components: {
     // SingleUpload,
     MultipleUpload
@@ -1795,13 +1795,9 @@ export default {
     },
     // 返回上一级
     returnBack() {
+      this.$store.dispatch('tagsView/delView', this.$route)
       this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
     },
-    // 保存到草稿
-    saveDraft() {
-
-    },
-
     // 获取自有库数据
     async getList() {
       // 获取销售发货运费
@@ -2118,6 +2114,7 @@ export default {
         addSalesOrder(params).then(res => {
           if (res.code === 200) {
             this.$message.success('销售订单草稿保存成功')
+            this.$store.dispatch('tagsView/delView', this.$route)
             this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
           }
         }).finally(() => {
@@ -2287,6 +2284,7 @@ export default {
           .then(res => {
             if (res.code === 200) {
               this.$message.success('销售订单已下单成功')
+              this.$store.dispatch('tagsView/delView', this.$route)
               this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
             }
           })
