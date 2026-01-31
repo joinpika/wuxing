@@ -99,7 +99,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="上传模板：" prop="filePath">
-              <single-upload v-model="formData.filePath" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" />
+              <single-upload v-model="formData.filePath" accept=".doc,.docx,.xlsx,.xls" />
             </el-form-item>
           </el-col>
         </el-row>
