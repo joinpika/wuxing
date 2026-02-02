@@ -324,10 +324,11 @@
             show-summary
             :data="tableData"
             style="width: 100%;margin-bottom: 100px;"
+            :summary-method="getOwnSummaries"
             @selection-change="handleOwnedSelectionChange"
             @row-click="handleRowClick"
           >
-            <el-table-column type="selection" align="center" width="55" />
+            <el-table-column type="selection" align="center" width="60" />
             <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" fixed />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" fixed />
@@ -463,7 +464,7 @@
           <div class="detail-form mt-10 mb-10">
             <el-button type="primary" class="mr-10 form-btn" @click="sendGo">发货</el-button>
           </div>
-          <el-table show-summary :data="tableContractData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="tableContractData" style="width: 100%;margin-bottom: 100px;" :summary-method="getSendSummaries">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" width="180" />
             <el-table-column prop="projectName" align="center" label="项目名称" width="180" />
@@ -489,7 +490,7 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="结算记录" name="fourth">
-          <el-table show-summary :data="settlementData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="settlementData" style="width: 100%;margin-bottom: 100px;" :summary-method="getSettlementSummaries">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleNo" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
@@ -508,7 +509,7 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="five">
-          <el-table show-summary :data="recordData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="recordData" style="width: 100%;margin-bottom: 100px;" :summary-method="getInvoiceSummaries">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleId" align="center" label="结算单编号" width="180" />
             <el-table-column prop="settleDate" align="center" label="结算时间" width="180" />
@@ -594,7 +595,7 @@
             </div>
             <span class="amount-value">{{ customerFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table show-summary :data="customerLateFee" style="width: 100%;margin-bottom: 100px;" border>
+            <el-table show-summary :data="customerLateFee" style="width: 100%;margin-bottom: 100px;" border :summary-method="getCustomerLateFeeSummaries">
               <el-table-column prop="companyName" align="center" label="客户名称" width="180" />
               <el-table-column prop="deptName" align="center" label="本方公司" width="180" />
               <el-table-column prop="penaltyStatus" align="center" label="审核状态" width="180">
@@ -623,7 +624,7 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table show-summary :data="customerLateFeeDetail" style="width: 100%" border>
+            <el-table show-summary :data="customerLateFeeDetail" style="width: 100%" border :summary-method="getCustomerLateFeeSummaries">
               <el-table-column prop="salesOrderTime" align="center" label="日期" />
               <el-table-column prop="unpayOrderAmount" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
@@ -648,7 +649,7 @@
             </div>
             <span class="amount-value">{{ saleFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table show-summary :data="salespersonLateFeeDetail" style="width: 100%;margin-bottom: 100px;" border>
+            <el-table show-summary :data="salespersonLateFeeDetail" style="width: 100%;margin-bottom: 100px;" border :summary-method="getCustomerLateFeeSummaries">
               <el-table-column prop="orderDetail" align="center" label="业务员名称" width="180" />
               <el-table-column prop="auditStatus" align="center" label="审核状态" width="180">
                 <template slot-scope="scope">
@@ -676,7 +677,7 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table show-summary :data="salespersonLateFee" style="width: 100%" border>
+            <el-table show-summary :data="salespersonLateFee" style="width: 100%" border :summary-method="getCustomerLateFeeSummaries">
               <el-table-column prop="deductionDate" align="center" label="日期" />
               <el-table-column prop="unpayOrderFee" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
@@ -687,7 +688,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="销售退货" name="nine">
-          <el-table show-summary :data="rejectData" style="width: 100%;margin-bottom: 100px;">
+          <el-table show-summary :data="rejectData" style="width: 100%;margin-bottom: 100px;" :summary-method="getBackSummaries">
             <el-table-column prop="returnNo" align="center" label="退货申请单号" width="180" />
             <el-table-column prop="settleId" align="center" label="关联结算单号" width="180" />
             <el-table-column prop="customerName" align="center" label="客户名称" />
@@ -1216,6 +1217,294 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    getBackSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'auditStatus' ||
+            column.property === 'projectName' ||
+            column.property === 'customerName' ||
+            column.property === 'returnNo' ||
+            column.property === 'settleId' ||
+            column.property === 'returnReason') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'totalReturnAmount' ||
+            column.property === 'totalFreightAmount') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    getCustomerLateFeeSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'material' ||
+            column.property === 'contractMaterial' ||
+            column.property === 'specification' ||
+            column.property === 'steelMill' ||
+            column.property === 'warehouse' ||
+            column.property === 'inventoryMaterial' ||
+            column.property === 'warehouse' ||
+            column.property === 'settleUnitPrice' ||
+            column.property === 'invoiceUnitPrice' ||
+            column.property === 'penaltyStatus' ||
+            column.property === 'interestRuleType' ||
+            column.property === 'interestRate' ||
+            column.property === 'auditStatus' ||
+            column.property === 'settleStatus' ||
+            column.property === 'empInterestRuleType' ||
+            column.property === 'empInterestRuleType' ||
+            column.property === 'settlementAmount') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'settleQuantity' ||
+            column.property === 'settlementAmount' ||
+            column.property === 'invoiceTotalAmount' ||
+            column.property === 'totalPenaltyAmount' ||
+            column.property === 'unpayOrderAmount' ||
+            column.property === 'settleId' ||
+            column.property === 'unpayOrderAmount' ||
+            column.property === 'lateFee' ||
+            column.property === 'unpayOrderFee' ||
+            column.property === 'deductionAmount' ||
+            column.property === 'settleWeight') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    getInvoiceSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'material' ||
+            column.property === 'contractMaterial' ||
+            column.property === 'specification' ||
+            column.property === 'steelMill' ||
+            column.property === 'warehouse' ||
+            column.property === 'inventoryMaterial' ||
+            column.property === 'warehouse' ||
+            column.property === 'settleUnitPrice' ||
+            column.property === 'invoiceUnitPrice' ||
+            column.property === 'settlementAmount') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'settleQuantity' ||
+            column.property === 'settlementAmount' ||
+            column.property === 'invoiceTotalAmount' ||
+            column.property === 'settleWeight') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    getSettlementSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'material' ||
+            column.property === 'contractMaterial' ||
+            column.property === 'specification' ||
+            column.property === 'steelMill' ||
+            column.property === 'warehouse' ||
+            column.property === 'deliveryDetailId') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'settleQuantity' ||
+            column.property === 'settleWeight') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    getSendSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'pickStatus') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'totalWeight' ||
+            column.property === 'pickupWeight' ||
+            column.property === 'unPickupWeight') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'specification' ||
+            column.property === 'length' ||
+            column.property === 'unitPriceAfter' ||
+            column.property === 'costUnitPrice' ||
+            column.property === 'logisticsFee' ||
+            column.property === 'pieceWeight') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'weight' ||
+            column.property === 'quantity' ||
+            column.property === 'excessWeight' ||
+            column.property === 'deliveryedWeight' ||
+            column.property === 'unDeliveredWeight' ||
+            column.property === 'settledWeight' ||
+            column.property === 'settledAmount' ||
+            column.property === 'invoicedWeight' ||
+            column.property === 'invoicedAmount' ||
+            column.property === 'remainingInvoicedWeight' ||
+            column.property === 'remainingInvoicedAmount' ||
+            column.property === 'amount' ||
+            column.property === 'unitPriceAfterAmount' ||
+            column.property === 'purchaseAmount' ||
+            column.property === 'logisticsTotalAmount' ||
+            column.property === 'salesRefProfit') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     // 借调审核
     async handleSecondmentAudit() {
       // 获取当前订单的客户、开单人、项目信息
@@ -1594,7 +1883,7 @@ export default {
     // 提货记录
     handleDetailGo(row) {
       this.$router.push({
-        path: '/salesOthers/shipped',
+        path: '/salesOthers/shipped/index/' + row.id,
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
@@ -1610,7 +1899,8 @@ export default {
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
-          customerId: row.customerId
+          customerId: row.customerId,
+          queryType: 'second'
         }
       })
     },

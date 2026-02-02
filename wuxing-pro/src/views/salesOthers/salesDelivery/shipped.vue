@@ -32,9 +32,7 @@ export default {
     }
   },
   created() {
-    console.log('12=======', this.$route.query)
     this.activeName = this.queryType
-    console.log(this.queryType, '=======', this.activeName)
   },
   methods: {
     handleClick(tab, event) {
