@@ -308,6 +308,7 @@ export default {
     this.getWarehouse()
     this.getLogistics()
     console.log(this.rowData,'=======opopopo')
+    // this.returnForm = this.rowData
   },
   methods: {
     getWarehouseType(row, value) {
@@ -433,7 +434,7 @@ export default {
         }
       })
     },
-    // 结算单change 查结算明细
+    // 结算单change 查结算明细 选择结算单
     changeSettlement($event) {
       console.log($event, '======$event')
       const params = {
@@ -524,6 +525,7 @@ export default {
         this.loading = false
       })
     },
+    // 结算明细查询
     getUnshippedList() {
       const params = {
         ...this.settleForm,
