@@ -102,6 +102,14 @@ export function voidSalesDelivery(deliveryId, data) {
   })
 }
 
+// 查询第三方物流单号
+export function getThirdDelivery(pickBy, deliveryId) {
+  return request({
+    url: '/bus/salesDelivery/thirdDelivery/' + pickBy + '/' + deliveryId,
+    method: 'get'
+  })
+}
+
 // 变更发货仓库
 export function changeWarehouse(data, deliveryId) {
   return request({

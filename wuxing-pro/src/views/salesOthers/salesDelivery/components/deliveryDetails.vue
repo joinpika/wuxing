@@ -32,6 +32,14 @@
         <span class="font-gray font-label">结算运费地址：</span>{{ infoData.settlementFreightAddress || '--' }}
       </el-col>
     </el-row>
+    <el-row class="mb-14" v-if="infoData.pickBy===1">
+      <el-col :span="8">
+        <span class="font-label">已委托胖猫，第三方物流单号：</span>
+        <el-span v-for="item in thirdDeliveryNo" :key="item.id">
+          {{ item.goodsSourceCode }}
+        </el-span> 
+      </el-col>
+    </el-row>
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
       <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
@@ -141,7 +149,7 @@
 </template>
 <script>
 import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
-import { getSalesDelivery, voidSalesDelivery, changeWarehouse } from '@/api/bus/salesDelivery.js'
+import { getSalesDelivery, voidSalesDelivery, changeWarehouse, getThirdDelivery } from '@/api/bus/salesDelivery.js'
 import { queryWarehouseByProductAndSteelMill } from '@/api/bus/warehouseSnapshot.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 export default {
@@ -165,7 +173,8 @@ export default {
       steelMillOptions: [],
       changeWarehouseVisible: false,
       changeWarehouseTableData: [],
-      selectedChangeWarehouseRows: []
+      selectedChangeWarehouseRows: [],
+      thirdDeliveryNo: []
     }
   },
   created() {
@@ -382,6 +391,13 @@ export default {
         console.log(res, '========销售发货主详细')
         if (res.code == 200) {
           this.infoData = res.data
+          if (this.infoData.pickBy === 1) {
+            getThirdDelivery(this.infoData.pickBy, this.id).then(res => {
+              if (res.code === 200) {
+                this.thirdDeliveryNo = res.data || []
+              }
+            })
+          }
         }
       })
     },

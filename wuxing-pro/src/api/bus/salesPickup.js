@@ -67,3 +67,20 @@ export function createZhaogangOrder(deliveryId) {
   })
 }
 
+// 刷新胖猫发车记录
+export function flushPangMao(deliveryId) {
+  return request({
+    url: '/bus/salesPickup/flushPangMao/' + deliveryId,
+    method: 'get'
+  })
+}
+
+// 胖猫提货
+export function pangmaoPick(deliveryId) {
+  return request({
+    url: '/bus/salesPickup/pangmaoPick/' + deliveryId,
+    method: 'get'
+  })
+}
+
+

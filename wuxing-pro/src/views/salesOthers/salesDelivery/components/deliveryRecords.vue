@@ -13,12 +13,43 @@
       <el-button
         v-if="pickBy === 1"
         type="primary"
-        icon="el-icon-plus"
-        class="form-btn-plus"
+        icon="el-icon-refresh"
         @click="handlePickByPangMao"
-      >委托胖猫</el-button>
+      >刷新胖猫发车记录</el-button>
     </div>
-    <div class="mt-10 mb-10">
+    <div class="mt-10 mb-10" v-if="pickBy === 1">
+      <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" default-expand-all>
+        <el-table-column type="expand">
+          <template slot-scope="props">
+            <div v-for="(pickItem, index) in props.row.parsedPickList" :key="index">
+              <div v-for="(vehicle, vIndex) in pickItem.driverVehicleList" :key="vIndex" style="margin-bottom: 20px; border: 1px solid #eee; padding: 10px;">
+                <el-row :gutter="20" class="mb-10">
+                  <el-col :span="6">车牌号: <span style="font-weight: bold; color: #409EFF; font-size: 15px;">{{ vehicle.vehicleNumber }}</span></el-col>
+                  <el-col :span="6">司机: {{ vehicle.driverName }}</el-col>
+                  <el-col :span="6">运费: <span style="font-weight: bold; color: #F56C6C; font-size: 15px;">{{ vehicle.expenses }}</span></el-col>
+                  <el-col :span="6">杂费: <span style="font-weight: bold; color: #F56C6C; font-size: 15px;">{{ vehicle.incidentalExpenses }}</span></el-col>
+                </el-row>
+                <el-table :data="vehicle.goodsList || []" style="width: 100%;" border size="mini">
+                  <el-table-column prop="productName" label="库存材质" align="center" />
+                  <el-table-column prop="materialName" label="合同材质" align="center" />
+                  <el-table-column prop="specName" label="规格" align="center" />
+                  <el-table-column prop="quantity" label="数量" align="center" />
+                  <el-table-column prop="weight" label="重量" align="center" />
+                </el-table>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="goodsSourceCode" align="center" label="胖猫货单号" />
+        <el-table-column prop="createTime" align="center" label="创建时间" />
+        <el-table-column prop="status" align="center" label="状态">
+           <template slot-scope="scope">
+            <span>{{ scope.row.status === 1 ? '有效' : '无效' }}</span>
+           </template>
+        </el-table-column>
+      </el-table>
+    </div>
+    <div class="mt-10 mb-10" v-if="pickBy === 0">
       <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="60" />
         <el-table-column prop="pickupOrderNo" align="center" label="提货单号" width="200" :show-overflow-tooltip="true" />
@@ -96,7 +127,7 @@
   </div>
 </template>
 <script>
-import { listSalesPickup, generatePickupPDF, generatePickup, createZhaogangOrder } from '@/api/bus/salesPickup.js'
+import { listSalesPickup, generatePickupPDF, generatePickup, createZhaogangOrder, flushPangMao, pangmaoPick } from '@/api/bus/salesPickup.js'
 import { listShippingTemplate } from '@/api/bus/salesDelivery'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
@@ -122,6 +153,7 @@ export default {
   data() {
     return {
       tableData: [],
+      parsedPickList: [],
       templateList: [],
       visible: false,
       searchForm: {
@@ -133,7 +165,11 @@ export default {
     }
   },
   created() {
-    this.getThList()
+    if (this.pickBy === 1) {
+      this.getPangMaoList()
+    } else {
+      this.getThList()
+    }
   },
   methods: {
     // 预览
@@ -210,19 +246,37 @@ export default {
         }
       })
     },
+    getPangMaoList() {
+      pangmaoPick(this.id).then(res => {
+        if (res.code === 200) {
+          const list = res.data || []
+          list.forEach(item => {
+            try {
+              item.parsedPickList = item.pickList ? JSON.parse(item.pickList) : []
+            } catch (e) {
+              item.parsedPickList = []
+            }
+          })
+          this.tableData = list
+        }
+      })
+    },
     handlePickByPangMao() {
-      this.$confirm('是否确认委托胖猫提货？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        createZhaogangOrder(this.id).then(res => {
-          if (res.code === 200) {
-            this.$message.success('委托成功')
-            this.getThList()
-          }
-        })
-      }).catch(() => {})
+      const loading = this.$loading({
+        lock: true,
+        text: '正在刷新胖猫发车记录...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      })
+      flushPangMao(this.id).then(res => {
+        loading.close()
+        if (res.code === 200) {
+          this.$message.success('刷新成功')
+          this.getPangMaoList()
+        }
+      }).catch(() => {
+        loading.close()
+      })
     }
   }
 }
