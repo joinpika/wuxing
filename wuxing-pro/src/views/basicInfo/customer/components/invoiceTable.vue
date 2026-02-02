@@ -36,6 +36,7 @@
   </div>
 </template>
 <script>
+import { listSalesInvoiceDetail } from '@/api/bus/salesInvoice.js'
 import { getInvoiceProduct } from '@/api/bus/salesInvoiceProduct.js'
 export default {
   props: {
@@ -59,12 +60,13 @@ export default {
   },
   methods: {
     handleExport() {
-      this.download('bus/salesInvoiceProduct/export', {
+      this.download('bus/salesInvoice/export', {
         ...this.searchForm
       }, `开票记录_${new Date().getTime()}.xlsx`)
     },
     getInvoiceTableData() {
-      getInvoiceProduct(this.searchForm).then(res => {
+      // getInvoiceProduct(this.searchForm).then(res => {
+      listSalesInvoiceDetail(this.searchForm).then(res => {
         this.invoiceTableData = res.rows
       })
     }
