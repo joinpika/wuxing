@@ -287,10 +287,10 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-table show-summary :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table show-summary :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getOwnSummaries">
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" min-width="150" fixed :show-overflow-tooltip="true"/>
+            <el-table-column prop="material" label="库存材质" align="center" min-width="150" fixed :show-overflow-tooltip="true" />
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="180" fixed>
               <template slot-scope="scope">
@@ -315,7 +315,7 @@
             <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center" width="130px">
+            <el-table-column label="件数" align="center" width="130px" prop="lockQuantityOn">
               <template slot-scope="scope">
                 <el-input
                   v-model.number="scope.row.lockQuantityOn"
@@ -329,7 +329,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center" width="130">
+            <el-table-column label="重量" align="center" width="130" prop="pieceWeightOn">
               <template slot-scope="scope">
                 <el-input
                   v-model.number="scope.row.pieceWeightOn"
@@ -545,17 +545,18 @@
           </div>
           <!-- 目标表格001 -->
           <el-table
-            show-summary
             ref="ownTable"
+            show-summary
             :data="ownInventory"
             style="width: 100%"
             class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             max-height="600"
+            :summary-method="getOwnSummaries"
             @selection-change="handleOwnedSelectionChange"
             @row-click="handleRowClick"
           >
-            <el-table-column type="selection" align="center" width="50" :selectable="checkSelectable" />
+            <el-table-column type="selection" align="center" width="60" :selectable="checkSelectable" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" width="100" :show-overflow-tooltip="true" fixed />
             <el-table-column prop="warehouseName" label="仓库" align="center" width="140" :show-overflow-tooltip="true" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -589,7 +590,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="钢厂库存" name="second">
-          <el-table show-summary :data="steelWareHouseList" style="width: 100%">
+          <el-table show-summary :data="steelWareHouseList" style="width: 100%" :summary-method="getSteelSummaries">
             <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" />
             <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -604,7 +605,7 @@
             <el-table-column prop="actualWeight" label="已生产量" align="center" width="150" />
             <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
             <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="160" /> -->
-            <el-table-column prop="abnormalDescription" label="异常情况说明" fixed="right" width="150" />
+            <el-table-column prop="abnormalDescription" label="异常情况说明" align="center" fixed="right" width="150" />
           </el-table>
           <pagination
             :total="totalSteel"
@@ -646,16 +647,16 @@
         </p>
 
         <!-- 负库存表格 -->
-        <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 20px">
+        <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 20px" :summary-method="getOwnSummaries">
           <el-table-column label="序号" type="index" width="60" align="center" />
           <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-          <el-table-column prop="material" label="库存材质" align="center" min-width="160" :show-overflow-tooltip="true"/>
-          <el-table-column prop="contractMaterial" label="合同材质" align="center" min-width="160" :show-overflow-tooltip="true"/>
+          <el-table-column prop="material" label="库存材质" align="center" min-width="160" :show-overflow-tooltip="true" />
+          <el-table-column prop="contractMaterial" label="合同材质" align="center" min-width="160" :show-overflow-tooltip="true" />
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
-          <el-table-column prop="steelMillName" label="钢厂" align="center" />
-          <el-table-column prop="warehouseName" label="仓库" align="center" />
+          <el-table-column prop="steelMillName" label="钢厂" min-width="160" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" min-width="160" align="center" />
           <el-table-column prop="couldSaleQuantity" label="库存可售件数" align="center" width="120">
             <template slot-scope="scope">
               <span :class="{ 'negative-number': scope.row.couldSaleQuantity < 0 }">
@@ -670,7 +671,7 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="pieceWeightOn" label="件重" align="center" />
+          <el-table-column prop="pieceWeightOn" label="重量" align="center" />
           <el-table-column prop="lockQuantityOn" label="件数" align="center" />
         </el-table>
       </div>
@@ -992,6 +993,101 @@ export default {
     this.getSettleFullAddressList('')
   },
   methods: {
+    getSteelSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'specification' ||
+            column.property === 'length' ||
+            column.property === 'unitPriceAfter' ||
+            column.property === 'costUnitPrice' ||
+            column.property === 'logisticsFee' ||
+            column.property === 'pieceWeight') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'weight' ||
+            column.property === 'plannedWeight' ||
+            column.property === 'actualWeight' ||
+            column.property === 'Unproduced'
+        ) {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'specification' ||
+            column.property === 'length' ||
+            column.property === 'unitPriceAfter' ||
+            column.property === 'costUnitPrice' ||
+            column.property === 'logisticsFee' ||
+            column.property === 'pieceWeight') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'costTotalAmount' ||
+            column.property === 'lockWeight' ||
+            column.property === 'lockQuantity' ||
+            column.property === 'lockQuantityOn' ||
+            column.property === 'pieceWeightOn' ||
+            column.property === 'couldSaleWeight' ||
+            column.property === 'amount' ||
+            column.property === 'purchaseCostAmount' ||
+            column.property === 'xscklr' ||
+            column.property === 'couldSaleQuantity') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     // 点击行选中复选框
     handleRowClick(row, column, event) {
       if (row.warehouseType === 2) return // 如果不可选，点击行也不应选中
