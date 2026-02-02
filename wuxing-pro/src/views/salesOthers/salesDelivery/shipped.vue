@@ -4,10 +4,10 @@
     <div class="con-form-detail">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="发货明细" name="first">
-          <delivery-details :id="queryId" :delivery-no="queryPickNo"/>
+          <delivery-details :id="queryId" :delivery-no="queryPickNo" />
         </el-tab-pane>
         <el-tab-pane label="提货记录" name="second">
-          <delivery-records :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" :pickBy="queryPickBy" />
+          <delivery-records :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" :pick-by="queryPickBy" />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -32,7 +32,9 @@ export default {
     }
   },
   created() {
-    this.activeName = this.queryType;
+    console.log('12=======', this.$route.query)
+    this.activeName = this.queryType
+    console.log(this.queryType, '=======', this.activeName)
   },
   methods: {
     handleClick(tab, event) {

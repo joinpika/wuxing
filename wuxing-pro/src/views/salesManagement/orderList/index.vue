@@ -167,17 +167,18 @@
     </div>
     <div class="form-table">
       <el-table
-        show-summary
         ref="multipleTable"
         v-loading="loadingAll"
+        show-summary
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        :summary-method="getOwnSummaries"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="60" />
         <el-table-column prop="orderDate" label="开单日期" width="160" align="center" />
         <el-table-column prop="orderStatus" label="订单状态" width="120" align="center">
           <template slot-scope="scope">
@@ -720,6 +721,55 @@ export default {
     }
   },
   methods: {
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'orderStatus' ||
+            column.property === 'projectName' ||
+            column.property === 'empName' ||
+            column.property === 'isFrameworkContract' ||
+            column.property === 'departmentName' ||
+            column.property === 'contractNo') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'totalOrderQuantity' ||
+            column.property === 'totalOrderWeight' ||
+            column.property === 'totalOrderAmount' ||
+            column.property === 'deliveryWeight' ||
+            column.property === 'unDeliveryWeight' ||
+            column.property === 'totalSettledWeight' ||
+            column.property === 'totalSettledAmount' ||
+            column.property === 'totalInvoicedAmount' ||
+            column.property === 'unInvoiceAmount') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     handlePageChange(newPage) {
       console.log(newPage, '=====newPage')
       this.currentPage = newPage
@@ -946,7 +996,7 @@ export default {
       console.log(row.orderStatus, '查看详情 :>> ', row)
       // 如果驳回的，跳转到订单编辑
       if (row.orderStatus === 5) {
-        this.$router.push({ path: '/salesManagement/orderEditDraft/index/' + row.id, query: { id: row.id, processId:row.processInstanceId}})
+        this.$router.push({ path: '/salesManagement/orderEditDraft/index/' + row.id, query: { id: row.id, processId: row.processInstanceId }})
       } else if (row.orderStatus === 1) {
         this.$router.push({ path: '/salesManagement/orderApproval/index/' + row.id, query: { id: row.id, row: JSON.stringify(row) }})
       } else if (row.orderStatus === 0) {
