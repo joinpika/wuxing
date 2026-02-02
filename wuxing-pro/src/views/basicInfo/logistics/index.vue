@@ -82,7 +82,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table show-summary :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="logisticsCompany" label="物流公司" align="center" min-width="130" />
         <!-- <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">

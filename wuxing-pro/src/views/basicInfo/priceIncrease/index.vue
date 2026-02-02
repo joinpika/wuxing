@@ -123,6 +123,7 @@
     <div class="form-table">
       <el-table
         show-summary
+        :summary-method="getStockSummaries"
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -1159,7 +1160,36 @@ export default {
     handleSizeChange(size) {
       this.pageSize = size
       this.currentPage = 1
-    }
+    },
+    getStockSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (column.label === '是否一票制') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        const values = data.map(item => Number(item[column.property] || 0))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // 保留两位小数
+          sums[index] = sums[index].toFixed(2)
+        } else {
+          sums[index] = ''
+        }
+      })
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
   }
 }
 </script>
