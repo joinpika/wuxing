@@ -959,6 +959,7 @@ export default {
       materialListCache: [], // 全量缓存
       confirmLoading: false, // 控制「确认下单」按钮的 loading
       draftLoading: false, // 保存草稿按钮专用
+      copyData: {},
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
@@ -971,6 +972,11 @@ export default {
   },
 
   created() {
+    if (this.$route.query.copyRow) {
+      this.copyData = JSON.parse(this.$route.query.copyRow)
+      this.getOrderDetail(this.copyData)
+    }
+
     // 回显
     this.invoicePersonOptions = [{ label: this.name, value: this.id }]
     this.getCustomerEmployees()
@@ -993,6 +999,154 @@ export default {
     this.getSettleFullAddressList('')
   },
   methods: {
+    async getOrderDetail(copyData) {
+      this.initSearchForm(copyData)
+    },
+    initSearchForm(data) {
+      // 根据详情页的数据结构映射字段
+      const path = (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
+      // const codes = this.pathToCodes(data.freightSettlementRoute)
+
+      this.searchForm = {
+        ownCompanyId: data.deptId || '',
+        projectId: data.projectId || '',
+        projectName: data.projectName || '',
+        salesman: data.empId || data.salesmanId || '',
+        department: data.departmentId || '',
+        customerId: data.customerId || '',
+        invoicePerson: data.orderCreatorId || '',
+        guarantor: data.guarantorId || '',
+        invoiceDate: data.orderDate || '',
+        receiveAddress: data.shippingAddress || '',
+        receiveRegion: data.receiveRegion || '',
+        deliveryRequirements: data.deliveryRequirements || '',
+        orderRemark: data.orderNotes || '',
+        orderSerialNo: data.orderSerialNo || '',
+        isFrameContract: String(data.isFrameworkContract || 0),
+        isInvoice: String(data.needInvoice || 0),
+        contractId: data.contractId || '',
+        settlementRoute: data.freightSettlementRoute || '',
+        deliveryProvince: data.deliveryProvince || '',
+        fileContract: path
+      }
+      console.log('this.searchForm :>> ', this.searchForm)
+
+      // 初始化文件列表
+      if (data.filePath) {
+        this.fileList = [{
+          name: '合同附件',
+          url: data.filePath
+        }]
+      }
+      console.log('附件data', data)
+      // 关键：把初始附件 id 记下来，用于后续差异对比
+      this.originAttachmentIds = (data.files && data.files.length > 0) ? data.files.map(item => item.id) : []
+      console.log('this.originAttachmentIds', this.originAttachmentIds)
+      // 设置下拉选项的默认值
+      this.setDefaultOptions(data)
+    },
+    // 设置下拉选项的默认值
+    setDefaultOptions(data) {
+      // 本方公司 - 如果当前选项中没有，就添加进去
+      if (data.deptId && data.deptName) {
+        const exists = this.companyOptions.some(item => item.deptId === data.deptId)
+        if (!exists) {
+          this.companyOptions.unshift({
+            deptId: data.deptId,
+            deptName: data.deptName
+          })
+        }
+      }
+
+      // 项目
+      if (data.projectId && data.projectName) {
+        const exists = this.projectOptions.some(item => item.id === data.projectId)
+        if (!exists) {
+          this.projectOptions.unshift({
+            id: data.projectId,
+            projectName: data.projectName
+          })
+        }
+      }
+
+      // 客户
+      if (data.customerId && data.customerName) {
+        const exists = this.customerNameOptions.some(item => item.value === data.customerId)
+        if (!exists) {
+          this.customerNameOptions.unshift({
+            label: data.customerName,
+            value: data.customerId
+          })
+        }
+      }
+
+      // 合同
+      if (data.contractId && data.contractNo) {
+        const exists = this.contractOptions.some(item => item.value === data.contractId)
+        if (!exists) {
+          this.contractOptions.unshift({
+            value: data.contractId,
+            label: data.contractNo
+          })
+        }
+      }
+
+      // 业务员
+      if (data.empId && data.empName) {
+        const exists = this.salesmanOptions.some(item => item.value === data.empId)
+        if (!exists) {
+          this.salesmanOptions.unshift({
+            value: data.empId,
+            label: data.empName
+          })
+        }
+      }
+
+      // 部门
+      if (data.departmentId && data.departmentName) {
+        const exists = this.departmentOptions.some(item => item.value === data.departmentId)
+        if (!exists) {
+          this.departmentOptions.unshift({
+            value: data.departmentId,
+            label: data.departmentName
+          })
+        }
+      }
+      this.searchForm.settlementRoute = data.freightSettlementRoute
+      this.searchForm.deliveryProvince = data.deliveryProvince
+      // 收获区域
+      if (data.receiveRegion) {
+        const exists = this.areaPlace.some(item => item.value === data.receiveRegion)
+        if (!exists) {
+          this.areaPlace.unshift({
+            value: data.receiveRegion,
+            label: data.receiveRegion
+          })
+        }
+      }
+
+      // 开单人
+      if (data.orderCreatorId && data.orderCreatorName) {
+        const exists = this.invoicePersonOptions.some(item => item.value === data.orderCreatorId)
+        if (!exists) {
+          this.invoicePersonOptions.unshift({
+            value: data.orderCreatorId,
+            label: data.orderCreatorName
+          })
+        }
+      }
+
+      // 担保人
+      if (data.guarantorId && data.guarantorName) {
+        const exists = this.guarantorOptions.some(item => item.value === data.guarantorId)
+        if (!exists) {
+          this.guarantorOptions.unshift({
+            value: data.guarantorId,
+            label: data.guarantorName
+          })
+        }
+      }
+    },
     getSteelSummaries(param) {
       const { columns, data } = param
       const sums = []
