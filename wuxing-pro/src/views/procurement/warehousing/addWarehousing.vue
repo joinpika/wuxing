@@ -286,7 +286,7 @@ import { listProduct, listSupplierList, listProductMaterial, listProductType, li
 import { listOurCompanyAll } from '@/api/bus/index.js'
 
 export default {
-  name: 'AddWarehousing',
+  name: 'addWarehousing',
   components: {
     SingleUpload
   },

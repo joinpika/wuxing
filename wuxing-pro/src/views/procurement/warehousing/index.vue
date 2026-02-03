@@ -366,7 +366,7 @@ export default {
     handleAdd() {
       // this.addWarehousingDrawer.visible = true
       this.$router.push({
-        path: '/warehousing/addWarehousing/index/' + this.randomCount
+        path: '/procurement/addWarehousing'
       })
     },
     // 查询采购入库详情

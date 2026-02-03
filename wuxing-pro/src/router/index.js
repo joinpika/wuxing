@@ -232,19 +232,6 @@ export const constantRoutes = [
       }
     ]
   },
-  {
-    path: '/warehousing/addWarehousing',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
-        path: 'index/:id(\\d+)',
-        component: () => import('@/views/procurement/warehousing/addWarehousing'),
-        name: 'addWarehousing',
-        meta: { title: '新增采购入库', activeMenu: '/warehousing/addWarehousing' }
-      }
-    ]
-  },
 ]
 
 // 动态路由，基于用户权限动态去加载
