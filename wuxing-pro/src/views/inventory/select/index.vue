@@ -789,6 +789,7 @@
               <el-input
                 v-model.number="add.form.pieceWeight"
                 disabled
+                :min="0"
                 type="number"
                 placeholder="请输入件重"
               />
@@ -801,6 +802,8 @@
               <el-input
                 v-model.number="add.form.quantity"
                 type="number"
+                :min="0"
+                :precision="2"
                 placeholder="请输入件数"
                 @input="calculateWeight"
               />
@@ -811,6 +814,8 @@
               <el-input
                 v-model.number="add.form.weight"
                 type="number"
+                :min="0"
+                :precision="2"
                 placeholder="请输入总重量"
               />
             </el-form-item>
@@ -822,6 +827,8 @@
               <el-input
                 v-model.number="add.form.plannedWeight"
                 type="number"
+                :min="0"
+                :precision="2"
                 placeholder="请输入计划生产量"
               />
             </el-form-item>
@@ -831,6 +838,8 @@
               <el-input
                 v-model.number="add.form.actualWeight"
                 type="number"
+                :min="0"
+                :precision="2"
                 placeholder="请输入已生产量"
               />
             </el-form-item>
@@ -855,6 +864,8 @@
                   (add.form.plannedWeight || 0) - (add.form.actualWeight || 0)
                 "
                 disabled
+                :min="0"
+                :precision="2"
               />
             </el-form-item>
           </el-col>
@@ -1044,34 +1055,25 @@ export default {
             { required: true, message: '请选择米数', trigger: 'change' }
           ],
           material: [
-            { required: true, message: '请输入材质', trigger: 'blur' }
+            { required: true, message: '请输入材质', trigger: 'change' }
           ],
           specification: [
             { required: true, message: '请输入规格', trigger: 'blur' }
           ],
           pieceWeight: [
-            { required: true, message: '请输入件重', trigger: 'blur' },
-            { type: 'number', message: '件重必须为数字', trigger: 'blur' }
+            { required: true, message: '请输入件重', trigger: 'blur' }
           ],
           quantity: [
-            { required: true, message: '请输入件数', trigger: 'blur' },
-            { type: 'number', message: '件数必须为数字', trigger: 'blur' }
+            { required: true, message: '请输入件数', trigger: 'blur' }
           ],
           weight: [
-            { required: true, message: '请输入总重量', trigger: 'blur' },
-            { type: 'number', message: '总重量必须为数字', trigger: 'blur' }
+            { required: true, message: '请输入总重量', trigger: 'blur' }
           ],
           plannedWeight: [
-            { required: true, message: '请输入计划生产量', trigger: 'blur' },
-            {
-              type: 'number',
-              message: '计划生产量必须为数字',
-              trigger: 'blur'
-            }
+            { required: true, message: '请输入计划生产量', trigger: 'blur' }
           ],
           actualWeight: [
-            { required: true, message: '请输入已生产量', trigger: 'blur' },
-            { type: 'number', message: '已生产量必须为数字', trigger: 'blur' }
+            { required: true, message: '请输入已生产量', trigger: 'blur' }
           ]
           // plannedDate: [
           //   { required: true, message: '请选择计划生产日期', trigger: 'change' }
@@ -1122,6 +1124,11 @@ export default {
     },
     handleQuantityChange(row) {
       row.weight = (row.quantity * row.pieceWeight).toFixed(2)
+      // 在表格编辑模式下，如果使用了自定义校验，可能需要更新验证状态
+      this.$nextTick(() => {
+        // 可以考虑触发表格行的更新
+        this.$forceUpdate()
+      })
     },
     onProductFieldChange() {
       const { steelMillId, material, specification, length } =
@@ -1147,13 +1154,31 @@ export default {
           if (!product) {
             this.$message.error('该钢厂不存在此产品')
             this.add.form.pieceWeight = null
+            // 清除件重校验
+            this.$nextTick(() => {
+              if (this.$refs.addFormRef) {
+                this.$refs.addFormRef.validateField('pieceWeight')
+              }
+            })
             return
           }
           const pw = Number(product.pieceWeight || 0)
           this.add.form.pieceWeight = pw
           this.add.form.productId = product.id
+          // 自动填充件重后触发表单验证
+          this.$nextTick(() => {
+            if (this.$refs.addFormRef) {
+              this.$refs.addFormRef.validateField('pieceWeight')
+            }
+          })
           if (this.add.form.quantity) {
             this.add.form.weight = (this.add.form.quantity * pw).toFixed(2)
+            // 自动填充后触发表单验证
+            this.$nextTick(() => {
+              if (this.$refs.addFormRef) {
+                this.$refs.addFormRef.validateField('weight')
+              }
+            })
           }
         })
         .catch(() => {
@@ -1277,6 +1302,12 @@ export default {
         return
       }
       this.add.form.weight = this.add.form.quantity * this.add.form.pieceWeight
+      // 自动填充后触发表单验证
+      this.$nextTick(() => {
+        if (this.$refs.addFormRef) {
+          this.$refs.addFormRef.validateField('weight')
+        }
+      })
     },
     upLoadExcel(file, type) {
       console.log('upLoadExcel 方法被调用', file)
