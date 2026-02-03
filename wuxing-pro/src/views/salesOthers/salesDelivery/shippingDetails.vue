@@ -920,8 +920,8 @@ export default {
         newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
         newRow.couldDeliveryQuantity = Number(item.quantity - item.deliveryedQuantity - item.excessQuantity)
 
-        newRow.deliveryWeight =  couldDeliveryWeight
-        newRow.deliveryQuantity = couldDeliveryQuantity
+        newRow.deliveryWeight = newRow.couldDeliveryWeight
+        newRow.deliveryQuantity = newRow.couldDeliveryQuantity
 
         this.shipData.push(newRow)
         addedCount++
