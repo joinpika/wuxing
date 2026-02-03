@@ -918,10 +918,10 @@ export default {
         newRow.freightTotal = freightTotal
         // 可发货重量 = 订单重量- 发货重量 - 超量重量
         newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
-        newRow.couldDeliveryQuantity = Math.ceil(item.couldDeliveryWeight / item.pieceWeight)
+        newRow.couldDeliveryQuantity = Number(item.quantity - item.deliveryedQuantity - item.excessQuantity)
 
-        newRow.deliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
-        newRow.deliveryQuantity = item.unDeliveredQuantity
+        newRow.deliveryWeight =  couldDeliveryWeight
+        newRow.deliveryQuantity = couldDeliveryQuantity
 
         this.shipData.push(newRow)
         addedCount++
