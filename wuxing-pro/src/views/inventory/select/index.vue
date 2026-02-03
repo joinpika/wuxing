@@ -1123,7 +1123,7 @@ export default {
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
     },
     handleQuantityChange(row) {
-      row.weight = (row.quantity * row.pieceWeight).toFixed(2)
+      row.weight = Number(row.quantity * row.pieceWeight).toFixed(3)
       // 在表格编辑模式下，如果使用了自定义校验，可能需要更新验证状态
       this.$nextTick(() => {
         // 可以考虑触发表格行的更新
@@ -1301,7 +1301,7 @@ export default {
         this.$message.error('请输入件数')
         return
       }
-      this.add.form.weight = this.add.form.quantity * this.add.form.pieceWeight
+      this.add.form.weight = Number(this.add.form.quantity * this.add.form.pieceWeight).toFixed(3)
       // 自动填充后触发表单验证
       this.$nextTick(() => {
         if (this.$refs.addFormRef) {
