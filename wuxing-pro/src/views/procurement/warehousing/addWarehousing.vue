@@ -286,7 +286,7 @@ import { listProduct, listSupplierList, listProductMaterial, listProductType, li
 import { listOurCompanyAll } from '@/api/bus/index.js'
 
 export default {
-  name: 'addWarehousing',
+  name: 'AddWarehousing',
   components: {
     SingleUpload
   },
@@ -1192,6 +1192,7 @@ export default {
                   this.$modal.msgSuccess('提交成功')
                   // 成功后关闭抽屉并刷新父组件列表
                   // this.$emit('success')
+                  this.$store.dispatch('tagsView/delView', this.$route)
                   this.$router.push({
                     path: '/procurement/warehousing/warehousing',
                     query: { needRefresh: '1' }
@@ -1216,6 +1217,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        this.$store.dispatch('tagsView/delView', this.$route)
         this.$router.push({
           path: '/procurement/warehousing/warehousing'
         })
