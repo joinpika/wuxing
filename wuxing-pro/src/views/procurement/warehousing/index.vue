@@ -104,7 +104,7 @@
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
-        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column type="selection" width="60" align="center" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column

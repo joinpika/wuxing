@@ -50,7 +50,7 @@
     <div class="form-function">
       <el-button type="primary" icon="el-icon-plus" @click="handleSettlement">发起结算</el-button>
       <el-button type="primary" @click="handleRedSettlement">登记红字结算单</el-button>
-      <el-button type="primary" @click="handleReturn">发起退货</el-button>
+      <el-button type="primary" :disabled="selectList.length !== 1" @click="handleReturn">发起退货</el-button>
     </div>
     <div class="form-table">
       <el-table
@@ -263,7 +263,7 @@ export default {
     },
     // 登记红字结算单逻辑
     handleRedSettlement() {
-      if (this.selectList.length == 0) {
+      if (this.selectList.length === 0) {
         this.$message({
           message: '请先选择结算单',
           type: 'warning'
@@ -274,9 +274,16 @@ export default {
     },
     // 发起退货逻辑
     handleReturn() {
+      if (this.selectList.length === 0) {
+        this.$message({
+          message: '请先选择结算单',
+          type: 'warning'
+        })
+        return
+      }
       this.$router.push({
         path: '/salesOthers/initiateReturn',
-        query:{
+        query: {
           selectList: JSON.stringify(this.selectList)
         }
       })

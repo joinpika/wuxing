@@ -259,6 +259,7 @@ export default {
         projectId: null,
         settleId: null,
         orderId: null,
+        salesOrderId: null,
         logisticsCompanyId: null
       },
       returnData: [],
@@ -296,10 +297,14 @@ export default {
       salesOrderOptions: [],
       total: 0,
       logisticsOptions: [],
-      rowData: JSON.parse(this.$route.query.selectList)[0]
+      rowData: {}
     }
   },
   created() {
+    console.log('123', this.rowData)
+    if (this.$route.query.selectList) {
+      this.getOrderData()
+    }
     this.getCustomerList()
     this.getlistProductType()
     this.getlistProductMaterial()
@@ -307,10 +312,80 @@ export default {
     this.getMill()
     this.getWarehouse()
     this.getLogistics()
-    console.log(this.rowData,'=======opopopo')
+    console.log(this.rowData, '=======opopopo')
     // this.returnForm = this.rowData
   },
   methods: {
+    getOrderData() {
+      this.rowData = JSON.parse(this.$route.query.selectList)[0]
+      console.log('object :>> ', this.rowData)
+      this.getOrderDetail(this.rowData)
+    },
+    async getOrderDetail(rowData) {
+      this.initSearchForm(rowData)
+    },
+    initSearchForm(data) {
+      console.log('`object1212314` :>> ', data)
+      this.returnForm = {
+        customerId: data.customerId || '',
+        projectId: data.projectId || '',
+        settleId: data.id || '',
+        salesOrderId: data.salesOrderId || '',
+        logisticsCompanyId: ''
+
+      }
+      console.log('this.searchForm :>> ', this.searchForm)
+      // 设置下拉选项的默认值
+      this.setDefaultOptions(data)
+      this.changeSettlement(data.id)
+    },
+    // 设置下拉选项的默认值
+    setDefaultOptions(data) {
+      console.log('123344:>> ', data)
+      // 销售订单 - 如果当前选项中没有，就添加进去
+      if (data.salesOrderId && data.salesOrderNo) {
+        const exists = this.salesOrderOptions.some(item => item.id === data.salesOrderId)
+        if (!exists) {
+          this.salesOrderOptions.unshift({
+            id: data.salesOrderId,
+            orderSerialNo: data.salesOrderNo
+          })
+        }
+      }
+
+      // 项目
+      if (data.projectId && data.projectName) {
+        const exists = this.projectOptions.some(item => item.id === data.projectId)
+        if (!exists) {
+          this.projectOptions.unshift({
+            id: data.projectId,
+            projectName: data.projectName
+          })
+        }
+      }
+
+      // 客户
+      if (data.customerId && data.customerName) {
+        const exists = this.customerOptions.some(item => item.id === data.customerId)
+        if (!exists) {
+          this.customerOptions.unshift({
+            customerName: data.customerName,
+            id: data.customerId
+          })
+        }
+      }
+
+      // 结算单
+      if (data.id && data.settlNo) {
+        const exists = this.settlementOptions.some(item => item.id === data.id)
+        if (!exists) {
+          this.settlementOptions.unshift({
+            settlNo: data.settlNo,
+            id: data.id
+          })
+        }
+      }
+    },
     getWarehouseType(row, value) {
       console.log('仓库id', value)
       if (!value) return

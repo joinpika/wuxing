@@ -78,8 +78,8 @@
         </div>
         <div>
           <el-table
-            show-summary
             v-loading="loadingTable"
+            show-summary
             :data="tableData"
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -232,6 +232,9 @@ export default {
     handleReturn() {
       this.$router.push({
         path: '/salesOthers/initiateReturn'
+        // query: {
+        //   selectList: 1111
+        // }
       })
     },
     handleSelectionChange(val) {

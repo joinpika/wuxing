@@ -768,7 +768,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
-      <el-table show-summary :data="addedItems" style="width: 100%" border>
+      <el-table show-summary :data="addedItems" style="width: 100%" border :summary-method="getOwnSummaries1">
 
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="130px" />
@@ -782,7 +782,7 @@
         <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center" />
         <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center" />
         <!-- 件数（可编辑） -->
-        <el-table-column label="需采购件数" align="center" width="140px">
+        <el-table-column label="需采购件数" align="center" width="140px" prop="lockQuantity">
           <template slot-scope="scope">
             <el-input
               v-model.number="scope.row.lockQuantity"
@@ -793,7 +793,7 @@
           </template>
         </el-table-column>
         <!-- 重量（可编辑） -->
-        <el-table-column label="需采购重量" align="center" width="140px">
+        <el-table-column label="需采购重量" align="center" width="140px" prop="lockWeight">
           <template slot-scope="scope">
             <el-input
               v-model.number="scope.row.lockWeight"
@@ -1217,6 +1217,66 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    getOwnSummaries1(param) {
+      const { columns, data } = param
+      const sums = []
+
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'specification' ||
+            column.property === 'length' ||
+            column.property === 'unitPriceAfter' ||
+            column.property === 'costUnitPrice' ||
+            column.property === 'logisticsFee' ||
+            column.property === 'pieceWeight') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'weight' ||
+            column.property === 'quantity' ||
+            column.property === 'excessWeight' ||
+            column.property === 'deliveryedWeight' ||
+            column.property === 'unDeliveredWeight' ||
+            column.property === 'settledWeight' ||
+            column.property === 'settledAmount' ||
+            column.property === 'invoicedWeight' ||
+            column.property === 'invoicedAmount' ||
+            column.property === 'remainingInvoicedWeight' ||
+            column.property === 'remainingInvoicedAmount' ||
+            column.property === 'amount' ||
+            column.property === 'unitPriceAfterAmount' ||
+            column.property === 'purchaseAmount' ||
+            column.property === 'logisticsTotalAmount' ||
+            column.property === 'unpurchasedQuantity' ||
+            column.property === 'unpurchasedWeight' ||
+            column.property === 'lockQuantity' ||
+            column.property === 'lockWeight' ||
+            column.property === 'salesRefProfit') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     getBackSummaries(param) {
       const { columns, data } = param
       const sums = []
