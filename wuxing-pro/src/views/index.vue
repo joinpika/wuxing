@@ -113,17 +113,63 @@ export default {
     },
     handleClick(item) {
       console.log(item, '======item')
-      console.log('processType :>> ', item.variables)
-      console.log('processType555 :>> ', processType)
       const processType = item.variables.processType
-      console.log('processType :>> ', item.variables)
       console.log('processType :>> ', processType)
-      this.$router.push({
-        path: '/salesManagement/review',
-        query: {
-          item: JSON.stringify(item)
-        }
-      })
+      if (processType === 'inventoryTransfer') { // 库存调拨
+        console.log('库存调拨 :>> ')
+        this.$router.push({
+          path: '/salesManagement/review',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
+      } else if (processType === 'order') { // 销售下单
+        console.log('销售下单 :>> ')
+        this.$router.push({
+          path: '/salesManagement/orderApproval',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
+      } else if (processType === 'purchase') { // 采购申请
+        console.log('采购申请 :>> ')
+        this.$router.push({
+          path: '/salesManagement/review',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
+      } else if (processType === 'purchasePayment') { // 采购付款
+        console.log('采购付款 :>> ')
+        this.$router.push({
+          path: '/salesManagement/review',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
+      } else if (processType === 'salesOrderInternal') { // 内部销售订单
+        console.log('内部销售订单 :>> ')
+        this.$router.push({
+          path: '/salesManagement/review',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
+      } else if (processType === 'salesReturn') { // 销售退货
+        console.log('销售退货 :>> ')
+        this.$router.push({
+          path: '/salesManagement/review',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
+      }
+      // this.$router.push({
+      //   path: '/salesManagement/review',
+      //   query: {
+      //     item: JSON.stringify(item)
+      //   }
+      // })
     },
     handleMore(type) {
       // 跳转更多

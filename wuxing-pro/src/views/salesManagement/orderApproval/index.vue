@@ -337,7 +337,8 @@ export default {
       },
       flowRecordList: [],
       userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
-      isFinish: false
+      isFinish: false,
+      itemData: {} // 当前审批项数据
     }
   },
 
@@ -346,6 +347,8 @@ export default {
     this.infoData.id = JSON.parse(this.rowData)?.id || null
     this.getFlowRecordList(this.infoData.processInstanceId)
     console.log(JSON.parse(this.$route.query.row), '=====1111')
+    this.itemData = JSON.parse(this.$route.query.item)
+    console.log('this.itemData :>> ', this.itemData)
     // 在组件创建时执行的逻辑
     this.id = this.$route.query.id
     this.getOrderDetail(this.$route.query.id)
@@ -372,7 +375,7 @@ export default {
       const params = { procInsId: id }
       flowRecord(params).then(res => {
         console.log(res, '=====rex')
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.flowRecordList = res.data.flowList || []
           if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) { // 审批完成（comment有值）不让审批;comment==null，允许审批
             this.isFinish = true
