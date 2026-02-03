@@ -6,20 +6,22 @@
       <div class="form-detail-title">
         <div class="form-detail-left">
           这是客户名称{{ headerInfo.customerName }}工程有限公司
-          <span class="form-audit" v-if="headerInfo.orderStatus === 0">草稿</span>
-          <span class="form-audit" v-if="headerInfo.orderStatus === 1">待审核</span>
-          <span class="form-process" v-if="headerInfo.orderStatus === 2">发货中</span>
-          <span class="form-done" v-if="headerInfo.orderStatus === 3">已完成</span>
-          <span class="form-cancel" v-if="headerInfo.orderStatus === 4">作废</span>
-          <span class="form-cancel" v-if="headerInfo.orderStatus === 5">驳回</span>
+          <span v-if="headerInfo.orderStatus === 0" class="form-audit">草稿</span>
+          <span v-if="headerInfo.orderStatus === 1" class="form-audit">待审核</span>
+          <span v-if="headerInfo.orderStatus === 2" class="form-process">发货中</span>
+          <span v-if="headerInfo.orderStatus === 3" class="form-done">已完成</span>
+          <span v-if="headerInfo.orderStatus === 4" class="form-cancel">作废</span>
+          <span v-if="headerInfo.orderStatus === 5" class="form-cancel">驳回</span>
         </div>
         <div class="form-detail-right">
           <el-row>
             <el-col :span="12" style="display: flex; align-items: center;">
               <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
               <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
-                <span class="form-font-fray"
-                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                <span
+                  class="form-font-fray"
+                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
+                >
                   {{ headerInfo.orderSerialNo }}
                 </span>
               </el-tooltip>
@@ -27,8 +29,10 @@
             <el-col :span="4" style="text-align: left;display: flex; align-items: center;padding-left: 10px;">
               <span class="form-font-fray" style="padding-right:5px">开单人:</span>
               <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
-                <span class="form-font-fray"
-                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                <span
+                  class="form-font-fray"
+                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
+                >
                   {{ detailData.orderCreatorName }}
                 </span>
               </el-tooltip>
@@ -83,7 +87,7 @@
         <div class="mr-10">未开票 ：{{ financialSummary.unInvoicedAmount }}元</div>
         <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
         <div class="mr-10">应收款 ：{{ financialSummary.shouldReceiveAmount }}元</div>
-        <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
+        <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}天</div>
         <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}万元</div>
       </div>
     </div>
@@ -271,12 +275,24 @@
 
     <!-- </div> -->
 
-    <div v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && flowRecordList[0].assigneeId === userId"
-      class="form-submit">
-      <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
-        @click="onReview('approve')">通过</el-button>
-      <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
-        @click="onReview('reject')">拒绝</el-button>
+    <div
+      v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && flowRecordList[0].assigneeId === userId"
+      class="form-submit"
+    >
+      <el-button
+        type="primary"
+        icon="el-icon-document-checked"
+        class="form-btn"
+        mini
+        @click="onReview('approve')"
+      >通过</el-button>
+      <el-button
+        type="danger"
+        icon="el-icon-document-delete"
+        class="form-btn"
+        mini
+        @click="onReview('reject')"
+      >拒绝</el-button>
     </div>
   </div>
 </template>
@@ -321,7 +337,7 @@ export default {
       },
       flowRecordList: [],
       userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
-      isFinish: false,
+      isFinish: false
     }
   },
 
@@ -358,8 +374,8 @@ export default {
         console.log(res, '=====rex')
         if (res.code == 200) {
           this.flowRecordList = res.data.flowList || []
-          if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) {  // 审批完成（comment有值）不让审批;comment==null，允许审批
-            this.isFinish = true;
+          if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) { // 审批完成（comment有值）不让审批;comment==null，允许审批
+            this.isFinish = true
           }
         }
       }).catch((res) => {
@@ -373,7 +389,7 @@ export default {
       //     return;
       // }
       const approvalType = type === 'approve' ? '通过' : '拒绝'
-      const isApprove = type === 'approve';
+      const isApprove = type === 'approve'
       this.$prompt(`流程审批 - ${approvalType}`, {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -383,9 +399,9 @@ export default {
         inputValidator: (value) => {
           // 审批拒绝时意见必填，审批通过时意见可选
           if (!isApprove && (!value || value.trim() === '')) {
-            return '审批意见不能为空';
+            return '审批意见不能为空'
           }
-          return true;
+          return true
         }
       }).then(({ value }) => {
         // 构建审批参数
@@ -419,7 +435,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批通过!')
-            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
           } else {
             this.$message.error(res.msg || '审批操作失败')
           }
@@ -435,7 +451,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批驳回!')
-            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
           } else {
             this.$message.error(res.msg || '驳回操作失败')
           }
@@ -650,7 +666,7 @@ export default {
         if (res.code === 200) {
           const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
           this.$message.success(message)
-          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
         } else {
           this.$message.error('订单状态更新失败')
           console.error('API返回错误:', res)
@@ -1091,7 +1107,6 @@ bars {
 .font-desc-title {
   color: #666;
 }
-
 
 .file-link:hover {
   text-decoration: underline;

@@ -5,25 +5,29 @@
       <div class="dashboard-card">
         <div class="dashboard-card-header">
           <span>待办信息</span>
-          <el-badge :value="totalPage" class="badge" type="danger"></el-badge>
+          <el-badge :value="totalPage" class="badge" type="danger" />
           <span class="dashboard-card-more" @click="handleMore('todo')">更多</span>
         </div>
         <!-- 添加loading效果 -->
         <div v-if="loading" class="loading-overlay">
-          <i class="el-icon-loading"></i>
+          <i class="el-icon-loading" />
           <span>加载中...</span>
         </div>
-        <el-divider></el-divider>
+        <el-divider />
         <div class="dashboard-card-content">
-          <div class="dashboard-card-item" v-for="(item, idx) in todoList" :key="idx" @click="handleClick(item)">
-            <span class="dashboard-link pointer" style="color:#3E80F5">{{item.taskName}}发起的{{ item.procDefName }}</span>
+          <div v-for="(item, idx) in todoList" :key="idx" class="dashboard-card-item" @click="handleClick(item)">
+            <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.taskName }}发起的{{ item.procDefName }}</span>
             <span class="dashboard-card-date">{{ item.createTime }}</span>
           </div>
         </div>
-        <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
-          :limit.sync="queryParams.pageSize" :page-sizes="[10, 20, 30, 50, 100]" 
-          @pagination="getTodoList" 
-         />
+        <pagination
+          v-show="total > 0"
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          :page-sizes="[10, 20, 30, 50, 100]"
+          @pagination="getTodoList"
+        />
       </div>
       <!-- <div class="dashboard-card">
         <div class="dashboard-card-header">
@@ -47,7 +51,7 @@
       <div class="dashboard-menu-list">
         <div v-for="(menu, idx) in menuList" :key="idx" :class="['dashboard-menu-item', { active: menu.active }]">
           <div class="dashboard-menu-icon">
-            <i v-if="menu.icon" :class="menu.icon"></i>
+            <i v-if="menu.icon" :class="menu.icon" />
             <span v-else>+</span>
           </div>
           <div class="dashboard-menu-label">{{ menu.label }}</div>
@@ -60,7 +64,7 @@
 <script>
 import { listTodoTask } from '@/api/bus/index'
 export default {
-  name: "Index",
+  name: 'Index',
   data() {
     return {
       todoList: [],
@@ -72,17 +76,17 @@ export default {
       },
       total: 0,
       msgList: [
-        { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
-        { title: "您提交的审批表单【延期】被驳回", date: "2025-08-12 14:00:00" },
-        { title: "您有一条禁用数据待审", date: "2025-08-12 14:00:00" }
+        { title: '您提交的审批表单【延期】被驳回', date: '2025-08-12 14:00:00' },
+        { title: '您提交的审批表单【延期】被驳回', date: '2025-08-12 14:00:00' },
+        { title: '您有一条禁用数据待审', date: '2025-08-12 14:00:00' }
       ],
       menuList: [
-        { label: "采购申请", icon: "", active: false },
-        { label: "采购入库", icon: "", active: true },
-        { label: "采购入库凭票", icon: "", active: false },
-        { label: "新增", icon: "", active: false }
+        { label: '采购申请', icon: '', active: false },
+        { label: '采购入库', icon: '', active: true },
+        { label: '采购入库凭票', icon: '', active: false },
+        { label: '新增', icon: '', active: false }
       ]
-    };
+    }
   },
   created() {
     this.getTodoList()
@@ -92,8 +96,8 @@ export default {
   },
   methods: {
     getTodoList() {
-      this.loading = true; // 开始加载
-      let params = {
+      this.loading = true // 开始加载
+      const params = {
         pageNum: this.queryParams.pageNum,
         pageSize: this.queryParams.pageSize
       }
@@ -104,11 +108,16 @@ export default {
           this.totalPage = res.data.total
         }
       }).finally(() => {
-        this.loading = false; // 无论成功或失败都结束加载
+        this.loading = false // 无论成功或失败都结束加载
       })
     },
     handleClick(item) {
       console.log(item, '======item')
+      console.log('processType :>> ', item.variables)
+      console.log('processType555 :>> ', processType)
+      const processType = item.variables.processType
+      console.log('processType :>> ', item.variables)
+      console.log('processType :>> ', processType)
       this.$router.push({
         path: '/salesManagement/review',
         query: {
@@ -118,9 +127,9 @@ export default {
     },
     handleMore(type) {
       // 跳转更多
-    },
+    }
   }
-};
+}
 </script>
 
 <style scoped lang="scss">
@@ -143,13 +152,13 @@ export default {
     justify-content: center;
     z-index: 1000;
     border-radius: 6px;
-    
+
     i {
       font-size: 24px;
       color: #409EFF;
       margin-bottom: 8px;
     }
-    
+
     span {
       color: #666;
       font-size: 14px;
@@ -202,21 +211,21 @@ export default {
           justify-content: space-between;
           padding: 6px 0 12px 0;
           border-bottom: 1px solid #DCDCDC;
-        
+
           &:last-child {
             border-bottom: none;
           }
-        
+
           .dashboard-link {
             text-decoration: none;
             font-size: 14px;
-        
+
             &:hover {
               // text-decoration: underline;
               color: #409EFF;
             }
           }
-        
+
           .dashboard-card-date {
             color: #999;
             font-size: 12px;

@@ -86,7 +86,7 @@
         <div class="mr-10">未开票 ：{{ financialSummary.unInvoicedAmount }}元</div>
         <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
         <div class="mr-10">应收款 ：{{ financialSummary.shouldReceiveAmount }}元</div>
-        <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
+        <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}天</div>
         <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}万元</div>
       </div>
     </div>
