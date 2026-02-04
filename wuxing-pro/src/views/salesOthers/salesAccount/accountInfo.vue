@@ -355,6 +355,7 @@ export default {
               this.total = res.total || 0
               // 初始化计算所有行的结算重量
               this.tableData.forEach(row => {
+                row.pieceWeight = parseFloat(row.pieceWeight).toFixed(3) || 0
                 // 1. 提取数值，处理空值或非法值
                 const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
                 const settledQuantity = parseFloat(row.settledQuantity) || 0

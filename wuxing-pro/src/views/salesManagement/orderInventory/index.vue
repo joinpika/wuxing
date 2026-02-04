@@ -311,9 +311,9 @@
               :show-overflow-tooltip="true"
               fixed
             />
-            <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
-            <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
-            <el-table-column prop="pieceWeight" label="件重" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可售件数" width="120" align="center" />
+            <el-table-column prop="weightAfter" label="可售重量" width="120" align="center" />
+            <el-table-column prop="couldSaleWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px" prop="lockQuantityOn">
               <template slot-scope="scope">
