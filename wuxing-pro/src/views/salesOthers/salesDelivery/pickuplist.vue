@@ -143,8 +143,11 @@
         <el-table-column prop="length" label="米数" align="center" />
         <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="deliveryQuantity" label="发货件数" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="130" :show-overflow-tooltip="true" />
+        <el-table-column prop="" label="已提单件数" :show-overflow-tooltip="true" align="center" width="120"/>
         <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="130" :show-overflow-tooltip="true" />
+        <el-table-column prop="" label="未提单件数" align="center" width="130" :show-overflow-tooltip="true" />
         <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="130" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
@@ -603,13 +606,15 @@ export default {
           addSalesPickup(params).then(res => {
             if (res.code == 200) {
               this.$message('提货成功!')
+              this.$store.dispatch('tagsView/delView', this.$route)
               this.$router.push({
-                path: '/salesOthers/shipped',
+                path: '/salesManagement/shipped',
                 query: {
                   type: 'second',
                   id: this.queryPickId,
                   deliveryNo: this.queryPickNo,
-                  customerId: this.queryCustomerId
+                  customerId: this.queryCustomerId,
+                  pickBy:0
                 }
               })
             }

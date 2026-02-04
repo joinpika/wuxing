@@ -294,7 +294,7 @@ export default {
     handleDetail(row) {
       console.log(row, '========发货详情')
       this.$router.push({
-        path: '/salesOthers/shipped/index/' + row.id,
+        path: '/salesManagement/shipped',
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
@@ -385,7 +385,7 @@ export default {
     },
     handleEdit(row) {
       this.$router.push({
-        path: '/salesOthers/shipped/index/' + row.id,
+        path: '/salesManagement/shipped',
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,

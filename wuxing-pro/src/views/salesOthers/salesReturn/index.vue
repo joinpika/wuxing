@@ -80,6 +80,7 @@
           <el-table
             v-loading="loadingTable"
             show-summary
+            :summary-method="getStockSummaries"
             :data="tableData"
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -87,8 +88,6 @@
             @selection-change="handleSelectionChange"
           >
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center" :show-overflow-tooltip="true" />
-            <el-table-column prop="settleNo" label="关联结算单号" width="200" align="center" :show-overflow-tooltip="true" />
             <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true" align="center" />
             <el-table-column
               prop="customerName"
@@ -109,8 +108,10 @@
             <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
             <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
             <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
+            <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center" :show-overflow-tooltip="true" />
+            <el-table-column prop="settleNo" label="关联结算单号" width="200" align="center" :show-overflow-tooltip="true" />
             <el-table-column prop="createByName" label="发起人" width="120" align="center" />
-            <el-table-column prop="createTime" label="发起时间" width="150" align="center" :show-overflow-tooltip="true" />
+            <el-table-column prop="createTime" label="发起时间" width="170" align="center" :show-overflow-tooltip="true" />
             <el-table-column label="操作" width="300" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button type="text" size="mini" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
@@ -295,7 +296,36 @@ export default {
       }).finally(() => {
         this.loading = false
       })
-    }
+    },
+    getStockSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (column.property === 'auditStatus' || column.property === 'returnReason') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        const values = data.map(item => Number(item[column.property] || 0))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // 保留两位小数
+          sums[index] = sums[index].toFixed(2)
+        } else {
+          sums[index] = ''
+        }
+      })
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
   }
 }
 </script>

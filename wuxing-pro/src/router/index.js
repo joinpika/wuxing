@@ -180,19 +180,6 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/salesOthers/shipped',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
-        path: 'index/:id(\\d+)',
-        component: () => import('@/views/salesOthers/salesDelivery/shipped'),
-        name: 'Shipped',
-        meta: { title: '发货详情', activeMenu: '/salesOthers/shipped' }
-      }
-    ]
-  },
-  {
     path: '/basicInfo/customerDetail',
     component: Layout,
     hidden: true,

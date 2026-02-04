@@ -1943,7 +1943,7 @@ export default {
     // 提货记录
     handleDetailGo(row) {
       this.$router.push({
-        path: '/salesOthers/shipped/index/' + row.id,
+        path: '/salesManagement/shipped',
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
@@ -1954,8 +1954,7 @@ export default {
     // 发货明细
     handleDetail(row) {
       this.$router.push({
-        // path: '/salesOthers/shipped',
-        path: '/salesOthers/shipped/index/' + row.id,
+        path: '/salesManagement/shipped',
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
@@ -1967,7 +1966,7 @@ export default {
     // 发货编辑
     handleEdit(row) {
       this.$router.push({
-        path: '/salesOthers/shipped',
+        path: '/salesManagement/shipped',
         query: {
           id: row.id,
           deliveryNo: row.deliveryNo,
