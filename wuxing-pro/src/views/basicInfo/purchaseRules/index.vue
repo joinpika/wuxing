@@ -67,7 +67,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%" show-summary :summary-method="getStockSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="steelMillName" label="供应商" align="center" width="140" fixed />
         <el-table-column prop="material" label="材质" align="center" width="140" fixed />
         <el-table-column prop="specification" label="规格" align="center" fixed />
@@ -1021,35 +1021,6 @@ export default {
       this.searchForm.pageSize = size
       this.searchForm.pageNum = 1
       this.getList()
-    },
-    getStockSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-      columns.forEach((column, index) => {
-        if (column.label === '规格') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        const values = data.map(item => Number(item[column.property] || 0))
-        if (!values.every(value => isNaN(value))) {
-          sums[index] = values.reduce((prev, curr) => {
-            const value = Number(curr)
-            if (!isNaN(value)) {
-              return prev + curr
-            } else {
-              return prev
-            }
-          }, 0)
-          // 保留两位小数
-          sums[index] = sums[index].toFixed(2)
-        } else {
-          sums[index] = ''
-        }
-      })
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
     },
   }
 }

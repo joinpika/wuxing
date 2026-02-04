@@ -123,6 +123,7 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary
+        :summary-method="getStockSummaries"
         @row-click="handleRowClick"
         @selection-change="handleSelectionChange"
       >
@@ -437,7 +438,37 @@ export default {
         this.total = 1
       })
     },
-
+    getStockSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (column.property === 'auditStatus' || column.property === 'storageStatus' || column.property === 'pushStorageStatus'
+          || column.property === 'paymentApplicationStatus' || column.property === 'paymentStatus' || column.property === 'createBy' || column.label === '操作'
+        ) {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        const values = data.map(item => Number(item[column.property] || 0))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // 保留两位小数
+          sums[index] = sums[index].toFixed(2)
+        } else {
+          sums[index] = ''
+        }
+      })
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     // 获取本方单位
     getCompanyList() {
       listOurCompanyAll().then(res => {

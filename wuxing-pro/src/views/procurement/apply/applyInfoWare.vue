@@ -13,6 +13,7 @@
           :data="pendingList"
           border
           show-summary
+          :summary-method="getStockSummaries"
           style="width: 100%; margin-top: 15px"
         >
           <el-table-column
@@ -809,7 +810,42 @@ export default {
             { label: '鞍钢', value: '3' }
           ]
         })
-    }
+    },
+    getStockSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (column.property === 'specification' || 
+            column.property === 'length' ||
+            column.property === 'warehouseId' ||
+            column.property === 'purchaseCostUnitPriceBasic' ||
+            column.property === 'steelMillIdOut' ||
+            column.property === 'warehouseIdOut'
+        ) {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        const values = data.map(item => Number(item[column.property] || 0))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // 保留两位小数
+          sums[index] = sums[index].toFixed(2)
+        } else {
+          sums[index] = ''
+        }
+      })
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
   }
 }
 </script>

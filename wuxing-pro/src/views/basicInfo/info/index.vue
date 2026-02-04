@@ -49,7 +49,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-        <el-table :data="productData" style="width: 100%;" show-summary :summary-method="getStockSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+        <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
           <el-table-column prop="productCode" label="产品编码" align="center" width="150" :show-overflow-tooltip="true" />
           <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
           <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
@@ -452,35 +452,6 @@ export default {
           return false
         }
       })
-    },
-   getStockSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-      columns.forEach((column, index) => {
-        if (column.label === '钢厂' || column.label === '操作') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        const values = data.map(item => Number(item[column.property] || 0))
-        if (!values.every(value => isNaN(value))) {
-          sums[index] = values.reduce((prev, curr) => {
-            const value = Number(curr)
-            if (!isNaN(value)) {
-              return prev + curr
-            } else {
-              return prev
-            }
-          }, 0)
-          // 保留两位小数
-          sums[index] = sums[index].toFixed(2)
-        } else {
-          sums[index] = ''
-        }
-      })
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
     },
   }
 }

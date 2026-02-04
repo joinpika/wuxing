@@ -4,11 +4,11 @@
     <el-card header="基本信息" style="margin-bottom: 20px">
       <el-form ref="form" :model="form" :rules="rules" label-width="150px">
         <el-row>
-          <el-col :span="8">
+          <!-- <el-col :span="8">
             <el-form-item label="采购入库编号" prop="warehousingNo">
               <el-input v-model="form.warehousingNo" placeholder="请输入采购入库编号" disabled />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="8">
             <el-form-item label="本方公司" prop="deptId">
               <el-select v-model="form.deptId" placeholder="请选择本方公司" style="width: 100%" filterable clearable @change="handleOurCompanyChange">
@@ -84,7 +84,7 @@
       </div>
 
       <!-- 123 -->
-      <el-table v-loading="loading" :data="productList" border stripe show-summary>
+      <el-table v-loading="loading" :data="productList" border stripe show-summary :summary-method="getSummaries">
         <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" align="center">
           <template #default="scope">
@@ -189,7 +189,7 @@
         </el-table-column>
         <el-table-column label="总重量" align="center" prop="totalWeightSupplier" />
         <el-table-column label="件重" align="center" prop="pieceWeight" />
-        <el-table-column label="入库件数" width="120" align="center">
+        <el-table-column label="入库件数" width="120" align="center" prop="warehousingPieces">
           <template #default="scope">
             <el-input
               v-model="scope.row.warehousingPieces"
@@ -204,7 +204,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="入库重量" align="center" min-width="110">
+        <el-table-column label="入库重量" align="center" min-width="110" prop="warehousingWeight">
           <template #default="scope">
             <el-input
               v-model="scope.row.warehousingWeight"
@@ -234,7 +234,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="入库总价" align="center">
+        <el-table-column label="入库总价" align="center" prop="totalAmount">
           <template #default="scope">
             <el-input
               v-model="scope.row.totalAmount"
@@ -259,11 +259,11 @@
       </el-table>
 
       <!-- 合计信息 -->
-      <div style="margin-top: 15px; text-align: right">
+      <!-- <div style="margin-top: 15px; text-align: right">
         <span style="margin-right: 20px">总件数：{{ totalPieces }}</span>
         <span style="margin-right: 20px">总重量：{{ totalWeight.toFixed(2) }} 吨</span>
         <span>总金额：{{ totalAmount.toFixed(2) }} 元</span>
-      </div>
+      </div> -->
     </el-card>
 
     <!-- 操作按钮 -->
@@ -441,6 +441,48 @@ export default {
     this.cachedProductList = [...this.productList]
   },
   methods: {
+    // 合计方法
+    getSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计'
+          return
+        }
+        // 需要计算合计的字段
+        const values = data.map(item => Number(item[column.property]))
+        if (column.property === 'warehousingPieces' || column.property === 'warehousingWeight' || column.property === 'totalAmount' || column.property === 'totalWeightSupplier' || column.property === 'pieceWeight') {
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 根据字段设置小数位数
+            if (column.property === 'warehousingPieces') {
+              sums[index] = sums[index]
+            } else if (column.property === 'warehousingWeight') {
+              sums[index] = Number(sums[index]).toFixed(3)
+            } else if (column.property === 'totalAmount') {
+              sums[index] = Number(sums[index]).toFixed(2)
+            } else if (column.property === 'totalWeightSupplier') {
+              sums[index] = Number(sums[index]).toFixed(3)
+            } else if (column.property === 'pieceWeight') {
+              sums[index] = Number(sums[index]).toFixed(3)
+            }
+          } else {
+            sums[index] = '0'
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
+      return sums
+    },
     // 限制小数位数
     limitDecimalPrecision(row, fieldName, precision) {
       const value = row[fieldName]
@@ -1192,6 +1234,7 @@ export default {
                   this.$modal.msgSuccess('提交成功')
                   // 成功后关闭抽屉并刷新父组件列表
                   // this.$emit('success')
+                  this.$store.dispatch('tagsView/delView', this.$route)
                   this.$router.push({
                     path: '/procurement/warehousing/warehousing',
                     query: { needRefresh: '1' }
