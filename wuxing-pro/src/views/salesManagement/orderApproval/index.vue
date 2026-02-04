@@ -276,7 +276,7 @@
     <!-- </div> -->
 
     <div
-      v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && flowRecordList[0].assigneeId === userId"
+      v-if="isShow && isFinish && flowRecordList[0].assigneeId === userId"
       class="form-submit"
     >
       <el-button
@@ -330,7 +330,8 @@ export default {
       },
       financialRaw: {}, // 财务对象
       productList: [],
-      rowData: this.$route.query.row || {},
+      rowData: this.$route.query.row || null,
+      rowDataItem: {},
       infoData: {
         processInstanceId: '',
         id: null
@@ -338,23 +339,60 @@ export default {
       flowRecordList: [],
       userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
       isFinish: false,
+      isShow: false,
       itemData: {} // 当前审批项数据
     }
   },
 
   created() {
-    this.infoData.processInstanceId = JSON.parse(this.rowData)?.processInstanceId || ''
-    this.infoData.id = JSON.parse(this.rowData)?.id || null
-    this.getFlowRecordList(this.infoData.processInstanceId)
-    console.log(JSON.parse(this.$route.query.row), '=====1111')
-    this.itemData = JSON.parse(this.$route.query.item)
-    console.log('this.itemData :>> ', this.itemData)
-    // 在组件创建时执行的逻辑
-    this.id = this.$route.query.id
-    this.getOrderDetail(this.$route.query.id)
+    console.log('1111')
+    console.log('2222')
+    if (this.$route.query.item) {
+      this.initData()
+      // this.itemData = JSON.parse(this.$route.query.item)
+      // const { id } = this.itemData.variables
+      // console.log('this.itemData :>> ', this.itemData)
+      // console.log('id :>> ', id)
+      // this.getOrderDetail(id)
+      // this.$nextTick(() => {
+      //   console.log('this.headerInfo12 :>> ', this.headerInfo)
+      //   // const processInstanceId = this.headerInfo.processInstanceId
+      //   const auditStatus = this.itemData.variables.saleOrder.auditStatus
+      //   this.isShow = !!(auditStatus && auditStatus === 1)
+      //   console.log('this.isShow :>> ', this.isShow)
+      // })
+    } else if (this.rowData) {
+      this.rowDataItem = JSON.parse(this.rowData)
+      const auditStatus = this.rowDataItem.auditStatus
+      this.isShow = !!((this.rowDataItem && auditStatus === 1))
+      this.infoData.processInstanceId = this.rowDataItem?.processInstanceId || ''
+      this.infoData.id = this.rowDataItem?.id || null
+      this.getFlowRecordList(this.infoData.processInstanceId)
+    } else if (this.$route.query.id) {
+      this.id = this.$route.query.id
+      this.getOrderDetail(this.$route.query.id)
+    }
+
     // this.getreceiveRegion()
   },
   methods: {
+    async initData() {
+      this.itemData = JSON.parse(this.$route.query.item)
+      const { id } = this.itemData.variables
+      console.log('this.itemData :>> ', this.itemData)
+      console.log('id :>> ', id)
+
+      // ✅ 等待异步完成
+      await this.getOrderDetail(id)
+
+      // ✅ 现在一定有数据了
+      this.$nextTick(() => {
+        console.log('this.headerInfo12 :>> ', this.headerInfo)
+        const auditStatus = this.itemData.variables.saleOrder.auditStatus
+        this.isShow = !!(auditStatus && auditStatus === 1)
+        console.log('this.isShow :>> ', this.isShow)
+      })
+    },
     // 通过材质和收货区域查询每日销售定价信息
     getreceiveRegion() {
       const materialsDatas = this.productList.map(item => item.inventoryMaterial)
@@ -580,6 +618,7 @@ export default {
         // orderSerialNo: data.orderSerialNo
 
       }
+      console.log('565656 :>> ', this.headerInfo)
       this.financialSummary = {
         orderNoDeliveryAmount: finance.orderNoDeliveryAmount || 0, // 已下单未发货
         deliveryNoSettledAmount: finance.deliveryNoSettledAmount || 0, // 已发货未结算

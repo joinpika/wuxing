@@ -113,12 +113,14 @@ export default {
     },
     handleClick(item) {
       console.log(item, '======item')
+      console.log('item2222 :>> ', typeof item)
       const processType = item.variables.processType
       console.log('processType :>> ', processType)
       if (processType === 'inventoryTransfer') { // 库存调拨
         console.log('库存调拨 :>> ')
         this.$router.push({
           path: '/salesManagement/review',
+          // path: '/salesManagement/orderApproval',
           query: {
             item: JSON.stringify(item)
           }
