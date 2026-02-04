@@ -94,10 +94,10 @@
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="是否委托胖猫：" prop="pickBy">
-          <el-radio-group v-model="searchForm.pickBy" class="form-input" @change="handlePickByChange">
-            <el-radio :label="0">自主发货</el-radio>
-            <el-radio :label="1">胖猫</el-radio>
+        <el-form-item label="是否合并发货：" prop="mergeDelivery">
+          <el-radio-group v-model="searchForm.mergeDelivery" class="form-input" @change="handlePickByChange">
+            <el-radio :label="0">分仓发货</el-radio>
+            <el-radio :label="1">合并发货</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="省市区：" prop="receiverProvince">
@@ -341,13 +341,13 @@ export default {
       areaData: [], // 地区数据
       options: regionData,
       searchForm: {
+        mergeDelivery: 0,
         customerId: '',
         projectId: '',
         salesOrderNo: '',
         deliveryDate: '',
         estimatedArrivalDate: '',
         logisticsCompany: '',
-        pickBy: 0,
         receiverProvince: '',
         receiverCity: '',
         receiverArea: '',
@@ -1088,6 +1088,7 @@ export default {
               deptId: this.salesOrderOptions.find(item => item.id === this.searchForm.salesOrderNo).deptId, // 销售单号携带的本方公司id,
               customerId: this.searchForm.customerId,
               projectId: this.searchForm.projectId,
+              mergeDelivery: this.searchForm.mergeDelivery,
               deliveryDate: this.searchForm.deliveryDate,
               estimatedArrivalDate: this.searchForm.estimatedArrivalDate,
               receiverName: this.searchForm.receiverName,
@@ -1100,7 +1101,6 @@ export default {
               shippingRequirement: this.searchForm.shippingRequirement,
               logisticsCompany: this.searchForm.logisticsCompany,
               settlementFreightAddress: this.searchForm.settlementFreightAddress,
-              pickBy: this.searchForm.pickBy,
               totalWeight: totalWeight, // 计算的总重量
               totalQuantity: totalQuantity // 计算的总件数
             },
