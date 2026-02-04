@@ -1435,7 +1435,7 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesManagement/orderDetail/index/' + row.id,
+          path: '/salesManagement/orderDetail',
           query: { id: row.id, type: this.activeName }
         })
       }

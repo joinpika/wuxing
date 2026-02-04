@@ -94,7 +94,7 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column label="材质" align="center">
+        <el-table-column label="材质" align="center" min-width="100">
           <template #default="scope">
             <el-select
               v-model="scope.row.material"
@@ -113,7 +113,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="规格" align="center">
+        <el-table-column label="规格" align="center" min-width="100">
           <template #default="scope">
             <el-select
               v-model="scope.row.specification"
@@ -133,7 +133,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="米数" align="center">
+        <el-table-column label="米数" align="center" min-width="100">
           <template #default="scope">
             <el-select
               v-model="scope.row.meterLength"
@@ -173,14 +173,14 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column label="仓库" align="center">
+        <el-table-column label="仓库" align="center" min-width="100">
           <template #default="scope">
             <el-select v-model="scope.row.warehouse" placeholder="请选择仓库" size="small" filterable clearable>
               <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id" />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="仓库（钢厂库）" align="center">
+        <el-table-column label="仓库（钢厂库）" align="center" min-width="140">
           <template #default="scope">
             <el-select v-model="scope.row.warehouseSupplier" placeholder="请选择仓库" size="small" filterable clearable @change="handleWarehouseSupplierChange(scope.row)">
               <el-option v-for="item in scope.row.warehouseSupplierOptions || []" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
@@ -204,7 +204,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="入库重量" align="center">
+        <el-table-column label="入库重量" align="center" min-width="110">
           <template #default="scope">
             <el-input
               v-model="scope.row.warehousingWeight"
@@ -246,7 +246,7 @@
             <!-- <el-input v-model="scope.row.totalAmount" size="small" /> -->
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right">
+        <el-table-column label="操作" align="center" fixed="right" min-width="110">
           <template #default="scope">
             <el-button
               type="danger"
@@ -1115,7 +1115,7 @@ export default {
       this.$nextTick(() => {
         const pieces = Number(row.warehousingPieces) || 0
         const pieceWeight = Number(row.pieceWeight) || 0
-        row.warehousingWeight = (pieces * pieceWeight).toFixed(2)
+        row.warehousingWeight = (pieces * pieceWeight).toFixed(3)
         // 重量变化后自动计算总价
         this.calculateTotalAmount(row)
       })

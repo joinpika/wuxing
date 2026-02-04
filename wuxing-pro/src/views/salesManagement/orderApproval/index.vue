@@ -139,12 +139,12 @@
 
     <!-- 产品明细表格 -->
     <div class="form-con">
-      <div class="ship-title mt-10 mb-10">
+      <!-- <div class="ship-title mt-10 mb-10">
         <div class="title-line" />
         <div>产品明细</div>
-      </div>
+      </div> -->
       <div class="table-container">
-        <el-table :data="productList" stripe border>
+        <el-table :data="productList" stripe border show-summary :summary-method="getOwnSummaries">
           <el-table-column type="index" label="序号" width="60" align="center" />
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
           <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
@@ -495,6 +495,62 @@ export default {
         }
       })
     },
+    // getOwnSummaries(param) {
+    //   const { columns, data } = param
+    //   const sums = []
+
+    //   columns.forEach((column, index) => {
+    //     // 类型、品种、库存材质、规格不参与合计
+    //     if (column.property === 'specification' ||
+    //         column.property === 'length' ||
+    //         column.property === 'unitPriceAfter' ||
+    //         column.property === 'costUnitPrice' ||
+    //         column.property === 'logisticsFee' ||
+    //         column.property === 'pieceWeight') {
+    //       sums[index] = ''
+    //       return
+    //     }
+    //     // 数值类型的列进行求和
+    //     if (column.property === 'weight' ||
+    //         column.property === 'quantity' ||
+    //         column.property === 'excessWeight' ||
+    //         column.property === 'deliveryedWeight' ||
+    //         column.property === 'unDeliveredWeight' ||
+    //         column.property === 'settledWeight' ||
+    //         column.property === 'settledAmount' ||
+    //         column.property === 'invoicedWeight' ||
+    //         column.property === 'invoicedAmount' ||
+    //         column.property === 'remainingInvoicedWeight' ||
+    //         column.property === 'remainingInvoicedAmount' ||
+    //         column.property === 'amount' ||
+    //         column.property === 'unitPriceAfterAmount' ||
+    //         column.property === 'purchaseAmount' ||
+    //         column.property === 'logisticsTotalAmount' ||
+    //         column.property === 'salesRefProfit') {
+    //       const values = data.map(item => Number(item[column.property] || 0))
+    //       if (!values.every(value => isNaN(value))) {
+    //         sums[index] = values.reduce((prev, curr) => {
+    //           const value = Number(curr)
+    //           if (!isNaN(value)) {
+    //             return prev + curr
+    //           } else {
+    //             return prev
+    //           }
+    //         }, 0)
+    //         // 保留两位小数
+    //         sums[index] = sums[index].toFixed(2)
+    //       } else {
+    //         sums[index] = ''
+    //       }
+    //     } else {
+    //       sums[index] = ''
+    //     }
+    //   })
+
+    //   // 设置合计行的标题
+    //   sums[0] = '合计'
+    //   return sums
+    // },
     // 获取销售订单明细
     async getOrderDetail(salesOrderId) {
       const params = { id: salesOrderId }
@@ -584,8 +640,8 @@ export default {
         }
         result.push(object)
       })
-      this.productList = result
-      console.log(this.productList, 'productList')
+      this.productList = result 
+      console.log(this.productList, '=====')
       this.applySaleRulesToItems()
     },
     applySaleRulesToItems() {
