@@ -15,8 +15,8 @@
                 <div class="label">总重量</div>
               </el-card>
               <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.frozenWeight }}</div>
-                <div class="label">冻结重量</div>
+                <div class="value">{{ panelList.inTransitWeight }}</div>
+                <div class="label">在途重量</div>
               </el-card>
               <el-card class="cell pointer" shadow="hover">
                 <div class="value">{{ panelList.availableWeight }}</div>

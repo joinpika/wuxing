@@ -312,8 +312,8 @@
               fixed
             />
             <el-table-column prop="couldSaleQuantity" label="可售件数" width="120" align="center" />
-            <el-table-column prop="weightAfter" label="可售重量" width="120" align="center" />
-            <el-table-column prop="couldSaleWeight" label="件重" align="center" />
+            <el-table-column prop="couldSaleWeight" label="可售重量" width="120" align="center" />
+            <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px" prop="lockQuantityOn">
               <template slot-scope="scope">
@@ -565,8 +565,8 @@
             <el-table-column prop="length" label="米数" align="center" fixed />
             <el-table-column prop="couldSaleQuantity" label="可售件数" align="center" width="100" />
             <el-table-column prop="couldSaleWeight" label="可售重量" align="center" width="100" />
-            <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="100" />
-            <el-table-column prop="lockWeight" label="冻结重量" align="center" width="100" />
+            <el-table-column prop="lockQuantity" label="在途件数" align="center" width="100" />
+            <el-table-column prop="lockWeight" label="在途重量" align="center" width="100" />
             <el-table-column prop="unitPriceAfter" label="库存成本（单价）" align="center" width="130" />
             <el-table-column prop="costUnitPrice" label="采购成本（单价）" align="center" width="130" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->

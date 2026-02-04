@@ -397,21 +397,6 @@ export default {
         console.log('this.isShow :>> ', this.isShow)
       })
     },
-    // 通过材质和收货区域查询每日销售定价信息
-    getreceiveRegion() {
-      const materialsDatas = this.productList.map(item => item.inventoryMaterial)
-      const params = {
-        materials: materialsDatas, // 材质
-        customerId: this.headerInfo.customerId, // 客户id
-        receiveRegion: this.headerInfo.receiveRegion // 收货区域
-      }
-      listReceiveMaterials(params).then(res => {
-        if (res.code === 200) {
-          this.saleDatas = [...this.saleDatas, ...res.data]
-          console.log('this.saleDatas :>> ', this.saleDatas)
-        }
-      })
-    },
     getFlowRecordList(id) {
       console.log(id, '=====id')
       const params = { procInsId: id }
@@ -686,7 +671,7 @@ export default {
       this.saleDatas = []
       const ruleMap = new Map()
       const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
-      this.addedItems.map(item => {
+      this.productList.map(item => {
         const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
         var rule = ruleMap.get(key)
         if (!rule) {
@@ -700,7 +685,7 @@ export default {
         }
         rule.referenceRegionMill = item.referenceRegionMill
         rule.dailyFourEPrice = item.dailyFourEPrice
-        rule.material = item.material
+        rule.material = item.inventoryMaterial
         rule.salesMarkupAmount = item.salesMarkup
         rule.salesShippingFee = item.salesShippingFee || 0
         ruleMap.set(key, rule)

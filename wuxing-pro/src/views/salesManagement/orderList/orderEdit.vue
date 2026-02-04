@@ -275,8 +275,8 @@
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column prop="warehouseName" label="仓库" align="center" />
-            <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
-            <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可售件数" width="120" align="center" />
+            <el-table-column prop="couldSaleWeight" label="可售重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px">
@@ -545,10 +545,10 @@
             <el-table-column prop="steelMillName" label="钢厂" align="center" width="200" />
             <el-table-column prop="warehouseName" label="仓库" align="center" width="200" />
             <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
-            <el-table-column prop="quantityAfter" label="可用件数" align="center" width="200" />
-            <el-table-column prop="weightAfter" label="可用重量" align="center" width="200" />
-            <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="200" />
-            <el-table-column prop="lockWeight" label="冻结重量" align="center" width="200" />
+            <el-table-column prop="couldSaleQuantity" label="可售件数" align="center" width="200" />
+            <el-table-column prop="couldSaleWeight" label="可售重量" align="center" width="200" />
+            <el-table-column prop="lockQuantity" label="在途件数" align="center" width="200" />
+            <el-table-column prop="lockWeight" label="在途重量" align="center" width="200" />
             <el-table-column prop="orderQuantity" label="已下单件数" align="center" width="100" />
             <el-table-column prop="orderWeight" label="已下单重量" align="center" width="100" />
             <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
@@ -1930,8 +1930,7 @@ export default {
         if (res.code === 200) {
           this.ownInventory = res.rows.map(item => {
             return {
-              ...item,
-              logisticsFee: logisticsFee
+              ...item
             }
           })
           this.total = res.total
@@ -1964,7 +1963,10 @@ export default {
           'material': row.material, // 材质
           'specification': row.specification, // 规格
           'receiveRegion': this.searchForm.receiveRegion, // 收货区域
-          'steelMillId': row.steelMillId // 钢厂id
+          'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
+          'steelMillId': row.steelMillId, // 钢厂id
+          'warehouseId': row.warehouseId, // 仓库id
+          'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
         }
 
         try {
