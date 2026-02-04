@@ -144,8 +144,9 @@
         <div>产品明细</div>
       </div> -->
       <div class="table-container">
-        <el-table :data="productList" stripe border show-summary :summary-method="getOwnSummaries">
-          <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table :data="productList" stripe border show-summary >
+          <!-- :summary-method="getOwnSummaries" -->
+          <el-table-column type="index" label="序号" width="60" align="center" :summary-method="getOwnSummaries"/>
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
           <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
@@ -348,6 +349,7 @@ export default {
     console.log('1111')
     console.log('2222')
     if (this.$route.query.item) {
+      console.log('this.$route.query.item :>> ', this.$route.query.item)
       this.initData()
       // this.itemData = JSON.parse(this.$route.query.item)
       // const { id } = this.itemData.variables
@@ -362,6 +364,7 @@ export default {
       //   console.log('this.isShow :>> ', this.isShow)
       // })
     } else if (this.rowData) {
+      console.log('this.rowData :>> ', this.rowData)
       this.rowDataItem = JSON.parse(this.rowData)
       const auditStatus = this.rowDataItem.auditStatus
       this.isShow = !!((this.rowDataItem && auditStatus === 1))
@@ -370,8 +373,9 @@ export default {
       this.getFlowRecordList(this.infoData.processInstanceId)
     } else if (this.$route.query.id) {
       this.id = this.$route.query.id
-      this.getOrderDetail(this.$route.query.id)
+      console.log('===opopoo')
     }
+      this.getOrderDetail(this.$route.query.id)
 
     // this.getreceiveRegion()
   },
@@ -383,7 +387,7 @@ export default {
       console.log('id :>> ', id)
 
       // ✅ 等待异步完成
-      await this.getOrderDetail(id)
+      // await this.getOrderDetail(id)
 
       // ✅ 现在一定有数据了
       this.$nextTick(() => {
@@ -533,62 +537,57 @@ export default {
         }
       })
     },
-    // getOwnSummaries(param) {
-    //   const { columns, data } = param
-    //   const sums = []
+    getOwnSummaries(param) {
+      const { columns, data } = param
+      const sums = []
 
-    //   columns.forEach((column, index) => {
-    //     // 类型、品种、库存材质、规格不参与合计
-    //     if (column.property === 'specification' ||
-    //         column.property === 'length' ||
-    //         column.property === 'unitPriceAfter' ||
-    //         column.property === 'costUnitPrice' ||
-    //         column.property === 'logisticsFee' ||
-    //         column.property === 'pieceWeight') {
-    //       sums[index] = ''
-    //       return
-    //     }
-    //     // 数值类型的列进行求和
-    //     if (column.property === 'weight' ||
-    //         column.property === 'quantity' ||
-    //         column.property === 'excessWeight' ||
-    //         column.property === 'deliveryedWeight' ||
-    //         column.property === 'unDeliveredWeight' ||
-    //         column.property === 'settledWeight' ||
-    //         column.property === 'settledAmount' ||
-    //         column.property === 'invoicedWeight' ||
-    //         column.property === 'invoicedAmount' ||
-    //         column.property === 'remainingInvoicedWeight' ||
-    //         column.property === 'remainingInvoicedAmount' ||
-    //         column.property === 'amount' ||
-    //         column.property === 'unitPriceAfterAmount' ||
-    //         column.property === 'purchaseAmount' ||
-    //         column.property === 'logisticsTotalAmount' ||
-    //         column.property === 'salesRefProfit') {
-    //       const values = data.map(item => Number(item[column.property] || 0))
-    //       if (!values.every(value => isNaN(value))) {
-    //         sums[index] = values.reduce((prev, curr) => {
-    //           const value = Number(curr)
-    //           if (!isNaN(value)) {
-    //             return prev + curr
-    //           } else {
-    //             return prev
-    //           }
-    //         }, 0)
-    //         // 保留两位小数
-    //         sums[index] = sums[index].toFixed(2)
-    //       } else {
-    //         sums[index] = ''
-    //       }
-    //     } else {
-    //       sums[index] = ''
-    //     }
-    //   })
+      columns.forEach((column, index) => {
+        // 类型、品种、库存材质、规格不参与合计
+        if (column.property === 'specification') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        if (column.property === 'weight' ||
+            column.property === 'quantity' ||
+            column.property === 'excessWeight' ||
+            column.property === 'deliveryedWeight' ||
+            column.property === 'unDeliveredWeight' ||
+            column.property === 'settledWeight' ||
+            column.property === 'settledAmount' ||
+            column.property === 'invoicedWeight' ||
+            column.property === 'invoicedAmount' ||
+            column.property === 'remainingInvoicedWeight' ||
+            column.property === 'remainingInvoicedAmount' ||
+            column.property === 'amount' ||
+            column.property === 'unitPriceAfterAmount' ||
+            column.property === 'purchaseAmount' ||
+            column.property === 'logisticsTotalAmount' ||
+            column.property === 'salesRefProfit') {
+          const values = data.map(item => Number(item[column.property] || 0))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+            // 保留两位小数
+            sums[index] = sums[index].toFixed(2)
+          } else {
+            sums[index] = ''
+          }
+        } else {
+          sums[index] = ''
+        }
+      })
 
-    //   // 设置合计行的标题
-    //   sums[0] = '合计'
-    //   return sums
-    // },
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     // 获取销售订单明细
     async getOrderDetail(salesOrderId) {
       const params = { id: salesOrderId }
