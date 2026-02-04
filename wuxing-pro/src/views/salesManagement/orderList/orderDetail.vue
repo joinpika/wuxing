@@ -2468,9 +2468,43 @@ export default {
       console.log('this.detailData :>> ', this.detailData)
       const result = []
       datas.forEach((item, index) => {
+        // 计算库存成本总价
+        const w = Number(item.weight) || 0
+        const p = Number(item.unitPriceAfter) || 0
+        const unitPriceAfterAmount = (w * p).toFixed(2)
+
+        // 计算采购成本总价(参考)
+        const pp = Number(item.purchaseCostPrice) || 0
+        const purchaseAmount = (w * pp).toFixed(2)
+
+        // 计算运价总金额
+        const fp = Number(item.freightPrice) || 0
+        const logisticsTotalAmount = (w * fp).toFixed(2)
+
+        // 计算销售参考利润
+        const sp = Number(item.salesUnitPrice) || 0
+        const xsckj = Number((sp - pp - fp).toFixed(2)) || 0
+        const salesRefProfit = Number((w * xsckj).toFixed(2))
+
+        // 计算剩余开票重量
+        const settledWeight = Number(item.settledWeight) || 0
+        const invoicedWeight = Number(item.invoicedWeight) || 0
+        const remainingInvoicedWeight = (settledWeight - invoicedWeight).toFixed(3)
+
+        // 计算剩余开票金额
+        const settledAmount = Number(item.settledAmount) || 0
+        const invoicedAmount = Number(item.invoicedAmount) || 0
+        const remainingInvoicedAmount = (settledAmount - invoicedAmount).toFixed(2)
+
         const object = {
           ...item,
-          index: index + 1 // 序号
+          index: index + 1, // 序号
+          unitPriceAfterAmount: unitPriceAfterAmount,
+          purchaseAmount: purchaseAmount,
+          logisticsTotalAmount: logisticsTotalAmount,
+          salesRefProfit: salesRefProfit,
+          remainingInvoicedWeight: remainingInvoicedWeight,
+          remainingInvoicedAmount: remainingInvoicedAmount
           // productType: item.productType, // 品种
           // inventoryMaterial: item.inventoryMaterial, // 库存材质
           // contractMaterial: item.contractMaterial, // 合同材质
