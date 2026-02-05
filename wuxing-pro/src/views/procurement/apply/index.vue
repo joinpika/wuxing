@@ -238,7 +238,7 @@
 <script>
 import ApplyInfo from './applyInfo.vue'
 import ApplyInfoWare from './applyInfoWare.vue'
-import ApplyInfoDetail from './applyInfoDetail.vue'
+// import ApplyInfoDetail from './applyInfoDetail.vue'
 import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
 import { getPurchaseDetailEcho, getPurchaseDetailEchoPush } from '@/api/bus/purchaseDetail.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
@@ -248,7 +248,7 @@ export default {
   name: 'ProcurementApply',
   components: {
     ApplyInfo,
-    ApplyInfoDetail,
+    // ApplyInfoDetail,
     ApplyInfoWare
   },
   dicts: [
@@ -603,8 +603,6 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
-      // const id = row.id || this.ids
-      // getPurchaseDetail(id).then
     },
 
     /** 查看明细按钮操作 */
@@ -615,23 +613,15 @@ export default {
       // 模拟获取详情数据
       this.currentDetail = {
         ...row,
-        // id: row.id,
-        // applicationNo: row.applicationNo, // 采购申请单ID
-        // salesOrderNo: row.salesOrderNo, // 销售订单编号
-        // auditStatus: row.auditStatus, // 审核状态
-        // paymentApplicationStatus: row.paymentApplicationStatus, // 付款申请单状态
-        // paymentStatus: row.paymentStatus, // 付款状态
-        // warehouseStatus: row.warehouseStatus,
-        // deptName: row.deptName, // 本方公司名称
-        // customerName: row.customerName, // 客户名称
-        // projectName: row.projectName, // 项目名称
-        // totalPieces: row.totalPieces, // 总件数
-        // totalWeight: row.totalWeight, // 总重量
-        // createBy: row.createBy, // 创建人
-        // createTime: row.createTime, // 创建时间
         items: details
       }
-      this.drawerDetailVisible = true
+      this.$router.push({
+        path: '/procurement/applyDetail',
+        query: {
+          row: JSON.stringify(this.currentDetail)
+        }
+      })
+      // this.drawerDetailVisible = true
     },
     /** 下推入库按钮操作 */
     async handlePushView2(row) {

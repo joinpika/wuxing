@@ -196,7 +196,6 @@ import { getCustomer } from '@/api/bus/customer.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
-import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 
 export default {
   name: 'ApprovalDetail',

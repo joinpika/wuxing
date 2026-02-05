@@ -182,12 +182,12 @@ export default {
         })
       } else if (processType === 'purchase') { // 采购申请
         console.log('采购申请 :>> ')
-        // this.$router.push({
-        //   path: '/salesManagement/review',
-        //   query: {
-        //     item: JSON.stringify(item)
-        //   }
-        // })
+        this.$router.push({
+          path: '/procurement/applyDetail',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
       } else if (processType === 'purchasePayment') { // 采购付款
         console.log('采购付款 :>> ')
         // this.$router.push({
