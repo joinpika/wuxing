@@ -215,6 +215,21 @@ aside {
   padding: 10px;
 }
 
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+// 单行超出溢出
+.form-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .w-100 {
   width: 100px;
 }

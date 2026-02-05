@@ -16,18 +16,40 @@
         <el-divider />
         <div class="dashboard-card-content">
           <div v-for="(item, idx) in todoList" :key="idx" class="dashboard-card-item" @click="handleClick(item)">
-            <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.taskName }}发起的{{ item.procDefName }}</span>
-            <span class="dashboard-card-date">{{ item.createTime }}</span>
+            <el-row>
+              <el-col :span="5" class="text-left form-ellipsis">
+                <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.taskName }}发起的{{
+                  item.procDefName
+                  }}</span>
+              </el-col>
+              <el-col :span="15" class="text-left form-ellipsis" style="font-size: 15px;">
+                <!-- order--销售下单  ||  purchase--采购申请  ||  salesReturn--销售退货  客户 -->
+                <span
+                  v-if="item.variables.processType === 'order' || item.variables.processType === 'purchase' || item.variables.processType === 'salesReturn'">
+                  客户：{{ item.variables.saleOrder.customerName }} 公司名称，本方公司：{{ item.variables.saleOrder.deptName }}，销售金额：{{ item.variables.saleOrder.totalOrderAmount }} 元，下单件数：{{ item.variables.saleOrder.totalOrderQuantity }}件，下单重量：{{ item.variables.saleOrder.totalOrderWeight }}
+                </span>
+                <!-- inventoryTransfer--库存调拨   调拨类型 -->
+                <!-- <span v-else-if="item.variables.processType === 'inventoryTransfer'">
+                  调拨类型：{{ item.variables.inventoryTransfer.transferType }} 调出公司：{{ item.variables.inventoryTransfer.deptName }} 调入公司：{{ item.variables.inventoryTransfer.toDeptName }} 调拨件数：{{ item.variables.inventoryTransfer.totalQuantity }}，调拨重量：{{ item.variables.inventoryTransfer.totalWeight }}
+                </span> -->
+                <!-- purchasePayment--采购付款   供应商 -->
+                <span v-else-if="item.variables.processType === 'purchasePayment'">
+                  供应商：{{ item.variables.saleOrder.supplierName || '暂无' }} 公司名称，本方公司：{{ item.variables.saleOrder.deptName }}， 付款金额：{{ item.variables.saleOrder.purchaseTotalAmount }} 元
+                </span>
+                <!-- salesOrderInternal--内部销售订单   购买方 -->
+                <span v-else-if="item.variables.processType === 'salesOrderInternal'">
+                  购买方：{{ item.variables.saleOrder.buyerDeptName }} 公司名称，出售方：{{ item.variables.saleOrder.deptName }}，金额：{{ item.variables.saleOrder.totalAmount }} 元，订单件数：{{ item.variables.saleOrder.salesPieces }}件，订单重量：{{ item.variables.saleOrder.salesWeight }}
+                </span>
+                <span v-else>--</span>
+              </el-col>
+              <el-col :span="4" class="text-right form-ellipsis">
+                <span class="dashboard-card-date">{{ item.createTime }}</span>
+              </el-col>
+            </el-row>
           </div>
         </div>
-        <pagination
-          v-show="total > 0"
-          :total="total"
-          :page.sync="queryParams.pageNum"
-          :limit.sync="queryParams.pageSize"
-          :page-sizes="[10, 20, 30, 50, 100]"
-          @pagination="getTodoList"
-        />
+        <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize" :page-sizes="[10, 20, 30, 50, 100]" @pagination="getTodoList" />
       </div>
       <!-- <div class="dashboard-card">
         <div class="dashboard-card-header">
@@ -113,58 +135,58 @@ export default {
     },
     handleClick(item) {
       console.log(item, '======item')
-      console.log('item2222 :>> ', typeof item)
+      // console.log('item2222 :>> ', typeof item)
       const processType = item.variables.processType
       console.log('processType :>> ', processType)
       if (processType === 'inventoryTransfer') { // 库存调拨
         console.log('库存调拨 :>> ')
-        this.$router.push({
-          path: '/salesManagement/review',
-          // path: '/salesManagement/orderApproval',
-          query: {
-            item: JSON.stringify(item)
-          }
-        })
+        // this.$router.push({
+        //   path: '/salesManagement/review',
+        //   // path: '/salesManagement/orderApproval',
+        //   query: {
+        //     item: JSON.stringify(item)
+        //   }
+        // })
       } else if (processType === 'order') { // 销售下单
         console.log('销售下单 :>> ')
-        this.$router.push({
-          path: '/salesManagement/orderApproval',
-          query: {
-            item: JSON.stringify(item)
-          }
-        })
+        // this.$router.push({
+        //   path: '/salesManagement/orderApproval',
+        //   query: {
+        //     item: JSON.stringify(item)
+        //   }
+        // })
       } else if (processType === 'purchase') { // 采购申请
         console.log('采购申请 :>> ')
-        this.$router.push({
-          path: '/salesManagement/review',
-          query: {
-            item: JSON.stringify(item)
-          }
-        })
+        // this.$router.push({
+        //   path: '/salesManagement/review',
+        //   query: {
+        //     item: JSON.stringify(item)
+        //   }
+        // })
       } else if (processType === 'purchasePayment') { // 采购付款
         console.log('采购付款 :>> ')
-        this.$router.push({
-          path: '/salesManagement/review',
-          query: {
-            item: JSON.stringify(item)
-          }
-        })
+        // this.$router.push({
+        //   path: '/salesManagement/review',
+        //   query: {
+        //     item: JSON.stringify(item)
+        //   }
+        // })
       } else if (processType === 'salesOrderInternal') { // 内部销售订单
         console.log('内部销售订单 :>> ')
-        this.$router.push({
-          path: '/salesManagement/review',
-          query: {
-            item: JSON.stringify(item)
-          }
-        })
+        // this.$router.push({
+        //   path: '/salesManagement/review',
+        //   query: {
+        //     item: JSON.stringify(item)
+        //   }
+        // })
       } else if (processType === 'salesReturn') { // 销售退货
         console.log('销售退货 :>> ')
-        this.$router.push({
-          path: '/salesManagement/review',
-          query: {
-            item: JSON.stringify(item)
-          }
-        })
+        // this.$router.push({
+        //   path: '/salesManagement/review',
+        //   query: {
+        //     item: JSON.stringify(item)
+        //   }
+        // })
       }
       // this.$router.push({
       //   path: '/salesManagement/review',
@@ -254,9 +276,9 @@ export default {
         margin-left: 20px;
 
         .dashboard-card-item {
-          display: flex;
+          // display: flex;
           align-items: center;
-          justify-content: space-between;
+          // justify-content: space-between;
           padding: 6px 0 12px 0;
           border-bottom: 1px solid #DCDCDC;
 
