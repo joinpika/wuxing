@@ -1,28 +1,29 @@
 <template>
     <div class="apply-info">
-        当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }}  权限：{{ flowRecordList[0].assigneeId === userId }} {{ flowRecordList[0].assigneeId ? flowRecordList[0].assigneeId : '无assigneeId' }} {{ userId }}
+        当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ flowRecordList[0].assigneeId === userId }} {{
+            flowRecordList[0].assigneeId ? flowRecordList[0].assigneeId : '无assigneeId' }} {{ userId }}
         <!-- 第一部分：详情信息 -->
         <div class="detail-section">
             <h3>基本信息</h3>
             <el-descriptions :column="2" border>
                 <el-descriptions-item label="本方公司">{{
-                    rowData.deptName
-                    }}</el-descriptions-item>
+                    detailData.deptName
+                }}</el-descriptions-item>
                 <el-descriptions-item label="客户名称">{{
-                    rowData.customerName
-                    }}</el-descriptions-item>
+                    detailData.customerName
+                }}</el-descriptions-item>
                 <el-descriptions-item label="销售订单编号">{{
-                    rowData.salesOrderNo
-                    }}</el-descriptions-item>
+                    detailData.salesOrderNo
+                }}</el-descriptions-item>
                 <el-descriptions-item label="项目名称">{{
-                    rowData.projectName
-                    }}</el-descriptions-item>
+                    detailData.projectName
+                }}</el-descriptions-item>
                 <el-descriptions-item label="创建人">{{
-                    rowData.createBy
-                    }}</el-descriptions-item>
+                    detailData.createBy
+                }}</el-descriptions-item>
                 <el-descriptions-item label="创建时间">{{
-                    parseTime(rowData.createTime)
-                    }}</el-descriptions-item>
+                    parseTime(detailData.createTime)
+                }}</el-descriptions-item>
             </el-descriptions>
         </div>
 
@@ -35,7 +36,7 @@
                         icon="el-icon-download">导出</el-button>
                 </div>
             </div>
-            <el-table ref="pendingTable" :data="rowData.items" border show-summary :summary-method="getStockSummaries"
+            <el-table ref="pendingTable" :data="detailData.items" border show-summary :summary-method="getStockSummaries"
                 style="width: 100%; margin-top: 15px">
                 <el-table-column type="index" label="序号" width="60" align="center" />
                 <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -64,6 +65,8 @@ import { parseTime } from '@/utils/ruoyi'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
+import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
+
 
 export default {
     name: 'ApplyInfoDetail',
@@ -76,6 +79,7 @@ export default {
                 processInstanceId: '',
                 id: null
             },
+            detailData: {},
             flowRecordList: [],
             userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
             isFinish: false,
@@ -85,12 +89,15 @@ export default {
         console.log(this.userId, '=====this.iuuu98')
         if (Object.keys(this.itemData).length > 0) {   // 首页跳转
             console.log('this.$route.query.item :>> ', this.itemData)
+            this.detailData = this.itemData.variables.saleOrder
             this.auditStatusTest = this.itemData.variables.saleOrder.auditStatus
             this.infoData.processInstanceId = this.itemData?.procInsId || ''
             this.infoData.id = this.itemData?.variables?.id || null
+            this.getIndexData(this.infoData.id)
             this.getFlowRecordList(this.infoData.processInstanceId)
         } else if (Object.keys(this.rowData).length > 0) {    // 列表跳转
             console.log('this.rowData :>> ', this.rowData)
+            this.detailData = this.rowData
             this.auditStatusTest = this.rowData.auditStatus
             this.infoData.processInstanceId = this.rowData?.processInstanceId || ''
             this.infoData.id = this.rowData?.id || null
@@ -99,6 +106,16 @@ export default {
         console.log(this.flowRecordList[0].assigneeId, '=====assigneeId', this.flowRecordList[0].assigneeId === this.userId)
     },
     methods: {
+        getIndexData(id) {
+            getPurchaseDetailEcho(id).then(res => {
+                console.log(res, '=====采购明细详情999')
+                if (res.code === 200) {
+                    this.detailData.items = res.data
+                }
+            }).catch((res) => {
+                this.$message.error(res.msg)
+            })
+        },
         parseTime(time) {
             if (!time) return ''
             return parseTime(time, '{y}-{m}-{d} {h}:{i}:{s}')

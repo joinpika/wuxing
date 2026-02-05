@@ -365,9 +365,10 @@ export default {
       //     })
       //     return
       // }
+      const now = new Date().getTime()
       if (this.orderSerialNo) {
         this.$router.push({
-          path: '/salesOthers/shippingDetails',
+          path: '/salesOthers/shippingDetails/index/add-' + now,
           query: {
             orderSerialNo: this.orderSerialNo,
             customerId: this.customerId,
@@ -379,7 +380,7 @@ export default {
         })
       } else {
         this.$router.push({
-          path: '/salesOthers/shippingDetails'
+          path: '/salesOthers/shippingDetails/index/add-' + now
         })
       }
     },

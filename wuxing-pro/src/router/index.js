@@ -232,6 +232,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/salesOthers/shippingDetails',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id',
+        component: () => import('@/views/salesOthers/salesDelivery/shippingDetails'),
+        name: 'ShippingDetails',
+        meta: { title: '新增发货', activeMenu: '/salesOthers/salesDelivery' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

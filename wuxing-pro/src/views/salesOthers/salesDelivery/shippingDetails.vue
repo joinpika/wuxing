@@ -341,6 +341,7 @@ import { regionData } from 'element-china-area-data'
 import { listSalesOrder } from '@/api/bus/salesOrder.js'
 
 export default {
+  name: 'ShippingDetails',
   dicts: ['bus_receive_region'],
   data() {
     return {

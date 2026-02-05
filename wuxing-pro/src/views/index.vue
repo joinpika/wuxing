@@ -24,11 +24,11 @@
                     }}</span>
                 </el-tooltip>
               </el-col>
+              {{ item.variables.processType }}
               <el-col :span="15" class="text-left form-ellipsis" style="font-size: 15px;">
-                <!-- order--销售下单  ||  purchase--采购申请  ||  salesReturn--销售退货  客户 -->
-                <el-tooltip
-                  v-if="item.variables.processType === 'order' || item.variables.processType === 'purchase' || item.variables.processType === 'salesReturn'"
-                  effect="dark"
+                <!-- order--销售下单    ||  salesReturn--销售退货  客户 -->
+                <!-- || item.variables.processType === 'salesReturn' -->
+                <el-tooltip v-if="item.variables.processType === 'order'" effect="dark"
                   :content="`客户：${item.variables.saleOrder.customerName} 公司名称，本方公司：${item.variables.saleOrder.deptName}，销售金额：${item.variables.saleOrder.totalOrderAmount} 元，下单件数：${item.variables.saleOrder.totalOrderQuantity}件，下单重量：${item.variables.saleOrder.totalOrderWeight}`"
                   placement="top">
                   <span>
@@ -37,6 +37,18 @@
                     }}，销售金额：{{ item.variables.saleOrder.totalOrderAmount }} 元，下单件数：{{
                       item.variables.saleOrder.totalOrderQuantity
                     }}件，下单重量：{{ item.variables.saleOrder.totalOrderWeight }}
+                  </span>
+                </el-tooltip>
+                <!--  'purchase' 采购申请 -->
+                <el-tooltip v-if="item.variables.processType === 'purchase'" effect="dark"
+                  :content="`客户：${item.variables.saleOrder.customerName} 公司名称，本方公司：${item.variables.saleOrder.deptName}，销售金额：${item.variables.saleOrder.totalOrderAmount} 元，下单件数：${item.variables.saleOrder.totalOrderQuantity}件，下单重量：${item.variables.saleOrder.totalOrderWeight}`"
+                  placement="top">
+                  <span>
+                    客户：{{ item.variables.saleOrder.customerName }} 公司名称，本方公司：{{
+                      item.variables.saleOrder.deptName
+                    }}，采购金额：{{ item.variables.saleOrder.totalAmount }} 元，采购件数：{{
+                      item.variables.saleOrder.totalPieces
+                    }}件，采购重量：{{ item.variables.saleOrder.totalWeight }}
                   </span>
                 </el-tooltip>
                 <!-- inventoryTransfer--库存调拨   调拨类型 -->
