@@ -24,7 +24,6 @@
                     }}</span>
                 </el-tooltip>
               </el-col>
-              {{ item.variables.processType }}
               <el-col :span="15" class="text-left form-ellipsis" style="font-size: 15px;">
                 <!-- order--销售下单    ||  salesReturn--销售退货  客户 -->
                 <!-- || item.variables.processType === 'salesReturn' -->

@@ -202,6 +202,7 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addSalesSettle, unSettleList, getDeliveryNo } from '@/api/bus/salesSettle.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 export default {
+  name: 'AccountInfo',
   components: {
     SingleUpload
   },
@@ -584,6 +585,7 @@ export default {
                   //     id: res.data.salesSettleId,
                   // }
                 })
+                this.$store.dispatch('tagsView/delView', this.$route)
               }
             })
           }).catch(() => {

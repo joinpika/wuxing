@@ -245,6 +245,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/salesOthers/accountInfo',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id',
+        component: () => import('@/views/salesOthers/salesAccount/accountInfo'),
+        name: 'AccountInfo',
+        meta: { title: '发起结算', activeMenu: '/salesOthers/salesAccount' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

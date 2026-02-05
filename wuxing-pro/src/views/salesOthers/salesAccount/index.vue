@@ -250,8 +250,9 @@ export default {
     },
     // 发起结算逻辑
     handleSettlement() {
+      const now = new Date().getTime()
       this.$router.push({
-        path: '/salesOthers/accountInfo',
+        path: '/salesOthers/accountInfo/index/add-' + now,
         query: { type: 'add' }
       })
     },
