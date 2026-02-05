@@ -89,7 +89,7 @@
             {{ getSteelMillLabel(scope.row.steelMillId) }}
           </template>
 </el-table-column> -->
-        <el-table-column prop="warehouseId" label="仓库" align="center">
+        <el-table-column prop="warehouseId" label="仓库" align="center" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ getWareHouseLabel(scope.row.warehouseId) }}
           </template>
@@ -286,7 +286,8 @@ export default {
           { required: true, message: '请输入完整目的地地址', trigger: 'blur' }
         ],
         freightUnitPrice: [
-          { required: true, message: '请输入运费单价', trigger: 'blur' }
+          { required: true, message: '请输入运费单价', trigger: 'blur' },
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '运费价格最多保留两位小数', trigger: 'blur' },
         ],
         remarks: [
           { max: 200, message: '备注最多 200 个字符', trigger: 'blur' }

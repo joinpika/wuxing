@@ -110,57 +110,57 @@
               v-else
               v-model="scope.row.purchaseMarkupAmount"
               placeholder="请输入"
-              @input="handleChange(scope.row)"
+              @input="handleInputLimit(scope.row, 'purchaseMarkupAmount')"
             />
           </template>
         </el-table-column>
         <el-table-column prop="discountRate" label="下浮" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.discountRate }}</span>
-            <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.discountRate" placeholder="请输入" @input="handleInputLimit(scope.row, 'discountRate')" />
           </template>
         </el-table-column>
 
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
-            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" @input="handleInputLimit(scope.row, 'priceGap')" />
           </template>
         </el-table-column>
         <el-table-column prop="shippingSubsidy" label="运补" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.shippingSubsidy }}</span>
-            <el-input v-else v-model="scope.row.shippingSubsidy" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.shippingSubsidy" placeholder="请输入" @input="handleInputLimit(scope.row, 'shippingSubsidy')" />
           </template>
         </el-table-column>
         <el-table-column prop="tenDaySubsidy" label="旬补差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.tenDaySubsidy }}</span>
-            <el-input v-else v-model="scope.row.tenDaySubsidy" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.tenDaySubsidy" placeholder="请输入" @input="handleInputLimit(scope.row, 'tenDaySubsidy')" />
           </template>
         </el-table-column>
         <el-table-column prop="monthlyRebate" label="月返" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.monthlyRebate }}</span>
-            <el-input v-else v-model="scope.row.monthlyRebate" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.monthlyRebate" placeholder="请输入" @input="handleInputLimit(scope.row, 'monthlyRebate')" />
           </template>
         </el-table-column>
         <el-table-column prop="quarterlyRebate" label="季度返" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.quarterlyRebate }}</span>
-            <el-input v-else v-model="scope.row.quarterlyRebate" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.quarterlyRebate" placeholder="请输入" @input="handleInputLimit(scope.row, 'quarterlyRebate')" />
           </template>
         </el-table-column>
         <el-table-column prop="yearlyRebate" label="年返" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.yearlyRebate }}</span>
-            <el-input v-else v-model="scope.row.yearlyRebate" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.yearlyRebate" placeholder="请输入" @input="handleInputLimit(scope.row, 'yearlyRebate')" />
           </template>
         </el-table-column>
         <el-table-column prop="otherAllowance1" label="其他" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.otherAllowance1 }}</span>
-            <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" @input="handleInputLimit(scope.row, 'otherAllowance1')" />
           </template>
         </el-table-column>
         <el-table-column prop="remark1" label="备注" align="center" >
@@ -172,7 +172,7 @@
         <el-table-column prop="otherAllowance2" label="其他1" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.otherAllowance2 }}</span>
-            <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" @input="handleInputLimit(scope.row, 'otherAllowance2')" />
           </template>
         </el-table-column>
         <el-table-column prop="remark2" label="备注1" align="center" >
@@ -533,8 +533,7 @@ export default {
       },
       optionsSteelMill: [],
       optionsWarehouse: [],
-      pagedProductData: [
-      ],
+      pagedProductData: [],
       updateAllFlag: false,
       dialogVisible: false,
       isEdit: false,
@@ -584,10 +583,54 @@ export default {
         referenceRegionMill: [
           { required: true, message: '请选择区域+钢厂', trigger: 'change' }
         ],
+        totalMarkup: [
+          { required: false, message: '请输入采购参考价', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '采购参考价必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
         dailyFourEPrice: [
           { required: true, message: '该区域+钢厂无每日400E网价', trigger: 'blur' },
-          { type: 'number', message: '每日400E网价必须为数字', trigger: 'blur' }
-        ]
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '每日400E网价最多保留两位小数', trigger: 'blur' },
+        ],
+        purchaseMarkupAmount: [
+          { required: false, message: '请输入采购加价', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '采购加价必须为数字', trigger: 'blur' }
+        ],
+        discountRate: [
+          { required: false, message: '请输入下浮', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '下浮必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        priceGap: [
+          { required: false, message: '请输入极差', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '极差必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        shippingSubsidy: [
+          { required: false, message: '请输入运补', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '运补必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        tenDaySubsidy: [
+          { required: false, message: '请输入旬补差', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '旬补差必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        monthlyRebate: [
+          { required: false, message: '请输入月返', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '月返必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        quarterlyRebate: [
+          { required: false, message: '请输入季度返', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '季度返必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        yearlyRebate: [
+          { required: false, message: '请输入年返', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '年返必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        otherAllowance1: [
+          { required: false, message: '请输入其他', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '其他必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
+        otherAllowance2: [
+          { required: false, message: '请输入其他1', trigger: 'blur' },
+          {  pattern: /^\d+(\.\d{1,2})?$/, message: '其他1必须为数字,最多保留两位小数', trigger: 'blur' }
+        ],
       },
       formRules: {
         productCode: [
@@ -843,6 +886,24 @@ export default {
     // 编辑模板
     handleEdit(row) {
       this.isEdit = true
+    },
+    // 限制输入两位小数
+    handleInputLimit(row, field) {
+      if (row[field]) {
+        let value = String(row[field])
+        //先把非数字的都替换掉，除了数字和.
+        value = value.replace(/[^\d.]/g, '')
+        //保证只有出现一个.而没有多个.
+        value = value.replace(/\.{2,}/g, '.')
+        //必须保证第一个为数字而不是.
+        value = value.replace(/^\./g, '')
+        //保证.只出现一次，而不能出现两次以上
+        value = value.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
+        //只能输入两个小数
+        value = value.replace(/^(\-)*(\d+)\.(\d\d).*$/, '$1$2.$3')
+        row[field] = value
+      }
+      this.handleChange(row)
     },
     // 处理输入框变化
     handleChange(row) {

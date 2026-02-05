@@ -134,13 +134,13 @@
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
             <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
-            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.dailyFourEPrice" placeholder="请输入" @input="handleInputLimit(scope.row, 'dailyFourEPrice')" />
           </template>
         </el-table-column>
         <el-table-column prop="basePremium" label="基础加价" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.basePremium }}</span>
-            <el-input v-else v-model="scope.row.basePremium" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.basePremium" placeholder="请输入" @input="handleInputLimit(scope.row, 'basePremium')" />
           </template>
         </el-table-column>
         <el-table-column prop="priceGap" label="极差" align="center">
@@ -152,7 +152,7 @@
         <el-table-column prop="freightCost" label="运费" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.freightCost }}</span>
-            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.freightCost" placeholder="请输入" @input="handleInputLimit(scope.row, 'freightCost')" />
           </template>
         </el-table-column>
 
@@ -504,11 +504,19 @@ export default {
         ],
         dailyReferencePrice: [
           { required: true, message: '请输入当日参考价', trigger: 'blur' },
-          { type: 'number', message: '当日参考价必须为数字', trigger: 'blur' }
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '当日参考价必须为数字,限制两位小数', trigger: 'blur' }
         ],
         dailyFourEPrice: [
           { required: true, message: '该区域+钢厂无每日400E网价', trigger: 'blur' },
-          { type: 'number', message: '每日400E网价必须为数字', trigger: 'blur' }
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '每日400E网价必须为数字,限制两位小数', trigger: 'blur' }
+        ],
+        basePremium: [
+          { required: false, message: '请输入基础加价', trigger: 'blur' },
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '基础加价必须为数字,限制两位小数', trigger: 'blur' }
+        ],
+        freightCost: [
+          { required: false, message: '请输入运费', trigger: 'blur' },
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '运费必须为数字,限制两位小数', trigger: 'blur' }
         ]
       }
     }
@@ -622,6 +630,24 @@ export default {
     },
     handleSelectionChange(selection) {
       this.selectedRows = selection
+    },
+    // 限制输入两位小数
+    handleInputLimit(row, field) {
+      if (row[field]) {
+        let value = String(row[field])
+        //先把非数字的都替换掉，除了数字和.
+        value = value.replace(/[^\d.]/g, '')
+        //保证只有出现一个.而没有多个.
+        value = value.replace(/\.{2,}/g, '.')
+        //必须保证第一个为数字而不是.
+        value = value.replace(/^\./g, '')
+        //保证.只出现一次，而不能出现两次以上
+        value = value.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
+        //只能输入两个小数
+        value = value.replace(/^(\-)*(\d+)\.(\d\d).*$/, '$1$2.$3')
+        row[field] = value
+      }
+      this.handleChange(row)
     },
     // 处理输入框变化
     handleChange(row) {

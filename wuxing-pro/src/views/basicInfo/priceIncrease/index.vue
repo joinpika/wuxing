@@ -239,7 +239,7 @@
               v-else
               v-model="scope.row.salesMarkupAmount"
               placeholder="请输入"
-              @input="handleChange(scope.row)"
+              @input="handleInputLimit(scope.row, 'salesMarkupAmount')"
             />
           </template>
         </el-table-column>
@@ -257,7 +257,7 @@
               v-else
               v-model="scope.row.salesShippingFee"
               placeholder="请输入"
-              @input="handleChange(scope.row)"
+              @input="handleInputLimit(scope.row, 'salesShippingFee')"
             />
           </template>
         </el-table-column>
@@ -608,6 +608,17 @@ export default {
   },
   dicts: ['bus_receive_region', 'bus_reference_region_mill', 'bus_product_material'],
   data() {
+    const validateDecimal = (rule, value, callback) => {
+      if (!value && value !== 0) {
+        return callback()
+      }
+      const str = String(value)
+      if (/^\d+(\.\d{1,2})?$/.test(str)) {
+        callback()
+      } else {
+        callback(new Error('最多保留两位小数'))
+      }
+    }
     return {
       labelWidth: '120px',
       steelMillOptions: [],
@@ -740,23 +751,20 @@ export default {
         ],
         totalMarkup: [
           { required: true, message: '请输入销售加价总和', trigger: 'blur' },
-          { type: 'number', message: '销售加价总和必须为数字', trigger: 'blur' }
+          { validator: validateDecimal, trigger: 'blur' }
         ],
         dailyFourEPrice: [
           { required: true, message: '该区域+钢厂无每日400E网价', trigger: 'blur' },
-          { type: 'number', message: '每日400E网价必须为数字', trigger: 'blur' }
+          { validator: validateDecimal, trigger: 'blur' }
         ],
+        // 价格限制两位小数
         salesMarkupAmount: [
           { required: true, message: '请输入销售加价', trigger: 'blur' },
-          { type: 'number', message: '销售加价必须为数字', trigger: 'blur' }
+          { validator: validateDecimal, trigger: 'blur' }
         ],
         salesShippingFee: [
           { required: true, message: '请输入销售发货运费', trigger: 'blur' },
-          {
-            type: 'number',
-            message: '销售发货运费必须为数字',
-            trigger: 'blur'
-          }
+          { validator: validateDecimal, trigger: 'blur' }
         ],
         warehouseId: [
           { required: true, message: '请选择仓库', trigger: 'change' }
@@ -932,6 +940,24 @@ export default {
         }
       })
     },
+    // 限制输入两位小数
+    handleInputLimit(row, field) {
+      if (row[field]) {
+        let value = String(row[field])
+        //先把非数字的都替换掉，除了数字和.
+        value = value.replace(/[^\d.]/g, '')
+        //保证只有出现一个.而没有多个.
+        value = value.replace(/\.{2,}/g, '.')
+        //必须保证第一个为数字而不是.
+        value = value.replace(/^\./g, '')
+        //保证.只出现一次，而不能出现两次以上
+        value = value.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
+        //只能输入两个小数
+        value = value.replace(/^(\-)*(\d+)\.(\d\d).*$/, '$1$2.$3')
+        row[field] = value
+      }
+      this.handleChange(row)
+    },
     // 处理输入框变化
     handleChange(row) {
       row.needUpdate = true
@@ -1009,7 +1035,7 @@ export default {
       this.$message.info('查看功能待实现')
     },
     // 新增销售加价
-    handleAdd(type, blankStr) {
+    handleAdd() {
       this.addDialogVisible = true
       this.resetAddForm()
     },
