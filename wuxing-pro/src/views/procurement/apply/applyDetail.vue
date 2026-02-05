@@ -1,7 +1,7 @@
 <template>
     <div class="apply-info">
-        当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ flowRecordList[0].assigneeId === userId }} {{
-            flowRecordList[0].assigneeId ? flowRecordList[0].assigneeId : '无assigneeId' }} {{ userId }}
+        当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }} 
+        {{ flowRecordList[0].candidateIds }} -- {{ userId }}
         <!-- 第一部分：详情信息 -->
         <div class="detail-section">
             <h3>基本信息</h3>
@@ -49,7 +49,7 @@
         </div>
 
         <div class="form-submit">
-            <div v-if="auditStatusTest === 1 && isFinish && flowRecordList[0].assigneeId === userId">
+            <div v-if="auditStatusTest === 1 && isFinish && checkPermission()">
                 <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
                     @click="onReview('approve')">通过</el-button>
                 <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -103,9 +103,18 @@ export default {
             this.infoData.id = this.rowData?.id || null
             this.getFlowRecordList(this.infoData.processInstanceId)
         }
-        console.log(this.flowRecordList[0].assigneeId, '=====assigneeId', this.flowRecordList[0].assigneeId === this.userId)
     },
     methods: {
+        checkPermission() {
+            if (this.flowRecordList && this.flowRecordList.length > 0) {
+                const candidateIds = this.flowRecordList[0].candidateIds
+                if (candidateIds) {
+                    const ids = candidateIds.split(',')
+                    return ids.includes(String(this.userId))
+                }
+            }
+            return false
+        },
         getIndexData(id) {
             getPurchaseDetailEcho(id).then(res => {
                 console.log(res, '=====采购明细详情999')

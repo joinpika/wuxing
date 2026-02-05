@@ -2,8 +2,8 @@
     <div class="container-review">
         <el-card class="box-card">
             <div slot="header" class="clearfix">
-                <span>审核记录 未完成审核:{{isFinish}} -- 权限：{{ flowRecordList[0].assigneeId === userId }}</span>
-                <div v-if="isFinish && flowRecordList[0].assigneeId === userId">
+                <span>审核记录 未完成审核:{{isFinish}} -- 权限：{{ checkPermission() }}</span>
+                <div v-if="isFinish && checkPermission()">
                     <div style="float: right;" >
                         <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
                             @click="onReview('approve')">通过</el-button>
@@ -105,6 +105,16 @@ export default {
         }
     },
     methods: {
+        checkPermission() {
+            if (this.flowRecordList && this.flowRecordList.length > 0) {
+                const candidateIds = this.flowRecordList[0].candidateIds
+                if (candidateIds) {
+                    const ids = candidateIds.split(',')
+                    return ids.includes(String(this.userId))
+                }
+            }
+            return false
+        },
         getFlowRecordList(id) {
             console.log(id, '=====id')
             const params = { procInsId: id, }

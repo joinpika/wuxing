@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 订单头部信息 -->
     <!-- <div class="order-header"> -->
-    当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ flowRecordList[0].assigneeId === userId }} {{ flowRecordList[0].assigneeId ? flowRecordList[0].assigneeId : '无assigneeId' }} {{ userId }}
+    当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList[0].candidateIds }} -- {{ userId }}
     <div class="form-con">
       <div class="form-detail-title">
         <div class="form-detail-left">
@@ -179,7 +179,7 @@
       </div>
     </el-dialog>
 
-    <div v-if="auditStatusTest === 1 && isFinish && flowRecordList[0].assigneeId === userId" class="form-submit">
+    <div v-if="auditStatusTest === 1 && isFinish && checkPermission()" class="form-submit">
       <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
         @click="onReview('approve')">通过</el-button>
       <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -249,9 +249,22 @@ export default {
       this.getFlowRecordList(this.infoData.processInstanceId)
       this.getOrderDetail(this.rowData.id)
     }
-    console.log(this.flowRecordList[0].assigneeId, '=====assigneeId', this.flowRecordList[0].assigneeId === this.userId)
+    console.log('this.flowRecordList :>> ', this.flowRecordList)
+    if (this.flowRecordList.length > 0) {
+      console.log(this.flowRecordList[0].candidateIds, '=====candidateIds', this.checkPermission())
+    }
   },
   methods: {
+    checkPermission() {
+      if (this.flowRecordList && this.flowRecordList.length > 0) {
+        const candidateIds = this.flowRecordList[0].candidateIds
+        if (candidateIds) {
+          const ids = candidateIds.split(',')
+          return ids.includes(String(this.userId))
+        }
+      }
+      return false
+    },
     getFlowRecordList(id) {
       console.log(id, '=====id')
       const params = { procInsId: id }

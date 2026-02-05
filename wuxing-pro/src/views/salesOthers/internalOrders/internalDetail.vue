@@ -63,7 +63,7 @@
     </div>
 
     <div class="form-submit"
-      v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && flowRecordList[0].assigneeId === userId">
+      v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && checkPermission()">
       <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
         @click="onReview('approve')">通过</el-button>
       <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -130,6 +130,16 @@ export default {
       } else {
         row.totalPrice = 0
       }
+    },
+    checkPermission() {
+      if (this.flowRecordList && this.flowRecordList.length > 0) {
+        const candidateIds = this.flowRecordList[0].candidateIds
+        if (candidateIds) {
+          const ids = candidateIds.split(',')
+          return ids.includes(String(this.userId))
+        }
+      }
+      return false
     },
     getFlowRecordList(id) {
       console.log(id, '=====id')
