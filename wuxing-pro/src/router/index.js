@@ -219,6 +219,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/salesManagement/orderApproval',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/salesManagement/orderApproval'),
+        name: 'OrderApproval',
+        meta: { title: '订单审批', activeMenu: '/salesManagement/orderApproval' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

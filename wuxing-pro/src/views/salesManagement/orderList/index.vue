@@ -1423,7 +1423,7 @@ export default {
         })
       } else if (row.orderStatus === 1) {
         this.$router.push({
-          path: '/salesManagement/orderApproval',
+          path: '/salesManagement/orderApproval/index/' + row.id,
           query: { id: row.id, row: JSON.stringify(row) }
         })
       } else if (row.orderStatus === 0) {

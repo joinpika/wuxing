@@ -175,7 +175,7 @@ export default {
       } else if (processType === 'order') { // 销售下单
         console.log('销售下单 :>> ')
         this.$router.push({
-          path: '/salesManagement/orderApproval',
+          path: '/salesManagement/orderApproval/index/' + item.variables.id,
           query: {
             item: JSON.stringify(item)
           }
