@@ -18,28 +18,53 @@
           <div v-for="(item, idx) in todoList" :key="idx" class="dashboard-card-item" @click="handleClick(item)">
             <el-row>
               <el-col :span="5" class="text-left form-ellipsis">
-                <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.taskName }}发起的{{
-                  item.procDefName
-                  }}</span>
+                <el-tooltip effect="dark" :content="`${item.taskName}发起的${item.procDefName}`" placement="top">
+                  <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.taskName }}发起的{{
+                    item.procDefName
+                    }}</span>
+                </el-tooltip>
               </el-col>
               <el-col :span="15" class="text-left form-ellipsis" style="font-size: 15px;">
                 <!-- order--销售下单  ||  purchase--采购申请  ||  salesReturn--销售退货  客户 -->
-                <span
-                  v-if="item.variables.processType === 'order' || item.variables.processType === 'purchase' || item.variables.processType === 'salesReturn'">
-                  客户：{{ item.variables.saleOrder.customerName }} 公司名称，本方公司：{{ item.variables.saleOrder.deptName }}，销售金额：{{ item.variables.saleOrder.totalOrderAmount }} 元，下单件数：{{ item.variables.saleOrder.totalOrderQuantity }}件，下单重量：{{ item.variables.saleOrder.totalOrderWeight }}
-                </span>
+                <el-tooltip
+                  v-if="item.variables.processType === 'order' || item.variables.processType === 'purchase' || item.variables.processType === 'salesReturn'"
+                  effect="dark"
+                  :content="`客户：${item.variables.saleOrder.customerName} 公司名称，本方公司：${item.variables.saleOrder.deptName}，销售金额：${item.variables.saleOrder.totalOrderAmount} 元，下单件数：${item.variables.saleOrder.totalOrderQuantity}件，下单重量：${item.variables.saleOrder.totalOrderWeight}`"
+                  placement="top">
+                  <span>
+                    客户：{{ item.variables.saleOrder.customerName }} 公司名称，本方公司：{{
+                      item.variables.saleOrder.deptName
+                    }}，销售金额：{{ item.variables.saleOrder.totalOrderAmount }} 元，下单件数：{{
+                      item.variables.saleOrder.totalOrderQuantity
+                    }}件，下单重量：{{ item.variables.saleOrder.totalOrderWeight }}
+                  </span>
+                </el-tooltip>
                 <!-- inventoryTransfer--库存调拨   调拨类型 -->
                 <!-- <span v-else-if="item.variables.processType === 'inventoryTransfer'">
                   调拨类型：{{ item.variables.inventoryTransfer.transferType }} 调出公司：{{ item.variables.inventoryTransfer.deptName }} 调入公司：{{ item.variables.inventoryTransfer.toDeptName }} 调拨件数：{{ item.variables.inventoryTransfer.totalQuantity }}，调拨重量：{{ item.variables.inventoryTransfer.totalWeight }}
                 </span> -->
                 <!-- purchasePayment--采购付款   供应商 -->
-                <span v-else-if="item.variables.processType === 'purchasePayment'">
-                  供应商：{{ item.variables.saleOrder.supplierName || '暂无' }} 公司名称，本方公司：{{ item.variables.saleOrder.deptName }}， 付款金额：{{ item.variables.saleOrder.purchaseTotalAmount }} 元
-                </span>
+                <el-tooltip v-else-if="item.variables.processType === 'purchasePayment'" effect="dark"
+                  :content="`供应商：${item.variables.saleOrder.supplierName || '暂无'} 公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  placement="top">
+                  <span>
+                    供应商：{{ item.variables.saleOrder.supplierName || '暂无' }} 公司名称，本方公司：{{
+                      item.variables.saleOrder.deptName
+                    }}， 付款金额：{{ item.variables.saleOrder.purchaseTotalAmount }} 元
+                  </span>
+                </el-tooltip>
                 <!-- salesOrderInternal--内部销售订单   购买方 -->
-                <span v-else-if="item.variables.processType === 'salesOrderInternal'">
-                  购买方：{{ item.variables.saleOrder.buyerDeptName }} 公司名称，出售方：{{ item.variables.saleOrder.deptName }}，金额：{{ item.variables.saleOrder.totalAmount }} 元，订单件数：{{ item.variables.saleOrder.salesPieces }}件，订单重量：{{ item.variables.saleOrder.salesWeight }}
-                </span>
+                <el-tooltip v-else-if="item.variables.processType === 'salesOrderInternal'" effect="dark"
+                  :content="`购买方：${item.variables.saleOrder.buyerDeptName} 公司名称，出售方：${item.variables.saleOrder.deptName}，金额：${item.variables.saleOrder.totalAmount} 元，订单件数：${item.variables.saleOrder.salesPieces}件，订单重量：${item.variables.saleOrder.salesWeight}`"
+                  placement="top">
+                  <span>
+                    购买方：{{ item.variables.saleOrder.buyerDeptName }} 公司名称，出售方：{{
+                      item.variables.saleOrder.deptName
+                    }}，金额：{{ item.variables.saleOrder.totalAmount }} 元，订单件数：{{
+                      item.variables.saleOrder.salesPieces
+                    }}件，订单重量：{{ item.variables.saleOrder.salesWeight }}
+                  </span>
+                </el-tooltip>
                 <span v-else>--</span>
               </el-col>
               <el-col :span="4" class="text-right form-ellipsis">
@@ -149,12 +174,12 @@ export default {
         // })
       } else if (processType === 'order') { // 销售下单
         console.log('销售下单 :>> ')
-        // this.$router.push({
-        //   path: '/salesManagement/orderApproval',
-        //   query: {
-        //     item: JSON.stringify(item)
-        //   }
-        // })
+        this.$router.push({
+          path: '/salesManagement/orderApproval',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
       } else if (processType === 'purchase') { // 采购申请
         console.log('采购申请 :>> ')
         // this.$router.push({

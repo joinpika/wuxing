@@ -2,6 +2,7 @@
   <div class="container">
     <!-- 订单头部信息 -->
     <!-- <div class="order-header"> -->
+    当前订单状态： {{ auditStatusTest }} 未完成审核:{{ isFinish }} -- 权限：{{ flowRecordList[0].assigneeId === userId }}
     <div class="form-con">
       <div class="form-detail-title">
         <div class="form-detail-left">
@@ -18,10 +19,8 @@
             <el-col :span="12" style="display: flex; align-items: center;">
               <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
               <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
-                <span
-                  class="form-font-fray"
-                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-                >
+                <span class="form-font-fray"
+                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                   {{ headerInfo.orderSerialNo }}
                 </span>
               </el-tooltip>
@@ -29,10 +28,8 @@
             <el-col :span="4" style="text-align: left;display: flex; align-items: center;padding-left: 10px;">
               <span class="form-font-fray" style="padding-right:5px">开单人:</span>
               <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
-                <span
-                  class="form-font-fray"
-                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-                >
+                <span class="form-font-fray"
+                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                   {{ detailData.orderCreatorName }}
                 </span>
               </el-tooltip>
@@ -49,8 +46,7 @@
             <span class="font-desc-title">本方公司：</span>
             <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
               <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-              >
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                 {{ headerInfo.deptName }}
               </span>
             </el-tooltip>
@@ -59,8 +55,7 @@
             <span class="font-desc-title">项目名称：</span>
             <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
               <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-              >
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                 {{ headerInfo.projectName }}
               </span>
             </el-tooltip>
@@ -92,12 +87,8 @@
       </div>
     </div>
     <div class="form-con">
-      <el-descriptions
-        border
-        :column="2"
-        :content-style="{ 'width': '35%' }"
-        :label-style="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }"
-      >
+      <el-descriptions border :column="2" :content-style="{ 'width': '35%' }"
+        :label-style="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }">
         <el-descriptions-item label="区域信息">
           运费结算路线：{{ detailData.freightSettlementRoute || '--' }}，
           收货区域：{{ detailData.receiveRegion || '--' }}，
@@ -144,9 +135,9 @@
         <div>产品明细</div>
       </div> -->
       <div class="table-container">
-        <el-table :data="productList" stripe border show-summary >
+        <el-table :data="productList" stripe border show-summary>
           <!-- :summary-method="getOwnSummaries" -->
-          <el-table-column type="index" label="序号" width="60" align="center" :summary-method="getOwnSummaries"/>
+          <el-table-column type="index" label="序号" width="60" align="center" :summary-method="getOwnSummaries" />
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
           <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
@@ -175,92 +166,6 @@
       </div>
     </div>
 
-    <!-- 审批流程 -->
-    <!-- <div class="approval-flow-section">
-      <h3>审批流程</h3>
-      <div class="approval-steps">
-        <div class="step completed">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <div class="step-title">发起流程</div>
-            <div class="step-info">张三 2025-07-10 18:02:02</div>
-          </div>
-        </div>
-        <div class="step-line completed" />
-        <div class="step processing">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <div class="step-title">审批通过</div>
-            <div class="step-info">李间 2025-07-10 18:02:02</div>
-          </div>
-        </div>
-      </div>
-    </div> -->
-    <!-- <div v-if="isRowData.auditStatus !== 0 && flowRecordList.length > 0" class="form-function"> -->
-    <!-- <div class="form-function"> -->
-    <!-- auditStatus 审核状态!==0（未审核）时， 展示审核记录-->
-    <!-- <h4>审核记录</h4>
-      <el-timeline>
-        <el-timeline-item
-          v-for="(item, index) in flowRecordList"
-          :key="index"
-          :icon="uiUtil.setIcon(item.finishTime)"
-          :color="uiUtil.setColor(item.finishTime)"
-        >
-          <p style="font-weight: 700">{{ item.taskName }}</p>
-          <el-card :body-style="{ padding: '10px' }">
-            <el-descriptions class="margin-top" :column="1" size="small" border>
-              <el-descriptions-item v-if="item.assigneeName" label-class-name="my-label">
-                <template slot="label"><i class="el-icon-user" />办理人</template>
-{{ item.assigneeName }}
-<el-tag type="info" size="mini">{{ item.deptName }}</el-tag>
-</el-descriptions-item>
-<el-descriptions-item v-if="item.candidate" label-class-name="my-label">
-  <template slot="label"><i class="el-icon-user" />候选办理</template>
-  {{ item.candidate }}
-</el-descriptions-item>
-<el-descriptions-item label-class-name="my-label">
-  <template slot="label"><i class="el-icon-date" />接收时间</template>
-  {{ item.createTime }}
-</el-descriptions-item>
-<el-descriptions-item v-if="item.finishTime" label-class-name="my-label">
-  <template slot="label"><i class="el-icon-date" />处理时间</template>
-  {{ item.finishTime }}
-</el-descriptions-item>
-<el-descriptions-item v-if="item.duration" label-class-name="my-label">
-  <template slot="label"><i class="el-icon-time" />耗时</template>
-  {{ item.duration }}
-</el-descriptions-item>
-<el-descriptions-item v-if="item.comment" label-class-name="my-label">
-  <template slot="label"><i class="el-icon-tickets" />
-                  处理意见
-                  <span v-if="item.comment.type === '1'">(正常意见)</span>
-                  <span v-if="item.comment.type === '2'">(退回意见)</span>
-                  <span v-if="item.comment.type === '3'">(驳回意见)</span>
-                  <span v-if="item.comment.type === '4'">(委派意见)</span>
-                  <span v-if="item.comment.type === '5'">(转办意见)</span>
-                  <span v-if="item.comment.type === '6'">(终止流程)</span> -->
-    <!-- NORMAL("1", "正常意见"),
-                                        REBACK("2", "退回意见"),
-                                        REJECT("3", "驳回意见"),
-                                        DELEGATE("4", "委派意见"),
-                                        ASSIGN("5", "转办意见"),
-                                        STOP("6", "终止流程"); -->
-    <!-- </template>
-  {{ item.comment.comment }}
-</el-descriptions-item>
-</el-descriptions>
-</el-card>
-</el-timeline-item>
-</el-timeline>
-</div> -->
-    <!-- 操作按钮 -->
-    <!-- <div class="action-buttons">
-      <el-button type="error" style="background-color: #eb5304; color: #ffffff;" @click="rejectOrder">拒绝</el-button>
-      <el-button type="primary" @click="saveOrder">通过</el-button>
-      <el-button @click="cancelEdit">返回</el-button>
-    </div> -->
-
     <el-dialog title="审批" :visible.sync="dialogVisible" width="500px" :before-close="handleClose">
       <p>{{ dialogMessage }}</p>
       <el-form ref="approvalFormRef" :model="confirmData">
@@ -274,26 +179,11 @@
       </div>
     </el-dialog>
 
-    <!-- </div> -->
-
-    <div
-      v-if="isShow && isFinish && flowRecordList[0].assigneeId === userId"
-      class="form-submit"
-    >
-      <el-button
-        type="primary"
-        icon="el-icon-document-checked"
-        class="form-btn"
-        mini
-        @click="onReview('approve')"
-      >通过</el-button>
-      <el-button
-        type="danger"
-        icon="el-icon-document-delete"
-        class="form-btn"
-        mini
-        @click="onReview('reject')"
-      >拒绝</el-button>
+    <div v-if="auditStatusTest === 1 && isFinish && flowRecordList[0].assigneeId === userId" class="form-submit">
+      <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
+        @click="onReview('approve')">通过</el-button>
+      <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
+        @click="onReview('reject')">拒绝</el-button>
     </div>
   </div>
 </template>
@@ -314,7 +204,6 @@ export default {
     return {
       saleDatas: [],
       uiUtil,
-      flowRecordList: [],
       dialogMessage: '您已选择审批同意，是否确认',
       detailData: {},
       headerInfo: {},
@@ -331,8 +220,9 @@ export default {
       },
       financialRaw: {}, // 财务对象
       productList: [],
-      rowData: this.$route.query.row || null,
-      rowDataItem: {},
+      rowData: this.$route.query.row ? JSON.parse(this.$route.query.row) : {},
+      itemData: this.$route.query.item ? JSON.parse(this.$route.query.item) : {},
+      auditStatusTest: null,
       infoData: {
         processInstanceId: '',
         id: null
@@ -340,63 +230,29 @@ export default {
       flowRecordList: [],
       userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
       isFinish: false,
-      isShow: false,
-      itemData: {} // 当前审批项数据
     }
   },
 
   created() {
-    console.log('1111')
-    console.log('2222')
-    if (this.$route.query.item) {
-      console.log('this.$route.query.item :>> ', this.$route.query.item)
-      this.initData()
-      // this.itemData = JSON.parse(this.$route.query.item)
-      // const { id } = this.itemData.variables
-      // console.log('this.itemData :>> ', this.itemData)
-      // console.log('id :>> ', id)
-      // this.getOrderDetail(id)
-      // this.$nextTick(() => {
-      //   console.log('this.headerInfo12 :>> ', this.headerInfo)
-      //   // const processInstanceId = this.headerInfo.processInstanceId
-      //   const auditStatus = this.itemData.variables.saleOrder.auditStatus
-      //   this.isShow = !!(auditStatus && auditStatus === 1)
-      //   console.log('this.isShow :>> ', this.isShow)
-      // })
-    } else if (this.rowData) {
-      console.log('this.rowData :>> ', this.rowData)
-      this.rowDataItem = JSON.parse(this.rowData)
-      const auditStatus = this.rowDataItem.auditStatus
-      this.isShow = !!((this.rowDataItem && auditStatus === 1))
-      this.infoData.processInstanceId = this.rowDataItem?.processInstanceId || ''
-      this.infoData.id = this.rowDataItem?.id || null
+    console.log(this.userId, '=====this.iuuu98')
+    if (Object.keys(this.itemData).length > 0) {   // 首页跳转
+      console.log('this.$route.query.item :>> ', this.itemData)
+      this.auditStatusTest = this.itemData.variables.saleOrder.auditStatus
+      this.infoData.processInstanceId = this.itemData?.procInsId || ''
+      this.infoData.id = this.itemData?.variables?.id || null
       this.getFlowRecordList(this.infoData.processInstanceId)
-    } else if (this.$route.query.id) {
-      this.id = this.$route.query.id
-      console.log('===opopoo')
+      this.getOrderDetail(this.itemData.variables.id)
+    } else if (Object.keys(this.rowData).length > 0) {    // 列表跳转
+      console.log('this.rowData :>> ', this.rowData)
+      this.auditStatusTest = this.rowData.auditStatus
+      this.infoData.processInstanceId = this.rowData?.processInstanceId || ''
+      this.infoData.id = this.rowData?.id || null
+      this.getFlowRecordList(this.infoData.processInstanceId)
+      this.getOrderDetail(this.rowData.id)
     }
-      this.getOrderDetail(this.$route.query.id)
-
-    // this.getreceiveRegion()
+    console.log(this.flowRecordList[0].assigneeId, '=====assigneeId', this.flowRecordList[0].assigneeId === this.userId)
   },
   methods: {
-    async initData() {
-      this.itemData = JSON.parse(this.$route.query.item)
-      const { id } = this.itemData.variables
-      console.log('this.itemData :>> ', this.itemData)
-      console.log('id :>> ', id)
-
-      // ✅ 等待异步完成
-      // await this.getOrderDetail(id)
-
-      // ✅ 现在一定有数据了
-      this.$nextTick(() => {
-        console.log('this.headerInfo12 :>> ', this.headerInfo)
-        const auditStatus = this.itemData.variables.saleOrder.auditStatus
-        this.isShow = !!(auditStatus && auditStatus === 1)
-        console.log('this.isShow :>> ', this.isShow)
-      })
-    },
     getFlowRecordList(id) {
       console.log(id, '=====id')
       const params = { procInsId: id }
@@ -465,7 +321,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批通过!')
-            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
+            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
           } else {
             this.$message.error(res.msg || '审批操作失败')
           }
@@ -481,7 +337,7 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批驳回!')
-            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
+            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
           } else {
             this.$message.error(res.msg || '驳回操作失败')
           }
@@ -534,21 +390,21 @@ export default {
         }
         // 数值类型的列进行求和
         if (column.property === 'weight' ||
-            column.property === 'quantity' ||
-            column.property === 'excessWeight' ||
-            column.property === 'deliveryedWeight' ||
-            column.property === 'unDeliveredWeight' ||
-            column.property === 'settledWeight' ||
-            column.property === 'settledAmount' ||
-            column.property === 'invoicedWeight' ||
-            column.property === 'invoicedAmount' ||
-            column.property === 'remainingInvoicedWeight' ||
-            column.property === 'remainingInvoicedAmount' ||
-            column.property === 'amount' ||
-            column.property === 'unitPriceAfterAmount' ||
-            column.property === 'purchaseAmount' ||
-            column.property === 'logisticsTotalAmount' ||
-            column.property === 'salesRefProfit') {
+          column.property === 'quantity' ||
+          column.property === 'excessWeight' ||
+          column.property === 'deliveryedWeight' ||
+          column.property === 'unDeliveredWeight' ||
+          column.property === 'settledWeight' ||
+          column.property === 'settledAmount' ||
+          column.property === 'invoicedWeight' ||
+          column.property === 'invoicedAmount' ||
+          column.property === 'remainingInvoicedWeight' ||
+          column.property === 'remainingInvoicedAmount' ||
+          column.property === 'amount' ||
+          column.property === 'unitPriceAfterAmount' ||
+          column.property === 'purchaseAmount' ||
+          column.property === 'logisticsTotalAmount' ||
+          column.property === 'salesRefProfit') {
           const values = data.map(item => Number(item[column.property] || 0))
           if (!values.every(value => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
@@ -663,7 +519,7 @@ export default {
         }
         result.push(object)
       })
-      this.productList = result 
+      this.productList = result
       console.log(this.productList, '=====')
       this.applySaleRulesToItems()
     },
@@ -748,7 +604,7 @@ export default {
         if (res.code === 200) {
           const message = this.currentAction === 'approve' ? '订单已审批通过' : '订单已拒绝'
           this.$message.success(message)
-          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' }})
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         } else {
           this.$message.error('订单状态更新失败')
           console.error('API返回错误:', res)
@@ -763,7 +619,6 @@ export default {
 </script>
 
 <style scoped>
-
 ::v-deep .el-tabs__nav-wrap::after {
   height: 1px;
 }
