@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 订单头部信息 -->
     <!-- <div class="order-header"> -->
-    当前订单状态： {{ auditStatusTest }} 未完成审核:{{ isFinish }} -- 权限：{{ flowRecordList[0].assigneeId === userId }}
+    当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ flowRecordList[0].assigneeId === userId }} {{ flowRecordList[0].assigneeId ? flowRecordList[0].assigneeId : '无assigneeId' }} {{ userId }}
     <div class="form-con">
       <div class="form-detail-title">
         <div class="form-detail-left">

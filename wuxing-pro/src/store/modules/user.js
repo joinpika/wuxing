@@ -57,6 +57,7 @@ const user = {
       return new Promise((resolve, reject) => {
         getInfo().then(res => {
           const user = res.user
+          localStorage.setItem('userInfo', JSON.stringify(user))
           let avatar = user.avatar || ""
           if (!isHttp(avatar)) {
             avatar = (isEmpty(avatar)) ? defAva : process.env.VUE_APP_BASE_API + avatar
@@ -85,6 +86,7 @@ const user = {
           commit('SET_ROLES', [])
           commit('SET_PERMISSIONS', [])
           removeToken()
+          localStorage.removeItem('userInfo')
           resolve()
         }).catch(error => {
           reject(error)
@@ -97,6 +99,7 @@ const user = {
       return new Promise(resolve => {
         commit('SET_TOKEN', '')
         removeToken()
+        localStorage.removeItem('userInfo')
         resolve()
       })
     }
