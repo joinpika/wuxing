@@ -4,7 +4,7 @@
     <div class="form-con">
       <div class="form-detail-title">
         <div class="form-detail-left">
-          这是客户名称{{ headerInfo.customerName }}工程有限公司
+          {{ headerInfo.customerName }}
           <span v-if="headerInfo.orderStatus === 0" class="form-audit">草稿</span>
           <span v-if="headerInfo.orderStatus === 1" class="form-audit">待审核</span>
           <span v-if="headerInfo.orderStatus === 2" class="form-process">发货中</span>
