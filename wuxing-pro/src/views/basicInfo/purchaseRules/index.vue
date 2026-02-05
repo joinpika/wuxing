@@ -163,10 +163,22 @@
             <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" @input="handleChange(scope.row)" />
           </template>
         </el-table-column>
+        <el-table-column prop="remark1" label="备注" align="center" >
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.remark1 }}</span>
+            <el-input v-else v-model="scope.row.remark1" @input="handleChange(scope.row)" placeholder="请输入" />
+          </template>
+        </el-table-column>
         <el-table-column prop="otherAllowance2" label="其他1" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.otherAllowance2 }}</span>
             <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" @input="handleChange(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="remark2" label="备注1" align="center" >
+          <template slot-scope="scope">
+            <span v-if="!isEdit">{{ scope.row.remark2 }}</span>
+            <el-input v-else v-model="scope.row.remark2" @input="handleChange(scope.row)" placeholder="请输入" />
           </template>
         </el-table-column>
 
@@ -443,11 +455,29 @@
                 v-model.number="addFormData.otherAllowance2"
                 type="number"
                 placeholder="请输入其他1"
-                :min="0"
-                @input="countTotal"
                 @focus="clearZero(addFormData, 'otherAllowance2')"
                 @blur="fillZero(addFormData, 'otherAllowance2')"
                 @keyup.enter.native="submitAddForm"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="备注" prop="remark1">
+              <el-input
+                v-model="addFormData.remark1"
+                type="textarea"
+                placeholder="请输入备注"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="备注1" prop="remark2">
+              <el-input
+                v-model="addFormData.remark2"
+                type="textarea"
+                placeholder="请输入备注1"
               />
             </el-form-item>
           </el-col>
@@ -537,6 +567,8 @@ export default {
         yearlyRebate: 0,
         otherAllowance1: 0,
         otherAllowance2: 0,
+        remark1: '',
+        remark2: '',
         totalMarkup: null
       },
       addFormRules: {
@@ -837,6 +869,8 @@ export default {
             yearlyRebate: row.yearlyRebate ? Number(row.yearlyRebate) : null, // 年返（元/吨）
             otherAllowance1: row.otherAllowance1 ? Number(row.otherAllowance1) : null, // 其他（元/吨）
             otherAllowance2: row.otherAllowance2 ? Number(row.otherAllowance2) : null, // 其他1（元/吨）
+            remark1: row.remark1, // 备注1
+            remark2: row.remark2, // 备注2
             totalMarkup: row.totalMarkup ? Number(row.totalMarkup) : null, // 采购参考价（元/吨）
             id: row.id
           }

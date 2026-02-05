@@ -43,7 +43,7 @@
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
       <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
-      <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">变更仓库</el-button>
+      <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
     </div>
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -70,21 +70,14 @@
     <el-dialog title="发货召回" :visible.sync="recallVisible" width="90%" append-to-body>
       <el-table :data="recallTableData" @selection-change="handleRecallSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="material" align="center" label="库存材质" width="100" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
-        <el-table-column prop="specification" align="center" label="规格" width="100" />
-        <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
-          <template slot-scope="scope">
-            <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
-              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
-            </el-select>
-          </template>
-        </el-table-column>
+        <el-table-column prop="material" align="center" label="库存材质" width="120" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
+        <el-table-column prop="specification" align="center" label="规格" min-width="60" :fit="true" />
+        <el-table-column prop="length" align="center" label="米数" min-width="60" :fit="true" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
-              <el-option v-for="item in scope.row.warehouseOptions" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
+              <el-option v-for="item in scope.row.warehouseOptions" :key="item.id" :label="item.warehouseName" :value="item.id" />
             </el-select>
           </template>
         </el-table-column>
@@ -98,6 +91,13 @@
             <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
           </template>
         </el-table-column>
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
+          <!-- <template slot-scope="scope">
+            <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
+              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+            </el-select>
+          </template> -->
+        </el-table-column>
         <el-table-column prop="warehouseDeptName" align="center" label="采购方" width="200" :show-overflow-tooltip="true" />
       </el-table>
       <div slot="footer" class="dialog-footer">
@@ -107,26 +107,14 @@
     </el-dialog>
 
     <!-- 变更仓库弹窗 -->
-    <el-dialog title="变更仓库" :visible.sync="changeWarehouseVisible" width="90%" append-to-body>
+    <el-dialog title="更换库位" :visible.sync="changeWarehouseVisible" width="90%" append-to-body>
       <el-table :data="changeWarehouseTableData" style="width: 100%" @selection-change="handleChangeWarehouseSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="material" align="center" label="库存材质" width="100" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
         <el-table-column prop="specification" align="center" label="规格" width="100" />
         <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
-          <template slot-scope="scope">
-            <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleBatchSteelMillChange(val)">
-              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
-            </el-select>
-          </template>
-        </el-table-column>
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
-            <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleBatchWarehouseChange(val, scope.row)">
-              <el-option v-for="item in scope.row.warehouseOptions" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
-            </el-select>
-          </template>
         </el-table-column>
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="120">
           <template slot-scope="scope">
@@ -138,6 +126,8 @@
             <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleChangeWarehouseWeightChange(scope.row)" />
           </template>
         </el-table-column> 
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
+        </el-table-column>
         <el-table-column prop="warehouseDeptName" align="center" label="采购方" width="200" :show-overflow-tooltip="true" />
       </el-table>
       <div slot="footer" class="dialog-footer">
@@ -151,6 +141,7 @@
 import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
 import { getSalesDelivery, voidSalesDelivery, changeWarehouse, getThirdDelivery } from '@/api/bus/salesDelivery.js'
 import { queryWarehouseByProductAndSteelMill } from '@/api/bus/warehouseSnapshot.js'
+import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 export default {
   props: {
@@ -206,7 +197,7 @@ export default {
           })
         }
       })
-      this.getSteelMills()
+      // this.getSteelMills()
     },
     handleBatchSteelMillChange(val) {
       const option = this.steelMillOptions.find(item => item.id === val)
@@ -288,7 +279,7 @@ export default {
     },
     confirmChangeWarehouse() {
       if (this.selectedChangeWarehouseRows.length === 0) {
-        this.$message.warning('请选择要变更仓库的发货明细')
+        this.$message.warning('请选择要更换库位的发货明细')
         return
       }
       // 校验必填项
@@ -312,7 +303,7 @@ export default {
         const body = this.selectedChangeWarehouseRows
         changeWarehouse(body, this.id).then(res => {
           if (res.code === 200) {
-            this.$message.success('变更仓库成功')
+            this.$message.success('更换库位成功')
             this.changeWarehouseVisible = false
             this.$emit('refresh')
           }
@@ -330,14 +321,14 @@ export default {
         }
         this.$set(row, 'warehouseOptions', [])
         if (row.productId && row.steelMillId) {
-          queryWarehouseByProductAndSteelMill(row.productId, row.steelMillId).then(res => {
+          listWarehouse({warehouseType: 1, categoryType: 1}).then(res => {
             if (res.code === 200) {
-              row.warehouseOptions = res.data || []
+              row.warehouseOptions = res.rows || []
             }
           })
         }
       })
-      this.getSteelMills()
+      // this.getSteelMills()
     },
     handleRecallSelectionChange(val) {
       this.selectedRecallRows = val
