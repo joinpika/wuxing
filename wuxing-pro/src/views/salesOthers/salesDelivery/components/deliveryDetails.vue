@@ -107,29 +107,78 @@
     </el-dialog>
 
     <!-- 变更仓库弹窗 -->
-    <el-dialog title="更换库位" :visible.sync="changeWarehouseVisible" width="90%" append-to-body>
-      <el-table :data="changeWarehouseTableData" style="width: 100%" @selection-change="handleChangeWarehouseSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="material" align="center" label="库存材质" width="100" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
-        <el-table-column prop="specification" align="center" label="规格" width="100" />
-        <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
-        </el-table-column>
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="120">
-          <template slot-scope="scope">
-            <el-input v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数" size="small" type="number" @input="handleChangeWarehouseQuantityChange(scope.row)" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="120">
-          <template slot-scope="scope">
-            <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleChangeWarehouseWeightChange(scope.row)" />
-          </template>
-        </el-table-column> 
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
-        </el-table-column>
-        <el-table-column prop="warehouseDeptName" align="center" label="采购方" width="200" :show-overflow-tooltip="true" />
-      </el-table>
+    <el-dialog title="更换库位" :visible.sync="changeWarehouseVisible" width="90%" >
+      <div class="change-warehouse-container" style="margin-top: 10px; overflow-y: auto;">
+        <div v-for="(item, index) in changeWarehouseTableData" :key="item.uniqueId" class="mb-10">
+          <el-card shadow="never">
+            <!-- Header Info -->
+            <el-row :gutter="24" class="mb-10">
+              <el-col :span="6"><span class="font-gray">合同材质：</span>{{ item.contractMaterial }}</el-col>
+              <el-col :span="6"><span class="font-gray">规格：</span>{{ item.specification }}</el-col>
+              <el-col :span="6"><span class="font-gray">米数：</span>{{ item.length }}</el-col>
+              <el-col :span="6"><span class="font-gray">原仓库：</span>{{ item.warehouse }}</el-col>
+              <el-col :span="6"><span class="font-gray">库存材质：</span><span class="font-highlight">{{ item.material }}</span></el-col>
+              <el-col :span="6"><span class="font-gray">发货件数：</span><span class="font-highlight">{{ item.deliveryQuantity }}</span></el-col>
+              <el-col :span="6"><span class="font-gray">发货重量：</span><span class="font-highlight">{{ item.deliveryWeight }}</span></el-col>
+              <el-col :span="6"><span class="font-gray">原钢厂：</span>{{ item.steelMillName }}</el-col>
+            </el-row>
+
+            <!-- Divider / Title -->
+            <div class="ship-title mt-10 mb-10" @click="toggleExpand(item)" style="cursor: pointer">
+              <div class="title-line"></div>
+              <i :class="item.isExpanded ? 'el-icon-arrow-down' : 'el-icon-arrow-right'" style="margin-right: 5px; font-weight: bold"></i>
+              <div>可选仓库资源</div>
+            </div>
+
+            <!-- Filter -->
+            <div v-show="item.isExpanded">
+              <el-row :gutter="24" class="mb-10">
+                <el-col :span="8">
+                  <span class="font-gray">库存材质：</span>
+                  <el-select v-model="item.queryMaterial" placeholder="请选择材质" size="small" style="width: 150px" @change="queryChangeWarehouseOptions(item)" filterable>
+                    <el-option v-for="mat in item.materialOptions" :key="mat" :label="mat" :value="mat" />
+                  </el-select>
+                </el-col>
+                <el-col :span="8">
+                  <span class="font-gray">仓库：</span>
+                  <el-select v-model="item.queryWarehouseId" placeholder="请选择仓库" size="small" style="width: 150px" @change="queryChangeWarehouseOptions(item)" filterable clearable>
+                    <el-option v-for="w in warehouseOptions" :key="w.id" :label="w.warehouseName" :value="w.id" />
+                  </el-select>
+                </el-col>
+              </el-row>
+
+              <!-- Options Table -->
+              <el-table 
+                ref="childTable"
+                :data="item.warehouseOptions" 
+                border 
+                size="mini" 
+                @select="(selection, row) => handleChildSelect(item, selection, row, index)"
+                @selection-change="(val) => handleChildSelectionChange(item, val)"
+              >
+                <el-table-column type="selection" width="55" align="center" />
+                <el-table-column prop="warehouseName" label="仓库" width="120" align="center"/>
+                <el-table-column prop="material" label="材质" width="100" align="center"/>
+                <el-table-column prop="specification" label="规格" width="60" align="center"/>
+                <el-table-column prop="length" label="米数" width="60" align="center"/>
+                <el-table-column prop="couldDeliveryQuantity" label="可发件数" width="90" align="center"/>
+                <el-table-column prop="couldDeliveryWeight" label="可发重量" width="90" align="center"/>
+                <el-table-column label="发货件数" width="120" align="center">
+                  <template slot-scope="scope">
+                    <el-input v-model.number="scope.row.deliveryQuantity" size="mini" type="number" @input="handleChangeWarehouseQuantityChange(scope.row)" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="发货重量" width="120" align="center">
+                  <template slot-scope="scope">
+                    <el-input v-model.number="scope.row.deliveryWeight" size="mini" type="number" @input="handleChangeWarehouseWeightChange(scope.row)" />
+                  </template>
+                </el-table-column>
+                <el-table-column prop="deptName" label="采购方" width="140" align="center"/>
+              </el-table>
+            </div>
+          </el-card>
+        </div>
+      </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="changeWarehouseVisible = false">取 消</el-button>
         <el-button type="primary" @click="confirmChangeWarehouse">确 定</el-button>
@@ -140,9 +189,10 @@
 <script>
 import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
 import { getSalesDelivery, voidSalesDelivery, changeWarehouse, getThirdDelivery } from '@/api/bus/salesDelivery.js'
-import { queryWarehouseByProductAndSteelMill } from '@/api/bus/warehouseSnapshot.js'
+import { queryWarehouseByProductAndSteelMill, queryChangeWarehouse } from '@/api/bus/warehouseSnapshot.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import { listProductMaterial } from '@/api/bus/product.js'
 export default {
   props: {
     id: {
@@ -162,6 +212,7 @@ export default {
       recallVisible: false,
       selectedRecallRows: [],
       steelMillOptions: [],
+      warehouseOptions: [],
       changeWarehouseVisible: false,
       changeWarehouseTableData: [],
       selectedChangeWarehouseRows: [],
@@ -172,32 +223,143 @@ export default {
     console.log(this.id, '========pppppppid')
     this.getDetaiMain()
     this.getDetailSub()
+    this.getWarehouseList()
   },
   methods: {
+    getWarehouseList() {
+      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+        if (res.code === 200) {
+          this.warehouseOptions = res.rows || []
+        }
+      })
+    },
     // 变更仓库
     handleChangeWarehouse() {
+      if (this.selectedChangeWarehouseRows.length === 0 && this.selection && this.selection.length > 0) {
+        // If selection is maintained externally or via table selection
+        // But wait, the main table selection is handled by `handleSelectionChange` (not shown but assumed exists for `this.selection`?)
+        // The component has `tableData`. Does it have selection?
+        // `handleChangeWarehouse` in original code:
+        // const data = JSON.parse(JSON.stringify(this.tableData))
+        // It took ALL data?
+        // Original code: `const data = JSON.parse(JSON.stringify(this.tableData))`
+        // It didn't check selection. It loaded ALL details into the dialog.
+        // User said: "When clicking a detail... query".
+        // I will follow original logic: Load all data.
+      }
       this.changeWarehouseVisible = true
-      this.changeWarehouseTableData = JSON.parse(JSON.stringify(this.tableData))
-      this.changeWarehouseTableData.forEach(row => {
+      const data = JSON.parse(JSON.stringify(this.tableData))
+      this.changeWarehouseTableData = data.map(row => {
+        row.uniqueId = 'parent_' + row.id
         row.originDeliveryQuantity = row.deliveryQuantity
         row.originDeliveryWeight = row.deliveryWeight
-        // 假设 pickedQuantity 和 pickedWeight 是从后端获取的，如果未提供，默认为 0
         row.pickedQuantity = row.pickedQuantity || 0
         row.pickedWeight = row.pickedWeight || 0
+        
+        // Initial query params
+        row.queryMaterial = row.material
+        row.queryWarehouseId = row.warehouseId // Default to item's warehouse
+        row.materialOptions = [] // Store material options
+        row.warehouseOptions = []
+        row.selectedChildren = [] // Store selected options for this item
 
         if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
           row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
         }
-        this.$set(row, 'warehouseOptions', [])
-        if (row.productId && row.steelMillId) {
-          queryWarehouseByProductAndSteelMill(row.productId, row.steelMillId).then(res => {
-            if (res.code === 200) {
-              row.warehouseOptions = res.data || []
+        
+        // Auto query options
+        // this.queryChangeWarehouseOptions(row) // Remove auto query
+        
+        // Add expand state
+        row.isExpanded = false
+
+        return row
+      })
+    },
+    toggleExpand(row) {
+      row.isExpanded = !row.isExpanded
+      if (row.isExpanded) {
+        if (!row.warehouseOptions || row.warehouseOptions.length === 0) {
+          this.queryChangeWarehouseOptions(row)
+        }
+        // Load material options if not loaded
+        if (!row.materialOptions || row.materialOptions.length === 0) {
+           this.getMaterialOptions(row)
+        }
+      }
+    },
+    getMaterialOptions(row) {
+      const params = {
+        steelMillId: row.steelMillId,
+        specification: row.specification,
+        length: row.length
+      }
+      listProductMaterial(params).then(res => {
+         if (res.code === 200) {
+            row.materialOptions = res.rows || []
+            // Ensure current material is in the list
+            if (row.queryMaterial && !row.materialOptions.includes(row.queryMaterial)) {
+                row.materialOptions.unshift(row.queryMaterial)
+            }
+         }
+      })
+    },
+    queryChangeWarehouseOptions(row) {
+      if (!row.queryWarehouseId) {
+        row.queryWarehouseId = row.warehouseId
+      }
+      const params = {
+        material: row.queryMaterial,
+        specification: row.specification,
+        length: row.length,
+        steelMillId: row.steelMillId,
+        warehouseId: row.queryWarehouseId
+      }
+      queryChangeWarehouse(params).then(res => {
+        if (res.code === 200) {
+          const list = res.rows || res.data || []
+          row.warehouseOptions = list.map(item => {
+            return {
+              ...item,
+              uniqueId: 'child_' + row.id + '_' + item.id,
+              parentId: row.id,
+              isChild: true,
+              originDeliveryQuantity: row.originDeliveryQuantity,
+              originDeliveryWeight: row.originDeliveryWeight,
+              pickedQuantity: row.pickedQuantity,
+              pickedWeight: row.pickedWeight,
+              // Default to full quantity move
+              deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity, 
+              deliveryWeight: row.originDeliveryWeight - row.pickedWeight,
+              pieceWeight: item.pieceWeight || row.pieceWeight
             }
           })
+        } else {
+          row.warehouseOptions = []
         }
       })
-      // this.getSteelMills()
+    },
+    handleChildSelectionChange(parentRow, val) {
+      parentRow.selectedChildren = val
+    },
+    handleChildSelect(parentRow, selection, row, index) {
+       // Single selection logic
+       const table = this.$refs.childTable[index]
+       if (selection.includes(row)) {
+          // Selected
+          table.clearSelection()
+          table.toggleRowSelection(row, true)
+          parentRow.selectedChildren = [row]
+       } else {
+          // Deselected
+          parentRow.selectedChildren = []
+       }
+    },
+    handleChildQuantityChange(row, parentRow) {
+       this.handleChangeWarehouseQuantityChange(row)
+    },
+    handleChildWeightChange(row, parentRow) {
+       this.handleChangeWarehouseWeightChange(row)
     },
     handleBatchSteelMillChange(val) {
       const option = this.steelMillOptions.find(item => item.id === val)
@@ -278,21 +440,37 @@ export default {
       }
     },
     confirmChangeWarehouse() {
-      if (this.selectedChangeWarehouseRows.length === 0) {
-        this.$message.warning('请选择要更换库位的发货明细')
+      // Collect all selected children
+      const allSelectedChildren = []
+      
+      for (const parentRow of this.changeWarehouseTableData) {
+         if (parentRow.selectedChildren && parentRow.selectedChildren.length > 0) {
+             if (parentRow.selectedChildren.length > 1) {
+                 this.$message.warning(`每个发货明细只能选择一个新仓库 (合同材质: ${parentRow.contractMaterial})`)
+                 return
+             }
+             allSelectedChildren.push(...parentRow.selectedChildren)
+         }
+      }
+
+      if (allSelectedChildren.length === 0) {
+        this.$message.warning('请选择要更换库位的发货明细（请在卡片中勾选新的仓库）')
         return
       }
+      
+      const selectedChildren = allSelectedChildren
+
       // 校验必填项
-      for (const row of this.selectedChangeWarehouseRows) {
+      for (const row of selectedChildren) {
         if (!row.steelMillId) {
           this.$message.warning(`未选择钢厂`)
           return
         }
-        if (!row.warehouseId) {
-          this.$message.warning(`未选择仓库`)
-          return
+        if (!row.warehouseId && !row.id) {
+           this.$message.warning(`未选择仓库`)
+           return
         }
-        if (!row.warehouseDeptId) {
+        if (!row.deptId) {
           this.$message.warning(`对应仓库缺少部门信息，请重新选择仓库`)
           return
         }
@@ -300,7 +478,24 @@ export default {
       this.$confirm('确认变更选中发货明细的仓库吗？', '提示', {
         type: 'warning'
       }).then(() => { 
-        const body = this.selectedChangeWarehouseRows
+        // 构造请求体
+        const body = selectedChildren.map(row => ({
+          id: row.parentId, // 发货明细ID
+          warehouseId: row.warehouseId,
+          warehouseDeptId: row.deptId, // 快照返回的是 deptId
+          steelMillId: row.steelMillId,
+          steelMillName: row.steelMillName,
+          productId: row.productId,
+          warehouse: row.warehouseName, // 快照返回 warehouseName
+          material: row.material,
+          specification: row.specification,
+          length: row.length,
+          quantity: row.deliveryQuantity, // 使用行上编辑的数量
+          weight: row.deliveryWeight,
+          snapshotId: row.id, // 快照ID
+          version: row.version
+        }))
+
         changeWarehouse(body, this.id).then(res => {
           if (res.code === 200) {
             this.$message.success('更换库位成功')
@@ -426,11 +621,31 @@ export default {
       }
     },
     handleWarehouseChange(val, row) {
-      const option = row.warehouseOptions.find(item => item.warehouseId === val)
+      let option = row.warehouseOptions.find(item => item.warehouseId === val)
+      if (!option) {
+        option = row.warehouseOptions.find(item => item.id === val)
+      }
       if (option) {
         row.warehouse = option.warehouseName
         row.warehouseDeptId = option.deptId
         row.warehouseDeptName = option.deptName
+
+        // 更新快照相关信息
+        if (option.id) row.snapshotId = option.id
+        if (option.version) row.version = option.version
+        if (option.material !== undefined) row.material = option.material
+        if (option.specification !== undefined) row.specification = option.specification
+        if (option.length !== undefined) row.length = option.length
+        if (option.steelMillId !== undefined) row.steelMillId = option.steelMillId
+        if (option.steelMillName !== undefined) row.steelMillName = option.steelMillName
+        if (option.pieceWeight !== undefined) {
+          row.pieceWeight = option.pieceWeight
+          if (row.deliveryQuantity) {
+            row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+          }
+        }
+        if (option.couldDeliveryQuantity !== undefined) row.couldDeliveryQuantity = option.couldDeliveryQuantity
+        if (option.couldDeliveryWeight !== undefined) row.couldDeliveryWeight = option.couldDeliveryWeight
       }
     },
     handleRecallQuantityChange(row) {
@@ -459,5 +674,31 @@ export default {
 <style scoped>
 .font-label {
   font-size: 14px;
+}
+.ship-title {
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  font-size: 15px;
+}
+.title-line {
+  width: 4px;
+  height: 16px;
+  background: #1890ff;
+  margin-right: 8px;
+}
+.mb-10 {
+  margin-bottom: 10px;
+}
+.mt-10 {
+  margin-top: 10px;
+}
+.font-gray {
+  color: #999;
+}
+.font-highlight {
+  font-weight: bold;
+  color: #1890ff;
+  font-size: 15px;
 }
 </style>

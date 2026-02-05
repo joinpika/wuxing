@@ -195,14 +195,25 @@
               <el-table-column
                 prop="specification"
                 align="center"
-                label="规格" min-width="80"
+                label="规格" min-width="60"
                 :fit="true"
                 :summary-method="() => ''"
               >
                 <span slot-scope="scope">
-                  {{ scope.row.specification }}*{{ scope.row.length }}
+                  {{ scope.row.specification }}
                 </span>
               </el-table-column> 
+              <el-table-column
+                prop="length"
+                align="center"
+                label="米数" min-width="60"
+                :fit="true"
+                :summary-method="() => ''"
+              >
+                <span slot-scope="scope">
+                  {{ scope.row.length }}
+                </span>
+              </el-table-column>  
               <el-table-column
                 prop="warehouseName"
                 align="center"

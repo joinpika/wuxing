@@ -166,8 +166,8 @@
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-        <el-table-column label="规格" align="center" prop="specification" />
-        <el-table-column label="米数" align="center" prop="length" />
+        <el-table-column label="规格" align="center" prop="specification" width="60" />
+        <el-table-column label="米数" align="center" prop="length" width="60" />
         <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
         <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
         <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="110">
@@ -203,12 +203,11 @@
           </template>
         </el-table-column>
         <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="120" />
-
+        <!-- <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="120" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
         <el-table-column label="订单重量" align="center" prop="weight" width="150" />
         <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
-        <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" />
+        <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" /> -->
         <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
             <el-button
@@ -287,8 +286,16 @@
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-        <el-table-column label="规格" align="center" prop="specification" />
-        <el-table-column label="米数" align="center" prop="length" />
+        <el-table-column label="规格" align="center" prop="specification" width="60" >
+          <template slot-scope="scope">
+            {{ scope.row.specification }}
+          </template>
+        </el-table-column> 
+        <el-table-column label="米数" align="center" prop="length" width="60" >
+          <template slot-scope="scope">
+            {{ scope.row.length }}
+          </template>
+        </el-table-column> 
         <el-table-column label="钢厂" align="center" prop="steelMill" width="120" :show-overflow-tooltip="true" />
         <el-table-column label="仓库" align="center" prop="warehouse" width="120" :show-overflow-tooltip="true" />
         <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="130" />
@@ -299,11 +306,11 @@
         </el-table-column>
         <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" width="130" />
         <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" width="130" />
-        <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
+        <!-- <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
         <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="130" />
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="130" />
         <el-table-column label="订单件数" align="center" prop="quantity" />
-        <el-table-column label="订单总重量/T" align="center" prop="weight" width="130" fixed="right" />
+        <el-table-column label="订单总重量/T" align="center" prop="weight" width="130" fixed="right" /> -->
       </el-table>
       <div class="text-right mt-10">
         <el-pagination

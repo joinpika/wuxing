@@ -90,3 +90,12 @@ export function queryWarehouseByProductAndSteelMill(productId, steelMillId) {
   })
 }
 
+// 变更仓库查询
+export function queryChangeWarehouse(query) {
+  return request({
+    url: '/bus/BusWarehouseSnapshot/changeWarehouse/query',
+    method: 'get',
+    params: query
+  })
+}
+
