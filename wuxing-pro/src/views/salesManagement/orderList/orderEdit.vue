@@ -491,25 +491,6 @@
                     />
                   </el-select>
                 </el-form-item>
-                <!-- <el-form-item label="仓库：">
-                  <el-select
-                    v-model="searchFormData.warehouseId"
-                    placeholder="请输入查询"
-                    class="form-input"
-                    clearable
-                    filterable
-                    :remote="true"
-                    :remote-method="remoteMethod5"
-                    :loading="loadingWarehouseId"
-                  >
-                    <el-option
-                      v-for="(item,index) in warehouseIdList"
-                      :key="index"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                </el-form-item> -->
                 <el-form-item label="仓库：">
                   <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input-select">
                     <el-option
@@ -1064,38 +1045,6 @@ export default {
         this.steelMillIdList = []
       }).finally(() => {
         this.loadingSteelMillId = false
-      })
-    },
-
-    // 获取仓库全部数据
-    remoteMethod5(query) {
-      // 如果查询条件为空，清空选项
-      if (!query) {
-        this.warehouseIdList = []
-        return
-      }
-      // 设置加载状态
-      this.loadingWarehouseId = true
-      // 调用项目库接口查询数据
-      listWarehouse({
-        pageNum: 1,
-        pageSize: 100,
-        warehouseType: 1, 
-        categoryType: 1,
-        warehouseName: query
-      }).then(res => {
-        if (res.code === 200) {
-          this.warehouseIdList = res.rows.map(item => ({
-            label: item.warehouseName,
-            value: item.id
-          }))
-        } else {
-          this.warehouseIdList = []
-        }
-      }).catch(() => {
-        this.warehouseIdList = []
-      }).finally(() => {
-        this.loadingWarehouseId = false
       })
     },
     // 生成唯一id
@@ -1800,7 +1749,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,
