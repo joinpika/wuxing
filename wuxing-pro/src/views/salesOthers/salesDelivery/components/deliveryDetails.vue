@@ -46,15 +46,14 @@
       <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getStockSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="60" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
-        <el-table-column prop="specification" align="center" label="规格"> 
-        </el-table-column>
-        <el-table-column prop="length" align="center" label="米数"/>
-        <el-table-column prop="steelMillName" align="center" label="钢厂" min-width="120" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" min-width="120" :show-overflow-tooltip="true"/>
+        <el-table-column prop="specification" align="center" label="规格" width="70"/> 
+        <el-table-column prop="length" align="center" label="米数" width="70"/>
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" min-width="150"> 
         </el-table-column>
@@ -226,6 +225,48 @@ export default {
     this.getWarehouseList()
   },
   methods: {
+    getStockSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (column.property === 'specification' || column.property === 'length') {
+          sums[index] = ''
+          return
+        }
+        // 数值类型的列进行求和
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          // 统计最大的小数位
+          let maxDecimals = 0
+          data.forEach(item => {
+            const val = item[column.property]
+            if (val !== null && val !== undefined && val !== '') {
+              const strVal = String(val)
+              if (strVal.includes('.')) {
+                const decimalLen = (strVal.split('.')[1] || '').length
+                if (decimalLen > maxDecimals) {
+                  maxDecimals = decimalLen
+                }
+              }
+            }
+          })
+          sums[index] = sums[index].toFixed(maxDecimals)
+        } else {
+          sums[index] = ''
+        }
+      })
+      // 设置合计行的标题
+      sums[0] = '合计'
+      return sums
+    },
     getWarehouseList() {
       listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {

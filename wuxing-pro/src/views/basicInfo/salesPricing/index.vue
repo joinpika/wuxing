@@ -514,6 +514,10 @@ export default {
           { required: false, message: '请输入基础加价', trigger: 'blur' },
           { pattern: /^\d+(\.\d{1,2})?$/, message: '基础加价必须为数字,限制两位小数', trigger: 'blur' }
         ],
+        priceGap: [
+          { required: false, message: '请输入极差', trigger: 'blur' },
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '极差必须为数字,限制两位小数', trigger: 'blur' }
+        ],
         freightCost: [
           { required: false, message: '请输入运费', trigger: 'blur' },
           { pattern: /^\d+(\.\d{1,2})?$/, message: '运费必须为数字,限制两位小数', trigger: 'blur' }
@@ -597,13 +601,14 @@ export default {
         toNumberOrZero(priceGap) +
         toNumberOrZero(freightCost) +
         toNumberOrZero(basePremium)
-      this.addFormData.dailyReferencePrice = totalMarkup
+      // 保留两位小数
+      this.addFormData.dailyReferencePrice = parseFloat(totalMarkup.toFixed(2))
     },
     // 新增规则按钮操作
     handleAddRule() {
       this.resetAddFormData()
       this.addDialogVisible = true
-      this.addDialogTitle = '新增采购加价规则'
+      this.addDialogTitle = '新增每日销售定价'
     },
     // 重置新增表单数据
     resetAddFormData() {
