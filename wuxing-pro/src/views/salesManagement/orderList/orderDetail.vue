@@ -104,7 +104,7 @@
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
           {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}，
-          合同编号：{{ detailData.contractNo || '--' }}
+         <!-- <span v-if="detailData.isFrameworkContract == 1"> 合同附件：{{ detailData.contractNo || '--' }} </span>  -->
         </el-descriptions-item>
 
         <el-descriptions-item label="收货地址">
@@ -2459,7 +2459,6 @@ export default {
       }
       this.detailData = {
         ...data,
-        isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 

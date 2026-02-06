@@ -448,6 +448,7 @@ export default {
 
       // 处理返回的数据
       const data = res.rows[0]
+      console.log(data,'====dataaaaaaaa')
       this.projectId = data.id
       // this.handlePictureSuccess(data)
       // 获取客户财务信息
@@ -489,7 +490,7 @@ export default {
         orderCreatorName: data.orderCreatorName, // 开单人
         orderDate: data.orderDate, // 开单日期
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
-        isFrameworkContract: data.isFrameworkContract === 1 ? '是' : '否', // 是否有框架合同
+        isFrameworkContract: data.isFrameworkContract, // 是否有框架合同
         contractNo: data.contractNo, // 框架合同
         receiveRegion: data.receiveRegion, // 收货区域
         shippingAddress: data.shippingAddress, // 收货地址

@@ -1090,7 +1090,7 @@ export default {
         if (!exists) {
           this.contractOptions.unshift({
             value: data.contractId,
-            label: data.contractNo
+            label: data.contractName
           })
         }
       }
@@ -2422,10 +2422,9 @@ export default {
         // listFrameContract().then(res => {
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
-            label: item.contractNo,
+            label: item.contractName,
             value: item.id
           }))
-
           // const contractOptions2 = res.data.filter(item => item.frameContract === 1).map(item => ({
           //   label: item.contractNo,
           //   value: item.id
@@ -2438,7 +2437,7 @@ export default {
       listContractAll({ customerId }).then(res => {
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
-            label: item.templateName,
+            label: item.contractName,
             value: item.id
           }))
         }
