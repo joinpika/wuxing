@@ -114,12 +114,12 @@
             <!-- Header Info -->
             <el-row :gutter="24" class="mb-10">
               <el-col :span="6"><span class="font-gray">合同材质：</span>{{ item.contractMaterial }}</el-col>
-              <el-col :span="6"><span class="font-gray">规格：</span>{{ item.specification }}</el-col>
-              <el-col :span="6"><span class="font-gray">米数：</span>{{ item.length }}</el-col>
+              <el-col :span="3"><span class="font-gray">规格：</span>{{ item.specification }}</el-col>
+              <el-col :span="3"><span class="font-gray">米数：</span>{{ item.length }}</el-col>
               <el-col :span="6"><span class="font-gray">原仓库：</span>{{ item.warehouse }}</el-col>
               <el-col :span="6"><span class="font-gray">库存材质：</span><span class="font-highlight">{{ item.material }}</span></el-col>
-              <el-col :span="6"><span class="font-gray">发货件数：</span><span class="font-highlight">{{ item.deliveryQuantity }}</span></el-col>
-              <el-col :span="6"><span class="font-gray">发货重量：</span><span class="font-highlight">{{ item.deliveryWeight }}</span></el-col>
+              <el-col :span="3"><span class="font-gray">发货件数：</span><span class="font-highlight">{{ item.deliveryQuantity }}</span></el-col>
+              <el-col :span="3"><span class="font-gray">发货重量：</span><span class="font-highlight">{{ item.deliveryWeight }}</span></el-col>
               <el-col :span="6"><span class="font-gray">原钢厂：</span>{{ item.steelMillName }}</el-col>
             </el-row>
 
@@ -479,22 +479,25 @@ export default {
         type: 'warning'
       }).then(() => { 
         // 构造请求体
-        const body = selectedChildren.map(row => ({
-          id: row.parentId, // 发货明细ID
-          warehouseId: row.warehouseId,
-          warehouseDeptId: row.deptId, // 快照返回的是 deptId
-          steelMillId: row.steelMillId,
-          steelMillName: row.steelMillName,
-          productId: row.productId,
-          warehouse: row.warehouseName, // 快照返回 warehouseName
-          material: row.material,
-          specification: row.specification,
-          length: row.length,
-          quantity: row.deliveryQuantity, // 使用行上编辑的数量
-          weight: row.deliveryWeight,
-          snapshotId: row.id, // 快照ID
-          version: row.version
-        }))
+        const body = selectedChildren.map(row => {
+          const parent = this.changeWarehouseTableData.find(p => p.id === row.parentId)
+          return {
+            id: row.parentId, // 发货明细ID
+            warehouseId: row.warehouseId,
+            warehouseDeptId: parent ? parent.warehouseDeptId : row.deptId, // 保持原采购方
+            steelMillId: parent ? parent.steelMillId : row.steelMillId,   // 保持原钢厂
+            steelMillName: parent ? parent.steelMillName : row.steelMillName,
+            productId: row.productId,
+            warehouse: row.warehouseName, // 快照返回 warehouseName
+            material: row.material,
+            specification: row.specification,
+            length: row.length,
+            quantity: row.deliveryQuantity, // 使用行上编辑的数量
+            weight: row.deliveryWeight,
+            snapshotId: row.id, // 快照ID
+            version: row.version
+          }
+        })
 
         changeWarehouse(body, this.id).then(res => {
           if (res.code === 200) {
@@ -627,8 +630,9 @@ export default {
       }
       if (option) {
         row.warehouse = option.warehouseName
-        row.warehouseDeptId = option.deptId
-        row.warehouseDeptName = option.deptName
+        // 切换仓库时，钢厂 和 采购方 不发生变化
+        // row.warehouseDeptId = option.deptId
+        // row.warehouseDeptName = option.deptName
 
         // 更新快照相关信息
         if (option.id) row.snapshotId = option.id
@@ -636,8 +640,8 @@ export default {
         if (option.material !== undefined) row.material = option.material
         if (option.specification !== undefined) row.specification = option.specification
         if (option.length !== undefined) row.length = option.length
-        if (option.steelMillId !== undefined) row.steelMillId = option.steelMillId
-        if (option.steelMillName !== undefined) row.steelMillName = option.steelMillName
+        // if (option.steelMillId !== undefined) row.steelMillId = option.steelMillId
+        // if (option.steelMillName !== undefined) row.steelMillName = option.steelMillName
         if (option.pieceWeight !== undefined) {
           row.pieceWeight = option.pieceWeight
           if (row.deliveryQuantity) {
