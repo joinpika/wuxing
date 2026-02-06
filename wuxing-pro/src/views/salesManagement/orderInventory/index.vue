@@ -1771,23 +1771,6 @@ export default {
     },
     // 收货区域改变时触发
     onReceiveRegionChange() {
-      console.log('this.searchForm.receiveRegion :>> ', this.searchForm.receiveRegion)
-      // 查询物流运费规则详细
-      getFullAddressList(this.searchForm.receiveRegion).then(res => {
-        if (res.code === 200 && res.data.length === 1) {
-          this.searchForm.settlementRoute = res.data[0]
-          this.settleFullAddressList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        } else if (res.code === 200) {
-          this.searchForm.settlementRoute = ''
-          this.settleFullAddressList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
       // 查询发货省份
       listReceiveRegion(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {
