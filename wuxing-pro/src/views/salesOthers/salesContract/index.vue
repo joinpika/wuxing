@@ -33,6 +33,7 @@
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="contractNo" label="合同编号" align="center" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="contractName" label="合同名称" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" label="本方公司" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="customerName" label="客户名称" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="frameContract" label="是否框架合同" align="center" width="130">
@@ -74,11 +75,16 @@
       :before-close="handleClose"
       size="70%"
     >
-      <el-form ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
+      <el-form label-position="left" style="margin-left: 30px; " ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
         <el-row>
-          <el-col :span="24">
+          <el-col :span="12" >
             <el-form-item label="合同编号：" prop="contractNo">
-              <el-input v-model="dialogForm.contractNo" placeholder="请输入" class="form-input-plus" />
+              <el-input v-model="dialogForm.contractNo" placeholder="请输入" class="form-input" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合同名称：" prop="contractName">
+              <el-input v-model="dialogForm.contractName" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -196,6 +202,9 @@ export default {
         contractNo: [
           { required: true, message: '请输入合同编号', trigger: 'blur' }
         ],
+        contractName: [
+          { required: true, message: '请输入合同名称', trigger: 'blur' }
+        ],
         deptId: [
           { required: true, message: '请选择本方公司', trigger: 'blur' }
         ],
@@ -217,6 +226,7 @@ export default {
       },
       dialogForm: {
         contractNo: '',
+        contractName: '',
         fileName: '',
         deptId: null,
         customerId: null,
@@ -282,6 +292,7 @@ export default {
           console.log(this.dialogForm.fileContract, '===2222=')
           const params = {
             contractNo: this.dialogForm.contractNo,
+            contractName: this.dialogForm.contractName,
             deptId: this.dialogForm.deptId,
             customerId: this.dialogForm.customerId,
             effectiveDate: this.dialogForm.effectiveDate,
@@ -323,6 +334,7 @@ export default {
       if (type === 'add') {
         this.dialogForm = {
           contractNo: '',
+          contractName: '',
           fileName: '',
           deptId: null,
           customerId: null,
@@ -342,6 +354,7 @@ export default {
       this.drawer = false
       this.dialogForm = {
         contractNo: '',
+        contractName: '',
         fileName: '',
         deptId: null,
         customerId: null,

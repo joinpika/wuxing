@@ -114,7 +114,7 @@
           />
         </el-form-item>
         <el-form-item label="收货地址：" prop="receiverAddress">
-          <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" />
+          <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" @change="handleAddressChange" />
         </el-form-item>
         <el-form-item label="收货单位：">
           <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
@@ -339,6 +339,7 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { getSalesOrder } from '@/api/bus/salesOrder.js'
 import { regionData } from 'element-china-area-data'
 import { listSalesOrder } from '@/api/bus/salesOrder.js'
+import { parseAddress } from '@/api/system/address.js'
 
 export default {
   name: 'ShippingDetails',
@@ -703,11 +704,34 @@ export default {
       this.getMain($event)
       this.getUnshippedList() // 未发货明细
     },
+    // 智能解析地址
+    handleAddressChange(val) {
+      if (!val) return
+      parseAddress(val).then(res => {
+        if (res.code === 200 && res.data) {
+          const { province, city, district } = res.data
+          this.searchForm.receiverProvince = province || ''
+          this.searchForm.receiverCity = city || ''
+          this.searchForm.receiverArea = district || ''
+          // 同步级联选择器
+          const pathStr = [province, city, district].filter(Boolean).join(',')
+          if (pathStr) {
+            const codes = this.pathToCodes(pathStr)
+            if (codes && codes.length > 0) {
+              this.areaData = codes
+            }
+          }
+        }
+      })
+    },
     // 获取主表信息
     getMain(id) {
       getSalesOrder(id).then(res => {
         if (res.code === 200) {
           this.searchForm.receiverAddress = res.data.shippingAddress // 收货地址
+          if (this.searchForm.receiverAddress) {
+            this.handleAddressChange(this.searchForm.receiverAddress)
+          }
           this.searchForm.shippingRequirement = res.data.deliveryRequirements || ''// 发货要求
           this.searchForm.settlementRoute = res.data.freightSettlementRoute // 运费结算路线
           this.getAreaData(this.searchForm.settlementRoute)

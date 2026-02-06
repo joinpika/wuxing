@@ -487,13 +487,14 @@ export default {
             warehouseDeptId: parent ? parent.warehouseDeptId : row.deptId, // 保持原采购方
             steelMillId: parent ? parent.steelMillId : row.steelMillId,   // 保持原钢厂
             steelMillName: parent ? parent.steelMillName : row.steelMillName,
+            freightUnitPrice: parent ? parent.freightUnitPrice : row.freightUnitPrice,
             productId: row.productId,
             warehouse: row.warehouseName, // 快照返回 warehouseName
             material: row.material,
             specification: row.specification,
             length: row.length,
-            quantity: row.deliveryQuantity, // 使用行上编辑的数量
-            weight: row.deliveryWeight,
+            deliveryQuantity: row.deliveryQuantity, // 使用行上编辑的数量
+            deliveryWeight: row.deliveryWeight,
             snapshotId: row.id, // 快照ID
             version: row.version
           }
