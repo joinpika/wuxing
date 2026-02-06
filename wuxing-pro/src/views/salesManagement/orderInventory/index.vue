@@ -223,7 +223,7 @@
               <multiple-upload v-model="searchForm.fileContract" />
             </el-form-item>
           </el-col>
-          <el-col v-if="saleDatas.length <= 1" :span="18">
+          <el-col  :span="18">
             <div style="display:flex; font-size: 14px;">
               <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
                 销售加价规则：
@@ -234,58 +234,13 @@
                     运费{{ item.salesShippingFee }}元；
                   </div>
                 </div>
-
               </div>
               <div class="mb-10 mt-10 ml-20 m-flex">
                 采购成本价：出厂价加运费
               </div>
             </div>
           </el-col>
-        </el-row>
-        <!-- 多行布局时，销售加价另起一行 -->
-        <el-row v-if="saleDatas.length > 1">
-          <el-col :span="24">
-            <div style="display:flex">
-              <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
-                销售加价规则：
-                <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <div v-for="item in saleDatas" :key="item.id">
-                    {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-                    {{ item.material }}（{{ item.salesMarkupAmount }}元）
-                    运费{{ item.salesShippingFee }}元；
-                  </div>
-                </div>
-              </div>
-              <div class="mb-10 mt-10 ml-20 m-flex">
-                采购成本价：出厂价加运费
-              </div>
-            </div>
-          </el-col>
-        </el-row>
-        <!-- <el-form-item label="合同号：" prop="contractNo">
-          <el-input
-            v-model="searchForm.contractNo"
-            :rows="2"
-            placeholder="请输入"
-            class="form-input"
-          />
-        </el-form-item> -->
-
-        <!-- <el-button size="small" @click="logFileContract">打印 fileContract</el-button> -->
-        <!-- <el-form-item label="附件：">
-          <el-upload
-            class="avatar-uploader"
-            multiple
-            accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xlsx"
-            :file-list="uploadedFiles"
-            action="/api/upload"
-          >
-            <el-button size="small" type="primary">上传</el-button>
-            <div slot="tip" class="el-upload__tip">
-              可传多个，doc/docx/pdf/jpg/jpeg/png/xlsx，单文件不超过 5MB
-            </div>
-          </el-upload>
-        </el-form-item> -->
+        </el-row> 
       </el-form>
 
     </div>
@@ -299,7 +254,7 @@
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="180" fixed>
               <template slot-scope="scope">
-                <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable>
+                <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable @change="handleContractMaterialChange($event, scope.row)">
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
                 </el-select>
                 <!-- <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" /> -->
@@ -2107,7 +2062,7 @@ export default {
       const ruleMap = new Map()
       const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
       this.addedItems.map(item => {
-        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
+        const key = toKey(item.referenceRegionMill, item.contractMaterial, item.salesShippingFee)
         var rule = ruleMap.get(key)
         if (!rule) {
           rule = {
@@ -2120,7 +2075,7 @@ export default {
         }
         rule.referenceRegionMill = item.referenceRegionMill
         rule.dailyFourEPrice = item.dailyFourEPrice
-        rule.material = item.material
+        rule.material = item.contractMaterial
         rule.salesMarkupAmount = item.salesMarkup
         rule.salesShippingFee = item.salesShippingFee || 0
         ruleMap.set(key, rule)
@@ -2169,6 +2124,32 @@ export default {
         return null
       }).catch(() => {
         return null
+      })
+    },
+
+    // 合同材质变化
+    handleContractMaterialChange(val, row) {
+      if (!val) return
+      const params = {
+        'customerId': this.searchForm.customerId, // 客户id
+        'material': val, // 材质
+        'specification': row.specification, // 规格
+        'receiveRegion': this.searchForm.receiveRegion, // 收货区域
+        'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
+        'steelMillId': row.steelMillId, // 钢厂id
+        'warehouseId': row.warehouseId, // 仓库id
+        'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
+      }
+      this.getProductSales(params).then(res => {
+        if (res) {
+          // 排除 采购成本单价
+          delete res.purchaseCostPrice
+          Object.assign(row, res)
+          this.calcCostTotal(row)
+          this.applySaleRulesToItems()
+        } 
+      }).catch(() => {
+          row.totalPrice = 0
       })
     },
 

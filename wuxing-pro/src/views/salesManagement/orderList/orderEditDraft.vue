@@ -224,7 +224,7 @@
               <multiple-upload v-model="searchForm.fileContract" />
             </el-form-item>
           </el-col>
-          <el-col v-if="saleDatas.length <= 1" :span="18">
+          <el-col :span="18">
             <div style="display:flex; font-size: 14px;">
               <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
                 销售加价规则：
@@ -242,27 +242,7 @@
               </div>
             </div>
           </el-col>
-        </el-row>
-        <!-- 多行布局时，销售加价另起一行 -->
-        <el-row v-if="saleDatas.length > 1">
-          <el-col :span="24">
-            <div style="display:flex">
-              <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
-                销售加价规则：
-                <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <div v-for="item in saleDatas" :key="item.id">
-                    {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-                    {{ item.material }}（{{ item.salesMarkupAmount }}元）
-                    运费{{ item.salesShippingFee }}元；
-                  </div>
-                </div>
-              </div>
-              <div class="mb-10 mt-10 ml-20 m-flex">
-                采购成本价：出厂价加运费
-              </div>
-            </div>
-          </el-col>
-        </el-row>
+        </el-row> 
       </el-form>
     </div>
     <div class="form-head mb-10">
@@ -2017,7 +1997,7 @@ export default {
       const ruleMap = new Map()
       const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
       this.addedItems.map(item => {
-        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
+        const key = toKey(item.referenceRegionMill, item.contractMaterial, item.salesShippingFee)
         var rule = ruleMap.get(key)
         if (!rule) {
           rule = {
@@ -2030,7 +2010,7 @@ export default {
         }
         rule.referenceRegionMill = item.referenceRegionMill
         rule.dailyFourEPrice = item.dailyFourEPrice
-        rule.material = item.material
+        rule.material = item.contractMaterial
         rule.salesMarkupAmount = item.salesMarkup
         rule.salesShippingFee = item.salesShippingFee || 0
         ruleMap.set(key, rule)
