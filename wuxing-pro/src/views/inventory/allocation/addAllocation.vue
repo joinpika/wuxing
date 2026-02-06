@@ -1,25 +1,20 @@
 <template>
   <div class="container">
-    <div class="form-head mb-10">
-      <el-form size="small" :label-width="labelWidth" :model="query">
-        <el-form-item label="调拨类型：">
-          <el-radio-group v-model="query.transferType">
-            <el-radio :label="1">公司调拨</el-radio>
-            <el-radio :label="2">内部调拨</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-    </div>
     <!-- 搜索框 -->
-    <div v-if="query.transferType === 1">
       <div class="form-head mb-10">
         <el-form ref="queryForm" :rules="rules" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
-          <el-form-item label="调出公司：" prop="outDeptid">
+          <el-form-item label="调拨类型：">
+            <el-radio-group v-model="queryParams.transferType">
+              <el-radio :label="1">公司调拨</el-radio>
+              <el-radio :label="2">内部调拨</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="调出公司：" prop="outDeptid" v-if="queryParams.transferType === 1">
             <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable @change="handleOutDeptChange">
               <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
             </el-select>
           </el-form-item>
-          <el-form-item label="调入公司：" prop="inDeptid">
+          <el-form-item label="调入公司：" prop="inDeptid" v-if="queryParams.transferType === 1">
             <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" filterable clearable>
               <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
             </el-select>
@@ -29,18 +24,17 @@
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item> -->
         </el-form>
-      </div>
 
       <div class="form-head mb-10">
         <el-tabs v-model="activeName">
-          <el-tab-pane label="新增库存物资信息" name="first">
+          <el-tab-pane label="调拨明细" name="first">
             <el-table :data="addedItems" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getOwnSummaries">
               <el-table-column label="序号" align="center" type="index" />
               <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
               <el-table-column prop="material" label="库存材质" align="center" width="130px" />
               <el-table-column prop="specification" label="规格" align="center" />
               <el-table-column prop="length" label="米数" align="center" />
-              <el-table-column prop="steelMillName" label="钢厂" align="center" />
+              <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true"/>
               <el-table-column prop="warehouseName" label="调出仓库" align="center" />
               <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
               <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
@@ -60,7 +54,7 @@
                     placeholder="请输入件数"
                     @focus="clearZero(scope.row, 'lockQuantityOn')"
                     @blur="handleBlur(scope.row)"
-                    @input="limitDecimalPrecision(scope.row, 'lockQuantityOn', 1); calcWeight(scope.row)"
+                    @input="limitDecimalPrecision(scope.row, 'lockQuantityOn', 0); calcWeight(scope.row)"
                   />
                 </template>
               </el-table-column>
@@ -211,19 +205,19 @@
               @selection-change="handleOwnedSelectionChange"
             >
               <el-table-column type="selection" align="center" width="50" />
-              <el-table-column prop="deptName" label="本方公司" width="200" align="center" />
+              <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true" align="center" />
               <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-              <el-table-column prop="material" label="材质" align="center" width="150" />
-              <el-table-column prop="specification" label="规格" align="center" />
-              <el-table-column prop="length" label="米数" align="center" />
-              <el-table-column prop="steelMillName" label="钢厂" align="center" width="200" />
-              <el-table-column prop="warehouseName" label="仓库" align="center" width="200" />
-              <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="130" />
-              <el-table-column prop="quantityAfter" label="可用件数" align="center" width="130" />
-              <el-table-column prop="weightAfter" label="可用重量" align="center" width="130" />
-              <el-table-column prop="lockQuantity" label="冻结件数" align="center" width="130" />
-              <el-table-column prop="lockWeight" label="冻结重量" align="center" width="130" />
-              <el-table-column prop="purchaseUnit" label="库存成本" align="center" width="130" fixed="right" />
+              <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true"/>
+              <el-table-column prop="specification" label="规格" align="center" width="70"/>
+              <el-table-column prop="length" label="米数" align="center" width="70"/>
+              <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
+              <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" />
+              <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="110" />
+              <el-table-column prop="quantityAfter" label="可用件数" align="center" />
+              <el-table-column prop="weightAfter" label="可用重量" align="center" />
+              <el-table-column prop="lockQuantity" label="冻结件数" align="center" />
+              <el-table-column prop="lockWeight" label="冻结重量" align="center" />
+              <el-table-column prop="purchaseUnit" label="库存成本" align="center" width="110" fixed="right" />
             </el-table>
             <div class="text-right mt-10">
               <el-pagination
@@ -239,7 +233,7 @@
         </el-tabs>
       </div>
     </div>
-    <div v-if="query.transferType === 2">
+    <div v-if="queryParams.transferType === 2">
       <inAllocation ref="inAllocationRef" />
     </div>
     <div class="form-submit">
@@ -341,7 +335,6 @@ export default {
   },
   data() {
     return {
-      query: { transferType: 1 },
       productTypeList: [],
       materialList: [],
       guigeList: [],
@@ -402,6 +395,7 @@ export default {
       form: {},
       // 查询参数
       queryParams: {
+        transferType: 1,
         pageNum: 1,
         pageSize: 100,
         outDeptid: '',
@@ -475,26 +469,25 @@ export default {
     getOwnSummaries(param) {
       const { columns, data } = param
       const sums = []
-
       columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'specification' ||
-            column.property === 'length' ||
-            column.property === 'pieceWeight' ||
-            column.property === 'warehouseNameOn') {
-          sums[index] = ''
+        if (index === 0) {
+          sums[index] = '合计'
           return
         }
-        // 数值类型的列进行求和
-        if (column.property === 'quantityAfter' ||
-            column.property === 'weightAfter' ||
-            column.property === 'quantityOnWay' ||
-            column.property === 'weightOnWay' ||
-            column.property === 'lockQuantityOn' ||
-            column.property === 'pieceWeightOn') {
-          const values = data.map(item => Number(item[column.property] || 0))
+        // 需要统计的字段
+        const summaryFields = [
+          'quantityAfter',
+          'weightAfter',
+          'lockQuantity',
+          'lockWeight',
+          'pieceWeight',
+          'lockQuantityOn',
+          'pieceWeightOn'
+        ]
+        if (summaryFields.includes(column.property)) {
+          const values = data.map(item => Number(item[column.property]))
           if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
+            const sum = values.reduce((prev, curr) => {
               const value = Number(curr)
               if (!isNaN(value)) {
                 return prev + curr
@@ -502,8 +495,21 @@ export default {
                 return prev
               }
             }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
+            // 统计最大的小数位
+            let maxDecimals = 0
+            data.forEach(item => {
+              const val = item[column.property]
+              if (val !== null && val !== undefined && val !== '') {
+                const strVal = String(val)
+                if (strVal.includes('.')) {
+                  const decimalLen = (strVal.split('.')[1] || '').length
+                  if (decimalLen > maxDecimals) {
+                    maxDecimals = decimalLen
+                  }
+                }
+              }
+            })
+            sums[index] = sum.toFixed(maxDecimals)
           } else {
             sums[index] = ''
           }
@@ -511,9 +517,6 @@ export default {
           sums[index] = ''
         }
       })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
       return sums
     },
     // 单价
@@ -583,7 +586,7 @@ export default {
     },
     // 提交
     handleSaveDraft() {
-      if (this.query.transferType === 2) {
+      if (this.queryParams.transferType === 2) {
         // 如果是内部调拨，调用子组件的提交方法
         this.$refs.inAllocationRef.handleSaveDraft()
       } else {
@@ -617,6 +620,7 @@ export default {
                   this.getReview(res.data)
                 }
                 // this.$message.success('库存调拨提交成功')
+                this.$store.dispatch('tagsView/delView', this.$route)
                 this.$router.push({ path: '/inventory/allocation' })
               }
             })
