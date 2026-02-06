@@ -103,7 +103,11 @@
           发货省份：{{ detailData.deliveryProvince || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
-          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}，
+          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}
+          <span v-if="detailData.isFrameworkContract == 1 && frameworkContractInfo">
+            ：{{ frameworkContractInfo.contractName }}
+            <el-button type="text" @click="previewContract(frameworkContractInfo)">预览</el-button>
+          </span>
          <!-- <span v-if="detailData.isFrameworkContract == 1"> 合同附件：{{ detailData.contractNo || '--' }} </span>  -->
         </el-descriptions-item>
 
@@ -364,30 +368,30 @@
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
              <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
             <el-table-column prop="amount" align="center" label="总价/元" width="150" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="unitPriceAfter" align="center" label="库存成本单价" width="150" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="unitPriceAfterAmount" align="center" label="库存成本总价" width="150">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter" align="center" label="库存成本单价" width="150" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfterAmount" align="center" label="库存成本总价" width="150">
               <template slot-scope="scope">
                 {{ getUnitPriceAfterAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" width="150" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="purchaseAmount" align="center" label="采购成本总价(参考)" width="150">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" width="150" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center" label="采购成本总价(参考)" width="150">
               <template slot-scope="scope">
                 {{ getPurchaseTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="freightPrice" align="center" label="物流结算运价(参考)" width="150" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="logisticsTotalAmount" align="center" label="运价总金额" width="150">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="freightPrice" align="center" label="物流结算运价(参考)" width="150" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="logisticsTotalAmount" align="center" label="运价总金额" width="150">
               <template slot-scope="scope">
                 {{ getFreightTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150">
               <template slot-scope="scope">
                 {{ getSalesRefProfitUnit(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
             <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
             <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
             <el-table-column prop="priceGap" align="center" label="极差" />
@@ -398,11 +402,7 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="合同信息" name="second">
-          <!-- <div class="ship-title mt-10 mb-10">
-            <div class="title-line" />
-            <div>合同附件</div>
-          </div> -->
-
+          
           <el-row class="mt-10 mb-10 file-form">
             <el-col :span="3">
               <el-button @click="handleGenerateContract">生成合同模板</el-button>
@@ -1063,7 +1063,7 @@ import { uploadFile } from '@/api/upload.js'
 import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
 import { listCustomerLateFeeDetails } from '@/api/bus/customerLateFeeDetail.js'
-import { addBusSalesOrderContract, listBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
+import { addBusSalesOrderContract, listBusSalesOrderContract, getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
@@ -1071,7 +1071,7 @@ import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSett
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
-import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory } from '@/api/bus/index.js'
+import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
@@ -1081,6 +1081,7 @@ import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import JsonExcel from 'vue-json-excel'
+import { checkPermi } from '@/utils/permission'
 
 export default {
   components: {
@@ -1156,6 +1157,7 @@ export default {
       contractList: [],
       addedItems: [],
       detailData: {},
+      frameworkContractInfo: null,
       headerInfo: {},
       financialSummary: {},
       financialOrder: {},
@@ -1217,6 +1219,7 @@ export default {
     this.getOrderDetail(this.id)
   },
   methods: {
+    checkPermi,
     getOwnSummaries1(param) {
       const { columns, data } = param
       const sums = []
@@ -2007,6 +2010,20 @@ export default {
         }
       })
     },
+    getFrameworkContractInfo(id) {
+      getBusSalesOrderContract(id).then(res => {
+        if (res.code === 200) {
+          this.frameworkContractInfo = res.data
+        }
+      })
+    },
+    previewContract(row) {
+      if (row.fileName) {
+        previewFileWithKKFileView(row.fileName)
+      } else {
+        this.$message.warning('暂无合同文件')
+      }
+    },
     orderEdit() {
       this.$router.push({
         path: '/salesManagement/orderEdit',
@@ -2462,6 +2479,9 @@ export default {
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
+      }
+      if (this.detailData.isFrameworkContract == 1 && this.detailData.contractId) {
+        this.getFrameworkContractInfo(this.detailData.contractId)
       }
       console.log('this.detailData :>> ', this.detailData)
       const result = []

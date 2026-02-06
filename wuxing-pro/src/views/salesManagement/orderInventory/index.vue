@@ -506,12 +506,12 @@
             <el-table-column prop="length" label="米数" align="center" fixed />
             <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="100" />
             <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" width="100" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="lockQuantity" label="已发货件数" align="center" width="100" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="lockWeight" label="已发货重量" align="center" width="100" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="unitPriceAfter" label="库存成本（单价）" align="center" width="130" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="costUnitPrice" label="采购成本（单价）" align="center" width="130" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="logisticsFee" label="参考运费单价" align="center" width="120" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="costTotalAmount" label="总成本" align="center" width="100" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="lockQuantity" label="已发货件数" align="center" width="100" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="lockWeight" label="已发货重量" align="center" width="100" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter" label="库存成本（单价）" align="center" width="130" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costUnitPrice" label="采购成本（单价）" align="center" width="130" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="logisticsFee" label="参考运费单价" align="center" width="120" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costTotalAmount" label="总成本" align="center" width="100" />
             <!-- <el-table-column prop="createByName" label="创建人" align="center" width="120" /> -->
             <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="120" />
             <el-table-column prop="deptName" label="本方公司" width="150" align="center" fixed="right" :show-overflow-tooltip="true" />
@@ -705,6 +705,7 @@ import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
+import { checkPermi } from '@/utils/permission'
 
 export default {
   name: 'OrderInventory',
@@ -939,6 +940,7 @@ export default {
     this.getSettleFullAddressList('')
   },
   methods: {
+    checkPermi,
     async getOrderDetail(copyData) {
       this.initSearchForm(copyData)
     },

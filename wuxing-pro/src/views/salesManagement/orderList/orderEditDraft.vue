@@ -537,15 +537,15 @@
             <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
             <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="200" />
             <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" width="200" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="lockQuantity" label="已发货件数" align="center" width="200" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="lockWeight" label="已发货重量" align="center" width="200" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="orderQuantity" label="已下单件数" align="center" width="100" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="orderWeight" label="已下单重量" align="center" width="100" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="unitPriceAfter" label="库存成本（单价）" align="center" width="200" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="costUnitPrice" label="采购成本（单价）" align="center" width="200" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="lockQuantity" label="已发货件数" align="center" width="200" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="lockWeight" label="已发货重量" align="center" width="200" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="orderQuantity" label="已下单件数" align="center" width="100" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="orderWeight" label="已下单重量" align="center" width="100" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter" label="库存成本（单价）" align="center" width="200" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costUnitPrice" label="采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="logisticsFee" label="参考运费单价" align="center" width="200" />
-            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="costTotalAmount" label="总成本" align="center" width="200" fixed="right" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="logisticsFee" label="参考运费单价" align="center" width="200" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costTotalAmount" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
           <div class="text-right mt-10">
@@ -718,6 +718,7 @@ import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
 import SingleUpload from '@/components/upload/index.vue'
 import { get } from 'sortablejs'
+import { checkPermi } from '@/utils/permission'
 
 export default {
   name: '',
@@ -912,6 +913,7 @@ export default {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    checkPermi,
     getContractMaterialList() {
       listProductMaterial().then(res => {
         if (res.code === 200) {
@@ -1175,9 +1177,17 @@ export default {
       this.initSearchForm(data)
       this.projectId = data.id
       // 获取客户财务信息
-
       this.getCustomerFinance(data.customerId)
       this.getCustomerTerms(data.customerId)
+
+      if (data.customerId && data.deptId && data.isFrameworkContract===1) {
+        const params = {
+          customerId: data.customerId,
+          deptId: data.deptId
+        }
+        // 框架合同
+        this.loadFrameContract(params)
+      }
 
       // const paramDetail = {
       //   orderSerialNo: id, // 销售单号
@@ -1347,7 +1357,7 @@ export default {
         if (!exists) {
           this.contractOptions.unshift({
             value: data.contractId,
-            label: data.contractNo
+            label: data.contractName
           })
         }
       }
@@ -2230,7 +2240,7 @@ export default {
         // listFrameContract().then(res => {
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
-            label: item.contractNo,
+            label: item.contractName,
             value: item.id
           }))
 
