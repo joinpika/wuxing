@@ -280,8 +280,8 @@
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column prop="warehouseName" label="仓库" align="center" />
-            <el-table-column prop="couldSaleQuantity" label="可售件数" width="120" align="center" />
-            <el-table-column prop="couldSaleWeight" label="可售重量" width="120" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可下单件数" width="120" align="center" />
+            <el-table-column prop="couldSaleWeight" label="可下单重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
             <el-table-column label="件数" align="center" width="130px">
@@ -550,16 +550,16 @@
             <el-table-column prop="steelMillName" label="钢厂" align="center" width="200" />
             <el-table-column prop="warehouseName" label="仓库" align="center" width="200" />
             <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="200" />
-            <el-table-column prop="couldSaleQuantity" label="可售件数" align="center" width="200" />
-            <el-table-column prop="couldSaleWeight" label="可售重量" align="center" width="200" />
-            <el-table-column prop="lockQuantity" label="在途件数" align="center" width="200" />
-            <el-table-column prop="lockWeight" label="在途重量" align="center" width="200" />
-            <el-table-column prop="orderQuantity" label="已下单件数" align="center" width="100" />
-            <el-table-column prop="orderWeight" label="已下单重量" align="center" width="100" />
-            <el-table-column prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
+            <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="200" />
+            <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" width="200" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="lockQuantity" label="已发货件数" align="center" width="200" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="lockWeight" label="已发货重量" align="center" width="200" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="orderQuantity" label="已下单件数" align="center" width="100" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="orderWeight" label="已下单重量" align="center" width="100" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="purchaseUnit" label="每日采购成本（单价）" align="center" width="200" />
             <!-- <el-table-column prop="receiveRegion" label="收货区域" align="center" width="200" /> -->
-            <el-table-column prop="logisticsFee" label="参考运费单价" align="center" width="200" />
-            <el-table-column prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="logisticsFee" label="参考运费单价" align="center" width="200" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="totalPrice" label="总成本" align="center" width="200" fixed="right" />
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
           <div class="text-right mt-10">
@@ -1080,6 +1080,8 @@ export default {
       listWarehouse({
         pageNum: 1,
         pageSize: 100,
+        warehouseType: 1, 
+        categoryType: 1,
         warehouseName: query
       }).then(res => {
         if (res.code === 200) {

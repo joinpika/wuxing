@@ -361,33 +361,33 @@
                 }}
               </template>
             </el-table-column>
-            <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
+             <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
             <el-table-column prop="amount" align="center" label="总价/元" width="150" />
-            <el-table-column prop="unitPriceAfter" align="center" label="库存成本单价" width="150" />
-            <el-table-column prop="unitPriceAfterAmount" align="center" label="库存成本总价" width="150">
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="unitPriceAfter" align="center" label="库存成本单价" width="150" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="unitPriceAfterAmount" align="center" label="库存成本总价" width="150">
               <template slot-scope="scope">
                 {{ getUnitPriceAfterAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" width="150" />
-            <el-table-column prop="purchaseAmount" align="center" label="采购成本总价(参考)" width="150">
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" width="150" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="purchaseAmount" align="center" label="采购成本总价(参考)" width="150">
               <template slot-scope="scope">
                 {{ getPurchaseTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="freightPrice" align="center" label="物流结算运价(参考)" width="150" />
-            <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150">
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="freightPrice" align="center" label="物流结算运价(参考)" width="150" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="logisticsTotalAmount" align="center" label="运价总金额" width="150">
               <template slot-scope="scope">
                 {{ getFreightTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150">
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150">
               <template slot-scope="scope">
                 {{ getSalesRefProfitUnit(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
+            <el-table-column v-hasPermi="['bus:BusWarehouseSnapshot:admin']" prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
             <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
             <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
             <el-table-column prop="priceGap" align="center" label="极差" />
