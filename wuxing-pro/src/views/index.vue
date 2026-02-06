@@ -21,7 +21,7 @@
                 <el-tooltip effect="dark" :content="`${item.startUserName}发起的${item.procDefName}`" placement="top">
                   <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.startUserName }}发起的{{
                     item.procDefName
-                    }}</span>
+                  }}</span>
                 </el-tooltip>
               </el-col>
               <el-col :span="15" class="text-left form-ellipsis" style="font-size: 14px;">
@@ -43,7 +43,7 @@
                   :content="`客户：${item.variables.saleOrder.customerName} 公司名称，本方公司：${item.variables.saleOrder.deptName}，销售金额：${item.variables.saleOrder.totalOrderAmount} 元，下单件数：${item.variables.saleOrder.totalOrderQuantity}件，下单重量：${item.variables.saleOrder.totalOrderWeight}`"
                   placement="top">
                   <span>
-                    客户：{{ item.variables.saleOrder.customerName }} 公司名称，本方公司：{{
+                    本方公司：{{
                       item.variables.saleOrder.deptName
                     }}，采购金额：{{ item.variables.saleOrder.totalAmount }} 元，采购件数：{{
                       item.variables.saleOrder.totalPieces
