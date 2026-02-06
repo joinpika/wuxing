@@ -611,6 +611,29 @@ export default {
               )
               return
             }
+
+            // 校验件数是否超过库存
+            const exceedQuantityRows = this.addedItems.filter(row => {
+              const quantity = Number(row.lockQuantityOn) || 0
+              const quantityAfter = Number(row.quantityAfter) || 0
+              return quantity > quantityAfter
+            })
+            if (exceedQuantityRows.length > 0) {
+              this.$modal.msgError('存在件数超过库存可用件数的明细，不允许提交')
+              return
+            }
+
+            // 校验重量是否超过库存
+            const exceedRows = this.addedItems.filter(row => {
+              const weight = Number(row.pieceWeightOn) || 0
+              const weightAfter = Number(row.weightAfter) || 0
+              // 使用 0.0001 的精度容差，避免浮点数计算误差
+              return weight > weightAfter + 0.0001
+            })
+            if (exceedRows.length > 0) {
+              this.$modal.msgError('存在重量超过库存可用重量的明细，不允许提交')
+              return
+            }
             // 构造新增/草稿 参数
             const params = this.buildOrderBase()
             console.log('新增params', params)
