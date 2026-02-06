@@ -115,15 +115,15 @@
 import { getSteelMillFinance } from '@/api/bus/steelMill.js'
 
 export default {
-  name: 'WarehousingInfo',
-  props: {
-    info: {
-      type: Object,
-      default: () => ({})
-    }
-  },
+  // props: {
+  //   info: {
+  //     type: Object,
+  //     default: () => ({})
+  //   }
+  // },
   data() {
     return {
+      info: this.$route.query.info ? JSON.parse(this.$route.query.info) : {},
       finaData: {
         accountBalance: '0.00',
         receivedInvoiceAmount: '0.00',
@@ -173,8 +173,9 @@ export default {
         }
       })
     },
-    handleClose() {
-      this.$emit('close')
+    handleClose() { 
+      this.$store.dispatch('tagsView/delView', this.$route)
+      this.$router.push({ path: '/procurement/warehousing/warehousing'})
     },
     getStockSummaries(param) {
       const { columns, data } = param

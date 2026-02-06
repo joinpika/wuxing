@@ -387,7 +387,13 @@ export default {
         ...row,
         productList: productList
       }
-      this.viewWarehousingDrawer.visible = true
+      this.$router.push({
+        path: '/procurement/warehousingInfo/index/' + row.id,
+        query: {
+          info: JSON.stringify(this.viewWarehousingDrawer.info)
+        }
+      })
+      // this.viewWarehousingDrawer.visible = true
     },
     getStockSummaries(param) {
       const { columns, data } = param
