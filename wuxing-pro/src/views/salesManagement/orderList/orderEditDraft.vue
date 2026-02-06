@@ -111,7 +111,6 @@
                 clearable
                 filterable
                 class="form-input"
-                @change="onDeliveryProvinceChange"
               >
                 <el-option v-for="item in deliveryProvinceList" :key="item" :label="item" :value="item" />
               </el-select>
@@ -249,16 +248,21 @@
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-            <el-table-column label="序号" align="center" type="index" />
-            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
+            <el-table-column label="序号" align="center" type="index" fixed/>
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" width="130px" />
+            <el-table-column prop="material" label="库存材质" align="center" width="130px" fixed/>
             <!-- 合同材质（可编辑） -->
-            <el-table-column prop="contractMaterial" label="合同材质" align="center" width="130px" />
-            <el-table-column prop="specification" label="规格" align="center" />
-            <el-table-column prop="length" label="米数" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="180" fixed>
+              <template slot-scope="scope">
+                <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable @change="handleContractMaterialChange($event, scope.row)">
+                  <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
+                </el-select>
+                <!-- <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" /> -->
+              </template>
+            </el-table-column>
+            <el-table-column prop="specification" label="规格" align="center" fixed/>
+            <el-table-column prop="length" label="米数" align="center" fixed/>
+            <el-table-column prop="warehouseName" label="仓库" align="center"  fixed/>
             <el-table-column prop="couldSaleQuantity" label="可下单件数" width="120" align="center" />
             <el-table-column prop="couldSaleWeight" label="可下单重量" width="120" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
@@ -289,7 +293,6 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <!-- 销售单价（可编辑） -->
             <el-table-column label="销售单价/元" width="120" align="center">
               <template slot-scope="scope">
@@ -307,6 +310,7 @@
                 </div>
               </template>
             </el-table-column>
+            <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
             <el-table-column prop="purchaseUnitPrice" label="库存成本单价" width="120" align="center" />
             <el-table-column prop="purchaseCostAmount" label="库存成本总价" width="120" align="center">
               <template slot-scope="scope">
@@ -363,6 +367,7 @@
             <el-table-column prop="priceGap" label="极差" align="center" />
             <el-table-column prop="salesMarkup" label="销售加价" align="center" />
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
+            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button
@@ -770,6 +775,7 @@ export default {
       // 自有库查询
       productTypeList: [],
       materialList: [],
+      contractMaterialList: [],
       guigeList: [],
       steelMillIdList: [],
       warehouseIdList: [],
@@ -900,11 +906,19 @@ export default {
     this.getSettleFullAddressList('')
     this.getDeliveryProvince('')
     this.getReceiveRegionList('')
+    this.getContractMaterialList()
   },
   mounted() {
     console.log('this.addedItems :>> ', this.addedItems)
   },
   methods: {
+    getContractMaterialList() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.contractMaterialList = res.rows
+        }
+      })
+    },
     getFlowRecordList(id) {
       console.log(id, '=====id')
       const params = { procInsId: id }
@@ -920,23 +934,13 @@ export default {
     // 获取省份
     getDeliveryProvince(keyword) {
       listReceiveRegion(keyword).then(response => {
-        this.deliveryProvinceList = response.data.map(item => {
-          return {
-            label: item,
-            value: item
-          }
-        })
+        this.deliveryProvinceList = response.data 
       })
     },
     // 获取收获区域
     getReceiveRegionList(keyword) {
       getSalesMarkupReceiveRegionList(keyword).then(response => {
-        this.receiveRegionList = response.data.map(item => {
-          return {
-            label: item,
-            value: item
-          }
-        })
+        this.receiveRegionList = response.data 
       })
     },
     // 获取结算地址
@@ -957,68 +961,34 @@ export default {
       getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
         if (res.code === 200 && res.data.length === 1) {
           this.searchForm.receiveRegion = res.data[0]
-          this.receiveRegionList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.receiveRegionList = res.data 
         } else if (res.code === 200) {
           this.searchForm.receiveRegion = ''
-          this.receiveRegionList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.receiveRegionList = res.data
         }
       })
       // 查询发货省份
       listReceiveRegion(this.searchForm.settlementRoute).then(res => {
         if (res.code === 200 && res.data.length === 1) {
           this.searchForm.deliveryProvince = res.data[0]
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.deliveryProvinceList = res.data 
         } else if (res.code === 200) {
           this.searchForm.deliveryProvince = ''
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.deliveryProvinceList = res.data 
         }
       })
     },
     // 收货区域改变时触发
     onReceiveRegionChange() {
-      console.log('this.searchForm.receiveRegion :>> ', this.searchForm.receiveRegion)
-      // 查询物流运费规则详细
-      getFullAddressList(this.searchForm.receiveRegion).then(res => {
-        if (res.code === 200 && res.data.length === 1) {
-          this.searchForm.settlementRoute = res.data[0]
-          this.settleFullAddressList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        } else if (res.code === 200) {
-          this.searchForm.settlementRoute = ''
-          this.settleFullAddressList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
-        }
-      })
+      console.log('this.searchForm.receiveRegion :>> ', this.searchForm.receiveRegion) 
       // 查询发货省份
       listReceiveRegion(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {
           this.searchForm.deliveryProvince = res.data[0]
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.deliveryProvinceList = res.data 
         } else if (res.code === 200) {
           this.searchForm.deliveryProvince = ''
-          this.deliveryProvinceList = res.data.map(item => ({
-            label: item,
-            value: item
-          }))
+          this.deliveryProvinceList = res.data 
         }
       })
     },
@@ -1051,7 +1021,29 @@ export default {
         this.loadingProduct = false
       })
     },
-
+    // 合同材质变化
+    handleContractMaterialChange(val, row) {
+      if (!val) return
+      const params = {
+        'customerId': this.searchForm.customerId, // 客户id
+        'material': val, // 材质
+        'specification': row.specification, // 规格
+        'receiveRegion': this.searchForm.receiveRegion, // 收货区域
+        'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
+        'steelMillId': row.steelMillId, // 钢厂id
+        'warehouseId': row.warehouseId, // 仓库id
+        'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
+      }
+      this.getProductSales(params).then(res => {
+        if (res) {
+          console.log('res :>>11 ')
+          // 排除 采购成本单价
+          delete res.purchaseCostPrice
+          Object.assign(row, res)
+          this.applySaleRulesToItems()
+        } 
+      }) 
+    },
     handleVarietyList(value) {
       this.searchFormData.material = '' // 清空旧值
       this.materialList = [] // 清空旧列表
@@ -1236,7 +1228,7 @@ export default {
           // weightAfter: item.availableWeight,
           lockQuantityOn: item.quantity, // 件数
           pieceWeightOn: item.weight, // 重量
-          totalPrice: item.salesReferencePrice,
+          totalPrice: item.totalPrice,
           totalPriceChange: item.salesUnitPrice,
           purchaseCostAmount: item.purchaseAmount,
           deptName: item.warehouseDeptName,
