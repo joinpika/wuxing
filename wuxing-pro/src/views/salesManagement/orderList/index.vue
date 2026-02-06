@@ -1379,7 +1379,7 @@ export default {
     // 结算跳转
     settleGo(row) {
       this.$router.push({
-        path: '/salesOthers/accountInfo',
+        path: '/salesOthers/accountInfo/index/' + row.id,
         query: {
           type: 'add',
           id: row.id
