@@ -1,6 +1,6 @@
 <template>
     <div class="apply-info">
-        当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }} 
+        当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }}
         {{ flowRecordList[0].candidateIds }} -- {{ userId }}
         <!-- 第一部分：详情信息 -->
         <div class="detail-section">
@@ -36,8 +36,8 @@
                         icon="el-icon-download">导出</el-button>
                 </div>
             </div>
-            <el-table ref="pendingTable" :data="detailData.items" border show-summary :summary-method="getStockSummaries"
-                style="width: 100%; margin-top: 15px">
+            <el-table ref="pendingTable" :data="detailData.items" border show-summary
+                :summary-method="getStockSummaries" style="width: 100%; margin-top: 15px">
                 <el-table-column type="index" label="序号" width="60" align="center" />
                 <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
                 <el-table-column prop="material" label="材质" align="center" />
@@ -55,7 +55,7 @@
                 <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
                     @click="onReview('reject')">拒绝</el-button>
             </div>
-            <el-button v-if="rowData.auditStatus === 1" @click="cancelEdit">返回</el-button>
+            <!-- <el-button v-if="rowData.auditStatus === 1" @click="cancelEdit">返回</el-button> -->
         </div>
     </div>
 </template>
@@ -197,7 +197,8 @@ export default {
                 .then(res => {
                     if (res.code === 200) {
                         this.$message.success('审批通过!')
-                        this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+                        this.$store.dispatch('tagsView/delView', this.$route)
+                        this.$router.push({ path: '/procurement/procurement/apply', query: { refresh: '1' } })
                     } else {
                         this.$message.error(res.msg || '审批操作失败')
                     }
@@ -212,7 +213,8 @@ export default {
                 .then(res => {
                     if (res.code === 200) {
                         this.$message.success('审批驳回!')
-                        this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+                        this.$store.dispatch('tagsView/delView', this.$route)
+                        this.$router.push({ path: '/procurement/procurement/apply', query: { refresh: '1' } })
                     } else {
                         this.$message.error(res.msg || '驳回操作失败')
                     }
