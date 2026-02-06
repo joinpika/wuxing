@@ -4,7 +4,7 @@
       <!-- 待办/消息提醒 -->
       <div class="dashboard-card">
         <div class="dashboard-card-header">
-          <span>待办信息</span>
+          <span style="margin-left: 20px;">待办信息</span>
           <el-badge :value="totalPage" class="badge" type="danger" />
           <span class="dashboard-card-more" @click="handleMore('todo')">更多</span>
         </div>
@@ -18,13 +18,13 @@
           <div v-for="(item, idx) in todoList" :key="idx" class="dashboard-card-item" @click="handleClick(item)">
             <el-row>
               <el-col :span="5" class="text-left form-ellipsis">
-                <el-tooltip effect="dark" :content="`${item.taskName}发起的${item.procDefName}`" placement="top">
-                  <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.taskName }}发起的{{
+                <el-tooltip effect="dark" :content="`${item.startUserName}发起的${item.procDefName}`" placement="top">
+                  <span class="dashboard-link pointer" style="color:#3E80F5">{{ item.startUserName }}发起的{{
                     item.procDefName
                     }}</span>
                 </el-tooltip>
               </el-col>
-              <el-col :span="15" class="text-left form-ellipsis" style="font-size: 15px;">
+              <el-col :span="15" class="text-left form-ellipsis" style="font-size: 14px;">
                 <!-- order--销售下单    ||  salesReturn--销售退货  客户 -->
                 <!-- || item.variables.processType === 'salesReturn' -->
                 <el-tooltip v-if="item.variables.processType === 'order'" effect="dark"
@@ -233,6 +233,9 @@ export default {
     },
     handleMore(type) {
       // 跳转更多
+      this.$router.push({
+        path: '/task/todo'
+      })
     }
   }
 }
@@ -292,7 +295,7 @@ export default {
         font-weight: 500;
 
         .badge {
-          margin-left: 6px;
+          margin: -14px 0 0 -7px;
         }
 
         .dashboard-card-more {
@@ -315,7 +318,7 @@ export default {
           // display: flex;
           align-items: center;
           // justify-content: space-between;
-          padding: 6px 0 12px 0;
+          padding: 7px 0;
           border-bottom: 1px solid #DCDCDC;
 
           &:last-child {
@@ -334,7 +337,7 @@ export default {
 
           .dashboard-card-date {
             color: #999;
-            font-size: 12px;
+            font-size: 14px;
             margin-left: 16px;
             white-space: nowrap;
           }
