@@ -131,6 +131,11 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="单号：">
+              <el-input v-model="searchForm.orderNum" placeholder="请输入" class="form-input" />
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
@@ -1729,6 +1734,7 @@ export default {
           customerId: this.searchForm.customerId, // 客户ID
           orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
           orderDate: this.searchForm.invoiceDate, // 开单日期
+          orderNum: this.searchForm.orderNum || null, // 单号（可选）
           deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
           receiveRegion: this.searchForm.receiveRegion, // 收货区域
           freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
