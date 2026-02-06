@@ -1404,7 +1404,7 @@ export default {
     calcWeight(row) {
       const qty = Number(row.lockQuantityOn) || 0
       const unit = Number(row.pieceWeight) || 0
-      row.pieceWeightOn = (qty * unit).toFixed(2) // 保留 2 位小数
+      row.pieceWeightOn = (qty * unit).toFixed(3) // 保留 3 位小数
     },
     // 聚焦时清掉 0
     clearZero(row, key) {
