@@ -193,7 +193,6 @@
 </template>
 
 <script>
-import AddWarehousing from './addWarehousing.vue'
 import WarehousingInfo from './warehousingInfo.vue'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
@@ -202,7 +201,6 @@ import { listInboundList, listMainInboundList } from '@/api/bus/warehouseTransac
 export default {
   name: 'ProcurementWarehousing',
   components: {
-    AddWarehousing,
     WarehousingInfo
   },
   data() {
@@ -270,6 +268,13 @@ export default {
   },
 
   created() {
+    if (this.$route.query.refresh === '1') {
+      this.getList() // 重新拉接口
+      this.$router.replace({
+        // 清掉标记，防止后退再刷新
+        query: { ...this.$route.query, refresh: undefined }
+      })
+    }
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()
@@ -365,9 +370,8 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      // this.addWarehousingDrawer.visible = true
       this.$router.push({
-        path: '/procurement/addWarehousing'
+        path: '/procurement/addWarehousing/index/' + this.randomCount
       })
     },
     // 查询采购入库详情

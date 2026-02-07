@@ -81,12 +81,12 @@
               {{ scope.row.purchaseTotalAmount ? Number(scope.row.purchaseTotalAmount).toFixed(2) : '0.00' }}
             </template>
           </el-table-column>
-          <el-table-column
+          <!-- <el-table-column
             prop="purchaseCostUnitPriceBasic"
             label="采购成本单价"
             align="center"
             width="120"
-          />
+          /> -->
           <!-- 钢厂下拉 - 根据产品ID动态加载 -->
           <el-table-column
             prop="steelMillIdOut"
@@ -618,8 +618,8 @@ export default {
       /* ===== 采购价必须 > 0 ===== */
       for (const table of this.completedList) {
         for (const row of table.items) {
-          if (Number(row.purchaseCostUnitPrice) <= 0) {
-            this.$message.error('存在采购价≤0 的明细，请检查后再提交！')
+          if (Number(row.purchaseCostUnitPrice) < 0) {
+            this.$message.error('存在采购价<0 的明细，请检查后再提交！')
             return
           }
         }

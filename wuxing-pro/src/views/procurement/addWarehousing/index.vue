@@ -243,7 +243,6 @@
               @focus="clearZero(scope.row, 'totalAmount')"
               @blur="fillZero(scope.row, 'totalAmount')"
             />
-            <!-- <el-input v-model="scope.row.totalAmount" size="small" /> -->
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right" min-width="110">
@@ -257,13 +256,6 @@
           </template>
         </el-table-column>
       </el-table>
-
-      <!-- 合计信息 -->
-      <!-- <div style="margin-top: 15px; text-align: right">
-        <span style="margin-right: 20px">总件数：{{ totalPieces }}</span>
-        <span style="margin-right: 20px">总重量：{{ totalWeight.toFixed(2) }} 吨</span>
-        <span>总金额：{{ totalAmount.toFixed(2) }} 元</span>
-      </div> -->
     </el-card>
 
     <!-- 操作按钮 -->
@@ -1212,8 +1204,7 @@ export default {
             row => (
               Number(row.warehousingPieces) <= 0 ||
               Number(row.warehousingWeight) <= 0 ||
-              Number(row.unitPrice) <= 0 ||
-              Number(row.totalAmount) <= 0
+              Number(row.unitPrice) <= 0 
             )
           )
           if (errRows.length) {
@@ -1264,7 +1255,7 @@ export default {
                   this.$store.dispatch('tagsView/delView', this.$route)
                   this.$router.push({
                     path: '/procurement/warehousing/warehousing',
-                    query: { needRefresh: '1' }
+                    query: { refresh: '1' }
                   })
                 }
               }).catch((error) => {
