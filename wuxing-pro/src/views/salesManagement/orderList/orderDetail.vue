@@ -98,9 +98,9 @@
         :label-style="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }"
       >
         <el-descriptions-item label="区域信息">
-          运费结算路线：{{ detailData.freightSettlementRoute || '--' }}，
-          收货区域：{{ detailData.receiveRegion || '--' }}，
-          发货省份：{{ detailData.deliveryProvince || '--' }}
+          <!-- 运费结算路线：{{ detailData.freightSettlementRoute || '--' }}， -->
+          收货区域：{{ detailData.receiveRegion || '--' }}
+          <!-- 发货省份：{{ detailData.deliveryProvince || '--' }} -->
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
           {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}
@@ -342,13 +342,13 @@
             <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" fixed />
             <el-table-column prop="quantity" align="center" label="件数" />
             <el-table-column prop="weight" align="center" label="重量" />
-            <el-table-column prop="excessWeight" align="center" label="超量重量">
+            <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" width="150" />
+            <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" width="150" />
+             <el-table-column prop="excessWeight" align="center" label="超量重量">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessWeight }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" width="150" />
-            <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" width="150" />
             <el-table-column prop="settledWeight" align="center" label="结算总重量" width="150" />
             <el-table-column prop="settledAmount" align="center" label="结算总金额" width="150" />
             <el-table-column prop="invoicedWeight" align="center" label="已开票重量" width="150" />

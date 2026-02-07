@@ -90,12 +90,12 @@
       <el-descriptions border :column="2" :content-style="{ 'width': '35%' }"
         :label-style="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }">
         <el-descriptions-item label="区域信息">
-          运费结算路线：{{ detailData.freightSettlementRoute || '--' }}，
-          收货区域：{{ detailData.receiveRegion || '--' }}，
-          发货省份：{{ detailData.deliveryProvince || '--' }}
+          <!-- 运费结算路线：{{ detailData.freightSettlementRoute || '--' }}， -->
+          收货区域：{{ detailData.receiveRegion || '--' }}
+          <!-- 发货省份：{{ detailData.deliveryProvince || '--' }} -->
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
-          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}，
+          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }} 
           合同编号：{{ detailData.contractNo || '--' }}
         </el-descriptions-item>
 

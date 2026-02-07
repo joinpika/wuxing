@@ -1,40 +1,43 @@
 <template>
   <div class="container">
     <!-- 搜索框 -->
-      <div class="form-head mb-10">
-        <el-form ref="queryForm" :rules="rules" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
-          <el-form-item label="调拨类型：">
-            <el-radio-group v-model="queryParams.transferType">
-              <el-radio :label="1">公司调拨</el-radio>
-              <el-radio :label="2">内部调拨</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="调出公司：" prop="outDeptid" v-if="queryParams.transferType === 1">
-            <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable @change="handleOutDeptChange">
-              <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="调入公司：" prop="inDeptid" v-if="queryParams.transferType === 1">
-            <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" filterable clearable>
-              <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
-            </el-select>
-          </el-form-item>
+    <div class="form-head mb-10">
+      <el-form ref="queryForm" :rules="rules" :inline="true" :model="queryParams" size="small"
+        :label-width="labelWidth">
+        <el-form-item label="调拨类型：">
+          <el-radio-group v-model="queryParams.transferType">
+            <el-radio :label="1">公司调拨</el-radio>
+            <el-radio :label="2">内部调拨</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="调出公司：" prop="outDeptid" v-if="queryParams.transferType === 1">
+          <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable
+            @change="handleOutDeptChange">
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="调入公司：" prop="inDeptid" v-if="queryParams.transferType === 1">
+          <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
+          </el-select>
+        </el-form-item>
         <!-- <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item> -->
-        </el-form>
+      </el-form>
 
       <div class="form-head mb-10">
         <el-tabs v-model="activeName">
           <el-tab-pane label="调拨明细" name="first">
-            <el-table :data="addedItems" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getOwnSummaries">
+            <el-table :data="addedItems" style="width: 100%" show-summary
+              :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getOwnSummaries">
               <el-table-column label="序号" align="center" type="index" />
               <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
               <el-table-column prop="material" label="库存材质" align="center" width="130px" />
               <el-table-column prop="specification" label="规格" align="center" />
               <el-table-column prop="length" label="米数" align="center" />
-              <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true"/>
+              <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" />
               <el-table-column prop="warehouseName" label="调出仓库" align="center" />
               <el-table-column prop="quantityAfter" label="库存可用件数" width="120" align="center" />
               <el-table-column prop="weightAfter" label="库存可用重量" width="120" align="center" />
@@ -44,47 +47,33 @@
               <!-- 件数（可编辑） -->
               <el-table-column prop="lockQuantityOn" label="件数" align="center" width="130px">
                 <template slot-scope="scope">
-                  <el-input
-                    v-model.number="scope.row.lockQuantityOn"
-                    type="number"
-                    :min="0"
-                    :precision="0"
-                    controls-position="right"
-                    size="small"
-                    placeholder="请输入件数"
-                    @focus="clearZero(scope.row, 'lockQuantityOn')"
-                    @blur="handleBlur(scope.row)"
-                    @input="limitDecimalPrecision(scope.row, 'lockQuantityOn', 0); calcWeight(scope.row)"
-                  />
+                  <el-input v-model.number="scope.row.lockQuantityOn" type="number" :min="0" :precision="0"
+                    controls-position="right" size="small" placeholder="请输入件数"
+                    @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="handleBlur(scope.row)"
+                    @input="limitDecimalPrecision(scope.row, 'lockQuantityOn', 0); calcWeight(scope.row)" />
                 </template>
               </el-table-column>
               <!-- 重量（可编辑） -->
               <el-table-column prop="pieceWeightOn" label="重量" align="center" width="130">
                 <template slot-scope="scope">
-                  <el-input
-                    v-model.number="scope.row.pieceWeightOn"
-                    type="number"
-                    :min="0"
-                    :precision="0"
-                    controls-position="right"
-                    size="small"
-                    placeholder="请输入重量"
-                    @focus="clearZero(scope.row, 'pieceWeightOn')"
-                    @blur="fillZero(scope.row, 'pieceWeightOn')"
-                    @input="limitDecimalPrecision(scope.row, 'pieceWeightOn', 3); validateDirectWeightInput(scope.row)"
-                  />
+                  <el-input v-model.number="scope.row.pieceWeightOn" type="number" :min="0" :precision="0"
+                    controls-position="right" size="small" placeholder="请输入重量"
+                    @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')"
+                    @input="limitDecimalPrecision(scope.row, 'pieceWeightOn', 3); validateDirectWeightInput(scope.row)" />
                 </template>
               </el-table-column>
               <el-table-column prop="warehouseNameOn" label="调入仓库" width="150" align="center">
                 <template slot-scope="scope">
                   <el-select v-model="scope.row.warehouseNameOn" placeholder="请选择仓库" size="small" filterable clearable>
-                    <el-option v-for="item in warehouseIdList2" :key="item.value" :label="item.label" :value="item.value" />
+                    <el-option v-for="item in warehouseIdList2" :key="item.value" :label="item.label"
+                      :value="item.value" />
                   </el-select>
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="150" fixed="right" align="center">
                 <template slot-scope="scope">
-                  <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
+                  <el-button size="small" type="text" style="color: #f56c6c;"
+                    @click="handleDelete(scope.row)">删除</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -101,91 +90,30 @@
               </el-col>
               <el-col :span="21">
                 <el-form :inline="true" :model="searchFormData" label-width="60px">
-                  <!-- <el-form-item label="品种：">
-                  <el-select
-                    v-model="searchFormData.productType"
-                    placeholder="请输入查询"
-                    class="form-input"
-                    clearable
-                    filterable
-                    :remote="true"
-                    :remote-method="remoteMethod1"
-                    :loading="loadingProduct"
-                    @change="handleVarietyList"
-                  >
-                    <el-option
-                      v-for="(item, index) in productTypeList"
-                      :key="index"
-                      :label="item.label"
-                      :value="item.value"
-                    />
-                  </el-select>
-                </el-form-item> -->
                   <el-form-item label="材质：">
-                    <el-select
-                      v-model="searchFormData.material"
-                      placeholder="请输入查询"
-                      class="form-input"
-                      clearable
-                      filterable
-                      :remote="true"
-                      :remote-method="remoteMethod2"
-                      :loading="loadingMaterial"
-                      @change="handleMaterialChange"
-                    >
+                    <el-select v-model="searchFormData.material" placeholder="请输入查询" class="form-input" clearable
+                      filterable @change="handleMaterialChange">
                       <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
                     </el-select>
                   </el-form-item>
                   <el-form-item label="规格：">
-                    <el-select
-                      v-model="searchFormData.specification"
-                      placeholder="请输入查询"
-                      class="form-input"
-                      clearable
-                      filterable
-                      :remote="true"
-                      :remote-method="remoteMethod3"
-                      :loading="loadingSpecification"
-                    >
+                    <el-select v-model="searchFormData.specification" placeholder="请输入查询" class="form-input" clearable
+                      filterable :remote="true" :remote-method="remoteMethod3" :loading="loadingSpecification">
                       <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                     </el-select>
                   </el-form-item>
                   <el-form-item label="钢厂：">
-                    <el-select
-                      v-model="searchFormData.steelMillId"
-                      placeholder="请输入查询"
-                      class="form-input"
-                      clearable
-                      filterable
-                      :remote="true"
-                      :remote-method="remoteMethod4"
-                      :loading="loadingSteelMillId"
-                    >
-                      <el-option
-                        v-for="(item, index) in steelMillIdList"
-                        :key="index"
-                        :label="item.label"
-                        :value="item.value"
-                      />
+                    <el-select v-model="searchFormData.steelMillId" placeholder="请输入查询" class="form-input" clearable
+                      filterable :remote="true" :remote-method="remoteMethod4" :loading="loadingSteelMillId">
+                      <el-option v-for="(item, index) in steelMillIdList" :key="index" :label="item.label"
+                        :value="item.value" />
                     </el-select>
                   </el-form-item>
                   <el-form-item label="仓库：">
-                    <el-select
-                      v-model="searchFormData.warehouseId"
-                      placeholder="请输入查询"
-                      class="form-input"
-                      clearable
-                      filterable
-                      :remote="true"
-                      :remote-method="remoteMethod5"
-                      :loading="loadingWarehouseId"
-                    >
-                      <el-option
-                        v-for="(item, index) in warehouseIdList"
-                        :key="index"
-                        :label="item.label"
-                        :value="item.value"
-                      />
+                    <el-select v-model="searchFormData.warehouseId" placeholder="请输入查询" class="form-input" clearable
+                      filterable :remote="true" :remote-method="remoteMethod5" :loading="loadingWarehouseId">
+                      <el-option v-for="(item, index) in warehouseIdList" :key="index" :label="item.label"
+                        :value="item.value" />
                     </el-select>
                   </el-form-item>
                   <el-form-item label=" ">
@@ -196,21 +124,16 @@
               </el-col>
             </el-row>
             <!-- 目标表格001 -->
-            <el-table
-              ref="ownTable"
-              :data="ownInventory"
-              style="width: 100%"
-              class="mt-10"
-              :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-              @selection-change="handleOwnedSelectionChange"
-            >
+            <el-table ref="ownTable" :data="ownInventory" style="width: 100%" class="mt-10"
+              :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleOwnedSelectionChange">
               <el-table-column type="selection" align="center" width="50" />
               <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true" align="center" />
               <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-              <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true"/>
-              <el-table-column prop="specification" label="规格" align="center" width="70"/>
-              <el-table-column prop="length" label="米数" align="center" width="70"/>
-              <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
+              <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" />
+              <el-table-column prop="specification" label="规格" align="center" width="70" />
+              <el-table-column prop="length" label="米数" align="center" width="70" />
+              <el-table-column prop="steelMillName" label="钢厂" align="center" width="120"
+                :show-overflow-tooltip="true" />
               <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" />
               <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="110" />
               <el-table-column prop="quantityAfter" label="可用件数" align="center" />
@@ -220,14 +143,9 @@
               <el-table-column prop="purchaseUnit" label="库存成本" align="center" width="110" fixed="right" />
             </el-table>
             <div class="text-right mt-10">
-              <el-pagination
-                layout="total, sizes, prev, pager, next, jumper"
-                :total="total"
-                :page-size.sync="searchFormData.pageSize"
-                :current-page.sync="searchFormData.pageNum"
-                @size-change="handleSizeChangeOwn"
-                @current-change="handleCurrentChangeOwn"
-              />
+              <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
+                :page-size.sync="searchFormData.pageSize" :current-page.sync="searchFormData.pageNum"
+                @size-change="handleSizeChangeOwn" @current-change="handleCurrentChangeOwn" />
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -296,19 +214,10 @@
     </el-dialog>
 
     <!-- 查看明细抽屉 -->
-    <el-drawer
-      title="库存调拨详情"
-      :visible.sync="drawerVisible"
-      direction="rtl"
-      size="90%"
-      :before-close="handleDrawerClose"
-    >
-      <check
-        :detail-data="currentDetail"
-        @close="drawerVisible = false"
-        @aggree="handleDetailAgree"
-        @reject="handleDetailReject"
-      />
+    <el-drawer title="库存调拨详情" :visible.sync="drawerVisible" direction="rtl" size="90%"
+      :before-close="handleDrawerClose">
+      <check :detail-data="currentDetail" @close="drawerVisible = false" @aggree="handleDetailAgree"
+        @reject="handleDetailReject" />
     </el-drawer>
   </div>
 </template>
@@ -446,6 +355,8 @@ export default {
     this.getWarehouse()
     this.getSerialNo()
     this.getGoods()
+
+    this.getMaterList()
   },
   mounted() {
 
@@ -602,7 +513,7 @@ export default {
             const errRows = this.addedItems.filter(
               row => (
                 Number(row.lockQuantityOn) <= 0 ||
-            Number(row.pieceWeightOn) <= 0
+                Number(row.pieceWeightOn) <= 0
               )
             )
             if (errRows.length) {
@@ -757,7 +668,6 @@ export default {
         warehouseId: '' // 仓库（对应模板 warehouseId）
       }
       this.productTypeList = []
-      this.materialList = []
       this.guigeList = []
       this.steelMillIdList = []
       this.warehouseIdList = []
@@ -817,26 +727,23 @@ export default {
         this.loadingProduct = false
       })
     },
-
-    handleVarietyList(value) {
-      this.searchFormData.material = '' // 清空旧值
-      this.materialList = [] // 清空旧列表
-      this.searchFormData.specification = ''
-      this.guigeList = []
-      if (!value) return
-      // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
-      this.remoteMethod2('') // 空关键字，拉全量
+    // 自有库存-材质
+    getMaterList() {
+      listProductMaterList({
+        pageNum: 1,
+        pageSize: 10000,
+      }).then((res)=>{
+        if (res.code === 200) {
+          this.materialList = res.rows
+        } else {
+          this.materialList = []
+        }
+      })
     },
     // 获取材质全部数据
     remoteMethod2(query) {
       // 如果查询条件为空，清空选项
       const { productType } = this.searchFormData
-      // 没选品种直接拒绝
-      // if (!productType) {
-      //   this.$message.warning('请先选择品种')
-      //   this.materialList = []
-      //   return
-      // }
       // 设置加载状态
       this.loadingMaterial = true
       // 调用项目库接口查询数据
@@ -1168,10 +1075,11 @@ export default {
 }
 </script>
 <style scoped>
-  .container {
+.container {
   padding: 10px 15px;
   background-color: #F3F3F3;
 }
+
 .form-head {
   border-radius: 10px;
   background-color: #fff;
