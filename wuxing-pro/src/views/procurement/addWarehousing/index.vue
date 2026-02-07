@@ -81,6 +81,19 @@
         <el-button type="primary" size="small" @click="addProductItem">
           <i class="el-icon-plus" /> 新增产品
         </el-button>
+        <el-button type="info" size="small" icon="el-icon-download" @click="handleDownloadTemplate" style="margin-left: 10px;">
+          下载导入模板
+        </el-button>
+        <el-upload
+          action="#"
+          :http-request="uploadImport"
+          :show-file-list="false"
+          accept=".xlsx, .xls"
+          style="display: inline-block; margin-left: 10px;"
+        >
+          <el-button type="warning" size="small" icon="el-icon-upload2" :loading="importLoading">导入</el-button>
+        </el-upload>
+        
       </div>
 
       <!-- 123 -->
@@ -263,6 +276,32 @@
       <el-button type="primary" @click="submitForm">提交</el-button>
       <el-button @click="cancel">取消</el-button>
     </div>
+    <el-dialog title="导入结果" :visible.sync="importResultVisible" width="50%" append-to-body>
+      <div v-if="errorData.length > 0">
+        <p>导入完成，存在 {{ errorData.length }} 条失败记录。</p>
+        <div style="margin-bottom: 10px;">
+          <download-excel
+            :data="errorData"
+            :fields="errorExcelFields"
+            name="采购入库导入失败记录.xlsx"
+          >
+            <el-button type="danger" size="small" icon="el-icon-download">下载失败记录</el-button>
+          </download-excel>
+        </div>
+        <el-table :data="errorData" border height="300px" style="width: 100%">
+          <el-table-column prop="material" label="材质" />
+          <el-table-column prop="specification" label="规格" />
+          <el-table-column prop="meterLength" label="米数" />
+          <el-table-column prop="errorMsg" label="错误信息" show-overflow-tooltip />
+        </el-table>
+      </div>
+      <div v-else>
+        <p>导入成功！</p>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="importResultVisible = false">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -277,11 +316,15 @@ import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listDeptByIds } from '@/api/system/dept.js'
+import { importTemplate, importData } from '@/api/system/inbound.js'
+import { saveAs } from 'file-saver'
+import JsonExcel from 'vue-json-excel'
 
 export default {
   name: 'AddWarehousing',
   components: {
-    SingleUpload
+    SingleUpload,
+    'download-excel': JsonExcel
   },
   // props: {
   //   // 接收父组件传递的本方公司选项
@@ -297,6 +340,20 @@ export default {
   // },
   data() {
     return {
+      // 导入相关
+      importLoading: false,
+      importResultVisible: false,
+      errorData: [],
+      errorExcelFields: {
+        '材质': 'material',
+        '规格': 'specification',
+        '米数': 'meterLength',
+        '仓库': 'warehouse',
+        '钢厂仓库': 'steelMillWarehouseName',
+        '入库件数': 'warehousingPieces',
+        '入库单价': 'unitPrice',
+        '错误信息': 'errorMsg'
+      },
       materialOptions: [],
       contractOptions: [],
       curMaterialMap: {},
@@ -1283,6 +1340,50 @@ export default {
       }).catch(() => {
         // 用户取消了操作
         console.log('用户取消了离开操作')
+      })
+    },
+    // 下载导入模板
+    handleDownloadTemplate() {
+      importTemplate().then(res => {
+        const blob = new Blob([res])
+        saveAs(blob, '采购入库导入模板.xlsx')
+      })
+    },
+    // 导入数据
+    uploadImport(param) {
+      if (!this.form.supplierName) {
+        this.$message.warning('请先选择供应商')
+        return
+      }
+      const formData = new FormData()
+      formData.append('file', param.file)
+      this.importLoading = true
+      importData(this.form.supplierName, formData).then(res => {
+        if (res.code === 200) {
+          const successList = res.data.success || []
+          const errorList = res.data.error || []
+          
+          if (successList.length > 0) {
+            // 根据实际返回结构，可能需要字段映射，这里假设后端返回字段与前端一致
+            this.productList = [...this.productList, ...successList]
+            this.$message.success(`成功导入 ${successList.length} 条数据`)
+          }
+          
+          if (errorList.length > 0) {
+            this.errorData = errorList
+            this.importResultVisible = true
+            this.$message.warning(`导入完成，有 ${errorList.length} 条数据失败，请下载失败记录`)
+          } else if (successList.length === 0 && errorList.length === 0) {
+            this.$message.warning('导入文件无数据')
+          }
+        } else {
+          this.$message.error(res.msg || '导入失败')
+        }
+      }).catch(err => {
+        console.error(err)
+        this.$message.error('导入出错')
+      }).finally(() => {
+        this.importLoading = false
       })
     },
     // 处理合同选择变化
