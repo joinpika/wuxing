@@ -25,12 +25,11 @@
           <!-- <span v-else-if="info.isFrameworkContract === 0 && info.contractUrl">{{ info.contractUrl || "-" }}</span> -->
           <template v-if="info.isFrameworkContract === 1 && info.contractId">
             <a
-              :href="encodeURI(info.contractTemplate.filePath)"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="javascript:void(0)"
+              @click="handlePreview(info.contractTemplate.filePath)"
               style="color: #409EFF; text-decoration: underline;"
             >
-              {{ info.contractTemplate.templateName || "-" }}
+              {{ info.contractTemplate.contractName || "-" }}
             </a>
           </template>
 
@@ -113,6 +112,8 @@
 
 <script>
 import { getSteelMillFinance } from '@/api/bus/steelMill.js'
+import { getBusPurchaseContract } from '@/api/bus/busPurchaseContract.js'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
   // props: {
@@ -163,8 +164,33 @@ export default {
   created() {
     console.log('this.info :>> ', this.info)
     this.getSupplierFinance(this.info.supplierId)
+    // 如果是框架合同，获取合同文件
+    if (this.info.isFrameworkContract === 1 && this.info.contractId) {
+      this.getFrameworkContractFile()
+    }
   },
   methods: {
+    // 获取框架合同文件
+    getFrameworkContractFile() {
+      getBusPurchaseContract(this.info.contractId).then(res => {
+        if (res.code === 200) {
+          if (!this.info.contractTemplate) {
+            this.$set(this.info, 'contractTemplate', {})
+          }
+          // 取返回值的fileName 赋值给info.contractTemplate.filePath
+          this.$set(this.info.contractTemplate, 'filePath', res.data.fileName)
+          this.info.contractTemplate.contractName = res.data.contractName
+        }
+      })
+    },
+    // 预览文件
+    handlePreview(url) {
+      if (!url) {
+        this.$message.warning('文件路径不存在')
+        return
+      }
+      previewFileWithKKFileView(url)
+    },
     // 查询供应商财务信息
     getSupplierFinance(id) {
       getSteelMillFinance(id).then(res => {

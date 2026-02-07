@@ -41,6 +41,15 @@
             />
           </el-select>
         </el-form-item>
+         <el-form-item label="合同名称：">
+          <el-input
+            v-model="searchForm.contractName"
+            placeholder="请输入合同名称"
+            clearable
+            class="form-input"
+            @keyup.enter.native="getList"
+          />
+        </el-form-item>
         <el-form-item label="创建时间:">
           <el-date-picker
             v-model="dateRange"
@@ -76,10 +85,11 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%;" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="productData" style="width: 100%;"  :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column prop="contractNo" label="合同编号" align="center" min-width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="supplierName" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
+         <el-table-column prop="contractName" label="合同名称" align="center" min-width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
             {{ scope.row.frameContract === 1 ? '是' : '否' }}
@@ -148,7 +158,12 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="供应商名称：" prop="supplierId">
+            <el-form-item label="合同名称" prop="contractName">
+               <el-input v-model="formData.contractName" placeholder="请输入合同名称" class="form-input" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="供应商：" prop="supplierId">
               <el-select
                 v-model="formData.supplierId"
                 filterable
@@ -160,14 +175,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="是否框架合同：" prop="frameContract">
-              <el-radio-group v-model="formData.frameContract" class="form-input" @keyup.enter.native="submitForm">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
+          
         </el-row>
         <el-row>
           <el-col :span="12">
@@ -194,6 +202,14 @@
           </el-col>
         </el-row>
         <el-row>
+           <el-col :span="12">
+            <el-form-item label="是否框架合同：" prop="frameContract">
+              <el-radio-group v-model="formData.frameContract" class="form-input" @keyup.enter.native="submitForm">
+                <el-radio :label="1">是</el-radio>
+                <el-radio :label="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="合同附件：" prop="fileName">
               <single-upload v-model="formData.fileName" />
@@ -209,8 +225,8 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="handleClose">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+         <el-button @click="handleClose">取消</el-button>
+        <el-button type="primary" :loading="loading" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
 
@@ -310,6 +326,7 @@ export default {
       deptOptions: [],
       labelWidth: '120px',
       searchForm: {
+        contractName: '',
         deptId: '',
         steelMillId: '', // 钢厂
         pageSize: 100,
@@ -320,6 +337,7 @@ export default {
       // 钢厂
       steelMillOptions: [],
       dialogVisible: false,
+      loading: false,
       dialogTitle: '新增产品',
       formData: {
         contractNo: '',
@@ -334,6 +352,9 @@ export default {
       formRules: {
         contractNo: [
           { required: true, message: '请输入合同编号', trigger: 'blur' }
+        ],
+        contractName: [
+          { required: true, message: '请输入合同名称', trigger: 'blur' }
         ],
         deptId: [
           { required: true, message: '请选择本方公司', trigger: 'change' }
@@ -448,6 +469,7 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
+        contractName: '',
         deptId: '',
         steelMillId: '', // 钢厂
         pageSize: 100,
@@ -622,25 +644,31 @@ export default {
           ...this.formData
         }
         if (valid) {
+          this.loading = true
           if (this.currentProduct) {
             params.id = this.currentProduct.id
             // 编辑模式
             updateBusPurchaseContract(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('编辑成功')
+                this.dialogVisible = false
                 this.getList()
               }
+            }).finally(() => {
+              this.loading = false
             })
           } else {
             // 新增模式
             addBusPurchaseContract(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('新增成功')
+                this.dialogVisible = false
                 this.getList()
               }
+            }).finally(() => {
+              this.loading = false
             })
           }
-          this.dialogVisible = false
         } else {
           console.log('表单验证失败')
           return false

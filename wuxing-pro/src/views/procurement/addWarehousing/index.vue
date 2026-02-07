@@ -53,14 +53,14 @@
             </el-form-item>
           </el-col>
           <el-col v-if="form.relatedContract === 'yes'" :span="8">
-            <el-form-item label="请选择合同" prop="contractId">
+            <el-form-item label="请选择合同" prop="contractId" :required="form.relatedContract === 'yes'">
               <el-select v-model="form.contractId" placeholder="请选择合同" style="width: 100%">
                 <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="合同附件" prop="fileContract">
+            <el-form-item label="合同附件" prop="fileContract" :required="form.relatedContract === 'no'">
               <single-upload v-model="form.fileContract" @success="onUploadSuccess" />
             </el-form-item>
           </el-col>
@@ -330,23 +330,7 @@ export default {
         remark: ''
       },
       // 表单验证规则
-      rules: {
-        warehousingNo: [
-          { required: true, message: '请输入采购入库编号', trigger: 'blur' }
-        ],
-        deptId: [
-          { required: true, message: '请选择本方公司', trigger: 'change' }
-        ],
-        supplierName: [
-          { required: true, message: '请选择供应商名称', trigger: 'change' }
-        ],
-        contractId: [
-          { required: false, message: '请选择合同', trigger: 'change' }
-        ],
-        fileContract: [
-          { required: true, message: '请上传合同附件', trigger: 'change' }
-        ]
-      },
+      // rules: {},
       warehouseList: [],
       warehouseListSupplier: [],
       // 产品明细列表
@@ -393,6 +377,25 @@ export default {
     }
   },
   computed: {
+    rules() {
+      return {
+        warehousingNo: [
+          { required: true, message: '请输入采购入库编号', trigger: 'blur' }
+        ],
+        deptId: [
+          { required: true, message: '请选择本方公司', trigger: 'change' }
+        ],
+        supplierName: [
+          { required: true, message: '请选择供应商名称', trigger: 'change' }
+        ],
+        contractId: [
+          { required: this.form.relatedContract === 'yes', message: '请选择合同', trigger: 'change' }
+        ],
+        fileContract: [
+          { required: this.form.relatedContract === 'no', message: '请上传合同附件', trigger: 'change' }
+        ]
+      }
+    },
     // 计算总件数
     totalPieces() {
       return this.productList.reduce(
@@ -609,7 +612,7 @@ export default {
       listUnboundContract(param).then(res => {
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
-            label: item.contractNo,
+            label: item.contractName,
             value: item.id
           }))
         }
@@ -1295,6 +1298,9 @@ export default {
       } else {
         this.getContractTemplate()
       }
+      this.$nextTick(() => {
+        this.$refs.form.clearValidate(['contractId', 'fileContract'])
+      })
     }
   }
 }

@@ -68,7 +68,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer" style="text-align: center;">
         <el-button @click="handleClose">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+        <el-button type="primary" :loading="loading" @click="submitForm">确定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -79,6 +79,7 @@ import { listOurCompanyAll } from '@/api/bus/index.js'
 export default {
   data() {
     return {
+      loading: false,
       labelWidth: '120px',
       dialogVisible: false,
       dialogTitle: '',
@@ -180,6 +181,7 @@ export default {
     submitForm() {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
+          this.loading = true
           const params = {
             supplierName: this.formData.supplierName,
             detailedAddress: this.formData.detailedAddress,
@@ -199,7 +201,10 @@ export default {
               if (res.code === 200) {
                 this.$message.success('编辑成功')
                 this.$emit('success')
+                this.dialogVisible = false
               }
+            }).finally(() => {
+              this.loading = false
             })
           } else {
             addSteelMill(params).then((res) => {
@@ -207,10 +212,12 @@ export default {
               if (res.code === 200) {
                 this.$message.success('新增成功')
                 this.$emit('success')
+                this.dialogVisible = false
               }
+            }).finally(() => {
+              this.loading = false
             })
           }
-          this.dialogVisible = false
         } else {
           console.log('表单验证失败')
           return
