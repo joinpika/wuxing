@@ -1057,6 +1057,8 @@ export default {
         }
         return
       }
+      this.ourCompanyOptions = []
+      this.form.deptId = null
       const selectedSupplier = this.supplierOptions.find(item => item.value === value)
       console.log(selectedSupplier, selectedSupplier.companyIds,'=======value')
       if (selectedSupplier && selectedSupplier.companyIds) {
@@ -1225,6 +1227,7 @@ export default {
           const items = this.productList.map(item => {
             return {
               'productId': item.infoId, // 产品id
+              'material': item.material, // 物料id
               'deptId': this.form.deptId, // 本方公司id
               'quantity': item.warehousingPieces, // 件数
               'weight': item.warehousingWeight, // 重量

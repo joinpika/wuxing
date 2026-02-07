@@ -7,6 +7,18 @@
             <el-form-item label="供应商名称：" prop="supplierName">
               <el-input v-model="formData.supplierName" placeholder="请输入" />
             </el-form-item>
+          </el-col> 
+          <el-col :span="12">
+            <el-form-item label="本方公司：" prop="companyIds">
+              <el-select v-model="formData.companyIds" multiple placeholder="请选择" style="width: 100%;">
+                <el-option
+                  v-for="item in companyList"
+                  :key="item.deptId"
+                  :label="item.deptName"
+                  :value="item.deptId"
+                />
+              </el-select>
+            </el-form-item>
           </el-col>
         </el-row>
         <!-- <el-row>
@@ -51,18 +63,6 @@
               <el-input v-model="formData.bankAddress" placeholder="请输入" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="本方公司：" prop="companyIds">
-              <el-select v-model="formData.companyIds" multiple placeholder="请选择" style="width: 100%;">
-                <el-option
-                  v-for="item in companyList"
-                  :key="item.deptId"
-                  :label="item.deptName"
-                  :value="item.deptId"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
         </el-row>
         
       </el-form>
@@ -99,6 +99,9 @@ export default {
       formRules: { 
         supplierName: [
           { required: true, message: '请输入供应商名称', trigger: 'blur' }
+        ],
+        companyIds: [
+          { required: true, message: '请选择本方公司', trigger: 'change' }
         ],
         // detailedAddress: [
         //   { required: true, message: '请输入详细地址', trigger: 'blur' }

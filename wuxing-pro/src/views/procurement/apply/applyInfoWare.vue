@@ -633,6 +633,7 @@ export default {
         return {
           'salesOrderItemId': row.salesOrderDetailId,
           'productId': row.productId,
+          'material': row.material,
           'steelMillId': row.steelMillId,
           'warehouseId': row.warehouseId,
           'quantity': row.requiredPurchasePieces,
