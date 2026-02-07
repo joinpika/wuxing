@@ -785,7 +785,8 @@ export default {
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
             label: item.supplierName,
-            value: item.id
+            value: item.id,
+            companyIds: item.companyIds
           }))
         })
         .catch((error) => {

@@ -66,3 +66,11 @@ export function listDeptBalance(deptId) {
     method: 'get'
   })
 }
+
+// 根据ids查询部门列表
+export function listDeptByIds(deptIds) {
+  return request({
+    url: '/system/dept/listByIds/' + deptIds,
+    method: 'get'
+  })
+}

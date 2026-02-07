@@ -51,7 +51,20 @@
               <el-input v-model="formData.bankAddress" placeholder="请输入" />
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="本方公司：" prop="companyIds">
+              <el-select v-model="formData.companyIds" multiple placeholder="请选择" style="width: 100%;">
+                <el-option
+                  v-for="item in companyList"
+                  :key="item.deptId"
+                  :label="item.deptName"
+                  :value="item.deptId"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
+        
       </el-form>
       <div slot="footer" class="dialog-footer" style="text-align: center;">
         <el-button @click="handleClose">取消</el-button>
@@ -62,6 +75,7 @@
 </template>
 <script>
 import { addSteelMill, updateSteelMill } from '@/api/bus/steelMill.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 export default {
   data() {
     return {
@@ -69,6 +83,7 @@ export default {
       dialogVisible: false,
       dialogTitle: '',
       currentProduct: {},
+      companyList: [],
       formData: {
         supplierName: '',
         detailedAddress: '',
@@ -77,7 +92,8 @@ export default {
         bankName: '',
         accountName: '',
         publicAccount: '',
-        bankAddress: ''
+        bankAddress: '',
+        companyIds: []
       },
       formRules: { 
         supplierName: [
@@ -110,6 +126,13 @@ export default {
     }
   },
   methods: {
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.companyList = res.data
+        }
+      })
+    },
     openDialog(type, row) {
       this.dialogVisible = true
       this.dialogTitle = type === 'edit' ? '编辑供应商' : '新增供应商'
@@ -120,9 +143,15 @@ export default {
 
       // 2. 等 DOM 更新完，Element 已把空值缓存为初始值
       this.$nextTick(() => {
+        this.getCompanyList()
          if (type === 'edit') {
           this.currentProduct = row
           this.formData = { ...row }
+          if (this.formData.companyIds) {
+            this.formData.companyIds = this.formData.companyIds.split(',').map(Number)
+          } else {
+            this.formData.companyIds = []
+          }
         }
         // 5. 清掉可能残留的校验红字
         this.$refs.formRef && this.$refs.formRef.clearValidate()
@@ -139,7 +168,8 @@ export default {
         bankName: '',
         accountName: '',
         publicAccount: '',
-        bankAddress: ''
+        bankAddress: '',
+        companyIds: []
       }
     },
     // 生成随机4位数字字符串
@@ -158,7 +188,9 @@ export default {
             bankName: this.formData.bankName,
             accountName: this.formData.accountName,
             publicAccount: this.formData.publicAccount,
-            bankAddress: this.formData.bankAddress
+            bankAddress: this.formData.bankAddress,
+            companyIds: this.formData.companyIds.join(','),
+            companyNames: this.companyList.filter(item => this.formData.companyIds.includes(item.deptId)).map(item => item.deptName).join(',')
           }
           if (this.currentProduct) {
             params.id = this.currentProduct.id

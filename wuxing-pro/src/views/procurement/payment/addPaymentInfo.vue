@@ -14,24 +14,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="本方公司" prop="ourCompany">
-              <el-select
-                v-model="form.ourCompany"
-                placeholder="请选择本方公司"
-                style="width: 100%"
-                filterable
-                clearable
-              >
-                <el-option
-                  v-for="item in ourCompanyOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item label="供应商名称" prop="supplierName">
               <el-select
                 v-model="form.supplierName"
@@ -43,6 +25,24 @@
               >
                 <el-option
                   v-for="item in supplierOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="本方公司" prop="ourCompany">
+              <el-select
+                v-model="form.ourCompany"
+                placeholder="请选择本方公司"
+                style="width: 100%"
+                filterable
+                clearable
+              >
+                <el-option
+                  v-for="item in ourCompanyOptions"
                   :key="item.value"
                   :label="item.label"
                   :value="item.value"
@@ -303,14 +303,11 @@ import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listProduct, listProductMaterial, listProductType, listProductTypeCompany, listProductSpec, listProductLength, listProductMaterials, listSpecificationsBySupplierMaterial } from '@/api/bus/product.js'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 import { purchasePayAudit } from '@/api/bus/purchaseDetail.js'
+import { listDeptByIds } from '@/api/system/dept.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 export default {
   name: 'AddPaymentInfo',
   props: {
-    // 接收父组件传递的本方公司选项
-    ourCompanyOptions: {
-      type: Array,
-      default: () => []
-    },
     // 接收父组件传递的供应商选项
     supplierOptions: {
       type: Array,
@@ -319,6 +316,7 @@ export default {
   },
   data() {
     return {
+      ourCompanyOptions: [],
       curMaterialMap: {},
       curSpecMap: {},
       curLengthMap: {},
@@ -377,8 +375,7 @@ export default {
       productList: [],
       // 产品数据列表（从API获取）
       productDataList: [],
-      // 下拉选项数据（从父组件传递）
-      // ourCompanyOptions 和 supplierOptions 现在通过props接收
+      // 下拉选项数据
       varietyOptions: [],
       steelMillOptions: [],
       materialOptions: [],
@@ -435,6 +432,7 @@ export default {
     }
   },
   created() {
+    // this.getDeptOptions()
     // 组件创建时获取产品数据
     // this.getProductData()
     // this.getMaterial()
@@ -755,9 +753,36 @@ export default {
     },
     // 供应商改变
     handleSupplierChange(value) {
+      if (!value) {
+        this.finaData = {
+          accountBalance: '0.00',
+          receivedInvoiceAmount: '0.00',
+          unReceivedInvoiceAmount: '0.00'
+        } 
+        return
+      }
+
+      const selectedSupplier = this.supplierOptions.find(item => item.value === value)
+      console.log(selectedSupplier, '=======selectedSupplier')
+      if (selectedSupplier && selectedSupplier.companyIds) {
+        listDeptByIds(selectedSupplier.companyIds).then(res => {
+          if (res.code === 200) {
+            this.ourCompanyOptions = res.data.map(item => ({
+              label: item.deptName,
+              value: item.deptId
+            }))
+          }
+        })
+      } else {
+        this.form.ourCompany = null
+        this.ourCompanyOptions =[]
+        this.$message.error('该供应商未关联本方公司')
+        return
+      }
+
       this.getSupplierFinance(value)
       this.getProductMaterials()
-    },
+    }, 
     // 查询供应商财务信息
     getSupplierFinance(id) {
       if (!id) {

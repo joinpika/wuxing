@@ -10,18 +10,6 @@
             </el-form-item>
           </el-col> -->
           <el-col :span="8">
-            <el-form-item label="本方公司" prop="deptId">
-              <el-select v-model="form.deptId" placeholder="请选择本方公司" style="width: 100%" filterable clearable @change="handleOurCompanyChange">
-                <el-option
-                  v-for="item in ourCompanyOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item label="供应商名称" prop="supplierName">
               <el-select
                 v-model="form.supplierName"
@@ -32,6 +20,18 @@
                 @change="handleSupplierChange"
               >
                 <el-option v-for="item in supplierOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="本方公司" prop="deptId">
+              <el-select v-model="form.deptId" placeholder="请选择本方公司" style="width: 100%" filterable clearable @change="handleOurCompanyChange">
+                <el-option
+                  v-for="item in ourCompanyOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
               </el-select>
             </el-form-item>
           </el-col>
@@ -284,6 +284,7 @@ import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listDeptByIds } from '@/api/system/dept.js'
 
 export default {
   name: 'AddWarehousing',
@@ -412,7 +413,7 @@ export default {
     // 组件创建时获取产品数据
     // this.getProductData()
     this.getSerialNo()
-    this.getDeptOptions()
+    // this.getDeptOptions()
     this.getSupplierOptions()
     // this.getMaterial()
     // this.getProductType()
@@ -431,7 +432,7 @@ export default {
       this.productList = [...this.cachedProductList]
     }
     // 重新获取选项数据
-    this.getDeptOptions()
+    // this.getDeptOptions()
     this.getSupplierOptions()
     this.getWarehouse()
   },
@@ -504,7 +505,8 @@ export default {
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
             label: item.supplierName,
-            value: item.id
+            value: item.id,
+            companyIds: item.companyIds
           }))
         })
         .catch((error) => {
@@ -518,24 +520,24 @@ export default {
         })
     },
     /** 获取本方公司选项 */
-    getDeptOptions() {
-      listOurCompanyAll()
-        .then((response) => {
-          this.ourCompanyOptions = response.data.map((item) => ({
-            label: item.deptName,
-            value: item.deptId
-          }))
-        })
-        .catch((error) => {
-          console.error('获取本方公司列表失败:', error)
-          // 备用模拟数据
-          this.ourCompanyOptions = [
-            { label: '本公司A', value: '1' },
-            { label: '本公司B', value: '2' },
-            { label: '本公司C', value: '3' }
-          ]
-        })
-    },
+    // getDeptOptions() {
+    //   listOurCompanyAll()
+    //     .then((response) => {
+    //       this.ourCompanyOptions = response.data.map((item) => ({
+    //         label: item.deptName,
+    //         value: item.deptId
+    //       }))
+    //     })
+    //     .catch((error) => {
+    //       console.error('获取本方公司列表失败:', error)
+    //       // 备用模拟数据
+    //       this.ourCompanyOptions = [
+    //         { label: '本公司A', value: '1' },
+    //         { label: '本公司B', value: '2' },
+    //         { label: '本公司C', value: '3' }
+    //       ]
+    //     })
+    // },
     onUploadSuccess(res) {
     // 1. 赋值（v-model 已自动完成）
     // 2. 立即让表单重新校验该字段
@@ -1041,6 +1043,7 @@ export default {
     },
     // 供应商改变
     handleSupplierChange(value) {
+      
       if (!value) {
         this.form.contractId = ''
         this.contractOptions = []
@@ -1051,6 +1054,24 @@ export default {
         }
         return
       }
+      const selectedSupplier = this.supplierOptions.find(item => item.value === value)
+      console.log(selectedSupplier, selectedSupplier.companyIds,'=======value')
+      if (selectedSupplier && selectedSupplier.companyIds) {
+        listDeptByIds(selectedSupplier.companyIds).then(res => {
+          if (res.code === 200) {
+            this.ourCompanyOptions = res.data.map(item => ({
+              label: item.deptName,
+              value: item.deptId
+            }))
+          }
+        })
+      }else{
+        this.form.deptId = null
+        this.ourCompanyOptions =[]
+        this.$message.error('该供应商未关联本方公司')
+        return
+      }  
+
       this.getSupplierFinance(value)
       this.getProductMaterials()
       if (this.form.relatedContract === 'yes' && this.form.supplierName && this.form.deptId) {
