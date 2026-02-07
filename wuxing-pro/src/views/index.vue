@@ -28,26 +28,24 @@
                 <!-- order--销售下单    ||  salesReturn--销售退货  客户 -->
                 <!-- || item.variables.processType === 'salesReturn' -->
                 <el-tooltip v-if="item.variables.processType === 'order'" effect="dark"
-                  :content="`客户：${item.variables.saleOrder.customerName} 公司名称，本方公司：${item.variables.saleOrder.deptName}，销售金额：${item.variables.saleOrder.totalOrderAmount} 元，下单件数：${item.variables.saleOrder.totalOrderQuantity}件，下单重量：${item.variables.saleOrder.totalOrderWeight}`"
+                  :content="`客户：${item.variables.saleOrder.customerName} 公司名称，收件地址：${item.variables.saleOrder.receiveRegion}，合计吨位：${item.variables.saleOrder.totalOrderWeight} ，采购金额：${item.variables.saleOrder.totalOrderAmount}元`"
                   placement="top">
                   <span>
-                    客户：{{ item.variables.saleOrder.customerName }} 公司名称，本方公司：{{
-                      item.variables.saleOrder.deptName
-                    }}，销售金额：{{ item.variables.saleOrder.totalOrderAmount }} 元，下单件数：{{
-                      item.variables.saleOrder.totalOrderQuantity
-                    }}件，下单重量：{{ item.variables.saleOrder.totalOrderWeight }}
+                    客户：{{ item.variables.saleOrder.customerName }} 公司名称，收件地址：{{
+                      item.variables.saleOrder.receiveRegion
+                    }}，合计吨位：{{ item.variables.saleOrder.totalOrderWeight }} ，采购金额：{{ item.variables.saleOrder.totalOrderAmount }}元
                   </span>
                 </el-tooltip>
                 <!--  'purchase' 采购申请 -->
                 <el-tooltip v-if="item.variables.processType === 'purchase'" effect="dark"
-                  :content="`客户：${item.variables.saleOrder.customerName} 公司名称，本方公司：${item.variables.saleOrder.deptName}，销售金额：${item.variables.saleOrder.totalOrderAmount} 元，下单件数：${item.variables.saleOrder.totalOrderQuantity}件，下单重量：${item.variables.saleOrder.totalOrderWeight}`"
+                  :content="`采购钢厂：${item.variables.saleOrder.steelMillName}， 合计吨位：${item.variables.saleOrder.purchaseWeight}，采购金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
                   placement="top">
                   <span>
-                    本方公司：{{
-                      item.variables.saleOrder.deptName
-                    }}，采购金额：{{ item.variables.saleOrder.totalAmount }} 元，采购件数：{{
-                      item.variables.saleOrder.totalPieces
-                    }}件，采购重量：{{ item.variables.saleOrder.totalWeight }}
+                    采购钢厂：{{
+                      item.variables.saleOrder.steelMillName
+                    }}，合计吨位：{{ item.variables.saleOrder.purchaseWeight }} ，采购金额：{{
+                      item.variables.saleOrder.purchaseTotalAmount
+                    }}元
                   </span>
                 </el-tooltip>
                 <!-- inventoryTransfer--库存调拨   调拨类型 -->
