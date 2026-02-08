@@ -79,35 +79,38 @@
                   prop="material"
                   label="库存材质"
                   align="center"
-                  width="130px"
+                  min-width="130px"
                 />
                 <el-table-column
                   prop="specification"
                   label="规格"
                   align="center"
+                  min-width="70"
                 />
-                <el-table-column prop="length" label="米数" align="center" />
+                <el-table-column prop="length" label="米数" align="center" min-width="70" />
                 <el-table-column
                   prop="steelMillName"
                   label="钢厂"
                   align="center"
+                  min-width="130px"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
                   prop="warehouseName"
                   label="调出仓库"
                   align="center"
+                  min-width="130px"
                 />
                 <el-table-column
-                  prop="quantityAfter"
-                  label="可下单件数"
-                  width="120"
+                  prop="couldSaleQuantity"
+                  label="可调拨件数"
+                  min-width="120"
                   align="center"
                 />
                 <el-table-column
-                  prop="weightAfter"
-                  label="可下单重量"
-                  width="120"
+                  prop="couldSaleWeight"
+                  label="可调拨重量"
+                  min-width="120"
                   align="center"
                 />
                 <!-- <el-table-column
@@ -128,7 +131,7 @@
                   prop="lockQuantityOn"
                   label="件数"
                   align="center"
-                  width="130px"
+                  min-width="130px"
                 >
                   <template slot-scope="scope">
                     <el-input
@@ -153,7 +156,7 @@
                   prop="pieceWeightOn"
                   label="重量"
                   align="center"
-                  width="130"
+                  min-width="130"
                 >
                   <template slot-scope="scope">
                     <el-input
@@ -176,7 +179,7 @@
                 <el-table-column
                   prop="warehouseNameOn"
                   label="调入仓库"
-                  width="150"
+                  min-width="150"
                   align="center"
                 >
                   <template slot-scope="scope">
@@ -316,6 +319,7 @@
                 class="mt-10"
                 :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                 @selection-change="handleOwnedSelectionChange"
+                @row-click="handleRowClick"
               >
                 <el-table-column type="selection" align="center" width="50" />
                 <el-table-column
@@ -324,6 +328,7 @@
                   width="180"
                   :show-overflow-tooltip="true"
                   align="center"
+                  min-width="120"
                 />
                 <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
                 <el-table-column
@@ -336,44 +341,45 @@
                   prop="specification"
                   label="规格"
                   align="center"
-                  width="70"
+                  min-width="70"
                 />
                 <el-table-column
                   prop="length"
                   label="米数"
                   align="center"
-                  width="70"
+                  min-width="70"
                 />
                 <el-table-column
                   prop="steelMillName"
                   label="钢厂"
                   align="center"
-                  width="120"
+                  min-width="120"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
                   prop="warehouseName"
                   label="仓库"
                   align="center"
+                  min-width="120"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
                   prop="pieceWeight"
                   label="件重（吨/件）"
                   align="center"
-                  width="110"
+                  min-width="110"
                 />
                 <el-table-column
-                  prop="quantityAfter"
-                  label="可用件数"
+                  prop="couldSaleQuantity"
+                  label="可调拨件数"
                   align="center"
                 />
                 <el-table-column
-                  prop="weightAfter"
-                  label="可用重量"
+                  prop="couldSaleWeight"
+                  label="可调拨重量"
                   align="center"
                 />
-                <el-table-column
+                <!-- <el-table-column
                   prop="lockQuantity"
                   label="冻结件数"
                   align="center"
@@ -389,7 +395,7 @@
                   align="center"
                   width="110"
                   fixed="right"
-                />
+                /> -->
               </el-table>
               <div class="text-right mt-10">
                 <el-pagination
@@ -644,6 +650,9 @@ export default {
   },
   mounted() {},
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     // 限制小数位数
     limitDecimalPrecision(row, fieldName, precision) {
       const value = row[fieldName]

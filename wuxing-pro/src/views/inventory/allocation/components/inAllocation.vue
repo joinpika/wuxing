@@ -3,7 +3,7 @@
     <!-- 搜索框 -->
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
-        <el-tab-pane label="新增库存物资信息" name="first">
+        <el-tab-pane label="调拨明细" name="first">
           <el-table
             :data="addedItems"
             style="width: 100%"
@@ -17,26 +17,27 @@
               prop="material"
               label="库存材质"
               align="center"
-              width="130px"
+              min-width="130px"
             />
-            <el-table-column prop="specification" label="规格" align="center" />
-            <el-table-column prop="length" label="米数" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" min-width="70" />
+            <el-table-column prop="length" label="米数" align="center" min-width="70" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" min-width="130px" />
             <el-table-column
               prop="warehouseName"
               label="调出仓库"
               align="center"
+              min-width="130px"
             />
             <el-table-column
-              prop="quantityAfter"
-              label="可下单件数"
-              width="120"
+              prop="couldSaleQuantity"
+              label="可调拨件数"
+              min-width="120"
               align="center"
             />
             <el-table-column
-              prop="weightAfter"
-              label="可下单重量"
-              width="120"
+              prop="couldSaleWeight"
+              label="可调拨重量"
+              min-width="120"
               align="center"
             />
             <!-- <el-table-column prop="lockQuantity" label="在途件数" width="120" align="center" />
@@ -47,7 +48,7 @@
               prop="lockQuantityOn"
               label="件数"
               align="center"
-              width="130px"
+              min-width="130px"
             >
               <template slot-scope="scope">
                 <el-input
@@ -72,7 +73,7 @@
               prop="pieceWeightOn"
               label="重量"
               align="center"
-              width="130"
+              min-width="130"
             >
               <template slot-scope="scope">
                 <el-input
@@ -95,7 +96,7 @@
             <el-table-column
               prop="warehouseNameOn"
               label="调入仓库"
-              width="150"
+              min-width="150"
               align="center"
             >
               <template slot-scope="scope">
@@ -127,8 +128,7 @@
                   type="text"
                   style="color: #f56c6c"
                   @click="handleDelete(scope.row)"
-                  >删除</el-button
-                >
+                >删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -145,8 +145,7 @@
                 icon="el-icon-plus"
                 type="primary"
                 @click="handleAddToOrder"
-                >加入调拨</el-button
-              >
+              >加入调拨</el-button>
             </el-col>
             <el-col :span="21">
               <el-form
@@ -266,12 +265,13 @@
             class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleOwnedSelectionChange"
+            @row-click="handleRowClick"
           >
             <el-table-column type="selection" align="center" width="50" />
             <el-table-column
               prop="deptName"
               label="本方公司"
-              width="200"
+              min-width="120"
               align="center"
             />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -279,41 +279,41 @@
               prop="material"
               label="材质"
               align="center"
-              width="150"
+              min-width="70"
             />
-            <el-table-column prop="specification" label="规格" align="center" />
-            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" min-width="70" />
+            <el-table-column prop="length" label="米数" align="center" min-width="70" />
             <el-table-column
               prop="steelMillName"
               label="钢厂"
               align="center"
-              width="200"
+              min-width="120"
             />
             <el-table-column
               prop="warehouseName"
               label="仓库"
               align="center"
-              width="200"
+              min-width="120"
             />
             <el-table-column
               prop="pieceWeight"
               label="件重（吨/件）"
               align="center"
-              width="130"
+              min-width="110"
             />
             <el-table-column
-              prop="quantityAfter"
-              label="可用件数"
+              prop="couldSaleQuantity"
+              label="可调拨件数"
               align="center"
-              width="130"
+              min-width="110"
             />
             <el-table-column
-              prop="weightAfter"
-              label="可用重量"
+              prop="couldSaleWeight"
+              label="可调拨重量"
               align="center"
-              width="130"
+              min-width="110"
             />
-            <el-table-column
+            <!-- <el-table-column
               prop="lockQuantity"
               label="冻结件数"
               align="center"
@@ -331,7 +331,7 @@
               align="center"
               width="130"
               fixed="right"
-            />
+            /> -->
           </el-table>
           <div class="text-right mt-10">
             <el-pagination
@@ -416,27 +416,27 @@
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import { listWarehouse, listGoods } from "@/api/bus/warehouse.js";
-import { pinyin } from "pinyin-pro";
-import { listTransfer, addTransfer } from "@/api/bus/transfer.js";
-import { listOurCompanyAll, listSteelMillAll } from "@/api/bus/index.js";
-import { inventoryTransferAudit } from "@/api/bus/purchaseDetail.js";
+import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
+import { pinyin } from 'pinyin-pro'
+import { listTransfer, addTransfer } from '@/api/bus/transfer.js'
+import { listOurCompanyAll, listSteelMillAll } from '@/api/bus/index.js'
+import { inventoryTransferAudit } from '@/api/bus/purchaseDetail.js'
 import {
   listSupplierList,
   listLengthList,
   listProductMaterList,
-  listProductSpecificationList,
-} from "@/api/bus/product.js";
-import { listWarehouseSnapshot } from "@/api/bus/warehouseSnapshot.js";
+  listProductSpecificationList
+} from '@/api/bus/product.js'
+import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
 import {
   listProductType,
   listProductSpec,
-  listProductMaterial,
-} from "@/api/bus/product.js";
+  listProductMaterial
+} from '@/api/bus/product.js'
 
 export default {
   // 仓库调拨
-  name: "Allocation",
+  name: 'Allocation',
   data() {
     return {
       query: { transferType: 1 },
@@ -448,28 +448,28 @@ export default {
       warehouseIdList2: [],
       rules: {
         outDeptid: [
-          { required: true, message: "请选择调出公司", trigger: "change" },
+          { required: true, message: '请选择调出公司', trigger: 'change' }
         ],
         inDeptid: [
-          { required: true, message: "请选择调入公司", trigger: "change" },
-        ],
+          { required: true, message: '请选择调入公司', trigger: 'change' }
+        ]
       },
-      labelWidth: "120px",
+      labelWidth: '120px',
       searchFormData: {
         // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
         // productType: '', // 品种（对应模板 productType）
-        material: "", // 材质（对应模板 material）
-        specification: "", // 规格（对应模板 guige）
-        steelMillId: "", // 钢厂（对应模板 steelMillId）
-        warehouseId: "", // 仓库（对应模板 warehouseId）
+        material: '', // 材质（对应模板 material）
+        specification: '', // 规格（对应模板 guige）
+        steelMillId: '', // 钢厂（对应模板 steelMillId）
+        warehouseId: '', // 仓库（对应模板 warehouseId）
         pageNum: 1,
-        pageSize: 100,
+        pageSize: 100
       },
       projectTotal: 0,
       projectForm: {
-        projectName: "",
+        projectName: '',
         pageNum: 1,
-        pageSize: 100,
+        pageSize: 100
       }, // 弹窗内搜索条件
       projectList: [],
       loadingProduct: false,
@@ -491,10 +491,10 @@ export default {
       total: 0,
       loading: false,
       open: false,
-      title: "",
+      title: '',
       // 标签页
-      activeName: "first",
-      activeNameNew: "first",
+      activeName: 'first',
+      activeNameNew: 'first',
 
       // 表单参数
       form: {},
@@ -502,31 +502,31 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 100,
-        outDeptid: "",
-        inDeptid: "",
-        transferNo: "",
+        outDeptid: '',
+        inDeptid: '',
+        transferNo: ''
       },
       // 日期范围
       dateRange: [],
       // 出库表格数据
       allocationList: [],
-      currentTime: this.$moment().format("YYYYMMDDHHmmss"), // 当前时间
-    };
+      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
+    }
   },
   computed: {
     // 根据标签页自动过滤
     filteredList() {
       switch (this.activeName) {
-        case "second": // 待审核
-          return this.allocationList.filter((item) => item.auditStatus === 1);
-        case "third": // 已完成
-          return this.allocationList.filter((item) => item.auditStatus === 2);
-        case "fourth": // 审核驳回
-          return this.allocationList.filter((item) => item.auditStatus === 3);
+        case 'second': // 待审核
+          return this.allocationList.filter((item) => item.auditStatus === 1)
+        case 'third': // 已完成
+          return this.allocationList.filter((item) => item.auditStatus === 2)
+        case 'fourth': // 审核驳回
+          return this.allocationList.filter((item) => item.auditStatus === 3)
         default: // 全部
-          return this.allocationList;
+          return this.allocationList
       }
-    },
+    }
   },
   created() {
     // this.queryParams = {
@@ -544,117 +544,120 @@ export default {
     //   pageNum: 1,
     //   pageSize: 10
     // }
-    this.getList();
-    this.getCompanyList();
-    this.getWarehouse();
-    this.getSerialNo();
-    this.getGoods();
+    this.getList()
+    this.getCompanyList()
+    this.getWarehouse()
+    this.getSerialNo()
+    this.getGoods()
   },
   mounted() {},
   methods: {
+    handleRowClick(row, column, cell, event) {
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
     // 限制小数位数
     limitDecimalPrecision(row, fieldName, precision) {
-      const value = row[fieldName];
-      if (value !== undefined && value !== null && value !== "") {
+      const value = row[fieldName]
+      if (value !== undefined && value !== null && value !== '') {
         // 将值转换为数字
-        const numericValue = Number(value);
+        const numericValue = Number(value)
         if (!isNaN(numericValue)) {
           // 根据指定精度进行四舍五入
-          const multiplier = Math.pow(10, precision);
+          const multiplier = Math.pow(10, precision)
           const roundedValue =
-            Math.round(numericValue * multiplier) / multiplier;
+            Math.round(numericValue * multiplier) / multiplier
           // 更新字段值
-          row[fieldName] = roundedValue;
+          row[fieldName] = roundedValue
         }
       }
     },
     getOwnSummaries(param) {
-      const { columns, data } = param;
-      const sums = [];
+      const { columns, data } = param
+      const sums = []
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
         if (
-          column.property === "specification" ||
-          column.property === "length" ||
-          column.property === "pieceWeight" ||
-          column.property === "warehouseNameOn"
+          column.property === 'specification' ||
+          column.property === 'length' ||
+          column.property === 'pieceWeight' ||
+          column.property === 'warehouseNameOn'
         ) {
-          sums[index] = "";
-          return;
+          sums[index] = ''
+          return
         }
         // 数值类型的列进行求和
         if (
-          column.property === "quantityAfter" ||
-          column.property === "weightAfter" ||
-          column.property === "quantityOnWay" ||
-          column.property === "weightOnWay" ||
-          column.property === "lockQuantityOn" ||
-          column.property === "pieceWeightOn"
+          column.property === 'quantityAfter' ||
+          column.property === 'weightAfter' ||
+          column.property === 'quantityOnWay' ||
+          column.property === 'weightOnWay' ||
+          column.property === 'lockQuantityOn' ||
+          column.property === 'pieceWeightOn'
         ) {
-          const values = data.map((item) => Number(item[column.property] || 0));
+          const values = data.map((item) => Number(item[column.property] || 0))
           if (!values.every((value) => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr);
+              const value = Number(curr)
               if (!isNaN(value)) {
-                return prev + curr;
+                return prev + curr
               } else {
-                return prev;
+                return prev
               }
-            }, 0);
+            }, 0)
             // 保留两位小数
-            sums[index] = sums[index].toFixed(2);
+            sums[index] = sums[index].toFixed(2)
           } else {
-            sums[index] = "";
+            sums[index] = ''
           }
         } else {
-          sums[index] = "";
+          sums[index] = ''
         }
-      });
+      })
 
       // 设置合计行的标题
-      sums[0] = "合计";
-      return sums;
+      sums[0] = '合计'
+      return sums
     },
     // 单价
     handleBlur(row) {
-      this.fillZero(row, "lockQuantityOn");
+      this.fillZero(row, 'lockQuantityOn')
       if (Number(row.lockQuantityOn) <= 0) {
-        row.pieceWeightOn = 0; // 单价没了 → 总价归零
+        row.pieceWeightOn = 0 // 单价没了 → 总价归零
       }
     },
 
     // 调出公司变化
     handleOutDeptChange(value) {
-      this.getList();
+      this.getList()
     },
     // 获取新增流水号
     getSerialNo() {
       this.queryParams.transferNo =
-        "DB" + this.currentTime + this.generateRandomString5();
+        'DB' + this.currentTime + this.generateRandomString5()
     },
 
     validateTotalAmounts() {
-      const invalidItems = [];
+      const invalidItems = []
 
       this.addedItems.forEach((item, index) => {
-        const weight = Number(item.pieceWeightOn);
-        const price = Number(item.totalPriceChange);
-        const total = weight * price;
+        const weight = Number(item.pieceWeightOn)
+        const price = Number(item.totalPriceChange)
+        const total = weight * price
 
         if (isNaN(total) || total < 0) {
-          invalidItems.push(`第 ${index + 1} 行总价为非法数值`);
+          invalidItems.push(`第 ${index + 1} 行总价为非法数值`)
         } else if (Math.floor(total).toString().length > 8) {
-          invalidItems.push(`第 ${index + 1} 行总价超过8位整数`);
+          invalidItems.push(`第 ${index + 1} 行总价超过8位整数`)
         }
-      });
+      })
 
       if (invalidItems.length) {
-        this.$message.error("总价校验不通过：\n" + invalidItems.join("；\n"));
-        return false;
+        this.$message.error('总价校验不通过：\n' + invalidItems.join('；\n'))
+        return false
       }
 
-      return true;
+      return true
     },
     // 新增参数工厂：把 90% 重复的字段抽到一处，减少维护量
     buildOrderBase() {
@@ -663,7 +666,7 @@ export default {
         main: {
           outDeptId: this.queryParams.outDeptid, // 调出公司
           inDeptId: this.queryParams.inDeptid, // 调入公司
-          inventoryStatus: 1, // 调拨类型
+          inventoryStatus: 1 // 调拨类型
         },
 
         /* ---------- 2. 订单产品明细 ---------- */
@@ -674,54 +677,54 @@ export default {
           outWarehouseId: item.warehouseId || null, // 出库仓库
           inWarehouseId: item.warehouseNameOn || null, // 入库仓库
           quantity: item.lockQuantityOn ?? 0, // 订单件数
-          weight: item.pieceWeightOn ?? 0, // 订单重量
-        })),
-      };
+          weight: item.pieceWeightOn ?? 0 // 订单重量
+        }))
+      }
     },
     // 生成唯一id
     generateUniqueId() {
-      return "temp_" + Date.now() + "_" + this.generateRandomString5();
+      return 'temp_' + Date.now() + '_' + this.generateRandomString5()
     },
     // 提交
     handleSaveDraft() {
       if (!this.addedItems || this.addedItems.length === 0) {
-        this.$message.warning("请先选择并加入至少一条库存物资信息后再提交");
-        return;
+        this.$message.warning('请先选择并加入至少一条库存物资信息后再提交')
+        return
       }
       // if (!this.validateTotalAmounts()) return
       // 2. 统一数值校验
       const errRows = this.addedItems.filter(
         (row) =>
           Number(row.lockQuantityOn) <= 0 || Number(row.pieceWeightOn) <= 0
-      );
+      )
       if (errRows.length) {
-        this.$modal.msgError(`存在件数/重量为 0 的明细，请检查后再提交！`);
-        return;
+        this.$modal.msgError(`存在件数/重量为 0 的明细，请检查后再提交！`)
+        return
       }
       // 构造新增/草稿 参数
-      const params = this.buildOrderBase();
-      console.log("新增params", params);
+      const params = this.buildOrderBase()
+      console.log('新增params', params)
       addTransfer(params).then((res) => {
         if (res.code === 200) {
           if (res.data) {
-            this.getReview(res.data);
+            this.getReview(res.data)
           }
           // this.$message.success('库存调拨提交成功')
-          this.$router.push({ path: "/inventory/allocation" });
+          this.$router.push({ path: '/inventory/allocation' })
         }
-      });
+      })
     },
     getReview(id) {
       inventoryTransferAudit({}, id).then((res) => {
         if (res.code === 200) {
-          this.$message.success("已进入审批流程!");
+          this.$message.success('已进入审批流程!')
           // this.getList()
         }
-      });
+      })
     },
     // 返回上一级
     returnBack() {
-      this.$router.push({ path: "/inventory/allocation" });
+      this.$router.push({ path: '/inventory/allocation' })
     },
     // 获取仓库全部数据
     getWarehouse() {
@@ -729,10 +732,10 @@ export default {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList2 = res.rows.map((item) => ({
             label: item.warehouseName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         }
-      });
+      })
     },
     // 获取良品库全部数据
     getGoods() {
@@ -740,159 +743,159 @@ export default {
         if (res.code === 200) {
           this.warehouseIdList2 = res.rows.map((item) => ({
             label: item.warehouseName,
-            value: item.id,
-          }));
+            value: item.id
+          }))
         }
-      });
+      })
     },
     // 添加删除方法
     handleDelete(row) {
-      this.$confirm("确定要删除该项吗？", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
+      this.$confirm('确定要删除该项吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
       })
         .then(() => {
           // 从 addedItems 中移除该项
-          const index = this.addedItems.indexOf(row);
+          const index = this.addedItems.indexOf(row)
           if (index > -1) {
-            this.addedItems.splice(index, 1)[0];
-            this.$message.success("删除成功");
+            this.addedItems.splice(index, 1)[0]
+            this.$message.success('删除成功')
           }
         })
         .catch(() => {
-          this.$message.info("已取消删除");
-        });
+          this.$message.info('已取消删除')
+        })
     },
     // 直接输入重量时的验证
     validateDirectWeightInput(row) {
-      const weight = Number(row.pieceWeightOn) || 0;
-      const availableWeight = Number(row.weightAfter) || 0;
+      const weight = Number(row.pieceWeightOn) || 0
+      const availableWeight = Number(row.weightAfter) || 0
 
       // 如果直接输入重量超过库存
       if (weight > availableWeight) {
-        this.$message.warning(`重量不能超过库存可用重量 ${availableWeight}`);
+        this.$message.warning(`重量不能超过库存可用重量 ${availableWeight}`)
         // 重量 = 库存可用重量
-        row.pieceWeightOn = availableWeight;
+        row.pieceWeightOn = availableWeight
       }
     },
     // 根据件数 * 件重 自动算出总重量
     calcWeight(row) {
-      const qty = Number(row.lockQuantityOn) || 0;
-      const unit = Number(row.pieceWeight) || 0;
-      const calculatedWeight = (qty * unit).toFixed(2); // 保留 2 位小数
+      const qty = Number(row.lockQuantityOn) || 0
+      const unit = Number(row.pieceWeight) || 0
+      const calculatedWeight = (qty * unit).toFixed(2) // 保留 2 位小数
 
       // 获取库存可用重量
-      const availableWeight = Number(row.weightAfter) || 0;
+      const availableWeight = Number(row.weightAfter) || 0
       // 如果计算出的重量超过库存
       if (calculatedWeight > availableWeight) {
-        this.$message.warning(`重量不能超过库存可用重量 ${availableWeight}`);
+        this.$message.warning(`重量不能超过库存可用重量 ${availableWeight}`)
         // 重量 = 库存可用重量
-        row.pieceWeightOn = availableWeight;
+        row.pieceWeightOn = availableWeight
       } else {
         // 没超库存，正常赋值
-        row.pieceWeightOn = calculatedWeight;
+        row.pieceWeightOn = calculatedWeight
       }
     },
     // 聚焦时清掉 0
     clearZero(row, key) {
-      if (Number(row[key]) === 0) row[key] = "";
+      if (Number(row[key]) === 0) row[key] = ''
     },
     // 失焦时补回 0
     fillZero(row, key) {
-      if (row[key] === "" || row[key] == null) row[key] = 0;
+      if (row[key] === '' || row[key] == null) row[key] = 0
 
       // 2. 负数/0 拦截
-      const val = Number(row[key]);
-      if (val < 0) row[key] = 0; // 静默重置
+      const val = Number(row[key])
+      if (val < 0) row[key] = 0 // 静默重置
     },
     handleReset() {
       this.searchFormData = {
         // destinationFullAddress:''
         // productType: '', // 品种（对应模板 productType）
-        material: "", // 材质（对应模板 material）
-        specification: "", // 规格（对应模板 guige）
-        steelMillId: "", // 钢厂（对应模板 steelMillId）
-        warehouseId: "", // 仓库（对应模板 warehouseId）
-      };
-      this.productTypeList = [];
-      this.materialList = [];
-      this.guigeList = [];
-      this.steelMillIdList = [];
-      this.warehouseIdList = [];
-      this.warehouseIdList2 = [];
-      this.getList();
+        material: '', // 材质（对应模板 material）
+        specification: '', // 规格（对应模板 guige）
+        steelMillId: '', // 钢厂（对应模板 steelMillId）
+        warehouseId: '' // 仓库（对应模板 warehouseId）
+      }
+      this.productTypeList = []
+      this.materialList = []
+      this.guigeList = []
+      this.steelMillIdList = []
+      this.warehouseIdList = []
+      this.warehouseIdList2 = []
+      this.getList()
     },
     handleSizeChangeOwn(val) {
-      this.searchFormData.pageSize = val;
-      this.getList();
+      this.searchFormData.pageSize = val
+      this.getList()
     },
     handleCurrentChangeOwn(val) {
-      this.searchFormData.pageNum = val;
-      this.getList();
+      this.searchFormData.pageNum = val
+      this.getList()
     },
     // 根据品种材质获取规格列表
     handleMaterialList(row) {
-      if (!row.material) return;
+      if (!row.material) return
       const params = {
         productType: row.variety,
-        material: row.material,
-      };
+        material: row.material
+      }
       listProductSpecificationList(params).then((res) => {
         if (res.code === 200) {
           row.specificationOptions = res.data.map((item) => ({
             label: item,
-            value: item,
-          }));
+            value: item
+          }))
         }
-      });
+      })
     },
     // 获取品种全部数据
     remoteMethod1(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
-        this.productTypeList = [];
-        return;
+        this.productTypeList = []
+        return
       }
       // 设置加载状态
-      this.loadingProduct = true;
+      this.loadingProduct = true
       // 调用项目库接口查询数据
       listProductType({
         pageNum: 1,
         pageSize: 100,
-        productType: query,
+        productType: query
       })
         .then((res) => {
           if (res.code === 200) {
             this.productTypeList = res.rows.map((item) => ({
               label: item,
-              value: item,
-            }));
+              value: item
+            }))
           } else {
-            this.productTypeList = [];
+            this.productTypeList = []
           }
         })
         .catch(() => {
-          this.productTypeList = [];
+          this.productTypeList = []
         })
         .finally(() => {
-          this.loadingProduct = false;
-        });
+          this.loadingProduct = false
+        })
     },
 
     handleVarietyList(value) {
-      this.searchFormData.material = ""; // 清空旧值
-      this.materialList = []; // 清空旧列表
-      this.searchFormData.specification = "";
-      this.guigeList = [];
-      if (!value) return;
+      this.searchFormData.material = '' // 清空旧值
+      this.materialList = [] // 清空旧列表
+      this.searchFormData.specification = ''
+      this.guigeList = []
+      if (!value) return
       // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
-      this.remoteMethod2(""); // 空关键字，拉全量
+      this.remoteMethod2('') // 空关键字，拉全量
     },
     // 获取材质全部数据
     remoteMethod2(query) {
       // 如果查询条件为空，清空选项
-      const { productType } = this.searchFormData;
+      const { productType } = this.searchFormData
       // 没选品种直接拒绝
       // if (!productType) {
       //   this.$message.warning('请先选择品种')
@@ -900,39 +903,39 @@ export default {
       //   return
       // }
       // 设置加载状态
-      this.loadingMaterial = true;
+      this.loadingMaterial = true
       // 调用项目库接口查询数据
       listProductMaterList({
         pageNum: 1,
         pageSize: 100,
         material: query,
-        productType,
+        productType
       })
         .then((res) => {
           if (res.code === 200) {
-            this.materialList = res.rows;
+            this.materialList = res.rows
           } else {
-            this.materialList = [];
+            this.materialList = []
           }
         })
         .catch(() => {
-          this.materialList = [];
+          this.materialList = []
         })
         .finally(() => {
-          this.loadingMaterial = false;
-        });
+          this.loadingMaterial = false
+        })
     },
 
     handleMaterialChange(value) {
-      this.searchFormData.specification = ""; // 清空旧值
-      this.guigeList = []; // 清空旧列表
-      if (!value) return;
+      this.searchFormData.specification = '' // 清空旧值
+      this.guigeList = [] // 清空旧列表
+      if (!value) return
       // 立即把当前品种对应的全部材质拉下来（可不带查询关键字）
-      this.remoteMethod3(""); // 空关键字，拉全量
+      this.remoteMethod3('') // 空关键字，拉全量
     },
     // 获取规格全部数据
     remoteMethod3(query) {
-      const { productType, material } = this.searchFormData;
+      const { productType, material } = this.searchFormData
       // 没选品种直接拒绝
       // if (!productType || !material) {
       //   this.$message.warning('请先选择品种和材质')
@@ -940,157 +943,157 @@ export default {
       //   return
       // }
       // 设置加载状态
-      this.loadingSpecification = true;
+      this.loadingSpecification = true
       // 调用项目库接口查询数据
       listProductSpec({
         pageNum: 1,
         pageSize: 100,
         specification: query,
         productType,
-        material,
+        material
       })
         .then((res) => {
           if (res.code === 200) {
-            this.guigeList = res.rows;
+            this.guigeList = res.rows
           } else {
-            this.guigeList = [];
+            this.guigeList = []
           }
         })
         .catch(() => {
-          this.guigeList = [];
+          this.guigeList = []
         })
         .finally(() => {
-          this.loadingSpecification = false;
-        });
+          this.loadingSpecification = false
+        })
     },
 
     // 获取钢厂全部数据
     remoteMethod4(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
-        this.steelMillIdList = [];
-        return;
+        this.steelMillIdList = []
+        return
       }
       // 设置加载状态
-      this.loadingSteelMillId = true;
+      this.loadingSteelMillId = true
       // 调用项目库接口查询数据
       listSteelMillAll({
         pageNum: 1,
         pageSize: 100,
-        steelMillName: query,
+        steelMillName: query
       })
         .then((res) => {
           if (res.code === 200) {
             this.steelMillIdList = res.rows.map((item) => ({
               label: item.supplierName,
-              value: item.id,
-            }));
+              value: item.id
+            }))
           } else {
-            this.steelMillIdList = [];
+            this.steelMillIdList = []
           }
         })
         .catch(() => {
-          this.steelMillIdList = [];
+          this.steelMillIdList = []
         })
         .finally(() => {
-          this.loadingSteelMillId = false;
-        });
+          this.loadingSteelMillId = false
+        })
     },
 
     // 获取仓库全部数据
     remoteMethod5(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
-        this.warehouseIdList = [];
-        return;
+        this.warehouseIdList = []
+        return
       }
       // 设置加载状态
-      this.loadingWarehouseId = true;
+      this.loadingWarehouseId = true
       // 调用项目库接口查询数据
       listWarehouse({
         pageNum: 1,
         pageSize: 100,
-        warehouseName: query,
+        warehouseName: query
       })
         .then((res) => {
           if (res.code === 200) {
             this.warehouseIdList = res.rows.map((item) => ({
               label: item.warehouseName,
-              value: item.id,
-            }));
+              value: item.id
+            }))
           } else {
-            this.warehouseIdList = [];
+            this.warehouseIdList = []
           }
         })
         .catch(() => {
-          this.warehouseIdList = [];
+          this.warehouseIdList = []
         })
         .finally(() => {
-          this.loadingWarehouseId = false;
-        });
+          this.loadingWarehouseId = false
+        })
     },
     // 获取自有库数据
     async getList() {
       const params = {
         ...this.searchFormData,
-        deptId: this.queryParams.outDeptid,
-      };
+        deptId: this.queryParams.outDeptid
+      }
       // 获取自有库存列表
       listWarehouseSnapshot(params).then((res) => {
         if (res.code === 200) {
           this.ownInventory = res.rows.map((item) => {
             return {
-              ...item,
+              ...item
               // logisticsFee: logisticsFee
-            };
-          });
-          this.total = res.total;
+            }
+          })
+          this.total = res.total
         }
-      });
+      })
     },
     // 自有库存选择变化回调
     handleOwnedSelectionChange(selection) {
-      this.selectedOwnedRows = selection || [];
+      this.selectedOwnedRows = selection || []
     },
     // 将已选自有库存加入新增库存物资信息表格
     async handleAddToOrder() {
       if (!this.selectedOwnedRows || this.selectedOwnedRows.length === 0) {
-        this.$message.warning("请先选择要加入的库存项");
-        return;
+        this.$message.warning('请先选择要加入的库存项')
+        return
       }
 
-      const toAdd = []; // 满足条件的项
-      const failedItems = []; // 不满足条件的项
+      const toAdd = [] // 满足条件的项
+      const failedItems = [] // 不满足条件的项
 
       for (const row of this.selectedOwnedRows) {
-        const newRow = JSON.parse(JSON.stringify(row));
-        console.log("newRow----", newRow);
-        newRow.lockQuantityOn = 0; // 件数
-        newRow.pieceWeightOn = 0; // 重量
-        newRow.warehouseNameOn = newRow.warehouseId; // 仓库
+        const newRow = JSON.parse(JSON.stringify(row))
+        console.log('newRow----', newRow)
+        newRow.lockQuantityOn = 0 // 件数
+        newRow.pieceWeightOn = 0 // 重量
+        newRow.warehouseNameOn = newRow.warehouseId // 仓库
         // 为新行生成唯一ID
         // newRow.tempId = this.generateUniqueId()
 
-        toAdd.push(newRow);
+        toAdd.push(newRow)
       }
-      console.log("toAdd", toAdd);
+      console.log('toAdd', toAdd)
       // 追加满足条件的项到"已加入订单"表格
       if (toAdd.length > 0) {
-        this.addedItems = [...toAdd, ...this.addedItems];
-        console.log("this.addedItems", this.addedItems);
+        this.addedItems = [...toAdd, ...this.addedItems]
+        console.log('this.addedItems', this.addedItems)
       }
 
       // 清空选中
-      this.$refs.ownTable && this.$refs.ownTable.clearSelection();
-      this.selectedOwnedRows = [];
+      this.$refs.ownTable && this.$refs.ownTable.clearSelection()
+      this.selectedOwnedRows = []
 
       // 根据结果显示不同的提示信息
       if (failedItems.length === 0) {
-        this.$message.success(`成功加入 ${toAdd.length} 项到订单`);
+        this.$message.success(`成功加入 ${toAdd.length} 项到订单`)
       } else {
         this.$message.warning(
           `成功加入 ${toAdd.length} 项，${failedItems.length} 项无法加入`
-        );
+        )
       }
     },
 
@@ -1098,9 +1101,9 @@ export default {
     getCompanyList() {
       listOurCompanyAll().then((res) => {
         if (res.code === 200) {
-          this.companyOptions = res.data;
+          this.companyOptions = res.data
         }
-      });
+      })
     },
     /** 查看明细按钮操作 */
     handleView(row) {
@@ -1109,13 +1112,13 @@ export default {
 
       this.currentDetail = {
         // ...res.data,
-        ...row,
+        ...row
         // item: resTwo
-      };
-      this.drawerVisible = true;
+      }
+      this.drawerVisible = true
     },
     submitForm() {
-      console.log("111 :>> ");
+      console.log('111 :>> ')
       this.$refs.form.validate((valid) => {
         if (valid) {
           // const params = {
@@ -1137,10 +1140,10 @@ export default {
           //   }
           // })
         } else {
-          console.log("111 :>> 校验失败");
-          return false;
+          console.log('111 :>> 校验失败')
+          return false
         }
-      });
+      })
     },
     // getReview(id) {
     //   inventoryTransferAudit({}, id).then(res => {
@@ -1152,13 +1155,13 @@ export default {
     // },
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {
-      this.currentDetail = {};
-      done();
+      this.currentDetail = {}
+      done()
     },
 
     // 库存调拨审核通过
     handleDetailAgree(row) {
-      console.log("111 :>> ");
+      console.log('111 :>> ')
       // const params = { id: row, auditStatus: '2' }
       // updatePurchasePayment(params).then(res => {
       //   if (res.code === 200) {
@@ -1175,7 +1178,7 @@ export default {
     },
     // 详情审核拒绝
     handleDetailReject(row) {
-      console.log("111 :>> ");
+      console.log('111 :>> ')
       // const params = { id: row.id, auditStatus: '3' }
       // updatePurchasePayment(params).then(res => {
       //   if (res.code === 200) {
@@ -1192,25 +1195,25 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      this.queryParams.pageNum = 1
+      this.getList()
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryParams");
+      this.resetForm('queryParams')
 
       this.queryParams = {
         pageNum: 1,
         pageSize: 100,
-        outDeptid: "",
-        inDeptid: "",
-      };
-      this.getList();
+        outDeptid: '',
+        inDeptid: ''
+      }
+      this.getList()
     },
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      this.open = false
+      this.reset()
     },
     // 表单重置
     reset() {
@@ -1221,26 +1224,26 @@ export default {
         inCompany: undefined,
         totalNumber: undefined,
         totalWeight: undefined,
-        sponsor: undefined,
-      };
-      this.resetForm("form");
+        sponsor: undefined
+      }
+      this.resetForm('form')
     },
     handleInit() {
-      this.reset();
+      this.reset()
       // getUser().then(res => {
       // this.postOptions = res.posts
       // this.roleOptions = res.roles
-      this.open = true;
-      this.title = "发起";
-      this.form.state = "待审核";
+      this.open = true
+      this.title = '发起'
+      this.form.state = '待审核'
       // this.form.password = this.initPassword
       // })
     },
     seeClick(row) {
-      console.log("222 :>> ", 222);
-    },
-  },
-};
+      console.log('222 :>> ', 222)
+    }
+  }
+}
 </script>
 <style scoped>
 .container {
