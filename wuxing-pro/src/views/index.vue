@@ -52,6 +52,15 @@
                 <!-- <span v-else-if="item.variables.processType === 'inventoryTransfer'">
                   调拨类型：{{ item.variables.inventoryTransfer.transferType }} 调出公司：{{ item.variables.inventoryTransfer.deptName }} 调入公司：{{ item.variables.inventoryTransfer.toDeptName }} 调拨件数：{{ item.variables.inventoryTransfer.totalQuantity }}，调拨重量：{{ item.variables.inventoryTransfer.totalWeight }}
                 </span> -->
+                 <el-tooltip v-if="item.variables.processType === 'inventoryTransfer'" effect="dark"
+                  :content="`发出仓：${item.variables.saleOrder.steelMillName}  收货仓：${item.variables.saleOrder.purchaseTotalAmount}`"
+                  placement="top">
+                  <span>
+                    发出仓：{{
+                      item.variables.saleOrder.steelMillName
+                    }}  收货仓：{{ item.variables.saleOrder.purchaseWeight }} 
+                  </span>
+                </el-tooltip>
                 <!-- purchasePayment--采购付款   供应商 -->
                 <el-tooltip v-else-if="item.variables.processType === 'purchasePayment'" effect="dark"
                   :content="`供应商：${item.variables.saleOrder.supplierName || '暂无'}公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
@@ -118,7 +127,8 @@
 </template>
 
 <script>
-import { listTodoTask } from '@/api/bus/index'
+import { listTodoTask,getWarehouseName } from '@/api/bus/index'
+
 export default {
   name: 'Index',
   data() {
@@ -160,12 +170,16 @@ export default {
       listTodoTask(params).then(res => {
         if (res.code === 200) {
           this.todoList = res.data.records || []
+          this.todoList
           this.total = res.data.total
           this.totalPage = res.data.total
         }
       }).finally(() => {
         this.loading = false // 无论成功或失败都结束加载
       })
+    },
+    getWareName(){
+      getWarehouseName
     },
     handleClick(item) {
       console.log(item, '======item')
@@ -174,13 +188,12 @@ export default {
       console.log('processType :>> ', processType)
       if (processType === 'inventoryTransfer') { // 库存调拨
         console.log('库存调拨 :>> ')
-        // this.$router.push({
-        //   path: '/salesManagement/review',
-        //   // path: '/salesManagement/orderApproval',
-        //   query: {
-        //     item: JSON.stringify(item)
-        //   }
-        // })
+        this.$router.push({
+          path: '/inventory/checkPurchase/index/' + item.variables.id,
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
       } else if (processType === 'order') { // 销售下单
         console.log('销售下单 :>> ')
         this.$router.push({

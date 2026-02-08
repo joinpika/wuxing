@@ -28,15 +28,8 @@
         </el-form-item> -->
 
         <el-form-item label="时间：">
-          <el-date-picker
-            v-model="dateRange"
-            style="width: 240px"
-            value-format="yyyy-MM-dd"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          />
+          <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item label=" ">
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -51,7 +44,9 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getTableSummaries">
+      <el-table v-loading="loading" :data="allocationList" style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary
+        :summary-method="getTableSummaries">
         <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="200" />
         <el-table-column prop="inventoryStatus" align="center" label="调拨类型" width="180">
           <template slot-scope="scope">
@@ -81,24 +76,15 @@
         <el-table-column fixed="right" align="center" label="操作" width="240">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
-            <el-button v-if="scope.row.storageStatus === 0 && scope.row.auditStatus === 2" type="text" style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
-            <el-button
-              v-if="scope.row.auditStatus === 1"
-              type="text"
-              icon="el-icon-chat-line-square"
-              class="form-btn-function"
-              @click="handleApproval(scope.row)"
-            >审批流程</el-button>
+            <el-button v-if="scope.row.storageStatus === 0 && scope.row.auditStatus === 2" type="text"
+              style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
+            <el-button v-if="scope.row.auditStatus === 1" type="text" icon="el-icon-chat-line-square"
+              class="form-btn-function" @click="handleApproval(scope.row)">审批流程</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination
-        :total="total"
-        :page.sync="queryParams.pageNum"
-        :limit.sync="queryParams.pageSize"
-        :page-sizes="[10, 20, 30, 50, 100]"
-        @pagination="getList"
-      />
+      <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+        :page-sizes="[10, 20, 30, 50, 100]" @pagination="getList" />
     </div>
 
     <!-- 发起对话框 -->
@@ -156,19 +142,10 @@
     </el-dialog>
 
     <!-- 查看明细抽屉 -->
-    <el-drawer
-      title="库存调拨详情"
-      :visible.sync="drawerVisible"
-      direction="rtl"
-      size="90%"
-      :before-close="handleDrawerClose"
-    >
-      <check
-        :detail-data="currentDetail"
-        @close="drawerVisible = false"
-        @aggree="handleDetailAgree"
-        @reject="handleDetailReject"
-      />
+    <el-drawer title="库存调拨详情" :visible.sync="drawerVisible" direction="rtl" size="90%"
+      :before-close="handleDrawerClose">
+      <check :detail-data="currentDetail" @close="drawerVisible = false" @aggree="handleDetailAgree"
+        @reject="handleDetailReject" />
     </el-drawer>
   </div>
 </template>
@@ -218,6 +195,13 @@ export default {
   },
 
   created() {
+    if (this.$route.query.refresh === '1') {
+      this.getList() // 重新拉接口
+      this.$router.replace({
+        // 清掉标记，防止后退再刷新
+        query: { ...this.$route.query, refresh: undefined }
+      })
+    }
     this.getList()
     this.getCompanyList()
   },
@@ -249,14 +233,14 @@ export default {
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
         if (column.property === 'transferType' ||
-            column.property === 'auditStatus'
+          column.property === 'auditStatus'
         ) {
           sums[index] = ''
           return
         }
         // 数值类型的列进行求和
         if (column.property === 'totalWeight' ||
-            column.property === 'totalQuantity'
+          column.property === 'totalQuantity'
         ) {
           const values = data.map(item => Number(item[column.property] || 0))
           if (!values.every(value => isNaN(value))) {
@@ -347,7 +331,7 @@ export default {
     },
     /** 查看明细按钮操作 */
     handleView(row) {
-      console.log(row,'======row--')
+      console.log(row, '======row--')
       // 调用API获取详细数据
       // const resTwo = await this.getPurchaseDetailEcho(row.id)
 
@@ -360,7 +344,7 @@ export default {
       this.$router.push({
         path: '/inventory/checkPurchase/index/' + row.id,
         query: {
-          detailData: JSON.stringify(this.currentDetail)
+          rowData: JSON.stringify(this.currentDetail)
         }
       })
     },

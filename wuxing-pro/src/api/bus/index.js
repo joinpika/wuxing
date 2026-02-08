@@ -222,3 +222,12 @@ export function getbus(orderId) {
     data: orderId
   })
 }
+
+// 调拨申请--发出仓/收货仓
+export function getWarehouseName(transferId) {
+  return request({
+    url: '/bus/transferDetail/getWarehouseNames/' + transferId,
+    method: 'get',
+    params: query
+  })
+}

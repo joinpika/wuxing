@@ -770,7 +770,7 @@ export default {
         main: {
           outDeptId: this.queryParams.outDeptid, // 调出公司
           inDeptId: this.queryParams.inDeptid, // 调入公司
-          inventoryStatus: this.queryParams.transferType // 调拨类型
+          inventoryStatus: this.queryParams.transferType == 1 ? 1 : 0 // 调拨类型
         },
 
         /* ---------- 2. 订单产品明细 ---------- */
@@ -941,7 +941,7 @@ export default {
     calcWeight(row) {
       const qty = Number(row.lockQuantityOn) || 0
       const unit = Number(row.pieceWeight) || 0
-      const calculatedWeight = (qty * unit).toFixed(3) // 保留 3 位小数
+      let calculatedWeight = qty * unit
 
       // 获取库存可用重量
       const availableWeight = Number(row.weightAfter) || 0
@@ -949,11 +949,11 @@ export default {
       if (calculatedWeight > availableWeight) {
         this.$message.warning(`重量不能超过库存可用重量 ${availableWeight}`)
         // 重量 = 库存可用重量
-        row.pieceWeightOn = availableWeight
-      } else {
-        // 没超库存，正常赋值
-        row.pieceWeightOn = calculatedWeight
+        calculatedWeight = availableWeight
       }
+      
+      // 没超库存，正常赋值（保留 3 位小数）
+      row.pieceWeightOn = calculatedWeight.toFixed(3)
     },
     // 聚焦时清掉 0
     clearZero(row, key) {
