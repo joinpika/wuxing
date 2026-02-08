@@ -159,7 +159,7 @@
         :data="shipData"
         style="width: 100%"
         show-summary
-        :summary-method="getSummaries"
+        :summary-method="getTableSummaries"
         :header-cell-style="{ background: '#f5f7fa' }"
       >
         <el-table-column label="序号" width="60" align="center" type="index" />

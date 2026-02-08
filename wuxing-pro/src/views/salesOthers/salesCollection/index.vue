@@ -45,7 +45,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="productData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="deptName" label="本方公司" align="center" width="190" :show-overflow-tooltip="true" />
         <el-table-column prop="companyName" label="客户名称" width="190" align="center" />
         <el-table-column prop="collectionAmount" label="收款金额" align="center" width="120" />

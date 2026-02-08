@@ -53,7 +53,7 @@
             <el-table
               :data="tableData"
               style="width: 100%"
-              show-summary
+              show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column type="index" label="序号" align="center" width="50" />

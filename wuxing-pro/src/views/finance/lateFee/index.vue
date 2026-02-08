@@ -65,7 +65,7 @@
     <div class="form-table">
       <el-table
         ref="ownTable"
-        show-summary
+        show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -261,7 +261,7 @@
         <div class="form-table">
           <el-table
             :data="lateFeeDetails"
-            show-summary
+            show-summary :summary-method="getTableSummaries"
             size="small"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleDetailSelectionChange"

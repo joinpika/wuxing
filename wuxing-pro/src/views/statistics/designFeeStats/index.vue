@@ -53,7 +53,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="ledgerList" border show-summary style="width: 100%" max-height="600">
+    <el-table :data="ledgerList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column align="center" prop="settleWeight" label="结算重量" />
       <el-table-column

@@ -98,7 +98,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="expenseList" border show-summary :span-method="objectSpanMethod" style="width: 100%" max-height="600">
+    <el-table :data="expenseList" border show-summary :summary-method="getTableSummaries" :span-method="objectSpanMethod" style="width: 100%" max-height="600">
       <el-table-column
         align="center"
         prop="projectName"

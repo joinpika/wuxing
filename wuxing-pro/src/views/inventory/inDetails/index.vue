@@ -57,7 +57,7 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table show-summary :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
+      <el-table show-summary :summary-method="getTableSummaries" :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
@@ -72,7 +72,7 @@
         <el-table-column prop="weight" align="center" label="入库重量" />
         <el-table-column prop="unitPrice" align="center" label="入库单价" />
         <el-table-column prop="amount" align="center" label="总金额" width="100" />
-        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" />
+        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" :show-overflow-tooltip="true"/>
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
       </el-table>
       <pagination

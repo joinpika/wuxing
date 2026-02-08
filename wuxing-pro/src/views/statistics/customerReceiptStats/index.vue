@@ -81,7 +81,7 @@
     <el-table
       :data="receiptList"
       border
-      show-summary
+      show-summary :summary-method="getTableSummaries"
       :span-method="objectSpanMethod"
       style="width: 100%"
       max-height="600"

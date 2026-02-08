@@ -176,7 +176,7 @@
               show-summary
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-              :summary-method="getOwnSummaries"
+              :summary-method="getTableSummaries"
               max-height="600"
             >
               <el-table-column
@@ -450,7 +450,7 @@
             <el-table
               :data="steelWareHouseList"
               show-summary
-              :summary-method="getStockSummaries"
+              :summary-method="getTableSummaries"
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
               max-height="600"

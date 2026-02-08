@@ -42,7 +42,7 @@
         :data="receiptInvoiceList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
-        show-summary
+        show-summary :summary-method="getTableSummaries"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >

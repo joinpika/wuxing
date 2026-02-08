@@ -67,7 +67,7 @@
         <div>4、id参数设置为{processDefinitionKey}:{processDefinitionVersion}:{generated-id}，其中generated-id是一个唯一数字，用以保证在集群环境下，流程定义缓存中，流程id的唯一性。</div>
       </template>
     </el-alert>
-    <el-table show-summary ref="ownTable" v-loading="loading" fit :data="definitionList" border max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table show-summary :summary-method="getTableSummaries" ref="ownTable" v-loading="loading" fit :data="definitionList" border max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="流程编号" align="center" prop="deploymentId" :show-overflow-tooltip="true" />
       <el-table-column label="流程标识" align="center" prop="flowKey" :show-overflow-tooltip="true" />

@@ -101,7 +101,7 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary
-        :summary-method="getStockSummaries"
+        :summary-method="getTableSummaries"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >

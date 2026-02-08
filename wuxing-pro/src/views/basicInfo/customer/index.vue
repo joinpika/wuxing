@@ -87,7 +87,7 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary
-        :summary-method="getOwnSummaries"
+        :summary-method="getTableSummaries"
       >
         <el-table-column prop="customerName" label="客户名称" align="center" width="170" :show-overflow-tooltip="true">
           <template slot-scope="scope">

@@ -75,7 +75,7 @@
 
     <!-- 统计表格 -->
     <div class="form-table">
-      <!-- <el-table v-loading="loading" :data="tableData" style="width: 100%" :span-method="arraySpanMethod" show-summary
+      <!-- <el-table v-loading="loading" :data="tableData" style="width: 100%" :span-method="arraySpanMethod" show-summary :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="业务员姓名" align="center" prop="salespersonName" />
         <el-table-column label="部门" align="center" prop="department" />

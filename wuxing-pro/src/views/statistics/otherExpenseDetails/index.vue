@@ -56,7 +56,7 @@
     <el-table
       :data="otherCommissionList"
       border
-      show-summary
+      show-summary :summary-method="getTableSummaries"
       style="width: 100%"
       max-height="600"
     >

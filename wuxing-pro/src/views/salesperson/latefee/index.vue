@@ -61,7 +61,7 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
-        show-summary
+        show-summary :summary-method="getTableSummaries"
         ref="ownTable"
         v-loading="loading"
         :data="tableData"

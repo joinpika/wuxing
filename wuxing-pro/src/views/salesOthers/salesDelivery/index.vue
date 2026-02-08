@@ -64,7 +64,7 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" max-height="600">
+      <el-table :data="tableData" show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
         <el-table-column prop="deliveryDate" align="center" label="发货日期" width="180" />
         <!-- <el-table-column prop="warehouseName" align="center" label="仓库名称" width="130" :show-overflow-tooltip="true" /> -->
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />

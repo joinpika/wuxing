@@ -46,7 +46,7 @@
       <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getStockSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="60" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" />

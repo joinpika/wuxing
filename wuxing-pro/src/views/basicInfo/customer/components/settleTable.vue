@@ -11,7 +11,7 @@
         @click="handleExport"
       >导出</el-button>
     </div>
-    <el-table show-summary :data="infoTableData" style="width: 100%">
+    <el-table show-summary :summary-method="getTableSummaries" :data="infoTableData" style="width: 100%">
       <!-- <el-table-column type="selection" align="center" width="50" /> -->
       <el-table-column type="index" label="序号" align="center" width="50" />
       <el-table-column prop="settleNo" label="结算单编号" align="center" width="200" />

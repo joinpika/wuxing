@@ -78,7 +78,7 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table show-summary :data="outDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table show-summary :summary-method="getTableSummaries" :data="outDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column type="index" align="center" label="序号" width="50" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
         <el-table-column prop="customerName" align="center" label="客户名称" width="160" />

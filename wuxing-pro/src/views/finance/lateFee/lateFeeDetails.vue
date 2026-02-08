@@ -111,7 +111,7 @@
           <el-table
             :data="lateFeeDetails"
             size="small"
-            show-summary
+            show-summary :summary-method="getTableSummaries"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
           >
             <el-table-column label="序号" type="index" width="60" align="center" />

@@ -71,7 +71,7 @@
           <div class="form-table">
             <el-table
               :data="tableOthersData"
-              show-summary
+              show-summary :summary-method="getTableSummaries"
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >

@@ -285,7 +285,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="projectLibraryList" show-summary @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="projectLibraryList" show-summary :summary-method="getTableSummaries" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键ID" align="center" prop="id" />
       <el-table-column label="公司名称" align="center" prop="companyName" />

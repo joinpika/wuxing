@@ -32,7 +32,7 @@
           <el-button type="primary" size="mini" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 详细数据表格 -->
           <el-table :data="detailInfo.detailList" style="width: 100%" class="detail-table" show-summary
-            :summary-method="getDetailSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="50" align="center" />
             <el-table-column label="发货单号" align="center" prop="deliveryNo" width="200" :show-overflow-tooltip="true" />
             <!-- <el-table-column label="品种" align="center" prop="productType" width="100" /> -->

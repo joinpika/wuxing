@@ -71,7 +71,7 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table ref="ownTable" v-loading="loading" :data="applyList" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        max-height="600" show-summary :summary-method="getStockSummaries" @row-click="handleRowClick"
+        max-height="600" show-summary :summary-method="getTableSummaries" @row-click="handleRowClick"
         @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="创建时间" align="center" prop="createTime" width="150">

@@ -61,7 +61,7 @@
           <el-table
             v-loading="loading"
             :data="detailList"
-            show-summary
+            show-summary :summary-method="getTableSummaries"
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
           >
@@ -110,7 +110,7 @@
             style="width: 100%"
             class="detail-table"
             show-summary
-            :summary-method="getDetailSummaries"
+            :summary-method="getTableSummaries"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
           >
             <el-table-column type="index" label="序号" width="50" align="center" />

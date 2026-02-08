@@ -72,7 +72,7 @@
     </div>
 
     <div class="form-table">
-      <el-table show-summary v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table show-summary :summary-method="getTableSummaries" v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column label="客户名称" align="center" prop="companyName" width="180" />
         <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
         <el-table-column label="退款金额" align="center" prop="refundAmount">

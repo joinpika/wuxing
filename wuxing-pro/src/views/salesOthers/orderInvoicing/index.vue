@@ -44,7 +44,7 @@
       </el-form>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="tableData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column type="index" label="序号" width="55" align="center" />
         <el-table-column prop="deptName" align="center" label="本方公司" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="customerName" align="center" label="客户名称" width="220" :show-overflow-tooltip="true" />

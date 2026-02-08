@@ -97,7 +97,7 @@
           :data="returnData"
           style="width: 100%"
           show-summary
-          :summary-method="getSummaries"
+          :summary-method="getTableSummaries"
           :header-cell-style="{ background: '#f5f7fa' }"
         >
           <el-table-column label="序号" width="60" align="center" type="index" />
@@ -124,7 +124,7 @@
               <el-input v-model="scope.row.returnWeight" placeholder="请输入" />
             </template>
           </el-table-column>
-          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary="false">
+          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary :summary-method="getTableSummaries"="false">
             <template slot-scope="scope">
               <el-select
                 v-model="scope.row.returnWarehouse"
@@ -140,7 +140,7 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary="false">
+          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary :summary-method="getTableSummaries"="false">
             <template slot-scope="scope">
               <el-select v-model="scope.row.warehouseType" placeholder="请选择" disabled>
                 <el-option

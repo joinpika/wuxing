@@ -25,7 +25,7 @@
       style="width: 100%"
       :span-method="arraySpanMethod"
       show-summary
-      :summary-method="getSummaries"
+      :summary-method="getTableSummaries"
       :header-cell-style="{ backgroundColor: '#f5f7fa' }"
     >
       <el-table-column label="业务员姓名" align="center" prop="salesmanName" width="150" />

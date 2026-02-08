@@ -43,7 +43,7 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" show-summary style="width: 100%" :summary-method="getSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" show-summary style="width: 100%" :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="55" align="center" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />

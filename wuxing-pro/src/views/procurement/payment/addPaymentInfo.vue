@@ -97,7 +97,7 @@
         </el-button>
       </div>
 
-      <el-table show-summary :data="productList" border stripe>
+      <el-table show-summary :summary-method="getTableSummaries" :data="productList" border stripe>
         <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" align="center">
           <template #default="scope">

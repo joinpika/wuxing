@@ -148,7 +148,7 @@
         v-loading="dataLoading"
         :data="tableData"
         show-summary
-        :summary-method="getSummaries"
+        :summary-method="getTableSummaries"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
       >

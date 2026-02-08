@@ -46,7 +46,7 @@
         style="width: 100%"
         class="settlement-detail-table"
         show-summary
-        :summary-method="getSummaries"
+        :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"

@@ -32,7 +32,7 @@
       <h3 style="font-weight: bold; margin-top:30px">产品基础信息</h3>
       <el-button type="primary" class="mt-10 mb-10 form-btn" @click="isEdit = !isEdit">编辑</el-button>
       <div class="form-table">
-        <el-table :data="tableData" style="width: 100%" show-summary
+        <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" label="序号" align="center" width="50" />
           <!-- <el-table-column prop="productType" label="品种" align="center" width="100" /> -->

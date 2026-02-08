@@ -73,7 +73,7 @@
       <div class="form-table">
         <el-table
           :data="tableData"
-          show-summary
+          show-summary :summary-method="getTableSummaries"
           style="width: 100%"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         >
@@ -100,7 +100,7 @@
       <!-- <div class="form-table">
         <el-table
           :data="tableDataTwo"
-          show-summary
+          show-summary :summary-method="getTableSummaries"
           style="width: 100%"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         >

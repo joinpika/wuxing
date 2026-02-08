@@ -63,7 +63,7 @@
       </el-col>
     </el-row>
     <!-- 表格区域 -->
-    <el-table show-summary :data="designListDetail" border style="width: 100%" max-height="600">
+    <el-table show-summary :summary-method="getTableSummaries" :data="designListDetail" border style="width: 100%" max-height="600">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column
         align="center"

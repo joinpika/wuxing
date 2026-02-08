@@ -53,7 +53,7 @@
     <div class="form-table">
       <el-table
         ref="ownTable"
-        show-summary
+        show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="rebateList"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"

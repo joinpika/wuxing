@@ -95,7 +95,7 @@
     </div>
     <div class="padding-form mb-10">
       <div class="font-bold mb-10">财务信息</div>
-      <el-table show-summary :data="feeTableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table show-summary :summary-method="getTableSummaries" :data="feeTableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="deptName" label="本方公司" align="center" />
         <el-table-column prop="receiveAmount" label="已收金额" align="center" />
         <el-table-column prop="dueAmount" label="应收金额" align="center" />

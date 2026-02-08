@@ -132,7 +132,7 @@
           <!-- 滞纳金明细表格 -->
           <div class="detail-section">
             <h4>滞纳金明细</h4>
-            <el-table show-summary :data="detailList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+            <el-table show-summary :summary-method="getTableSummaries" :data="detailList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
               <el-table-column prop="projectName" label="项目名称" align="center" />
               <el-table-column prop="salesOrderNo" label="销售订单编号" align="center" />
               <el-table-column prop="salesOrderTime" label="下单日期" align="center" />

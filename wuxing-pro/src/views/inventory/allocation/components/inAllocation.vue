@@ -4,7 +4,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-table :data="addedItems" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getOwnSummaries">
+          <el-table :data="addedItems" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries">
             <el-table-column label="序号" align="center" type="index" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />

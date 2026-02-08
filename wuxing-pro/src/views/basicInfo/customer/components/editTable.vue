@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-table :data="tableData" style="width: 100%" show-summary>
+    <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries">
       <el-table-column prop="createByName" label="修改人" align="center" />
       <el-table-column prop="createTime" label="修改时间" align="center" />
       <el-table-column prop="changeContent" label="修改内容" align="center" />

@@ -51,7 +51,7 @@
     </div>
     <div class="form-function">
       <h4>退货明细</h4>
-      <el-table :data="tableData" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="material" />

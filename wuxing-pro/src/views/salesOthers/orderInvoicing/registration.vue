@@ -192,7 +192,7 @@
               ref="productsTable"
               :data="productsData"
               show-summary
-              :summary-method="getSummaries"
+              :summary-method="getTableSummaries"
               style="width: 100%;margin:10px 0 80px;"
               :header-cell-style="{ background: '#f5f7fa' }"
               @selection-change="handleSelectionChange"

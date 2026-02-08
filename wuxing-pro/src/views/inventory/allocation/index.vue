@@ -51,7 +51,7 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getOwnSummaries">
+      <el-table v-loading="loading" :data="allocationList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getTableSummaries">
         <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="200" />
         <el-table-column prop="inventoryStatus" align="center" label="调拨类型" width="180">
           <template slot-scope="scope">

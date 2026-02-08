@@ -135,7 +135,7 @@
         <div>产品明细</div>
       </div> -->
       <div class="table-container">
-        <el-table :data="productList" stripe border show-summary :summary-method="getOwnSummaries">
+        <el-table :data="productList" stripe border show-summary :summary-method="getTableSummaries">
           <!-- :summary-method="getOwnSummaries" -->
           <el-table-column type="index" label="序号" width="60" align="center"  />
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->

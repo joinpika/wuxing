@@ -132,7 +132,7 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
-        show-summary
+        show-summary :summary-method="getTableSummaries"
         ref="ownTable"
         v-loading="loading"
         :data="paymentList"
@@ -325,7 +325,7 @@
       width="1200px"
     >
       <el-table
-        show-summary
+        show-summary :summary-method="getTableSummaries"
         ref="payDetail"
         :data="payDetail"
         border

@@ -49,7 +49,7 @@
     <!-- 表格区域 -->
     <div class="form-function">
       <h4>产品明细</h4>
-      <el-table show-summary :data="checkList" border style="width: 100%">
+      <el-table show-summary :summary-method="getTableSummaries" :data="checkList" border style="width: 100%">
         <el-table-column prop="productType" align="center" label="产品名称" />
         <el-table-column prop="specification" align="center" label="材质" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" />

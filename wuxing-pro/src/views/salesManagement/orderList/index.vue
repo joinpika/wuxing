@@ -235,7 +235,7 @@
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
-        :summary-method="getOwnSummaries"
+        :summary-method="getTableSummaries"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
@@ -801,7 +801,7 @@
       width="75%"
       :before-close="handleSaleOrderClose"
     >
-      <el-table show-summary :data="saleOrderItems" style="width: 100%" border :summary-method="getOwnSummaries1">
+      <el-table show-summary :data="saleOrderItems" style="width: 100%" border :summary-method="getTableSummaries">
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column
           prop="inventoryMaterial"

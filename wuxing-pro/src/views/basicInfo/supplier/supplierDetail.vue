@@ -38,7 +38,7 @@
           </el-card>
         </div>
       </div>
-      <el-table :data="feeTableData" style="width: 100%" show-summary :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="feeTableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="deptName" label="本方公司" align="center" />
         <el-table-column prop="accountBalance" label="账户余额" align="center" />
         <el-table-column prop="paidAmount" label="已付款金额" align="center" />
@@ -52,7 +52,7 @@
             <el-table
               :data="recordTableData"
               style="width: 100%"
-              show-summary
+              show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column prop="inboundNo" label="采购入库单" align="center" />
@@ -79,7 +79,7 @@
             <el-table
               :data="recordTableDetail"
               style="width: 100%"
-              show-summary
+              show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column type="index" align="center" width="50" label="序号" />
@@ -110,7 +110,7 @@
             <el-table
               :data="paymentList"
               style="width: 100%"
-              show-summary
+              show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column
@@ -227,7 +227,7 @@
           ref="payDetail"
           :data="payDetail"
           border
-          show-summary
+          show-summary :summary-method="getTableSummaries"
           style="width: 100%; margin-top: 15px"
         >
           <el-table-column type="paymentTime" label="付款时间" align="center">

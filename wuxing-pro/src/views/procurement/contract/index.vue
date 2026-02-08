@@ -90,7 +90,7 @@
         <el-table-column prop="supplierName" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
          <el-table-column prop="contractName" label="合同名称" align="center" min-width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="frameContract" label="是否框架合同" align="center">
+        <el-table-column prop="frameContract" label="是否框架合同" width="100" align="center">
           <template slot-scope="scope">
             {{ scope.row.frameContract === 1 ? '是' : '否' }}
           </template>

@@ -39,7 +39,7 @@
           show-summary
           style="width: 100%"
           :header-cell-style="{ background: '#f5f7fa' }"
-          :summary-method="getOwnSummaries"
+          :summary-method="getTableSummaries"
         >
           <el-table-column type="index" label="序号" width="50" align="center" />
           <!-- <el-table-column prop="productType" label="产品名称" width="180" align="center" /> -->

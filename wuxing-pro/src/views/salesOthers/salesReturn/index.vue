@@ -79,8 +79,7 @@
         <div>
           <el-table
             v-loading="loadingTable"
-            show-summary
-            :summary-method="getStockSummaries"
+            show-summary :summary-method="getTableSummaries"
             :data="tableData"
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"

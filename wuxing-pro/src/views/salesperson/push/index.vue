@@ -105,7 +105,7 @@
         :scroll="{ x: 2000 }"
         :span-method="arraySpanMethod"
         show-summary
-        :summary-method="getSummaries"
+        :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"

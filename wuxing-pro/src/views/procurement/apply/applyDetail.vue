@@ -37,7 +37,7 @@
                 </div>
             </div>
             <el-table ref="pendingTable" :data="detailData.items" border show-summary
-                :summary-method="getStockSummaries" style="width: 100%; margin-top: 15px">
+                :summary-method="getTableSummaries" style="width: 100%; margin-top: 15px">
                 <el-table-column type="index" label="序号" width="60" align="center" />
                 <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
                 <el-table-column prop="material" label="材质" align="center" />
