@@ -16,7 +16,7 @@
             <el-option label="内部调拨" :value="1" />
           </el-select>
         </el-form-item>
-        <el-form-item label="调出公司：" prop="outDeptid">
+        <!-- <el-form-item label="调出公司：" prop="outDeptid">
           <el-select v-model="queryParams.outDeptid" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
@@ -25,7 +25,7 @@
           <el-select v-model="queryParams.inDeptid" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
 
         <el-form-item label="时间：">
           <el-date-picker
@@ -72,8 +72,8 @@
             <span v-if="scope.row.storageStatus === 1">入库</span>
           </template>
         </el-table-column>
-        <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />
-        <el-table-column prop="inDeptName" align="center" label="调入公司" width="180" />
+        <!-- <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />
+        <el-table-column prop="inDeptName" align="center" label="调入公司" width="180" /> -->
         <el-table-column prop="totalQuantity" align="center" label="总件数" />
         <el-table-column prop="totalWeight" align="center" label="总重量" />
         <el-table-column prop="createBy" align="center" label="发起人" />
@@ -355,7 +355,13 @@ export default {
         ...row
         // item: resTwo
       }
-      this.drawerVisible = true
+      // this.drawerVisible = true
+      this.$router.push({
+        path: '/inventory/check/index/' + row.id,
+        query: {
+          detailData: JSON.stringify(this.currentDetail)
+        }
+      })
     },
     submitForm() {
       console.log('111 :>> ')

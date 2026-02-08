@@ -52,13 +52,13 @@
       <el-table show-summary :summary-method="getTableSummaries" :data="checkList" border style="width: 100%">
         <el-table-column prop="productType" align="center" label="产品名称" />
         <el-table-column prop="specification" align="center" label="材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" />
         <el-table-column prop="outWarehouseName" align="center" label="仓库" />
         <el-table-column prop="inWarehouseName" align="center" label="入库仓库" />
-        <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="quantity" align="center" label="件数" />
         <el-table-column prop="weight" align="center" label="重量/T" />
-        <el-table-column prop="costTotalAmount" align="center" label="库存成本" fixed="right" />
+        <!-- <el-table-column prop="costTotalAmount" align="center" label="库存成本" fixed="right" /> -->
       </el-table>
     </div>
 
@@ -79,14 +79,15 @@ import { listDeptBalance } from '@/api/system/dept.js'
 export default {
   // 仓库调拨审核
   name: 'Check',
-  props: {
-    detailData: {
-      type: Object,
-      default: () => ({})
-    }
-  },
+  // props: {
+  //   detailData: {
+  //     type: Object,
+  //     default: () => ({})
+  //   }
+  // },
   data() {
     return {
+      detailData: this.$route.query.detailData ? JSON.parse(this.$route.query.detailData) : {},
       inBalance: 0,
       outBalance: 0,
       checkList: [

@@ -336,6 +336,7 @@
                   label="材质"
                   align="center"
                   :show-overflow-tooltip="true"
+                  min-width="70"
                 />
                 <el-table-column
                   prop="specification"
