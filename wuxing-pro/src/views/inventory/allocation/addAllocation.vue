@@ -770,7 +770,7 @@ export default {
         main: {
           outDeptId: this.queryParams.outDeptid, // 调出公司
           inDeptId: this.queryParams.inDeptid, // 调入公司
-          inventoryStatus: this.queryParams.inventoryStatus // 调拨类型
+          inventoryStatus: this.queryParams.transferType // 调拨类型
         },
 
         /* ---------- 2. 订单产品明细 ---------- */
