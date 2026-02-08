@@ -81,7 +81,7 @@
         <el-table-column fixed="right" align="center" label="操作" width="240">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
-            <el-button v-if="scope.row.storageStatus === 0" type="text" style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
+            <el-button v-if="scope.row.storageStatus === 0 && scope.row.auditStatus === 2" type="text" style="margin-left: 18px" @click="handleViewOpen(scope.row)">入库</el-button>
             <el-button
               v-if="scope.row.auditStatus === 1"
               type="text"
