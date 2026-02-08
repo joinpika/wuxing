@@ -293,6 +293,19 @@
           align="center"
         />
         <el-table-column
+          prop="totalExcessQuantity"
+          label="超量件数"
+          width="120"
+          align="center"
+        />
+        <el-table-column
+          prop="totalExcessWeight"
+          label="超量重量/T"
+          width="120"
+          align="center"
+        />
+
+        <el-table-column
           prop="totalOrderAmount"
           label="销售订单总金额"
           width="120"
@@ -414,7 +427,7 @@
             <el-button
               v-if="
                 scope.row.orderStatus === 2 &&
-                  scope.row.allProductDetailIsZero === 1
+                scope.row.allProductDetailIsZero === 1
               "
               type="text"
               @click="handleToBuy(scope.row)"
@@ -819,14 +832,14 @@
           align="center"
         />
         <el-table-column
-          prop="unpurchasedQuantity"
-          label="未采购件数"
+          prop="excessQuantity"
+          label="超量件数"
           width="120"
           align="center"
         />
         <el-table-column
-          prop="unpurchasedWeight"
-          label="未采购重量"
+          prop="excessWeight"
+          label="超量重量"
           width="120"
           align="center"
         />
@@ -1295,8 +1308,19 @@ export default {
     },
     // 销售转采购
     submitFormChange() {
+      const validItems = this.saleOrderItems.filter(item => {
+        return Number(item.lockQuantity) > 0 && Number(item.lockWeight) > 0
+      })
+
+      if (validItems.length < this.saleOrderItems.length) {
+        this.$message.warning(`已过滤 ${this.saleOrderItems.length - validItems.length} 条采购件数或重量为0的记录`)
+      }
+      if (validItems.length === 0) {
+        return
+      }
+
       this.dialogSaleOrderVisible = false
-      const params = this.saleOrderItems.map((item) => {
+      const params = validItems.map((item) => {
         return {
           productId: item.productId, // 产品ID
           salesOrderId: item.salesOrderId, // 订单ID
@@ -1349,8 +1373,8 @@ export default {
 
       this.saleOrderItems = result.map((res) => ({
         ...res, // 先完整复制
-        lockQuantity: res.quantity - res.purchasedQuantity || 0, // 需采购件数默认=件数
-        lockWeight: res.weight - res.purchasedWeight || 0, // 需采购重量默认=重量
+        lockQuantity: res.excessQuantity || 0, //res.quantity - res.purchasedQuantity || 0, // 需采购件数默认=件数
+        lockWeight: res.excessWeight || 0, // res.weight - res.purchasedWeight || 0, // 需采购重量默认=重量
         unpurchasedQuantity: res.quantity - res.purchasedQuantity || 0,
         unpurchasedWeight: res.weight - res.purchasedWeight || 0,
         customerId: row.customerId // 客户id
