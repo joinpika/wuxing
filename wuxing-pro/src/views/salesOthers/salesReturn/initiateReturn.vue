@@ -124,7 +124,7 @@
               <el-input v-model="scope.row.returnWeight" placeholder="请输入" />
             </template>
           </el-table-column>
-          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary :summary-method="getTableSummaries"="false">
+          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary :summary-method="getTableSummaries">
             <template slot-scope="scope">
               <el-select
                 v-model="scope.row.returnWarehouse"
@@ -140,7 +140,7 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary :summary-method="getTableSummaries"="false">
+          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary :summary-method="getTableSummaries">
             <template slot-scope="scope">
               <el-select v-model="scope.row.warehouseType" placeholder="请选择" disabled>
                 <el-option
@@ -558,7 +558,7 @@ export default {
       })
     },
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouse({warehouseType: 1}).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows
           console.log('this.warehouseIdList', this.warehouseIdList)
@@ -566,9 +566,9 @@ export default {
       })
     },
     calculateReturnWeight(row) {
-      // 计算退货重量 = 退货件数 * 件重，保留两位小数
+      // 计算退货重量 = 退货件数 * 件重，保留3位小数
       if (row.returnQuantity && row.pieceWeight) {
-        row.returnWeight = (parseFloat(row.returnQuantity) * parseFloat(row.pieceWeight)).toFixed(2)
+        row.returnWeight = (parseFloat(row.returnQuantity) * parseFloat(row.pieceWeight)).toFixed(3)
       } else {
         row.returnWeight = 0
       }
