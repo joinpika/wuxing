@@ -84,6 +84,7 @@
                 start-placeholder="开始日期"
                 end-placeholder="结束日期"
                 class="form-input"
+                @change="handleDateChange"
               />
             </el-form-item>
             <el-form-item label="发货单号：" prop="deliveryNo">
@@ -232,7 +233,6 @@ export default {
         customerId: [{ required: true, message: '请选择客户', trigger: 'blur' }],
         projectId: [{ required: true, message: '请选择项目', trigger: 'blur' }],
         salesOrderId: [{ required: true, message: '请选择销售订单编号', trigger: 'blur' }],
-        deliveryNo: [{ required: true, message: '请输入发货编号', trigger: 'blur' }],
         isBlueHidden: [{ required: true, message: '请选择是否审核', trigger: 'blur' }]
         // specification: [{ required: true, message: '请输入规格', trigger: 'blur' }],
       },
@@ -281,6 +281,15 @@ export default {
     },
     changeIsBlueHidden() {
       this.getList()
+    },
+    handleDateChange(val) {
+      if (val && val.length === 2) {
+        this.settleForm.beginTime = val[0]
+        this.settleForm.endTime = val[1]
+      } else {
+        this.settleForm.beginTime = ''
+        this.settleForm.endTime = ''
+      }
     },
     initSearchForm(data) {
       this.settleForm = {
@@ -346,6 +355,8 @@ export default {
           const params = {
             salesOrderId: this.settleForm.salesOrderId,
             deliveryId: this.settleForm.deliveryNo,
+            beginTime: this.settleForm.beginTime,
+            endTime: this.settleForm.endTime,
             pageNum: this.settleForm.pageNum,
             pageSize: this.settleForm.pageSize
           }
@@ -541,7 +552,6 @@ export default {
               salesOrderNo: this.salesOrderOptions.find(item => item.id == this.settleForm.salesOrderId)?.orderSerialNo || '',
               isBlueHidden: Number(this.settleForm.isBlueHidden),
               deliveryReceipt: this.settleForm.deliveryReceipt,
-              salesDeliveryId: this.tableData?.[0].deliveryId, // 发货单号（对接发货单主表）
               settleType: 1 // 默认蓝字结算
             },
             details: []
