@@ -284,28 +284,28 @@
       >
         <el-table-column width="60" align="center" type="selection" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
-        <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
+        <el-table-column label="库存材质"  align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-        <el-table-column label="规格" align="center" prop="specification" width="60" >
+        <el-table-column label="规格" align="center" prop="specification" >
           <template slot-scope="scope">
             {{ scope.row.specification }}
           </template>
         </el-table-column> 
-        <el-table-column label="米数" align="center" prop="length" width="60" >
+        <el-table-column label="米数" align="center" prop="length" >
           <template slot-scope="scope">
             {{ scope.row.length }}
           </template>
         </el-table-column> 
-        <el-table-column label="钢厂" align="center" prop="steelMill" width="120" :show-overflow-tooltip="true" />
-        <el-table-column label="仓库" align="center" prop="warehouse" width="120" :show-overflow-tooltip="true" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="130" />
+        <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
+        <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
+        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" />
         <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="130">
           <template slot-scope="scope">
             <span style="color: red">{{ scope.row.excessWeight }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" width="130" />
-        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" width="130" />
+        <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" />
+        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" />
         <!-- <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
         <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="130" />
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="130" />

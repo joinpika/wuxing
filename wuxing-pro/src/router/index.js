@@ -272,15 +272,15 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/inventory/check',
+    path: '/inventory/checkPurchase',
     component: Layout,
     hidden: true,
     children: [
       {
         path: 'index/:id',
-        component: () => import('@/views/inventory/allocation/check'),
-        name: 'WarehousingInfo',
-        meta: { title: '库存调拨详情', activeMenu: '/inventory/check' }
+        component: () => import('@/views/inventory/allocation/checkPurchase'),
+        name: 'checkPurchase',
+        meta: { title: '库存调拨详情', activeMenu: '/inventory/checkPurchase' }
       }
     ]
   },

@@ -510,7 +510,7 @@
 import inAllocation from '@/views/inventory/allocation/components/inAllocation.vue'
 import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
 import { pinyin } from 'pinyin-pro'
-import Check from './check.vue'
+import Check from './checkPurchase.vue'
 import { listTransfer, addTransfer } from '@/api/bus/transfer.js'
 import { listOurCompanyAll, listSteelMillAll } from '@/api/bus/index.js'
 import { inventoryTransferAudit } from '@/api/bus/purchaseDetail.js'
@@ -643,7 +643,7 @@ export default {
     this.getCompanyList()
     this.getWarehouse()
     this.getSerialNo()
-    this.getGoods()
+    // this.getGoods()
 
     this.getMaterList()
     this.getSpecList()
@@ -878,7 +878,9 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then((res) => {
+      listWarehouse({
+        warehouseType:1,
+      }).then((res) => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList2 = res.rows.map((item) => ({
             label: item.warehouseName,
@@ -939,7 +941,7 @@ export default {
     calcWeight(row) {
       const qty = Number(row.lockQuantityOn) || 0
       const unit = Number(row.pieceWeight) || 0
-      const calculatedWeight = (qty * unit).toFixed(2) // 保留 2 位小数
+      const calculatedWeight = (qty * unit).toFixed(3) // 保留 3 位小数
 
       // 获取库存可用重量
       const availableWeight = Number(row.weightAfter) || 0
@@ -975,7 +977,6 @@ export default {
         warehouseId: '' // 仓库（对应模板 warehouseId）
       }
       this.productTypeList = []
-      this.warehouseIdList2 = []
       this.getList()
     },
     handleSizeChangeOwn(val) {

@@ -28,10 +28,10 @@
                 <!-- order--销售下单    ||  salesReturn--销售退货  客户 -->
                 <!-- || item.variables.processType === 'salesReturn' -->
                 <el-tooltip v-if="item.variables.processType === 'order'" effect="dark"
-                  :content="`客户：${item.variables.saleOrder.customerName} 公司名称，收件地址：${item.variables.saleOrder.receiveRegion}，合计吨位：${item.variables.saleOrder.totalOrderWeight} ，采购金额：${item.variables.saleOrder.totalOrderAmount}元`"
+                  :content="`客户：${item.variables.saleOrder.customerName}，收件地址：${item.variables.saleOrder.receiveRegion}，合计吨位：${item.variables.saleOrder.totalOrderWeight} ，采购金额：${item.variables.saleOrder.totalOrderAmount}元`"
                   placement="top">
                   <span>
-                    客户：{{ item.variables.saleOrder.customerName }} 公司名称，收件地址：{{
+                    客户：{{ item.variables.saleOrder.customerName }}，收件地址：{{
                       item.variables.saleOrder.receiveRegion
                     }}，合计吨位：{{ item.variables.saleOrder.totalOrderWeight }} ，采购金额：{{ item.variables.saleOrder.totalOrderAmount }}元
                   </span>
@@ -54,20 +54,20 @@
                 </span> -->
                 <!-- purchasePayment--采购付款   供应商 -->
                 <el-tooltip v-else-if="item.variables.processType === 'purchasePayment'" effect="dark"
-                  :content="`供应商：${item.variables.saleOrder.supplierName || '暂无'} 公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  :content="`供应商：${item.variables.saleOrder.supplierName || '暂无'}公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
                   placement="top">
                   <span>
-                    供应商：{{ item.variables.saleOrder.supplierName || '暂无' }} 公司名称，本方公司：{{
+                    供应商：{{ item.variables.saleOrder.supplierName || '暂无' }}公司名称，本方公司：{{
                       item.variables.saleOrder.deptName
                     }}， 付款金额：{{ item.variables.saleOrder.purchaseTotalAmount }} 元
                   </span>
                 </el-tooltip>
                 <!-- salesOrderInternal--内部销售订单   购买方 -->
                 <el-tooltip v-else-if="item.variables.processType === 'salesOrderInternal'" effect="dark"
-                  :content="`购买方：${item.variables.saleOrder.buyerDeptName} 公司名称，出售方：${item.variables.saleOrder.deptName}，金额：${item.variables.saleOrder.totalAmount} 元，订单件数：${item.variables.saleOrder.salesPieces}件，订单重量：${item.variables.saleOrder.salesWeight}`"
+                  :content="`购买方：${item.variables.saleOrder.buyerDeptName}，出售方：${item.variables.saleOrder.deptName}，金额：${item.variables.saleOrder.totalAmount} 元，订单件数：${item.variables.saleOrder.salesPieces}件，订单重量：${item.variables.saleOrder.salesWeight}`"
                   placement="top">
                   <span>
-                    购买方：{{ item.variables.saleOrder.buyerDeptName }} 公司名称，出售方：{{
+                    购买方：{{ item.variables.saleOrder.buyerDeptName }}，出售方：{{
                       item.variables.saleOrder.deptName
                     }}，金额：{{ item.variables.saleOrder.totalAmount }} 元，订单件数：{{
                       item.variables.saleOrder.salesPieces

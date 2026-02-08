@@ -175,7 +175,7 @@
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import Check from './check.vue'
+import Check from './checkPurchase.vue'
 import { listTransfer, listTransferIn } from '@/api/bus/transfer.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { inventoryTransferAudit } from '@/api/bus/purchaseDetail.js'
@@ -347,6 +347,7 @@ export default {
     },
     /** 查看明细按钮操作 */
     handleView(row) {
+      console.log(row,'======row--')
       // 调用API获取详细数据
       // const resTwo = await this.getPurchaseDetailEcho(row.id)
 
@@ -357,7 +358,7 @@ export default {
       }
       // this.drawerVisible = true
       this.$router.push({
-        path: '/inventory/check/index/' + row.id,
+        path: '/inventory/checkPurchase/index/' + row.id,
         query: {
           detailData: JSON.stringify(this.currentDetail)
         }
