@@ -116,6 +116,8 @@
               <el-col :span="3"><span class="font-gray">规格：</span>{{ item.specification }}</el-col>
               <el-col :span="3"><span class="font-gray">米数：</span>{{ item.length }}</el-col>
               <el-col :span="6"><span class="font-gray">原仓库：</span>{{ item.warehouse }}</el-col>
+            </el-row>
+            <el-row :gutter="24" class="mb-10">
               <el-col :span="6"><span class="font-gray">库存材质：</span><span class="font-highlight">{{ item.material }}</span></el-col>
               <el-col :span="3"><span class="font-gray">发货件数：</span><span class="font-highlight">{{ item.deliveryQuantity }}</span></el-col>
               <el-col :span="3"><span class="font-gray">发货重量：</span><span class="font-highlight">{{ item.deliveryWeight }}</span></el-col>
@@ -126,7 +128,7 @@
             <div class="ship-title mt-10 mb-10" @click="toggleExpand(item)" style="cursor: pointer">
               <div class="title-line"></div>
               <i :class="item.isExpanded ? 'el-icon-arrow-down' : 'el-icon-arrow-right'" style="margin-right: 5px; font-weight: bold"></i>
-              <div>可选仓库资源</div>
+              <div>可选库存资源</div>
             </div>
 
             <!-- Filter -->
