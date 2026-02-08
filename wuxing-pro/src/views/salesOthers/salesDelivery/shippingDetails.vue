@@ -113,18 +113,6 @@
             @change="handleProvinceChange($event)"
           />
         </el-form-item>
-        <el-form-item label="收货地址：" prop="receiverAddress">
-          <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" @change="handleAddressChange" />
-        </el-form-item>
-        <el-form-item label="收货单位：">
-          <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
-        <el-form-item label="收货联系人：" prop="receiverContact">
-          <el-input v-model="searchForm.receiverContact" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
-        <el-form-item label="收货联系人电话：" prop="receiverPhone">
-          <el-input v-model="searchForm.receiverPhone" placeholder="请输入" class="form-input-plus" />
-        </el-form-item>
         <el-form-item label="收货区域：" prop="settlementRoute">
           <el-select
             v-model="searchForm.settlementRoute"
@@ -141,13 +129,25 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="收货单位：">
+          <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="收货联系人：" prop="receiverContact">
+          <el-input v-model="searchForm.receiverContact" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
+        <el-form-item label="收货联系人电话：" prop="receiverPhone">
+          <el-input v-model="searchForm.receiverPhone" placeholder="请输入" class="form-input-plus" />
+        </el-form-item>
         <div>
+           <el-form-item label="收货地址：" prop="receiverAddress">
+            <el-input  type="textarea"  style="width:500px" v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input-plus" @change="handleAddressChange" />
+          </el-form-item>
           <el-form-item label="发货要求：">
             <el-input
               v-model="searchForm.shippingRequirement"
               type="textarea"
               placeholder="请输入"
-              style="width:600px"
+              style="width:500px"
             />
           </el-form-item>
         </div>
@@ -337,8 +337,7 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { getSalesOrder } from '@/api/bus/salesOrder.js'
-import { regionData } from 'element-china-area-data'
-import { listSalesOrder } from '@/api/bus/salesOrder.js'
+import { regionData } from 'element-china-area-data' 
 import { parseAddress } from '@/api/system/address.js'
 
 export default {
@@ -477,10 +476,9 @@ export default {
       if (row[key] === '' || row[key] == null) row[key] = 0
     },
     async getOpenData(id) {
-      const params = { id: id }
-      const res = await listSalesOrder(params)
+      const res = await getSalesOrder(id)
       // 处理返回的数据
-      const data = res.rows[0]
+      const data = res.data
       this.initSearchForm(data)
     },
     initSearchForm(data) {
@@ -489,6 +487,10 @@ export default {
         projectId: data.projectId || '',
         customerId: data.customerId || '',
         salesOrderNo: data.id || ''
+      }
+      if(data.receiveInfo){
+        this.searchForm.receiverContact = data.receiveInfo.split('-')[0]
+        this.searchForm.receiverPhone = data.receiveInfo.split('-')[1]
       }
       // 设置下拉选项的默认值
       this.setDefaultOptions(data)
@@ -736,6 +738,10 @@ export default {
           this.searchForm.settlementRoute = res.data.freightSettlementRoute // 运费结算路线
           this.getAreaData(this.searchForm.settlementRoute)
         }
+      if(res.data.receiveInfo){
+        this.searchForm.receiverContact = res.data.receiveInfo.split('-')[0]
+        this.searchForm.receiverPhone = res.data.receiveInfo.split('-')[1]
+      }
         console.log('this.searchForm :>> ', this.searchForm)
       })
     },

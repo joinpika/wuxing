@@ -8,3 +8,12 @@ export function parseAddress(address) {
     params: { address }
   })
 }
+
+// 解析姓名和电话
+export function parseNamePhone(text) {
+  return request({
+    url: '/system/address/parseNamePhone',
+    method: 'get',
+    params: { text }
+  })
+}

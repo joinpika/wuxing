@@ -56,7 +56,7 @@
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
         </el-form-item> -->
         <el-row class="row-form">
-          <el-col :span="24">
+          <el-col :span="6">
             <el-form-item label="客户名称：" prop="customerId">
               <el-select
                 v-model="searchForm.customerId"
@@ -67,6 +67,31 @@
                 @change="onCustomerChange"
               >
                 <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开单人：" prop="invoicePerson">
+              <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开单人日期：" prop="invoiceDate">
+              <el-date-picker
+                v-model="searchForm.invoiceDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                placeholder="请选择"
+                class="form-input"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="选择担保人：">
+              <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input" clearable filterable>
+                <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -138,13 +163,14 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="发货要求：">
+            <el-form-item label="收货信息：" prop="receiveInfo">
               <el-input
-                v-model="searchForm.deliveryRequirements"
+                v-model="searchForm.receiveInfo"
                 type="textarea"
                 :rows="2"
-                placeholder="请输入"
+                placeholder="请输入收货人和手机号，例如：张三 18911112222"
                 class="form-input"
+                @change="handleReceiveInfoChange"
               />
             </el-form-item>
           </el-col>
@@ -162,8 +188,29 @@
         </el-row>
         <el-row>
           <el-col :span="12">
+            <el-form-item label="发货要求：">
+              <el-input
+                v-model="searchForm.deliveryRequirements"
+                type="textarea"
+                :rows="2"
+                placeholder="请输入"
+                class="form-input"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="订单备注：">
               <el-input v-model="searchForm.orderRemark" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="6">
+            <el-form-item label="是否需要开票：" prop="isInvoice">
+              <el-radio-group v-model="searchForm.isInvoice">
+                <el-radio label="1">是</el-radio>
+                <el-radio label="0">否</el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -178,41 +225,6 @@
             <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同：" prop="contractId">
               <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="6">
-            <el-form-item label="是否需要开票：" prop="isInvoice">
-              <el-radio-group v-model="searchForm.isInvoice">
-                <el-radio label="1">是</el-radio>
-                <el-radio label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="开单人：" prop="invoicePerson">
-              <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
-                <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="开单人日期：" prop="invoiceDate">
-              <el-date-picker
-                v-model="searchForm.invoiceDate"
-                type="date"
-                value-format="yyyy-MM-dd"
-                placeholder="请选择"
-                class="form-input"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="选择担保人：">
-              <el-select v-model="searchForm.guarantor" placeholder="请选择" class="form-input" clearable filterable>
-                <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -699,6 +711,7 @@ import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
+import { parseNamePhone } from '@/api/system/address.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
@@ -771,6 +784,9 @@ export default {
         // areaData: [
         //   { required: true, message: '请选择运费结算路线', trigger: 'change' }
         // ],
+        receiveInfo: [
+          { required: true, message: '请输入收货人和手机号', trigger: 'blur' }
+        ],
         receiveAddress: [
           { required: true, message: '请输入收货地址', trigger: 'blur' }
         ],
@@ -1617,6 +1633,7 @@ export default {
           deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
           receiveRegion: this.searchForm.receiveRegion, // 收货区域
           freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+          receiveInfo: this.searchForm.receiveInfo, // 收货信息
           shippingAddress: this.searchForm.receiveAddress, // 收货地址
           deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
           orderNotes: this.searchForm.orderRemark, // 订单备注
@@ -2308,6 +2325,20 @@ export default {
       // 根据项目 客户id 获取发货要求
       this.getSendQuirement()
     },
+    handleReceiveInfoChange(val) {
+      if (!val) return
+      parseNamePhone(val).then(res => {
+        if (res.code === 200) {
+          const { name, phone, warning } = res.data
+          if (name && phone) {
+            this.searchForm.receiveInfo = `${name}-${phone}`
+          }
+          if (warning) {
+            this.$message.warning(warning)
+          }
+        }
+      })
+    },
     /* 2. 框架合同切换回调 */
     onFrameContractChange(value) {
       const { customerId, ownCompanyId } = this.searchForm
@@ -2687,5 +2718,5 @@ export default {
   .el-col{
     height: 50px;
   }
-}
+} 
 </style>

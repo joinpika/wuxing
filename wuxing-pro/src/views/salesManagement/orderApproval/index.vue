@@ -99,15 +99,17 @@
           合同编号：{{ detailData.contractNo || '--' }}
         </el-descriptions-item>
 
+        <el-descriptions-item label="收货信息">
+          {{ detailData.receiveInfo || '--' }}
+        </el-descriptions-item>
         <el-descriptions-item label="收货地址">
           {{ detailData.shippingAddress || '--' }}
         </el-descriptions-item>
+        <el-descriptions-item label="发货要求" >
+          {{ detailData.deliveryRequirements || '--' }}
+        </el-descriptions-item>
         <el-descriptions-item label="订单备注">
           {{ detailData.orderNotes || '--' }}
-        </el-descriptions-item>
-
-        <el-descriptions-item label="发货要求" :span="2">
-          {{ detailData.deliveryRequirements || '--' }}
         </el-descriptions-item>
 
         <el-descriptions-item label="销售加价规则">
