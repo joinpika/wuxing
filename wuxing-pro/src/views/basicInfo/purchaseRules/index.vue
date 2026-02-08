@@ -163,7 +163,7 @@
             <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" @input="handleInputLimit(scope.row, 'otherAllowance1')" />
           </template>
         </el-table-column>
-        <el-table-column prop="remark1" label="备注" align="center" >
+        <el-table-column prop="remark1" label="备注" width="200" align="center" >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.remark1 }}</span>
             <el-input v-else v-model="scope.row.remark1" @input="handleChange(scope.row)" placeholder="请输入" />
@@ -175,7 +175,7 @@
             <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" @input="handleInputLimit(scope.row, 'otherAllowance2')" />
           </template>
         </el-table-column>
-        <el-table-column prop="remark2" label="备注1" align="center" >
+        <el-table-column prop="remark2" label="备注1" width="200" align="center" >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.remark2 }}</span>
             <el-input v-else v-model="scope.row.remark2" @input="handleChange(scope.row)" placeholder="请输入" />
