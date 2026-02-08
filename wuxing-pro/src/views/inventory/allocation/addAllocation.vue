@@ -12,12 +12,12 @@
       >
         <el-form-item label="调拨类型：">
           <el-radio-group v-model="queryParams.transferType">
-            <el-radio :label="1">公司调拨</el-radio>
-            <el-radio :label="2">内部调拨</el-radio>
+            <el-radio :label="0">公司调拨</el-radio>
+            <el-radio :label="1">内部调拨</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item
-          v-if="queryParams.transferType === 1"
+          v-if="queryParams.transferType === 0"
           label="调出公司："
           prop="outDeptid"
         >
@@ -38,7 +38,7 @@
           </el-select>
         </el-form-item>
         <el-form-item
-          v-if="queryParams.transferType === 1"
+          v-if="queryParams.transferType === 0"
           label="调入公司："
           prop="inDeptid"
         >
@@ -62,7 +62,7 @@
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item> -->
       </el-form>
-      <div v-if="queryParams.transferType === 1">
+      <div v-if="queryParams.transferType === 0">
         <div class="form-head mb-10">
           <el-tabs v-model="activeName">
             <el-tab-pane label="调拨明细" name="first">
@@ -412,7 +412,7 @@
           </el-tabs>
         </div>
       </div>
-      <div v-if="queryParams.transferType === 2">
+      <div v-if="queryParams.transferType === 1">
         <inAllocation ref="inAllocationRef" />
       </div>
     </div>
@@ -594,7 +594,7 @@ export default {
       form: {},
       // 查询参数
       queryParams: {
-        transferType: 1,
+        transferType: 0,
         pageNum: 1,
         pageSize: 100,
         outDeptid: '',
