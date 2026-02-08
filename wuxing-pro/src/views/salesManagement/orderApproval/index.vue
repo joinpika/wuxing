@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 订单头部信息 -->
     <!-- <div class="order-header"> -->
-    当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList[0].candidateIds }} -- {{ userId }}
+    当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }}
     <div class="form-con">
       <div class="form-detail-title">
         <div class="form-detail-left">
@@ -135,9 +135,9 @@
         <div>产品明细</div>
       </div> -->
       <div class="table-container">
-        <el-table :data="productList" stripe border show-summary>
+        <el-table :data="productList" stripe border show-summary :summary-method="getOwnSummaries">
           <!-- :summary-method="getOwnSummaries" -->
-          <el-table-column type="index" label="序号" width="60" align="center" :summary-method="getOwnSummaries" />
+          <el-table-column type="index" label="序号" width="60" align="center"  />
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
           <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
           <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
@@ -148,19 +148,24 @@
           <el-table-column prop="pieceWeight" align="center" label="件重" width="80" />
           <el-table-column prop="quantity" align="center" label="件数" width="80" />
           <el-table-column prop="weight" align="center" label="重量" width="80" />
+          <el-table-column prop="excessWeight" align="center" label="超量重量" width="80">
+            <template slot-scope="scope">
+              <span style="color: red">{{ scope.row.excessWeight }}</span>
+            </template>
+          </el-table-column>          
           <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价(元)" width="140" />
           <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="80" />
           <el-table-column prop="amount" align="center" label="总价(元)" width="100" />
-          <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="100" />
-          <el-table-column prop="purchaseAmount" align="center" label="采购成本" width="100" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseUnitPrice" align="center" label="采购成本单价" width="100" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center" label="采购成本" width="100" />
           <el-table-column prop="freightPrice" align="center" label="物流结算运价" width="150" />
           <el-table-column prop="freightRate" align="center" label="运价总金额" width="120" />
-          <el-table-column prop="totalPrice" align="center" label="销售参考利润单价" width="150" />
-          <el-table-column prop="totalPriceAll" align="center" label="销售参考利润" width="150" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPrice" align="center" label="销售参考利润单价" width="150" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPriceAll" align="center" label="销售参考利润" width="150" />
           <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
           <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
           <el-table-column prop="priceGap" align="center" label="极差" />
-          <el-table-column prop="salesMarkup" align="center" label="销售加价" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" align="center" label="销售加价" />
           <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" width="150" fixed="right" />
         </el-table>
       </div>
@@ -196,6 +201,7 @@ import { getCustomer } from '@/api/bus/customer.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
+import { checkPermi } from '@/utils/permission'
 
 export default {
   name: 'ApprovalDetail',
@@ -250,11 +256,10 @@ export default {
       this.getOrderDetail(this.rowData.id)
     }
     console.log('this.flowRecordList :>> ', this.flowRecordList)
-    if (this.flowRecordList.length > 0) {
-      console.log(this.flowRecordList[0].candidateIds, '=====candidateIds', this.checkPermission())
-    }
+   
   },
   methods: {
+    checkPermi,
     checkPermission() {
       if (this.flowRecordList && this.flowRecordList.length > 0) {
         const candidateIds = this.flowRecordList[0].candidateIds
@@ -269,7 +274,7 @@ export default {
       console.log(id, '=====id')
       const params = { procInsId: id }
       flowRecord(params).then(res => {
-        console.log(res, '=====rex')
+        console.log(res, '=====rex111111111111')
         if (res.code === 200) {
           this.flowRecordList = res.data.flowList || []
           if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) { // 审批完成（comment有值）不让审批;comment==null，允许审批
@@ -398,7 +403,7 @@ export default {
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'specification') {
+        if (column.property === 'specification'||column.property === 'length') {
           sums[index] = ''
           return
         }
@@ -418,6 +423,8 @@ export default {
           column.property === 'unitPriceAfterAmount' ||
           column.property === 'purchaseAmount' ||
           column.property === 'logisticsTotalAmount' ||
+          column.property === 'freightRate' ||
+          column.property === 'totalPriceAll' ||
           column.property === 'salesRefProfit') {
           const values = data.map(item => Number(item[column.property] || 0))
           if (!values.every(value => isNaN(value))) {
@@ -517,15 +524,17 @@ export default {
           pieceWeight: item.pieceWeight, // 件重
           quantity: item.quantity, // 件数
           weight: item.weight, // 重量
+          excessWeight: item.excessWeight, // 超量重量
+          excessQuantity: item.excessQuantity, // 超量件数
           salesReferencePrice: item.salesReferencePrice, // 销售参考单价(元)
           salesUnitPrice: item.salesUnitPrice, // 销售单价
           amount: item.amount, // 总价(元)
           purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
-          purchaseAmount: (item.purchaseUnitPrice * item.weight).toFixed(3), // 采购成本(采购总价)
+          purchaseAmount: (item.purchaseUnitPrice * item.weight).toFixed(2), // 采购成本(采购总价)
           freightPrice: item.freightPrice, // 物流结算运价1
-          freightRate: (item.freightPrice * item.weight).toFixed(3), // 运价总金额1
-          totalPrice: (item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice).toFixed(3), // 销售参考利润单价1
-          totalPriceAll: ((item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight).toFixed(3), // 销售参考利润1
+          freightRate: (item.freightPrice * item.weight).toFixed(2), // 运价总金额1
+          totalPrice: (item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice).toFixed(2), // 销售参考利润单价1
+          totalPriceAll: ((item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight).toFixed(2), // 销售参考利润1
           referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
           dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
           priceGap: item.priceGap, // 极差

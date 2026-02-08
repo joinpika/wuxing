@@ -59,7 +59,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col v-if="form.relatedContract === 'no'" :span="8">
             <el-form-item label="合同附件" prop="fileContract" :required="form.relatedContract === 'no'">
               <single-upload v-model="form.fileContract" @success="onUploadSuccess" />
             </el-form-item>
@@ -1364,7 +1364,7 @@ export default {
           const errorList = res.data.error || []
           
           if (successList.length > 0) {
-            // 根据实际返回结构，可能需要字段映射，这里假设后端返回字段与前端一致
+            // 根据实际返回结构，可能需要字段映射，这里假设后端返回字段与前端一致 
             this.productList = [...this.productList, ...successList]
             this.$message.success(`成功导入 ${successList.length} 条数据`)
           }

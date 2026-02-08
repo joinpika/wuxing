@@ -349,13 +349,13 @@
             </el-table-column>
             <el-table-column prop="freightPrice" label="物流结算运价单价" width="150" align="center" />
             <el-table-column prop="freightTotalAmount" label="运价总金额" width="120" align="center" />
-            <el-table-column prop="xsckj" label="销售参考利润单价" width="150" align="center" />
-            <el-table-column prop="xscklr" label="销售参考利润" width="150" align="center" />
-            <el-table-column prop="ml" label="毛利" align="center" width="200" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="xsckj" label="销售参考利润单价" width="150" align="center" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="xscklr" label="销售参考利润" width="150" align="center" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="ml" label="毛利" align="center" width="200" />
             <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
             <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
             <el-table-column prop="priceGap" label="极差" align="center" />
-            <el-table-column prop="salesMarkup" label="销售加价" align="center" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" label="销售加价" align="center" />
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
             <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
@@ -1881,7 +1881,7 @@ export default {
       // 更新输入框显示选中项目的名称
       this.searchForm.projectName = row.projectName
       this.searchForm.projectId = row.id
-
+      this.getSalesmanOptions(row)
       // 可以添加一些视觉反馈
       this.$message.success(`已选中项目：${row.projectName}`)
     },
@@ -1907,7 +1907,7 @@ export default {
       this.searchForm.projectId = project.id
       this.selectedProject = project
       // 获取业务员列表
-      this.getSalesmanOptions(project.id)
+      this.getSalesmanOptions(project)
       this.getSendQuirement()
     },
     // 点击"确定"把整条数据回填
@@ -2179,43 +2179,36 @@ export default {
     },
 
     // 获取业务员
-    getSalesmanOptions(projectId) {
-      if (!projectId) {
+    getSalesmanOptions(project) {
+      if (!project) {
         this.$message.warning('请先选择项目')
         this.salesmanOptions = []
         return
-      }
-
-      getProjectLibrary(projectId).then(res => {
-        console.log('获取项目信息', res)
-        // 获取业务员数组
-        if (res.code === 200) {
+      }  
           // 获取业务员数组
           this.salesmanOptions = [{
-            label: res.data.projectMainEmp,
-            value: res.data.projectMainEmpId
+            label: project.projectMainEmp,
+            value: project.projectMainEmpId
           }]
           this.departmentOptions = [{
-            label: res.data.dept,
-            value: res.data.deptId
+            label: project.dept,
+            value: project.deptId
           }]
           this.guarantorOptions = [{
-            label: res.data.projectMainEmp,
-            value: res.data.projectMainEmpId
+            label: project.projectMainEmp,
+            value: project.projectMainEmpId
           }]
-          this.searchForm.salesman = res.data.projectMainEmpId
-          this.searchForm.guarantor = res.data.projectMainEmpId
-          this.searchForm.department = res.data.deptId
+          this.searchForm.salesman = project.projectMainEmpId
+          this.searchForm.guarantor = project.projectMainEmpId
+          this.searchForm.department = project.deptId
 
           const ddUserIds = [
-            res.data.deputyEmp1Id,
-            res.data.deputyEmp2Id,
-            res.data.deputyEmp3Id,
-            res.data.projectMainEmpId
+            project.deputyEmp1Id,
+            project.deputyEmp2Id,
+            project.deputyEmp3Id,
+            project.projectMainEmpId
           ].filter(Boolean) // 去掉 null / undefined / 空字符串
-          this.getUserNamesByIds(ddUserIds)
-        }
-      })
+          this.getUserNamesByIds(ddUserIds) 
     },
 
     // 根据用户ids获取用户名
