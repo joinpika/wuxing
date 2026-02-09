@@ -9,6 +9,15 @@ export function listWarehouseSnapshot(query) {
   })
 }
 
+// 查询自有库存快照--记录每次出入库后，当前库存列表
+export function listBusWarehouseSnapshotSelf(query) {
+  return request({
+    url: '/bus/BusWarehouseSnapshot/self/list',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询库存快照--记录每次出入库后，当前库存详细
 export function getWarehouseSnapshot(id) {
   return request({

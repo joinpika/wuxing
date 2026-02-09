@@ -521,7 +521,7 @@ import {
   listProductMaterList,
   listProductSpecificationList
 } from '@/api/bus/product.js'
-import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
+import { listBusWarehouseSnapshotSelf } from '@/api/bus/warehouseSnapshot.js'
 import {
   listProductType,
   listProductSpec,
@@ -1123,7 +1123,7 @@ export default {
         deptId: this.queryParams.outDeptid
       }
       // 获取自有库存列表
-      listWarehouseSnapshot(params).then((res) => {
+      listBusWarehouseSnapshotSelf(params).then((res) => {
         if (res.code === 200) {
           this.ownInventory = res.rows.map((item) => {
             return {
