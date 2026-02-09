@@ -5,7 +5,7 @@
         <el-tab-pane label="自有库存" name="first">
           <div class="ownInventory">
             <!-- 统计区域 -->
-            <div class="panel">
+            <!-- <div class="panel">
               <el-card class="cell pointer" shadow="hover">
                 <div class="value">{{ panelList.totalQuantity }}</div>
                 <div class="label">总件数</div>
@@ -15,8 +15,8 @@
                 <div class="label">总重量</div>
               </el-card>
               <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.frozenWeight }}</div>
-                <div class="label">冻结重量</div>
+                <div class="value">{{ panelList.inTransitWeight }}</div>
+                <div class="label">在途重量</div>
               </el-card>
               <el-card class="cell pointer" shadow="hover">
                 <div class="value">{{ panelList.availableWeight }}</div>
@@ -26,7 +26,7 @@
                 <div class="value">{{ panelList.totalAmount }}</div>
                 <div class="label">总金额</div>
               </el-card>
-            </div>
+            </div> -->
             <!-- 搜索区域 -->
             <el-form
               ref="queryForm"
@@ -35,22 +35,6 @@
               size="small"
               :label-width="labelWidth"
             >
-              <el-form-item label="本方公司：" prop="deptId">
-                <el-select
-                  v-model="queryParams.deptId"
-                  placeholder="请选择"
-                  class="form-input"
-                  filterable
-                  clearable
-                >
-                  <el-option
-                    v-for="item in companyOptions"
-                    :key="item.deptId"
-                    :label="item.deptName"
-                    :value="item.deptId"
-                  />
-                </el-select>
-              </el-form-item>
               <el-form-item label="钢厂：" prop="steelMillId">
                 <el-select
                   v-model="queryParams.steelMillId"
@@ -90,12 +74,63 @@
                   class="form-input"
                   filterable
                   clearable
+                  @change="onQueryMaterialChange"
                 >
                   <el-option
                     v-for="dict in dict.type.bus_product_material"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="规格：" prop="specification">
+                <el-select
+                  v-model="queryParams.specification"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                  @change="onQuerySpecificationChange"
+                >
+                  <el-option
+                    v-for="item in querySpecificationOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="米数：" prop="length">
+                <el-select
+                  v-model="queryParams.length"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
+                  <el-option
+                    v-for="item in queryLengthOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+              
+              <el-form-item label="本方公司：" prop="deptId">
+                <el-select
+                  v-model="queryParams.deptId"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
+                  <el-option
+                    v-for="item in companyOptions"
+                    :key="item.deptId"
+                    :label="item.deptName"
+                    :value="item.deptId"
                   />
                 </el-select>
               </el-form-item>
@@ -141,32 +176,50 @@
               show-summary
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-              :summary-method="getOwnSummaries"
+              :summary-method="getTableSummaries"
               max-height="600"
             >
               <el-table-column
                 prop="steelMillName"
                 align="center"
                 label="钢厂"
-                width="140"
+                width="120"
               />
               <el-table-column
                 prop="material"
                 align="center"
                 label="库存材质"
+                width="120"
                 :summary-method="() => ''"
               />
               <el-table-column
                 prop="specification"
                 align="center"
-                label="规格"
+                label="规格" min-width="60"
+                :fit="true"
                 :summary-method="() => ''"
-              />
+              >
+                <span slot-scope="scope">
+                  {{ scope.row.specification }}
+                </span>
+              </el-table-column> 
               <el-table-column
                 prop="length"
                 align="center"
-                label="米数"
+                label="米数" min-width="60"
+                :fit="true"
                 :summary-method="() => ''"
+              >
+                <span slot-scope="scope">
+                  {{ scope.row.length }}
+                </span>
+              </el-table-column>  
+              <el-table-column
+                prop="warehouseName"
+                align="center"
+                label="仓库"
+                :fit="true"
+                :show-overflow-tooltip="true"
               />
               <el-table-column
                 prop="categoryType"
@@ -180,40 +233,35 @@
                 </template>
               </el-table-column>
               <el-table-column
-                prop="warehouseName"
+                prop="couldDeliveryQuantity"
                 align="center"
-                label="仓库"
-                width="150"
-                :show-overflow-tooltip="true"
-              />
-              <!-- <el-table-column prop="warehouseType" align="center" label="仓库类型" :summary-method="() => ''">
-                <template slot-scope="scope">
-                  <span v-if="scope.row.warehouseType === 1">自有库</span>
-                  <span v-else-if="scope.row.warehouseType === 2">钢厂库</span>
-                </template>
-              </el-table-column> -->
-              <el-table-column
-                prop="quantity"
-                align="center"
-                label="库存件数"
-                :summary-method="() => ''"
-              />
-              <el-table-column prop="weight" align="center" label="库存重量" />
-              <el-table-column
-                prop="lockWeight"
-                align="center"
-                label="在途重量"
+                label="可发货件数"
+                width="100"
               />
               <el-table-column
-                prop="orderWeight"
+                prop="couldDeliveryWeight"
                 align="center"
-                label="已售重量"
+                label="可发货重量"
+                width="100"
+              />
+               <el-table-column
+                prop="couldSaleQuantity"
+                align="center"
+                label="可下单件数"
+                width="100"
               />
               <el-table-column
                 prop="couldSaleWeight"
                 align="center"
-                label="可售重量"
+                label="可下单重量"
+                width="100"
               />
+              <el-table-column
+                prop="quantity"
+                align="center"
+                label="库存件数"
+              />
+              <el-table-column prop="weight" align="center" label="库存总量" />
               <el-table-column
                 prop="unitPriceAfter"
                 align="center"
@@ -226,6 +274,18 @@
                 align="center"
                 label="库存成本总金额"
                 width="130"
+              />
+              <el-table-column
+                prop="lockQuantity"
+                align="center"
+                label="已发货件数"
+                width="100"
+              />
+              <el-table-column
+                prop="lockWeight"
+                align="center"
+                label="已发货重量"
+                width="100"
               />
               <el-table-column
                 prop="deptName"
@@ -267,7 +327,7 @@
         <el-tab-pane label="钢厂库存" name="second">
           <div class="steelInventory">
             <!-- 统计区域 -->
-            <div class="steelPanel">
+            <!-- <div class="steelPanel">
               <el-card class="steelCell pointer" shadow="hover">
                 <div class="value">{{ panelListSteel.totalQuantity }}</div>
                 <div class="label">总件数</div>
@@ -276,7 +336,7 @@
                 <div class="value">{{ panelListSteel.totalWeight }}</div>
                 <div class="label">总重量</div>
               </el-card>
-            </div>
+            </div> -->
             <!-- 搜索区域 -->
             <el-form
               ref="queryFormSteel"
@@ -402,7 +462,7 @@
             <el-table
               :data="steelWareHouseList"
               show-summary
-              :summary-method="getStockSummaries"
+              :summary-method="getTableSummaries"
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
               max-height="600"
@@ -940,10 +1000,15 @@ export default {
         deptId: null,
         steelMillId: null,
         warehouseId: null,
+        material: null,
+        specification: null,
+        length: null,
         productType: null,
         pageNum: 1,
         pageSize: 100
       },
+      querySpecificationOptions: [],
+      queryLengthOptions: [],
       // 自有库存
       // 统计
       panelList: [
@@ -1123,7 +1188,7 @@ export default {
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
     },
     handleQuantityChange(row) {
-      row.weight = (row.quantity * row.pieceWeight).toFixed(2)
+      row.weight = Number(row.quantity * row.pieceWeight).toFixed(3)
       // 在表格编辑模式下，如果使用了自定义校验，可能需要更新验证状态
       this.$nextTick(() => {
         // 可以考虑触发表格行的更新
@@ -1301,7 +1366,7 @@ export default {
         this.$message.error('请输入件数')
         return
       }
-      this.add.form.weight = this.add.form.quantity * this.add.form.pieceWeight
+      this.add.form.weight = Number(this.add.form.quantity * this.add.form.pieceWeight).toFixed(3)
       // 自动填充后触发表单验证
       this.$nextTick(() => {
         if (this.$refs.addFormRef) {
@@ -1399,21 +1464,21 @@ export default {
       this.isEdit = false
     },
     // 获取自由库存统计
-    getOwnStatistics() {
-      listWarehouseStatistics(this.queryParams).then((res) => {
-        if (res.code === 200) {
-          this.panelList = res.data
-        }
-      })
-    },
+    // getOwnStatistics() {
+    //   listWarehouseStatistics(this.queryParams).then((res) => {
+    //     if (res.code === 200) {
+    //       this.panelList = res.data
+    //     }
+    //   })
+    // },
     // 获取钢厂库存统计
-    getSteelStatistics() {
-      listStockStatistics(this.queryParamsSteel).then((res) => {
-        if (res.code === 200) {
-          this.panelListSteel = res.data
-        }
-      })
-    },
+    // getSteelStatistics() {
+    //   listStockStatistics(this.queryParamsSteel).then((res) => {
+    //     if (res.code === 200) {
+    //       this.panelListSteel = res.data
+    //     }
+    //   })
+    // },
     /** 查询列表 */
     getList() {
       this.loading = true
@@ -1422,7 +1487,7 @@ export default {
         this.total = response.total
         this.loading = false
       })
-      this.getOwnStatistics()
+      // this.getOwnStatistics()
     },
     /** 查询钢厂库存列表 */
     getSteelList() {
@@ -1435,7 +1500,7 @@ export default {
         this.totalSteel = response.total
         this.loading = false
       })
-      this.getSteelStatistics()
+      // this.getSteelStatistics()
     },
     getCompanyList() {
       listOurCompanyAll().then((res) => {
@@ -1493,6 +1558,37 @@ export default {
       this.queryParams.pageNum = 1
       this.getList()
     },
+    onQueryMaterialChange() {
+      this.queryParams.specification = null
+      this.queryParams.length = null
+      this.querySpecificationOptions = []
+      this.queryLengthOptions = []
+      if (!this.queryParams.material) return
+      listProductSpec({ material: this.queryParams.material }).then(res => {
+        if (res.code === 200) {
+          this.querySpecificationOptions = (res.rows || []).map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    onQuerySpecificationChange() {
+      this.queryParams.length = null
+      this.queryLengthOptions = []
+      if (!this.queryParams.material || !this.queryParams.specification) return
+      listProductLength({
+        material: this.queryParams.material,
+        specification: this.queryParams.specification
+      }).then(res => {
+        if (res.code === 200) {
+          this.queryLengthOptions = (res.data || []).map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
 
     handleQuerySteel() {
       this.queryParamsSteel = {
@@ -1510,6 +1606,9 @@ export default {
         deptId: null,
         steelMillId: null,
         warehouseId: null,
+        material: null,
+        specification: null,
+        length: null,
         productType: null,
         pageNum: 1,
         pageSize: 100
@@ -1586,8 +1685,7 @@ export default {
       const { columns, data } = param
       const sums = []
 
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
+      columns.forEach((column, index) => { 
         if (
           column.property === 'categoryType' ||
           column.property === 'productType' ||
@@ -1602,6 +1700,10 @@ export default {
 
         // 数值类型的列进行求和
         if (
+          column.property === 'couldDeliveryQuantity' ||
+          column.property === 'couldDeliveryWeight' ||
+          column.property === 'couldSaleQuantity' ||
+          column.property === 'couldSaleWeight' ||
           column.property === 'pieceWeight' ||
           column.property === 'quantity' ||
           column.property === 'weight' ||
@@ -1609,7 +1711,9 @@ export default {
           column.property === 'weightAfter' ||
           column.property === 'costTotalAmount'
         ) {
-          const values = data.map((item) => Number(item[column.property] || 0))
+          const values = data
+            .filter((item) => item.id)
+            .map((item) => Number(item[column.property] || 0))
           if (!values.every((value) => isNaN(value))) {
             sums[index] = values.reduce((prev, curr) => {
               const value = Number(curr)
