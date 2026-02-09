@@ -121,6 +121,23 @@
 .el-table__fixed,
 .el-table__fixed-right {
   z-index: 4;
+  // height: auto !important; // Removed: breaks fixed header visibility when no data
+  pointer-events: none; // Allow clicks to pass through the wrapper to reach underlying scrollbar
+
+  // Re-enable clicks on content
+  .el-table__fixed-header-wrapper,
+  .el-table__fixed-body-wrapper,
+  .el-table__fixed-footer-wrapper {
+    // pointer-events: none; // Wait, keep wrapper transparent
+  }
+
+  td,
+  th,
+  .el-table__header,
+  .el-table__body,
+  .el-table__footer {
+    pointer-events: auto;
+  }
 }
 
 // RESTORE SIDEBAR SCROLLBAR (Do not apply global styles)

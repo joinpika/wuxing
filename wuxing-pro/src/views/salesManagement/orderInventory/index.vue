@@ -369,7 +369,7 @@
             <el-table-column prop="priceGap" label="极差" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" label="销售加价" align="center" />
             <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
-            <el-table-column prop="deptName" width="200" label="本方公司" align="center" />
+            <el-table-column prop="deptName" width="100" label="本方公司" align="center" :show-overflow-tooltip="true" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button

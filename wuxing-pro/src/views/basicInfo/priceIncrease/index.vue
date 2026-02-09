@@ -143,14 +143,15 @@
           prop="customerName"
           label="客户"
           align="center"
-          width="180"
+          :show-overflow-tooltip="true"
+          width="120"
           fixed
         />
         <el-table-column
           prop="material"
           label="材质"
           align="center"
-          width="150"
+          width="90"
           :show-overflow-tooltip="true"
           fixed
         />
@@ -158,7 +159,7 @@
           prop="warehouse"
           label="仓库"
           align="center"
-          width="150"
+          width="100"
           :show-overflow-tooltip="true"
           fixed
         />
@@ -167,7 +168,7 @@
           label="收货区域"
           align="center"
           fixed
-          width="170"
+          width="120"
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
@@ -194,7 +195,7 @@
           label="销售加价总和"
           align="center"
           fixed
-          width="140"
+          width="100"
           :show-overflow-tooltip="true"
         />
         <el-table-column

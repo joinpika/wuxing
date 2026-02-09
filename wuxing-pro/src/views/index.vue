@@ -38,12 +38,12 @@
                 </el-tooltip>
                 <!--  'purchase' 采购申请 -->
                 <el-tooltip v-if="item.variables.processType === 'purchase'" effect="dark"
-                  :content="`采购钢厂：${item.variables.saleOrder.steelMillName}， 合计吨位：${item.variables.saleOrder.purchaseWeight}，采购金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  :content="`采购钢厂：${item.variables.saleOrder.steelMillName}，合计吨位：${item.variables.saleOrder.purchaseWeight}，采购金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
                   placement="top">
                   <span>
                     采购钢厂：{{
                       item.variables.saleOrder.steelMillName
-                    }}，合计吨位：{{ item.variables.saleOrder.purchaseWeight }} ，采购金额：{{
+                    }}，合计吨位：{{ item.variables.saleOrder.purchaseWeight }}，采购金额：{{
                       item.variables.saleOrder.purchaseTotalAmount
                     }}元
                   </span>
@@ -53,12 +53,10 @@
                   调拨类型：{{ item.variables.inventoryTransfer.transferType }} 调出公司：{{ item.variables.inventoryTransfer.deptName }} 调入公司：{{ item.variables.inventoryTransfer.toDeptName }} 调拨件数：{{ item.variables.inventoryTransfer.totalQuantity }}，调拨重量：{{ item.variables.inventoryTransfer.totalWeight }}
                 </span> -->
                  <el-tooltip v-if="item.variables.processType === 'inventoryTransfer'" effect="dark"
-                  :content="`发出仓：${item.variables.saleOrder.steelMillName}  收货仓：${item.variables.saleOrder.purchaseTotalAmount}`"
+                  :content="`${item.variables.inventoryName}`"
                   placement="top">
                   <span>
-                    发出仓：{{
-                      item.variables.saleOrder.steelMillName
-                    }}  收货仓：{{ item.variables.saleOrder.purchaseWeight }} 
+                      {{ item.variables.inventoryName  }}
                   </span>
                 </el-tooltip>
                 <!-- purchasePayment--采购付款   供应商 -->
@@ -174,12 +172,11 @@ export default {
             if (item.variables.processType === 'inventoryTransfer') {
               this.getWareName(item.variables.id).then(res => {
                 if (res) {
-                  this.$set(item.variables, 'saleOrder', res)
+                  this.$set(item.variables, 'inventoryName', res)
                 }
               })
             }
           })
-          
           this.total = res.data.total
           this.totalPage = res.data.total
         }
@@ -189,9 +186,8 @@ export default {
     },
     getWareName(id){
       return getWarehouseName(id).then(res => {
-        console.log(res,'======uiuiuiuiu')
         if (res.code === 200) {
-          return res.data
+          return res.msg
         }
       })
     },
