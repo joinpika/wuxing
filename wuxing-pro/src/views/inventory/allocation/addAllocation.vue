@@ -316,6 +316,8 @@
                 ref="ownTable"
                 :data="ownInventory"
                 style="width: 100%"
+                show-summary
+                :summary-method="getTableSummaries"
                 class="mt-10"
                 :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                 @selection-change="handleOwnedSelectionChange"

@@ -29,7 +29,7 @@ export function getTableSummaries(param) {
             'spec', 'type', 'name', 'address', 'level', 'mode', 'show',
             'deptName', 'accountPeriod', '账期', '账龄', '是否一票制',
             'rule', 'Rule', 'rate', 'Rate', 'interest', 'Interest',
-            '计息', '规则', '利率', '单价', '是否关联框架合同'
+            '计息', '规则', '利率', '单价', '是否关联框架合同', '件重（吨/件）'
         ]
 
         // Check if property OR label matches any keyword
@@ -51,93 +51,79 @@ export function getTableSummaries(param) {
             return
         }
 
-        // 先判断是否是数值列 (尝试求和)
-        const values = data.map(item => Number(item[prop]))
-        if (!values.every(value => isNaN(value))) {
-            // 检查是否含有小数位数 (只要有一个非0且有小数的数据，就标记为有小数)
-            // 注意：检查 item[prop] 原始值，因为 Number() 转换后 1.00 会变成 1
-            // 但对于统计显示要求，通常关注的是数值本身的性质。如果用户输入 1.00，数据库存 1.00，读取出来可能是 1
-            // 这里使用 values (Number) 来判断是否整数即可满足 "不含有小数位的" 这一描述。
-            // 因为如果全是整数，sum 也就是整数。
-            // 但是 "列数据如果不为0，且含有小数位的" -> 比如 1.5, 2.0. 2.0 是整数。
-            // 只要有一个值是小数，整列统计就应该保留小数精度。
-            let hasDecimals = false
-            data.forEach(item => {
-                const val = Number(item[prop])
-                if (!isNaN(val) && val !== 0 && !Number.isInteger(val)) {
-                    hasDecimals = true
-                }
-            })
+        // 4. 根据字段名/表头名 格式化
+        const lowerProp = prop ? prop.toLowerCase() : ''
+        const lowerLabel = label ? label.toLowerCase() : ''
 
-            // 求和
-            const sum = values.reduce((prev, curr) => {
-                const value = Number(curr)
-                if (!isNaN(value)) {
-                    return prev + curr
-                } else {
-                    return prev
-                }
-            }, 0)
-
-            // 4. 根据字段名/表头名 格式化
-            const lowerProp = prop ? prop.toLowerCase() : ''
-            const lowerLabel = label ? label.toLowerCase() : ''
-
-            if (
-                lowerProp.includes('piece') ||
-                lowerProp.includes('quantity') ||
-                lowerProp.includes('count') ||
-                lowerProp.includes('num') ||
-                lowerLabel.includes('件数') ||
-                lowerLabel.includes('数量')
-            ) {
-                // 件数 -> 整数
-                sums[index] = Math.round(sum)
-            } else if (
-                lowerProp.includes('weight') ||
-                lowerLabel.includes('重量')
-            ) {
-                // 重量 -> 如果全为0或全为整数，显示整数；如果有小数，保留3位
-                if (sum === 0) {
-                    sums[index] = 0
-                } else {
-                    sums[index] = hasDecimals ? sum.toFixed(3) : sum
-                }
-            } else if (
-                lowerProp.includes('price') ||
-                lowerProp.includes('amount') ||
-                lowerProp.includes('money') ||
-                lowerProp.includes('cost') ||
-                lowerLabel.includes('金额') ||
-                lowerLabel.includes('单价') ||
-                lowerLabel.includes('总价') ||
-                lowerLabel.includes('费用')
-            ) {
-                // 金额 -> 如果全为0或全为整数，显示整数；如果有小数，保留2位
-                if (sum === 0) {
-                    sums[index] = 0
-                } else {
-                    sums[index] = hasDecimals ? sum.toFixed(2) : sum
-                }
+        // 优化：实时统计逻辑
+        // 不再通过 every(isNaN) 判断，以此支持“一边输入一边统计”的场景（输入过程可能产生空字符串或非法数字）
+        // 遇到无法转为数字的值，视为0处理，保证合计行不闪烁、不消失
+        const sum = data.reduce((prev, curr) => {
+            const value = Number(curr[prop])
+            if (!isNaN(value)) {
+                return prev + value
             } else {
-                // 其他数值类型 -> 动态精度
-                let maxDecimals = 0
-                data.forEach(item => {
-                    const val = item[prop]
-                    if (val !== null && val !== undefined && val !== '') {
-                        const strVal = String(val)
-                        if (strVal.includes('.')) {
-                            const decimalLen = (strVal.split('.')[1] || '').length
-                            if (decimalLen > maxDecimals) {
-                                maxDecimals = decimalLen
-                            }
+                return prev
+            }
+        }, 0)
+
+        if (
+            lowerProp.includes('weight') ||
+            lowerLabel.includes('重量')
+        ) {
+            // 重量 -> 优先匹配，强制保留3位
+            sums[index] = sum.toFixed(3)
+        } else if (
+            lowerProp.includes('piece') ||
+            lowerProp.includes('quantity') ||
+            lowerProp.includes('count') ||
+            lowerProp.includes('num') ||
+            lowerLabel.includes('件数') ||
+            lowerLabel.includes('数量')
+        ) {
+            // 件数 -> 整数
+            sums[index] = Math.round(sum)
+        } else if (
+            lowerProp.includes('price') ||
+            lowerProp.includes('amount') ||
+            lowerProp.includes('money') ||
+            lowerProp.includes('cost') ||
+            lowerLabel.includes('金额') ||
+            lowerLabel.includes('单价') ||
+            lowerLabel.includes('总价') ||
+            lowerLabel.includes('费用')
+        ) {
+            // 金额 -> 强制保留2位
+            sums[index] = sum.toFixed(2)
+        } else {
+            // 其他数值类型 -> 动态精度
+            // 只有当该列实际存在数值时才显示统计，否则为空（避免非数值列显示0）
+            // 但为了“实时”体验，如果列中全是空/非法值，可能也想显示0？
+            // 保持原逻辑：尝试判断是否全是NaN。但这次我们只针对“动态精度”类型做检查
+            // 如果是 Quantity/Weight/Amount，我们强制显示0.00/0.000 (业务倾向)
+
+            // 检查该列是否有有效数据（用于 deciding logic for 'other' types）
+            const hasValidNumber = data.some(item => !isNaN(Number(item[prop])) && item[prop] !== '' && item[prop] !== null)
+
+            if (!hasValidNumber) {
+                sums[index] = ''
+                return
+            }
+
+            let maxDecimals = 0
+            data.forEach(item => {
+                const val = item[prop]
+                if (val !== null && val !== undefined && val !== '') {
+                    const strVal = String(val)
+                    if (strVal.includes('.')) {
+                        const decimalLen = (strVal.split('.')[1] || '').length
+                        if (decimalLen > maxDecimals) {
+                            maxDecimals = decimalLen
                         }
                     }
-                })
-                sums[index] = sum.toFixed(maxDecimals)
-            }
-        } else {
-            sums[index] = ''
+                }
+            })
+            sums[index] = sum.toFixed(maxDecimals)
         }
     })
 

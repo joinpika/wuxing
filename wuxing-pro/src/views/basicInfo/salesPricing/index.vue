@@ -79,12 +79,12 @@
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" align="center" width="80" fixed />
-        <el-table-column prop="material" label="材质" align="center" width="120" fixed />
+        <el-table-column prop="material" label="材质" align="center" width="90" :show-overflow-tooltip="true" fixed />
         <el-table-column
           prop="receiveRegion"
           label="发货省份"
           align="center"
-          width="120"
+          width="100"
           :show-overflow-tooltip="true"
           fixed
         >
@@ -107,8 +107,8 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="specification" label="规格" width="150" align="center" fixed />
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" width="120" fixed />
+        <el-table-column prop="specification" label="规格" width="80" :show-overflow-tooltip="true" align="center" fixed />
+        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" :show-overflow-tooltip="true" width="100" fixed />
         <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
