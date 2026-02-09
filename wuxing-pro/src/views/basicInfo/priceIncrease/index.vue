@@ -117,18 +117,27 @@
         mini
         @click="handleImportTemplate"
       >导入模板</el-button>
+      <el-button
+        type="danger"
+        plain
+        icon="el-icon-delete"
+        mini
+        :disabled="multiple"
+        @click="handleDelete"
+      >批量删除</el-button>
+        
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table
-        :data="tableData"
-        show-summary
-        :summary-method="getTableSummaries"
+        :data="tableData" 
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        @selection-change="handleSelectionChange"
       >
+      <el-table-column type="selection" width="55" align="center" />
         <!-- <el-table-column v-if="false" prop="customerCode" label="客户编码" align="center" fixed/> -->
         <el-table-column
           prop="customerName"
@@ -664,7 +673,12 @@ export default {
       isEdit: false,
       dialogVisible: false,
       dialogTitle: '新增客户',
-
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
       optionsInterest: [
         { value: '3', label: '按年' },
         { value: '6', label: '按月' },
@@ -1021,14 +1035,20 @@ export default {
         }
       })
     },
-    // 重置搜索条件
+        // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
+    // 重置搜索
     handleReset() {
       this.searchForm = {
-        ...this.searchForm,
         customerId: '',
         material: '',
         deliveryAddress: '',
-        warehouse: ''
+        pageNum: 1,
+        pageSize: 100
       }
       this.getList()
     },
@@ -1105,26 +1125,27 @@ export default {
     handleDownload(row) {
       this.$message.info('下载模板功能待实现')
     },
-    // 删除产品
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
+    // 删除
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      const ids = row.id || this.ids
+      this.$confirm('是否确认删除所选数据项？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      })
-        .then(() => {
-          delSalesMarkup(row.id).then((res) => {
-            if (res.code === 200) {
-              this.$message.success('删除成功')
-              this.getList()
-            }
-          })
-        })
-        .catch(() => {
-          this.$message.info('已取消删除')
-        })
+      }).then(() => {
+        return delSalesMarkup(ids)
+      }).then(() => {
+        this.getList()
+        this.$message.success('删除成功')
+      }).catch(() => {})
     },
-    // 标记功能
+    // 导出
     handleExport() {
       this.download(
         'bus/salesMarkup/export',

@@ -73,8 +73,6 @@
         ref="ownTable"
         :data="productData"
         style="width: 100%"
-        show-summary
-        :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"

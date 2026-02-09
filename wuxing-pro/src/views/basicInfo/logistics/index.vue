@@ -77,12 +77,20 @@
         </el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
-
+      <el-button
+        type="danger"
+        plain
+        icon="el-icon-delete"
+        mini
+        :disabled="multiple"
+        @click="handleDelete"
+      >批量删除</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="logisticsCompany" label="物流公司" align="center" min-width="130" />
         <!-- <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
@@ -298,6 +306,12 @@ export default {
       pageSize: 100,
       total: 0,
       loading: false,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
       // 导入
       uploadLoading: false,
       fileList: [],
@@ -539,14 +553,14 @@ export default {
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
-        logisticsCompany: '',
+        logisticsCompanyId: '',
         steelMillId: null,
         warehouseId: null,
         destination: '',
         pageNum: 1,
         pageSize: 100
       }
-      this.getList()
+      this.handleQuery()
     },
     handleSizeChange(val) {
       this.searchForm.pageSize = val
@@ -603,22 +617,25 @@ export default {
     handleDownload(row) {
       this.$message.info('下载模板功能待实现')
     },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      const ids = row.id || this.ids
+      this.$confirm('是否确认删除所选数据项？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delLogisticsFreightRule(row.id).then(res => {
-          if (res.code === 200) {
-            this.$message.success('删除成功')
-            this.getList()
-          }
-        })
-      }).catch(() => {
-        this.$message.info('已取消删除')
-      })
+        return delLogisticsFreightRule(ids)
+      }).then(() => {
+        this.getList()
+        this.$message.success('删除成功')
+      }).catch(() => {})
     },
     // 导出功能
     handleExport() {

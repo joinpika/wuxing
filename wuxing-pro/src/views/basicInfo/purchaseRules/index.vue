@@ -63,11 +63,20 @@
         </el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain mini @click="handleImportTemplate">导入模板</el-button>
+      <el-button
+        type="danger"
+        plain
+        icon="el-icon-delete"
+        mini
+        :disabled="multiple"
+        @click="handleDelete"
+      >批量删除</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="steelMillName" label="供应商" align="center" width="140" fixed />
         <el-table-column prop="material" label="材质" align="center" width="140" fixed />
         <el-table-column prop="specification" label="规格" align="center" fixed />
@@ -535,6 +544,12 @@ export default {
       optionsWarehouse: [],
       pagedProductData: [],
       updateAllFlag: false,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
       dialogVisible: false,
       isEdit: false,
       dialogTitle: '新增模板',
@@ -851,9 +866,11 @@ export default {
     },
     // 重置搜索条件
     handleReset() {
-      this.searchForm.steelMillId = null
-      this.searchForm.material = ''
-      this.searchForm.specification = ''
+      this.searchForm = {
+        steelMillId: null,
+        material: '',
+        specification: '', 
+      }
       this.getList()
     },
     // 获取仓库全部数据
@@ -1029,22 +1046,25 @@ export default {
     cancelAdd() {
       this.addDialogVisible = false
     },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '删除', {
+      const ids = row.id || this.ids
+      this.$confirm('是否确认删除所选数据项？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delSteelMillMarkup(row.id).then(res => {
-          if (res.code === 200) {
-            this.$message.success('删除成功')
-            this.getList()
-          }
-        })
-      }).catch(() => {
-        this.$message.info('已取消删除')
-      })
+        return delSteelMillMarkup(ids)
+      }).then(() => {
+        this.getList()
+        this.$message.success('删除成功')
+      }).catch(() => {})
     },
     // 标记功能
     handleExport() {
