@@ -325,10 +325,9 @@
                 <el-table-column
                   prop="deptName"
                   label="本方公司"
-                  width="180"
                   :show-overflow-tooltip="true"
                   align="center"
-                  min-width="120"
+                  min-width="140"
                 />
                 <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
                 <el-table-column
@@ -374,11 +373,13 @@
                   prop="couldSaleQuantity"
                   label="可调拨件数"
                   align="center"
+                  min-width="110"
                 />
                 <el-table-column
                   prop="couldSaleWeight"
                   label="可调拨重量"
                   align="center"
+                  min-width="110"
                 />
                 <!-- <el-table-column
                   prop="lockQuantity"
@@ -879,7 +880,7 @@ export default {
     // 获取仓库全部数据
     getWarehouse() {
       listWarehouse({
-        warehouseType:1,
+        warehouseType: 1
       }).then((res) => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList2 = res.rows.map((item) => ({
@@ -951,7 +952,7 @@ export default {
         // 重量 = 库存可用重量
         calculatedWeight = availableWeight
       }
-      
+
       // 没超库存，正常赋值（保留 3 位小数）
       row.pieceWeightOn = calculatedWeight.toFixed(3)
     },
