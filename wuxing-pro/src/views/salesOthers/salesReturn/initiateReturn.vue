@@ -124,7 +124,7 @@
               <el-input v-model="scope.row.returnWeight" placeholder="请输入" />
             </template>
           </el-table-column>
-          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary :summary-method="getTableSummaries">
+          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary >
             <template slot-scope="scope">
               <el-select
                 v-model="scope.row.returnWarehouse"
@@ -140,7 +140,7 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary :summary-method="getTableSummaries">
+          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="150" show-summary >
             <template slot-scope="scope">
               <el-select v-model="scope.row.warehouseType" placeholder="请选择" disabled>
                 <el-option
@@ -316,6 +316,36 @@ export default {
     // this.returnForm = this.rowData
   },
   methods: {
+    getTableSummaries(param) {
+      const { columns, data } = param
+      const sums = []
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计'
+          return
+        }
+        const excludedProps = ['material', 'contractMaterial', 'specification', 'length', 'steelMill', 'warehouse', 'returnWarehouse', 'warehouseType', 'saleUnitPrice', 'freightUnitPrice']
+        if (excludedProps.includes(column.property)) {
+          sums[index] = ''
+          return
+        }
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          sums[index] = Math.round(sums[index] * 1000) / 1000
+        } else {
+          sums[index] = ''
+        }
+      })
+      return sums
+    },
     getOrderData() {
       this.rowData = JSON.parse(this.$route.query.selectList)[0]
       console.log('object :>> ', this.rowData)

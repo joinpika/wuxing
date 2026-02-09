@@ -68,7 +68,7 @@
                 type="number"
                 :min="0"
                 :precision="3"
-                @input="limitDecimalPrecision(scope.row, 'purchaseCostUnitPrice', 3); handlePriceEdit(scope.row)"
+                @input="limitDecimalPrecision(scope.row, 'purchaseCostUnitPrice', 2); handlePriceEdit(scope.row)"
                 @focus="clearZero(scope.row,'purchaseCostUnitPrice')"
                 @blur="fillZero(scope.row,'purchaseCostUnitPrice')"
               />
