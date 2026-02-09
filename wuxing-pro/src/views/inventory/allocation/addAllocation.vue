@@ -160,7 +160,7 @@
                 >
                   <template slot-scope="scope">
                     <el-input
-                      v-model.number="scope.row.pieceWeightOn"
+                      v-model="scope.row.pieceWeightOn"
                       type="number"
                       :min="0"
                       :precision="0"
@@ -658,16 +658,21 @@ export default {
     // 限制小数位数
     limitDecimalPrecision(row, fieldName, precision) {
       const value = row[fieldName]
-      if (value !== undefined && value !== null && value !== '') {
-        // 将值转换为数字
-        const numericValue = Number(value)
-        if (!isNaN(numericValue)) {
-          // 根据指定精度进行四舍五入
-          const multiplier = Math.pow(10, precision)
-          const roundedValue =
-            Math.round(numericValue * multiplier) / multiplier
-          // 更新字段值
-          row[fieldName] = roundedValue
+      // 允许空、负号、小数点结尾（输入中）
+      if (value === '' || value === '-' || (typeof value === 'string' && value.endsWith('.'))) return
+
+      const numericValue = Number(value)
+      if (!isNaN(numericValue)) {
+        // 检查小数位数是否超过限制
+        const strVal = String(value)
+        if (strVal.includes('.')) {
+          const parts = strVal.split('.')
+          if (parts[1].length > precision) {
+             // 超过精度则截取/四舍五入
+             const multiplier = Math.pow(10, precision)
+             // 强制转为字符串保留精度，避免输入时被自动转换回去（结合 v-model without .number）
+             row[fieldName] = (Math.round(numericValue * multiplier) / multiplier).toFixed(precision)
+          }
         }
       }
     },
@@ -935,7 +940,7 @@ export default {
       if (weight > availableWeight) {
         this.$message.warning(`重量不能超过库存可用重量 ${availableWeight}`)
         // 重量 = 库存可用重量
-        row.pieceWeightOn = availableWeight
+        row.pieceWeightOn = availableWeight.toFixed(3)
       }
     },
     // 根据件数 * 件重 自动算出总重量
