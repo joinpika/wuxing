@@ -780,8 +780,20 @@
         <el-table-column prop="pieceWeight" label="件重" width="120" align="center" />
         <el-table-column prop="quantity" label="件数" width="120" align="center" />
         <el-table-column prop="weight" label="重量" width="120" align="center" />
-        <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center" />
-        <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center" />
+        <el-table-column
+          prop="excessQuantity"
+          label="超量件数"
+          width="120"
+          align="center"
+        />
+        <el-table-column
+          prop="excessWeight"
+          label="超量重量"
+          width="120"
+          align="center"
+        />
+        <!-- <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center" />
+        <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center" /> -->
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" width="140px" prop="lockQuantity">
           <template slot-scope="scope">
