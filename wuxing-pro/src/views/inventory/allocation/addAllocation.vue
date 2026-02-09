@@ -799,7 +799,7 @@ export default {
     },
     // 提交
     handleSaveDraft() {
-      if (this.queryParams.transferType === 2) {
+      if (this.queryParams.transferType === 1) {
         // 如果是内部调拨，调用子组件的提交方法
         this.$refs.inAllocationRef.handleSaveDraft()
       } else {
