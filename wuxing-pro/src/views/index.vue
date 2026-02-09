@@ -170,7 +170,16 @@ export default {
       listTodoTask(params).then(res => {
         if (res.code === 200) {
           this.todoList = res.data.records || []
-          this.todoList
+          this.todoList.forEach(item => {
+            if (item.variables.processType === 'inventoryTransfer') {
+              this.getWareName(item.variables.id).then(res => {
+                if (res) {
+                  this.$set(item.variables, 'saleOrder', res)
+                }
+              })
+            }
+          })
+          
           this.total = res.data.total
           this.totalPage = res.data.total
         }
@@ -178,8 +187,13 @@ export default {
         this.loading = false // 无论成功或失败都结束加载
       })
     },
-    getWareName(){
-      getWarehouseName
+    getWareName(id){
+      return getWarehouseName(id).then(res => {
+        console.log(res,'======uiuiuiuiu')
+        if (res.code === 200) {
+          return res.data
+        }
+      })
     },
     handleClick(item) {
       console.log(item, '======item')

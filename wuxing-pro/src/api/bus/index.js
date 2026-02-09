@@ -228,6 +228,5 @@ export function getWarehouseName(transferId) {
   return request({
     url: '/bus/transferDetail/getWarehouseNames/' + transferId,
     method: 'get',
-    params: query
   })
 }
