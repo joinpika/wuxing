@@ -2278,13 +2278,8 @@ export default {
         //   this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
         //   return
         // }
-        if (!this.validateTotalAmounts()) return
-        // 如果流水号为空，先生成一个
-        if (!this.searchForm.serialNo) {
-          const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
-          const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
-          this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
-        }
+        if (!this.validateTotalAmounts()) return 
+        
 
         // 构造新增/草稿 参数
         const params = this.buildOrderBase()
@@ -2417,11 +2412,7 @@ export default {
       } else {
         this.confirmDialogVisible = true
       }
-
-      const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
-      const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
-
-      this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
+ 
     },
 
     // 检查负库存
