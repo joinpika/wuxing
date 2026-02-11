@@ -224,7 +224,7 @@ export default {
       return {
         ...item,
         purchaseCostUnitPriceBasic: item.purchaseCostUnitPrice,
-        purchaseTotalAmount: item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0
+        purchaseTotalAmount: (item.purchaseCostUnitPrice * item.requiredPurchaseWeight || 0).toFixed(2)
       }
     })
 
@@ -636,6 +636,7 @@ export default {
           'material': row.material,
           'steelMillId': row.steelMillId,
           'warehouseId': row.warehouseId,
+          'warehouseDeptId': row.warehouseDeptId,
           'quantity': row.requiredPurchasePieces,
           'weight': row.requiredPurchaseWeight,
           'purchaseUnitPrice': row.purchaseCostUnitPrice,

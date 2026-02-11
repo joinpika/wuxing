@@ -345,6 +345,12 @@
             <el-table-column prop="weight" align="center" label="重量" />
             <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" width="150" />
             <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" width="150" />
+            
+            <el-table-column prop="excessQuantity" align="center" label="超重件数">
+              <template slot-scope="scope">
+                <span style="color: red">{{ scope.row.excessQuantity }}</span>
+              </template>
+            </el-table-column>
              <el-table-column prop="excessWeight" align="center" label="超量重量">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessWeight }}</span>
@@ -1233,354 +1239,52 @@ export default {
   },
   methods: {
     checkPermi,
-    getOwnSummaries1(param) {
+    getTableSummaries(param) {
       const { columns, data } = param
       const sums = []
-
       columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'specification' ||
-            column.property === 'length' ||
-            column.property === 'unitPriceAfter' ||
-            column.property === 'costUnitPrice' ||
-            column.property === 'logisticsFee' ||
-            column.property === 'pieceWeight') {
+        if (index === 0) {
+          sums[index] = '合计'
+          return
+        }
+        // 根据 label 排除单价相关列
+        if (column.label && (column.label.includes('单价') || column.label.includes('利率'))) {
           sums[index] = ''
           return
         }
-        // 数值类型的列进行求和
-        if (column.property === 'weight' ||
-            column.property === 'quantity' ||
-            column.property === 'excessWeight' ||
-            column.property === 'deliveryedWeight' ||
-            column.property === 'unDeliveredWeight' ||
-            column.property === 'settledWeight' ||
-            column.property === 'settledAmount' ||
-            column.property === 'invoicedWeight' ||
-            column.property === 'invoicedAmount' ||
-            column.property === 'remainingInvoicedWeight' ||
-            column.property === 'remainingInvoicedAmount' ||
-            column.property === 'amount' ||
-            column.property === 'unitPriceAfterAmount' ||
-            column.property === 'purchaseAmount' ||
-            column.property === 'logisticsTotalAmount' ||
-            column.property === 'unpurchasedQuantity' ||
-            column.property === 'unpurchasedWeight' ||
-            column.property === 'lockQuantity' ||
-            column.property === 'lockWeight' ||
-            column.property === 'salesRefProfit') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
+        // 根据 property 排除特定的单价字段（防止 label 不包含关键字的情况）
+        const excludeProps = [
+          'salesUnitPrice', 'purchaseUnitPrice', 'unitPriceAfter', 'costUnitPrice',
+          'freightPrice', 'salesReferencePrice', 'invoiceUnitPrice', 'settleUnitPrice',
+          'interestRate', 'salesRefProfitUnit', 'dailyFourEPrice', 'priceGap',
+          'salesMarkup', 'salesShippingFee','specification','length',
+          'pickStatus', 'auditStatus', 'penaltyStatus', 'settleStatus',
+          'deliveryDetailId', 'settleId',
+          'interestRuleType', 'empInterestRuleType'
+        ]
+        if (excludeProps.includes(column.property)) {
+          sums[index] = ''
+          return
+        }
+
+        const values = data.map(item => Number(item[column.property]))
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0)
+          sums[index] = sums[index].toFixed(2)
         } else {
           sums[index] = ''
         }
       })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
       return sums
     },
-    getBackSummaries(param) {
-      const { columns, data } = param
-      const sums = []
 
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'auditStatus' ||
-            column.property === 'projectName' ||
-            column.property === 'customerName' ||
-            column.property === 'returnNo' ||
-            column.property === 'settleId' ||
-            column.property === 'returnReason') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'totalReturnAmount' ||
-            column.property === 'totalFreightAmount') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
-    getCustomerLateFeeSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'material' ||
-            column.property === 'contractMaterial' ||
-            column.property === 'specification' ||
-            column.property === 'steelMill' ||
-            column.property === 'warehouse' ||
-            column.property === 'inventoryMaterial' ||
-            column.property === 'warehouse' ||
-            column.property === 'settleUnitPrice' ||
-            column.property === 'invoiceUnitPrice' ||
-            column.property === 'penaltyStatus' ||
-            column.property === 'interestRuleType' ||
-            column.property === 'interestRate' ||
-            column.property === 'auditStatus' ||
-            column.property === 'settleStatus' ||
-            column.property === 'empInterestRuleType' ||
-            column.property === 'empInterestRuleType' ||
-            column.property === 'settlementAmount') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'settleQuantity' ||
-            column.property === 'settlementAmount' ||
-            column.property === 'invoiceTotalAmount' ||
-            column.property === 'totalPenaltyAmount' ||
-            column.property === 'unpayOrderAmount' ||
-            column.property === 'settleId' ||
-            column.property === 'unpayOrderAmount' ||
-            column.property === 'lateFee' ||
-            column.property === 'unpayOrderFee' ||
-            column.property === 'deductionAmount' ||
-            column.property === 'settleWeight') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
-    getInvoiceSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'material' ||
-            column.property === 'contractMaterial' ||
-            column.property === 'specification' ||
-            column.property === 'steelMill' ||
-            column.property === 'warehouse' ||
-            column.property === 'inventoryMaterial' ||
-            column.property === 'warehouse' ||
-            column.property === 'settleUnitPrice' ||
-            column.property === 'invoiceUnitPrice' ||
-            column.property === 'settlementAmount') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'settleQuantity' ||
-            column.property === 'settlementAmount' ||
-            column.property === 'invoiceTotalAmount' ||
-            column.property === 'settleWeight') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
-    getSettlementSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'material' ||
-            column.property === 'contractMaterial' ||
-            column.property === 'specification' ||
-            column.property === 'steelMill' ||
-            column.property === 'warehouse' ||
-            column.property === 'deliveryDetailId') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'settleQuantity' ||
-            column.property === 'settleWeight') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
-    getSendSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'pickStatus') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'totalWeight' ||
-            column.property === 'pickupWeight' ||
-            column.property === 'unPickupWeight') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
-    getOwnSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'specification' ||
-            column.property === 'length' ||
-            column.property === 'unitPriceAfter' ||
-            column.property === 'costUnitPrice' ||
-            column.property === 'logisticsFee' ||
-            column.property === 'pieceWeight') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'weight' ||
-            column.property === 'quantity' ||
-            column.property === 'excessWeight' ||
-            column.property === 'deliveryedWeight' ||
-            column.property === 'unDeliveredWeight' ||
-            column.property === 'settledWeight' ||
-            column.property === 'settledAmount' ||
-            column.property === 'invoicedWeight' ||
-            column.property === 'invoicedAmount' ||
-            column.property === 'remainingInvoicedWeight' ||
-            column.property === 'remainingInvoicedAmount' ||
-            column.property === 'amount' ||
-            column.property === 'unitPriceAfterAmount' ||
-            column.property === 'purchaseAmount' ||
-            column.property === 'logisticsTotalAmount' ||
-            column.property === 'salesRefProfit') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
     // 借调审核
     async handleSecondmentAudit() {
       // 获取当前订单的客户、开单人、项目信息
@@ -2659,8 +2363,8 @@ export default {
       // 深拷贝 + 默认赋值
       this.addedItems = this.selectedOwnedRows.map(row => ({
         ...JSON.parse(JSON.stringify(row)), // 先完整复制
-        lockQuantity: row.quantity - row.purchasedQuantity || 0, // 需采购件数默认=件数
-        lockWeight: row.weight - row.purchasedWeight || 0, // 需采购重量默认=重量
+        lockQuantity: row.excessQuantity || 0, // 需采购件数默认=件数
+        lockWeight:  row.excessWeight || 0, // 需采购重量默认=重量
         unpurchasedQuantity: row.quantity - row.purchasedQuantity || 0,
         unpurchasedWeight: row.weight - row.purchasedWeight || 0
       }))
