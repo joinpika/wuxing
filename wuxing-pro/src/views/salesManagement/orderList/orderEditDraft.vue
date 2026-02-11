@@ -1298,6 +1298,7 @@ export default {
         salesman: data.empId || data.salesmanId || '',
         department: data.departmentId || '',
         customerId: data.customerId || '',
+        orderNum: data.orderNum || '',
         invoicePerson: data.orderCreatorId || '',
         guarantor: data.guarantorId || '',
         invoiceDate: data.orderDate || '',

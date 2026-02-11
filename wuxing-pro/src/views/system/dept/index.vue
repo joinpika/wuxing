@@ -77,6 +77,7 @@
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
       <el-table-column prop="deptName" label="部门名称" width="260" />
+      <el-table-column prop="companyAbbr" label="公司简称" width="200" />
       <el-table-column prop="orderNum" label="排序" width="200" />
       <el-table-column prop="status" label="状态" width="100">
         <template slot-scope="scope">
@@ -149,6 +150,13 @@
               <el-input v-model="form.deptName" placeholder="请输入部门名称" />
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="公司简称" prop="companyAbbr">
+              <el-input v-model="form.companyAbbr" placeholder="请输入公司简称" @input="val => form.companyAbbr = val.toUpperCase()" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="12">
             <el-form-item label="显示排序" prop="orderNum">
               <el-input-number
@@ -275,6 +283,20 @@ export default {
         deptName: [
           { required: true, message: '部门名称不能为空', trigger: 'blur' }
         ],
+        companyAbbr: [
+          {
+            validator: (rule, value, callback) => {
+              if (this.form.companyType === 1 && !value) {
+                callback(new Error('公司简称不能为空'))
+              } else if (value && !/^[A-Z]+$/.test(value)) {
+                callback(new Error('公司简称必须为大写字母'))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'blur'
+          }
+        ],
         orderNum: [
           { required: true, message: '显示排序不能为空', trigger: 'blur' }
         ],
@@ -329,6 +351,7 @@ export default {
         deptId: undefined,
         parentId: undefined,
         deptName: undefined,
+        companyAbbr: undefined,
         orderNum: undefined,
         leader: undefined,
         phone: undefined,

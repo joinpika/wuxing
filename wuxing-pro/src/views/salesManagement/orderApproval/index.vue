@@ -5,18 +5,18 @@
     当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }}
     <div class="form-con">
       <div class="form-detail-title">
-        <div class="form-detail-left">
-          {{ headerInfo.customerName }}
-          <span v-if="headerInfo.orderStatus === 0" class="form-audit">草稿</span>
-          <span v-if="headerInfo.orderStatus === 1" class="form-audit">待审核</span>
-          <span v-if="headerInfo.orderStatus === 2" class="form-process">发货中</span>
-          <span v-if="headerInfo.orderStatus === 3" class="form-done">已完成</span>
-          <span v-if="headerInfo.orderStatus === 4" class="form-cancel">作废</span>
-          <span v-if="headerInfo.orderStatus === 5" class="form-cancel">驳回</span>
-        </div>
-        <div class="form-detail-right">
-          <el-row>
-            <el-col :span="12" style="display: flex; align-items: center;">
+         <el-row>
+          <el-col :span="6" class="form-detail-left">
+            {{ headerInfo.customerName }}
+            <span v-if="headerInfo.orderStatus === 0" class="form-audit">草稿</span>
+            <span v-if="headerInfo.orderStatus === 1" class="form-audit">待审核</span>
+            <span v-if="headerInfo.orderStatus === 2" class="form-process">发货中</span>
+            <span v-if="headerInfo.orderStatus === 3" class="form-done">已完成</span>
+            <span v-if="headerInfo.orderStatus === 4" class="form-cancel">作废</span>
+            <span v-if="headerInfo.orderStatus === 5" class="form-cancel">驳回</span>
+          </el-col>
+         
+            <el-col :span="6" style="display: flex; align-items: center;padding: 0 5px;">
               <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
               <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
                 <span class="form-font-fray"
@@ -25,7 +25,7 @@
                 </span>
               </el-tooltip>
             </el-col>
-            <el-col :span="4" style="text-align: left;display: flex; align-items: center;padding-left: 10px;">
+            <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
               <span class="form-font-fray" style="padding-right:5px">开单人:</span>
               <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
                 <span class="form-font-fray"
@@ -34,11 +34,13 @@
                 </span>
               </el-tooltip>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="3">
               <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
             </el-col>
+            <el-col :span="3" > 
+              <span class="form-font-fray">单号：{{ detailData.orderNum || '无' }}</span>
+            </el-col>
           </el-row>
-        </div>
       </div>
       <div class="mt-10 mb-10" style="font-size: 14px;">
         <el-row>
@@ -500,6 +502,7 @@ export default {
         departmentName: data.departmentName, // 部门
         orderCreatorName: data.orderCreatorName, // 开单人
         orderDate: data.orderDate, // 开单日期
+        orderNum: data.orderNum, // 销售单号
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract, // 是否有框架合同
         contractNo: data.contractNo, // 框架合同
@@ -1008,12 +1011,6 @@ bars {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.form-detail-title {
-  display: flex;
-  justify-content: space-between;
-
 }
 
 .form-detail-left {

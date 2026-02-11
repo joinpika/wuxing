@@ -2,8 +2,8 @@
 <template>
   <div class="container">
     <div class="form-con">
-      <div class="form-detail-title">
-        <div class="form-detail-left">
+      <el-row class="form-detail-title pl-5">
+        <el-col :span="6" class="form-detail-left">
           {{ headerInfo.customerName }}
           <span v-if="headerInfo.orderStatus === 0" class="form-audit">草稿</span>
           <span v-if="headerInfo.orderStatus === 1" class="form-audit">待审核</span>
@@ -11,10 +11,8 @@
           <span v-if="headerInfo.orderStatus === 3" class="form-done">已完成</span>
           <span v-if="headerInfo.orderStatus === 4" class="form-cancel">作废</span>
           <span v-if="headerInfo.orderStatus === 5" class="form-cancel">驳回</span>
-        </div>
-        <div class="form-detail-right">
-          <el-row>
-            <el-col :span="12" style="display: flex; align-items: center;">
+        </el-col>
+            <el-col :span="6" style="display: flex; align-items: center;">
               <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
               <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
                 <span
@@ -25,7 +23,7 @@
                 </span>
               </el-tooltip>
             </el-col>
-            <el-col :span="4" style="text-align: left;display: flex; align-items: center;padding-left: 10px;">
+            <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
               <span class="form-font-fray" style="padding-right:5px">开单人:</span>
               <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
                 <span
@@ -36,12 +34,13 @@
                 </span>
               </el-tooltip>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="3">
               <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
             </el-col>
-          </el-row>
-        </div>
-      </div>
+            <el-col :span="3" > 
+              <span class="form-font-fray">单号：{{ detailData.orderNum || '无' }}</span>
+            </el-col>
+      </el-row>
       <div class="mt-10 mb-10" style="font-size: 14px;">
         <el-row>
           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
@@ -2753,11 +2752,7 @@ bars {
   white-space: nowrap;
 }
 
-.form-detail-title {
-  display: flex;
-  justify-content: space-between;
 
-}
 
 .form-detail-left {
   /* width: 40%; */
