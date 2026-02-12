@@ -310,15 +310,7 @@
           <div class="detail-form mt-10 mb-10">
             <el-button type="primary" class="mr-10" @click="handleToBuy">转采购</el-button>
             <!-- 3. 按钮替换 -->
-            <download-excel
-              class="export-excel-wrapper mr-10"
-              style="display: inline-block; margin-left: 10px;"
-              :data="tableData"
-              :fields="excelFields"
-              name="产品清单.xls"
-            >
-              <el-button>生成产品清单</el-button>
-            </download-excel>
+            <el-button class="mr-10" style="margin-left: 10px;" @click="exportProductList">生成产品清单</el-button>
             <el-button class="mr-10" @click="handleThaw">解冻库存</el-button>
             <el-button class="mr-10" @click="handleBorrow">发起借调</el-button>
             <el-button type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
@@ -1098,25 +1090,16 @@ import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
-import JsonExcel from 'vue-json-excel'
 import { checkPermi } from '@/utils/permission'
+import { download } from '@/utils/request'
 
 export default {
   components: {
-    SingleUpload,
-    'download-excel': JsonExcel
+    SingleUpload
   },
   dicts: ['bus_product_material'],
   data() {
     return {
-      excelFields: {
-        '钢厂': 'steelMill',
-        '库存材质': 'inventoryMaterial',
-        '合同材质': 'contractMaterial',
-        '规格': 'specification',
-        '米数': 'length',
-        '件重': 'pieceWeight'
-      },
       rulesDialog: {
         //  projectId: [
         //   { required: true, message: '请输入合同编号', trigger: 'change' }
@@ -1238,6 +1221,9 @@ export default {
   },
   methods: {
     checkPermi,
+    exportProductList() {
+      download('/bus/contractTemplate/export/jiesuan/' + this.id, {}, this.headerInfo.orderSerialNo+'产品清单.docx')
+    },
     getTableSummaries(param) {
       const { columns, data } = param
       const sums = []
