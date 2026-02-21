@@ -79,7 +79,7 @@
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" align="center" width="80" fixed />
-        <el-table-column prop="material" label="材质" align="center" width="90" :show-overflow-tooltip="true" fixed />
+        <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" min-width="120" fixed />
         <el-table-column
           prop="receiveRegion"
           label="发货省份"

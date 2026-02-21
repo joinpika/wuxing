@@ -68,6 +68,12 @@
         </template>
       </el-table-column>
       <el-table-column label="字典键值" align="center" prop="dictValue" />
+      <el-table-column width="180"
+        v-if="defaultDictType === 'bus_product_material'"
+        label="关联材质（带E）"
+        align="center"
+        prop="relatedMaterial"
+      />
       <el-table-column label="字典排序" align="center" prop="dictSort" />
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
@@ -104,6 +110,13 @@
         </el-form-item>
         <el-form-item label="数据键值" prop="dictValue">
           <el-input v-model="form.dictValue" placeholder="请输入数据键值" />
+        </el-form-item>
+        <el-form-item
+          v-if="defaultDictType === 'bus_product_material'"
+          label="关联材质（带E）"
+          prop="relatedMaterial"
+        >
+          <el-input v-model="form.relatedMaterial" placeholder="请输入关联材质（带E）" />
         </el-form-item>
         <el-form-item label="样式属性" prop="cssClass">
           <el-input v-model="form.cssClass" placeholder="请输入样式属性" />
@@ -361,6 +374,7 @@ export default {
         dictCode: undefined,
         dictLabel: undefined,
         dictValue: undefined,
+        relatedMaterial: undefined,
         cssClass: undefined,
         listClass: 'default',
         dictSort: 0,
