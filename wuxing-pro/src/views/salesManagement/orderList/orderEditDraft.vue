@@ -2008,7 +2008,7 @@ export default {
         try {
           const salesData = await this.getProductSales(params)
           // 检查是否获取到有效的销售价格数据
-          if (salesData && salesData.totalPrice) {
+          if (salesData) {
             const newRow = JSON.parse(JSON.stringify(row))
             // 深拷贝一份，避免引用同一对象
             newRow.contractMaterial = newRow.material // 合同材质

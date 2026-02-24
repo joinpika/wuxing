@@ -69,7 +69,8 @@
               </el-form-item>
               <el-form-item label="材质：" prop="material">
                 <el-select
-                  v-model="queryParams.material"
+                  v-model="queryMaterial"
+                  multiple 
                   placeholder="请选择"
                   class="form-input"
                   filterable
@@ -1007,6 +1008,7 @@ export default {
         pageNum: 1,
         pageSize: 100
       },
+      queryMaterial:[],
       querySpecificationOptions: [],
       queryLengthOptions: [],
       // 自有库存
@@ -1482,6 +1484,12 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true
+      const queryMaterial = this.queryMaterial
+      if (Array.isArray(queryMaterial) && queryMaterial.length) {
+        this.queryParams.material = queryMaterial.join(',')
+      } else {
+        this.queryParams.material = null
+      }
       listWarehouseSnapshot(this.queryParams).then((response) => {
         this.ownWareHouseList = response.rows
         this.total = response.total
@@ -1563,8 +1571,16 @@ export default {
       this.queryParams.length = null
       this.querySpecificationOptions = []
       this.queryLengthOptions = []
-      if (!this.queryParams.material) return
-      listProductSpec({ material: this.queryParams.material }).then(res => {
+      let material = this.queryMaterial
+      if (Array.isArray(material)) {
+        if (!material.length) {
+          return
+        }
+        material = material[0]
+      } else if (!material) {
+        return
+      }
+      listProductSpec({ material }).then(res => {
         if (res.code === 200) {
           this.querySpecificationOptions = (res.rows || []).map(item => ({
             label: item,
@@ -1576,9 +1592,16 @@ export default {
     onQuerySpecificationChange() {
       this.queryParams.length = null
       this.queryLengthOptions = []
-      if (!this.queryParams.material || !this.queryParams.specification) return
+      let material = this.queryMaterial
+      if (Array.isArray(material)) {
+        if (!material.length) {
+          return
+        }
+        material = material[0]
+      }
+      if (!material || !this.queryParams.specification) return
       listProductLength({
-        material: this.queryParams.material,
+        material,
         specification: this.queryParams.specification
       }).then(res => {
         if (res.code === 200) {
@@ -1613,6 +1636,9 @@ export default {
         pageNum: 1,
         pageSize: 100
       }
+      this.queryMaterial=[]
+      this.querySpecificationOptions = []
+      this.queryLengthOptions = []
       this.handleQueryOwn()
     },
     updateKc() {
@@ -1644,8 +1670,14 @@ export default {
     },
     /** 导出按钮操作 */
     async handleExport() {
+      const queryMaterial = this.queryMaterial
       const params = {
         ...this.queryParams
+      }
+      if (Array.isArray(queryMaterial) && queryMaterial.length) {
+        params.material = queryMaterial.join(',')
+      } else {
+        params.material = null
       }
       try {
         const res = await getBusWarehouseSnapshotExport(params)

@@ -2020,7 +2020,7 @@ export default {
           const salesData = await this.getProductSales(params)
           console.log(salesData, '===========salesData')
           // 检查是否获取到有效的销售价格数据
-          if (salesData && salesData.totalPrice) {
+          if (salesData) {
             const newRow = JSON.parse(JSON.stringify(row))
             console.log(newRow, '===========salesData')
             // 深拷贝一份，避免引用同一对象
