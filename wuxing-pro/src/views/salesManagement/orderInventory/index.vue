@@ -2373,7 +2373,6 @@ export default {
         return
       }
 
-      console.log(item, '======iririri')
       let params = {
         //发货省份
         receiveRegion: this.searchForm.deliveryProvince,
