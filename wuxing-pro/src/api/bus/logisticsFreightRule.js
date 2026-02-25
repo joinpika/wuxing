@@ -71,3 +71,12 @@ export function listLogistics(query) {
     params: query
   })
 }
+
+// 同步销售加价规则
+export function syncSalesMarkupRule(data) {
+  return request({
+    url: '/bus/dayPricing/selectPriceGap',
+    method: 'post',
+    data: data
+  })
+}
