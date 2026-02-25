@@ -1943,29 +1943,40 @@ export default {
     applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
-      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
-      this.addedItems.map(item => {
-        const key = toKey(item.referenceRegionMill, item.contractMaterial, item.salesShippingFee)
-        var rule = ruleMap.get(key)
+      
+      // 以 钢厂、各项价格参数 为维度进行分组，这样同步后价格一致的记录会自动合并为一条，新加入的不同价格记录会作为新的一条
+      const toKey = (rrm, markup, dailyPrice, purchasePrice, freight, shippingFee) =>
+        `${rrm || ''}#${markup || 0}#${dailyPrice || 0}#${purchasePrice || 0}#${freight || 0}#${shippingFee || 0}`
+      
+      this.addedItems.forEach(item => {
+        // 使用各项价格参数作为 key，而不是 contractMaterial
+        const key = toKey(
+          item.referenceRegionMill,
+          item.salesMarkup,
+          item.dailyFourEPrice,
+          item.purchaseCostPrice,
+          item.freightPrice,
+          item.salesShippingFee
+        )
+        let rule = ruleMap.get(key)
         if (!rule) {
           rule = {
-            referenceRegionMill: '',
-            dailyFourEPrice: 0,
-            material: '',
-            salesMarkupAmount: 0,
-            salesShippingFee: 0,
-            purchaseCostPrice: 0,
-            freightPrice: 0,
+            referenceRegionMill: item.referenceRegionMill,
+            dailyFourEPrice: item.dailyFourEPrice,
+            // 多个同规则物资时，材质显示可能会用最先遍历到的，或者设置为空/混合？目前保留首个
+            material: item.contractMaterial,
+            salesMarkupAmount: item.salesMarkup,
+            salesShippingFee: item.salesShippingFee || 0,
+            purchaseCostPrice: item.purchaseCostPrice,
+            freightPrice: item.freightPrice,
+          }
+          ruleMap.set(key, rule)
+        } else {
+          // 如果有多个不一样的材质，可以将材质用逗号拼接起来，以免页面上看起来不对（可选）
+          if (rule.material && rule.material.indexOf(item.contractMaterial) === -1) {
+            rule.material += ',' + item.contractMaterial
           }
         }
-        rule.referenceRegionMill = item.referenceRegionMill
-        rule.dailyFourEPrice = item.dailyFourEPrice
-        rule.material = item.contractMaterial
-        rule.salesMarkupAmount = item.salesMarkup
-        rule.salesShippingFee = item.salesShippingFee || 0
-        rule.purchaseCostPrice = item.purchaseCostPrice
-        rule.freightPrice = item.freightPrice
-        ruleMap.set(key, rule)
       })
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
@@ -2352,6 +2363,16 @@ export default {
     },
     // 同步销售加价规则
     onCurrent(item) {
+      if (!this.addedItems || this.addedItems.length <= 1) {
+        this.$message.warning('当前状态无需进行同步')
+        return
+      }
+      
+      if (this.saleDatas && this.saleDatas.length === 1) {
+        this.$message.warning('销售加价规则已同步，请勿重复操作')
+        return
+      }
+
       console.log(item, '======iririri')
       let params = {
         receiveRegion: this.searchForm.receiveRegion,
@@ -2366,9 +2387,9 @@ export default {
         //   { "index": 1, "material": "HG8", "specification": "8" }
         // ]
       }
-      params.busDayPricingPriceGapParamList = this.addedItems.map(item => {
+      params.busDayPricingPriceGapParamList = this.addedItems.map((item, index) => {
         return {
-          index: item.index,
+          index: index,
           material: item.material,
           specification: item.specification
         }
@@ -2377,7 +2398,41 @@ export default {
       syncSalesMarkupRule(params).then(res => {
         console.log(res,'=============opopopoporererer')
         if (res.code === 200) {
-          // this.$message.success('同步成功')
+          if (res.data && res.data.length > 0) {
+            res.data.forEach(syncItem => {
+              const rowIndex = syncItem.index
+              if (this.addedItems[rowIndex]) {
+                const targetRow = this.addedItems[rowIndex]
+                
+                // 根据返回的属性对 addedItems 对应赋值
+                if (syncItem.dailyFourEPrice !== undefined) targetRow.dailyFourEPrice = syncItem.dailyFourEPrice
+                if (syncItem.freightPrice !== undefined) targetRow.freightPrice = syncItem.freightPrice
+                if (syncItem.priceGap !== undefined) targetRow.priceGap = syncItem.priceGap
+                if (syncItem.purchaseCostPrice !== undefined) targetRow.purchaseCostPrice = syncItem.purchaseCostPrice
+                if (syncItem.referenceRegionMill !== undefined) targetRow.referenceRegionMill = syncItem.referenceRegionMill
+                if (syncItem.salesMarkup !== undefined) targetRow.salesMarkup = syncItem.salesMarkup
+                if (syncItem.salesShippingFee !== undefined) targetRow.salesShippingFee = syncItem.salesShippingFee
+                if (syncItem.totalPrice !== undefined) {
+                  targetRow.totalPrice = syncItem.totalPrice
+                  targetRow.totalPriceChange = syncItem.totalPrice
+                }
+                
+                // 重新计算销售参考利润单价 xsckj
+                if (targetRow.totalPriceChange !== undefined && targetRow.purchaseCostPrice !== undefined && targetRow.freightPrice !== undefined) {
+                  targetRow.xsckj = Number((targetRow.totalPriceChange - targetRow.purchaseCostPrice - targetRow.freightPrice).toFixed(2))
+                }
+                
+                // 触发重新计算行的其它费用总额等逻辑
+                if (typeof this.calcCostTotal === 'function') {
+                  this.calcCostTotal(targetRow)
+                }
+              }
+            })
+            
+            // 现有的销售加价规则为统一的数据，所以在同步之后只显示一条销售加价规则
+            this.saleDatas = [item]
+          }
+          this.$message.success('同步成功')
         }
       })
     },
