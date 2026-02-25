@@ -2382,10 +2382,6 @@ export default {
         salesShippingFee: item.salesShippingFee,
         purchaseCostPrice: item.purchaseCostPrice,
         freightPrice: item.purchaseCostPrice,
-        // busDayPricingPriceGapParamList: [
-        //   { "index": 0, "material": "HG6", "specification": "6" },
-        //   { "index": 1, "material": "HG8", "specification": "8" }
-        // ]
       }
       params.busDayPricingPriceGapParamList = this.addedItems.map((item, index) => {
         return {
@@ -2394,9 +2390,7 @@ export default {
           specification: item.specification
         }
       })
-      console.log(params,'====klkllkklklk')
       syncSalesMarkupRule(params).then(res => {
-        console.log(res,'=============opopopoporererer')
         if (res.code === 200) {
           if (res.data && res.data.length > 0) {
             res.data.forEach(syncItem => {
