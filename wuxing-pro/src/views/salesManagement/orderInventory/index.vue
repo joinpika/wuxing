@@ -2375,7 +2375,8 @@ export default {
 
       console.log(item, '======iririri')
       let params = {
-        receiveRegion: this.searchForm.receiveRegion,
+        //发货省份
+        receiveRegion: this.searchForm.deliveryProvince,
         referenceRegionMill: item.referenceRegionMill,
         salesMarkup: item.salesMarkupAmount,
         dailyFourEPrice: item.dailyFourEPrice,
@@ -2386,7 +2387,7 @@ export default {
       params.busDayPricingPriceGapParamList = this.addedItems.map((item, index) => {
         return {
           index: index,
-          material: item.material,
+          contractMaterial: item.material,
           specification: item.specification
         }
       })
