@@ -300,8 +300,9 @@
               <el-input
                 v-model.number="addFormData.dailyReferencePrice"
                 type="number"
-                placeholder="请输入当日参考价"
+                placeholder="当日参考价"
                 :min="0"
+                disabled
                 @keyup.enter.native="submitAddForm"
                 @focus="clearZero(addFormData, 'dailyReferencePrice')"
                 @blur="fillZero(addFormData, 'dailyReferencePrice')"
@@ -310,7 +311,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="每日400E网价" prop="dailyFourEPrice">
-              <el-input v-model.number="addFormData.dailyFourEPrice" disabled type="number" placeholder="请选择每日400E网价" />
+              <el-input v-model.number="addFormData.dailyFourEPrice" type="number" placeholder="请选择每日400E网价" />
             </el-form-item>
           </el-col>
         </el-row>

@@ -1,13 +1,17 @@
 <template>
   <div class="warehousing-info">
     <el-card header="基本信息" style="margin-bottom: 20px">
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="采购入库单号">{{
-          info.inboundNo || "-"
-        }}</el-descriptions-item>
-        <el-descriptions-item label="本方公司">{{
-          info.deptName || "-"
-        }}</el-descriptions-item>
+      <el-descriptions :column="3" border>
+        <el-descriptions-item label="采购入库单号">
+          <el-tooltip :content="info.inboundNo || '-'" placement="top">
+            <span class="ellipsis-text">{{ info.inboundNo || "-" }}</span>
+          </el-tooltip>
+        </el-descriptions-item>
+        <el-descriptions-item label="本方公司">
+          <el-tooltip :content="info.deptName || '-'" placement="top">
+            <span class="ellipsis-text">{{ info.deptName || "-" }}</span>
+          </el-tooltip>
+        </el-descriptions-item>
         <el-descriptions-item label="供应商">{{
           info.supplierName || "-"
         }}</el-descriptions-item>
@@ -64,6 +68,7 @@
         <!-- <el-table-column label="品种" prop="productType" align="center" /> -->
         <el-table-column label="材质" prop="material" align="center" />
         <el-table-column label="规格" prop="specification" align="center" />
+        <el-table-column label="米数" prop="length" align="center" />
         <el-table-column
           label="入库件数"
           prop="quantity"
@@ -74,7 +79,6 @@
           prop="weight"
           align="center"
         />
-        <el-table-column label="米数" prop="length" align="center" />
         <el-table-column label="钢厂" prop="steelMillName" align="center" />
         <el-table-column label="仓库" prop="warehouseName" align="center" />
         <el-table-column label="入库单价" prop="unitPrice" align="center" />
@@ -89,7 +93,7 @@
       </el-table>
 
       <!-- 合计信息 -->
-      <div style="margin-top: 20px; padding: 20px; border-radius: 4px">
+      <!-- <div style="margin-top: 20px; padding: 20px; border-radius: 4px">
         <el-descriptions :column="3">
           <el-descriptions-item
             label="总件数"
@@ -101,7 +105,7 @@
             label="入库总金额"
           >{{ totalAmount || 0 }} 元</el-descriptions-item>
         </el-descriptions>
-      </div>
+      </div> -->
     </el-card>
 
     <div style="text-align: center; margin-top: 20px">
@@ -243,5 +247,23 @@ export default {
 <style lang="scss" scoped>
 .warehousing-info {
   padding: 20px;
+
+  ::v-deep .el-descriptions {
+    .el-descriptions-item__label {
+      width: 120px;
+    }
+    .el-descriptions-item__content {
+      width: 220px;
+    }
+  }
+
+  .ellipsis-text {
+    width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    vertical-align: middle;
+  }
 }
 </style>
