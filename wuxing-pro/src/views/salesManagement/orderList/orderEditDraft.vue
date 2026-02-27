@@ -1310,7 +1310,8 @@ export default {
         isFrameContract: String(data.isFrameworkContract || 0),
         isInvoice: String(data.needInvoice || 0),
         contractId: data.contractId || '',
-        freightSettlementRoute: data.freightSettlementRoute || '',
+        settlementRoute: data.freightSettlementRoute || '',
+        deliveryProvince: data.deliveryProvince || '',
         fileContract: path
       }
 

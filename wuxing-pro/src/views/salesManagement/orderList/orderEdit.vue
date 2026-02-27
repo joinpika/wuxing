@@ -12,7 +12,7 @@
                 class="form-input"
                 clearable
                 filterable
-                disabled
+                :disabled="!orderAllUnshipped"
                 @change="getDeptByCompanyId"
               >
                 <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
@@ -28,21 +28,21 @@
                 class="form-input"
                 readonly
                 clearable
-                disabled
+                :disabled="!orderAllUnshipped"
                 @focus="openProjectDialog"
               />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="业务员：">
-              <el-select v-model="searchForm.salesman" disabled placeholder="请选择" class="form-input" clearable filterable>
+              <el-select v-model="searchForm.salesman" :disabled="!orderAllUnshipped" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in salesmanOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="部门：" prop="department">
-              <el-select v-model="searchForm.department" disabled placeholder="请选择" class="form-input" clearable filterable>
+              <el-select v-model="searchForm.department" :disabled="!orderAllUnshipped" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -57,7 +57,7 @@
                 class="form-input"
                 clearable
                 filterable
-                disabled
+                :disabled="!orderAllUnshipped"
                 @change="onCustomerChange"
               >
                 <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -66,7 +66,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="开单人：" prop="invoicePerson">
-              <el-select v-model="searchForm.invoicePerson" disabled placeholder="请选择" class="form-input" clearable filterable>
+              <el-select v-model="searchForm.invoicePerson" :disabled="!orderAllUnshipped" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in invoicePersonOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -76,7 +76,7 @@
               <el-date-picker
                 v-model="searchForm.invoiceDate"
                 type="date"
-                disabled
+                :disabled="!orderAllUnshipped"
                 value-format="yyyy-MM-dd"
                 placeholder="请选择"
                 class="form-input"
@@ -85,7 +85,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="选择担保人：">
-              <el-select v-model="searchForm.guarantor" disabled placeholder="请选择" class="form-input" clearable filterable>
+              <el-select v-model="searchForm.guarantor" :disabled="!orderAllUnshipped" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in guarantorOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -111,7 +111,7 @@
                 placeholder="请选择"
                 clearable
                 filterable
-                disabled
+                :disabled="!orderAllUnshipped"
                 class="form-input"
                 @change="onSettlementRouteChange"
               >
@@ -131,7 +131,7 @@
                 placeholder="请选择"
                 clearable
                 filterable
-                disabled
+                :disabled="!orderAllUnshipped"
                 class="form-input"
                 @change="onDeliveryProvinceChange"
               >
@@ -147,7 +147,7 @@
                 class="form-input"
                 clearable
                 filterable
-                disabled
+                :disabled="!orderAllUnshipped"
                 @change="onReceiveRegionChange"
               >
                 <el-option v-for="item in receiveRegionList" :key="item" :label="item" :value="item" />
@@ -156,7 +156,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="单号：">
-              <el-input v-model="searchForm.orderNum" placeholder="请输入" class="form-input" />
+              <el-input v-model="searchForm.orderNum" placeholder="请输入" class="form-input" :disabled="!orderAllUnshipped" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -167,7 +167,7 @@
                 v-model="searchForm.receiveInfo"
                 type="textarea"
                 :rows="2"
-                disabled
+                :disabled="!orderAllUnshipped"
                 placeholder="请输入收货人和手机号，例如：张三 18911112222"
                 class="form-input"
                 @change="handleReceiveInfoChange"
@@ -180,7 +180,7 @@
                 v-model="searchForm.receiveAddress"
                 type="textarea"
                 :rows="2"
-                disabled
+                :disabled="!orderAllUnshipped"
                 placeholder="请输入"
                 class="form-input"
               />
@@ -194,7 +194,7 @@
                 v-model="searchForm.deliveryRequirements"
                 type="textarea"
                 :rows="2"
-                disabled
+                :disabled="!orderAllUnshipped"
                 placeholder="请输入"
                 class="form-input"
               />
@@ -202,14 +202,14 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="订单备注：">
-              <el-input v-model="searchForm.orderRemark" disabled type="textarea" :rows="2" placeholder="请输入" class="form-input" />
+              <el-input v-model="searchForm.orderRemark" :disabled="!orderAllUnshipped" type="textarea" :rows="2" placeholder="请输入" class="form-input" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="6">
             <el-form-item label="是否需要开票：" prop="isInvoice">
-              <el-radio-group v-model="searchForm.isInvoice" disabled>
+              <el-radio-group v-model="searchForm.isInvoice" :disabled="!orderAllUnshipped">
                 <el-radio label="1">是</el-radio>
                 <el-radio label="0">否</el-radio>
               </el-radio-group>
@@ -217,7 +217,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="是否框架合同：" prop="isFrameContract">
-              <el-radio-group v-model="searchForm.isFrameContract" disabled @change="onFrameContractChange">
+              <el-radio-group v-model="searchForm.isFrameContract" :disabled="!orderAllUnshipped" @change="onFrameContractChange">
                 <el-radio label="1">是</el-radio>
                 <el-radio label="0">否</el-radio>
               </el-radio-group>
@@ -225,7 +225,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同：" prop="contractId">
-              <el-select v-model="searchForm.contractId" disabled placeholder="请选择" class="form-input" clearable filterable>
+              <el-select v-model="searchForm.contractId" :disabled="!orderAllUnshipped" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -710,7 +710,7 @@ import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { updateAttachment } from '@/api/bus/salesOrderAttachment.js'
-import { listLogistics } from '@/api/bus/logisticsFreightRule.js'
+import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
@@ -719,6 +719,7 @@ import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
+import { getSalesMarkupReceiveRegionList } from '@/api/bus/salesMarkup.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
@@ -775,6 +776,9 @@ export default {
       settlementRouteOptions: [],
       guarantorOptions: [],
       contractOptions: [],
+      settleFullAddressList: [],
+      deliveryProvinceList: [],
+      receiveRegionList: [],
       // 自有库查询
       productTypeList: [],
       materialList: [],
@@ -783,6 +787,8 @@ export default {
       warehouseIdList: [],
       uploadUrl: '/api/upload',
       activeName: 'first',
+      //发货标记
+      orderAllUnshipped: false,
       projectTotal: 0,
       projectForm: {
         projectName: '',
@@ -912,6 +918,9 @@ export default {
     this.getList()
     this.getSteelList()
     this.getRegion()
+    this.getDeliveryProvince('')
+    this.getReceiveRegionList('')
+    this.getSettleFullAddressList('')
   },
   mounted() {
     console.log('this.addedItems :>> ', this.addedItems)
@@ -1217,6 +1226,7 @@ export default {
 
       }
       const result = []
+      let allUnshipped = true
       datas.forEach((item, index) => {
         const object = {
           ...item,
@@ -1233,10 +1243,14 @@ export default {
           deptName: item.warehouseDeptName,
           steelMillName: item.steelMill
         }
+        if (Number(item.deliveryedWeight || 0) > 0) {
+          allUnshipped = false
+        }
         result.push(object)
       })
 
       this.addedItems = result
+      this.orderAllUnshipped = allUnshipped
       if (this.addedItems.length === 0) return
       const materialsDa = this.addedItems.map(item => item.inventoryMaterial)
       this.applySaleRulesToItems()
@@ -1269,7 +1283,8 @@ export default {
         isFrameContract: String(data.isFrameworkContract || 0),
         isInvoice: String(data.needInvoice || 0),
         contractId: data.contractId || '',
-        freightSettlementRoute: data.freightSettlementRoute || '',
+        settlementRoute: data.freightSettlementRoute || '',
+        deliveryProvince: data.deliveryProvince || '',
         fileContract: path
       }
 
@@ -1439,7 +1454,14 @@ export default {
     // 根据件数 * 件重 自动算出总重量
     calcWeight(row) {
       const qty = Number(row.lockQuantityOn) || 0
-      const unit = Number(row.pieceWeight) || 0
+      const deliveredQty = Number(row.deliveryedQuantity) || 0
+      if (qty < deliveredQty) {
+        this.$message.warning(`件数不能小于已发货件数 ${deliveredQty}`)
+        row.lockQuantityOn = row.quantity
+        return
+      }
+      const unit = Number(row.pieceWeight) || 0 
+
       row.pieceWeightOn = (qty * unit).toFixed(3) // 保留 3 位小数
     },
     // 聚焦时清掉 0
@@ -1481,6 +1503,53 @@ export default {
           this.deliveryRequirements = ''
         }
       })
+    },
+    getDeliveryProvince(keyword) {
+      listReceiveRegion(keyword).then(response => {
+        this.deliveryProvinceList = response.data
+      })
+    },
+    getReceiveRegionList(keyword) {
+      getSalesMarkupReceiveRegionList(keyword).then(response => {
+        this.receiveRegionList = response.data
+      })
+    },
+    getSettleFullAddressList(keyword) {
+      getFullAddressList(keyword).then(response => {
+        this.settleFullAddressList = response.data.map(item => {
+          return {
+            label: item,
+            value: item
+          }
+        })
+      })
+    },
+    onSettlementRouteChange() {
+      getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
+        if (res.code === 200) {
+          this.searchForm.receiveRegion = res.data[0] || ''
+          this.receiveRegionList = res.data
+        }
+      })
+      listReceiveRegion(this.searchForm.settlementRoute).then(res => {
+        if (res.code === 200) {
+          this.searchForm.deliveryProvince = res.data[0] || ''
+          this.deliveryProvinceList = res.data
+        }
+      })
+    },
+    onReceiveRegionChange() {
+      listReceiveRegion(this.searchForm.receiveRegion).then(res => {
+        if (res.code === 200 && res.data.length === 1) {
+          this.searchForm.deliveryProvince = res.data[0]
+          this.deliveryProvinceList = res.data
+        } else if (res.code === 200) {
+          this.searchForm.deliveryProvince = ''
+          this.deliveryProvinceList = res.data
+        }
+      })
+    },
+    onDeliveryProvinceChange(value) {
     },
     // 获取开单人
     remoteMethod(query) {
@@ -2452,7 +2521,7 @@ export default {
       try {
         this.trackDataChanges() // 计算变化
         this.prepareSubmissionData() // 准备数据
-
+        await this.updateMain()
         await this.updateItem()
 
         // 3. 都成功后，再提交审批流
@@ -2464,6 +2533,43 @@ export default {
       } catch (e) {
         this.$message.error(e.msg || '提交失败，请检查')
       }
+    },
+        // 更新订单主表
+    updateMain() {
+      // listSalesOrder//订单主表接口
+      const params = {
+        id: this.idOnly,
+        deptId: this.searchForm.ownCompanyId, // 本方公司ID
+        empId: this.searchForm.salesman, // 业务员ID
+        empName: this.salesmanNames, // 业务员
+        projectId: this.searchForm.projectId || null, // 项目ID（可选）
+        departmentId: this.searchForm.department || null, // 部门ID（可选）
+        customerId: this.searchForm.customerId, // 客户ID
+        orderCreatorId: this.searchForm.invoicePerson, // 开单人ID
+        orderDate: this.searchForm.invoiceDate, // 开单日期
+        deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
+        receiveRegion: this.searchForm.receiveRegion, // 收货区域
+        freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+        shippingAddress: this.searchForm.receiveAddress, // 收货地址
+        deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
+        orderNotes: this.searchForm.orderRemark, // 订单备注
+        isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
+        contractId: this.searchForm.contractId || null, // 合同ID（可选）
+        contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
+        needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
+        guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
+        guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
+        guaranteeStatus: this.searchForm.guarantor ? 1 : 0, // 担保状态 0未担保 1已担保
+        delFlag: 0, // 删除标记：0正常 1删除
+        auditStatus: 0,
+        orderStatus: 0
+      }
+      return updateSalesOrder(params).then(res => {
+        if (res.code === 200) {
+          this.$message.success('订单主表更新成功')
+        }
+        return res
+      })
     }
   }
 }
