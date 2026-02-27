@@ -216,7 +216,7 @@
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" fixed />
             <el-table-column prop="length" label="米数" align="center" fixed />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" fixed/>
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" />
             <el-table-column prop="warehouseName" label="仓库" align="center" min-width="130"
               :show-overflow-tooltip="true" fixed />
             <el-table-column prop="couldSaleQuantity" label="可下单件数" width="120" align="center" />
@@ -2146,19 +2146,8 @@ export default {
           this.$message.error('请填写完整表单信息')
           return
         }
-        // 准备要保存的 payload
-        // const payload = {
-        //   unitInfo: { ...this.searchForm }, // 单位信息
-        //   items: (this.addedItems || []).map(i => ({ ...i })) // 新增入库的物资信息
-        // }
-
-        // 简单校验
-        // if (!payload.items || payload.items.length === 0) {
-        //   this.$message.warning('请先选择并加入至少一条库存物资信息后再保存草稿')
-        //   return
-        // }
+       
         if (!this.validateTotalAmounts()) return
-
 
         // 构造新增/草稿 参数
         const params = this.buildOrderBase()
