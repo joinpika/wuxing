@@ -86,10 +86,10 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="productData" style="width: 100%;"  :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="contractNo" label="合同编号" align="center" min-width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="contractNo" label="合同编号" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="supplierName" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
-         <el-table-column prop="contractName" label="合同名称" align="center" min-width="150" :show-overflow-tooltip="true" />
+         <el-table-column prop="contractName" label="合同名称" align="center" min-width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="frameContract" label="是否框架合同" width="100" align="center">
           <template slot-scope="scope">
             {{ scope.row.frameContract === 1 ? '是' : '否' }}

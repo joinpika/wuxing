@@ -296,7 +296,21 @@ export const constantRoutes = [
         meta: { title: '采购入库详情', activeMenu: '/procurement/addWarehousing' }
       }
     ]
-  }
+  },
+  {
+    path: '/procurement/addPaymentInfo',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id',
+        component: () => import('@/views/procurement/payment/addPaymentInfo'),
+        name: 'AddPaymentInfo',
+        meta: { title: '采购付款申请', activeMenu: '/procurement/payment/addPaymentInfo' }
+      }
+    ]
+  },
+
 
 ]
 

@@ -59,14 +59,14 @@
     <div class="form-table">
       <el-table show-summary :summary-method="getTableSummaries" :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
         <el-table-column type="index" align="center" label="序号" width="50" />
-        <el-table-column prop="steelMillName" align="center" label="供应商" width="160" />
-        <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
+        <el-table-column prop="steelMillName" align="center" label="供应商" width="110" :show-overflow-tooltip="true"/>
+        <el-table-column prop="deptName" align="center" label="本方公司" width="170" :show-overflow-tooltip="true"/>
         <!-- <el-table-column prop="createTime" align="center" label="入库时间" width="210" /> -->
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="材质" width="100" />
-        <el-table-column prop="specification" align="center" label="规格" width="130" />
-        <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="warehouseName" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
+        <el-table-column prop="material" align="center" label="材质" width="80" />
+        <el-table-column prop="specification" align="center" label="规格" width="60" />
+        <el-table-column prop="length" align="center" label="米数" width="60" />
+        <el-table-column prop="warehouseName" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="quantity" align="center" label="入库件数" />
         <el-table-column prop="weight" align="center" label="入库重量" />

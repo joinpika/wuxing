@@ -216,7 +216,7 @@
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" fixed />
             <el-table-column prop="length" label="米数" align="center" fixed />
-            <!-- <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" /> -->
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" fixed/>
             <el-table-column prop="warehouseName" label="仓库" align="center" min-width="130"
               :show-overflow-tooltip="true" fixed />
             <el-table-column prop="couldSaleQuantity" label="可下单件数" width="120" align="center" />
