@@ -241,7 +241,7 @@
           prop="salesMarkupAmount"
           label="销售加价"
           align="center"
-          width="140"
+          width="120"
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
@@ -259,7 +259,7 @@
           prop="salesShippingFee"
           label="销售发货运费"
           align="center"
-          width="140"
+          width="120"
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
@@ -298,7 +298,7 @@
           prop="isOneTicket"
           label="是否一票制"
           align="center"
-          width="140"
+          width="120"
           :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
@@ -324,7 +324,7 @@
           align="center"
           width="170"
         />
-        <el-table-column label="操作" width="280" fixed="right" align="center">
+        <el-table-column label="操作" width="150" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button
               v-if="!isEdit"

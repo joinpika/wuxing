@@ -77,15 +77,15 @@
     <div class="form-table">
       <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="steelMillName" label="供应商" align="center" width="140" fixed />
-        <el-table-column prop="material" label="材质" align="center" width="140" fixed />
-        <el-table-column prop="specification" label="规格" align="center" fixed />
-        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="120" fixed>
+        <el-table-column prop="steelMillName" label="供应商" align="center" width="120" fixed :show-overflow-tooltip="true"/>
+        <el-table-column prop="material" label="材质" align="center" width="90" fixed :show-overflow-tooltip="true"/>
+        <el-table-column prop="specification" label="规格" align="center" width="70" fixed />
+        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="90" fixed>
           <template slot-scope="scope">
             <span>{{ scope.row.totalMarkup }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="160">
+        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="110" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select
@@ -105,7 +105,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="160">
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="120">
           <template slot-scope="scope">
             <span>{{ scope.row.dailyFourEPrice }}</span>
             <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
@@ -193,7 +193,7 @@
 
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column label="操作" width="150" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button
               v-if="isEdit"

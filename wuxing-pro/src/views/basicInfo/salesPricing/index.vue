@@ -2,14 +2,15 @@
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
-      <el-form :inline="true" :model="searchForm" :label-width="labelWith">
-        <el-form-item label="材质：">
-          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
+      <el-form :inline="true" :model="searchForm">
+        <!-- :label-width="labelWith" -->
+        <el-form-item label="材质：" label-width="70px">
+          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input-mini">
             <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="发货省份：">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input">
+        <el-form-item label="发货省份：" label-width="90px">
+          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input-mini">
             <!-- <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" /> -->
             <el-option
               v-for="dict in dict.type.bus_ship_province"
@@ -19,8 +20,8 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="参考区域+钢厂：">
-          <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input">
+        <el-form-item label="参考区域+钢厂：" label-width="120px">
+          <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input-mini">
             <el-option
               v-for="dict in dict.type.bus_reference_region_mill"
               :key="dict.value"
@@ -29,7 +30,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label=" ">
+        <el-form-item label= " " label-width="40px">
           <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
@@ -78,13 +79,13 @@
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
-        <el-table-column type="selection" align="center" width="80" fixed />
-        <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" min-width="120" fixed />
+        <el-table-column type="selection" align="center" fixed />
+        <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" width="100" fixed />
         <el-table-column
           prop="receiveRegion"
           label="发货省份"
           align="center"
-          width="100"
+          width="80"
           :show-overflow-tooltip="true"
           fixed
         >
@@ -107,9 +108,9 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="specification" label="规格" width="80" :show-overflow-tooltip="true" align="center" fixed />
+        <el-table-column prop="specification" label="规格" width="60" :show-overflow-tooltip="true" align="center" fixed />
         <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" :show-overflow-tooltip="true" width="100" fixed />
-        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="200">
+        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="110" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select
@@ -128,7 +129,7 @@
               />
             </el-select>
           </template></el-table-column>
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="130">
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="110">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
             <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>

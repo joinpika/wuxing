@@ -5,19 +5,19 @@
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
         <el-form-item label="合同编号：">
-          <el-input v-model="searchForm.contractNo" placeholder="请输入" class="form-input" @keyup.enter.native="getList" />
+          <el-input v-model="searchForm.contractNo" placeholder="请输入" class="form-input-mini" @keyup.enter.native="getList" />
         </el-form-item>
         <el-form-item label="本方公司：">
-          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input" filterable clearable>
+          <el-select v-model="searchForm.deptId" placeholder="请选择" class="form-input-mini" filterable clearable>
             <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label="客户名称：">
-          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" filterable clearable>
+          <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input-mini" filterable clearable>
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label=" ">
+        <el-form-item label="">
           <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
           <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
         </el-form-item>
@@ -32,7 +32,7 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="contractNo" label="合同编号" align="center" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="contractNo" label="合同编号" align="center" width="180" :show-overflow-tooltip="true" />
         <el-table-column prop="contractName" label="合同名称" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" label="本方公司" align="center" width="200" :show-overflow-tooltip="true" />
         <el-table-column prop="customerName" label="客户名称" align="center" width="150" :show-overflow-tooltip="true" />
@@ -185,7 +185,7 @@ export default {
   },
   data() {
     return {
-      labelWith: '110px',
+      labelWith: '100px',
       labelWithDialog: '140px',
       searchForm: {
         contractNo: '',
