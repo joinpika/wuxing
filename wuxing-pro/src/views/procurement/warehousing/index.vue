@@ -89,7 +89,7 @@
         icon="el-icon-plus"
         size="mini"
         @click="handleAdd"
-      >新增入库</el-button>
+      >新增采购入库</el-button>
     </div>
 
     <!-- 数据表格 -->

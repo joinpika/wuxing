@@ -97,7 +97,7 @@
       </div>
 
       <!-- 123 -->
-      <el-table v-loading="loading" :data="productList" border stripe show-summary :summary-method="getTableSummaries">
+      <el-table v-loading="loading" :data="productList" style="margin-bottom: 30px;" border stripe show-summary :summary-method="getTableSummaries">
         <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" align="center">
           <template #default="scope">
@@ -272,10 +272,11 @@
     </el-card>
 
     <!-- 操作按钮 -->
-    <div style="text-align: center; margin-top: 20px">
-      <el-button type="primary" @click="submitForm">提交</el-button>
-      <el-button @click="cancel">取消</el-button>
+    <div class="form-submit">
+      <el-button type="primary" class="form-btn" @click="submitForm">提交</el-button>
+      <el-button class="form-btn" @click="cancel">取消</el-button>
     </div>
+
     <el-dialog title="导入结果" :visible.sync="importResultVisible" width="50%" append-to-body>
       <div v-if="errorData.length > 0">
         <p>导入完成，存在 {{ errorData.length }} 条失败记录。</p>
