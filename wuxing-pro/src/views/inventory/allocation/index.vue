@@ -71,7 +71,7 @@
         <el-table-column prop="inDeptName" align="center" label="调入公司" width="180" /> -->
         <el-table-column prop="totalQuantity" align="center" label="总件数" />
         <el-table-column prop="totalWeight" align="center" label="总重量" />
-        <el-table-column prop="createBy" align="center" label="发起人" />
+        <el-table-column prop="createBy" align="center" label="发起人" width="160" :show-overflow-tooltip="true"/>
         <el-table-column prop="createTime" align="center" label="发起时间" width="180" />
         <el-table-column fixed="right" align="center" label="操作" width="240">
           <template slot-scope="scope">
@@ -209,6 +209,9 @@ export default {
 
   },
   methods: {
+    generateRandomTwoDigit() {
+      return Math.floor(Math.random() * 90) + 10
+    },
     handleViewOpen(row) {
       this.$confirm('是否确认入库？', '提示', {
         confirmButtonText: '确定',
@@ -283,8 +286,9 @@ export default {
       this.getList()
     },
     handleAdd() {
+      const randomCount = this.generateRandomTwoDigit()
       this.$router.push({
-        path: '/inventory/addAllocation'
+        path: '/inventory/addAllocation/index/'+ randomCount
       })
     },
     /** 搜索按钮操作 */

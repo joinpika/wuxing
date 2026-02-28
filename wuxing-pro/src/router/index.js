@@ -310,6 +310,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/inventory/addAllocation',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id',
+        component: () => import('@/views/inventory/allocation/addAllocation'),
+        name: 'Allocation',
+        meta: { title: '新增库存调拨', activeMenu: '/inventory/addAllocation' }
+      }
+    ]
+  },
 
 
 ]

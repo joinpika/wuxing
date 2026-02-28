@@ -324,14 +324,13 @@
                 @row-click="handleRowClick"
               >
                 <el-table-column type="selection" align="center" width="50" />
-                <el-table-column
-                  prop="deptName"
-                  label="本方公司"
-                  :show-overflow-tooltip="true"
+                 <el-table-column
+                  prop="steelMillName"
+                  label="钢厂"
                   align="center"
-                  min-width="140"
+                  min-width="120"
+                  :show-overflow-tooltip="true"
                 />
-                <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
                 <el-table-column
                   prop="material"
                   label="材质"
@@ -352,13 +351,6 @@
                   min-width="70"
                 />
                 <el-table-column
-                  prop="steelMillName"
-                  label="钢厂"
-                  align="center"
-                  min-width="120"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
                   prop="warehouseName"
                   label="仓库"
                   align="center"
@@ -366,23 +358,31 @@
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                  prop="pieceWeight"
-                  label="件重（吨/件）"
-                  align="center"
-                  min-width="110"
-                />
-                <el-table-column
                   prop="couldSaleQuantity"
-                  label="可调拨件数"
+                  label="可下单件数"
                   align="center"
                   min-width="110"
                 />
                 <el-table-column
                   prop="couldSaleWeight"
-                  label="可调拨重量"
+                  label="可下单重量"
                   align="center"
                   min-width="110"
                 />
+                <el-table-column
+                  prop="deptName"
+                  label="本方公司"
+                  :show-overflow-tooltip="true"
+                  align="center"
+                  min-width="140"
+                />
+                <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
+                <!-- <el-table-column
+                  prop="pieceWeight"
+                  label="件重（吨/件）"
+                  align="center"
+                  min-width="110"
+                /> -->
                 <!-- <el-table-column
                   prop="lockQuantity"
                   label="冻结件数"
@@ -862,7 +862,7 @@ export default {
                 }
                 // this.$message.success('库存调拨提交成功')
                 this.$store.dispatch('tagsView/delView', this.$route)
-                this.$router.push({ path: '/inventory/allocation' })
+                this.$router.push({ path: '/inventory/allocation',query: { refresh: '1' } })
               }
             })
           } else {
