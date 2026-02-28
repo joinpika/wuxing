@@ -48,6 +48,35 @@
       </el-table>
       <div class="mt-20">
         <el-tabs v-model="activeName" style="min-height:300px" @tab-click="handleClick">
+          <el-tab-pane label="入库明细" name="second">
+            <el-table
+              :data="recordTableDetail"
+              style="width: 100%"
+              show-summary :summary-method="getTableSummaries"
+              :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            >
+              <el-table-column type="index" align="center" width="50" label="序号" />
+              <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
+              <el-table-column prop="material" label="牌号" align="center" />
+              <el-table-column prop="specification" label="规格" align="center" />
+              <el-table-column prop="length" label="米数" align="center" />
+              <el-table-column prop="warehouseName" label="仓库" align="center" />
+              <el-table-column prop="pieceWeight" label="件重" align="center" />
+              <el-table-column prop="quantity" label="入库件数" align="center" />
+              <el-table-column prop="weight" label="入库重量" align="center" />
+              <el-table-column prop="unitPrice" label="入库单价" align="center" />
+              <el-table-column prop="amount" label="入库总价" align="center" />
+              <el-table-column prop="purchaseOrderNo" label="入库单号" align="center" width="210" />
+              <el-table-column prop="createTime" label="入库时间" align="center" width="200" fixed="right" />
+            </el-table>
+            <pagination
+              v-show="totalIn > 0"
+              :total="totalIn"
+              :page.sync="queryParamsIn.pageNum"
+              :limit.sync="queryParamsIn.pageSize"
+              @pagination="getDetail"
+            />
+          </el-tab-pane>
           <el-tab-pane label="入库记录" name="first">
             <el-table
               :data="recordTableData"
@@ -73,35 +102,6 @@
               :page.sync="queryParamsCheck.pageNum"
               :limit.sync="queryParamsCheck.pageSize"
               @pagination="getRecord"
-            />
-          </el-tab-pane>
-          <el-tab-pane label="入库明细" name="second">
-            <el-table
-              :data="recordTableDetail"
-              style="width: 100%"
-              show-summary :summary-method="getTableSummaries"
-              :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-            >
-              <el-table-column type="index" align="center" width="50" label="序号" />
-              <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-              <el-table-column prop="material" label="牌号" align="center" />
-              <el-table-column prop="specification" label="规格" align="center" />
-              <el-table-column prop="length" label="米数" align="center" />
-              <el-table-column prop="steelMillName" label="钢厂" align="center" />
-              <el-table-column prop="warehouseName" label="仓库" align="center" />
-              <el-table-column prop="pieceWeight" label="件重" align="center" />
-              <el-table-column prop="quantity" label="入库件数" align="center" />
-              <el-table-column prop="weight" label="入库重量" align="center" />
-              <el-table-column prop="unitPrice" label="入库单价" align="center" />
-              <el-table-column prop="purchaseOrderNo" label="入库单号" align="center" width="210" />
-              <el-table-column prop="createTime" label="入库时间" align="center" width="200" fixed="right" />
-            </el-table>
-            <pagination
-              v-show="totalIn > 0"
-              :total="totalIn"
-              :page.sync="queryParamsIn.pageNum"
-              :limit.sync="queryParamsIn.pageSize"
-              @pagination="getDetail"
             />
           </el-tab-pane>
           <el-tab-pane label="付款记录" name="third">
@@ -338,7 +338,7 @@ export default {
         // { deptName: '销售单号4', accountBalance: 400, paidAmount: 400, receivedInvoiceAmount: '40', unReceivedInvoiceAmount: '400', receivedAmount: '4000', fzsl: '125', ztsl: '125', je: '1250', kje: '1250', weikje: '0', ywbm: '业务部门4', ywy: '业务员4', kdrq: '2023-01-04', fzjh: '是', zt: '已完成' }
 
       ],
-      activeName: 'first',
+      activeName: 'second',
       infoTableData: [
         // { name: '结算单编号1', fzdy: '2023-01-01', xmmc: '项目名称1', dztz: '订单编号1', pz: '品种1', kccz: '库存材质1', htcz: '合同材质1', fgbh: '钢厂1', ckbh: '仓库1', gg: '规格1', ms: '1000', jsl: '50', ztsl: '50', jsdj: '1000', jszje: '50000' },
       ],

@@ -115,6 +115,8 @@
         </el-table-column>
         <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
         <el-table-column prop="remarks" label="备注" align="center" />
+        <el-table-column prop="contactPerson" label="联系人" align="center" />
+        <el-table-column prop="contactPhone" label="联系方式" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true" />
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
@@ -202,6 +204,16 @@
               <el-input v-model="formData.remarks" placeholder="请输入" />
             </el-form-item>
           </el-col>
+          <el-col :span="24">
+            <el-form-item label="联系人" prop="contactPerson">
+              <el-input v-model="formData.contactPerson" placeholder="请输入联系人" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="联系方式" prop="contactPhone">
+              <el-input v-model="formData.contactPhone" placeholder="请输入联系方式" />
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -227,7 +239,6 @@
 import { listLogisticsFreightRule, addLogisticsFreightRule, updateLogisticsFreightRule, delLogisticsFreightRule, importLogisticsFreightRule } from '@/api/bus/logisticsFreightRule.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { getbus } from '@/api/bus/index.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { getToken } from '@/utils/auth'
 import { regionData } from 'element-china-area-data'
@@ -268,7 +279,9 @@ export default {
         destinationDistrict: '',
         freightUnitPrice: '',
         destinationCity: '',
-        remarks: ''
+        remarks: '',
+        contactPerson: '',
+        contactPhone: ''
         // createdBy: ''
       },
       formRules: {
@@ -295,7 +308,7 @@ export default {
         ],
         freightUnitPrice: [
           { required: true, message: '请输入运费单价', trigger: 'blur' },
-          { pattern: /^\d+(\.\d{1,2})?$/, message: '运费价格最多保留两位小数', trigger: 'blur' },
+          { pattern: /^\d+(\.\d{1,2})?$/, message: '运费价格最多保留两位小数', trigger: 'blur' }
         ],
         remarks: [
           { max: 200, message: '备注最多 200 个字符', trigger: 'blur' }
@@ -584,7 +597,9 @@ export default {
         destinationDistrict: '',
         freightUnitPrice: '',
         destinationCity: '',
-        remarks: ''
+        remarks: '',
+        contactPerson: '',
+        contactPhone: ''
         // createdBy: ''
       }
       this.areaData = []
@@ -680,7 +695,9 @@ export default {
         // destinationDistrict: this.formData.destinationDistrict,
         freightUnitPrice: Number(this.formData.freightUnitPrice) || null,
         // destinationCity: this.formData.destinationCity,
-        remarks: this.formData.remarks
+        remarks: this.formData.remarks,
+        contactPerson: this.formData.contactPerson,
+        contactPhone: this.formData.contactPhone
       }
       // if (valid) {
       if (this.currentProduct) {
