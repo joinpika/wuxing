@@ -1302,6 +1302,7 @@ export default {
         invoicePerson: data.orderCreatorId || '',
         guarantor: data.guarantorId || '',
         invoiceDate: data.orderDate || '',
+        receiveInfo: data.receiveInfo || '',
         receiveAddress: data.shippingAddress || '',
         receiveRegion: data.receiveRegion || '',
         deliveryRequirements: data.deliveryRequirements || '',
@@ -2390,6 +2391,7 @@ export default {
         deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
         receiveRegion: this.searchForm.receiveRegion, // 收货区域
         freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+        receiveInfo: this.searchForm.receiveInfo, // 收货信息
         shippingAddress: this.searchForm.receiveAddress, // 收货地址
         deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
         orderNotes: this.searchForm.orderRemark, // 订单备注

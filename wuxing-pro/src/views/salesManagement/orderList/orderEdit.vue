@@ -268,7 +268,20 @@
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" width="130px" />
             <!-- 合同材质（可编辑） -->
-            <el-table-column prop="contractMaterial" label="合同材质" align="center" width="130px" />
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="130px">
+              <template slot-scope="scope">
+                <el-select
+                  v-model="scope.row.contractMaterial"
+                  placeholder="请选择"
+                  filterable
+                  clearable
+                  :disabled="Number(scope.row.deliveryedWeight || 0) > 0"
+                  @change="handleContractMaterialChange($event, scope.row)"
+                >
+                  <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
+                </el-select>
+              </template>
+            </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
@@ -318,7 +331,7 @@
             <!-- 销售单价（可编辑） -->
             <el-table-column label="销售单价/元" width="120" align="center">
               <template slot-scope="scope">
-                <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" />
+                <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价" :disabled="scope.row.invoicedAmount !== 0" />
               </template>
             </el-table-column>
             <el-table-column prop="amount" label="总价/元" width="170" align="center">
@@ -782,6 +795,7 @@ export default {
       // 自有库查询
       productTypeList: [],
       materialList: [],
+      contractMaterialList: [],
       guigeList: [],
       steelMillIdList: [],
       warehouseIdList: [],
@@ -921,6 +935,7 @@ export default {
     this.getDeliveryProvince('')
     this.getReceiveRegionList('')
     this.getSettleFullAddressList('')
+    this.getContractMaterialList()
   },
   mounted() {
     console.log('this.addedItems :>> ', this.addedItems)
@@ -1275,6 +1290,7 @@ export default {
         invoicePerson: data.orderCreatorId || '',
         guarantor: data.guarantorId || '',
         invoiceDate: data.orderDate || '',
+        receiveInfo: data.receiveInfo || '',
         receiveAddress: data.shippingAddress || '',
         receiveRegion: data.receiveRegion || '',
         deliveryRequirements: data.deliveryRequirements || '',
@@ -1809,6 +1825,34 @@ export default {
             label: item,
             value: item
           }))
+        }
+      })
+    },
+    getContractMaterialList() {
+      listProductMaterial().then(res => {
+        if (res.code === 200) {
+          this.contractMaterialList = res.rows
+        }
+      })
+    },
+    // 合同材质变化联动销售价格等字段
+    handleContractMaterialChange(val, row) {
+      if (!val) return
+      const params = {
+        customerId: this.searchForm.customerId,
+        material: val,
+        specification: row.specification,
+        receiveRegion: this.searchForm.receiveRegion,
+        deliveryProvince: this.searchForm.deliveryProvince,
+        steelMillId: row.steelMillId,
+        warehouseId: row.warehouseId,
+        freightSettlementRoute: this.searchForm.settlementRoute
+      }
+      this.getProductSales(params).then(res => {
+        if (res) {
+          delete res.purchaseCostPrice
+          Object.assign(row, res)
+          this.applySaleRulesToItems()
         }
       })
     },
@@ -2550,6 +2594,7 @@ export default {
         deliveryProvince: this.searchForm.deliveryProvince, // 发货省份
         receiveRegion: this.searchForm.receiveRegion, // 收货区域
         freightSettlementRoute: this.searchForm.settlementRoute, // 运费结算线路
+        receiveInfo: this.searchForm.receiveInfo, // 收货信息
         shippingAddress: this.searchForm.receiveAddress, // 收货地址
         deliveryRequirements: this.searchForm.deliveryRequirements, // 发货要求
         orderNotes: this.searchForm.orderRemark, // 订单备注
