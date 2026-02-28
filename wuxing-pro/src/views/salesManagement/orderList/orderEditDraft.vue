@@ -6,7 +6,7 @@
         <div>订单被驳回</div>
       </div>
       <div class="text-two">
-        <div style="padding-bottom:8px">审批人：{{ flowRecordInfo.taskName }}，审批时间：{{ flowRecordInfo.finishTime }}</div>
+        <div style="padding-bottom:8px">审批人：{{ flowRecordInfo.assigneeName }}，审批时间：{{ flowRecordInfo.finishTime }}</div>
         <div>审批意见：{{ flowRecordInfo.comment.comment }}</div>
       </div>
     </div>
