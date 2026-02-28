@@ -18,7 +18,7 @@
       >刷新胖猫发车记录</el-button>
     </div>
     <div class="mt-10 mb-10" v-if="pickBy === 1">
-      <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" default-expand-all>
+      <el-table :data="tableDataPangMao" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" default-expand-all>
         <el-table-column type="expand">
           <template slot-scope="props">
             <div v-for="(pickItem, index) in props.row.parsedPickList" :key="index">
@@ -153,6 +153,7 @@ export default {
   data() {
     return {
       tableData: [],
+      tableDataPangMao: [],
       parsedPickList: [],
       templateList: [],
       visible: false,
@@ -257,7 +258,7 @@ export default {
               item.parsedPickList = []
             }
           })
-          this.tableData = list
+          this.tableDataPangMao = list
         }
       })
     },

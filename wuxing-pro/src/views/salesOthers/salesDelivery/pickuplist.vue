@@ -145,9 +145,13 @@
         <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="deliveryQuantity" label="发货件数" :show-overflow-tooltip="true" align="center" />
         <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="" label="已提单件数" :show-overflow-tooltip="true" align="center" width="120"/>
+        <el-table-column prop="pickedQuantity" label="已提单件数" :show-overflow-tooltip="true" align="center" width="120"/>
         <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="" label="未提单件数" align="center" width="130" :show-overflow-tooltip="true" />
+        <el-table-column  label="未提单件数" align="center" width="130" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            {{ (scope.row.deliveryQuantity || 0) - (scope.row.pickedQuantity || 0) }}
+          </template>
+        </el-table-column>
         <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="130" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
@@ -383,14 +387,18 @@ export default {
         if (index !== -1) {
           const vehicle = this.vehicles[index]
 
-          // 恢复未提货明细中的已提单重量和未提单重量
+          // 恢复未提货明细中的已提单重量和未提单重量以及已提单件数
           vehicle.productsData.forEach(product => {
             const unloadedProduct = this.unloadedProducts.find(u => u.id === product.id)
             if (unloadedProduct) {
               const pickupWeight = Number(product.pickupWeight) || 0
-              // 恢复已提单重量（减去该车辆中的提单重量）
+              const pickQuantity = Number(product.pickQuantity) || 0
+              
+              // 恢复已提单重量和已提单件数（减去该车辆中的提单重量/件数）
               unloadedProduct.pickedWeight = (Number(unloadedProduct.pickedWeight) || 0) - pickupWeight
-              // 重新计算未提单重量
+              unloadedProduct.pickedQuantity = (Number(unloadedProduct.pickedQuantity) || 0) - pickQuantity
+              
+              // 重新计算未提单重量 (未提单件数靠模板自动计算)
               unloadedProduct.unPickupWeight = (Number(unloadedProduct.deliveryWeight) || 0) - unloadedProduct.pickedWeight
             }
           })
@@ -416,12 +424,16 @@ export default {
           if (index !== -1) {
             const product = vehicle.productsData[index]
 
-            // 恢复未提货明细中的已提单重量和未提单重量
+            // 恢复未提货明细中的已提单重量和未提单重量以及已提单件数
             const unloadedProduct = this.unloadedProducts.find(u => u.id === product.id)
             if (unloadedProduct) {
               const pickupWeight = Number(product.pickupWeight) || 0
-              // 恢复已提单重量（减去该产品在车辆中的提单重量）
+              const pickQuantity = Number(product.pickQuantity) || 0
+              
+              // 恢复已提单重量和已提单件数（减去该产品在车辆中的提单重量/件数）
               unloadedProduct.pickedWeight = (Number(unloadedProduct.pickedWeight) || 0) - pickupWeight
+              unloadedProduct.pickedQuantity = (Number(unloadedProduct.pickedQuantity) || 0) - pickQuantity
+              
               // 重新计算未提单重量
               unloadedProduct.unPickupWeight = (Number(unloadedProduct.deliveryWeight) || 0) - unloadedProduct.pickedWeight
             }
@@ -504,11 +516,14 @@ export default {
         }))
       })
 
-      // 更新原始数据中的已提单重量并重新计算未提单重量
+      // 更新原始数据中的已提单重量、已提单件数并重新计算未提单重量
       this.selectingList.forEach(item => {
-        // 更新已提单重量
+        // 更新已提单重量和已提单件数
         const newPickedWeight = (Number(item.pickedWeight) || 0) + (Number(item.pickupWeight) || 0)
+        const newPickedQuantity = (Number(item.pickedQuantity) || 0) + (Number(item.pickQuantity) || 0)
+        
         item.pickedWeight = newPickedWeight
+        item.pickedQuantity = newPickedQuantity
 
         // 重新计算未提单重量
         item.unPickupWeight = (Number(item.deliveryWeight) || 0) - newPickedWeight
@@ -606,7 +621,6 @@ export default {
           addSalesPickup(params).then(res => {
             if (res.code == 200) {
               this.$message('提货成功!')
-              this.$store.dispatch('tagsView/delView', this.$route)
               this.$router.push({
                 path: '/salesManagement/shipped',
                 query: {
@@ -614,9 +628,11 @@ export default {
                   id: this.queryPickId,
                   deliveryNo: this.queryPickNo,
                   customerId: this.queryCustomerId,
-                  pickBy:0
+                  pickBy: 0,
+                  refresh: new Date().getTime()
                 }
               })
+              this.$store.dispatch('tagsView/delView', this.$route)
             }
           })
         }
