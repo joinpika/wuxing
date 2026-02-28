@@ -502,7 +502,7 @@
         </p>
 
         <!-- 负库存表格 -->
-        <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 20px"
+        <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 5px"
           :summary-method="getTableSummaries">
           <el-table-column label="序号" type="index" width="60" align="center" />
           <!-- <el-table-column prop="deptName" label="本方公司" align="center" width="220" /> -->
@@ -2272,7 +2272,7 @@ export default {
 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
-        item => Number(item.weightAfter) < Number(item.pieceWeightOn)
+        item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
       )
       if (negativeRows.length) {
         this.negativeStockData = negativeRows // 关键赋值
