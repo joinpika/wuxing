@@ -4,10 +4,10 @@
     <div class="con-form-detail">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="发货明细" name="first">
-          <delivery-details :id="queryId" :delivery-no="queryPickNo" />
+          <delivery-details v-if="activeName === 'first'" ref="deliveryDetails" :id="queryId" :delivery-no="queryPickNo" />
         </el-tab-pane>
         <el-tab-pane label="提货记录" name="second">
-          <delivery-records :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" :pick-by="queryPickBy" />
+          <delivery-records v-if="activeName === 'second'" ref="deliveryRecords" :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" :pick-by="queryPickBy" />
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -33,6 +33,44 @@ export default {
   },
   created() {
     this.activeName = this.queryType
+  },
+  watch: {
+    $route: {
+      handler(to) {
+        if (to.path === '/salesManagement/shipped') {
+          if (to.query.type) {
+            this.activeName = to.query.type
+            this.queryType = to.query.type
+          }
+          if (to.query.id) {
+            this.queryId = Number(to.query.id)
+            if (this.$refs.deliveryRecords) {
+              this.$refs.deliveryRecords.id = this.queryId
+            }
+          }
+          if (to.query.deliveryNo) {
+            this.queryPickNo = to.query.deliveryNo
+            if (this.$refs.deliveryRecords) {
+              this.$refs.deliveryRecords.deliveryNo = this.queryPickNo
+            }
+          }
+          if (to.query.customerId) {
+            this.queryCustomerId = Number(to.query.customerId)
+            if (this.$refs.deliveryRecords) {
+              this.$refs.deliveryRecords.customerId = this.queryCustomerId
+            }
+          }
+          if (to.query.pickBy !== undefined) {
+             this.queryPickBy = Number(to.query.pickBy)
+             if (this.$refs.deliveryRecords) {
+               this.$refs.deliveryRecords.pickBy = this.queryPickBy
+             }
+          }
+        }
+      },
+      deep: true,
+      immediate: true
+    }
   },
   methods: {
     handleClick(tab, event) {

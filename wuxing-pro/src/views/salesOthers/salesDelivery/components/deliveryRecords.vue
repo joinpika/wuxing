@@ -166,13 +166,32 @@ export default {
     }
   },
   created() {
-    if (this.pickBy === 1) {
-      this.getPangMaoList()
-    } else {
-      this.getThList()
+    /* 初始加载 */
+    this.fetchData()
+  },
+  activated() {
+    /* 从缓存恢复时加载 */
+    this.fetchData()
+  },
+  watch: {
+    '$route.query.refresh': {
+      handler(newVal) {
+        if (newVal && this.$route.path === '/salesManagement/shipped') {
+          this.fetchData()
+        }
+      }
     }
   },
   methods: {
+    fetchData() {
+      // 避免取不到最新值
+      const currentPickBy = this.$route.query.pickBy !== undefined ? Number(this.$route.query.pickBy) : this.pickBy;
+      if (currentPickBy === 1) {
+        this.getPangMaoList()
+      } else {
+        this.getThList()
+      }
+    },
     // 预览
     handlePreview(row) {
       console.log('=====预览=====', row)
