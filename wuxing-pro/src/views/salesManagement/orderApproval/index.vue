@@ -97,8 +97,11 @@
           <!-- 发货省份：{{ detailData.deliveryProvince || '--' }} -->
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
-          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }} 
-          合同编号：{{ detailData.contractNo || '--' }}
+          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}
+          <span v-if="detailData.isFrameworkContract == 1 && frameworkContractInfo">
+            ：{{ frameworkContractInfo.contractName }}
+            <el-button type="text" @click="previewContract(frameworkContractInfo)">预览</el-button>
+          </span>
         </el-descriptions-item>
 
         <el-descriptions-item label="收货信息">
@@ -202,10 +205,12 @@ import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
+import { getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
 import { checkPermi } from '@/utils/permission'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
   name: 'ApprovalDetail',
@@ -215,6 +220,7 @@ export default {
       uiUtil,
       dialogMessage: '您已选择审批同意，是否确认',
       detailData: {},
+      frameworkContractInfo: null,
       headerInfo: {},
       financialSummary: {},
       id: '',
@@ -506,6 +512,7 @@ export default {
         freightSettlementRoute: data.freightSettlementRoute, // 运费结算路线
         isFrameworkContract: data.isFrameworkContract, // 是否有框架合同
         contractNo: data.contractNo, // 框架合同
+        contractId: data.contractId,
         receiveRegion: data.receiveRegion, // 收货区域
         shippingAddress: data.shippingAddress, // 收货地址
         deliveryRequirements: data.deliveryRequirements, // 发货要求
@@ -514,6 +521,9 @@ export default {
         guarantorName: data.guarantorName, // 担保人
         filePath: (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
 
+      }
+      if (this.detailData.isFrameworkContract == 1 && this.detailData.contractId) {
+        this.getFrameworkContractInfo(this.detailData.contractId)
       }
       const result = []
       datas.forEach((item, index) => {
@@ -578,6 +588,20 @@ export default {
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
       })
+    },
+    getFrameworkContractInfo(id) {
+      getBusSalesOrderContract(id).then(res => {
+        if (res.code === 200) {
+          this.frameworkContractInfo = res.data
+        }
+      })
+    },
+    previewContract(row) {
+      if (row.fileName) {
+        previewFileWithKKFileView(row.fileName)
+      } else {
+        this.$message.warning('暂无合同文件')
+      }
     },
     handleClose() {
       this.dialogVisible = false

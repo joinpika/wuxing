@@ -66,13 +66,13 @@
 
 
     <!-- 召回弹窗 -->
-    <el-dialog title="发货召回" :visible.sync="recallVisible" width="90%" append-to-body>
+    <el-dialog title="发货召回" :visible.sync="recallVisible" width="80%" append-to-body>
       <el-table :data="recallTableData" @selection-change="handleRecallSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="material" align="center" label="库存材质" width="120" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
-        <el-table-column prop="specification" align="center" label="规格" min-width="60" :fit="true" />
-        <el-table-column prop="length" align="center" label="米数" min-width="60" :fit="true" />
+        <el-table-column prop="material" align="center" label="库存材质" width="140" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="140" />
+        <el-table-column prop="specification" align="center" label="规格" width="60" :fit="true" />
+        <el-table-column prop="length" align="center" label="米数" width="60" :fit="true" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
@@ -90,7 +90,7 @@
             <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="150">
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="180">
           <!-- <template slot-scope="scope">
             <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
               <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
