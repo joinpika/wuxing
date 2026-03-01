@@ -3,10 +3,7 @@
     <el-tabs v-model="activeTab" type="card" @tab-click="handleTabClick">
       <!-- 收票记录 -->
       <el-tab-pane label="收票记录" name="receiptList">
-        <el-card>
-          <div slot="header" class="clearfix">
-            <span>收票记录列表</span>
-          </div>
+        <el-card> 
           <el-table :data="receiptList" border stripe show-summary :summary-method="getTableSummaries">
             <el-table-column type="index" label="序号" width="60" align="center" />
             <el-table-column label="收票登记编号" prop="invoiceReceiptNo" align="center" />
@@ -14,7 +11,7 @@
             <el-table-column label="供应商" prop="supplierName" align="center" />
             <el-table-column label="收票金额" prop="invoiceAmount" align="center">
               <template slot-scope="scope">
-                <span>{{ scope.row.receiptAmount || '0' }} 元</span>
+                <span>{{ scope.row.invoiceAmount || '0' }} 元</span>
               </template>
             </el-table-column>
             <el-table-column label="创建人" prop="createBy" align="center" />
@@ -30,10 +27,7 @@
 
       <!-- 收票产品明细 -->
       <el-tab-pane label="收票产品明细" name="productDetail">
-        <el-card>
-          <div slot="header" class="clearfix">
-            <span>收票产品明细</span>
-          </div>
+        <el-card> 
 
           <!-- 搜索组件 -->
           <el-form ref="searchFormRef" :model="searchForm" :inline="true" class="search-form">
@@ -127,12 +121,12 @@
             <el-table-column label="开票重量" prop="invoiceWeight" align="center" />
             <el-table-column label="开票单价" prop="invoiceUnitPrice" align="center">
               <template slot-scope="scope">
-                <span>{{ scope.row.invoicePrice || '0' }} 元</span>
+                <span>{{ scope.row.unitPrice || '0' }} 元</span>
               </template>
             </el-table-column>
             <el-table-column label="开票总金额" prop="invoiceAmount" align="center" fixed="right">
               <template slot-scope="scope">
-                <span>{{ scope.row.invoiceTotalAmount || '0' }} 元</span>
+                <span>{{ scope.row.invoiceAmount || '0' }} 元</span>
               </template>
             </el-table-column>
           </el-table>
