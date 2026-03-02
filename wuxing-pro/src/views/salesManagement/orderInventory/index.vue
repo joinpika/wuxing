@@ -1540,9 +1540,12 @@ export default {
           attachmentType: file.attachmentType || 'other', // 附件类型
           effectiveDate: new Date(), // 生效日期
           expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
-        }))
+        })),
+        /* ---------- 4. 销售加价规则 ---------- */
+        // saleMarkupRules: this.saleDatas
 
       }
+
     },
     // 运费结算路线改变时触发
     onSettlementRouteChange() {
@@ -1923,7 +1926,7 @@ export default {
 
       // 追加满足条件的项到"已加入订单"表格
       if (toAdd.length > 0) {
-        this.addedItems = [...toAdd, ...this.addedItems]
+        this.addedItems = [...this.addedItems, ...toAdd]
         this.applySaleRulesToItems()
       }
 
@@ -2151,7 +2154,9 @@ export default {
 
         // 构造新增/草稿 参数
         const params = this.buildOrderBase()
+        console.log('SaveDraft Params:', params)
         params.order.orderStatus = 0
+
         params.order.auditStatus = 0
 
         this.draftLoading = true
@@ -2326,7 +2331,7 @@ export default {
         const params = this.buildOrderBase()
         params.order.orderStatus = 1
         params.order.auditStatus = 1
-
+        console.log(params,'=====opewoprowprparams')
         addSalesOrder(params)
           .then(res => {
             if (res.code === 200) {

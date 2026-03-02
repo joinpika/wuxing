@@ -49,8 +49,8 @@
       <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="60" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="库存材质" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" min-width="120" :show-overflow-tooltip="true"/>
+        <el-table-column prop="material" align="center" label="库存材质" width="120" :show-overflow-tooltip="true"/>
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" :show-overflow-tooltip="true"/>
         <el-table-column prop="specification" align="center" label="规格" width="70"/> 
         <el-table-column prop="length" align="center" label="米数" width="70"/>
         <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
@@ -71,8 +71,8 @@
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="material" align="center" label="库存材质" width="140" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="140" />
-        <el-table-column prop="specification" align="center" label="规格" width="60" :fit="true" />
-        <el-table-column prop="length" align="center" label="米数" width="60" :fit="true" />
+        <el-table-column prop="specification" align="center" label="规格" width="70" />
+        <el-table-column prop="length" align="center" label="米数" width="70"  />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
@@ -80,24 +80,24 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="deliveryQuantity" align="center" label="召回件数" width="120">
+        <el-table-column prop="deliveryQuantity" align="center" label="召回件数" width="130">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数" size="small" type="number" @input="handleRecallQuantityChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T" width="120">
+        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T" width="130">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="180">
+        <el-table-column prop="steelMillName" align="center" label="钢厂" :fit="true" >
           <!-- <template slot-scope="scope">
             <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
               <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
             </el-select>
           </template> -->
         </el-table-column>
-        <el-table-column prop="warehouseDeptName" align="center" label="采购方" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="warehouseDeptName" align="center" label="采购方" :fit="true" :show-overflow-tooltip="true" />
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="recallVisible = false">取消</el-button>

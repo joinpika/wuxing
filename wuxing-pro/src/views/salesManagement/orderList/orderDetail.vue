@@ -1541,24 +1541,6 @@ export default {
       this.getTemplateQuery(customerId, this.id)
       this.visible = true
     },
-    // 通过材质和收货区域查询每日销售定价信息
-    getreceiveRegion() {
-      const materialsDatas = this.tableData.map(item => item.inventoryMaterial)
-      const params = {
-        materials: materialsDatas, // 材质
-        customerId: this.headerInfo.customerId, // 客户id
-        receiveRegion: this.headerInfo.receiveRegion // 收货区域
-      }
-      listReceiveMaterials(params).then(res => {
-        if (res.code === 200) {
-          const merged = [...this.saleDatas, ...res.data]
-          const idMap = new Map()
-          merged.forEach(item => idMap.set(item.id, item))
-          this.saleDatas = Array.from(idMap.values())
-          console.log('this.saleDatas :>> ', this.saleDatas)
-        }
-      })
-    },
     handleConfirmOrder() {
       this.$refs['projectFormRef'].validate(valid => {
         if (valid) {
@@ -2282,6 +2264,7 @@ export default {
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
       })
+      console.log('this.saleDatas :>>---', this.saleDatas)
     },
     handleClick(tab, event) {
       // 当切换到合同信息标签页时，加载合同数据
