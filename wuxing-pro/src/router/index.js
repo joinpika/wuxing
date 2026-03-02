@@ -323,8 +323,19 @@ export const constantRoutes = [
       }
     ]
   },
-
-
+  {
+    path: '/procurement/applyInfoWare',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id',
+        component: () => import('@/views/procurement/apply/applyInfoWare'),
+        name: 'ApplyInfoWare',
+        meta: { title: '新增下推入库', activeMenu: '/procurement/applyInfoWare' }
+      }
+    ]
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

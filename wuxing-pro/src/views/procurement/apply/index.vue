@@ -23,11 +23,11 @@
           @close="drawerVisible = false" />
       </el-drawer>
       <!-- 下推入库抽屉 -->
-      <el-drawer title="下推入库" :visible.sync="drawerVisible2" direction="rtl" size="90%"
+      <!-- <el-drawer title="下推入库" :visible.sync="drawerVisible2" direction="rtl" size="90%"
         :before-close="handleDrawerClose2">
         <ApplyInfoWare v-if="drawerVisible2" :detail-data="currentDetailPush2" @aggree="handleAgreeSend2"
           @close="drawerVisible2 = false" />
-      </el-drawer>
+      </el-drawer> -->
 
       <!-- 搜索组件 -->
       <el-form v-show="showSearch" ref="queryForm" :model="queryParams" :inline="true" :label-width="labelWidth">
@@ -150,7 +150,6 @@
 
 <script>
 import ApplyInfo from './applyInfo.vue'
-import ApplyInfoWare from './applyInfoWare.vue'
 // import ApplyInfoDetail from './applyInfoDetail.vue'
 import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
 import { getPurchaseDetailEcho, getPurchaseDetailEchoPush } from '@/api/bus/purchaseDetail.js'
@@ -162,7 +161,6 @@ export default {
   components: {
     ApplyInfo,
     // ApplyInfoDetail,
-    ApplyInfoWare
   },
   dicts: [
     'procurement_audit_status',
@@ -225,12 +223,12 @@ export default {
       drawerVisible: false,
       drawerVisible2: false,
       drawerDetailVisible: false,
-
       // 当前详情数据
       currentDetail: {},
       loading2: false,
       currentDetailPush2: {},
-      currentDetailPush: {}
+      currentDetailPush: {},
+      randomCount: this.generateRandomTwoDigit(),
     }
   },
   created() {
@@ -247,23 +245,11 @@ export default {
     this.getProjectOptions()
   },
   methods: {
+    generateRandomTwoDigit() {
+      return Math.floor(Math.random() * 90) + 10
+    },
     handleRowClick(row, column, cell, event) {
       this.$refs.ownTable.toggleRowSelection(row)
-    },
-    // 下推入库成功
-    handleAgreeSend2(row) {
-      // const params = { id: row, pushStorageStatus: '1' }
-      // updatePurchase(params).then(res => {
-      //   if (res.code === 200) {
-      this.$message.success('下推入库成功')
-      this.drawerVisible2 = false
-      this.getList()
-      // } else {
-      //   this.$message.error('订单状态更新失败')
-      // }
-      // }).catch(error => {
-      //   console.error('请求错误:', error)
-      // })
     },
     // 下推付款成功
     handleAgreeSend(row) {
@@ -554,7 +540,12 @@ export default {
         ...row,
         items: details
       }
-      this.drawerVisible2 = true
+      this.$router.push({
+        path: '/procurement/applyInfoWare/index/' + this.randomCount,
+        query: {
+          row: JSON.stringify(this.currentDetailPush2)
+        }
+      })
     },
     /** 下推付款按钮操作 */
     async handlePushView(row) {
@@ -589,12 +580,6 @@ export default {
           row: JSON.stringify(row)
         }
       })
-    },
-    /** 抽屉关闭事件 */
-    handleDrawerClose2(done) {
-      this.currentDetail = {}
-      this.drawerVisible2 = false
-      done()
     },
     /** 抽屉关闭事件 */
     handleDrawerClose(done) {

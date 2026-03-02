@@ -23,12 +23,11 @@
             align="center"
           />
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-          <el-table-column prop="material" label="材质" align="center" />
+          <el-table-column prop="material" label="材质" align="center" width="110" :show-overflow-tooltip="true"/>
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
           <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
-          <el-table-column prop="warehouseId" label="仓库ID" align="center" width="120" :show-overflow-tooltip="true" />
           <el-table-column prop="requiredPurchasePieces" label="需采购件数" align="center" width="120">
             <template slot-scope="scope">
               <el-input
@@ -174,18 +173,12 @@ import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listStockProduct, listStockWarehouseList, listGetStock } from '@/api/bus/stock.js'
 
 export default {
-  name: 'ApplyInfo',
   components: {
     MultipleUpload
   },
-  props: {
-    detailData: {
-      type: Object,
-      default: () => ({})
-    }
-  },
   data() {
     return {
+      detailData:JSON.parse(this.$route.query.row) || {},
       // 行级选项缓存
       steelMillOptionsMap: {},
       warehouseOptionsMap: {},
@@ -214,11 +207,10 @@ export default {
     }
   },
   created() {
+
     console.log('detailData :>>', this.detailData)
     this.getSupplierOptions()
-    item => {
-
-    }
+   
     this.pendingList = this.detailData.items.map(item => {
       console.log('item123 :>> ', item)
       return {
@@ -606,7 +598,6 @@ export default {
     },
     // 下推付款申请
     async saveOrder() {
-      /* 已经有一条请求在飞，直接 return */
       if (this.pushLoading) return
 
       if (this.amountErrors.length) {
@@ -650,12 +641,11 @@ export default {
       try {
         await addPushInventory(postData)
         this.$message.success('下推入库申请成功')
-        this.$emit('aggree')
-        // if (res.data && res.data.length > 0) {
-        // this.getReview(res.data.join(','))
-        // }
-        // 成功后可选择关闭标签页或刷新
-        // this.$tab.closeOpenPage({ path: '/purchase/apply' })
+        this.$store.dispatch('tagsView/delView', this.$route)
+        this.$router.push({
+          path: '/procurement/procurement/apply',
+          query: { refresh: '1' } 
+        })
       } catch (error) {
         console.error('下推失败:', error)
         this.$message.error('下推付款申请失败：' + (error.msg || error.message))
