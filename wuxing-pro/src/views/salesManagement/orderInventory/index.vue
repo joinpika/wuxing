@@ -181,7 +181,7 @@
                       运费{{ item.salesShippingFee }}元；
                     </div>
                     <el-button style="height:30px"
-                      v-if="item.dailyFourEPrice !== 0 && item.salesMarkupAmount !== 0 && item.salesShippingFee !== 0"
+                      v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
                       type="info" size="mini" @click="onCurrent(item)">同步</el-button>
                   </div>
                 </div>
@@ -1359,6 +1359,7 @@ export default {
       const intPart = String(Math.floor(row))
       return intPart.length > 8
     },
+    // 保存时引用的公共方法
     validateTotalAmounts() {
       const invalidItems = []
       this.addedItems.forEach((item, index) => {
@@ -1421,7 +1422,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        // 从 addedItems 中移除该项
+        // 从 表格数据 中移除该项
         const index = this.addedItems.indexOf(row)
         if (index > -1) {
           const deletedItem = this.addedItems.splice(index, 1)[0]
@@ -1478,7 +1479,7 @@ export default {
     logFileContract() {
       console.log('this.searchForm.fileContract :>> ', this.searchForm.fileContract)
     },
-    // 新增参数工厂：把 90% 重复的字段抽到一处，减少维护量
+    // 保存时引用的公共方法 新增参数工厂：把 90% 重复的字段抽到一处，减少维护量
     buildOrderBase() {
       console.log(this.addedItems, '========库存表格')
       return {
@@ -1529,7 +1530,14 @@ export default {
           salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
           purchaseUnitPrice: item.unitPriceAfter ?? 0, // 库存成本--记录下单时的成本单价
           amount: item.amount ?? 0, // 总价 = 重量 * 单价
-          inventorySource: 1 // 1自有库存 2钢厂库存
+          inventorySource: 1, // 1自有库存 2钢厂库存
+          salesMarkup:item.salesMarkup,
+          referenceRegionMill:item.referenceRegionMill,
+          dailyFourEPrice:item.dailyFourEPrice,
+          priceGap:item.priceGap,
+          salesShippingFee:item.salesShippingFee,
+          purchaseCostPrice:item.purchaseCostPrice,
+          freightPrice:item.freightPrice,
         })),
         /* ---------- 3. 附件 ---------- */
         files: this.searchForm.fileContract.map(file => ({
@@ -1541,11 +1549,7 @@ export default {
           effectiveDate: new Date(), // 生效日期
           expirationDate: new Date(Date.now() + 365 * 24 * 3600 * 1000) // 失效日期 默认一年
         })),
-        /* ---------- 4. 销售加价规则 ---------- */
-        // saleMarkupRules: this.saleDatas
-
       }
-
     },
     // 运费结算路线改变时触发
     onSettlementRouteChange() {
@@ -2275,7 +2279,6 @@ export default {
       }
       if (!this.validateTotalAmounts()) return
 
-      /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
       )
@@ -2285,15 +2288,9 @@ export default {
       } else {
         this.confirmDialogVisible = true
       }
-
     },
 
-    // 检查负库存
-    checkNegativeStock() {
-      return this.addedItems.some(item =>
-        (item.kyjs && item.kyjs < 0) || (item.kyzl && item.kyzl < 0)
-      )
-    },
+    
 
     // 关闭提交审核/负库存弹窗（模板中部分按钮共用此方法，故同时处理两种弹窗）
     handleSubmitReviewClose() {
@@ -2377,6 +2374,7 @@ export default {
         purchaseCostPrice: item.purchaseCostPrice,
         freightPrice: item.purchaseCostPrice,
       }
+   
       params.busDayPricingPriceGapParamList = this.addedItems.map((item, index) => {
         return {
           index: index,
@@ -2424,37 +2422,6 @@ export default {
         }
       })
     },
-
-    // handleConfirmOrder() {
-    //    this.confirmLoading = true
-    //   this.confirmDialogVisible = false
-    //   this.negativeStockDialogVisible = false
-    //   // 这里可以添加下单逻辑
-    //   // 再次验证表单（虽然前面已经验证过，但确保安全）
-    //   this.$refs.searchFormRef.validate((valid) => {
-    //     if (!valid) {
-    //       this.$message.error('表单信息不完整')
-    //       this.confirmLoading = false
-    //       return
-    //     }
-
-    //     const params = this.buildOrderBase()
-    //     params.order.orderStatus = 1
-    //     params.order.auditStatus = 1
-    //     addSalesOrder(params).then(res => {
-    //       if (res.code === 200) {
-    //         getProcesser(res.data).then(res => {
-    //           if (res.code === 200) {
-    //             this.$message.success('销售订单已下单成功')
-    //             this.$router.push({ path: '/salesManagement/orderList' })
-    //           }
-    //         })
-    //       } else {
-    //         this.$message.error('销售订单下单失败')
-    //       }
-    //     })
-    //   })
-    // }
   }
 }
 
