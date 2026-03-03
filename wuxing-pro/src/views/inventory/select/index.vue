@@ -980,6 +980,7 @@ import {
 } from '@/api/bus/product.js'
 
 export default {
+  name: 'Select',
   dicts: ['bus_product_material'],
   components: {
     VueJsonExcel
@@ -1085,6 +1086,14 @@ export default {
       totalSteel: 0,
       optionsSteelMill: [], // 钢厂
       optionsWarehouse: [], // 仓库
+      // 缓存变量
+      cachedQueryParams: null,
+      cachedQueryParamsSteel: null,
+      cachedQueryMaterial: [],
+      cachedOwnWareHouseList: null,
+      cachedSteelWareHouseList: null,
+      cachedTotal: 0,
+      cachedTotalSteel: 0,
       steelWareHouseList: [
         {
           id: 1,
@@ -1184,6 +1193,38 @@ export default {
     this.getLength()
     // this.getOwnStatistics()
     // this.getSteelStatistics()
+  },
+  activated() {
+    if (this.cachedQueryParams) {
+      this.queryParams = { ...this.cachedQueryParams }
+    }
+    if (this.cachedQueryParamsSteel) {
+      this.queryParamsSteel = { ...this.cachedQueryParamsSteel }
+    }
+    if (this.cachedQueryMaterial) {
+      this.queryMaterial = [...this.cachedQueryMaterial]
+    }
+    if (this.cachedOwnWareHouseList) {
+      this.ownWareHouseList = [...this.cachedOwnWareHouseList]
+    }
+    if (this.cachedSteelWareHouseList) {
+      this.steelWareHouseList = [...this.cachedSteelWareHouseList]
+    }
+    if (this.cachedTotal) {
+      this.total = this.cachedTotal
+    }
+    if (this.cachedTotalSteel) {
+      this.totalSteel = this.cachedTotalSteel
+    }
+  },
+  deactivated() {
+    this.cachedQueryParams = { ...this.queryParams }
+    this.cachedQueryParamsSteel = { ...this.queryParamsSteel }
+    this.cachedQueryMaterial = [...this.queryMaterial]
+    this.cachedOwnWareHouseList = [...this.ownWareHouseList]
+    this.cachedSteelWareHouseList = [...this.steelWareHouseList]
+    this.cachedTotal = this.total
+    this.cachedTotalSteel = this.totalSteel
   },
   methods: {
     handlePlannedWeightChange(row) {
