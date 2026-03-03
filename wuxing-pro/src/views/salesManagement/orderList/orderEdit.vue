@@ -602,7 +602,7 @@ import { updateAttachment } from '@/api/bus/salesOrderAttachment.js'
 import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRule.js'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
+import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice, getProductNewPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
@@ -1417,17 +1417,20 @@ export default {
       })
     },
     onSettlementRouteChange() {
-      getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
+      const p1 = getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
         if (res.code === 200) {
           this.searchForm.receiveRegion = res.data[0] || ''
           this.receiveRegionList = res.data
         }
       })
-      listReceiveRegion(this.searchForm.settlementRoute).then(res => {
+      const p2 = listReceiveRegion(this.searchForm.settlementRoute).then(res => {
         if (res.code === 200) {
           this.searchForm.deliveryProvince = res.data[0] || ''
           this.deliveryProvinceList = res.data
         }
+      })
+      Promise.all([p1, p2]).then(() => {
+        this.refreshAddedItemsPrices()
       })
     },
     onReceiveRegionChange() {
@@ -1439,9 +1442,11 @@ export default {
           this.searchForm.deliveryProvince = ''
           this.deliveryProvinceList = res.data
         }
+        this.refreshAddedItemsPrices()
       })
     },
     onDeliveryProvinceChange(value) {
+      this.refreshAddedItemsPrices()
     },
     // 获取开单人
     remoteMethod(query) {
@@ -2239,6 +2244,7 @@ export default {
         this.loadContractByCustomer()
       }
       this.getSendQuirement()
+      this.refreshAddedItemsPrices()
     },
     /* 2. 框架合同切换回调 */
     onFrameContractChange(value) {
@@ -2323,6 +2329,56 @@ export default {
       // const seriaUserName = pinyin(this.name, { pattern: 'first', separator: '' }).toUpperCase()
 
       // this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
+    },
+
+    // 重新查询 addedItems 的价格数据
+    async refreshAddedItemsPrices() {
+      if (!this.addedItems || this.addedItems.length === 0) return
+      this.loading = true
+      try {
+        const promises = this.addedItems.map(item => {
+          const params = [{
+            'customerId': this.searchForm.customerId,
+            'material': item.material,
+            'specification': item.specification,
+            'receiveRegion': this.searchForm.receiveRegion,
+            'deliveryProvince': this.searchForm.deliveryProvince,
+            'steelMillId': item.steelMillId,
+            'warehouseId': item.warehouseId,
+            'freightSettlementRoute': this.searchForm.settlementRoute,
+            'index': item.index
+          }]
+
+          return getProductNewPrice(params).then(res => {
+            if (res.code === 200 && res.data) {
+              const data = res.data
+              item.totalPrice = data.totalPrice
+              item.totalPriceChange = data.totalPrice
+              item.salesMarkup = data.salesMarkup
+              item.dailyFourEPrice = data.dailyFourEPrice
+              item.priceGap = data.priceGap
+              item.salesShippingFee = data.salesShippingFee
+              item.referenceRegionMill = data.referenceRegionMill
+              item.freightPrice = data.freightPrice
+              item.purchaseCostPrice = data.purchaseCostPrice
+              item.index = data.index
+
+              // 重新计算利润
+              item.xsckj = Number((item.totalPriceChange - item.purchaseCostPrice - item.freightPrice).toFixed(2))
+              this.calcCostTotal(item)
+            }
+          })
+        })
+
+        await Promise.all(promises)
+        this.applySaleRulesToItems()
+        this.$message.success('已根据最新条件刷新物资价格')
+      } catch (error) {
+        console.error('刷新价格失败:', error)
+        this.$message.error('刷新价格过程中出现错误')
+      } finally {
+        this.loading = false
+      }
     },
 
     // 检查负库存

@@ -589,7 +589,7 @@ import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequi
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listLogistics, getFullAddressList, syncSalesMarkupRule } from '@/api/bus/logisticsFreightRule.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice } from '@/api/bus/index'
+import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice, getProductNewPrice } from '@/api/bus/index'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
@@ -1555,22 +1555,26 @@ export default {
     onSettlementRouteChange() {
       console.log('this.searchForm.settlementRoute :>> ', this.searchForm.settlementRoute)
       // 查询收货区域
-      getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
+      const p1 = getSalesMarkupReceiveRegionList(this.searchForm.settlementRoute).then(res => {
         if (res.code === 200) {
           this.searchForm.receiveRegion = res.data[0] || ''
           this.receiveRegionList = res.data
         }
       })
       // 查询发货省份
-      listReceiveRegion(this.searchForm.settlementRoute).then(res => {
+      const p2 = listReceiveRegion(this.searchForm.settlementRoute).then(res => {
         if (res.code === 200) {
           this.searchForm.deliveryProvince = res.data[0] || ''
           this.deliveryProvinceList = res.data
         }
       })
+      Promise.all([p1, p2]).then(() => {
+        this.refreshAddedItemsPrices()
+      })
     },
     // 收货区域改变时触发
     onReceiveRegionChange() {
+      console.log(this.searchForm.receiveRegion,'=====djadjksadj')
       // 查询发货省份
       listReceiveRegion(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {
@@ -1580,11 +1584,14 @@ export default {
           this.searchForm.deliveryProvince = ''
           this.deliveryProvinceList = res.data
         }
+        this.refreshAddedItemsPrices()
       })
     },
+    // 发货省份change
     onDeliveryProvinceChange(value) {
       console.log('value :>> ', value)
       // this.searchForm.deliveryProvince = value
+      this.refreshAddedItemsPrices()
     },
     // 打开项目选择弹窗
     openProjectDialog() {
@@ -2032,6 +2039,55 @@ export default {
       })
     },
 
+    // 重新查询 addedItems 的价格数据
+    async refreshAddedItemsPrices() {
+      if (!this.addedItems || this.addedItems.length === 0) return
+      this.loading = true
+      try {
+        const promises = this.addedItems.map(item => {
+          const params = [{
+            'customerId': this.searchForm.customerId,
+            'material': item.material,
+            'specification': item.specification,
+            'receiveRegion': this.searchForm.receiveRegion,
+            'deliveryProvince': this.searchForm.deliveryProvince,
+            'steelMillId': item.steelMillId,
+            'warehouseId': item.warehouseId,
+            'freightSettlementRoute': this.searchForm.settlementRoute,
+            'index':item.index
+          }]
+
+          return getProductNewPrice(params).then(res => {
+            if (res.code === 200 && res.data) {
+              const data = res.data
+              item.totalPrice = data.totalPrice
+              item.totalPriceChange = data.totalPrice
+              item.salesMarkup = data.salesMarkup
+              item.dailyFourEPrice = data.dailyFourEPrice
+              item.priceGap = data.priceGap
+              item.salesShippingFee = data.salesShippingFee
+              item.referenceRegionMill = data.referenceRegionMill
+              item.freightPrice = data.freightPrice
+              item.purchaseCostPrice = data.purchaseCostPrice
+              item.index = data.index
+              // 重新计算利润
+              item.xsckj = Number((item.totalPriceChange - item.purchaseCostPrice - item.freightPrice).toFixed(2))
+              this.calcCostTotal(item)
+            }
+          })
+        })
+
+        await Promise.all(promises)
+        this.applySaleRulesToItems()
+        this.$message.success('已根据最新条件刷新物资价格')
+      } catch (error) {
+        console.error('刷新价格失败:', error)
+        this.$message.error('刷新价格过程中出现错误')
+      } finally {
+        this.loading = false
+      }
+    },
+
     // 合同材质变化
     handleContractMaterialChange(val, row) {
       if (!val) return
@@ -2196,6 +2252,8 @@ export default {
       }
       // 根据项目 客户id 获取发货要求
       this.getSendQuirement()
+      this.refreshAddedItemsPrices()
+
     },
     handleReceiveInfoChange(val) {
       if (!val) return

@@ -117,6 +117,15 @@ export function getProductSalesPrice(data) {
   })
 }
 
+// 联动查询新增库存物资信息
+export function getProductNewPrice(data) {
+  return request({
+    url: '/bus/salesMarkup/price/batch ',
+    method: 'post',
+    data: data
+  })
+}
+
 // 获取所有产品
 export function getProductAll(query) {
   return request({
