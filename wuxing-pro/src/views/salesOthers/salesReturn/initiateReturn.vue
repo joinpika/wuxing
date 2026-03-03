@@ -110,6 +110,18 @@
           <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true" />
           <el-table-column label="结算件数" align="center" prop="settleQuantity" />
           <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
+          <el-table-column label="已退货件数" align="center" prop="returnedQuantity" width="150">
+            <template slot-scope="scope">
+              <span style="color: #f56c6c;">{{ scope.row.returnedQuantity }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="已退货重量/T" align="center" prop="returnedWeight" width="150">
+            <template slot-scope="scope">
+              <span style="color: #f56c6c;">{{ scope.row.returnedWeight }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" width="150" />
+          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" width="150" />
           <el-table-column label="退货件数" align="center" prop="returnQuantity" width="150">
             <template slot-scope="scope">
               <el-input
@@ -121,7 +133,7 @@
           </el-table-column>
           <el-table-column label="退货重量" align="center" prop="returnWeight" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.returnWeight" placeholder="请输入" />
+              <el-input v-model="scope.row.returnWeight" placeholder="请输入" @input="onReturnWeightChange(scope.row)" />
             </template>
           </el-table-column>
           <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary >
@@ -156,11 +168,12 @@
           <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
           <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" />
+              <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" @input="onFreightUnitPriceChange(scope.row)" />
             </template>
           </el-table-column>
-          <el-table-column label="运费结算单价" align="center" prop="freightUnitPrice" width="150" />
-          <el-table-column label="运费结算总价" align="center" prop="freightTotal" width="150" />
+          <el-table-column label="退货运费金额" align="center" prop="freightAmount" width="150" />
+          <!-- <el-table-column label="运费结算单价" align="center" prop="freightUnitPrice" width="150" /> -->
+          <!-- <el-table-column label="运费结算总价" align="center" prop="freightTotal" width="150" /> -->
           <el-table-column label="操作" align="center" width="150" fixed="right">
             <template slot-scope="scope">
               <el-button type="text" style="color: #f56c6c;" @click="onDelete(scope.row)">删除</el-button>
@@ -209,7 +222,7 @@
           :header-cell-style="{ background: '#f5f7fa' }"
           @selection-change="handleSelectionChange"
         >
-          <el-table-column width="60" align="center" type="selection" />
+          <el-table-column width="60" align="center" type="selection" :selectable="selectableSettleRow" />
           <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
           <el-table-column label="库存材质" align="center" prop="material" />
           <el-table-column label="合同材质" align="center" prop="contractMaterial" />
@@ -219,6 +232,18 @@
           <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true" />
           <el-table-column label="结算件数" align="center" prop="settleQuantity" />
           <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
+          <el-table-column label="已退货件数" align="center" prop="returnedQuantity" width="150">
+            <template slot-scope="scope">
+              <span style="color: #f56c6c;">{{ scope.row.returnedQuantity }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="已退货重量/T" align="center" prop="returnedWeight" width="150">
+            <template slot-scope="scope">
+              <span style="color: #f56c6c;">{{ scope.row.returnedWeight }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" width="150" />
+          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" width="150" />
           <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
           <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
           <el-table-column label="运价单价" align="center" prop="freightUnitPrice" width="150" />
@@ -316,6 +341,9 @@ export default {
     // this.returnForm = this.rowData
   },
   methods: {
+    selectableSettleRow(row, index) {
+      return (Number(row.couldReturnWeight) || 0) > 0
+    },
     getTableSummaries(param) {
       const { columns, data } = param
       const sums = []
@@ -524,7 +552,6 @@ export default {
     // 根据销售订单查结算单
     changeOrder($event) {
       this.returnForm.settleId = null
-      console.log($event, '======$event')
       const params = {
         customerId: this.returnForm.customerId,
         projectId: this.returnForm.projectId,
@@ -533,7 +560,6 @@ export default {
         // pageSize: 500,
       }
       listSalesSettle(params).then(res => {
-        console.log(res, '========订单结算单主列表')
         if (res.code === 200) {
           this.settlementOptions = res.rows || []
         }
@@ -546,7 +572,6 @@ export default {
         id: $event
       }
       listDetailBySettleId(params).then(res => {
-        console.log(res, '========结算明细')
         if (res.code === 200) {
           this.settleData = res.rows || []
         }
@@ -588,7 +613,7 @@ export default {
       })
     },
     getWarehouse() {
-      listWarehouse({warehouseType: 1}).then(res => {
+      listWarehouse({ warehouseType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows
           console.log('this.warehouseIdList', this.warehouseIdList)
@@ -596,12 +621,36 @@ export default {
       })
     },
     calculateReturnWeight(row) {
-      // 计算退货重量 = 退货件数 * 件重，保留3位小数
-      if (row.returnQuantity && row.pieceWeight) {
-        row.returnWeight = (parseFloat(row.returnQuantity) * parseFloat(row.pieceWeight)).toFixed(3)
+      const maxQty = Number(row.couldReturnQuantity) || 0
+      let qty = Number(row.returnQuantity) || 0
+      if (maxQty > 0 && qty > maxQty) {
+        qty = maxQty
+        row.returnQuantity = qty
+        this.$message.warning('退货件数不能大于可退货件数')
+      }
+      if (qty && row.pieceWeight) {
+        const weight = Number((qty * parseFloat(row.pieceWeight)).toFixed(3))
+        const maxWeight = Number(row.couldReturnWeight) || 0
+        row.returnWeight = maxWeight > 0 && weight > maxWeight ? maxWeight : weight
+        if (maxWeight > 0 && weight > maxWeight) {
+          this.$message.warning('退货重量不能大于可退货重量')
+        }
       } else {
         row.returnWeight = 0
       }
+      this.recalcRowFreightAmount(row)
+    },
+    onReturnWeightChange(row) {
+      row.returnWeight = Number((Number(row.returnWeight) || 0).toFixed(3))
+      this.recalcRowFreightAmount(row)
+    },
+    onFreightUnitPriceChange(row) {
+      this.recalcRowFreightAmount(row)
+    },
+    recalcRowFreightAmount(row) {
+      const w = Number(row.returnWeight) || 0
+      const p = Number(row.freightUnitPrice) || 0
+      row.freightAmount = Number((w * p).toFixed(2))
     },
 
     remoteMethod(query) {
@@ -624,7 +673,7 @@ export default {
         } else {
           this.projectOptions = []
         }
-      }).catch(error => {
+      }).catch(() => {
         this.projectOptions = []
       }).finally(() => {
         this.loading = false
@@ -692,7 +741,17 @@ export default {
           break
         }
 
-        // 验证退货仓库
+        if (item.couldReturnQuantity != null && Number(item.returnQuantity) > Number(item.couldReturnQuantity)) {
+          isValid = false
+          errorMsg = `第${rowNum}行：退货件数不能大于可退货件数`
+          break
+        }
+        if (item.couldReturnWeight != null && Number(item.returnWeight) > Number(item.couldReturnWeight)) {
+          isValid = false
+          errorMsg = `第${rowNum}行：退货重量不能大于可退货重量`
+          break
+        }
+
         if (!item.returnWarehouse) {
           isValid = false
           errorMsg = `第${rowNum}行：退货仓库不能为空`
@@ -757,7 +816,7 @@ export default {
     },
     getReview(id) {
       approvalSalesReturn(id).then(res => {
-        if (res.code == 200) {
+        if (res.code === 200) {
           this.$message.success('已进入审批流程!')
         }
       })
@@ -777,8 +836,7 @@ export default {
       // 获取已存在的ID集合
       const existingIds = new Set(this.returnData.map(item => item.id))
 
-      // 过滤掉已存在的项目
-      const newItems = this.selectingList.filter(item => !existingIds.has(item.id))
+      const newItems = this.selectingList.filter(item => !existingIds.has(item.id) && (Number(item.couldReturnWeight) || 0) > 0)
 
       if (newItems.length === 0) {
         this.$message.warning('所选数据已全部在退货明细中，请勿重复添加')
@@ -792,9 +850,10 @@ export default {
       }
 
       newItems.forEach(item => {
+        console.log(item, '======item')
         // 1. 先深拷贝，断开引用
         const clone = JSON.parse(JSON.stringify(item))
-
+        console.log(clone, '======clone')
         // 2. 清空「退货」相关字段，避免误继承
         clone.returnQuantity = ''
         clone.returnWeight = ''
