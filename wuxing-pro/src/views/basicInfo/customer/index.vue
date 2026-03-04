@@ -12,7 +12,7 @@
             @keyup.enter.native="getList"
           />
         </el-form-item>
-        <el-form-item label="本方公司" prop="deptId">
+        <!-- <el-form-item label="本方公司" prop="deptId">
           <el-select
             v-model="searchForm.deptId"
             placeholder="请选择本方公司"
@@ -23,7 +23,7 @@
           >
             <el-option v-for="item in deptOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="应收款金额：">
           <el-select v-model="searchForm.receiveAmount" filterable clearable placeholder="请选择" class="form-input">
             <el-option v-for="item in receiveAmountType" :key="item.value" :label="item.label" :value="item.value" />
@@ -94,7 +94,6 @@
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="deptName" label="本方公司" width="180px" align="center" />
         <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
         <el-table-column prop="financingLimit" label="垫资额度（万）" align="center" width="180" />
         <el-table-column prop="interestRuleType" label="计息规则" align="center" width="140" :show-overflow-tooltip="true">
@@ -231,7 +230,7 @@ export default {
   },
   created() {
     this.getList()
-    this.getDeptOptions()
+    //this.getDeptOptions()
     this.getPay()
   },
   methods: {
