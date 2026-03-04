@@ -42,6 +42,7 @@
                   class="form-input"
                   filterable
                   clearable
+                  @change="onSteelMillFilterChange"
                 >
                   <el-option
                     v-for="item in optionsSteelMill"
@@ -353,6 +354,7 @@
                   class="form-input"
                   filterable
                   clearable
+                  @change="onSteelMillFilterChangeSteel"
                 >
                   <el-option
                     v-for="item in optionsSteelMill"
@@ -1227,6 +1229,32 @@ export default {
     this.cachedTotalSteel = this.totalSteel
   },
   methods: {
+    async onSteelMillFilterChange(steelMillId) {
+      this.queryParams.warehouseId = null
+      this.optionsWarehouse = []
+      if (!steelMillId) {
+        this.getWarehouse(1)
+        return
+      }
+      try {
+        this.getWarehouse(2,steelMillId)
+      } catch (e) {
+        this.optionsWarehouse = []
+      }
+    },
+    async onSteelMillFilterChangeSteel(steelMillId) {
+      this.queryParamsSteel.warehouseId = null
+      this.optionsWarehouse = []
+      if (!steelMillId) {
+        this.getWarehouse(2)
+        return
+      }
+      try {
+        this.getWarehouse(2,steelMillId)
+      } catch (e) {
+        this.optionsWarehouse = []
+      }
+    },
     handlePlannedWeightChange(row) {
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
     },
@@ -1578,8 +1606,8 @@ export default {
       }
     },
     // 获取仓库全部数据
-    getWarehouse(type) {
-      listGoods({ warehouseType: type }).then((res) => {
+    getWarehouse(type,steelMillId) {
+      listGoods({ warehouseType: type,steelMillId:steelMillId }).then((res) => {
         this.optionsWarehouse = []
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map((item) => ({

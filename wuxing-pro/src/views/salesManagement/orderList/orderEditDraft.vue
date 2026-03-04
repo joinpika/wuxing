@@ -428,7 +428,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select">
+                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select" @change="getWarehouse">
                     <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
@@ -1697,8 +1697,9 @@ export default {
       })
     },
     // 获取仓库全部数据
-    getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+    getWarehouse(steelMillId) {
+      this.searchFormData.warehouseId = ''
+      listWarehouse({ warehouseType: 1, categoryType: 1, steelMillId: steelMillId }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,

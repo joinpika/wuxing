@@ -345,7 +345,7 @@
                 </el-form-item>
                 <el-form-item label="钢厂：">
                   <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select" filterable
-                    clearable>
+                    clearable @change="handleSteelMillFilterChange">
                     <el-option v-for="item in steelMillIdList" :key="item.id" :label="item.supplierName"
                       :value="item.id" />
                   </el-select>
@@ -1505,12 +1505,21 @@ export default {
       })
     },
     // 获取仓库全部数据
-    getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
-        if (res.code === 200 && res.rows.length > 0) {
+    getWarehouse(steelMillId) { 
+      listWarehouse({ warehouseType: 1, categoryType: 1, steelMillId:steelMillId }).then(res => {
+        if (res.code === 200) {
           this.warehouseIdList = res.rows
         }
       })
+    },
+    // 钢厂筛选变更时，按钢厂查询对应仓库
+    handleSteelMillFilterChange(steelMillId) {
+      this.searchFormData.warehouseId = ''
+      if (!steelMillId) {
+        this.getWarehouse()
+        return
+      }
+      this.getWarehouse(steelMillId)
     },
     // 获取本方公司
     getCompanyList() {
