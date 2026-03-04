@@ -103,12 +103,11 @@
             <el-button type="text" @click="previewContract(frameworkContractInfo)">预览</el-button>
           </span>
         </el-descriptions-item>
-
-        <el-descriptions-item label="收货信息">
-          {{ detailData.receiveInfo || '--' }}
-        </el-descriptions-item>
         <el-descriptions-item label="收货地址">
           {{ detailData.shippingAddress || '--' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="收货信息">
+          {{ detailData.receiveInfo || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="发货要求" >
           {{ detailData.deliveryRequirements || '--' }}
