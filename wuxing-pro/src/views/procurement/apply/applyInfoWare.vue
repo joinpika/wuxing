@@ -153,9 +153,8 @@
 
       <!-- 操作按钮 -->
       <div class="action-buttons">
-        <el-button @click="cancelEdit">返回</el-button>
+        <!-- <el-button @click="cancelEdit">返回</el-button> -->
         <el-button type="primary" :loading="pushLoading" @click="saveOrder">下推入库申请</el-button>
-
       </div>
     </div>
   </div>
@@ -222,7 +221,7 @@ export default {
 
     console.log('=======:>> ', this.pendingList)
     this.getListSteelMill()
-    this.getWarehouse()
+    // this.getWarehouse()
     this.initOptions()
   },
   methods: {

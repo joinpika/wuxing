@@ -405,7 +405,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select" @change="getWarehouse">
+                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select" @change="handleSteelMillFilterChange">
                     <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
@@ -1564,8 +1564,8 @@ export default {
         if (index > -1) {
           const deletedItem = this.addedItems.splice(index, 1)[0]
 
-          // 删除对应的销售加价规则
-          this.removeSalePriceRule(deletedItem)
+          // 重新计算并刷新销售加价规则
+          this.applySaleRulesToItems()
 
           this.$message.success('删除成功')
         }
@@ -1574,26 +1574,7 @@ export default {
       })
     },
 
-    // 删除对应的销售加价规则
-    removeSalePriceRule(deletedItem) {
-      if (!deletedItem || !deletedItem.material) return
 
-      // 检查是否还有其他项使用相同的材质
-      const hasSameMaterial = this.addedItems.some(item =>
-        item.material === deletedItem.material
-      )
-
-      // 如果没有其他项使用相同材质,则从销售加价规则中移除
-      if (!hasSameMaterial) {
-        const ruleIndex = this.saleDatas.findIndex(rule =>
-          rule.material === deletedItem.material
-        )
-
-        if (ruleIndex > -1) {
-          this.saleDatas.splice(ruleIndex, 1)
-        }
-      }
-    },
     /** 查询钢厂库存列表 */
     getSteelList() {
       listStock(this.queryParamsSteel).then(response => {
@@ -1771,7 +1752,6 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse(steelMillId) {
-      this.searchFormData.warehouseId = ''
       listWarehouse({ warehouseType: 1, categoryType: 1, steelMillId: steelMillId }).then(res => {
         if (res.code === 200) {
           this.warehouseIdList = res.rows.map(item => ({
@@ -1780,6 +1760,15 @@ export default {
           }))
         }
       })
+    },
+    // 钢厂筛选变更时，按钢厂查询对应仓库
+    handleSteelMillFilterChange(steelMillId) {
+      this.searchFormData.warehouseId = ''
+      if (!steelMillId) {
+        this.getWarehouse()
+        return
+      }
+      this.getWarehouse(steelMillId)
     },
     // 获取本方公司
     getCompanyList() {
