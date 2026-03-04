@@ -260,7 +260,10 @@ export default {
       })
     },
     onDetail(row) {
-      this.$router.push({ path: '/salesManagement/orderDetail/index/' + row.id, query: { id: row.salesOrderId } })
+      this.$router.push({
+         path: '/salesManagement/orderDetail/index/' + row.salesOrderId, 
+         query: { id: row.salesOrderId, type: 'fourth'  } 
+    })
     },
     // 打开生成合同弹框
     handlePrint(row) {

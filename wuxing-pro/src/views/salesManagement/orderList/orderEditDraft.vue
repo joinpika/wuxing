@@ -452,8 +452,8 @@
           <!-- 目标表格001 -->
           <el-table ref="ownTable" :data="ownInventory" style="width: 100%" class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600"
-            @selection-change="handleOwnedSelectionChange">
-            <el-table-column type="selection" align="center" width="60" />
+            @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
+            <el-table-column type="selection" align="center" width="60" :selectable="checkSelectable" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" fixed />
             <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" fixed /> />
             <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" fixed />
@@ -1039,7 +1039,16 @@ export default {
         this.loadingSpecification = false
       })
     },
-
+    // 点击行选中复选框
+    handleRowClick(row, column, event) {
+      if (row.warehouseType === 2) return // 如果不可选，点击行也不应选中
+      // 通过ref获取表格实例，切换当前行的选中状态
+      this.$refs.ownTable.toggleRowSelection(row)
+    },
+    // 检查是否可选
+    checkSelectable(row) {
+      return row.warehouseType === 1
+    },
     // 获取钢厂全部数据
     remoteMethod4(query) {
       // 如果查询条件为空，清空选项
