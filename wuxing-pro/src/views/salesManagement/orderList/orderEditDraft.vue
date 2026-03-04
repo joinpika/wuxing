@@ -97,8 +97,8 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="发货省份：">
-              <el-select v-model="searchForm.deliveryProvince" placeholder="请选择" clearable filterable
-                class="form-input" @change="onDeliveryProvinceChange">
+              <el-select v-model="searchForm.deliveryProvince" placeholder="请选择" clearable filterable class="form-input"
+                @change="onDeliveryProvinceChange">
                 <el-option v-for="item in deliveryProvinceList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
@@ -182,19 +182,18 @@
                 销售加价规则：
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                   <div v-for="item in saleDatas" :key="item.id" style="display: flex;">
-                    <div>
-                      {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-                      {{ item.material }}（{{ item.salesMarkupAmount }}元）
-                      运费{{ item.salesShippingFee }}元；
+                    <div v-if="item.referenceRegionMill !== '无参考区域'">
+                      <div>
+                        {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                        {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                        运费{{ item.salesShippingFee }}元；
+                      </div>
+                      <el-button style="height:30px"
+                        v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
+                        type="info" size="mini" @click="onCurrent(item)">同步</el-button>
                     </div>
-                    <el-button style="height:30px"
-                      v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
-                      type="info" size="mini" @click="onCurrent(item)">同步</el-button>
                   </div>
                 </div>
-              </div>
-              <div class="mb-10 mt-10 ml-20 m-flex">
-                采购成本价：出厂价加运费
               </div>
             </div>
           </el-col>
@@ -1862,7 +1861,7 @@ export default {
             }
           })
           this.total = res.total
-          console.log(this.ownInventory,'=====dajdlasdjkas')
+          console.log(this.ownInventory, '=====dajdlasdjkas')
         }
       })
     },

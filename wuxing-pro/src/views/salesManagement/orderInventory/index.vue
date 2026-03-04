@@ -175,19 +175,18 @@
                 销售加价规则：
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                   <div v-for="item in saleDatas" :key="item.id" style="display: flex;">
-                    <div>
-                      {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-                      {{ item.material }}（{{ item.salesMarkupAmount }}元）
-                      运费{{ item.salesShippingFee }}元；
+                    <div v-if="item.referenceRegionMill !== '无参考区域'">
+                      <div>
+                        {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                        {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                        运费{{ item.salesShippingFee }}元；
+                      </div>
+                      <el-button style="height:30px"
+                        v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
+                        type="info" size="mini" @click="onCurrent(item)">同步</el-button>
                     </div>
-                    <el-button style="height:30px"
-                      v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
-                      type="info" size="mini" @click="onCurrent(item)">同步</el-button>
                   </div>
                 </div>
-              </div>
-              <div class="mb-10 mt-10 ml-20 m-flex">
-                采购成本价：出厂价加运费
               </div>
             </div>
           </el-col>
@@ -1531,13 +1530,13 @@ export default {
           purchaseUnitPrice: item.unitPriceAfter ?? 0, // 库存成本--记录下单时的成本单价
           amount: item.amount ?? 0, // 总价 = 重量 * 单价
           inventorySource: 1, // 1自有库存 2钢厂库存
-          salesMarkup:item.salesMarkup,
-          referenceRegionMill:item.referenceRegionMill,
-          dailyFourEPrice:item.dailyFourEPrice,
-          priceGap:item.priceGap,
-          salesShippingFee:item.salesShippingFee,
-          purchaseCostPrice:item.purchaseCostPrice,
-          freightPrice:item.freightPrice,
+          salesMarkup: item.salesMarkup,
+          referenceRegionMill: item.referenceRegionMill,
+          dailyFourEPrice: item.dailyFourEPrice,
+          priceGap: item.priceGap,
+          salesShippingFee: item.salesShippingFee,
+          purchaseCostPrice: item.purchaseCostPrice,
+          freightPrice: item.freightPrice,
         })),
         /* ---------- 3. 附件 ---------- */
         files: this.searchForm.fileContract.map(file => ({
@@ -1574,7 +1573,7 @@ export default {
     },
     // 收货区域改变时触发
     onReceiveRegionChange() {
-      console.log(this.searchForm.receiveRegion,'=====djadjksadj')
+      console.log(this.searchForm.receiveRegion, '=====djadjksadj')
       // 查询发货省份
       listReceiveRegion(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {
@@ -1957,11 +1956,11 @@ export default {
     applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
-      
+
       // 以 钢厂、各项价格参数 为维度进行分组，这样同步后价格一致的记录会自动合并为一条，新加入的不同价格记录会作为新的一条
       const toKey = (rrm, markup, dailyPrice, purchasePrice, freight, shippingFee) =>
         `${rrm || ''}#${markup || 0}#${dailyPrice || 0}#${purchasePrice || 0}#${freight || 0}#${shippingFee || 0}`
-      
+
       this.addedItems.forEach(item => {
         // 使用各项价格参数作为 key，而不是 contractMaterial
         const key = toKey(
@@ -2054,7 +2053,7 @@ export default {
             'steelMillId': item.steelMillId,
             'warehouseId': item.warehouseId,
             'freightSettlementRoute': this.searchForm.settlementRoute,
-            'index':item.index
+            'index': item.index
           }]
 
           return getProductNewPrice(params).then(res => {
@@ -2209,7 +2208,7 @@ export default {
           this.$message.error('请填写完整表单信息')
           return
         }
-       
+
         if (!this.validateTotalAmounts()) return
 
         // 构造新增/草稿 参数
@@ -2348,7 +2347,7 @@ export default {
       }
     },
 
-    
+
 
     // 关闭提交审核/负库存弹窗（模板中部分按钮共用此方法，故同时处理两种弹窗）
     handleSubmitReviewClose() {
@@ -2386,7 +2385,7 @@ export default {
         const params = this.buildOrderBase()
         params.order.orderStatus = 1
         params.order.auditStatus = 1
-        console.log(params,'=====opewoprowprparams')
+        console.log(params, '=====opewoprowprparams')
         addSalesOrder(params)
           .then(res => {
             if (res.code === 200) {
@@ -2416,7 +2415,7 @@ export default {
         this.$message.warning('当前状态无需进行同步')
         return
       }
-      
+
       if (this.saleDatas && this.saleDatas.length === 1) {
         this.$message.warning('销售加价规则已同步，请勿重复操作')
         return
@@ -2432,7 +2431,7 @@ export default {
         purchaseCostPrice: item.purchaseCostPrice,
         freightPrice: item.purchaseCostPrice,
       }
-   
+
       params.busDayPricingPriceGapParamList = this.addedItems.map((item, index) => {
         return {
           index: index,
@@ -2447,7 +2446,7 @@ export default {
               const rowIndex = syncItem.index
               if (this.addedItems[rowIndex]) {
                 const targetRow = this.addedItems[rowIndex]
-                
+
                 // 根据返回的属性对 addedItems 对应赋值
                 if (syncItem.dailyFourEPrice !== undefined) targetRow.dailyFourEPrice = syncItem.dailyFourEPrice
                 if (syncItem.freightPrice !== undefined) targetRow.freightPrice = syncItem.freightPrice
@@ -2460,19 +2459,19 @@ export default {
                   targetRow.totalPrice = syncItem.totalPrice
                   targetRow.totalPriceChange = syncItem.totalPrice
                 }
-                
+
                 // 重新计算销售参考利润单价 xsckj
                 if (targetRow.totalPriceChange !== undefined && targetRow.purchaseCostPrice !== undefined && targetRow.freightPrice !== undefined) {
                   targetRow.xsckj = Number((targetRow.totalPriceChange - targetRow.purchaseCostPrice - targetRow.freightPrice).toFixed(2))
                 }
-                
+
                 // 触发重新计算行的其它费用总额等逻辑
                 if (typeof this.calcCostTotal === 'function') {
                   this.calcCostTotal(targetRow)
                 }
               }
             })
-            
+
             // 现有的销售加价规则为统一的数据，所以在同步之后只显示一条销售加价规则
             this.saleDatas = [item]
           }
