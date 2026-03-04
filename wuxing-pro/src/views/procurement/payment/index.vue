@@ -267,7 +267,7 @@ import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listPurchasePaymentRecord, updatePurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
 
 export default {
-  name: 'ProcurementPayment',
+  name: 'Payment',
   components: {
     PaymentInfo,
     AddPaymentInfo,

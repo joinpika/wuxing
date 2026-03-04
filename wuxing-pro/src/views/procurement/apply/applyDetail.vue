@@ -198,7 +198,7 @@ export default {
                     if (res.code === 200) {
                         this.$message.success('审批通过!')
                         this.$store.dispatch('tagsView/delView', this.$route)
-                        this.$router.push({ path: '/procurement/procurement/apply', query: { refresh: '1' } })
+                        this.$router.push({ path: '/procurement/apply', query: { refresh: '1' } })
                     } else {
                         this.$message.error(res.msg || '审批操作失败')
                     }
@@ -214,7 +214,7 @@ export default {
                     if (res.code === 200) {
                         this.$message.success('审批驳回!')
                         this.$store.dispatch('tagsView/delView', this.$route)
-                        this.$router.push({ path: '/procurement/procurement/apply', query: { refresh: '1' } })
+                        this.$router.push({ path: '/procurement/apply', query: { refresh: '1' } })
                     } else {
                         this.$message.error(res.msg || '驳回操作失败')
                     }
@@ -225,7 +225,7 @@ export default {
         },
         // 返回
         cancelEdit() {
-            this.$router.push({ path: '/procurement/procurement/apply' })
+            this.$router.push({ path: '/procurement/apply' })
         },
         // 导出待采明细
         async exportPurchaseDetail() {

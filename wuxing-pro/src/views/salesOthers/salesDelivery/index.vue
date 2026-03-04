@@ -174,6 +174,7 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
+  name:'SalesDelivery',
   data() {
     return {
       searchForm: {

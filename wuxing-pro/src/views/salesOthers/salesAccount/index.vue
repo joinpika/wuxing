@@ -127,6 +127,7 @@ import { listCustomerAll } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listSalesSettle } from '@/api/bus/salesSettle.js'
 export default {
+  name:'SalesAccount',
   components: {
     accountDetail,
     accountEdit,

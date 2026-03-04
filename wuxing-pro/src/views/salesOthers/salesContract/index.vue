@@ -180,6 +180,7 @@ import SingleUpload from '@/components/upload/index.vue'
 // import SingleUpload from '@/components/upload/multipleUpload.vue';
 
 export default {
+  name:'SalesContract',
   components: {
     SingleUpload
   },

@@ -205,7 +205,7 @@ export default {
     },
     handleClose() { 
       this.$store.dispatch('tagsView/delView', this.$route)
-      this.$router.push({ path: '/procurement/warehousing/warehousing'})
+      this.$router.push({ path: '/procurement/warehousing'})
     },
     getStockSummaries(param) {
       const { columns, data } = param

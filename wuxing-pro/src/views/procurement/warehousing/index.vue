@@ -199,7 +199,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listInboundList, listMainInboundList } from '@/api/bus/warehouseTransaction.js'
 
 export default {
-  name: 'ProcurementWarehousing',
+  name: 'Warehousing',
   components: {
     WarehousingInfo
   },

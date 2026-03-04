@@ -111,6 +111,7 @@ import { listOurCompanyAll } from '@/api/bus/index'
 import { listSalesOrder } from '@/api/bus/salesInvoice'
 
 export default {
+  name:'InternalOrders',
   data() {
     return {
       buyUnitList: [],

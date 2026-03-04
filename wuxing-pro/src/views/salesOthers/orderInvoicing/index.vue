@@ -86,6 +86,7 @@ import invoice from './components/invoice.vue'
 import { salesBillList } from '@/api/bus/salesInvoiceBill.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 export default {
+  name:'OrderInvoicing',
   components: {
     invoice
   },

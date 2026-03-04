@@ -1971,7 +1971,7 @@ export default {
           if (res.data) {
             this.getReview(res.data)
           }
-          this.$router.push({ path: '/procurement/procurement/apply' })
+          this.$router.push({ path: '/procurement/apply' })
         } else {
           this.$message.error(res.message)
         }

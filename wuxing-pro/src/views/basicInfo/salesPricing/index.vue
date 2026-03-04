@@ -391,6 +391,7 @@ import { listProductSpec } from '@/api/bus/product.js'
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
 
 export default {
+  name:'SalesPricing',
   components: {
     VueJsonExcel
   },

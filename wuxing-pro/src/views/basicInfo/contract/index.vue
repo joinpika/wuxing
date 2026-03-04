@@ -105,6 +105,7 @@ import { listCustomerAll } from '@/api/bus/index.js'
 import { listContractTemplate, addContractTemplate, updateContractTemplate, delContractTemplate } from '@/api/bus/contractTemplate.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 export default {
+  name:'Contract',
   components: {
     SingleUpload
   },

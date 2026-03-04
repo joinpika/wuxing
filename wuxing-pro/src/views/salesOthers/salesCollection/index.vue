@@ -188,6 +188,7 @@
 import { getSalesCollectionAmount, addSalesCollection, listSalesCollection } from '@/api/bus/salesCollection.js'
 import { listOurCompanyAll, listCustomerAll, listOrderNoAll } from '@/api/bus/index.js'
 export default {
+  name:'SalesCollection',
   data() {
     return {
       labelWith: '110px',

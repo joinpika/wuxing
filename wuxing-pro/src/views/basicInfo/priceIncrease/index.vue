@@ -614,7 +614,7 @@ import VueJsonExcel from 'vue-json-excel'
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
 
 export default {
-  name: 'ProductBasicInfo',
+  name: 'PriceIncrease',
   components: {
     VueJsonExcel
   },

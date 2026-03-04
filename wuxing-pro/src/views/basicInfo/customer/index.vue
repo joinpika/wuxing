@@ -172,6 +172,7 @@ import { listOurCompanyAll } from '@/api/bus/index.js'
 
 import AddInfo from './components/addInfo.vue'
 export default {
+  name:'Customer',
   components: {
     AddInfo,
     VueJsonExcel

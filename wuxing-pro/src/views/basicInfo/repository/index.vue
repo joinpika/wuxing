@@ -154,6 +154,7 @@ import { listProjectLibrary, updateProjectLibrary } from '@/api/bus/projectLibra
 import Details from './details.vue'
 
 export default {
+  name:'Repository',
   components: {
     Details
   },

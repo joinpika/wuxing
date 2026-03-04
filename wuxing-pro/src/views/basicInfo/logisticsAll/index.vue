@@ -92,6 +92,7 @@ import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 
 export default {
+  name:'LogisticsAll',
   components: {
     VueJsonExcel
   },

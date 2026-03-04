@@ -904,7 +904,7 @@ import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
-  name: '',
+  name: 'OrderList',
   data() {
     return {
       // ifshow: true,
@@ -1339,7 +1339,7 @@ export default {
             this.getReview(res.data)
           }
           this.dialogSaleOrderVisible = false
-          this.$router.push({ path: '/procurement/procurement/apply' })
+          this.$router.push({ path: '/procurement/apply' })
         } else {
           this.$message.error(res.message)
         }

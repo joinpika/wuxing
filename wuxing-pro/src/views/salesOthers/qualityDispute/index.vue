@@ -282,6 +282,7 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import SingleUpload from '@/components/upload/index.vue'
 export default {
+  name:'QualityDispute',
   components: {
     SingleUpload
   },

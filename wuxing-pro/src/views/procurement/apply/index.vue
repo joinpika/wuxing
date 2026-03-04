@@ -157,7 +157,7 @@ import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 
 export default {
-  name: 'ProcurementApply',
+  name: 'Apply',
   components: {
     ApplyInfo,
     // ApplyInfoDetail,

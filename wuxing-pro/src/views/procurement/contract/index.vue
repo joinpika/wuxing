@@ -313,6 +313,7 @@ import { listOurCompanyAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue'
 
 export default {
+  name:'Contract',
   dicts: ['bus_product_material'],
   components: {
     VueJsonExcel,

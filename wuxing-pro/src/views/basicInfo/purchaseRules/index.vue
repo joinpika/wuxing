@@ -523,7 +523,7 @@ import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
 
 export default {
   dicts: ['bus_product_material', 'bus_reference_region_mill'],
-  name: 'ProductBasicInfo',
+  name: 'PurchaseRules',
   components: {
     VueJsonExcel
   },

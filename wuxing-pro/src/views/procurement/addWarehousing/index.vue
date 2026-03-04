@@ -1312,7 +1312,7 @@ export default {
                   // this.$emit('success')
                   this.$store.dispatch('tagsView/delView', this.$route)
                   this.$router.push({
-                    path: '/procurement/warehousing/warehousing',
+                    path: '/procurement/warehousing',
                     query: { refresh: '1' }
                   })
                 }
@@ -1336,7 +1336,7 @@ export default {
         type: 'warning'
       }).then(() => {
         this.$router.push({
-          path: '/procurement/warehousing/warehousing'
+          path: '/procurement/warehousing'
         })
       }).catch(() => {
         // 用户取消了操作

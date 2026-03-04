@@ -245,6 +245,7 @@ import { regionData } from 'element-china-area-data'
 import VueJsonExcel from 'vue-json-excel'
 
 export default {
+  name:'Logistics',
   components: {
     VueJsonExcel
   },

@@ -147,6 +147,7 @@ import { listSalesReturn, getSalesReturnSum } from '@/api/bus/salesReturn.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 
 export default {
+  name:'SalesReturn',
   data() {
     return {
       activeName: 'first',

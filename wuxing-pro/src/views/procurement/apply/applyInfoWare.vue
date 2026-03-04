@@ -149,6 +149,7 @@
           <el-table-column
             prop="warehouseDeptName"
             label="本方公司"
+            width="120"
             align="center"
             fixed="right"
           />
@@ -647,7 +648,7 @@ export default {
         this.$message.success('下推入库申请成功')
         this.$store.dispatch('tagsView/delView', this.$route)
         this.$router.push({
-          path: '/procurement/procurement/apply',
+          path: '/procurement/apply',
           query: { refresh: '1' } 
         })
       } catch (error) {

@@ -123,7 +123,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
 
 export default {
-  name: 'ProcurementReceiptInvoice',
+  name: 'ReceiptInvoice',
   components: {
     ReceiptRegister,
     ReceiptRecord

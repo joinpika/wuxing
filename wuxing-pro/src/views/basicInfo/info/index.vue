@@ -148,6 +148,7 @@ import VueJsonExcel from 'vue-json-excel'
 import { getToken } from '@/utils/auth'
 
 export default {
+  name:'Info',
   dicts: ['bus_product_material'],
   components: {
     VueJsonExcel

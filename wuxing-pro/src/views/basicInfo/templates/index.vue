@@ -119,6 +119,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 
 export default {
+  name:'Templates',
   components: {
     SingleUpload
   },
