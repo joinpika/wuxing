@@ -29,7 +29,8 @@ export function getTableSummaries(param) {
             'spec', 'type', 'name', 'address', 'level', 'mode', 'show',
             'deptName', 'accountPeriod', '账期', '账龄', '是否一票制',
             'rule', 'Rule', 'rate', 'Rate', 'interest', 'Interest',
-            '计息', '规则', '利率', '单价', '是否关联框架合同', '件重（吨/件）', '件重'
+            '计息', '规则', '利率', '单价', '是否关联框架合同', '件重（吨/件）', '件重',
+            'freightPrice','dailyFourEPrice','priceGap','salesShippingFee'
         ]
 
         // Check if property OR label matches any keyword
