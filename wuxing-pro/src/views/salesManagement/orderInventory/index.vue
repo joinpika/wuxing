@@ -1074,7 +1074,7 @@ export default {
       return row.warehouseType === 1
     },
     calcCostTotal(row) {
-      console.log(row, '======')
+      console.log(row, '======数据1')
       const w = Number(row.pieceWeightOn) || 0 // 重量
       const unit = Number(row.unitPriceAfter) || 0 // 库存成本单价
       const p = Number(row.totalPriceChange) || 0 // 销售单价
@@ -1090,9 +1090,6 @@ export default {
       row.xscklr = Number((w * xsckj).toFixed(3)) // 销售参考利润
       // 毛利=	销售总价-库存成本总价-运费总金额-销售参考利润
       row.ml = Number((row.amount - row.costTotalAmount - row.freightTotalAmount).toFixed(3))
-    },
-    onChange($event) {
-      console.log($event, '======')
     },
     // 根据品种材质获取规格列表
     handleMaterialList(row) {
@@ -2057,8 +2054,8 @@ export default {
           }]
 
           return getProductNewPrice(params).then(res => {
-            if (res.code === 200 && res.data) {
-              const data = res.data
+            if (res.code === 200 && res.data && res.data.length > 0) {
+              const data = res.data[0]
               item.totalPrice = data.totalPrice
               item.totalPriceChange = data.totalPrice
               item.salesMarkup = data.salesMarkup
