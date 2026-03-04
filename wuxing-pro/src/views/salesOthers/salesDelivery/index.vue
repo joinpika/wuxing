@@ -83,7 +83,7 @@
         <el-table-column label="操作" fixed="right" align="center" width="250">
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
-            <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button type="text" v-if="scope.row.deliveryStatus !== 4" @click="handleCancel(scope.row)">取消</el-button>
             <el-button type="text" @click="handlePrint(scope.row)">打印</el-button>
             <el-button type="text" @click="onDetail(scope.row)">订单详情</el-button>
           </template>
@@ -168,7 +168,7 @@
   </div>
 </template>
 <script>
-import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingTemplate } from '@/api/bus/salesDelivery'
+import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingTemplate, cancelSalesDelivery } from '@/api/bus/salesDelivery'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
@@ -198,7 +198,7 @@ export default {
       customerNameList: [],
       visible: false,
       // salesOrderId: this.$route.query.salesOrderId || null,
-      randomCount: this.generateRandomTwoDigit(),
+      randomCount: this.generateRandomTwoDigit()
     }
   },
   created() {
@@ -261,9 +261,9 @@ export default {
     },
     onDetail(row) {
       this.$router.push({
-         path: '/salesManagement/orderDetail/index/' + row.salesOrderId, 
-         query: { id: row.salesOrderId, type: 'fourth'  } 
-    })
+        path: '/salesManagement/orderDetail/index/' + row.salesOrderId,
+        query: { id: row.salesOrderId, type: 'fourth' }
+      })
     },
     // 打开生成合同弹框
     handlePrint(row) {
@@ -302,6 +302,7 @@ export default {
           id: row.id,
           deliveryNo: row.deliveryNo,
           customerId: row.customerId,
+          deliveryStatus: row.deliveryStatus,
           pickBy: row.pickBy
         }
       })
@@ -387,15 +388,21 @@ export default {
         })
       }
     },
-    handleEdit(row) {
-      this.$router.push({
-        path: '/salesManagement/shipped',
-        query: {
-          id: row.id,
-          deliveryNo: row.deliveryNo,
-          customerId: row.customerId
-        }
-      })
+    handleCancel(row) {
+      this.$confirm('确认取消该发货单吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        cancelSalesDelivery(row.id).then(res => {
+          if (res.code === 200) {
+            this.$message.success('取消成功')
+            this.getList()
+          } else {
+            this.$message.error(res.msg || '取消失败')
+          }
+        })
+      }).catch(() => {})
     }
   }
 }

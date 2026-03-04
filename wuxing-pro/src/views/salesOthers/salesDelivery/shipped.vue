@@ -4,7 +4,7 @@
     <div class="con-form-detail">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="发货明细" name="first">
-          <delivery-details v-if="activeName === 'first'" ref="deliveryDetails" :id="queryId" :delivery-no="queryPickNo" />
+          <delivery-details v-if="activeName === 'first'" ref="deliveryDetails" :id="queryId" :delivery-no="queryPickNo" :delivery-status="queryDeliveryStatus" />
         </el-tab-pane>
         <el-tab-pane label="提货记录" name="second">
           <delivery-records v-if="activeName === 'second'" ref="deliveryRecords" :id="queryId" :delivery-no="queryPickNo" :customer-id="queryCustomerId" :pick-by="queryPickBy" />
@@ -26,6 +26,7 @@ export default {
       queryType: this.$route.query.type || 'first',
       activeName: 'first',
       queryId: this.$route.query.id ? Number(this.$route.query.id) : null,
+      queryDeliveryStatus: this.$route.query.deliveryStatus ? Number(this.$route.query.deliveryStatus) : 0,
       queryPickNo: this.$route.query.deliveryNo || '',
       queryCustomerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : null,
       queryPickBy: this.$route.query.pickBy ? Number(this.$route.query.pickBy) : 0

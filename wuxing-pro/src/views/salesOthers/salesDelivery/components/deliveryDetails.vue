@@ -42,8 +42,8 @@
     </el-row>
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
-      <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
-      <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
+      <el-button type="danger" v-if="deliveryStatus !== 4" icon="el-icon-refresh-left" class="form-btn"  @click="handleRecall">召回</el-button>
+      <el-button type="danger" v-if="deliveryStatus !== 4" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
     </div>
     <div class="form-table">
       <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -204,6 +204,10 @@ export default {
       type: String,
       default: ''
     },
+    deliveryStatus: {
+      type: Number,
+      default: null
+    }
   },
   data() {
     return {

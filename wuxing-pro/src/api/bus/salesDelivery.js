@@ -102,6 +102,14 @@ export function voidSalesDelivery(deliveryId, data) {
   })
 }
 
+// 取消发货
+export function cancelSalesDelivery(deliveryId) {
+  return request({
+    url: '/bus/salesDelivery/cancel/' + deliveryId,
+    method: 'post'
+  })
+}
+
 // 查询第三方物流单号
 export function getThirdDelivery(pickBy, deliveryId) {
   return request({
