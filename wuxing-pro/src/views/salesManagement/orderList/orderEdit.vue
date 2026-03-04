@@ -1773,7 +1773,7 @@ export default {
     getWarehouse(steelMillId) {
       this.searchFormData.warehouseId = ''
       listWarehouse({ warehouseType: 1, categoryType: 1, steelMillId: steelMillId }).then(res => {
-        if (res.code === 200 && res.rows.length > 0) {
+        if (res.code === 200) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id
