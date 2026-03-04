@@ -42,7 +42,7 @@
                   class="form-input"
                   filterable
                   clearable
-                  @change="onSteelMillFilterChange"
+                  @change="onSteelMillChangeOwn"
                 >
                   <el-option
                     v-for="item in optionsSteelMill"
@@ -71,7 +71,7 @@
               <el-form-item label="材质：" prop="material">
                 <el-select
                   v-model="queryMaterial"
-                  multiple 
+                  multiple
                   placeholder="请选择"
                   class="form-input"
                   filterable
@@ -119,7 +119,7 @@
                   />
                 </el-select>
               </el-form-item>
-              
+
               <el-form-item label="本方公司：" prop="deptId">
                 <el-select
                   v-model="queryParams.deptId"
@@ -204,7 +204,7 @@
                 <span slot-scope="scope">
                   {{ scope.row.specification }}
                 </span>
-              </el-table-column> 
+              </el-table-column>
               <el-table-column
                 prop="length"
                 align="center"
@@ -215,7 +215,7 @@
                 <span slot-scope="scope">
                   {{ scope.row.length }}
                 </span>
-              </el-table-column>  
+              </el-table-column>
               <el-table-column
                 prop="warehouseName"
                 align="center"
@@ -354,7 +354,7 @@
                   class="form-input"
                   filterable
                   clearable
-                  @change="onSteelMillFilterChangeSteel"
+                  @change="onSteelMillChangeSteel"
                 >
                   <el-option
                     v-for="item in optionsSteelMill"
@@ -962,7 +962,8 @@ import {
 import {
   listWarehouseSnapshot,
   getBusWarehouseSnapshotExport,
-  listWarehouseStatistics
+  listWarehouseStatistics,
+  listSnapshotWarehouseBySteelMill
 } from '@/api/bus/warehouseSnapshot.js'
 import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
 import VueJsonExcel from 'vue-json-excel'
@@ -971,7 +972,8 @@ import {
   listStock,
   getStockExport,
   updateStock,
-  addStock
+  addStock,
+  listStockWarehouseList
 } from '@/api/bus/stock.js'
 import {
   listProductType,
@@ -1229,31 +1231,31 @@ export default {
     this.cachedTotalSteel = this.totalSteel
   },
   methods: {
-    async onSteelMillFilterChange(steelMillId) {
-      this.queryParams.warehouseId = null
+    // 自有库存：钢厂变化 → 查询对应仓库（库存快照）
+    onSteelMillChangeOwn(val) {
+      this.queryParams.warehouseId = ''
       this.optionsWarehouse = []
-      if (!steelMillId) {
-        this.getWarehouse(1)
-        return
-      }
-      try {
-        this.getWarehouse(2,steelMillId)
-      } catch (e) {
-        this.optionsWarehouse = []
-      }
+      if (!val) return
+      listSnapshotWarehouseBySteelMill(val).then(res => {
+        const list = res.rows || res.data || []
+        this.optionsWarehouse = list.map(item => ({
+          label: item.warehouseName,
+          value: item.id || item.warehouseId
+        }))
+      })
     },
-    async onSteelMillFilterChangeSteel(steelMillId) {
-      this.queryParamsSteel.warehouseId = null
+    // 钢厂库存：钢厂变化 → 查询对应仓库（钢厂库存）
+    onSteelMillChangeSteel(val) {
+      this.queryParamsSteel.warehouseId = ''
       this.optionsWarehouse = []
-      if (!steelMillId) {
-        this.getWarehouse(2)
-        return
-      }
-      try {
-        this.getWarehouse(2,steelMillId)
-      } catch (e) {
-        this.optionsWarehouse = []
-      }
+      if (!val) return
+      listStockWarehouseList({ steelMillId: val }).then(res => {
+        const list = res.rows || res.data || []
+        this.optionsWarehouse = list.map(item => ({
+          label: item.warehouseName,
+          value: item.id || item.warehouseId
+        }))
+      })
     },
     handlePlannedWeightChange(row) {
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
@@ -1606,8 +1608,8 @@ export default {
       }
     },
     // 获取仓库全部数据
-    getWarehouse(type,steelMillId) {
-      listGoods({ warehouseType: type,steelMillId:steelMillId }).then((res) => {
+    getWarehouse(type) {
+      listGoods({ warehouseType: type }).then((res) => {
         this.optionsWarehouse = []
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map((item) => ({
@@ -1786,7 +1788,7 @@ export default {
       const { columns, data } = param
       const sums = []
 
-      columns.forEach((column, index) => { 
+      columns.forEach((column, index) => {
         if (
           column.property === 'categoryType' ||
           column.property === 'productType' ||

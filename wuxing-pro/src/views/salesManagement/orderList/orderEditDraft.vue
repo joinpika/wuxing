@@ -428,7 +428,7 @@
                   </el-select>
                 </el-form-item> -->
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select" @change="handleSteelMillFilterChange">
+                  <el-select v-model="searchFormData.steelMillId" placeholder="请选择" class="form-input-select" @change="onSteelMillChange">
                     <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
@@ -615,7 +615,7 @@ import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderItem, listSalesOrderPrice, delSalesOrderItem, updateBatchUpdate } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
-import { listWarehouseSnapshot } from '@/api/bus/warehouseSnapshot.js'
+import { listWarehouseSnapshot, listSnapshotWarehouseBySteelMill } from '@/api/bus/warehouseSnapshot.js'
 import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listCustomerShippingRequirement } from '@/api/bus/customerShippingRequirement.js'
 import { listCustomerAll } from '@/api/bus/index.js'
@@ -1678,10 +1678,23 @@ export default {
         }
       })
     },
+    onSteelMillChange(val) {
+      this.searchFormData.warehouseId = ''
+      this.warehouseIdList = []
+      if (!val) return
+      // 良品库：categoryType=1
+      listSnapshotWarehouseBySteelMill(val, { categoryType: 1 }).then(res => {
+        const list = res.rows || res.data || []
+        this.warehouseIdList = list.map(item => ({
+          label: item.warehouseName,
+          value: item.warehouseId
+        }))
+      })
+    },
     // 获取仓库全部数据
-    getWarehouse(steelMillId) {
-      listWarehouse({ warehouseType: 1, categoryType: 1, steelMillId: steelMillId }).then(res => {
-        if (res.code === 200) {
+    getWarehouse() {
+      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,
             value: item.id

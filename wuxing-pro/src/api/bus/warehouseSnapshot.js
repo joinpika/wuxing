@@ -108,3 +108,12 @@ export function queryChangeWarehouse(query) {
   })
 }
 
+// 根据钢厂ID查询仓库列表（库存快照）
+export function listSnapshotWarehouseBySteelMill(steelMillId, query) {
+  return request({
+    url: `/bus/BusWarehouseSnapshot/warehouse/list/${steelMillId}`,
+    method: 'get',
+    params: query
+  })
+}
+
