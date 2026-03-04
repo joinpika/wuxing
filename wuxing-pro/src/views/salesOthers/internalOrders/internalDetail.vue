@@ -147,7 +147,7 @@ export default {
       flowRecord(params).then(res => {
         console.log(res, '=====rex')
         if (res.code == 200) {
-          this.flowRecordList = res.data.flowList || [];
+          this.flowRecordList = res.data?.flowList || [];
           if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) {  // 审批完成（comment有值）不让审批;comment==null，允许审批
             this.isFinish = true;
           }

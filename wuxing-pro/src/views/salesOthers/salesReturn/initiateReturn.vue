@@ -102,14 +102,16 @@
         >
           <el-table-column label="序号" width="60" align="center" type="index" />
           <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
-          <el-table-column label="库存材质" align="center" prop="material" />
-          <el-table-column label="合同材质" align="center" prop="contractMaterial" />
+          <el-table-column label="库存材质" align="center" prop="material" width="120" :show-overflow-tooltip="true" />
+          <el-table-column label="合同材质" align="center" prop="contractMaterial" width="120" :show-overflow-tooltip="true" />
           <el-table-column label="规格" align="center" prop="specification" />
           <el-table-column label="米数" align="center" prop="length" />
           <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
           <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true" />
-          <el-table-column label="结算件数" align="center" prop="settleQuantity" />
-          <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
+          <!-- <el-table-column label="结算件数" align="center" prop="settleQuantity" />
+          <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" /> -->
+          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" width="150" />
+          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" width="150" />
           <el-table-column label="已退货件数" align="center" prop="returnedQuantity" width="150">
             <template slot-scope="scope">
               <span style="color: #f56c6c;">{{ scope.row.returnedQuantity }}</span>
@@ -120,8 +122,7 @@
               <span style="color: #f56c6c;">{{ scope.row.returnedWeight }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" width="150" />
-          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" width="150" />
+          
           <el-table-column label="退货件数" align="center" prop="returnQuantity" width="150">
             <template slot-scope="scope">
               <el-input
@@ -164,13 +165,13 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
-          <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
           <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" @input="onFreightUnitPriceChange(scope.row)" />
             </template>
           </el-table-column>
+          <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
+          <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
           <el-table-column label="退货运费金额" align="center" prop="freightAmount" width="150" />
           <!-- <el-table-column label="运费结算单价" align="center" prop="freightUnitPrice" width="150" /> -->
           <!-- <el-table-column label="运费结算总价" align="center" prop="freightTotal" width="150" /> -->
@@ -242,8 +243,8 @@
               <span style="color: #f56c6c;">{{ scope.row.returnedWeight }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" width="150" />
-          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" width="150" />
+          <el-table-column label="未退货件数" align="center" prop="couldReturnQuantity" width="150" />
+          <el-table-column label="未退货重量" align="center" prop="couldReturnWeight" width="150" />
           <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
           <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
           <el-table-column label="运价单价" align="center" prop="freightUnitPrice" width="150" />

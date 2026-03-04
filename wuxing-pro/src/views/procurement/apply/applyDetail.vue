@@ -1,7 +1,7 @@
 <template>
     <div class="apply-info">
         当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }}
-        {{ flowRecordList[0].candidateIds }} -- {{ userId }}
+        {{ (flowRecordList && flowRecordList.length > 0) ? flowRecordList[0].candidateIds : '' }} -- {{ userId }}
         <!-- 第一部分：详情信息 -->
         <div class="detail-section">
             <h3>基本信息</h3>
@@ -135,7 +135,7 @@ export default {
             flowRecord(params).then(res => {
                 console.log(res, '=====rex')
                 if (res.code === 200) {
-                    this.flowRecordList = res.data.flowList || []
+                    this.flowRecordList = res.data?.flowList || []
                     if (this.flowRecordList.length > 0 && !this.flowRecordList[0].comment) { // 审批完成（comment有值）不让审批;comment==null，允许审批
                         this.isFinish = true
                     }
