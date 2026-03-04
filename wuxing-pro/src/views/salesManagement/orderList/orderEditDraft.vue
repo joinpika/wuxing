@@ -789,7 +789,7 @@ export default {
       logisticsPrice: '',
       saleDatas: [],
       currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
-      flowRecordInfo: {},
+      flowRecordInfo: {comment:{}},
       headerInfo: {}
     }
   },
