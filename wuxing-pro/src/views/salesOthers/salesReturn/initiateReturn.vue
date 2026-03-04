@@ -222,6 +222,7 @@
           style="width: 100%;margin:10px 0 80px;"
           :header-cell-style="{ background: '#f5f7fa' }"
           @selection-change="handleSelectionChange"
+          @row-click="handleRowClick"
         >
           <el-table-column width="60" align="center" type="selection" :selectable="selectableSettleRow" />
           <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
@@ -716,6 +717,10 @@ export default {
     },
     handleSelectionChange(val) {
       this.selectingList = val
+    },
+    // 点击行选中复选框
+    handleRowClick(row, column, event) {
+      this.$refs.settleTable.toggleRowSelection(row)
     },
     // 提交退货
     handleSubmit() {
