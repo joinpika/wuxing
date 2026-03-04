@@ -145,6 +145,11 @@
             prop="pieceWeight"
             label="件重"
             align="center"
+          />
+          <el-table-column
+            prop="warehouseDeptName"
+            label="本方公司"
+            align="center"
             fixed="right"
           />
         </el-table>

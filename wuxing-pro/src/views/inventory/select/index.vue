@@ -4,29 +4,6 @@
       <el-tabs v-model="activeName" @tab-click="switchTab">
         <el-tab-pane label="自有库存" name="first">
           <div class="ownInventory">
-            <!-- 统计区域 -->
-            <!-- <div class="panel">
-              <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.totalQuantity }}</div>
-                <div class="label">总件数</div>
-              </el-card>
-              <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.totalWeight }}</div>
-                <div class="label">总重量</div>
-              </el-card>
-              <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.inTransitWeight }}</div>
-                <div class="label">在途重量</div>
-              </el-card>
-              <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.availableWeight }}</div>
-                <div class="label">可用重量</div>
-              </el-card>
-              <el-card class="cell pointer" shadow="hover">
-                <div class="value">{{ panelList.totalAmount }}</div>
-                <div class="label">总金额</div>
-              </el-card>
-            </div> -->
             <!-- 搜索区域 -->
             <el-form
               ref="queryForm"
@@ -1016,15 +993,6 @@ export default {
       queryMaterial:[],
       querySpecificationOptions: [],
       queryLengthOptions: [],
-      // 自有库存
-      // 统计
-      panelList: [
-        { value: '100', label: '总件数' },
-        { value: '100', label: '总重量' },
-        { value: '100', label: '冻结重量' },
-        { value: '100', label: '可用重量' },
-        { value: '100', label: '总金额' }
-      ],
       // 本方公司
       companyData: [
         { value: '1', label: '公司1' },
@@ -1536,22 +1504,6 @@ export default {
       this.getList()
       this.isEdit = false
     },
-    // 获取自由库存统计
-    // getOwnStatistics() {
-    //   listWarehouseStatistics(this.queryParams).then((res) => {
-    //     if (res.code === 200) {
-    //       this.panelList = res.data
-    //     }
-    //   })
-    // },
-    // 获取钢厂库存统计
-    // getSteelStatistics() {
-    //   listStockStatistics(this.queryParamsSteel).then((res) => {
-    //     if (res.code === 200) {
-    //       this.panelListSteel = res.data
-    //     }
-    //   })
-    // },
     /** 查询列表 */
     getList() {
       this.loading = true
@@ -1888,6 +1840,7 @@ export default {
       const params = {
         id: row.id,
         quantity: row.quantity ? Number(row.quantity) : null, // 件数
+        weight: row.weight ? Number(row.weight) : null, // 重量
         plannedWeight: row.plannedWeight ? Number(row.plannedWeight) : null, // 计划生产量
         actualWeight: row.actualWeight ? Number(row.actualWeight) : null, // 已生产量量
         plannedDate: row.plannedDate, // 计划生产日期
