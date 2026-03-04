@@ -179,8 +179,8 @@
               <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
                 销售加价规则：
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <div v-if="item.referenceRegionMill !== '无参考区域'">
-                    <div v-for="item in saleDatas" :key="item.id">
+                  <div v-for="item in saleDatas" :key="item.id">
+                    <div v-if="item.referenceRegionMill !== '无参考区域'">
                       {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
                       {{ item.material }}（{{ item.salesMarkupAmount }}元）
                       运费{{ item.salesShippingFee }}元；
