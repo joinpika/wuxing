@@ -1161,7 +1161,7 @@ export default {
         const object = {
           ...item,
           material: item.inventoryMaterial, // 库存材质
-          contractMaterial: item.inventoryMaterial, // 合同材质
+          contractMaterial: item.contractMaterial, // 合同材质
           warehouseName: item.warehouse,
           // quantityAfter: item.availableQuantity,
           // weightAfter: item.availableWeight,
