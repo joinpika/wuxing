@@ -1663,6 +1663,7 @@ export default {
       this.querySpecificationOptions = []
       this.queryLengthOptions = []
       this.handleQueryOwn()
+      this.getWarehouse(1)
     },
     updateKc() {
       this.getSteelList()
@@ -1677,6 +1678,7 @@ export default {
         productType: ''
       }
       this.getSteelList()
+      this.getWarehouse(2)
     },
     // 钢厂库存导出
     async handleExportGc() {

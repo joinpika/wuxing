@@ -2069,6 +2069,7 @@ export default {
       this.steelMillIdList = []
       this.warehouseIdList = []
       this.getList()
+      this.getWarehouse()
     },
 
     // 获取业务员

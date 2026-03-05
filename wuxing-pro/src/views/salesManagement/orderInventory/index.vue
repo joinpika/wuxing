@@ -1955,6 +1955,7 @@ export default {
         warehouseId: '' // 仓库（对应模板 warehouseId）
       }
       this.getList()
+      this.getWarehouse()
     },
 
     // 获取业务员

@@ -1764,8 +1764,8 @@ export default {
       })
     },
     // 获取仓库全部数据
-    getWarehouse(steelMillId) {
-      listWarehouse({ warehouseType: 1, categoryType: 1, steelMillId: steelMillId }).then(res => {
+    getWarehouse() {
+      listWarehouse({ warehouseType: 1, categoryType: 1}).then(res => {
         if (res.code === 200) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,
@@ -1773,16 +1773,7 @@ export default {
           }))
         }
       })
-    },
-    // 钢厂筛选变更时，按钢厂查询对应仓库
-    handleSteelMillFilterChange(steelMillId) {
-      this.searchFormData.warehouseId = ''
-      if (!steelMillId) {
-        this.getWarehouse()
-        return
-      }
-      this.getWarehouse(steelMillId)
-    },
+    }, 
     // 获取本方公司
     getCompanyList() {
       listOurCompanyAll().then(res => {
@@ -2157,6 +2148,7 @@ export default {
       this.steelMillIdList = []
       this.warehouseIdList = []
       this.getList()
+      this.getWarehouse()
     },
 
     // 获取业务员
