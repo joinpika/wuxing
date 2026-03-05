@@ -203,7 +203,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+          <el-table ref="addedItemsTable" :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleAddedItemsSelectionChange">
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" fixed />
@@ -2575,6 +2575,11 @@ export default {
 
             // 重新计算并刷新销售加价规则（基于最新的 addedItems）
             this.applySaleRulesToItems()
+
+            // 同步成功后，清空已选中的物资行
+            if (this.$refs.addedItemsTable) {
+              this.$refs.addedItemsTable.clearSelection()
+            }
           }
           this.$message.success('同步成功')
         }
