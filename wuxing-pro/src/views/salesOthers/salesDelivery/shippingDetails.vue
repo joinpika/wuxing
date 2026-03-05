@@ -79,49 +79,58 @@
       <div class="mb-10">
         <el-button type="danger" @click="onBatchDelete" icon="el-icon-delete" size="mini" plain>批量删除</el-button>
       </div>
-      <el-table :data="shipData" style="width: 100%" show-summary :summary-method="getTableSummaries"
-        :header-cell-style="{ background: '#f5f7fa' }">
-        <el-table-column label="序号" width="60" align="center" type="index" />
-        <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
-        <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
-        <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-        <el-table-column label="规格" align="center" prop="specification" width="60" />
-        <el-table-column label="米数" align="center" prop="length" width="60" />
-        <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
-        <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
-        <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="110">
-          <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
-              @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
-              @blur="fillZero(scope.row, 'deliveryQuantity')" />
-          </template>
-        </el-table-column>
-        <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
-          <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryWeight" placeholder="0" type="number" :min="0"
-              @input="onChangeWeight($event, scope.row)" @focus="clearZero(scope.row, 'deliveryWeight')"
-              @blur="fillZero(scope.row, 'deliveryWeight')" />
-          </template>
-        </el-table-column>
-        <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" />
-        <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
-          <template slot-scope="scope">
-            <span style="color: red">{{ scope.row.excessWeight }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" />
-        <!-- <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="120" />
-        <el-table-column label="订单件数" align="center" prop="quantity" />
-        <el-table-column label="订单重量" align="center" prop="weight" width="150" />
-        <el-table-column label="结算运费单价" align="center" prop="freightUnitPrice" width="150" />
-        <el-table-column label="结算运费总价" align="center" prop="freightTotal" width="150" /> -->
-        <el-table-column label="操作" align="center" fixed="right">
-          <template slot-scope="scope">
-            <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete"
-              @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+
+      <el-empty v-if="shipData.length === 0" description="暂无发货明细数据" :image-size="100"></el-empty>
+
+      <div v-else v-for="(group, groupIndex) in shipData" :key="groupIndex" class="mb-20"
+        style="border: 1px solid #ebeef5; padding: 10px;">
+        <div class="mb-10">
+          <el-select v-model="group.logisticsCompanyId" placeholder="请选择物流公司" size="small" class="form-input" clearable
+            filterable @change="updateLogisticsCompany(group, groupIndex)">
+            <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id"
+              :disabled="selectedLogisticsIds.includes(item.id) && group.logisticsCompanyId !== item.id" />
+          </el-select>
+        </div>
+        <el-table :data="group.items" style="width: 100%" show-summary :summary-method="getTableSummaries"
+          :header-cell-style="{ background: '#f5f7fa' }"
+          @selection-change="(val) => handleGroupSelectionChange(val, groupIndex)">
+          <el-table-column type="selection" width="55" align="center" />
+          <el-table-column label="序号" width="60" align="center" type="index" />
+          <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
+          <el-table-column label="合同材质" align="center" prop="contractMaterial" />
+          <el-table-column label="规格" align="center" prop="specification" width="60" />
+          <el-table-column label="米数" align="center" prop="length" width="60" />
+          <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
+          <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
+          <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="110">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
+                @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
+                @blur="fillZero(scope.row, 'deliveryQuantity')" />
+            </template>
+          </el-table-column>
+          <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.deliveryWeight" placeholder="0" type="number" :min="0"
+                @input="onChangeWeight($event, scope.row)" @focus="clearZero(scope.row, 'deliveryWeight')"
+                @blur="fillZero(scope.row, 'deliveryWeight')" />
+            </template>
+          </el-table-column>
+          <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" />
+          <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
+            <template slot-scope="scope">
+              <span style="color: red">{{ scope.row.excessWeight }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" />
+          <el-table-column label="操作" align="center" fixed="right">
+            <template slot-scope="scope">
+              <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete"
+                @click="handleDelete(scope.row, groupIndex)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </div>
     <div class="form-table">
       <h4 class="mb-10">未发货明细</h4>
@@ -223,8 +232,8 @@
 
     <!-- 混仓发货 -->
     <el-dialog title="混仓发货" :visible.sync="dialogVisibleMixed" width="30%" :before-close="handleCloseMixed">
-      <el-form>
-        <el-form-item label="物流公司：">
+      <el-form ref="searchMixedFormRef" :model="searchMixedForm" :rules="rulesMixed" label-width="120px">
+        <el-form-item label="物流公司：" prop="logisticsCompany">
           <el-select v-model="searchMixedForm.logisticsCompany" placeholder="请选择" class="form-input" clearable
             filterable>
             <!-- @change="handleParamsChange" -->
@@ -233,8 +242,8 @@
         </el-form-item>
       </el-form>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="dialogVisibleMixed = false">取 消</el-button>
-        <el-button type="primary" @click="dialogVisibleMixed = false">确 定</el-button>
+        <el-button @click="handleCloseMixed">取 消</el-button>
+        <el-button type="primary" @click="onSubmitMixed">确 定</el-button>
       </span>
     </el-dialog>
 
@@ -266,7 +275,7 @@ export default {
         salesOrderNo: '',
         deliveryDate: '',
         estimatedArrivalDate: '',
-        logisticsCompany: '',
+        // logisticsCompany: '',
         receiverProvince: '',
         receiverCity: '',
         receiverArea: '',
@@ -296,9 +305,9 @@ export default {
         estimatedArrivalDate: [
           { required: false, message: '请选择预计到货时间', trigger: 'change' }
         ],
-        logisticsCompany: [
-          { required: true, message: '请选择物流公司', trigger: 'blur' }
-        ],
+        // logisticsCompany: [
+        //   { required: true, message: '请选择物流公司', trigger: 'blur' }
+        // ],
         receiverAddress: [
           { required: true, message: '请输入收货地址', trigger: 'blur' }
         ],
@@ -316,6 +325,11 @@ export default {
         // ],
         settlementRoute: [
           { required: true, message: '请输入运费结算路线', trigger: 'blur' }
+        ]
+      },
+      rulesMixed:{
+        logisticsCompany:[
+          { required: true, message: '请选择物流公司', trigger: 'blur' }
         ]
       },
       loading: false,
@@ -339,7 +353,9 @@ export default {
       guigeList: [],
       steelMillOptions: [],
       warehouseIdList: [],
-      shipData: [],
+      shipData: [
+        { logisticsCompanyId: null, items: [], selection: [] }
+      ],
       unshipData: [],
       selectingList: [],
       freightSettlementRoute: '',
@@ -350,6 +366,14 @@ export default {
       searchMixedForm: {
         logisticsCompany: null,
       }
+    }
+  },
+  computed: {
+    // 获取当前已经被选择的物流公司ID集合
+    selectedLogisticsIds() {
+      return this.shipData
+        .map(group => group.logisticsCompanyId)
+        .filter(id => id !== null && id !== undefined && id !== '')
     }
   },
   created() {
@@ -490,6 +514,7 @@ export default {
         }
       })
     },
+
     // 客户/项目名称change事件
     getProject($event) {
       console.log('=======项目名称的change事件', $event)
@@ -588,27 +613,36 @@ export default {
       })
     },
     // 删除
-    handleDelete(row) {
+    handleDelete(row, groupIndex) {
       this.$confirm('确定删除该条数据吗?', '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        // 从 shipData 中移除该行
-        const index = this.shipData.indexOf(row)
+        // 从对应的分组中移除
+        const index = this.shipData[groupIndex].items.indexOf(row)
         if (index !== -1) {
-          this.shipData.splice(index, 1)
+          this.shipData[groupIndex].items.splice(index, 1)
+          // 如果组内没数据了，可选择性地保留或移除该组
+          if (this.shipData[groupIndex].items.length === 0) {
+            this.shipData.splice(groupIndex, 1)
+          }
+          this.$message({
+            type: 'success',
+            message: '删除成功!'
+          })
         }
-        this.$message({
-          type: 'success',
-          message: '删除成功!'
-        })
       }).catch(() => {
         this.$message({
           type: 'info',
           message: '已取消删除'
         })
       })
+    },
+
+    // 物流公司切换
+    updateLogisticsCompany(group, groupIndex) {
+      this.updateShipDataFreightPrices(groupIndex)
     },
 
     // 先选择销售单号再查询未发货明细
@@ -748,10 +782,16 @@ export default {
     handleSelectionChange(val) {
       this.selectingList = val
     },
+    // 处理发货明细的分组选中
+    handleGroupSelectionChange(val, groupIndex) {
+      if (this.shipData[groupIndex]) {
+        this.$set(this.shipData[groupIndex], 'selection', val)
+      }
+    },
     handleRowClick(row) {
       this.$refs.unshipTable.toggleRowSelection(row)
     },
-    // 加入发货
+     // 加入发货
     async handleAdd() {
       if (!this.selectingList.length) {
         this.$message({
@@ -770,29 +810,27 @@ export default {
         return
       }
 
-      // 计算结算明细单价并赋值
-      const params = {
-        logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
-        steelMillId: this.selectingList[0].steelMillId, // 钢厂id
-        warehouseId: this.selectingList[0].warehouseId, // 仓库id
-        destinationFullAddress: this.searchForm.settlementRoute // 运费结算路线
-      }
-      // 请求一个默认的结算单价（用于没有单价的条目），注意不同钢厂/仓库可能单价不同，
-      // 这里先用第一条的查询结果作为默认单价
-      let defaultUnitPrice = 0
-      await settleUnitPrice(params).then(res => {
-        console.log(res, '======结算运费单价')
-        if (res.code === 200) {
-          defaultUnitPrice = res.data
-          // 也设置到第一条（保持原逻辑兼容）
-          // this.selectingList[0].freightUnitPrice = res.data
-          this.selectingList.map(item => {
-            item.freightUnitPrice = res.data
-          })
-        }
-      })
-      // console.log(this.selectingList[0].freightUnitPrice, '======运费单价', this.selectingList[0].deliveryWeight, '======发货重量')
-      // this.selectingList[0].freightTotal = Number(this.selectingList[0].freightUnitPrice) * Number(this.selectingList[0].deliveryedWeight)
+      // // 计算结算明细单价并赋值
+      // const params = {
+      //   logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
+      //   steelMillId: this.selectingList[0].steelMillId, // 钢厂id
+      //   warehouseId: this.selectingList[0].warehouseId, // 仓库id
+      //   destinationFullAddress: this.searchForm.settlementRoute // 运费结算路线
+      // }
+      // // 请求一个默认的结算单价（用于没有单价的条目），注意不同钢厂/仓库可能单价不同，
+      // // 这里先用第一条的查询结果作为默认单价
+      // let defaultUnitPrice = 0
+      // await settleUnitPrice(params).then(res => {
+      //   console.log(res, '======结算运费单价')
+      //   if (res.code === 200) {
+      //     defaultUnitPrice = res.data
+      //     // 也设置到第一条（保持原逻辑兼容）
+      //     // this.selectingList[0].freightUnitPrice = res.data
+      //     this.selectingList.map(item => {
+      //       item.freightUnitPrice = res.data
+      //     })
+      //   }
+      // })
 
       // 校验选中数据的发货重量是否超过未发货重量
       let hasWeightValidationError = false
@@ -826,34 +864,64 @@ export default {
       let addedCount = 0
       let existsCount = 0
 
-      // 遍历所有选中的未发货明细，计算 freightTotal 并加入 shipData（深拷贝，避免引用问题）
+      const newItems = []
+      // 遍历所有选中的未发货明细，加入 newItems（深拷贝，避免引用问题）
       this.selectingList.forEach(item => {
-        // 判断是否已存在（根据唯一id字段）
-        const exists = this.shipData.some(row => row.id === item.id)
+        // 判断是否已存在（遍历所有分组）
+        const exists = this.shipData.some(group => group.items.some(row => row.id === item.id))
         if (exists) {
           existsCount++
           return
         }
 
-        // 使用条目自身的单价，如果没有则使用默认单价
-        const unitPrice = Number(item.freightUnitPrice || defaultUnitPrice || 0)
-        const weight = Number(item.deliveryWeight || null)
-        // 计算总运费（保持现有规则，数值类型）
-        const freightTotal = unitPrice * weight
-
         const newRow = JSON.parse(JSON.stringify(item))
-        newRow.freightUnitPrice = unitPrice
-        newRow.freightTotal = freightTotal
-        // 可发货重量 = 订单重量- 发货重量 - 超量重量
-        newRow.couldDeliveryWeight = Number(item.weight - item.deliveryedWeight - item.excessWeight).toFixed(3)
-        newRow.couldDeliveryQuantity = Number(item.quantity - item.deliveryedQuantity - item.excessQuantity)
+        // 记录基础数据，初始单价与运费为0，等待选择物流公司后计算
+        newRow.freightUnitPrice = 0
+        newRow.freightTotal = 0
+        
+        // 使用在未发货明细中输入的本次发货件数和重量
+        newRow.deliveryQuantity = Number(item.deliveryQuantityOnce)
+        newRow.deliveryWeight = Number(item.deliveryWeightOnce)
 
-        newRow.deliveryWeight = newRow.couldDeliveryWeight
-        newRow.deliveryQuantity = newRow.couldDeliveryQuantity
-
-        this.shipData.push(newRow)
+        newItems.push(newRow)
         addedCount++
       })
+
+      if (newItems.length > 0) {
+        // 分别处理每一个新项，按仓库 ID 进行智能归类
+        newItems.forEach(item => {
+          // 1. 优先查找是否已有相同仓库的分组
+          const sameWarehouseGroupIndex = this.shipData.findIndex(g => 
+            g.items.some(existingRow => existingRow.warehouseId === item.warehouseId)
+          )
+
+          if (sameWarehouseGroupIndex !== -1) {
+            const targetGroup = this.shipData[sameWarehouseGroupIndex]
+            targetGroup.items.push(item)
+            // 如果该分组已经选择了物流公司，刷新该组的价格
+            if (targetGroup.logisticsCompanyId) {
+              this.updateShipDataFreightPrices(sameWarehouseGroupIndex)
+            }
+          } else {
+            // 2. 如果没有相同仓库的分组，尝试填充现有的空分组
+            const emptyGroupIndex = this.shipData.findIndex(g => g.items.length === 0)
+            if (emptyGroupIndex !== -1) {
+              const targetGroup = this.shipData[emptyGroupIndex]
+              targetGroup.items.push(item)
+              if (targetGroup.logisticsCompanyId) {
+                this.updateShipDataFreightPrices(emptyGroupIndex)
+              }
+            } else {
+              // 3. 既没有相同仓库的，也没有空分组，则新建一个
+              this.shipData.push({
+                logisticsCompanyId: null,
+                items: [item],
+                selection: []
+              })
+            }
+          }
+        })
+      }
 
       // 显示操作结果提示
       if (addedCount > 0) {
@@ -878,40 +946,161 @@ export default {
 
     // 混仓发货
     handleMixed() {
+       if (!this.selectingList.length) {
+        this.$message({
+          type: 'warning',
+          message: '请选择未发货明细数据！'
+        })
+        return
+      }
       this.dialogVisibleMixed = true
     },
 
+    handleCloseMixed(){
+      this.dialogVisibleMixed = false
+    },
+    onSubmitMixed() {
+      this.$refs.searchMixedFormRef.validate((valid) => {
+        if (valid) {
+          if (!this.areaData) {
+            this.$message.warning('请输入结算运费地址！')
+            return
+          }
+
+          // 1. 校验选中数据的发货重量是否超过未发货重量
+          let hasWeightValidationError = false
+          const weightErrorMessages = []
+
+          this.selectingList.forEach((item, index) => {
+            const deliveryWeight = Number(item.deliveryWeight) || 0
+            const unDeliveredWeight = Number(item.unDeliveredWeight) || 0
+
+            if (deliveryWeight > unDeliveredWeight) {
+              hasWeightValidationError = true
+              weightErrorMessages.push(`❌ 第${index + 1}行：发货重量超出限制\n   当前重量：${deliveryWeight}T\n   未发货重量：${unDeliveredWeight.toFixed(3)}T\n   超出：${(deliveryWeight - unDeliveredWeight).toFixed(3)}T`)
+            }
+          })
+
+          if (hasWeightValidationError) {
+            const errorMessage = '以下数据存在发货重量超限问题，请修改后重新加入：\n\n' + weightErrorMessages.join('\n')
+            this.$alert(errorMessage, '发货重量校验失败', {
+              confirmButtonText: '我知道了',
+              type: 'error',
+              center: true
+            })
+            return
+          }
+
+          let addedCount = 0
+          let existsCount = 0
+          const logisticsId = this.searchMixedForm.logisticsCompany
+          let targetGroupIndex = -1
+
+          // 2. 查找是否已存在该物流公司的分组
+          targetGroupIndex = this.shipData.findIndex(g => g.logisticsCompanyId === logisticsId)
+
+          // 3. 如果没找到完全匹配的，尝试找一个空分组
+          if (targetGroupIndex === -1) {
+            targetGroupIndex = this.shipData.findIndex(g => g.items.length === 0 && g.logisticsCompanyId === null)
+          }
+
+          // 4. 重建目标分组引用或创建新分组
+          let targetGroup
+          if (targetGroupIndex !== -1) {
+            targetGroup = this.shipData[targetGroupIndex]
+            targetGroup.logisticsCompanyId = logisticsId // 确保空分组被赋上ID
+          } else {
+            targetGroup = { logisticsCompanyId: logisticsId, items: [], selection: [] }
+            this.shipData.push(targetGroup)
+            targetGroupIndex = this.shipData.length - 1
+          }
+
+          // 5. 遍历添加数据
+          this.selectingList.forEach(item => {
+            // 查重：在所有分组中查找
+            const exists = this.shipData.some(group => group.items.some(row => row.id === item.id))
+            if (exists) {
+              existsCount++
+              return
+            }
+
+            const newRow = JSON.parse(JSON.stringify(item))
+            newRow.freightUnitPrice = 0
+            newRow.freightTotal = 0
+            newRow.deliveryQuantity = Number(item.deliveryQuantityOnce)
+            newRow.deliveryWeight = Number(item.deliveryWeightOnce)
+
+            targetGroup.items.push(newRow)
+            addedCount++
+          })
+
+          // 6. 统一提示并刷新价格
+          if (addedCount > 0) {
+            this.$message.success(`混仓发货成功！添加 ${addedCount} 条明细。${existsCount > 0 ? `含有 ${existsCount} 条重复数据。` : ''}`)
+            this.updateShipDataFreightPrices(targetGroupIndex) // 刷新该组运费
+          } else if (existsCount > 0) {
+            this.$message.warning('所有选中的数据已存在于发货明细中！')
+          }
+
+          // 7. 清理状态
+          if (this.$refs.unshipTable && typeof this.$refs.unshipTable.clearSelection === 'function') {
+            this.$refs.unshipTable.clearSelection()
+          }
+          this.selectingList = []
+          this.dialogVisibleMixed = false
+          this.$refs.searchMixedFormRef.resetFields()
+        }
+      })
+    },
     // 当物流公司 / 结算路线 / 钢厂 / 仓库 任一字段变更时调用
     handleParamsChange() {
       // 需要四个条件都有值才触发更新
-      const hasLogistics = !!this.searchForm.logisticsCompany
+      // const hasLogistics = !!this.searchForm.logisticsCompany
       const hasRoute = !!this.searchForm.settlementRoute
       const hasSteel = !!this.unshippedForm.steelMillId
       const hasWarehouse = !!this.unshippedForm.warehouseId
-      if (hasLogistics && hasRoute && hasSteel && hasWarehouse) {
+      // hasLogistics &&
+      if ( hasRoute && hasSteel && hasWarehouse) {
         // 更新 shipData 中每条的结算运费单价与总价
         this.updateShipDataFreightPrices()
       }
     },
 
-    // 为 shipData 中的不同 (steelMillId, warehouseId) 组合并行请求结算单价，更新对应行的 freightUnitPrice 与 freightTotal
-    async updateShipDataFreightPrices() {
+    // 为 shipData 中的不同 (logisticsCompanyId, steelMillId, warehouseId) 组合并行请求结算单价
+    async updateShipDataFreightPrices(targetGroupIndex) {
       if (!this.shipData || !this.shipData.length) return
 
-      // 以行的钢厂/仓库 id 为准，若行中没有，则回退到过滤条件中的值
       const combos = new Map()
-      this.shipData.forEach(row => {
-        const steelId = row.steelMillId || this.unshippedForm.steelMillId
-        const warehouseId = row.warehouseId || this.unshippedForm.warehouseId
-        const key = `${steelId}||${warehouseId}`
-        if (!combos.has(key)) combos.set(key, { steelId, warehouseId, rows: [] })
-        combos.get(key).rows.push(row)
+      
+      // 如果传入了 targetGroupIndex，只处理该组；否则处理所有组（如结算路线变更时）
+      const groupsToProcess = (typeof targetGroupIndex === 'number') 
+        ? [this.shipData[targetGroupIndex]] 
+        : this.shipData
+
+      groupsToProcess.forEach(group => {
+        const logisticsId = group.logisticsCompanyId
+        if (!logisticsId) {
+          // 如果没有选择物流公司，重置该组的价格为0
+          group.items.forEach(r => {
+            this.$set(r, 'freightUnitPrice', 0)
+            this.$set(r, 'freightTotal', 0)
+          })
+          return
+        }
+
+        group.items.forEach(row => {
+          const steelId = row.steelMillId || this.unshippedForm.steelMillId
+          const warehouseId = row.warehouseId || this.unshippedForm.warehouseId
+          const key = `${logisticsId}||${steelId}||${warehouseId}`
+          if (!combos.has(key)) combos.set(key, { logisticsId, steelId, warehouseId, rows: [] })
+          combos.get(key).rows.push(row)
+        })
       })
 
       const promises = []
       combos.forEach((info, key) => {
         const params = {
-          logisticsCompanyId: this.searchForm.logisticsCompany,
+          logisticsCompanyId: info.logisticsId,
           steelMillId: info.steelId,
           warehouseId: info.warehouseId,
           destinationFullAddress: this.searchForm.settlementRoute
@@ -920,9 +1109,8 @@ export default {
           if (res && res.code === 200) {
             const unit = Number(res.data || 0)
             info.rows.forEach(r => {
-              // 设置单价与总价（总价基于当前 deliveryWeight 或 deliveryedWeight）
               this.$set(r, 'freightUnitPrice', unit)
-              const weight = Number(r.deliveryWeight || r.deliveryedWeight || null)
+              const weight = Number(r.deliveryWeight || 0)
               const total = Number((unit * weight).toFixed(3))
               this.$set(r, 'freightTotal', total)
             })
@@ -991,59 +1179,97 @@ export default {
 
     // 批量删除
     onBatchDelete() {
+      // 检查是否有选中的项
+      const hasSelection = this.shipData.some(group => group.selection && group.selection.length > 0)
+      if (!hasSelection) {
+        this.$message.warning('请选择要删除的数据！')
+        return
+      }
 
+      this.$confirm('确定批量删除选中的数据吗?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.shipData.forEach(group => {
+          if (group.selection && group.selection.length) {
+            group.items = group.items.filter(item => !group.selection.includes(item))
+            group.selection = []
+          }
+        })
+        // 过滤掉没有任何 items 的分组
+        this.shipData = this.shipData.filter(group => group.items.length > 0)
+        this.$message.success('批量删除成功')
+      })
     },
 
     // 确认发货
     handleSubmit() {
-      console.log(this.shipData, '======发货明细', this.unshipData)
-
-      // 校验发货明细中的发货件数和发货重量必须大于0
+      // 校验发货明细
       let hasValidationErrors = false
-      const validationErrorMessages = []
-
-      this.shipData.forEach((item, index) => {
-        const deliveryQuantity = Number(item.deliveryQuantity) || 0
-        const deliveryWeight = Number(item.deliveryWeight) || 0
-
-        // 检查发货件数是否大于0
-        if (deliveryQuantity <= 0) {
-          hasValidationErrors = true
-        }
-
-        // 检查发货重量是否大于0
-        if (deliveryWeight <= 0) {
-          hasValidationErrors = true
-        }
-
-        // 检查发货重量是否超过未发货重量
-        const unDeliveredWeight = Number(item.unDeliveredWeight) || 0
-        if (deliveryWeight > unDeliveredWeight) {
-          hasValidationErrors = true
-        }
-      })
-
-      // 如果有任何校验错误，显示错误信息并阻止发货
-      if (hasValidationErrors) {
-        this.$message.error('发货件数和发货重量必须大于0且发货重量必须小于等于未发货重量，请修改后再提交！')
+      if (this.shipData.length === 0) {
+        this.$message.error('请先加入要发货的明细！')
         return
       }
 
-      console.log(this.salesOrderOptions, '======salesOrderOptions')
+      this.shipData.forEach(group => {
+        if (!group.logisticsCompanyId) {
+          hasValidationErrors = true
+        }
+        group.items.forEach(item => {
+          const deliveryQuantity = Number(item.deliveryQuantity) || 0
+          const deliveryWeight = Number(item.deliveryWeight) || 0
+          // 校验件数和重量大于0
+          if (deliveryQuantity <= 0 || deliveryWeight <= 0) {
+            hasValidationErrors = true
+          }
+        })
+      })
+
+      if (hasValidationErrors) {
+        this.$message.error('请完善发货明细（物流公司、件数和重量必须大于0）！')
+        return
+      }
+
       this.$refs.searchFormRef.validate(valid => {
         if (valid) {
-          // 计算订单总重量和订单件数的总和
-          const totalWeight = this.shipData.reduce((sum, item) => {
-            return sum + Number(item.weight || 0)
-          }, 0)
-          const totalQuantity = this.shipData.reduce((sum, item) => {
-            return sum + Number(item.quantity || 0)
-          }, 0)
+          let totalWeight = 0
+          let totalQuantity = 0
+
+          const details = this.shipData.map(group => {
+            const groupDetails = {
+              logisticsCompany: group.logisticsCompanyId,
+              details: []
+            }
+            group.items.forEach(item => {
+              totalWeight += Number(item.deliveryWeight || 0)
+              totalQuantity += Number(item.deliveryQuantity || 0)
+              groupDetails.details.push({
+                salesOrderId: this.searchForm.salesOrderNo,
+                salesUnitPrice: item.salesUnitPrice,
+                salesOrderItemId: item.id,
+                productId: item.productId,
+                contractMaterial: item.contractMaterial,
+                steelMillId: item.steelMillId,
+                warehouseId: item.warehouseId,
+                warehouseDeptId: item.warehouseDeptId,
+                warehouse: item.warehouse,
+                orderQuantity: item.quantity,
+                orderWeight: item.weight,
+                deliveryQuantity: item.deliveryQuantity,
+                deliveryWeight: item.deliveryWeight,
+                freightUnitPrice: item.freightUnitPrice,
+                freightTotal: item.freightTotal
+              })
+            })
+            return groupDetails
+          })
+
           const params = {
             delivery: {
-              salesOrderId: this.searchForm.salesOrderNo, // 销售单号id
+              salesOrderId: this.searchForm.salesOrderNo,
               salesOrderNo: this.searchForm.salesOrderNo,
-              deptId: this.salesOrderOptions.find(item => item.id === this.searchForm.salesOrderNo).deptId, // 销售单号携带的本方公司id,
+              deptId: this.salesOrderOptions.find(item => item.id === this.searchForm.salesOrderNo).deptId,
               customerId: this.searchForm.customerId,
               projectId: this.searchForm.projectId,
               mergeDelivery: this.searchForm.mergeDelivery,
@@ -1057,54 +1283,17 @@ export default {
               receiverArea: this.searchForm.receiverArea,
               receiverAddress: this.searchForm.receiverAddress,
               shippingRequirement: this.searchForm.shippingRequirement,
-              // logisticsCompany: this.searchForm.logisticsCompany,
               settlementFreightAddress: this.searchForm.settlementFreightAddress,
-              totalWeight: totalWeight, // 计算的总重量
-              totalQuantity: totalQuantity // 计算的总件数
+              totalWeight: Number(totalWeight.toFixed(3)),
+              totalQuantity: totalQuantity
             },
-            details: []
+            details: details
           }
-          // details:[
-          //   {
-          //     logisticsCompany:1,
-          //     details:[{}]
-          //   },
-          //   {
-          //      logisticsCompany:1,
-          //      details:[{}]
-          //   }
-          // ]
-          this.shipData.map(item => {
-            params.details.push({
-              // id:1,
-              // deliveryId: 1,
-              // 编辑时用到
-              salesOrderId: this.searchForm.salesOrderNo,
-              salesUnitPrice: item.salesUnitPrice,
-              salesOrderItemId: item.id,
-              productId: item.productId,
-              contractMaterial: item.contractMaterial,
-              steelMillId: item.steelMillId,
-              warehouseId: item.warehouseId,
-              warehouseDeptId: item.warehouseDeptId,
-              warehouse: item.warehouse,
-              orderQuantity: item.quantity,
-              orderWeight: item.weight,
-              deliveryQuantity: item.deliveryQuantity,
-              deliveryWeight: item.deliveryWeight,
-              freightUnitPrice: item.freightUnitPrice,
-              freightTotal: item.freightTotal
-            })
-          })
+
           console.log(params, '======确认发货参数')
           addSalesDelivery(params).then(res => {
-            console.log(res, '======确认发货')
             if (res.code === 200) {
-              this.$message({
-                type: 'success',
-                message: '发货成功！'
-              })
-              // 关闭当前tag
+              this.$message.success('发货成功！')
               this.$store.dispatch('tagsView/delView', this.$route)
               this.$router.push('/salesManagement/salesDelivery')
             }
@@ -1124,16 +1313,18 @@ export default {
       this.unshippedForm.pageNum = val
       this.getUnshippedList()
     },
-    getSummaries(param) {
+
+    getTableSummaries(param) {
       const { columns, data } = param
       const sums = []
       columns.forEach((column, index) => {
-        if (index === 0) {
+        if (index === 1) {
           sums[index] = '合计'
           return
         }
-        // 剔除无需合计的字段: 结算运费单价
-        if (index === 3 || index === 4 || index === 5 || index === 6 || index === 15) {
+        // 剔除无需合计的字段: 结算运费单价等 (根据新表格列索引调整)
+        // 序号在 index=1, selection 在 index=0
+        if (index === 0 || index === 2 || index === 3 || index === 4 || index === 5 || index === 6 || index === 7) {
           sums[index] = ''
           return
         }
@@ -1148,7 +1339,6 @@ export default {
               return prev
             }
           }, 0)
-          // sums[index]++
         } else {
           sums[index] = ''
         }
