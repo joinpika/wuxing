@@ -1790,26 +1790,32 @@ export default {
       this.saleDatas = []
       const ruleMap = new Map()
 
-      // 以 钢厂、各项价格参数 为维度进行分组，这样同步后价格一致的记录会自动合并为一条，新加入的不同价格记录会作为新的一条
-      const toKey = (rrm, markup, dailyPrice, purchasePrice, freight, shippingFee) =>
-        `${rrm || ''}#${markup || 0}#${dailyPrice || 0}#${purchasePrice || 0}#${freight || 0}#${shippingFee || 0}`
+      // 强制转为数字，处理 null/undefined/空字符串 为 0，并固定 2 位小数
+      const n = (val) => {
+        const num = isNaN(Number(val)) ? 0 : Number(val)
+        return num.toFixed(2)
+      }
+      // 强制转为字符串并去重，处理 null/undefined 为空字符串
+      const s = (val) => val == null ? '' : String(val).trim()
+
+      // 以 钢厂、材质、各项价格参数（仅限可见规则部分）为维度进行分组
+      const toKey = (rrm, material, markup, dailyPrice, shippingFee) =>
+        `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.addedItems.forEach(item => {
-        // 使用各项价格参数作为 key，而不是 contractMaterial
         const key = toKey(
           item.referenceRegionMill,
+          item.contractMaterial,
           item.salesMarkup,
           item.dailyFourEPrice,
-          item.purchaseCostPrice,
-          item.freightPrice,
           item.salesShippingFee
         )
         let rule = ruleMap.get(key)
         if (!rule) {
           rule = {
+            id: key, // 使用 key 作为唯一标识
             referenceRegionMill: item.referenceRegionMill,
             dailyFourEPrice: item.dailyFourEPrice,
-            // 多个同规则物资时，材质显示可能会用最先遍历到的，或者设置为空/混合？目前保留首个
             material: item.contractMaterial,
             salesMarkupAmount: item.salesMarkup,
             salesShippingFee: item.salesShippingFee || 0,
@@ -1817,11 +1823,6 @@ export default {
             freightPrice: item.freightPrice,
           }
           ruleMap.set(key, rule)
-        } else {
-          // 如果有多个不一样的材质，可以将材质用逗号拼接起来，以免页面上看起来不对（可选）
-          if (rule.material && rule.material.indexOf(item.contractMaterial) === -1) {
-            rule.material += ',' + item.contractMaterial
-          }
         }
       })
       ruleMap.forEach((rule, key) => {
@@ -2264,7 +2265,7 @@ export default {
         dailyFourEPrice: item.dailyFourEPrice,
         salesShippingFee: item.salesShippingFee,
         purchaseCostPrice: item.purchaseCostPrice,
-        freightPrice: item.purchaseCostPrice,
+        freightPrice: item.freightPrice,
       }
 
       params.busDayPricingPriceGapParamList = this.selectedAddedItems.map((selectedItem) => {
