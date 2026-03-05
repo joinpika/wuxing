@@ -203,7 +203,9 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            @selection-change="handleAddedItemsSelectionChange">
+            <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" width="130px" fixed />
@@ -723,6 +725,7 @@ export default {
       ownInventory: [],
       addedItems: [], // 加入订单后的目标表格数据
       selectedOwnedRows: [], // 自有库存选中的行
+      selectedAddedItems: [], // 被勾选的已加入发货明细
       feeGroup: [
         { name: '账户余额合计（元）', num: 0 },
         { name: '已付金额合计（元）', num: 0 },
@@ -1520,7 +1523,7 @@ export default {
       }).then(() => {
         const index = this.addedItems.indexOf(row)
         if (index > -1) {
-          const deletedItem = this.addedItems.splice(index, 1)[0]
+          const deletedItem = this.addedItems.splice(index, 1)[0] // 删除选中行
           if (deletedItem.id) {
             // 调用删除接口
             delSalesOrderItem(0, deletedItem.id).then(res => {
@@ -1537,6 +1540,11 @@ export default {
       }).catch(() => {
         this.$message.info('已取消删除')
       })
+    },
+
+    // 处理新增库存物资信息的勾选
+    handleAddedItemsSelectionChange(val) {
+      this.selectedAddedItems = val
     },
 
     // 删除对应的销售加价规则
@@ -2502,13 +2510,13 @@ export default {
     },
     // 同步销售加价规则
     onCurrent(item) {
-      if (!this.addedItems || this.addedItems.length <= 1) {
-        this.$message.warning('当前状态无需进行同步')
+      if (!this.addedItems || this.addedItems.length === 0) {
+        this.$message.warning('请先加入库存物资信息')
         return
       }
 
-      if (this.saleDatas && this.saleDatas.length === 1) {
-        this.$message.warning('销售加价规则已同步，请勿重复操作')
+      if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
+        this.$message.warning('请先勾选需要同步的物资')
         return
       }
 
@@ -2523,11 +2531,13 @@ export default {
         freightPrice: item.purchaseCostPrice,
       }
 
-      params.busDayPricingPriceGapParamList = this.addedItems.map((item, index) => {
+      params.busDayPricingPriceGapParamList = this.selectedAddedItems.map((selectedItem) => {
+        // Find the index of the selected item in the main addedItems array
+        const originalIndex = this.addedItems.indexOf(selectedItem)
         return {
-          index: index,
-          contractMaterial: item.material,
-          specification: item.specification
+          index: originalIndex,
+          contractMaterial: selectedItem.material,
+          specification: selectedItem.specification
         }
       })
       syncSalesMarkupRule(params).then(res => {
@@ -2563,8 +2573,8 @@ export default {
               }
             })
 
-            // 现有的销售加价规则为统一的数据，所以在同步之后只显示一条销售加价规则
-            this.saleDatas = [item]
+            // 重新计算并刷新销售加价规则（基于最新的 addedItems）
+            this.applySaleRulesToItems()
           }
           this.$message.success('同步成功')
         }
