@@ -72,6 +72,14 @@
         <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="deptName" align="center" label="本方单位" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
+        <el-table-column prop="deliveryStatus" align="center" label="发货状态" width="100">
+          <template slot-scope="scope">
+            <span v-if="scope.row.deliveryStatus === 1||scope.row.deliveryStatus === 2" >发货中</span>
+            <span v-else-if="scope.row.deliveryStatus === 3">已完成</span>
+            <span v-else-if="scope.row.deliveryStatus === 4" style="color: red;">已取消</span>
+            <span v-else>未知状态</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
         <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
         <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
