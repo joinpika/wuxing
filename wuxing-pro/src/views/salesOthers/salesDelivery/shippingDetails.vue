@@ -76,7 +76,9 @@
     </div>
     <div class="form-table">
       <h4 class="mb-10">发货明细</h4>
-      <el-button type="primary" @click="onBatchDelete">批量删除</el-button>
+      <div class="mb-10">
+        <el-button type="danger" @click="onBatchDelete" icon="el-icon-delete" size="mini" plain>批量删除</el-button>
+      </div>
       <el-table :data="shipData" style="width: 100%" show-summary :summary-method="getTableSummaries"
         :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
@@ -180,12 +182,14 @@
         <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
         <el-table-column label="本次发货件数" align="center" prop="">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryQuantityOnce" placeholder="请输入" />
+            <el-input v-model="scope.row.deliveryQuantityOnce" placeholder="请输入" type="number" :min="0"
+              @input="onChangeQuantityOnce($event, scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="本次发货重量" align="center" prop="">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryWeightOnce" placeholder="请输入" />
+            <el-input v-model="scope.row.deliveryWeightOnce" placeholder="请输入" type="number" :min="0"
+              @input="onChangeWeightOnce($event, scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="可发货件数" align="center" prop="couldDeliveryQuantity" />
@@ -583,6 +587,7 @@ export default {
         }
       })
     },
+    // 删除
     handleDelete(row) {
       this.$confirm('确定删除该条数据吗?', '删除', {
         confirmButtonText: '确定',
@@ -716,7 +721,13 @@ export default {
       listUnDeliveredSalesOrder(params).then(res => {
         console.log(res, '========未发货明细')
         if (res.code === 200) {
-          this.unshipData = res.rows
+          this.unshipData = res.rows.map(item => {
+            return {
+              ...item,
+              deliveryQuantityOnce: item.couldDeliveryQuantity,
+              deliveryWeightOnce: item.couldDeliveryWeight
+            }
+          })
           this.total = res.total
         }
       })
@@ -957,6 +968,26 @@ export default {
       this.$set(row, 'freightTotal', Number((unitPrice * weight).toFixed(3)))
       // 可选：打印调试信息
     },
+    // 处理未发货明细：本次发货件数变更
+    onChangeQuantityOnce(value, row) {
+      const quantity = Number(value || 0)
+      if (quantity > Number(row.couldDeliveryQuantity || 0)) {
+        this.$message.error('本次发货件数不能超过可发货件数')
+        this.$set(row, 'deliveryQuantityOnce', row.couldDeliveryQuantity)
+        return
+      }
+      this.$set(row, 'deliveryQuantityOnce', value)
+    },
+    // 处理未发货明细：本次发货重量变更
+    onChangeWeightOnce(value, row) {
+      const weight = Number(value || 0)
+      if (weight > Number(row.couldDeliveryWeight || 0)) {
+        this.$message.error('本次发货重量不能超过可发货重量')
+        this.$set(row, 'deliveryWeightOnce', row.couldDeliveryWeight)
+        return
+      }
+      this.$set(row, 'deliveryWeightOnce', value)
+    },
 
     // 批量删除
     onBatchDelete() {
@@ -1026,13 +1057,23 @@ export default {
               receiverArea: this.searchForm.receiverArea,
               receiverAddress: this.searchForm.receiverAddress,
               shippingRequirement: this.searchForm.shippingRequirement,
-              logisticsCompany: this.searchForm.logisticsCompany,
+              // logisticsCompany: this.searchForm.logisticsCompany,
               settlementFreightAddress: this.searchForm.settlementFreightAddress,
               totalWeight: totalWeight, // 计算的总重量
               totalQuantity: totalQuantity // 计算的总件数
             },
             details: []
           }
+          // details:[
+          //   {
+          //     logisticsCompany:1,
+          //     details:[{}]
+          //   },
+          //   {
+          //      logisticsCompany:1,
+          //      details:[{}]
+          //   }
+          // ]
           this.shipData.map(item => {
             params.details.push({
               // id:1,
