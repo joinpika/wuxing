@@ -355,8 +355,8 @@
                 <el-form-item label="仓库：">
                   <el-select v-model="searchFormData.warehouseId" placeholder="请选择" class="form-input-select" filterable
                     clearable>
-                    <el-option v-for="item in warehouseIdList" :key="item.id" :label="item.warehouseName"
-                      :value="item.id" />
+                    <el-option v-for="item in warehouseIdList" :key="item.warehouseId" :label="item.warehouseName"
+                      :value="item.warehouseId" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label=" ">
@@ -1507,7 +1507,10 @@ export default {
     getWarehouse() {
       listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          this.warehouseIdList = res.rows
+          this.warehouseIdList = res.rows.map(item => ({
+            warehouseId: item.warehouseId,
+            warehouseName: item.warehouseName
+          }))
         }
       })
     },
