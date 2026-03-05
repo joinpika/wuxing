@@ -2537,7 +2537,7 @@ export default {
         const originalIndex = this.addedItems.indexOf(selectedItem)
         return {
           index: originalIndex,
-          contractMaterial: selectedItem.material,
+          contractMaterial: selectedItem.contractMaterial,
           specification: selectedItem.specification
         }
       })
