@@ -1,18 +1,18 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="订单ID" prop="orderId">
+      <el-form-item label="项目名称" prop="projectName">
         <el-input
-          v-model="queryParams.orderId"
-          placeholder="请输入订单ID"
+          v-model="queryParams.projectName"
+          placeholder="请输入项目名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="项目id" prop="projectId">
+      <el-form-item label="别称" prop="projectAlias">
         <el-input
-          v-model="queryParams.projectId"
-          placeholder="请输入项目id"
+          v-model="queryParams.projectAlias"
+          placeholder="请输入别称"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -59,7 +59,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="busSalesOrderProjectAliasList" @selection-change="handleSelectionChange" @expand-change="handleExpandChange">
+    <el-table ref="table" v-loading="loading" :data="busSalesOrderProjectAliasList" @selection-change="handleSelectionChange" @expand-change="handleExpandChange" @row-click="handleRowClick">
       <el-table-column type="expand">
         <template slot-scope="props">
           <div style="padding: 10px 20px;">
@@ -67,30 +67,57 @@
               <span style="margin-right: 20px;">客户：{{ (expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].order && expandDataMap[props.row.orderId].order.customerName) || '-' }}</span>
               <span style="margin-right: 20px;">项目别称：{{ props.row.projectAlias || '-' }}</span>
             </div>
-            <div v-if="props.row.attachmentUrl" style="margin-bottom: 10px;">
-              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <div v-for="(u,idx) in splitUrls(props.row.attachmentUrl)" :key="idx">
-                  <el-image v-if="isImage(u)" :src="fullUrl(u)" style="width: 100px; height: 100px;" fit="cover" :preview-src-list="splitUrls(props.row.attachmentUrl).map(fullUrl)"></el-image>
-                  <el-link v-else :href="fullUrl(u)" target="_blank" type="primary">{{ fileBaseName(u) }}</el-link>
+            <el-row type="flex">
+              <div v-if="expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].items && expandDataMap[props.row.orderId].items.length" style="border-top: 1px solid #EBEEF5; margin-top: 10px; padding-top: 10px;">
+                <el-row v-for="(item, idx) in expandDataMap[props.row.orderId].items" :key="idx" style="margin-bottom: 8px; font-size: 14px; color: #606266;">
+                  <el-col style="margin-right: 30px; width: 150px;">材质：{{ item.contractMaterial || '-' }}</el-col>
+                  <el-col style="margin-right: 30px;  width: 100px;">规格：{{ item.specification || '-' }}</el-col>
+                  <el-col style="color: #303133;  width: 100px;">米数：{{ item.length || '-' }}</el-col>
+                </el-row>
+              </div>
+              <div v-else style="padding: 10px 0; color: #909399; font-size: 13px;">暂无明细数据</div>
+              <div v-if="props.row.attachmentUrl" style="margin-bottom: 10px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  <div v-for="(u,idx) in splitUrls(props.row.attachmentUrl)" :key="idx">
+                    <el-image v-if="isImage(u)" :src="fullUrl(u)" style="width: 100px; height: 100px;" fit="cover" :preview-src-list="splitUrls(props.row.attachmentUrl).map(fullUrl)"></el-image>
+                    <el-link v-else :href="fullUrl(u)" target="_blank" type="primary">{{ fileBaseName(u) }}</el-link>
+                  </div>
                 </div>
               </div>
-            </div>
-            <el-table :data="(expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].items) || []" size="mini" border style="width: 100%;">
-              <el-table-column prop="contractMaterial" label="材质" align="center" />
-              <el-table-column prop="specification" label="规格" align="center" />
-              <el-table-column prop="length" label="米数" align="center" />
-            </el-table>
+            </el-row>
+            <div style="margin-top: 10px; display: flex; align-items: center;">
+                <span style="margin-right: 10px;">关联项目：</span>
+                <el-select
+                  v-model="props.row.projectId"
+                  filterable
+                  remote
+                  reserve-keyword
+                  placeholder="请输入项目名称"
+                  :remote-method="remoteProjectMethod"
+                  :loading="projectLoading"
+                  style="width: 300px; margin-right: 10px;"
+                  size="small"
+                >
+                  <el-option
+                    v-for="item in projectOptions"
+                    :key="item.id"
+                    :label="item.projectName"
+                    :value="item.id"
+                  >
+                  </el-option>
+                </el-select>
+                <el-button type="primary" size="small" @click="handleConfirmUpdate(props.row)">确认关联</el-button>
+              </div>
           </div>
         </template>
       </el-table-column>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" />
       <el-table-column label="订单ID" align="center" prop="orderId" />
-      <el-table-column label="项目id" align="center" prop="projectId" />
+      <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="项目别称" align="center" prop="projectAlias" />
-      <el-table-column label="附件URL" align="center" prop="attachmentUrl" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -107,7 +134,7 @@
             v-hasPermi="['bus:busSalesOrderProjectAlias:remove']"
           >删除</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
     
     <pagination
@@ -132,13 +159,7 @@
         </el-form-item>
         <el-form-item label="附件URL" prop="attachmentUrl">
           <el-input v-model="form.attachmentUrl" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="删除标志" prop="delFlag">
-          <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-        </el-form-item>
+        </el-form-item> 
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -152,6 +173,7 @@
 import { listBusSalesOrderProjectAlias, getBusSalesOrderProjectAlias, delBusSalesOrderProjectAlias, addBusSalesOrderProjectAlias, updateBusSalesOrderProjectAlias } from "@/api/bus/busSalesOrderProjectAlias";
 import { getSalesOrder } from '@/api/bus/salesOrder'
 import { listSalesOrderItem } from '@/api/bus/salesOrderItem'
+import { listProjectLibrary } from "@/api/bus/projectLibrary";
 
 export default {
   name: "BusSalesOrderProjectAlias",
@@ -159,6 +181,8 @@ export default {
     return {
       // 遮罩层
       loading: true,
+      projectOptions: [],
+      projectLoading: false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -181,6 +205,7 @@ export default {
         pageSize: 10,
         orderId: null,
         projectId: null,
+        projectName: '无',
         projectAlias: null,
         attachmentUrl: null,
       },
@@ -236,6 +261,10 @@ export default {
       }).catch(() => {
         this.$set(this.expandDataMap, orderId, { loading: false, order: {}, items: [], loaded: true })
       })
+    },
+    /** 点击行展开/收起 */
+    handleRowClick(row, column, event) {
+      this.$refs.table.toggleRowExpansion(row);
     },
     /** 查询订单项目别称附件列表 */
     getList() {
@@ -329,6 +358,37 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+    /** 远程搜索项目 */
+    remoteProjectMethod(query) {
+      if (query !== '') {
+        this.projectLoading = true;
+        listProjectLibrary({ projectName: query, pageNum: 1, pageSize: 20 }).then(response => {
+          this.projectLoading = false;
+          this.projectOptions = response.rows;
+        });
+      } else {
+        this.projectOptions = [];
+      }
+    },
+    /** 确认关联项目 */
+    handleConfirmUpdate(row) {
+      if (!row.projectId) {
+        this.$modal.msgError("请先选择项目");
+        return;
+      }
+      const data = {
+        id: row.id,
+        projectId: row.projectId,
+        orderId: row.orderId,
+        projectAlias: row.projectAlias,
+        attachmentUrl: row.attachmentUrl,
+        remark: row.remark
+      };
+      updateBusSalesOrderProjectAlias(data).then(response => {
+        this.$modal.msgSuccess("修改成功");
+        this.getList();
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
