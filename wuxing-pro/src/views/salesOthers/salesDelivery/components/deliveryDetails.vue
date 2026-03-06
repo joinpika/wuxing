@@ -13,7 +13,7 @@
     </el-row>
     <el-row class="mb-10">
       <el-col :span="8">
-        <span class="font-gray font-label">收货单位：</span>{{ infoData.logisticsCompany || '--' }}
+        <span class="font-gray font-label">收货单位：</span>{{ infoData.receiverName || '--' }}
       </el-col>
       <el-col :span="8">
         <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact ? 
@@ -51,13 +51,17 @@
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" width="120" :show-overflow-tooltip="true"/>
         <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" :show-overflow-tooltip="true"/>
-        <el-table-column prop="specification" align="center" label="规格" width="70"/> 
-        <el-table-column prop="length" align="center" label="米数" width="70"/>
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
+        <el-table-column prop="specification" align="center" label="规格" width="60"/> 
+        <el-table-column prop="length" align="center" label="米数" width="60"/>
+        <el-table-column prop="steelMillName" align="center" label="钢厂" width="100" />
         <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" min-width="150"> 
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" min-width="100"> 
         </el-table-column>
         <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" min-width="150"> 
+        </el-table-column>
+        <el-table-column prop="freightUnitPrice" align="center" label="运费单价" min-width="120"> 
+        </el-table-column>
+        <el-table-column prop="freightTotal" align="center" label="运费总额" min-width="120"> 
         </el-table-column>
         <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" min-width="200" :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->

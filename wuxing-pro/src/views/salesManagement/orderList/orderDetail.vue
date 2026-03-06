@@ -845,13 +845,16 @@
           />
         </el-form-item>
       </el-form>
-      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+      <el-table ref="projectTable" :data="projectList" style="width: 100%" @row-click="handleProjectRowClick">
         <el-table-column type="selection" align="center" width="50" />
         <el-table-column prop="projectName" label="项目名称" align="center" />
         <el-table-column prop="projectAlias" label="项目别称" align="center" />
         <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
+      <el-row v-if="projectList.length===0">
+          <el-button type="primary" @click="confirmNoProject">确认无项目</el-button>
+      </el-row>
       <div class="text-right mt-10">
         <el-pagination
           layout="total, sizes, prev, pager, next, jumper"
@@ -862,10 +865,10 @@
           @current-change="handleCurrentChangePro"
         />
       </div>
-      <div slot="footer" class="dialog-footer">
+      <!-- <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmProject">确定</el-button>
-      </div>
+      </div> -->
     </el-dialog>
 
     <!-- 生成合同对话框 -->
@@ -1571,6 +1574,18 @@ export default {
     handleCurrentChangePro(val) {
       this.projectForm.pageNum = val
       this.getProject()
+    },
+
+    handleProjectRowClick(row) {
+      this.$refs.projectTable.clearSelection()
+      this.$refs.projectTable.toggleRowSelection(row, true)
+      this.confirmProject()
+    },
+
+    confirmNoProject() {
+      this.formDialog.projectName = this.projectForm.projectName
+      this.formDialog.projectId = 0
+      this.projectDialogVisible = false
     },
 
     // 点击“确定”把整条数据回填
