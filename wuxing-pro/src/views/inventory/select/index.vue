@@ -100,7 +100,7 @@
                 </el-select>
               </el-form-item>
 
-              <el-form-item label="本方公司：" prop="deptId">
+              <!-- <el-form-item label="本方公司：" prop="deptId">
                 <el-select
                   v-model="queryParams.deptId"
                   placeholder="请选择"
@@ -115,7 +115,7 @@
                     :value="item.deptId"
                   />
                 </el-select>
-              </el-form-item>
+              </el-form-item> -->
               <el-form-item label=" ">
                 <el-button
                   type="primary"

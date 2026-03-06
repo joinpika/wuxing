@@ -201,12 +201,12 @@
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries"
             @selection-change="handleAddedItemsSelectionChange">
             <el-table-column align="center" type="selection" width="55" fixed />
-            <el-table-column label="序号" align="center" type="index" />
+            <el-table-column label="序号" align="center" type="index" fixed/>
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" min-width="150" fixed
+            <el-table-column prop="material" label="库存材质" align="center" fixed
               :show-overflow-tooltip="true" />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" min-width="180" fixed>
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="120" fixed>
               <template slot-scope="scope">
                 <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
                   @change="handleContractMaterialChange($event, scope.row)">
@@ -217,14 +217,14 @@
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" fixed />
             <el-table-column prop="length" label="米数" align="center" fixed />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" min-width="130"
+            <el-table-column prop="steelMillName" label="钢厂" align="center" width="100" :show-overflow-tooltip="true" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" width="100"
               :show-overflow-tooltip="true" fixed />
-            <el-table-column prop="couldSaleQuantity" label="可下单件数" width="120" align="center" />
-            <el-table-column prop="couldSaleWeight" label="可下单重量" width="120" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可下单件数" width="100" align="center" />
+            <el-table-column prop="couldSaleWeight" label="可下单重量" width="100" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center" width="130px" prop="lockQuantityOn">
+            <el-table-column label="件数" align="center" width="80px" prop="lockQuantityOn">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数" :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
@@ -232,7 +232,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center" width="130" prop="pieceWeightOn">
+            <el-table-column label="重量" align="center" width="80" prop="pieceWeightOn">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.pieceWeightOn" type="number" :min="0" placeholder="请输入重量"
                   @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')"
@@ -240,13 +240,13 @@
               </template>
             </el-table-column>
             <!-- 销售单价（可编辑） -->
-            <el-table-column label="销售单价/元" width="120" align="center">
+            <el-table-column label="销售单价/元" width="100" align="center">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价"
                   @input="calcCostTotal(scope.row)" />
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="总价/元" width="170" align="center">
+            <el-table-column prop="amount" label="总价/元" width="90" align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row.amount) }">
                   {{ scope.row.amount }}
