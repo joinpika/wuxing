@@ -522,7 +522,7 @@
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%" :row-class-name="tableRowClassName"
-        @row-click="handleProjectRowClick">
+        @row-dblclick="handleProjectRowDblClick">
         <!-- 添加选中状态列 -->
         <el-table-column width="50" align="center">
           <template slot-scope="scope">
@@ -541,9 +541,7 @@
           @size-change="handleSizeChange" @current-change="handleCurrentChange" />
       </div>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="clearProjectSelection">清除选择</el-button>
         <el-button @click="projectDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmProject">确定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -1497,9 +1495,6 @@ export default {
       this.projectDialogVisible = true
       this.selectedProjectRow = null // 清空之前的选中状态
       this.getProject() // 拉最新数据
-
-      // 添加提示信息
-      this.$message.info('点击表格行选择项目，然后点击确定按钮确认选择')
     },
     handleChange(data) {
       this.$nextTick(() => {
@@ -1657,26 +1652,6 @@ export default {
       this.projectForm.pageNum = 1
       this.getProject()
     },
-    // 点击表格行选择项目
-    handleProjectRowClick(row) {
-      // 设置选中行的视觉效果
-      this.selectedProjectRow = row
-      // 更新输入框显示选中项目的名称
-      this.searchForm.projectName = row.projectName
-      this.searchForm.projectId = row.id
-      this.getSalesmanOptions(row)
-      // 可以添加一些视觉反馈
-      this.$message.success(`已选中项目：${row.projectName}`)
-    },
-
-    // 清除项目选择
-    clearProjectSelection() {
-      this.selectedProjectRow = null
-      this.searchForm.projectName = ''
-      this.searchForm.projectId = ''
-      this.$message.info('已清除项目选择')
-    },
-
     // 表格行的class名称
     tableRowClassName({ row }) {
       if (this.selectedProjectRow && this.selectedProjectRow.id === row.id) {
@@ -1693,19 +1668,17 @@ export default {
       this.getSalesmanOptions(project)
       this.getSendQuirement()
     },
-    // 点击"确定"把整条数据回填
-    confirmProject() {
-      // 检查是否已选择项目
-      if (!this.selectedProjectRow) {
-        this.$message.warning('请先选择一个项目')
-        return
-      }
-
+    // 双击表格行选择项目并关闭弹窗
+    handleProjectRowDblClick(row) {
+      // 设置选中行的视觉效果
+      this.selectedProjectRow = row
+      
       // 确认选择并关闭弹窗
-      this.selectProject(this.selectedProjectRow)
+      this.selectProject(row)
       this.projectDialogVisible = false
       this.$message.success('项目选择成功')
     },
+
     handleSizeChange(val) {
       this.projectForm.pageSize = val
       this.getProject()
