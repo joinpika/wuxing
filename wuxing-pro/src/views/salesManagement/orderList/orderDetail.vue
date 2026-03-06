@@ -1572,7 +1572,6 @@ export default {
               this.$message.success('编辑成功')
               this.projectDialogFirstVisible = false
               this.getOrderDetail(this.id)
-              this.detailData.projectAlias = this.formDialog.projectAlias
             } else {
               this.$message.error('编辑失败')
             }
