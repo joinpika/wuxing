@@ -3,11 +3,6 @@
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
       <el-form :inline="true" :model="searchForm" :label-width="labelWith">
-        <!-- <el-form-item label="钢厂：">
-          <el-select v-model="searchForm.steelMillId" placeholder="请选择" class="form-input">
-            <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
-          </el-select>
-        </el-form-item> -->
         <el-form-item label="仓库名称：">
           <el-input
             v-model="searchForm.warehouseName"
@@ -74,9 +69,10 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
       >
-        <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="200" />
-        <el-table-column prop="warehouseName" label="仓库" align="center" width="180" :show-overflow-tooltip="true" />
-        <el-table-column prop="warehouseName" label="省市区" align="center" width="180" :show-overflow-tooltip="true">
+        <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="120" :show-overflow-tooltip="true"/>
+        <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
+         <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
+        <el-table-column prop="warehouseName" label="省市区" align="center"  :show-overflow-tooltip="true">
           <template slot-scope="scope">
             {{ scope.row.province }} {{ scope.row.city }} {{ scope.row.area }}
           </template>
@@ -150,7 +146,7 @@
         <el-row :gutter="10">
           <el-col :xs="24" :sm="12">
             <el-form-item label="仓库类型：" prop="warehouseType">
-              <el-select v-model="formData.warehouseType" filterable clearable placeholder="请选择">
+              <el-select v-model="formData.warehouseType" filterable clearable placeholder="请选择" @change="handleTypeChange">
                 <el-option label="自有库" :value="1" />
                 <el-option label="钢厂库" :value="2" />
               </el-select>
@@ -165,6 +161,27 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-form-item
+          v-if="formData.warehouseType === 2"
+          label="钢厂："
+          prop="steelMillId"
+          :rules="[{ required: true, message: '请选择钢厂', trigger: 'change' }]"
+        >
+              <el-select
+                v-model="formData.steelMillId"
+                placeholder="请选择"
+                style="width: 100%"
+                filterable
+                clearable
+              >
+                <el-option
+                  v-for="item in optionsSteelMill"
+                  :key="item.id"
+                  :label="item.supplierName"
+                  :value="item.id"
+                />
+              </el-select>
+        </el-form-item>
         <el-form-item label="联系人：" prop="contactPerson">
           <el-input v-model="formData.contactPerson" class="form-input-all" placeholder="请输入" />
         </el-form-item>
@@ -196,10 +213,11 @@
 
 <script>
 import { listWarehouse, addWarehouse, updateWarehouse, delWarehouse, importWarehouse } from '@/api/bus/warehouse.js'
-import { listSteelMillAll } from '@/api/bus/index.js'
+import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 import { regionData } from 'element-china-area-data'
+
 
 export default {
   name:'Warehouse',
@@ -218,7 +236,6 @@ export default {
         pageNum: 1,
         pageSize: 100
       },
-      steelMillOptions: [], // 钢厂
       productData: [],
       dialogVisible: false,
       dialogTitle: '',
@@ -230,6 +247,7 @@ export default {
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
+        steelMillId:null,
         contactPerson: '',
         contactPhone: '',
         remark: ''
@@ -270,6 +288,7 @@ export default {
       // 导出相关配置
       showExcelExport: false,
       exportData: [],
+      optionsSteelMill: [],
       excelFields: {
         '仓库名称': 'warehouseName',
         '仓库地址': 'warehouseAddress',
@@ -284,7 +303,7 @@ export default {
     }
   },
   created() {
-    this.getMill()
+    this.getSteel()
     this.getList()
   },
   methods: {
@@ -301,11 +320,11 @@ export default {
         }
       })
     },
-    getMill() {
-      listSteelMillAll().then(res => {
-        console.log(res, '======res钢厂')
-        if (res.code === 200) {
-          this.steelMillOptions = res.rows
+    // 获取钢厂全部数据
+    getSteel() {
+      listSteelMill().then((res) => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsSteelMill = res.rows
         }
       })
     },
@@ -338,6 +357,7 @@ export default {
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
+        steelMillId:null,
         contactPerson: '',
         contactPhone: '',
         remark: ''
@@ -435,6 +455,12 @@ export default {
         this.$message.error('导入失败')
       }
     },
+    handleTypeChange(val) {
+      if (val !== 2) {
+        this.$refs.formRef && this.$refs.formRef.clearValidate(['steelMillId'])
+        this.formData.steelMillId = null
+      }
+    },
     // 关闭对话框
     handleClose() {
       this.dialogVisible = false
@@ -506,6 +532,7 @@ export default {
         warehouseAddress: '',
         warehouseType: 1,
         categoryType: 1,
+        steelMillId:null,
         contactPerson: '',
         contactPhone: ''
       }
@@ -522,6 +549,7 @@ export default {
             warehouseAddress: this.formData.warehouseAddress,
             warehouseType: this.formData.warehouseType,
             categoryType: this.formData.categoryType,
+            steelMillId: this.formData.steelMillId,
             contactPerson: this.formData.contactPerson,
             contactPhone: this.formData.contactPhone,
             remark: this.formData.remark

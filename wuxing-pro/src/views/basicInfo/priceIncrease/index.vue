@@ -786,9 +786,9 @@ export default {
         warehouseId: [
           { required: true, message: '请选择仓库', trigger: 'change' }
         ],
-        steelMillId: [
-          { required: true, message: '请选择钢厂', trigger: 'change' }
-        ],
+        // steelMillId: [
+        //   { required: true, message: '请选择钢厂', trigger: 'change' }
+        // ],
         isOneTicket: [
           { required: true, message: '请选择是否一票制', trigger: 'change' }
         ]
