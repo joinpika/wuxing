@@ -1781,6 +1781,8 @@ export default {
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
             newRow.purchaseUnitPrice = row.unitPriceAfter // 库存成本单价
+            newRow.inventoryMaterial = row.material
+            newRow.id = null
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
             toAdd.push(newRow)
