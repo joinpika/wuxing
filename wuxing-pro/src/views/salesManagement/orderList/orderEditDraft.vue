@@ -2265,7 +2265,7 @@ export default {
 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
-        item => Number(item.lockQuantityOn) < 0 || Number(item.pieceWeightOn) < 0
+        item => Number(item.couldSaleWeight) < 0 || Number(item.pieceWeightOn) < 0
       )
       if (negativeRows.length) {
         this.negativeStockData = negativeRows // 关键赋值
