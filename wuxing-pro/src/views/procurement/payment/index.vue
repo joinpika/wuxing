@@ -12,10 +12,10 @@
 
       <!-- 搜索组件 -->
       <el-form v-show="showSearch" ref="queryForm" :model="queryParams" :inline="true" :label-width="labelWidth">
-        <el-form-item label="采购付款申请单号" prop="paymentApplicationNo" style="margin-bottom: 10px" width="180">
+        <!-- <el-form-item label="采购付款申请单号" prop="paymentApplicationNo" style="margin-bottom: 10px" width="180">
           <el-input v-model="queryParams.paymentApplicationNo" placeholder="请输入采购付款申请单号" clearable class="form-input"
             @keyup.enter.native="handleQuery" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="本方公司" prop="deptId" style="margin-bottom: 10px">
           <el-select v-model="queryParams.deptId" placeholder="请选择本方公司" filterable clearable class="form-input">
             <el-option v-for="item in deptOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -50,19 +50,18 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @row-click="handleRowClick"
         @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="采购付款申请单号" align="center" prop="paymentApplicationNo" width="210px" />
+        <el-table-column label="供应商名称" align="center" prop="steelMillName" width="150px" />
+        <el-table-column label="本方公司" align="center" prop="deptName" width="180px" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
-            <span>{{ getAuditStatusText(scope.row.auditStatus) }}</span>
+            <span :style="{ color: scope.row.auditStatus == '1' ? '#409EFF' : scope.row.auditStatus == '3' ? '#F56C6C' : '' }">{{ getAuditStatusText(scope.row.auditStatus) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="付款状态" align="center" prop="paymentStatus">
           <template slot-scope="scope">
-            <span>{{ getPaymentStatusText(scope.row.paymentStatus) }}</span>
+            <span :style="{ color: scope.row.paymentStatus == '0' ? '#409EFF' : '' }">{{ getPaymentStatusText(scope.row.paymentStatus) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="供应商名称" align="center" prop="steelMillName" width="150px" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="180px" />
         <el-table-column label="采购件数" align="center" prop="purchasePieces" />
         <el-table-column label="采购重量" align="center" prop="purchaseWeight" />
         <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="150px">
@@ -70,6 +69,7 @@
             <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
           </template>
         </el-table-column>
+        <el-table-column label="采购付款申请单号" align="center" prop="paymentApplicationNo" width="210px" />
         <el-table-column label="发起人" align="center" prop="createByName" />
         <el-table-column label="发起时间" align="center" prop="createTime" width="180">
           <!-- <template slot-scope="scope">
@@ -108,24 +108,17 @@
     <el-dialog title="付款信息" :visible.sync="paymentDialog.visible" width="600px" append-to-body>
       <el-form ref="paymentForm" :model="paymentDialog" :rules="paymentFormRules" label-width="180px">
         <el-form-item label="供应商账户名称：" prop="accountName">
-          <el-input v-model="paymentDialog.accountName" />
+          <el-input v-model="paymentDialog.accountName" disabled/>
         </el-form-item>
         <el-form-item label="供应商对公账户：" prop="publicAccount">
-          <el-input v-model="paymentDialog.publicAccount" />
+          <el-input v-model="paymentDialog.publicAccount" disabled/>
         </el-form-item>
         <el-form-item label="供应商开户行：" prop="bankName">
-          <el-input v-model="paymentDialog.bankName" />
-        </el-form-item>
-        <el-form-item label="付款账户名称：" prop="payerAccountName">
-          <el-input v-model="paymentDialog.payerAccountName" />
-        </el-form-item>
-        <el-form-item label="付款账户：" prop="payerAccountNo">
-          <el-input v-model="paymentDialog.payerAccountNo" />
+          <el-input v-model="paymentDialog.bankName" disabled/>
         </el-form-item>
         <el-form-item label="付款开户行：" prop="payerBankName">
-          <el-input v-model="paymentDialog.payerBankName" />
+          <el-input v-model="paymentDialog.payerBankName" disabled/>
         </el-form-item>
-
         <el-form-item label="本次申请金额：">
           <span>{{ formatAmount(paymentDialog.applyAmount) }} 元</span>
         </el-form-item>
@@ -364,6 +357,9 @@ export default {
         ],
         payerBankName: [
           { required: true, message: '付款开户行不能为空', trigger: 'blur' }
+        ],
+        receiptFiles1: [
+          { required: true, message: '请上传回单', trigger: 'change' }
         ]
       },
       randomCount: this.generateRandomTwoDigit(), // 生成随机两位数
@@ -694,6 +690,7 @@ export default {
     },
     /** 付款按钮操作 */
     handlePayment(row) {
+      console.log('row :>>----', row)
       // const finance = await this.getSupplierFinance(row.steelMillId)
       // console.log('finance :>> ', finance)// 2. 必须为 true
       // 设置付款对话框数据
