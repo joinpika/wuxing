@@ -261,6 +261,13 @@ export default {
     }
   },
   activated() {
+     if (this.$route.query.refresh === '1') {
+      this.getList() // 重新拉接口
+      this.$router.replace({
+        // 清掉标记，防止后退再刷新
+        query: { ...this.$route.query, refresh: undefined }
+      })
+    }
     this.getTodoList()
     this.getList()
     this.getDeptOptions()
@@ -268,13 +275,6 @@ export default {
   },
 
   created() {
-    if (this.$route.query.refresh === '1') {
-      this.getList() // 重新拉接口
-      this.$router.replace({
-        // 清掉标记，防止后退再刷新
-        query: { ...this.$route.query, refresh: undefined }
-      })
-    }
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()
@@ -371,7 +371,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.$router.push({
-        path: '/procurement/addWarehousing/index/' + this.randomCount
+        path: '/procurement/addWarehousing/index/' + this.generateRandomTwoDigit()
       })
     },
     // 查询采购入库详情

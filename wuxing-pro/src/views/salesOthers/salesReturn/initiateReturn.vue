@@ -812,10 +812,11 @@ export default {
         console.log(res, '======新增退货单')
         if (res.code === 200) {
           this.$message.success('新增退货单成功!')
+          this.$store.dispatch('tagsView/delView', this.$route)
+          this.$router.push({ path: '/salesManagement/salesReturn', query: { refresh: '1' } })
           if (res.data) {
             this.getReview(res.data)
           }
-          this.$router.go(-1)
         }
       })
     },
