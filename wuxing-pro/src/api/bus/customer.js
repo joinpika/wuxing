@@ -87,3 +87,11 @@ export function listBusCustomerHistory(query) {
     params: query
   })
 }
+
+// 查询客户的项目别称
+export function listSalesOrderProjectAlias(orderId) {
+  return request({
+    url: '/bus/salesOrderProjectAlias/list?orderId=' + orderId,
+    method: 'get',
+  })
+}

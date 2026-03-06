@@ -2,7 +2,7 @@
     <div class="container-review">
         <el-card class="box-card">
             <div slot="header" class="clearfix">
-                <span>审核记录 未完成审核:{{isFinish}} -- 权限：{{ checkPermission() }}</span>
+                <!-- <span>审核记录 未完成审核:{{isFinish}} -- 权限：{{ checkPermission() }}</span> -->
                 <div v-if="isFinish && checkPermission()">
                     <div style="float: right;" >
                         <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini

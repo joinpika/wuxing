@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }}
-    {{ flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }}
+    <!-- 当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }}
+    {{ flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }} -->
     <!-- 明细详情展示 -->
     <el-descriptions title="明细详情" :column="3" border>
       <el-descriptions-item label="采购付款申请单编号">{{ detailData.paymentApplicationNo || '-' }}</el-descriptions-item>

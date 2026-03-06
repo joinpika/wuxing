@@ -1,51 +1,7 @@
 <template>
   <div class="container">
-    当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }} {{ flowRecordList.length > 0 ?
-      flowRecordList[0].candidateIds : '' }} -- {{ userId }}
-    <!-- <div class="form-function">
-      <el-row>
-        <el-col :span="3">
-          <div class="status-tag">
-            <span v-if="detailData.auditStatus === 1">待审核</span>
-            <span v-if="detailData.auditStatus === 2">已完成</span>
-            <span v-if="detailData.auditStatus === 3">审核驳回</span>
-          </div>
-
-        </el-col>
-        <el-col :span="18">
-          <div class="ml-10" style="padding-top: 6px">
-            <el-row class="mb-10">
-              <el-col :span="10" style="padding:4px 6px">
-                <span class="font-gray">调出公司：</span>{{ this.detailData.outDeptName }}
-              </el-col>
-              <el-col :span="10" style="background-color: #edeff4;padding:4px 6px ">
-                账户总余额：{{ outBalance }}
-              </el-col>
-            </el-row>
-            <el-row class="mb-10">
-              <el-col :span="10" style="padding:4px 6px">
-                <span class="font-gray">调入公司：</span>{{ this.detailData.inDeptName }}
-              </el-col>
-              <el-col :span="10" style="background-color: #edeff4;padding:4px 6px ">
-                账户总余额：{{ inBalance }}
-              </el-col>
-            </el-row>
-          </div>
-        </el-col>
-      </el-row>
-
-      <el-row class="mb-10" style="padding: 5px 10px;">
-        <el-col :span="6">
-          调拨单号：{{ this.detailData.transferOrderNo }}
-        </el-col>
-        <el-col :span="6">
-          总件数：{{ this.detailData.totalQuantity }}
-        </el-col>
-        <el-col :span="6">
-          总重量：{{ this.detailData.totalWeight }}
-        </el-col>
-      </el-row>
-    </div> -->
+    <!-- 当前订单状态：{{ auditStatusTest }} 未完成审核:{{ isFinish }} 权限：{{ checkPermission() }} {{ flowRecordList.length > 0 ?
+      flowRecordList[0].candidateIds : '' }} -- {{ userId }} -->
     <!-- 表格区域 -->
     <div class="form-function">
       <h4 class="ml-10">产品明细</h4>

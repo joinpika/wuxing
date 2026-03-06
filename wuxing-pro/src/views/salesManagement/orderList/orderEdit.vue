@@ -14,7 +14,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="项目名称" prop="projectName">
+            <el-form-item label="项目名称：" prop="projectName">
               <!-- 只读输入框，点击触发弹窗 -->
               <el-input v-model="searchForm.projectName" placeholder="请选择项目" class="form-input" readonly clearable
                 :disabled="!orderAllUnshipped" @focus="openProjectDialog" />

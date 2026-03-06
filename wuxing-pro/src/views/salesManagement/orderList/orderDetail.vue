@@ -43,6 +43,16 @@
       </el-row>
       <div class="mt-10 mb-10" style="font-size: 14px;">
         <el-row>
+           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
+            <span class="font-desc-title">项目名称：</span>
+            <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
+              <span
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
+              >
+                {{ headerInfo.projectName }}
+              </span>
+            </el-tooltip>
+          </el-col>
           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
             <span class="font-desc-title">本方公司：</span>
             <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
@@ -50,16 +60,6 @@
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
               >
                 {{ headerInfo.deptName }}
-              </span>
-            </el-tooltip>
-          </el-col>
-          <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
-            <span class="font-desc-title">项目名称：</span>
-            <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-              >
-                {{ headerInfo.projectName }}
               </span>
             </el-tooltip>
           </el-col>
@@ -76,6 +76,18 @@
             <span>{{ detailData.needInvoice }}</span>
           </el-col>
         </el-row>
+         <el-row>
+            <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
+            <span class="font-desc-title">项目别称：</span>
+            <el-tooltip effect="dark" :content="headerInfo.projectAlias" placement="top">
+              <span
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
+              >
+                {{ headerInfo.projectAlias}}
+              </span>
+            </el-tooltip>
+           </el-col>
+          </el-row>
       </div>
       <div class="form-line" v-if="detailData.projectAlias">
           项目别称：{{ detailData.projectAlias }}
@@ -142,39 +154,6 @@
         </el-descriptions-item>
       </el-descriptions>
     </div>
-
-    <!-- <div class="form-con">
-      <p>单位信息</p>
-      <div class="form-desc">
-        <div class="mr-20"><el-avatar :size="40" :src="circleUrl" /></div>
-        <div style="width:100%">
-          <p class="form-bold p-title">销售订单流水：{{ headerInfo.orderSerialNo }}</p>
-          <el-row>
-            <el-col :span="8">
-              <span class="form-gray">本方公司：</span>{{ headerInfo.deptName }}
-            </el-col>
-            <el-col :span="8">
-              <span class="form-gray">客户名称：</span>{{ headerInfo.customerName }}
-            </el-col>
-            <el-col :span="8">
-              <span class="form-gray">项目名称：</span>{{ headerInfo.projectName }}
-            </el-col>
-          </el-row>
-          <div class="form-line mt-10">
-            <div class="mb-10 mr-10">已下单未发货 ：{{ financialSummary.orderNoDeliveryAmount }}元</div>
-            <div class="mb-10 mr-10">已发货未结算 ：{{ financialSummary.deliveryNoSettledAmount }}元</div>
-            <div class="mb-10 mr-10">已结算 ：{{ financialSummary.settledAmount }}元</div>
-            <div class="mb-10 mr-10">已开票 ：{{ financialSummary.invoicedAmount }}元</div>
-            <div class="mr-10">未开票 ：{{ financialSummary.unInvoicedAmount }}元</div>
-            <div class="mr-10">已收款 ：{{ financialSummary.receivedAmount }}元</div>
-            <div class="mr-10">应收款 ：{{ financialSummary.shouldReceiveAmount }}元</div>
-            <div class="mr-10">账期 ：{{ financialSummary.accountPeriod }}元</div>
-            <div class="mr-10">额度 ：{{ financialSummary.financingLimit }}万元</div>
-          </div>
-        </div>
-      </div>
-    </div> -->
-
     <div>
       <el-row class="mb-10">
         <el-col :span="6">
@@ -1089,8 +1068,7 @@ import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
 import { listCustomerLateFeeDetails } from '@/api/bus/customerLateFeeDetail.js'
 import { addBusSalesOrderContract, listBusSalesOrderContract, getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
-import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { getCustomer } from '@/api/bus/customer.js'
+import { getCustomerFinanceStatus,getCustomer,listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
@@ -1231,11 +1209,20 @@ export default {
   created() {
     // 在组件创建时执行的逻辑
     this.id = this.$route.params.id || this.$route.query.id
+    
     this.searchFormContract.orderId = this.id
     this.type = this.$route.query.type
     this.getOrderDetail(this.id)
   },
   methods: {
+    getAliasName(id){
+      listSalesOrderProjectAlias(id).then(res => {
+        // console.log(res, '=====res项目别称',res.rows[0].projectAlias)
+        if (res.code === 200) {
+          this.headerInfo.projectAlias = res.rows[0]?.projectAlias || ''
+        }
+      })
+    },
     checkPermi,
     exportProductList() {
       download('/bus/contractTemplate/export/jiesuan/' + this.id, {}, this.headerInfo.orderSerialNo+'产品清单.docx')
@@ -2015,7 +2002,6 @@ export default {
       purchaseAudit({}, id).then(res => {
         if (res.code === 200) {
           this.$message.success('已进入审批流程!')
-          this.getList()
         }
       })
     },
@@ -2128,6 +2114,7 @@ export default {
     // 获取销售订单明细
     async getOrderDetail(id) {
       const res = await getSalesOrder(id)
+      this.getAliasName(id)
       // 处理返回的数据
       const data = res.data
 
@@ -2142,6 +2129,7 @@ export default {
         // orderSerialNo: data.orderSerialNo
 
       }
+      console.log(this.headerInfo,'===sdhdskjhdfkjs')
       this.projectId = data.id
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)

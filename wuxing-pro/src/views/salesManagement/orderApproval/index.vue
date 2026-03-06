@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 订单头部信息 -->
     <!-- <div class="order-header"> -->
-    当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }}
+    <!-- 当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }} -->
     <div class="form-con">
       <div class="form-detail-title">
          <el-row>
@@ -45,20 +45,20 @@
       <div class="mt-10 mb-10" style="font-size: 14px;">
         <el-row>
           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
-            <span class="font-desc-title">本方公司：</span>
-            <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.deptName }}
-              </span>
-            </el-tooltip>
-          </el-col>
-          <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
             <span class="font-desc-title">项目名称：</span>
             <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
                 {{ headerInfo.projectName }}
+              </span>
+            </el-tooltip>
+          </el-col>
+          <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
+            <span class="font-desc-title">本方公司：</span>
+            <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
+              <span
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                {{ headerInfo.deptName }}
               </span>
             </el-tooltip>
           </el-col>
@@ -73,6 +73,17 @@
           <el-col :span="3">
             <span class="font-desc-title">是否需要开票：</span>
             <span>{{ detailData.needInvoice }}</span>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
+            <span class="font-desc-title">项目别称：</span>
+            <el-tooltip effect="dark" :content="headerInfo.projectAlias" placement="top">
+              <span
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                {{ headerInfo.projectAlias }}
+              </span>
+            </el-tooltip>
           </el-col>
         </el-row>
       </div>
@@ -202,8 +213,7 @@
 <script>
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
-import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
-import { getCustomer } from '@/api/bus/customer.js'
+import { getCustomerFinanceStatus,getCustomer,listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 import { getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
@@ -268,6 +278,14 @@ export default {
    
   },
   methods: {
+    getAliasName(id){
+      listSalesOrderProjectAlias(id).then(res => {
+        console.log(res, '=====res项目别称')
+        if (res.code === 200) {
+          this.headerInfo.projectAlias = res.rows[0]?.projectAlias?.projectAlias || ''
+        }
+      })
+    },
     checkPermi,
     checkPermission() {
       if (this.flowRecordList && this.flowRecordList.length > 0) {
@@ -463,6 +481,7 @@ export default {
     async getOrderDetail(salesOrderId) {
       const params = { id: salesOrderId }
       const res = await listSalesOrder(params)
+      this.getAliasName(salesOrderId)
 
       // 处理返回的数据
       const data = res.rows[0]
