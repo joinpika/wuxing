@@ -12,13 +12,14 @@
               size="small"
               :label-width="labelWidth"
             >
-              <el-form-item label="钢厂：" prop="steelMillId">
+              <el-form-item label="钢厂：" prop="steelMillIds">
                 <el-select
-                  v-model="queryParams.steelMillId"
+                  v-model="queryParams.steelMillIds"
                   placeholder="请选择"
                   class="form-input"
                   filterable
                   clearable
+                  multiple
                   @change="onSteelMillChangeOwn"
                 >
                   <el-option
@@ -29,13 +30,14 @@
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item label="仓库：" prop="warehouseId">
+              <el-form-item label="仓库：" prop="warehouseIds">
                 <el-select
-                  v-model="queryParams.warehouseId"
+                  v-model="queryParams.warehouseIds"
                   placeholder="请选择"
                   class="form-input"
                   filterable
                   clearable
+                  multiple
                 >
                   <el-option
                     v-for="item in optionsWarehouse"
@@ -70,6 +72,7 @@
                   class="form-input"
                   filterable
                   clearable
+                  multiple
                   @change="onQuerySpecificationChange"
                 >
                   <el-option
@@ -324,13 +327,14 @@
               size="small"
               :label-width="labelWidth"
             >
-              <el-form-item label="钢厂：" prop="steelMillId">
+              <el-form-item label="钢厂：" prop="steelMillIds">
                 <el-select
-                  v-model="queryParamsSteel.steelMillId"
+                  v-model="queryParamsSteel.steelMillIds"
                   placeholder="请选择"
                   class="form-input"
                   filterable
                   clearable
+                  multiple
                   @change="onSteelMillChangeSteel"
                 >
                   <el-option
@@ -341,13 +345,14 @@
                   />
                 </el-select>
               </el-form-item>
-              <el-form-item label="仓库：" prop="warehouseId">
+              <el-form-item label="仓库：" prop="warehouseIds">
                 <el-select
-                  v-model="queryParamsSteel.warehouseId"
+                  v-model="queryParamsSteel.warehouseIds"
                   placeholder="请选择"
                   class="form-input"
                   filterable
                   clearable
+                  multiple
                 >
                   <el-option
                     v-for="item in optionsWarehouse"
@@ -364,6 +369,7 @@
                   class="form-input"
                   filterable
                   clearable
+                  multiple
                 >
                   <el-option
                     v-for="dict in dict.type.bus_product_material"
@@ -981,10 +987,10 @@ export default {
       companyOptions: [],
       queryParams: {
         deptId: null,
-        steelMillId: null,
-        warehouseId: null,
-        material: null,
-        specification: null,
+        steelMillIds: [],
+        warehouseIds: [],
+        material: [],
+        specification: [],
         length: null,
         productType: null,
         pageNum: 1,
@@ -1051,8 +1057,9 @@ export default {
       queryParamsSteel: {
         pageNum: 1,
         pageSize: 100,
-        steelMillId: '',
-        warehouseId: '',
+        steelMillIds: [],
+        warehouseIds: [],
+        material: [],
         productType: ''
       },
       totalSteel: 0,
@@ -1199,12 +1206,12 @@ export default {
     this.cachedTotalSteel = this.totalSteel
   },
   methods: {
-    // 自有库存：钢厂变化 → 查询对应仓库（库存快照）
+      // 自有库存：钢厂变化 → 查询对应仓库（库存快照）
     onSteelMillChangeOwn(val) {
-      this.queryParams.warehouseId = ''
+      this.queryParams.warehouseIds = []
       this.optionsWarehouse = []
       if (!val) return
-      listSnapshotWarehouseBySteelMill(val).then(res => {
+      listSnapshotWarehouseBySteelMill(val[0]).then(res => {
         const list = res.rows || res.data || []
         this.optionsWarehouse = list.map(item => ({
           label: item.warehouseName,
@@ -1214,10 +1221,10 @@ export default {
     },
     // 钢厂库存：钢厂变化 → 查询对应仓库（钢厂库存）
     onSteelMillChangeSteel(val) {
-      this.queryParamsSteel.warehouseId = ''
+      this.queryParamsSteel.warehouseIds = []
       this.optionsWarehouse = []
       if (!val) return
-      listStockWarehouseList({ steelMillId: val }).then(res => {
+      listStockWarehouseList({ steelMillId: val[0] }).then(res => {
         const list = res.rows || res.data || []
         this.optionsWarehouse = list.map(item => ({
           label: item.warehouseName,
@@ -1507,13 +1514,19 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true
+      const { steelMillIds, warehouseIds, material, specification } = this.queryParams
+      const params = {
+        ...this.queryParams,
+        steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
+        warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
+        material: Array.isArray(material) ? material.join(',') : material,
+        specification: Array.isArray(specification) ? specification.join(',') : specification
+      }
       const queryMaterial = this.queryMaterial
       if (Array.isArray(queryMaterial) && queryMaterial.length) {
-        this.queryParams.material = queryMaterial.join(',')
-      } else {
-        this.queryParams.material = null
+        params.material = queryMaterial.join(',')
       }
-      listWarehouseSnapshot(this.queryParams).then((response) => {
+      listWarehouseSnapshot(params).then((response) => {
         this.ownWareHouseList = response.rows
         this.total = response.total
         this.loading = false
@@ -1523,7 +1536,14 @@ export default {
     /** 查询钢厂库存列表 */
     getSteelList() {
       this.loading = true
-      listStock(this.queryParamsSteel).then((response) => {
+      const { steelMillIds, warehouseIds, material } = this.queryParamsSteel
+      const params = {
+        ...this.queryParamsSteel,
+        steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
+        warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
+        material: Array.isArray(material) ? material.join(',') : material
+      }
+      listStock(params).then((response) => {
         this.steelWareHouseList = response.rows.map((item) => ({
           ...item,
           Unproduced: item.plannedWeight - item.actualWeight
@@ -1589,6 +1609,7 @@ export default {
       this.queryParams.pageNum = 1
       this.getList()
     },
+    // 材质变化 -- 查规格米数
     onQueryMaterialChange() {
       this.queryParams.specification = null
       this.queryParams.length = null
@@ -1612,6 +1633,7 @@ export default {
         }
       })
     },
+    // 规格变化 --- 查米数
     onQuerySpecificationChange() {
       this.queryParams.length = null
       this.queryLengthOptions = []
@@ -1625,7 +1647,7 @@ export default {
       if (!material || !this.queryParams.specification) return
       listProductLength({
         material,
-        specification: this.queryParams.specification
+        specification: this.queryParams.specification[0]
       }).then(res => {
         if (res.code === 200) {
           this.queryLengthOptions = (res.data || []).map(item => ({
@@ -1640,8 +1662,9 @@ export default {
       this.queryParamsSteel = {
         pageNum: 1,
         pageSize: 100,
-        steelMillId: '',
-        warehouseId: '',
+        steelMillIds: [],
+        warehouseIds: [],
+        material: [],
         productType: ''
       }
       this.getListSteel()
@@ -1650,10 +1673,10 @@ export default {
     resetQueryOwn() {
       this.queryParams = {
         deptId: null,
-        steelMillId: null,
-        warehouseId: null,
-        material: null,
-        specification: null,
+        steelMillIds: [],
+        warehouseIds: [],
+        material: [],
+        specification: [],
         length: null,
         productType: null,
         pageNum: 1,
@@ -1673,8 +1696,9 @@ export default {
       this.queryParamsSteel = {
         pageNum: 1,
         pageSize: 100,
-        steelMillId: '',
-        warehouseId: '',
+        steelMillIds: [],
+        warehouseIds: [],
+        material: [],
         productType: ''
       }
       this.getSteelList()
@@ -1682,8 +1706,12 @@ export default {
     },
     // 钢厂库存导出
     async handleExportGc() {
+      const { steelMillIds, warehouseIds, material } = this.queryParamsSteel
       const params = {
-        ...this.queryParamsSteel
+        ...this.queryParamsSteel,
+        steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
+        warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
+        material: Array.isArray(material) ? material.join(',') : material
       }
       try {
         const res = await getStockExport(params)
@@ -1695,14 +1723,17 @@ export default {
     },
     /** 导出按钮操作 */
     async handleExport() {
+      const { steelMillIds, warehouseIds, material, specification } = this.queryParams
       const queryMaterial = this.queryMaterial
       const params = {
-        ...this.queryParams
+        ...this.queryParams,
+        steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
+        warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
+        material: Array.isArray(material) ? material.join(',') : material,
+        specification: Array.isArray(specification) ? specification.join(',') : specification
       }
       if (Array.isArray(queryMaterial) && queryMaterial.length) {
         params.material = queryMaterial.join(',')
-      } else {
-        params.material = null
       }
       try {
         const res = await getBusWarehouseSnapshotExport(params)
