@@ -2089,6 +2089,7 @@ export default {
         }
 
         if (!this.validateTotalAmounts()) return
+        if (!this.validateAddedItemsValues()) return
 
         // 构造新增/草稿 参数
         const params = this.buildOrderBase()
@@ -2101,6 +2102,7 @@ export default {
 
         addSalesOrder(params).then(res => {
           if (res.code === 200) {
+            this.negativeStockDialogVisible = false
             this.$message.success('销售订单草稿保存成功')
             this.$store.dispatch('tagsView/delView', this.$route)
             this.$router.push({
@@ -2219,6 +2221,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
+      if (!this.validateAddedItemsValues()) return
 
       const negativeRows = this.addedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
@@ -2263,6 +2266,11 @@ export default {
         if (!valid) {
           this.$message.error('表单信息不完整')
           this.confirmLoading = false // 校验失败也要关掉
+          return
+        }
+
+        if (!this.validateAddedItemsValues()) {
+          this.confirmLoading = false
           return
         }
 
@@ -2379,6 +2387,22 @@ export default {
         }
       })
     },
+    // 校验加入订单的产品明细中，件数、重量、销售单价必须大于0
+    validateAddedItemsValues() {
+      if (!this.addedItems || this.addedItems.length === 0) return true;
+
+      const invalidItem = this.addedItems.find(item =>
+        !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
+        !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
+        !item.totalPriceChange || Number(item.totalPriceChange) <= 0
+      );
+
+      if (invalidItem) {
+        this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价必须大于0，请检查');
+        return false;
+      }
+      return true;
+    }
   }
 }
 

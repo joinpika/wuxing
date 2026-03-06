@@ -2008,6 +2008,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
+      if (!this.validateAddedItemsValues()) return
 
       const currentFiles = this.searchForm.fileContract || []
       // 计算被删掉的附件
@@ -2029,6 +2030,7 @@ export default {
           await this.updateFile()
           this.originAttachmentIds = []
         }
+        this.negativeStockDialogVisible = false
         this.$message.success('销售订单草稿保存成功')
       } catch (e) {
         console.error('catch到的完整错误：', e)
@@ -2120,6 +2122,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
+      if (!this.validateAddedItemsValues()) return
 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
@@ -2335,6 +2338,8 @@ export default {
 
     // 确认下单
     async handleConfirmOrder() {
+      if (!this.validateAddedItemsValues()) return
+
       this.confirmDialogVisible = false
       this.negativeStockDialogVisible = false
 
@@ -2447,6 +2452,22 @@ export default {
         }
       })
     },
+    // 校验加入订单的产品明细中，件数、重量、销售单价必须大于0
+    validateAddedItemsValues() {
+      if (!this.addedItems || this.addedItems.length === 0) return true;
+
+      const invalidItem = this.addedItems.find(item =>
+        !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
+        !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
+        !item.totalPriceChange || Number(item.totalPriceChange) <= 0
+      );
+
+      if (invalidItem) {
+        this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价必须大于0，请检查');
+        return false;
+      }
+      return true;
+    }
   }
 }
 
