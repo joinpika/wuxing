@@ -853,7 +853,7 @@
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 10px;">
-            <file-upload
+            <single-upload 
               class="project-alias-upload"
               v-model="formDialog.attachmentUrl"
               :limit="10"
@@ -1096,8 +1096,7 @@ import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder } from '@/api/bus/salesOrder.js'
-import SingleUpload from '@/components/upload/index.vue'
-import FileUpload from '@/components/FileUpload'
+import SingleUpload from '@/components/upload/index.vue' 
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
@@ -1109,7 +1108,6 @@ import { download } from '@/utils/request'
 export default {
   components: {
     SingleUpload,
-    FileUpload
   },
   dicts: ['bus_product_material'],
   data() {
