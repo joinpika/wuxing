@@ -77,6 +77,9 @@
           </el-col>
         </el-row>
       </div>
+      <div class="form-line" v-if="detailData.projectAlias">
+          项目别称：{{ detailData.projectAlias }}
+      </div>
       <div class="form-line">
         <div class="mb-10 mr-10">已下单未发货 ：{{ financialSummary.orderNoDeliveryAmount }}元</div>
         <div class="mb-10 mr-10">已发货未结算 ：{{ financialSummary.deliveryNoSettledAmount }}元</div>
@@ -1569,6 +1572,7 @@ export default {
               this.$message.success('编辑成功')
               this.projectDialogFirstVisible = false
               this.getOrderDetail(this.id)
+              this.detailData.projectAlias = this.formDialog.projectAlias
             } else {
               this.$message.error('编辑失败')
             }
