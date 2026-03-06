@@ -59,7 +59,30 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="busSalesOrderProjectAliasList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="busSalesOrderProjectAliasList" @selection-change="handleSelectionChange" @expand-change="handleExpandChange">
+      <el-table-column type="expand">
+        <template slot-scope="props">
+          <div style="padding: 10px 20px;">
+            <div style="margin-bottom: 10px;">
+              <span style="margin-right: 20px;">客户：{{ (expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].order && expandDataMap[props.row.orderId].order.customerName) || '-' }}</span>
+              <span style="margin-right: 20px;">项目别称：{{ props.row.projectAlias || '-' }}</span>
+            </div>
+            <div v-if="props.row.attachmentUrl" style="margin-bottom: 10px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <div v-for="(u,idx) in splitUrls(props.row.attachmentUrl)" :key="idx">
+                  <el-image v-if="isImage(u)" :src="fullUrl(u)" style="width: 100px; height: 100px;" fit="cover" :preview-src-list="splitUrls(props.row.attachmentUrl).map(fullUrl)"></el-image>
+                  <el-link v-else :href="fullUrl(u)" target="_blank" type="primary">{{ fileBaseName(u) }}</el-link>
+                </div>
+              </div>
+            </div>
+            <el-table :data="(expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].items) || []" size="mini" border style="width: 100%;">
+              <el-table-column prop="contractMaterial" label="材质" align="center" />
+              <el-table-column prop="specification" label="规格" align="center" />
+              <el-table-column prop="length" label="米数" align="center" />
+            </el-table>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键" align="center" prop="id" />
       <el-table-column label="订单ID" align="center" prop="orderId" />
@@ -127,6 +150,8 @@
 
 <script>
 import { listBusSalesOrderProjectAlias, getBusSalesOrderProjectAlias, delBusSalesOrderProjectAlias, addBusSalesOrderProjectAlias, updateBusSalesOrderProjectAlias } from "@/api/bus/busSalesOrderProjectAlias";
+import { getSalesOrder } from '@/api/bus/salesOrder'
+import { listSalesOrderItem } from '@/api/bus/salesOrderItem'
 
 export default {
   name: "BusSalesOrderProjectAlias",
@@ -169,13 +194,49 @@ export default {
         delFlag: [
           { required: true, message: "删除标志不能为空", trigger: "blur" }
         ]
-      }
+      },
+      expandDataMap: {}
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    splitUrls(val) {
+      if (!val) return []
+      if (Array.isArray(val)) return val
+      return String(val).split(',').filter(Boolean)
+    },
+    isImage(url) {
+      const u = (url || '').toLowerCase()
+      return u.endsWith('.png') || u.endsWith('.jpg') || u.endsWith('.jpeg') || u.endsWith('.gif') || u.endsWith('.bmp') || u.endsWith('.webp') || u.includes('imageView2')
+    },
+    fullUrl(url) {
+      if (!url) return ''
+      if (url.startsWith('http')) return url
+      return process.env.VUE_APP_BASE_API + url
+    },
+    fileBaseName(url) {
+      const s = String(url || '')
+      const i = s.lastIndexOf('/')
+      return i >= 0 ? s.slice(i + 1) : s
+    },
+    handleExpandChange(row, expanded) {
+      const orderId = row.orderId
+      if (!orderId) return
+      if (this.expandDataMap[orderId] && this.expandDataMap[orderId].loaded) return
+      this.$set(this.expandDataMap, orderId, { loading: true, order: null, items: [], loaded: false })
+      Promise.all([
+        getSalesOrder(orderId),
+        listSalesOrderItem({ salesOrderId: orderId, pageNum: 1, pageSize: 999 })
+      ]).then(([orderRes, itemRes]) => {
+        const order = orderRes && orderRes.data ? orderRes.data : {}
+        const items = itemRes && itemRes.rows ? itemRes.rows : []
+        this.$set(this.expandDataMap, orderId, { loading: false, order, items, loaded: true })
+      }).catch(() => {
+        this.$set(this.expandDataMap, orderId, { loading: false, order: {}, items: [], loaded: true })
+      })
+    },
     /** 查询订单项目别称附件列表 */
     getList() {
       this.loading = true;

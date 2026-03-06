@@ -826,7 +826,7 @@
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
           <el-input v-model="formDialog.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
-        </el-form-item>
+        </el-form-item> 
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogFirstVisible = false">返回</el-button>
@@ -852,7 +852,16 @@
         <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
-      <el-row v-if="projectList.length===0">
+      <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 10px;">
+            <file-upload
+              class="project-alias-upload"
+              v-model="formDialog.attachmentUrl"
+              :limit="10"
+              :file-size="100"
+              :file-type="['doc','docx','xls','xlsx','ppt','pptx','txt','pdf','jpg','jpeg','png','gif','bmp','zip','rar']"
+            />
+      </el-row> 
+      <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 5px;">
           <el-button type="primary" @click="confirmNoProject">确认无项目</el-button>
       </el-row>
       <div class="text-right mt-10">
@@ -1088,6 +1097,7 @@ import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listF
 import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
+import FileUpload from '@/components/FileUpload'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
@@ -1098,7 +1108,8 @@ import { download } from '@/utils/request'
 
 export default {
   components: {
-    SingleUpload
+    SingleUpload,
+    FileUpload
   },
   dicts: ['bus_product_material'],
   data() {
@@ -1122,7 +1133,8 @@ export default {
       projectList: [],
       formDialog: {
         projectName: '',
-        projectId: ''
+        projectId: '',
+        attachmentUrl: ''
       },
       type: '',
       searchFormContract: {
@@ -1547,10 +1559,11 @@ export default {
     handleConfirmOrder() {
       this.$refs['projectFormRef'].validate(valid => {
         if (valid) {
-          console.log('项目编辑66666 :>> ')
           const params = {
             id: this.id,
-            projectId: this.formDialog.projectId
+            projectName: this.formDialog.projectName,
+            projectId: this.formDialog.projectId,
+            attachmentUrl: this.formDialog.attachmentUrl
           }
           updateSalesOrderProject(params).then(res => {
             console.log('res', res)
@@ -1583,6 +1596,10 @@ export default {
     },
 
     confirmNoProject() {
+      if (!this.formDialog.attachmentUrl) {
+        this.$message.warning('请上传项目别称附件')
+        return
+      }
       this.formDialog.projectName = this.projectForm.projectName
       this.formDialog.projectId = 0
       this.projectDialogVisible = false
@@ -1608,6 +1625,7 @@ export default {
     projectEdit() {
       this.formDialog.projectName = ''
       this.formDialog.projectId = ''
+      this.formDialog.attachmentUrl = ''
       this.projectDialogFirstVisible = true
       this.$nextTick(() => {
         this.$refs.projectFormRef && this.$refs.projectFormRef.clearValidate()
@@ -2373,6 +2391,11 @@ export default {
 <style scoped>
 ::v-deep .el-tabs__nav-wrap::after {
   height: 1px;
+}
+
+::v-deep .project-alias-upload .el-button {
+  font-size: 14px;
+  padding: 10px 24px;
 }
 
 .flex {
