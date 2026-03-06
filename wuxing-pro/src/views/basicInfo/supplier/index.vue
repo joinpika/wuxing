@@ -28,12 +28,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="supplierCode" label="供应商编码" align="center" width="150" />
-        <el-table-column prop="detailedAddress" label="地址" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="contactPerson" label="联系人" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="contactPhone" label="联系电话" align="center" width="150" />
         <el-table-column prop="bankName" label="开户行名称" align="center" width="150" />
-        <el-table-column prop="accountName" label="开户行账号" align="center" width="150" />
-        <el-table-column prop="publicAccount" label="公号账号" align="center" width="150" />
+        <el-table-column prop="publicAccount" label="对公账号" align="center" width="150" />
         <el-table-column prop="bankAddress" label="开户行地址" align="center" width="150" />
         <el-table-column prop="companyNames" label="本方公司" align="center" width="150" />
         <el-table-column prop="createByName" label="创建人" align="center" width="120" :show-overflow-tooltip="true" />

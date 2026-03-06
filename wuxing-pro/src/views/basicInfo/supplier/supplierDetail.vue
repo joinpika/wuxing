@@ -3,30 +3,24 @@
     <div class="padding-form">
       <div class="font-bold mb-20">供应商详情</div>
       <el-row class="mb-10">
-        <el-col :span="6">
+        <el-col :span="8">
           <span class="font-gray">供应商名称：</span><span>{{ supplierInfo.supplierName }}</span>
         </el-col>
-        <el-col :span="6">
-          <span class="font-gray">地址：</span><span>{{ supplierInfo.detailedAddress }}</span>
-        </el-col>
-        <el-col :span="6">
+        <el-col :span="8">
           <span class="font-gray">联系人：</span><span>{{ supplierInfo.contactPerson }}</span>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="8">
           <span class="font-gray">联系电话：</span><span>{{ supplierInfo.contactPhone }}</span>
         </el-col>
       </el-row>
       <el-row class="mb-10">
-        <el-col :span="6">
+        <el-col :span="8">
           <span class="font-gray">开户行：</span><span>{{ supplierInfo.bankName }}</span>
         </el-col>
-        <el-col :span="6">
-          <span class="font-gray">账号名称：</span><span>{{ supplierInfo.accountName }}</span>
-        </el-col>
-        <el-col :span="6">
+        <el-col :span="8">
           <span class="font-gray">对公账号：</span><span>{{ supplierInfo.publicAccount }}</span>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="8">
           <span class="font-gray">开户地址：</span><span>{{ supplierInfo.bankAddress }}</span>
         </el-col>
       </el-row>
