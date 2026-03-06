@@ -2222,7 +2222,10 @@ export default {
         addSalesOrder(params)
           .then(res => {
             if (res.code === 200) {
-              return getProcesser(res.data)
+              if(res.data.failMsg){
+                Promise.reject(new Error(res.data.failMsg))
+              } 
+              return getProcesser(res.data.id)
             } else {
               return Promise.reject(new Error('销售订单下单失败'))
             }

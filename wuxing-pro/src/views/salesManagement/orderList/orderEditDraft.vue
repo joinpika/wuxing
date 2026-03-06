@@ -2466,6 +2466,9 @@ export default {
 
       return updateBatchUpdate(details, orderStatus).then(res => {
         if (res.code === 200) {
+          if(orderStatus===1 && res.data.failMsg){
+            Promise.reject(new Error(res.data.failMsg))
+          }
           this.$message.success('订单子表更新成功')
         }
         return res
