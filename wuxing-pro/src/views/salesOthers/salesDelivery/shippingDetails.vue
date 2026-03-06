@@ -116,7 +116,9 @@
                 @blur="fillZero(scope.row, 'deliveryWeight')" />
             </template> -->
           </el-table-column>
-          <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" />
+          <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="120" />
+          <el-table-column label="运费总额" align="center" prop="freightTotal" width="120" />
+          <!-- <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" /> -->
           <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessWeight }}</span>
@@ -192,13 +194,13 @@
         <el-table-column label="本次发货件数" align="center" prop="">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryQuantityOnce" placeholder="请输入" type="number" :min="0"
-              @input="onChangeQuantityOnce($event, scope.row)" />
+              @input="onChangeQuantityOnce($event, scope.row)" @click.native.stop />
           </template>
         </el-table-column>
         <el-table-column label="本次发货重量" align="center" prop="">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryWeightOnce" placeholder="请输入" type="number" :min="0"
-              @input="onChangeWeightOnce($event, scope.row)" />
+              @input="onChangeWeightOnce($event, scope.row)" @click.native.stop />
           </template>
         </el-table-column>
         <el-table-column label="可发货件数" align="center" prop="couldDeliveryQuantity" />
@@ -765,9 +767,9 @@ export default {
         this.$set(item, 'couldDeliveryQuantity', newCouldQty)
         this.$set(item, 'couldDeliveryWeight', newCouldWgt.toFixed(3))
         
-        // 同步更新用户能看到的上限及默认输入值 (清空历史输入)
-        this.$set(item, 'deliveryQuantityOnce', '')
-        this.$set(item, 'deliveryWeightOnce', '')
+        // 同步更新用户能看到的上限及默认输入值 (设置为剩余可发货量)
+        this.$set(item, 'deliveryQuantityOnce', newCouldQty)
+        this.$set(item, 'deliveryWeightOnce', newCouldWgt.toFixed(3))
       })
     },
     // 未发货明细查询
@@ -896,19 +898,23 @@ export default {
         })
         return
       }
-
-      // 统计成功添加和已存在的数量
-      let addedCount = 0
+ 
       let existsCount = 0
+      let nullCount = 0
 
       const newItems = []
+      let newGroups = false;
       // 遍历所有选中的未发货明细，加入 newItems（深拷贝，避免引用问题）
-      this.selectingList.forEach(item => {
+      this.selectingList.forEach((item,index) => {
+        if(item.deliveryQuantityOnce<=0||item.deliveryWeightOnce<=0){
+          nullCount++
+          return
+        }
+
         // 判断是否已存在（遍历所有分组）
         const exists = this.shipData.some(group => group.items.some(row => row.id === item.id))
         if (exists) {
           existsCount++
-          return
         }
 
         const newRow = JSON.parse(JSON.stringify(item))
@@ -919,12 +925,34 @@ export default {
         // 使用在未发货明细中输入的本次发货件数和重量
         newRow.deliveryQuantity = Number(item.deliveryQuantityOnce)
         newRow.deliveryWeight = Number(item.deliveryWeightOnce)
-
-        newItems.push(newRow)
-        addedCount++
+        newItems.push(newRow) 
       })
 
-      if (newItems.length > 0) {
+      if(nullCount>0){
+        this.$message({
+          type: 'warning',
+          message: `存在${nullCount}条数据件数和重量为0，请检查后重新加入！`
+        })
+        return
+      }
+      //询问是否开启新分组
+      if(existsCount>0){
+        try {
+          await this.$confirm('存在已存在的发货明细，是否开启新分组？', '确认', {
+            confirmButtonText: '开启新分组',
+            cancelButtonText: '合并到已存在分组',
+            type: 'warning',
+            closeOnClickModal: false,
+            closeOnPressEscape: false,
+            center: true
+          })
+          newGroups = true
+        } catch (e) {
+          newGroups = false
+        }
+      }
+      console.log(newGroups, '======是否开启新分组')
+      if (newItems.length > 0 && !newGroups) {
         // 分别处理每一个新项，按仓库 ID 进行智能归类
         newItems.forEach(item => {
           // 1. 优先查找是否已有相同仓库的分组
@@ -958,18 +986,13 @@ export default {
             }
           }
         })
-      }
-
-      // 显示操作结果提示
-      if (addedCount > 0) {
-        this.$message({
-          type: 'success',
-          message: `成功添加 ${addedCount} 条发货明细！${existsCount > 0 ? `其中 ${existsCount} 条已存在。` : ''}`
-        })
-      } else if (existsCount > 0) {
-        this.$message({
-          type: 'warning',
-          message: '所有选中的数据已存在于发货明细中！'
+      }else{
+        // 4. 合并到已存在分组
+        console.log(newItems, '======开启新分支')
+        this.shipData.push({
+                  logisticsCompanyId: null,
+                  items: newItems,
+                  selection: []
         })
       }
 
@@ -1117,15 +1140,12 @@ export default {
         : this.shipData
 
       groupsToProcess.forEach(group => {
-        const logisticsId = group.logisticsCompanyId
-        if (!logisticsId) {
+        const logisticsId = group.logisticsCompanyId 
           // 如果没有选择物流公司，重置该组的价格为0
           group.items.forEach(r => {
             this.$set(r, 'freightUnitPrice', 0)
             this.$set(r, 'freightTotal', 0)
-          })
-          return
-        }
+          }) 
 
         group.items.forEach(row => {
           const steelId = row.steelMillId || this.unshippedForm.steelMillId
@@ -1155,7 +1175,7 @@ export default {
             })
           }
         }).catch(err => {
-          console.error('=======error', err)
+          //
         })
         promises.push(p)
       })
