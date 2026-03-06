@@ -99,23 +99,6 @@
                   />
                 </el-select>
               </el-form-item>
-
-              <!-- <el-form-item label="本方公司：" prop="deptId">
-                <el-select
-                  v-model="queryParams.deptId"
-                  placeholder="请选择"
-                  class="form-input"
-                  filterable
-                  clearable
-                >
-                  <el-option
-                    v-for="item in companyOptions"
-                    :key="item.deptId"
-                    :label="item.deptName"
-                    :value="item.deptId"
-                  />
-                </el-select>
-              </el-form-item> -->
               <el-form-item label=" ">
                 <el-button
                   type="primary"
@@ -370,12 +353,47 @@
                   filterable
                   clearable
                   multiple
+                  @change="onQueryMaterialChangeSteel"
                 >
                   <el-option
                     v-for="dict in dict.type.bus_product_material"
                     :key="dict.value"
                     :label="dict.label"
                     :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="规格：" prop="specification">
+                <el-select
+                  v-model="queryParamsSteel.specification"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                  multiple
+                  @change="onQuerySpecificationChangeSteel"
+                >
+                  <el-option
+                    v-for="item in querySpecificationOptionsSteel"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="米数：" prop="length">
+                <el-select
+                  v-model="queryParamsSteel.length"
+                  placeholder="请选择"
+                  class="form-input"
+                  filterable
+                  clearable
+                >
+                  <el-option
+                    v-for="item in queryLengthOptionsSteel"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
                   />
                 </el-select>
               </el-form-item>
@@ -999,6 +1017,8 @@ export default {
       queryMaterial:[],
       querySpecificationOptions: [],
       queryLengthOptions: [],
+      querySpecificationOptionsSteel: [],
+      queryLengthOptionsSteel: [],
       // 本方公司
       companyData: [
         { value: '1', label: '公司1' },
@@ -1536,12 +1556,13 @@ export default {
     /** 查询钢厂库存列表 */
     getSteelList() {
       this.loading = true
-      const { steelMillIds, warehouseIds, material } = this.queryParamsSteel
+      const { steelMillIds, warehouseIds, material, specification } = this.queryParamsSteel
       const params = {
         ...this.queryParamsSteel,
         steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
         warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
-        material: Array.isArray(material) ? material.join(',') : material
+        material: Array.isArray(material) ? material.join(',') : material,
+        specification: Array.isArray(specification) ? specification.join(',') : specification
       }
       listStock(params).then((response) => {
         this.steelWareHouseList = response.rows.map((item) => ({
@@ -1657,6 +1678,50 @@ export default {
         }
       })
     },
+    // 材质变化 -- 钢厂库存，查规格
+    onQueryMaterialChangeSteel() {
+      this.queryParamsSteel.specification = null
+      this.queryParamsSteel.length = null
+      this.querySpecificationOptionsSteel = []
+      this.queryLengthOptionsSteel = []
+      let material = this.queryParamsSteel.material
+      if (Array.isArray(material)) {
+        if (!material.length) return
+        material = material[0]
+      } else if (!material) {
+        return
+      }
+      listProductSpec({ material }).then(res => {
+        if (res.code === 200) {
+          this.querySpecificationOptionsSteel = (res.rows || []).map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 规格变化 -- 钢厂库存，查米数
+    onQuerySpecificationChangeSteel() {
+      this.queryParamsSteel.length = null
+      this.queryLengthOptionsSteel = []
+      let material = this.queryParamsSteel.material
+      if (Array.isArray(material)) {
+        if (!material.length) return
+        material = material[0]
+      }
+      if (!material || !this.queryParamsSteel.specification || !this.queryParamsSteel.specification.length) return
+      listProductLength({
+        material,
+        specification: this.queryParamsSteel.specification[0]
+      }).then(res => {
+        if (res.code === 200) {
+          this.queryLengthOptionsSteel = (res.data || []).map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
 
     handleQuerySteel() {
       this.queryParamsSteel = {
@@ -1699,19 +1764,24 @@ export default {
         steelMillIds: [],
         warehouseIds: [],
         material: [],
+        specification: [],
+        length: null,
         productType: ''
       }
+      this.querySpecificationOptionsSteel = []
+      this.queryLengthOptionsSteel = []
       this.getSteelList()
       this.getWarehouse(2)
     },
     // 钢厂库存导出
     async handleExportGc() {
-      const { steelMillIds, warehouseIds, material } = this.queryParamsSteel
+      const { steelMillIds, warehouseIds, material, specification } = this.queryParamsSteel
       const params = {
         ...this.queryParamsSteel,
         steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
         warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
-        material: Array.isArray(material) ? material.join(',') : material
+        material: Array.isArray(material) ? material.join(',') : material,
+        specification: Array.isArray(specification) ? specification.join(',') : specification
       }
       try {
         const res = await getStockExport(params)
