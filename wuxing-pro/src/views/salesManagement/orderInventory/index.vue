@@ -806,7 +806,7 @@ export default {
     // 钢厂change查仓库
     onSteelMillChange(val, type) {
       if (type === 'sub') {
-        this.searchFormSub.warehouseIds = ''
+        this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
         if (!val || val.length === 0) return
         listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {

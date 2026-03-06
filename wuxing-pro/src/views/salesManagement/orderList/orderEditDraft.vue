@@ -1550,7 +1550,9 @@ export default {
         this.warehouseIdListSub = []
         if (!val || val.length === 0) return
         listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
-          this.warehouseIdListSub = res.rows || res.data || []
+          if (res.code === 200) {
+            this.warehouseIdListSub = res.data || res.rows || []
+          }
         })
       } else {
         this.searchFormData.warehouseIds = []
@@ -1936,12 +1938,12 @@ export default {
     },
     handleReset() {
       this.searchFormData = {
-        // destinationFullAddress:''
-        // productType: '', // 品种（对应模板 productType）
-        material: [], // 材质（对应模板 material）
-        specification: [], // 规格（对应模板 guige）
-        steelMillIds: [], // 钢厂（对应模板 steelMillId）
-        warehouseIds: [] // 仓库（对应模板 warehouseId）
+        material: [],
+        specification: [],
+        steelMillIds: [],
+        warehouseIds: [],
+        pageNum: 1,
+        pageSize: 100
       }
       this.getList()
       this.getWarehouse()
