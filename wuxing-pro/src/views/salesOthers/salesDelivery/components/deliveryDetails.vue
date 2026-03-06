@@ -62,6 +62,7 @@
         <el-table-column prop="freightUnitPrice" align="center" label="运费单价" min-width="120"> 
         </el-table-column>
         <el-table-column prop="freightTotal" align="center" label="运费总额" min-width="120"> 
+        <el-table-column prop="originalWarehouse" align="center" label="原始仓库" width="150" :show-overflow-tooltip="true" />
         </el-table-column>
         <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" min-width="200" :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
