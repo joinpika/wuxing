@@ -2028,7 +2028,6 @@ export default {
           this.originAttachmentIds = []
         }
         this.$message.success('销售订单草稿保存成功')
-        this.$router.push({ path: '/salesManagement/orderList' })
       } catch (e) {
         console.error('catch到的完整错误：', e)
         this.$message.error(e.msg || '提交失败，请检查')

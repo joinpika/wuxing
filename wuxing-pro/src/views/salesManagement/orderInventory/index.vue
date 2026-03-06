@@ -2103,7 +2103,12 @@ export default {
           if (res.code === 200) {
             this.$message.success('销售订单草稿保存成功')
             this.$store.dispatch('tagsView/delView', this.$route)
-            this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
+            this.$router.push({
+              path: '/salesManagement/orderEditDraft',
+              query: {
+                id: res.data.id
+              }
+            })
           }
         }).finally(() => {
           this.draftLoading = false
