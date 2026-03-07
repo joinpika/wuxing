@@ -446,15 +446,15 @@
                     accept=".xlsx,.xls"
                   >
                     <el-button
-                      class="form-btn-plus"
-                      type="info"
+                      class="form-btn"
+                      type="primary"
                       plain
                       icon="el-icon-upload"
                     >导入</el-button>
                   </el-upload></el-col>
                 <el-col :span="1.5">
                   <el-button
-                    type="warning"
+                    type="primary"
                     icon="el-icon-download"
                     plain
                     @click="handleImportTemplate"
