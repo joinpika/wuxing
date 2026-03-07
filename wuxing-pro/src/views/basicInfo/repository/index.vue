@@ -95,10 +95,10 @@
       </div>
     </div>
 
-    <el-dialog title="修改项目别称" :visible.sync="changeDialogVisible" width="20%" :before-close="handleCloseTwo">
+    <el-dialog title="修改项目别称" :visible.sync="changeDialogVisible" width="50%" :before-close="handleCloseTwo">
       <el-form ref="formRefTwo" :model="formDataTwo" label-width="100px" :rules="formRulesTwo">
         <el-form-item label="项目别称：" prop="projectAlias">
-          <el-input v-model="formDataTwo.projectAlias" placeholder="请输入" />
+          <el-input v-model="formDataTwo.projectAlias" type="textarea" :rows="3" placeholder="请输入" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">

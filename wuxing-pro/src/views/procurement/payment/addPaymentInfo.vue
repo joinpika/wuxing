@@ -4,11 +4,11 @@
     <el-card header="基本信息" style="margin-bottom: 20px">
       <el-form ref="form" :model="form" :rules="rules" label-width="180px">
         <el-row>
-          <el-col :span="8">
+          <!-- <el-col :span="8">
             <el-form-item label="采购付款申请单号" prop="paymentNo">
               <el-input v-model="form.paymentNo" placeholder="请输入采购付款申请单号" disabled />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="8">
             <el-form-item label="供应商名称" prop="supplierName">
               <el-select v-model="form.supplierName" placeholder="请选择供应商" style="width: 100%" filterable clearable
@@ -188,7 +188,7 @@
     <!-- 操作按钮 -->
     <div style="text-align: center; margin-top: 20px">
       <el-button type="primary" class="form-btn" @click="submitForm">提交</el-button>
-      <el-button class="form-btn" @click="cancel">取消</el-button>
+      <!-- <el-button class="form-btn" @click="cancel">取消</el-button> -->
     </div>
   </div>
 </template>
@@ -653,9 +653,9 @@ export default {
     //   row.purchaseTotalAmount = (weight * price).toFixed(2)
     // },
     // 获取新增流水号
-    getSerialNo() {
-      this.form.paymentNo = 'FK' + this.currentTime + this.generateRandomString5()
-    },
+    // getSerialNo() {
+    //   this.form.paymentNo = 'FK' + this.currentTime + this.generateRandomString5()
+    // },
     // 供应商改变
     handleSupplierChange(value) {
       if (!value) {
@@ -1067,7 +1067,7 @@ export default {
             })
             // 准备提交数据
             const submitData = {
-              paymentApplicationNo: this.form.paymentNo, // 采购申请单变化
+              // paymentApplicationNo: this.form.paymentNo, // 采购申请单变化
               deptId: this.form.ourCompany, // 本方公司
               steelMillId: this.form.supplierName, // 供应商id
               applyAmount: this.form.actualPaymentAmount,
