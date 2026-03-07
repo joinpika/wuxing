@@ -34,7 +34,7 @@ export function addData(data) {
   })
 }
 
- 
+
 // 导入
 export function importDictData(data) {
   return request({
@@ -62,4 +62,13 @@ export function delData(dictCode) {
   })
 }
 
-
+// 根据材质查询关联字典数据
+export function getDictValueRelatedMaterial(relatedMaterial) {
+  return request({
+    url: '/system/dict/data/dictValueRelatedMaterial',
+    method: 'get',
+    params: {
+      relatedMaterial
+    }
+  })
+}

@@ -1853,7 +1853,7 @@ export default {
         // this.showFailedItemsDetails(failedItems)
       }
     },
-    applySaleRulesToItems() {
+    async applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
 
@@ -1894,6 +1894,32 @@ export default {
           ruleMap.set(key, rule)
         }
       })
+
+      const promises = []
+      const keysToDelete = []
+      ruleMap.forEach((rule, key) => {
+        if (rule.material && rule.material.indexOf('E') !== -1) {
+          const p = getDictValueRelatedMaterial(rule.material).then(dictRes => {
+            if (dictRes.data) {
+              const relateKey = toKey(
+                rule.referenceRegionMill,
+                dictRes.data,
+                rule.salesMarkupAmount,
+                rule.dailyFourEPrice,
+                rule.salesShippingFee
+              )
+              const relateRule = ruleMap.get(relateKey)
+              if (relateRule) {
+                relateRule.material = relateRule.material + "，" + rule.material
+                keysToDelete.push(key)
+              }
+            }
+          }).catch(e => console.error(e))
+          promises.push(p)
+        }
+      })
+      await Promise.all(promises)
+      keysToDelete.forEach(key => ruleMap.delete(key))
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
       })

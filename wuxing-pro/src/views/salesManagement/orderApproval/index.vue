@@ -580,29 +580,76 @@ export default {
       console.log(this.productList, '=====')
       this.applySaleRulesToItems()
     },
-    applySaleRulesToItems() {
+async applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
-      const toKey = (rrm, m, fee) => `${rrm || ''}#${m || ''}#${fee || ''}`
-      this.productList.map(item => {
-        const key = toKey(item.referenceRegionMill, item.material, item.salesShippingFee)
-        var rule = ruleMap.get(key)
+
+      // 强制转为数字，处理 null/undefined/空字符串 为 0，并固定 2 位小数
+      const n = (val) => {
+        const num = isNaN(Number(val)) ? 0 : Number(val)
+        return num.toFixed(2)
+      }
+      // 强制转为字符串并去重，处理 null/undefined 为空字符串
+      const s = (val) => val == null ? '' : String(val).trim()
+
+      // 以 钢厂、材质、各项价格参数（仅限可见规则部分）为维度进行分组
+      const toKey = (rrm, material, markup, dailyPrice, shippingFee) =>
+        `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
+
+      this.addedItems.forEach(item => {
+        // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
+        const isNoRef = item.referenceRegionMill === '无参考区域'
+        const key = isNoRef ? 'NO_REF_AREA' : toKey(
+          item.referenceRegionMill,
+          item.contractMaterial,
+          item.salesMarkup,
+          item.dailyFourEPrice,
+          item.salesShippingFee
+        )
+        let rule = ruleMap.get(key)
         if (!rule) {
           rule = {
-            referenceRegionMill: '',
-            dailyFourEPrice: 0,
-            material: '',
-            salesMarkupAmount: 0,
-            salesShippingFee: 0
+            id: key, // 使用 key 作为唯一标识
+            referenceRegionMill: isNoRef ? '无参考区域' : item.referenceRegionMill,
+            dailyFourEPrice: isNoRef ? 0 : item.dailyFourEPrice,
+            material: isNoRef ? '' : item.contractMaterial,
+            salesMarkupAmount: isNoRef ? 0 : item.salesMarkup,
+            salesShippingFee: isNoRef ? 0 : (item.salesShippingFee || 0),
+            purchaseCostPrice: item.purchaseCostPrice,
+            freightPrice: item.freightPrice,
           }
+          ruleMap.set(key, rule)
         }
-        rule.referenceRegionMill = item.referenceRegionMill
-        rule.dailyFourEPrice = item.dailyFourEPrice
-        rule.material = item.inventoryMaterial
-        rule.salesMarkupAmount = item.salesMarkup
-        rule.salesShippingFee = item.salesShippingFee || 0
-        ruleMap.set(key, rule)
       })
+
+      const promises = []
+      const keysToDelete = []
+      console.log(ruleMap, '========ruleMap')
+      ruleMap.forEach((rule, key) => {
+        if (rule.material && rule.material.indexOf('E') !== -1) {
+          const p = getDictValueRelatedMaterial(rule.material).then(dictRes => {
+            if (dictRes.data) {
+              const relateKey = toKey(
+                rule.referenceRegionMill,
+                dictRes.data,
+                rule.salesMarkupAmount,
+                rule.dailyFourEPrice,
+                rule.salesShippingFee
+              )
+              console.log(relateKey, '========relateKey')
+              const relateRule = ruleMap.get(relateKey)
+              if (relateRule) {
+                relateRule.material = relateRule.material + "，" + rule.material
+                console.log(key, '========deleteKey')
+                keysToDelete.push(key)
+              }
+            }
+          }).catch(e => console.error(e))
+          promises.push(p)
+        }
+      })
+      await Promise.all(promises)
+      keysToDelete.forEach(key => ruleMap.delete(key))
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
       })

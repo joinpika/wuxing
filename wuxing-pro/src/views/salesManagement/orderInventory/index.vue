@@ -575,6 +575,7 @@ import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
+import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 import { checkPermi } from '@/utils/permission'
 
 export default {
@@ -1679,7 +1680,7 @@ export default {
     handleProjectRowDblClick(row) {
       // 设置选中行的视觉效果
       this.selectedProjectRow = row
-      
+
       // 确认选择并关闭弹窗
       this.selectProject(row)
       this.projectDialogVisible = false
@@ -1831,7 +1832,7 @@ export default {
         this.$message.warning(`成功加入 ${toAdd.length} 项，${failedItems.length} 项无法加入`)
       }
     },
-    applySaleRulesToItems() {
+    async applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
 
@@ -1872,6 +1873,32 @@ export default {
           ruleMap.set(key, rule)
         }
       })
+
+      const promises = []
+      const keysToDelete = []
+      ruleMap.forEach((rule, key) => {
+        if (rule.material && rule.material.indexOf('E') !== -1) {
+          const p = getDictValueRelatedMaterial(rule.material).then(dictRes => {
+            if (dictRes.data) {
+              const relateKey = toKey(
+                rule.referenceRegionMill,
+                dictRes.data,
+                rule.salesMarkupAmount,
+                rule.dailyFourEPrice,
+                rule.salesShippingFee
+              )
+              const relateRule = ruleMap.get(relateKey)
+              if (relateRule) {
+                relateRule.material = relateRule.material + "，" + rule.material
+                keysToDelete.push(key)
+              }
+            }
+          }).catch(e => console.error(e))
+          promises.push(p)
+        }
+      })
+      await Promise.all(promises)
+      keysToDelete.forEach(key => ruleMap.delete(key))
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
       })
@@ -2292,7 +2319,7 @@ export default {
             if (res.code === 200) {
               if(res.data.failMsg){
                 Promise.reject(new Error(res.data.failMsg))
-              } 
+              }
               return getProcesser(res.data.id)
             } else {
               return Promise.reject(new Error('销售订单下单失败'))
