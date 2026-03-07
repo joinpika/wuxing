@@ -833,8 +833,13 @@ export default {
         this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
         if (!val || val.length === 0) return
-        listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
-          this.warehouseIdListSub = res.rows || res.data || []
+        listWarehouse({ warehouseType: 2, categoryType: 1,steelMillId: val[0] }).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+            this.warehouseIdListSub = res.rows.map(item => ({
+              warehouseId: item.id,
+              warehouseName: item.warehouseName
+            }))
+          }
         })
       } else {
         this.searchFormData.warehouseIds = []
