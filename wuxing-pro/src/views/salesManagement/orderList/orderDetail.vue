@@ -1082,6 +1082,7 @@ import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { checkPermi } from '@/utils/permission'
 import { download } from '@/utils/request'
+import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 
 export default {
   components: {
@@ -2273,7 +2274,7 @@ export default {
       const toKey = (rrm, material, markup, dailyPrice, shippingFee) =>
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
-      this.addedItems.forEach(item => {
+      this.tableData.forEach(item => {
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(

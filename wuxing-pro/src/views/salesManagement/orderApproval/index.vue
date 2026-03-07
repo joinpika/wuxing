@@ -220,6 +220,7 @@ import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
 import { checkPermi } from '@/utils/permission'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 
 export default {
   name: 'ApprovalDetail',
@@ -595,7 +596,7 @@ async applySaleRulesToItems() {
       const toKey = (rrm, material, markup, dailyPrice, shippingFee) =>
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
-      this.addedItems.forEach(item => {
+      this.productList.forEach(item => {
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(
