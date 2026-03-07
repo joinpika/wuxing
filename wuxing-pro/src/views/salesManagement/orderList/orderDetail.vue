@@ -79,18 +79,15 @@
          <el-row>
             <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
             <span class="font-desc-title">项目别称：</span>
-            <el-tooltip effect="dark" :content="headerInfo.projectAlias" placement="top">
+            <el-tooltip effect="dark" :content="headerInfo.projectAlias || detailData.projectAlias" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
               >
-                {{ headerInfo.projectAlias}}
+                {{ headerInfo.projectAlias || detailData.projectAlias}}
               </span>
             </el-tooltip>
            </el-col>
           </el-row>
-      </div>
-      <div class="form-line" v-if="detailData.projectAlias">
-          项目别称：{{ detailData.projectAlias }}
       </div>
       <div class="form-line">
         <div class="mb-10 mr-10">已下单未发货 ：{{ financialSummary.orderNoDeliveryAmount }}元</div>
