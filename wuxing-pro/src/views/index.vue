@@ -38,14 +38,11 @@
                 </el-tooltip>
                 <!--  'purchase' 采购申请 -->
                 <el-tooltip v-if="item.variables.processType === 'purchase'" effect="dark"
-                  :content="`采购钢厂：${item.variables.saleOrder.steelMillName}，合计吨位：${item.variables.saleOrder.purchaseWeight}，采购金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  :content="`合计吨位：${item.variables.saleOrder.purchaseWeight}，采购金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
                   placement="top">
                   <span>
-                    采购钢厂：{{
-                      item.variables.saleOrder.steelMillName
-                    }}，合计吨位：{{ item.variables.saleOrder.purchaseWeight }}，采购金额：{{
-                      item.variables.saleOrder.purchaseTotalAmount
-                    }}元
+                    合计吨位：{{ item.variables.saleOrder.totalWeight }}，
+                    采购金额：{{ item.variables.saleOrder.totalAmount}}元
                   </span>
                 </el-tooltip>
                 <!-- inventoryTransfer--库存调拨   调拨类型 -->
@@ -81,7 +78,24 @@
                     }}件，订单重量：{{ item.variables.saleOrder.salesWeight }}
                   </span>
                 </el-tooltip>
-                <span v-else>--</span>
+                <el-tooltip v-else-if="item.variables.processType === 'salesReturn'">
+                    <span style="text-align: left;">销售退货</span>
+                </el-tooltip>
+                <el-tooltip v-else-if="item.variables.processType === 'acceptanceDiscount'">
+                    <span style="text-align: left;">承兑贴息审批</span>
+                </el-tooltip>
+                <el-tooltip v-else-if="item.variables.processType === 'customerLateFee'">
+                    <span style="text-align: left;">滞纳金审批</span>
+                </el-tooltip>
+                <el-tooltip v-else-if="item.variables.processType === 'logisticsFeeSettle'">
+                    <span style="text-align: left;">物流运费结算</span>
+                </el-tooltip>
+                <el-tooltip v-else-if="item.variables.processType === 'financeRebate'">
+                    <span style="text-align: left;">返利审批</span>
+                </el-tooltip>
+                <el-tooltip v-else-if="item.variables.processType === 'financeRefund'">
+                    <span style="text-align: left;">销售退款申请</span>
+                </el-tooltip>
               </el-col>
               <el-col :span="4" class="text-right form-ellipsis">
                 <span class="dashboard-card-date">{{ item.createTime }}</span>
