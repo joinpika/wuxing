@@ -485,47 +485,49 @@
     </el-dialog>
 
     <!-- 负库存提示弹框 -->
-    <el-dialog title="销售下单" :visible.sync="negativeStockDialogVisible" width="900px"
+    <el-dialog title="销售下单" :visible.sync="negativeStockDialogVisible" width="1200px"
       :before-close="handleNegativeStockClose">
-      <div class="dialog-content">
-        <p style="text-align: left;" class="mb-20">
+      <div class="dialog-content" style="margin-top: -25px;">
+        <p style="text-align: left; margin-top: 0;" class="mb-20">
           以下产品出现<span style="color:#f56c6c;">负库存</span>情况，请核实库存后下单
         </p>
 
         <!-- 负库存表格 -->
-        <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
+        <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 5px"
+          :summary-method="getTableSummaries">
           <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
+          <!-- <el-table-column prop="deptName" label="本方公司" align="center" width="220" /> -->
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-          <el-table-column prop="material" label="库存材质" align="center" />
-          <el-table-column prop="contractMaterial" label="合同材质" align="center" />
+          <el-table-column prop="material" label="库存材质" align="center" min-width="160" :show-overflow-tooltip="true" />
+          <!-- <el-table-column prop="contractMaterial" label="合同材质" align="center" min-width="160"
+            :show-overflow-tooltip="true" /> -->
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
-          <el-table-column prop="steelMillName" label="钢厂" align="center" />
-          <el-table-column prop="warehouseName" label="仓库" align="center" />
-          <el-table-column prop="quantityAfter" label="库存可用件数" align="center" width="120">
+          <el-table-column prop="steelMillName" label="钢厂" min-width="160" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" min-width="160" align="center" />
+          <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="120">
             <template slot-scope="scope">
-              <span :class="{ 'negative-number': scope.row.quantityAfter < 0 }">
-                {{ scope.row.quantityAfter }}
+              <span :class="{ 'negative-number': scope.row.couldSaleQuantity < 0 }">
+                {{ scope.row.couldSaleQuantity }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="weightAfter" label="库存可用重量" align="center" width="120">
+          <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" width="120">
             <template slot-scope="scope">
-              <span :class="{ 'negative-number': scope.row.weightAfter < 0 }">
-                {{ scope.row.weightAfter }}
+              <span :class="{ 'negative-number': scope.row.couldSaleWeight < 0 }">
+                {{ scope.row.couldSaleWeight }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="pieceWeightOn" label="件重" align="center" />
-          <el-table-column prop="lockQuantityOn" label="件数" align="center" />
+          <el-table-column prop="lockQuantityOn" label="下单件数" align="center" />
+          <el-table-column prop="pieceWeightOn" label="下单重量" align="center" />
         </el-table>
       </div>
 
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
         <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -2152,7 +2154,7 @@ export default {
 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = this.addedItems.filter(
-        item => Number(item.couldSaleWeight) < 0 || Number(item.pieceWeightOn) < 0
+        item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
       )
       if (negativeRows.length) {
         this.negativeStockData = negativeRows // 关键赋值
