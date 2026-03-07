@@ -1215,7 +1215,7 @@ export default {
   methods: {
     getAliasName(id){
       listSalesOrderProjectAlias(id).then(res => {
-        // console.log(res, '=====res项目别称',res.rows[0].projectAlias)
+        console.log(res, '=====res项目别称',res.rows[0].projectAlias)
         if (res.code === 200) {
           this.headerInfo.projectAlias = res.rows[0]?.projectAlias || ''
         }

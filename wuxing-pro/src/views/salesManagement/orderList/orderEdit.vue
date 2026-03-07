@@ -2297,7 +2297,7 @@ export default {
         if (res.code === 200) {
           this.negativeStockDialogVisible = false
           this.$message.success('销售订单草稿保存成功')
-          this.$router.push({ path: '/salesManagement/orderList' })
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         }
       })
     },
@@ -2595,7 +2595,7 @@ export default {
         const res = await getProcesser(this.idOnly)
         if (res.code === 200) {
           this.$message.success('销售订单已下单成功')
-          this.$router.push({ path: '/salesManagement/orderList' })
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         }
       } catch (e) {
         this.$message.error(e.msg || '提交失败，请检查')

@@ -1769,11 +1769,6 @@ export default {
     returnBack() {
       this.$router.push({ path: '/salesManagement/orderList' })
     },
-    // 保存到草稿
-    saveDraft() {
-
-    },
-
     // 获取自有库数据
     async getList() {
       const { material, specification, steelMillIds, warehouseIds } = this.searchFormData
@@ -2459,7 +2454,8 @@ updateItem(orderStatus) {
         const res = await getProcesser(this.idOnly)
         if (res.code === 200) {
           this.$message.success('销售订单已下单成功')
-          this.$router.push({ path: '/salesManagement/orderList' })
+          this.$store.dispatch('tagsView/delView', this.$route)
+          this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         }
       } catch (e) {
         console.error('catch到的完整错误：', e)

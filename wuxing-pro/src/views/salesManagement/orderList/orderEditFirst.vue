@@ -574,7 +574,7 @@ export default {
           getProcesser(res.data).then(pr => {
             if (pr.code === 200) {
               this.$message.success('销售订单已下单成功')
-              this.$router.push({ path: '/salesManagement/orderList' })
+              this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
             }
           })
         } else {
