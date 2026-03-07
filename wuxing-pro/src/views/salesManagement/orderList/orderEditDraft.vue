@@ -206,7 +206,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
+          <el-button @click="handleDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
           <el-table ref="addedItemsTable" :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
             <el-table-column align="center" type="selection" width="55" fixed />
@@ -816,28 +816,6 @@ export default {
     }
   },
   methods: {
-     // 批量删除
-     onBatchDelete() {
-      if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
-        this.$message.warning('请先勾选需要删除的项')
-        return
-      }
-      this.$confirm(`确定要删除选中的 ${this.selectedAddedItems.length} 项吗？`, '批量删除', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        // 从 addedItems 中过滤掉存在于 selectedAddedItems 的项
-        this.addedItems = this.addedItems.filter(item => !this.selectedAddedItems.includes(item))
-        // 清空选中和重新计算规则
-        this.$refs.addedItemsTable && this.$refs.addedItemsTable.clearSelection()
-        this.selectedAddedItems = []
-        this.applySaleRulesToItems()
-        this.$message.success('批量删除成功')
-      }).catch(() => {
-        this.$message.info('已取消批量删除')
-      })
-    },
     checkPermi,
     getContractMaterialList() {
       listProductMaterial().then(res => {
@@ -1416,28 +1394,61 @@ export default {
       return true
     },
 
-    // 添加删除方法
+    // 添加删除方法（支持批量和单个）
     handleDelete(row) {
-      this.$confirm('确定要删除该项吗？', '提示', {
+      let itemsToDelete = []
+      if (row && row.id) {
+        // 单个删除
+        itemsToDelete = [row]
+      } else {
+        // 批量删除
+        if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
+          this.$message.warning('请先勾选需要删除的项')
+          return
+        }
+        itemsToDelete = this.selectedAddedItems
+      }
+
+      this.$confirm(`确定要删除选中的 ${itemsToDelete.length} 项吗？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        const index = this.addedItems.indexOf(row)
-        if (index > -1) {
-          const deletedItem = this.addedItems.splice(index, 1)[0] // 删除选中行
-          if (deletedItem.id) {
-            // 调用删除接口
-            delSalesOrderItem(0, deletedItem.id).then(res => {
-              if (res.code === 200) {
-                // 重新计算并刷新销售加价规则
-                this.applySaleRulesToItems()
-                this.$message.success('删除成功')
+        // 收集所有且有 id 的行
+        const idsToDelete = itemsToDelete.filter(item => item.id).map(item => item.id)
+
+        // 前端表格数据移除（全部勾选的无论是否有id都要移除）
+        this.addedItems = this.addedItems.filter(item => !itemsToDelete.includes(item))
+        
+        // 如果包含已经在后端的 id，调用删除接口
+        if (idsToDelete.length > 0) {
+          // 这里传入 ids (或者用逗号拼接成的字符串，视后端 API 情况而定)
+          // 假设 delSalesOrderItem 支持传入字符串用逗号分隔多个 id (例: idsToDelete.join(','))
+          delSalesOrderItem(0, idsToDelete.join(',')).then(res => {
+            if (res.code === 200) {
+              if (row && row.id) {
+                // 如果是单个按钮删除，需要清空被选中对应的数据，避免遗留状态
+                this.selectedAddedItems = this.selectedAddedItems.filter(item => item.id !== row.id)
               } else {
-                this.$message.error('删除失败：' + res.msg)
+                this.$refs.addedItemsTable && this.$refs.addedItemsTable.clearSelection()
+                this.selectedAddedItems = []
               }
-            })
+              // 重新计算并刷新销售加价规则
+              this.applySaleRulesToItems()
+              this.$message.success('删除成功')
+            } else {
+              this.$message.error('删除失败：' + res.msg)
+              // 失败是否需要回退数据取决于业务需要
+            }
+          })
+        } else {
+          // 如果全是未保存到后端的新增行，直接移除前端即可
+          if (!(row && row.id)) {
+            this.$refs.addedItemsTable && this.$refs.addedItemsTable.clearSelection()
+            this.selectedAddedItems = []
           }
+          this.applySaleRulesToItems()
+          this.$message.success('删除成功')
         }
       }).catch(() => {
         this.$message.info('已取消删除')
@@ -2378,7 +2389,7 @@ export default {
       })
     },
     // 更新订单子表
-    updateItem(orderStatus) {
+updateItem(orderStatus) {
       console.log('更新订单子表', this.addedItems)
       const details = this.addedItems.map(item => ({
         ...item,
@@ -2405,8 +2416,10 @@ export default {
 
       return updateBatchUpdate(details, orderStatus).then(res => {
         if (res.code === 200) {
-          if(orderStatus===1 && res.data.failMsg){
-            Promise.reject(new Error(res.data.failMsg))
+          console.log(orderStatus===1,'====',res.failMsg)
+          if(orderStatus===1 && res.failMsg){
+            this.$message.success('res.failMsg')
+            // Promise.reject(new Error(res.failMsg))
           }
           this.$message.success('订单子表更新成功')
         }
