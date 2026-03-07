@@ -254,19 +254,19 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="供应商" prop="steelMillId">
-              <el-select v-model="addFormData.steelMillId" placeholder="请选择" style="width: 100%">
+              <el-select v-model="addFormData.steelMillId" placeholder="请选择" style="width: 100%" @change="onDialogSupplierChange">
                 <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="材质" prop="material">
-              <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" filterable clearable>
+              <el-select v-model="addFormData.material" placeholder="请选择材质" style="width: 100%" filterable clearable @change="onDialogMaterialChange">
                 <el-option
-                  v-for="dict in dict.type.bus_product_material"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
+                  v-for="item in dialogMaterialOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
                 />
               </el-select>
             </el-form-item>
@@ -283,7 +283,7 @@
                 clearable
               >
                 <el-option
-                  v-for="item in specificationOptions"
+                  v-for="item in dialogSpecificationOptions"
                   :key="item.value"
                   :label="item.label"
                   :value="item.value"
@@ -514,11 +514,11 @@
 <script>
 import { listWarehouse } from '@/api/bus/warehouse.js'
 import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup, importSteelMillMarkup, addSteelMillMarkup } from '@/api/bus/steelMillMarkup.js'
-import { listProductSpec } from '@/api/bus/product.js'
+import { listProductSpec, listProductMaterial, listProductMaterials, listSpecificationsBySupplierMaterial } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
-import { listProductMaterial } from '@/api/bus/product.js'
+
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
 
 export default {
@@ -531,7 +531,9 @@ export default {
   data() {
     return {
       materialOptions: [],
+      dialogMaterialOptions: [],
       specificationOptions: [],
+      dialogSpecificationOptions: [],
       labelWidth: '120px',
       searchForm: {
         steelMillId: null,
@@ -1000,11 +1002,48 @@ export default {
         otherAllowance2: 0,
         totalMarkup: null
       }
+      this.dialogMaterialOptions = []
+      this.dialogSpecificationOptions = []
       this.$nextTick(() => {
         if (this.$refs.addFormRef) {
           this.$refs.addFormRef.clearValidate()
         }
       })
+    },
+    onDialogSupplierChange(val) {
+      this.addFormData.material = ''
+      this.addFormData.specification = ''
+      this.dialogMaterialOptions = []
+      this.dialogSpecificationOptions = []
+      if (val) {
+        listProductMaterials({ steelMillId: val }).then(res => {
+          if (res.code === 200) {
+            const rows = res.data || res.rows || []
+            this.dialogMaterialOptions = rows.map(item => ({
+              label: item,
+              value: item
+            }))
+          }
+        })
+      }
+    },
+    onDialogMaterialChange(val) {
+      this.addFormData.specification = ''
+      this.dialogSpecificationOptions = []
+      if (val && this.addFormData.steelMillId) {
+        listSpecificationsBySupplierMaterial({
+          steelMillId: this.addFormData.steelMillId,
+          material: val
+        }).then(res => {
+          if (res.code === 200) {
+            const rows = res.data || res.rows || []
+            this.dialogSpecificationOptions = rows.map(item => ({
+              label: item,
+              value: item
+            }))
+          }
+        })
+      }
     },
     onReferenceRegionMillChange(value) {
       if (!value) {
