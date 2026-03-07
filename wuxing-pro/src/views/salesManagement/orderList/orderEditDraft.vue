@@ -182,7 +182,10 @@
                 销售加价规则：
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                   <div v-for="item in saleDatas" :key="item.id" style="display: flex;">
-                    <div v-if="item.referenceRegionMill !== '无参考区域'">
+                    <template v-if="item.referenceRegionMill === '无参考区域'">
+                      <div>无参考区域；</div>
+                    </template>
+                    <template v-else>
                       <div>
                         {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
                         {{ item.material }}（{{ item.salesMarkupAmount }}元）
@@ -191,7 +194,7 @@
                       <el-button style="height:30px"
                         v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
                         type="info" size="mini" @click="onCurrent(item)">同步</el-button>
-                    </div>
+                    </template>
                   </div>
                 </div>
               </div>
@@ -1230,6 +1233,11 @@ export default {
 
     // 根据件数 * 件重 自动算出总重量
     calcWeight(row) {
+      if (String(row.lockQuantityOn).includes('.')) {
+        this.$message.warning('件数不允许输入小数！')
+        row.lockQuantityOn = Math.floor(Number(row.lockQuantityOn) || 0)
+      }
+
       const qty = Number(row.lockQuantityOn) || 0
       const unit = Number(row.pieceWeight) || 0
       row.pieceWeightOn = (qty * unit).toFixed(3) // 保留 3 位小数
@@ -1860,7 +1868,9 @@ export default {
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.addedItems.forEach(item => {
-        const key = toKey(
+        // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
+        const isNoRef = item.referenceRegionMill === '无参考区域'
+        const key = isNoRef ? 'NO_REF_AREA' : toKey(
           item.referenceRegionMill,
           item.contractMaterial,
           item.salesMarkup,
@@ -1871,11 +1881,11 @@ export default {
         if (!rule) {
           rule = {
             id: key, // 使用 key 作为唯一标识
-            referenceRegionMill: item.referenceRegionMill,
-            dailyFourEPrice: item.dailyFourEPrice,
-            material: item.contractMaterial,
-            salesMarkupAmount: item.salesMarkup,
-            salesShippingFee: item.salesShippingFee || 0,
+            referenceRegionMill: isNoRef ? '无参考区域' : item.referenceRegionMill,
+            dailyFourEPrice: isNoRef ? 0 : item.dailyFourEPrice,
+            material: isNoRef ? '' : item.contractMaterial,
+            salesMarkupAmount: isNoRef ? 0 : item.salesMarkup,
+            salesShippingFee: isNoRef ? 0 : (item.salesShippingFee || 0),
             purchaseCostPrice: item.purchaseCostPrice,
             freightPrice: item.freightPrice,
           }
