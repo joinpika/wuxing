@@ -1395,10 +1395,16 @@ export default {
     },
 
     // 添加删除方法（支持批量和单个）
+    // 批量传入的是点击事件，row 为 undefined 或者一个 event，通过判断有无特定属性区分
     handleDelete(row) {
       let itemsToDelete = []
-      if (row && row.id) {
-        // 单个删除
+      // 判断是否是单个删除：如果有 row 且不是 event 对象 (通过判断是否存在固有属性，或者显式判断)
+      // 如果是在模板里调用的@click="handleDelete(scope.row)"，row就一定是对象
+      // 如果是批量删除按钮@click="handleDelete"，并且没有传参，row 可能是原生的 Event 对象
+      const isSingleDelete = row !== undefined && !(row instanceof Event) && typeof row === 'object' && !('type' in row && typeof row.stopPropagation === 'function');
+
+      if (isSingleDelete) {
+        // 单个删除（不管有没有id都放到待删除数组中）
         itemsToDelete = [row]
       } else {
         // 批量删除
@@ -2411,12 +2417,13 @@ updateItem(orderStatus) {
 
       return updateBatchUpdate(details, orderStatus).then(res => {
         if (res.code === 200) {
-          console.log(orderStatus===1,'====',res.failMsg)
-          if(orderStatus===1 && res.failMsg){
-            this.$message.success('res.failMsg')
-            // Promise.reject(new Error(res.failMsg))
+          console.log(orderStatus===1,'====',res.msg)
+          if(orderStatus===1 && res.msg){
+            this.$message.error(res.msg)
+            // Promise.reject(new Error(res.msg))
+          }else{
+            this.$message.success('订单子表更新成功')
           }
-          this.$message.success('订单子表更新成功')
         }
         return res
       })

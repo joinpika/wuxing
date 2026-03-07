@@ -1956,7 +1956,7 @@ export default {
               ...item
             }
           })
-          this.total = res.total
+        this.total = res.total
         }
       })
     },

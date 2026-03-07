@@ -2346,11 +2346,11 @@ export default {
           .then(res => {
             if (res.code === 200) {
               if(res.data.failMsg){
-                Promise.reject(new Error(res.data.failMsg))
+                this.$message.error(res.data.failMsg)
               }
               return getProcesser(res.data.id)
             } else {
-              return Promise.reject(new Error('销售订单下单失败'))
+              this.$message.error('销售订单下单失败')
             }
           })
           .then(res => {

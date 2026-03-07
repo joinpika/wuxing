@@ -58,10 +58,10 @@
                 </el-tooltip>
                 <!-- purchasePayment--采购付款   供应商 -->
                 <el-tooltip v-else-if="item.variables.processType === 'purchasePayment'" effect="dark"
-                  :content="`供应商：${item.variables.saleOrder.steelMillName || '暂无'}公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  :content="`供应商：${item.variables.saleOrder.steelMillName || '暂无'}，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
                   placement="top">
                   <span>
-                    供应商：{{ item.variables.saleOrder.steelMillName || '暂无' }}公司名称，本方公司：{{
+                    供应商：{{ item.variables.saleOrder.steelMillName || '暂无' }}，本方公司：{{
                       item.variables.saleOrder.deptName
                     }}， 付款金额：{{ item.variables.saleOrder.purchaseTotalAmount }} 元
                   </span>
