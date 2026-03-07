@@ -61,10 +61,10 @@
                 </el-tooltip>
                 <!-- purchasePayment--采购付款   供应商 -->
                 <el-tooltip v-else-if="item.variables.processType === 'purchasePayment'" effect="dark"
-                  :content="`供应商：${item.variables.saleOrder.supplierName || '暂无'}公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  :content="`供应商：${item.variables.saleOrder.steelMillName || '暂无'}公司名称，本方公司：${item.variables.saleOrder.deptName}， 付款金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
                   placement="top">
                   <span>
-                    供应商：{{ item.variables.saleOrder.supplierName || '暂无' }}公司名称，本方公司：{{
+                    供应商：{{ item.variables.saleOrder.steelMillName || '暂无' }}公司名称，本方公司：{{
                       item.variables.saleOrder.deptName
                     }}， 付款金额：{{ item.variables.saleOrder.purchaseTotalAmount }} 元
                   </span>
@@ -139,11 +139,6 @@ export default {
         pageSize: 10
       },
       total: 0,
-      msgList: [
-        { title: '您提交的审批表单【延期】被驳回', date: '2025-08-12 14:00:00' },
-        { title: '您提交的审批表单【延期】被驳回', date: '2025-08-12 14:00:00' },
-        { title: '您有一条禁用数据待审', date: '2025-08-12 14:00:00' }
-      ],
       menuList: [
         { label: '采购申请', icon: '', active: false },
         { label: '采购入库', icon: '', active: true },
@@ -168,6 +163,7 @@ export default {
       listTodoTask(params).then(res => {
         if (res.code === 200) {
           this.todoList = res.data.records || []
+          console.log(this.todoList,'======列表数据')
           this.todoList.forEach(item => {
             if (item.variables.processType === 'inventoryTransfer') {
               this.getWareName(item.variables.id).then(res => {
@@ -222,12 +218,12 @@ export default {
         })
       } else if (processType === 'purchasePayment') { // 采购付款
         console.log('采购付款 :>> ')
-        // this.$router.push({
-        //   path: '/salesManagement/review',
-        //   query: {
-        //     item: JSON.stringify(item)
-        //   }
-        // })
+        this.$router.push({
+          path: '/procurement/paymentInfo',
+          query: {
+            item: JSON.stringify(item)
+          }
+        })
       } else if (processType === 'salesOrderInternal') { // 内部销售订单
         console.log('内部销售订单 :>> ')
         // this.$router.push({
