@@ -1277,6 +1277,8 @@ export default {
             return {
               'productId': item.infoId, // 产品id
               'material': item.material, // 物料id
+              'specification': item.specification, // 规格
+              'length': item.meterLength, // 长度
               'deptId': this.form.deptId, // 本方公司id
               'quantity': item.warehousingPieces, // 件数
               'weight': item.warehousingWeight, // 重量

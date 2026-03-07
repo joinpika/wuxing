@@ -165,7 +165,6 @@
           v-if="formData.warehouseType === 2"
           label="钢厂："
           prop="steelMillId"
-          :rules="[{ required: true, message: '请选择钢厂', trigger: 'change' }]"
         >
               <el-select
                 v-model="formData.steelMillId"
@@ -275,6 +274,9 @@ export default {
         contactPhone: [
           { required: false, message: '请输入电话', trigger: 'blur' },
           { pattern: /^1[3456789]\d{9}$/, message: '请输入正确的电话', trigger: 'blur' }
+        ],
+        steelMillId: [
+          { required: true, message: '请选择钢厂', trigger: 'change' }
         ]
       },
       currentProduct: null,
