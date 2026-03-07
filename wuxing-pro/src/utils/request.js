@@ -49,7 +49,8 @@ service.interceptors.request.use(config => {
       return config;
     }
     const sessionObj = cache.session.getJSON('sessionObj')
-    if (sessionObj === undefined || sessionObj === null || sessionObj === '') {
+    if (sessionObj === undefined || sessionObj === null || sessionObj === ''
+      ||sessionObj.url === '/bus/salesMarkup/price') {
       cache.session.setJSON('sessionObj', requestObj)
     } else {
       const s_url = sessionObj.url;                  // 请求地址
