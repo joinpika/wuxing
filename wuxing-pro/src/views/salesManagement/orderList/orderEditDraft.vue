@@ -2062,7 +2062,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
-      if (!this.validateAddedItemsValues()) return
+      // if (!this.validateAddedItemsValues()) return
 
       const currentFiles = this.searchForm.fileContract || []
       // 计算被删掉的附件
