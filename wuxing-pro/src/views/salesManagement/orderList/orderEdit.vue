@@ -1972,10 +1972,14 @@ export default {
           if (salesData) {
             const newRow = JSON.parse(JSON.stringify(row))
             // 深拷贝一份，避免引用同一对象
+            console.log(newRow,'=========pppppp')
             newRow.contractMaterial = newRow.material // 合同材质
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
             newRow.deliveryedWeight = 0 // 已发货重量
+            newRow.inventoryMaterial = row.material
+            newRow.id = null
+            newRow.warehouseDeptId = row.deptId
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 
