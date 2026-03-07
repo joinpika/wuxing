@@ -49,7 +49,7 @@
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
               >
-                {{ headerInfo.projectName }}
+                {{ headerInfo.projectName || '无'}}
               </span>
             </el-tooltip>
           </el-col>
@@ -59,17 +59,17 @@
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
               >
-                {{ headerInfo.deptName }}
+                {{ headerInfo.deptName || '无'}}
               </span>
             </el-tooltip>
           </el-col>
           <el-col :span="4">
             <span class="font-desc-title">业务员：</span>
-            <span>{{ detailData.empName }}</span>
+            <span>{{ detailData.empName || '无'}}</span>
           </el-col>
           <el-col :span="3">
             <span class="font-desc-title">担保人：</span>
-            <span>{{ detailData.guarantorName }}</span>
+            <span>{{ detailData.guarantorName || '无'}}</span>
           </el-col>
           <el-col :span="3">
             <span class="font-desc-title">是否需要开票：</span>
@@ -79,11 +79,11 @@
          <el-row>
             <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
             <span class="font-desc-title">项目别称：</span>
-            <el-tooltip effect="dark" :content="headerInfo.projectAlias || detailData.projectAlias" placement="top">
+            <el-tooltip effect="dark" :content="detailData.projectAlias || headerInfo.projectAlias" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
               >
-                {{ headerInfo.projectAlias || detailData.projectAlias}}
+                {{ detailData.projectAlias || headerInfo.projectAlias || '无'}}
               </span>
             </el-tooltip>
            </el-col>

@@ -49,7 +49,7 @@
             <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.projectName }}
+                {{ headerInfo.projectName || '无'}}
               </span>
             </el-tooltip>
           </el-col>
@@ -58,17 +58,17 @@
             <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.deptName }}
+                {{ headerInfo.deptName || '无'}}
               </span>
             </el-tooltip>
           </el-col>
           <el-col :span="4">
             <span class="font-desc-title">业务员：</span>
-            <span>{{ detailData.empName }}</span>
+            <span>{{ detailData.empName || '无'}}</span>
           </el-col>
           <el-col :span="3">
             <span class="font-desc-title">担保人：</span>
-            <span>{{ detailData.guarantorName }}</span>
+            <span>{{ detailData.guarantorName || '无'}}</span>
           </el-col>
           <el-col :span="3">
             <span class="font-desc-title">是否需要开票：</span>
@@ -78,10 +78,10 @@
         <el-row>
           <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
             <span class="font-desc-title">项目别称：</span>
-            <el-tooltip effect="dark" :content="headerInfo.projectAlias || detailData.projectAlias" placement="top">
+            <el-tooltip effect="dark" :content="detailData.projectAlias || headerInfo.projectAlias" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.projectAlias || detailData.projectAlias}}
+                {{ detailData.projectAlias || headerInfo.projectAlias || '无'}}
               </span>
             </el-tooltip>
           </el-col>
@@ -211,7 +211,7 @@
 </template>
 
 <script>
-import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder,getSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { getCustomerFinanceStatus,getCustomer,listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 import { getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
@@ -479,12 +479,11 @@ export default {
     },
     // 获取销售订单明细
     async getOrderDetail(salesOrderId) {
-      const params = { id: salesOrderId }
-      const res = await listSalesOrder(params)
+      const res = await getSalesOrder(salesOrderId)
       this.getAliasName(salesOrderId)
 
       // 处理返回的数据
-      const data = res.rows[0]
+      const data = res.data
       console.log(data,'====dataaaaaaaa')
       this.projectId = data.id
       // this.handlePictureSuccess(data)

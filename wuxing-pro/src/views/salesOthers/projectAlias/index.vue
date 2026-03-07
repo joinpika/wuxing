@@ -65,7 +65,7 @@
           <div style="padding: 10px 20px;">
             <div style="margin-bottom: 10px;">
               <span style="margin-right: 20px;">客户：{{ (expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].order && expandDataMap[props.row.orderId].order.customerName) || '-' }}</span>
-              <span style="margin-right: 20px;">项目别称：{{ props.row.projectAlias || '-' }}</span>
+              <span style="margin-right: 20px;">项目别称：{{ props.row.projectAlias || '无' }}</span>
             </div>
             <el-row type="flex">
               <div v-if="expandDataMap[props.row.orderId] && expandDataMap[props.row.orderId].items && expandDataMap[props.row.orderId].items.length" style="border-top: 1px solid #EBEEF5; margin-top: 10px; padding-top: 10px;">
