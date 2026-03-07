@@ -592,7 +592,7 @@ import { parseNamePhone } from '@/api/system/address.js'
 import { checkPermi } from '@/utils/permission'
 
 export default {
-  name: '',
+  name: 'OrderEditDraft',
   components: {
     // SingleUpload,
     MultipleUpload
@@ -793,6 +793,20 @@ export default {
   },
   mounted() {
     console.log('新增库存物资信息 :>> ', this.addedItems)
+  },
+  activated() {
+    // 每次进入缓存的页面时触发
+    const newId = this.$route.query.id
+    const newProcessId = this.$route.query.processId || ''
+    // 如果发现打开了不同 id 的草稿（比如用户从列表点击了另一个草稿编辑）
+    if (newId && newId !== this.idOnly) {
+      this.idOnly = newId
+      this.processId = newProcessId
+      if (this.processId) {
+        this.getFlowRecordList(this.processId)
+      }
+      this.getOrderDetail(this.idOnly)
+    }
   },
   methods: {
     checkPermi,

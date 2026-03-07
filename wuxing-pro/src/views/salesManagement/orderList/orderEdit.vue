@@ -566,7 +566,7 @@ import { parseNamePhone } from '@/api/system/address.js'
 import { checkPermi } from '@/utils/permission'
 
 export default {
-  name: '',
+  name: 'OrderEdit',
   components: {
     // SingleUpload,
     MultipleUpload
@@ -772,6 +772,15 @@ export default {
   },
   mounted() {
     console.log('==mounted=======', this.addedItems)
+  },
+  activated() {
+    // 每次进入缓存的页面时触发
+    const newId = this.$route.query.id
+    // 如果发现打开了不同 id 的编辑页
+    if (newId && newId !== this.idOnly) {
+      this.idOnly = newId
+      this.getOrderDetail(this.idOnly)
+    }
   },
   methods: {
     checkPermi,
