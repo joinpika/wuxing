@@ -206,6 +206,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
+          <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
           <el-table ref="addedItemsTable" :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
             <el-table-column align="center" type="selection" width="55" fixed />
@@ -527,7 +528,7 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
         <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-        <el-button type="primary" :loading="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -595,6 +596,7 @@ import { mapState } from 'vuex'
 import SingleUpload from '@/components/upload/index.vue'
 import { parseNamePhone } from '@/api/system/address.js'
 import { checkPermi } from '@/utils/permission'
+import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 
 export default {
   name: 'OrderEditDraft',
@@ -814,6 +816,28 @@ export default {
     }
   },
   methods: {
+     // 批量删除
+     onBatchDelete() {
+      if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
+        this.$message.warning('请先勾选需要删除的项')
+        return
+      }
+      this.$confirm(`确定要删除选中的 ${this.selectedAddedItems.length} 项吗？`, '批量删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 从 addedItems 中过滤掉存在于 selectedAddedItems 的项
+        this.addedItems = this.addedItems.filter(item => !this.selectedAddedItems.includes(item))
+        // 清空选中和重新计算规则
+        this.$refs.addedItemsTable && this.$refs.addedItemsTable.clearSelection()
+        this.selectedAddedItems = []
+        this.applySaleRulesToItems()
+        this.$message.success('批量删除成功')
+      }).catch(() => {
+        this.$message.info('已取消批量删除')
+      })
+    },
     checkPermi,
     getContractMaterialList() {
       listProductMaterial().then(res => {

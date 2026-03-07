@@ -200,6 +200,7 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
+          <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
           <el-table ref="addedItemsTable" show-summary :data="addedItems" style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries"
             @selection-change="handleAddedItemsSelectionChange">
@@ -714,7 +715,8 @@ export default {
       // 自有库存（用于“自有库存”表格）和已加入订单的数据（用于“新增库存物资信息”表格）
       ownInventory: [],
       addedItems: [], // 加入订单后的目标表格数据
-      selectedOwnedRows: [], // 自有库存选中的行
+      selectedOwnedRows: [], // 用来保存当前页被选中的自有库存数据
+      selectedAddedItems: [], // 用来保存已被勾选且加入了订单的新增库存项选中的行
       activeNameNew: 'first',
       // 确认下单弹框
       confirmDialogVisible: false,
@@ -769,7 +771,6 @@ export default {
     }
   },
   computed: {
-
     ...mapState({
       id: state => state.user.id, // 从 user 模块里拿
       name: state => state.user.name
@@ -804,6 +805,28 @@ export default {
     this.getSettleFullAddressList('')
   },
   methods: {
+     // 批量删除
+     onBatchDelete() {
+      if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
+        this.$message.warning('请先勾选需要删除的项')
+        return
+      }
+      this.$confirm(`确定要删除选中的 ${this.selectedAddedItems.length} 项吗？`, '批量删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 从 addedItems 中过滤掉存在于 selectedAddedItems 的项
+        this.addedItems = this.addedItems.filter(item => !this.selectedAddedItems.includes(item))
+        // 清空选中和重新计算规则
+        this.$refs.addedItemsTable && this.$refs.addedItemsTable.clearSelection()
+        this.selectedAddedItems = []
+        this.applySaleRulesToItems()
+        this.$message.success('批量删除成功')
+      }).catch(() => {
+        this.$message.info('已取消批量删除')
+      })
+    },
     // 钢厂change查仓库
     onSteelMillChange(val, type) {
       if (type === 'sub') {
