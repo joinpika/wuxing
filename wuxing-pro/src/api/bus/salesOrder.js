@@ -78,3 +78,21 @@ export function borrowSalesOrder(id, data) {
     data: data
   })
 }
+
+// 发起借调申请
+export function applyBorrow(orderId, orderItemIdList) {
+  return request({
+    url: `/bus/salesOrder/borrow/apply/${orderId}`,
+    method: 'post',
+    data: orderItemIdList
+  })
+}
+
+// 查询需借调订单
+export function queryNeedBorrowOrder(data) {
+  return request({
+    url: '/bus/salesOrderItem/batchQuery',
+    method: 'post',
+    data
+  })
+}

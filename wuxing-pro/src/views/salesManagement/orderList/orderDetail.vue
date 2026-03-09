@@ -316,7 +316,7 @@
             <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" width="150" />
             <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" width="150" />
             
-            <el-table-column prop="excessQuantity" align="center" label="超重件数">
+            <el-table-column prop="excessQuantity" align="center" label="超量件数">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessQuantity }}</span>
               </template>
@@ -692,7 +692,6 @@
       </el-tabs>
     </div>
     <div v-if="detailData.orderStatus !== 4" class="action-buttons form-submit">
-      <!-- action-buttons -->
       <el-button
         :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0)"
         type="primary"
@@ -1073,10 +1072,9 @@ import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
-import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder, applyBorrow, queryNeedBorrowOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue' 
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
-import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import { listWarehouse } from '@/api/bus/warehouse.js'
@@ -1309,6 +1307,15 @@ export default {
 
       this.secondmentAuditVisible = true
     },
+    // 借调审核
+    // handleSecondmentAudit(){
+      // this.$router.push({ 
+      //   path: '/salesManagement/secondment',
+      //   query: {
+      //     // id: this.id,
+      //   }
+      // })
+    // },
     // 借调确认
     handleSecondmentConfirm() {
       const borrowList = []
@@ -2412,7 +2419,18 @@ export default {
     },
     // 发起借调
     handleBorrow() {
-      this.$message.warning('功能开发中')
+      console.log(this.selectedOwnedRows,'=====hsfhsdjkfhksjfh')
+      if (!this.selectedOwnedRows || this.selectedOwnedRows.length === 0) {
+        this.$message.warning('请先选择需要借调的产品！')
+        return
+      }
+      applyBorrow(this.id, this.selectedOwnedRows.map(item => item.id)).then(res => {
+        if (res.code === 200) {
+          this.$message.success('发起借调成功')
+        } else {
+          this.$message.error(res.message)
+        }
+      })
     }
   }
 }
@@ -2703,15 +2721,6 @@ bars {
 
 .btn-group {
   margin-left: auto;
-}
-
-.action-buttons {
-  /* margin-top: 30px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 15px;
-  padding: 20px 0; */
 }
 
 .action-buttons .el-button {
