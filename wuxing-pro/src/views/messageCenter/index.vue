@@ -15,14 +15,21 @@
         </div>
         <div class="form-function btn-group">
             <el-button type="primary" class="form-btn-plus" mini plain icon="el-icon-plus"
-                @click="handleRead">标记未已读</el-button>
+                @click="handleRead">标记为已读</el-button>
         </div>
         <div class="form-table">
             <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-                max-height="600">
+                max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
                 <el-table-column type="selection" width="50" align="center" />
-                <el-table-column prop="productCode" label="消息名称" align="center" />
-                <el-table-column prop="steelMillId" label="消息摘要" align="center" :show-overflow-tooltip="true">
+                <el-table-column prop="title" label="消息标题" align="center" />
+                <el-table-column prop="content" label="消息内容" align="center" :show-overflow-tooltip="true">
+                </el-table-column>
+                <el-table-column prop="status" label="状态" align="center" width="120">
+                    <template slot-scope="scope">
+                        <el-tag :type="scope.row.status === 0 ? 'warning' : 'success'">
+                            {{ scope.row.status === 0 ? '未读' : '已读' }}
+                        </el-tag>
+                    </template>
                 </el-table-column>
             </el-table>
             <div class="text-right mt-10">
@@ -31,39 +38,75 @@
                     @size-change="handleSizeChange" @current-change="handleCurrentChange" />
             </div>
         </div>
+        <el-dialog :title="detailData.title || '消息详情'" :visible.sync="dialogVisible" width="40%">
+            <div style="white-space: pre-wrap;">{{ detailData.content }}</div>
+            <div slot="footer" class="dialog-footer">
+                <el-button type="primary" :disabled="!detailData.routeUrl" @click="handleJump">跳转</el-button>
+                <el-button @click="dialogVisible = false">关闭</el-button>
+            </div>
+        </el-dialog>
     </div>
 </template>
 <script>
+import { listMyMessages, readMessage } from '@/api/system/userMessage.js'
 export default {
     data() {
         return {
             labelWidth: '120px',
             searchForm: {
-                isRead: 0,
+                isRead: null,
                 pageSize: 10,
                 pageNum: 1,
             },
             total: 0,
             readList: [
-                { label: '全部', value: 0 },
+                { label: '全部', value: null },
                 { label: '已读', value: 1 },
-                { label: '未读', value: 2 },
+                { label: '未读', value: 0 },
             ],
             tableData: [],
+            selectedRows: [],
+            dialogVisible: false,
+            detailData: {}
         }
     },
     created() {
-
+        this.getList()
     },
     methods: {
         getList() {
-
+            const params = {
+                pageNum: this.searchForm.pageNum,
+                pageSize: this.searchForm.pageSize
+            }
+            if (this.searchForm.isRead !== null && this.searchForm.isRead !== undefined && this.searchForm.isRead !== '') {
+                params.status = this.searchForm.isRead
+            }
+            listMyMessages(params).then(res => {
+                const rows = Array.isArray(res?.rows) ? res.rows : (Array.isArray(res?.data) ? res.data : [])
+                const total = Number.isFinite(res?.total) ? res.total : (Number.isFinite(res?.data?.total) ? res.data.total : rows.length)
+                this.tableData = rows
+                this.total = total
+            })
         },
         onReset() {
-
+            this.searchForm = {
+                isRead: null,
+                pageSize: 10,
+                pageNum: 1
+            }
+            this.getList()
         },
         handleRead() {
-
+            const promises = []
+            this.selectedRows.forEach(row => {
+                if (row && row.messageId && row.status === 0) {
+                    promises.push(readMessage(row.messageId))
+                }
+            })
+            Promise.all(promises).then(() => {
+                this.getList()
+            })
         },
         handleSizeChange(val) {
             this.searchForm.pageSize = val
@@ -73,6 +116,69 @@ export default {
             this.searchForm.pageNum = val
             this.getList()
         },
+        handleSelectionChange(val) {
+            this.selectedRows = val
+        },
+        handleRowClick(row) {
+            if (row && row.messageId) {
+                readMessage(row.messageId).then(() => {
+                    this.detailData = row
+                    this.dialogVisible = true
+                    this.getList()
+                }).catch(() => {
+                    this.detailData = row
+                    this.dialogVisible = true
+                })
+            }
+        },
+        handleJump() {
+            const routeUrl = this.detailData && this.detailData.routeUrl ? String(this.detailData.routeUrl).trim() : ''
+            if (!routeUrl) return
+
+            if (/^https?:\/\//i.test(routeUrl)) {
+                window.open(routeUrl)
+                this.dialogVisible = false
+                return
+            }
+
+            let path = routeUrl
+            const query = {}
+            const queryIndex = routeUrl.indexOf('?')
+            if (queryIndex > -1) {
+                path = routeUrl.slice(0, queryIndex)
+                const queryStr = routeUrl.slice(queryIndex + 1)
+                try {
+                    const sp = new URLSearchParams(queryStr)
+                    sp.forEach((v, k) => { query[k] = v })
+                } catch (e) {}
+            }
+
+            const msgParams = this.detailData && this.detailData.msgParams != null ? this.detailData.msgParams : null
+            if (msgParams) {
+                let extra = null
+                if (typeof msgParams === 'object') {
+                    extra = msgParams
+                } else {
+                    try {
+                        extra = JSON.parse(String(msgParams))
+                    } catch (e) {
+                        try {
+                            const sp = new URLSearchParams(String(msgParams))
+                            extra = {}
+                            sp.forEach((v, k) => { extra[k] = v })
+                        } catch (e2) {}
+                    }
+                }
+                if (extra && typeof extra === 'object') {
+                    Object.keys(extra).forEach(k => {
+                        if (extra[k] !== undefined) query[k] = extra[k]
+                    })
+                }
+            }
+
+            this.dialogVisible = false
+            this.$router.push({ path, query }).catch(() => {})
+        }
     }
 }
 </script>

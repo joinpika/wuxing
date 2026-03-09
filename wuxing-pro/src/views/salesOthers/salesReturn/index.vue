@@ -267,9 +267,8 @@ export default {
       this.$router.push({
         path: '/salesOthers/returnApproval',
         query: {
-          // id: row.id,
-          // customerId: row.customerId,
-          row: JSON.stringify(row)
+          id: row.id,
+          // customerId: row.customerId, 
         }
       })
     },

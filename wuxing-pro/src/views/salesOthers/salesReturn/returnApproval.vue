@@ -73,7 +73,7 @@
       </el-table>
     </div>
     <div class="form-submit"
-      v-if="JSON.parse(rowData).auditStatus == 1 && isFinish && checkPermission()">
+      v-if="basicInfo.auditStatus == 1 && isFinish && checkPermission()">
       <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
         @click="onReview('approve')">通过</el-button>
       <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -90,13 +90,12 @@ import { flowRecord } from "@/api/flowable/finished";
 export default {
   data() {
     return {
-      queryId: Number(JSON.parse(this.$route.query.row)?.id) || null,
-      customerId: Number(JSON.parse(this.$route.query.row)?.customerId) || null,
+      queryId: this.$route.query.id,
+      customerId:  null,
       tableData: [],
       basicInfo: {},
       infoStatic: {},
       info: {},
-      rowData: this.$route.query.row || {},
       infoData: {
         processInstanceId: '',
         id: null,
@@ -106,25 +105,26 @@ export default {
       isFinish: false,
     }
   },
-  created() {
-    this.infoData.processInstanceId = JSON.parse(this.rowData)?.processInstanceId || ''
-    this.infoData.id = JSON.parse(this.rowData)?.id || null
+  async created() {
+    console.log(this.queryId, '=====queryId')
+    await this.getBasic()
+    this.infoData.processInstanceId = this.basicInfo.processInstanceId || ''
+    this.infoData.id = this.basicInfo.id 
+    this.customerId = this.basicInfo.customerId
     this.getFlowRecordList(this.infoData.processInstanceId)
-    console.log(JSON.parse(this.$route.query.row), '=====1111',)
-    this.getBasic()
+    
     this.getDetailTable()
     this.getDetail()
     this.getCustomerFinance()
-
   },
   methods: {
-    getBasic() {
-      getSalesReturn(this.queryId).then(res => {
-        console.log(res, '========退货基本信息')
-        if (res.code === 200) {
-          this.basicInfo = res.data || {}
-        }
-      })
+    async getBasic() {
+      const res = await getSalesReturn(this.queryId)
+      console.log(res, '========退货基本信息')
+      if (res.code === 200) {
+        this.basicInfo = res.data || {}
+      }
+      return res
     },
     getDetailTable() {
       listSalesReturnDetail({ salesReturnId: this.queryId }).then(res => {

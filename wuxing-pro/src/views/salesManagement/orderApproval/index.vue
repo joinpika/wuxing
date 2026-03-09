@@ -245,6 +245,7 @@ export default {
       },
       financialRaw: {}, // 财务对象
       productList: [],
+      rowId:this.$route.query.id,
       rowData: this.$route.query.row ? JSON.parse(this.$route.query.row) : {},
       itemData: this.$route.query.item ? JSON.parse(this.$route.query.item) : {},
       auditStatusTest: null,
@@ -258,7 +259,7 @@ export default {
     }
   },
 
-  created() {
+  async created() {
     console.log(this.userId, '=====this.iuuu98')
     if (Object.keys(this.itemData).length > 0) {   // 首页跳转
       console.log('this.$route.query.item :>> ', this.itemData)
@@ -267,13 +268,12 @@ export default {
       this.infoData.id = this.itemData?.variables?.id || null
       this.getFlowRecordList(this.infoData.processInstanceId)
       this.getOrderDetail(this.itemData.variables.id)
-    } else if (Object.keys(this.rowData).length > 0) {    // 列表跳转
-      console.log('this.rowData :>> ', this.rowData)
-      this.auditStatusTest = this.rowData.auditStatus
-      this.infoData.processInstanceId = this.rowData?.processInstanceId || ''
-      this.infoData.id = this.rowData?.id || null
+    } else if (this.rowId) {    // 列表跳转
+      await this.getOrderDetail(this.rowId)
+      this.auditStatusTest = this.headerInfo.auditStatus
+      this.infoData.processInstanceId = this.headerInfo?.processInstanceId || ''
+      this.infoData.id = this.headerInfo?.id || null
       this.getFlowRecordList(this.infoData.processInstanceId)
-      this.getOrderDetail(this.rowData.id)
     }
     console.log('this.flowRecordList :>> ', this.flowRecordList)
    
@@ -533,6 +533,7 @@ export default {
         contractId: data.contractId,
         receiveRegion: data.receiveRegion, // 收货区域
         shippingAddress: data.shippingAddress, // 收货地址
+        receiveInfo: data.receiveInfo, // 收货信息
         deliveryRequirements: data.deliveryRequirements, // 发货要求
         orderNotes: data.orderNotes, // 备注
         needInvoice: data.needInvoice === 1 ? '是' : '否', // 是否需要开票
@@ -580,7 +581,7 @@ export default {
       console.log(this.productList, '=====')
       this.applySaleRulesToItems()
     },
-async applySaleRulesToItems() {
+    async applySaleRulesToItems() {
       this.saleDatas = []
       const ruleMap = new Map()
 
