@@ -15,3 +15,17 @@ export function readMessage(messageId) {
   })
 }
 
+export function listUnreadMessages(query) {
+  return request({
+    url: '/system/userMessage/unreadList',
+    method: 'get',
+    params: query
+  })
+}
+
+export function getUnreadCount() {
+  return request({
+    url: '/system/userMessage/unreadCount',
+    method: 'get'
+  })
+}
