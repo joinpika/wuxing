@@ -2281,7 +2281,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
-      if (!this.validateAddedItemsValues()) return
+      if (!this.validateAddedItemsValues(true)) return
       // 如果流水号为空，先生成一个
       if (!this.searchForm.serialNo) {
         const seriaName = pinyin(this.chooseCompanyName, { pattern: 'first', separator: '' }).toUpperCase()
@@ -2387,7 +2387,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
-      if (!this.validateAddedItemsValues()) return
+      if (!this.validateAddedItemsValues(false)) return
 
       const negativeRows = this.addedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
@@ -2580,9 +2580,10 @@ export default {
 
     // 确认下单
     async handleConfirmOrder() {
-      if (!this.validateAddedItemsValues()) return
-
-      this.confirmDialogVisible = false
+      if (!this.validateAddedItemsValues(false)) {
+        this.confirmLoading = false
+        return
+      }
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       try {
@@ -2639,18 +2640,30 @@ export default {
         return res
       })
     },
-    // 校验加入订单的产品明细中，件数、重量、销售单价必须大于0
-    validateAddedItemsValues() {
+    // 校验加入订单的产品明细中，根据不同情况限制输入
+    validateAddedItemsValues(isDraft = false) {
       if (!this.addedItems || this.addedItems.length === 0) return true;
 
-      const invalidItem = this.addedItems.find(item =>
-        !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
-        !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
-        !item.totalPriceChange || Number(item.totalPriceChange) <= 0
-      );
+      const invalidItem = this.addedItems.find(item => {
+        if (isDraft) {
+          // 草稿：允许为空或0，但不能小于0
+          return Number(item.lockQuantityOn || 0) < 0 ||
+                 Number(item.pieceWeightOn || 0) < 0 ||
+                 Number(item.totalPriceChange || 0) < 0;
+        } else {
+          // 提交：必须大于0
+          return !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
+                 !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
+                 !item.totalPriceChange || Number(item.totalPriceChange) <= 0;
+        }
+      });
 
       if (invalidItem) {
-        this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价必须大于0，请检查');
+        if (isDraft) {
+          this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价不能小于0，请检查');
+        } else {
+          this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价必须大于0，请检查');
+        }
         return false;
       }
       return true;

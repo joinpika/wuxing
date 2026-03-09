@@ -2153,7 +2153,7 @@ export default {
         }
 
         if (!this.validateTotalAmounts()) return
-        if (!this.validateAddedItemsValues()) return
+        if (!this.validateAddedItemsValues(true)) return
 
         // 构造新增/草稿 参数
         const params = this.buildOrderBase()
@@ -2285,7 +2285,7 @@ export default {
         return
       }
       if (!this.validateTotalAmounts()) return
-      if (!this.validateAddedItemsValues()) return
+      if (!this.validateAddedItemsValues(false)) return
 
       const negativeRows = this.addedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
@@ -2333,7 +2333,7 @@ export default {
           return
         }
 
-        if (!this.validateAddedItemsValues()) {
+        if (!this.validateAddedItemsValues(false)) {
           this.confirmLoading = false
           return
         }
@@ -2451,18 +2451,30 @@ export default {
         }
       })
     },
-    // 校验加入订单的产品明细中，件数、重量、销售单价必须大于0
-    validateAddedItemsValues() {
+    // 校验加入订单的产品明细中，根据不同情况限制输入
+    validateAddedItemsValues(isDraft = false) {
       if (!this.addedItems || this.addedItems.length === 0) return true;
 
-      const invalidItem = this.addedItems.find(item =>
-        !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
-        !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
-        !item.totalPriceChange || Number(item.totalPriceChange) <= 0
-      );
+      const invalidItem = this.addedItems.find(item => {
+        if (isDraft) {
+          // 草稿：允许为空或0，但不能小于0
+          return Number(item.lockQuantityOn || 0) < 0 ||
+                 Number(item.pieceWeightOn || 0) < 0 ||
+                 Number(item.totalPriceChange || 0) < 0;
+        } else {
+          // 提交：必须大于0
+          return !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
+                 !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
+                 !item.totalPriceChange || Number(item.totalPriceChange) <= 0;
+        }
+      });
 
       if (invalidItem) {
-        this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价必须大于0，请检查');
+        if (isDraft) {
+          this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价不能小于0，请检查');
+        } else {
+          this.$message.warning('已加入订单的产品明细中，件数、重量、销售单价必须大于0，请检查');
+        }
         return false;
       }
       return true;
