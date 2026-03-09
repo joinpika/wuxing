@@ -314,7 +314,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="采购参考价" prop="totalMarkup">
-              <el-input v-model.number="addFormData.totalMarkup" type="number" placeholder="请输入采购参考价" />
+              <el-input v-model.number="addFormData.totalMarkup" disabled type="number" placeholder="请输入采购参考价" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

@@ -116,9 +116,9 @@
         <el-form-item label="供应商开户行：" prop="bankName">
           <el-input v-model="paymentDialog.bankName" disabled/>
         </el-form-item>
-        <el-form-item label="付款开户行：" prop="payerBankName">
+        <!-- <el-form-item label="付款开户行：" prop="payerBankName">
           <el-input v-model="paymentDialog.payerBankName" disabled/>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="本次申请金额：">
           <span>{{ formatAmount(paymentDialog.applyAmount) }} 元</span>
         </el-form-item>
@@ -697,6 +697,7 @@ export default {
       this.paymentDialog = {
         visible: true,
         ...row,
+        accountName: row.steelMillName,
         applyAmount: row.purchaseTotalAmount,
         paymentAmount: row.purchaseTotalAmount,
         receiptFiles: [],

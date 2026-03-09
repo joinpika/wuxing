@@ -98,33 +98,33 @@
           <el-table-column label="序号" width="60" align="center" type="index" />
           <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
           <el-table-column label="合同材质" align="center" prop="contractMaterial" />
-          <el-table-column label="规格" align="center" prop="specification" width="60" />
-          <el-table-column label="米数" align="center" prop="length" width="60" />
+          <el-table-column label="规格" align="center" prop="specification"  />
+          <el-table-column label="米数" align="center" prop="length"  />
           <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
           <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
-          <el-table-column label="发货件数" align="center" prop="deliveryQuantity" width="110">
+          <el-table-column label="发货件数" align="center" prop="deliveryQuantity" min-width="110">
             <!-- <template slot-scope="scope">
               <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
                 @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
                 @blur="fillZero(scope.row, 'deliveryQuantity')" />
             </template> -->
           </el-table-column>
-          <el-table-column label="发货重量" align="center" prop="deliveryWeight" width="150">
+          <el-table-column label="发货重量" align="center" prop="deliveryWeight" min-width="150">
             <!-- <template slot-scope="scope">
               <el-input v-model="scope.row.deliveryWeight" placeholder="0" type="number" :min="0"
                 @input="onChangeWeight($event, scope.row)" @focus="clearZero(scope.row, 'deliveryWeight')"
                 @blur="fillZero(scope.row, 'deliveryWeight')" />
             </template> -->
           </el-table-column>
-          <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="120" />
-          <el-table-column label="运费总额" align="center" prop="freightTotal" width="120" />
+          <el-table-column label="运费单价" align="center" prop="freightUnitPrice" min-width="120" />
+          <el-table-column label="运费总额" align="center" prop="freightTotal" minwidth="120" />
           <!-- <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" /> -->
-          <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
+          <!-- <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessWeight }}</span>
             </template>
-          </el-table-column>
-          <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" />
+          </el-table-column> -->
+          <!-- <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" /> -->
           <el-table-column label="操作" align="center" fixed="right">
             <template slot-scope="scope">
               <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete"
@@ -191,20 +191,20 @@
         </el-table-column>
         <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
         <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
-        <el-table-column label="本次发货件数" align="center" prop="">
+        <el-table-column label="本次发货件数" align="center" prop="" width="100">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryQuantityOnce" placeholder="请输入" type="number" :min="0"
               @input="onChangeQuantityOnce($event, scope.row)" @click.native.stop />
           </template>
         </el-table-column>
-        <el-table-column label="本次发货重量" align="center" prop="">
+        <el-table-column label="本次发货重量" align="center" prop="" width="120">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryWeightOnce" placeholder="请输入" type="number" :min="0"
               @input="onChangeWeightOnce($event, scope.row)" @click.native.stop />
           </template>
         </el-table-column>
         <el-table-column label="可发货件数" align="center" prop="couldDeliveryQuantity" />
-        <el-table-column label="可发货重量/T" align="center" prop="couldDeliveryWeight" />
+        <el-table-column label="可发货重量/T" align="center" prop="couldDeliveryWeight" width="110"/>
         <el-table-column label="超重件数" align="center" prop="excessQuantity" />
         <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="130">
           <template slot-scope="scope">
@@ -212,9 +212,9 @@
           </template>
         </el-table-column>
         <el-table-column label="已发货件数" align="center" prop="deliveryedQuantity" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" />
+        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="110"/>
         <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" />
-        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" />
+        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" width="110" fixed="right"/>
         <!-- <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
         <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="130" />
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="130" />
