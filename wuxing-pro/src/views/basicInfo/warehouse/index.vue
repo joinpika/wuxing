@@ -59,6 +59,8 @@
         </el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
+      <el-button type="danger" mini plain style="margin-right: 18px;" icon="el-icon-delete"
+        @click="handleDelete">批量删除</el-button> 
     </div>
 
     <!-- 产品信息表格 -->
@@ -68,7 +70,9 @@
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        @selection-change="handleSelectionChange"
       >
+        <el-table-column type="selection" align="center" width="55" />
         <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="120" :show-overflow-tooltip="true"/>
         <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
          <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
@@ -235,6 +239,7 @@ export default {
         pageNum: 1,
         pageSize: 100
       },
+      selectedIds: [], // 保存选中的仓库ID
       productData: [],
       dialogVisible: false,
       dialogTitle: '',
@@ -509,18 +514,36 @@ export default {
 
       return [pNode.value, cNode.value, aNode.value]
     },
+    // 表格多选事件
+    handleSelectionChange(selection) {
+      this.selectedIds = selection.map(item => item.id)
+    },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该数据吗？', '删除', {
+      const isBatch = !row || !row.id;
+      const ids = isBatch ? this.selectedIds.join(',') : row.id;
+      const count = isBatch ? this.selectedIds.length : 1;
+
+      if (!ids) {
+        this.$message.warning('请先勾选需要删除的数据！')
+        return
+      }
+
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 条数据吗？` : '确定要删除该数据吗？';
+
+      this.$confirm(confirmMsg, '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         // 在实际应用中，这里应该调用API删除数据
-        delWarehouse(row.id).then(res => {
+        delWarehouse(ids).then(res => {
           if (res.code == 200) {
             this.$message.success('删除成功')
             this.getList()
+            if (isBatch) {
+              this.selectedIds = []
+            }
           }
         })
       }).catch(() => {

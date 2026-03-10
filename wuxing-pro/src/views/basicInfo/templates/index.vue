@@ -21,11 +21,14 @@
     <!-- 操作按钮区域 -->
     <div class="form-function">
       <el-button type="primary" icon="el-icon-plus" class="form-btn" plain mini @click="handleAdd">新增</el-button>
+      <el-button type="danger" mini plain style="margin-right: 18px;" icon="el-icon-delete"
+        @click="handleDelete">批量删除</el-button> 
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" align="center" width="55" />
         <el-table-column prop="templateName" label="模板名称" align="center" />
         <el-table-column prop="category" label="分类" align="center">
           <template slot-scope="scope">
@@ -146,6 +149,7 @@ export default {
         { value: 2, label: '专属' }
       ],
       productData: [],
+      selectedIds: [], // 选中的模板ID
       optionsSteelMill: [],
       dialogVisible: false,
       dialogTitle: '新增模板',
@@ -276,17 +280,35 @@ export default {
       a.click()
       document.body.removeChild(a)
     },
-    // 删除产品
+    // 表格多选事件
+    handleSelectionChange(selection) {
+      this.selectedIds = selection.map(item => item.id)
+    },
+    // 删除产品 (支持单个和批量)
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      const isBatch = !row || !row.id;
+      const ids = isBatch ? this.selectedIds.join(',') : row.id;
+      const count = isBatch ? this.selectedIds.length : 1;
+
+      if (!ids) {
+        this.$message.warning('请先勾选需要删除的数据！')
+        return
+      }
+
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 条模板吗？` : '确定要删除该产品吗？';
+
+      this.$confirm(confirmMsg, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delShippingTemplate(row.id).then(res => {
+        delShippingTemplate(ids).then(res => {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
+            if (isBatch) {
+              this.selectedIds = []
+            }
           }
         })
       }).catch(() => {

@@ -45,11 +45,14 @@
         <el-button class="form-btn" mini plain type="primary" icon="el-icon-upload">导入</el-button>
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
+      <el-button type="danger" mini plain style="margin-right: 18px;" icon="el-icon-delete"
+        @click="handleDelete">批量删除</el-button> 
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-        <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+          <el-table-column type="selection" align="center" width="55" />
           <el-table-column prop="productCode" label="产品编码" align="center" width="150" :show-overflow-tooltip="true" />
           <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
           <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true"> 
@@ -163,6 +166,7 @@ export default {
       },
       total: 0,
       productData: [],
+      selectedIds: [], // 保存选中的产品ID
       // 钢厂
       steelMillOptions: [],
       dialogVisible: false,
@@ -381,17 +385,35 @@ export default {
       this.currentProduct = row
       this.dialogVisible = true
     },
-    // 删除产品
+    // 表格多选事件
+    handleSelectionChange(selection) {
+      this.selectedIds = selection.map(item => item.id)
+    },
+    // 删除产品 (支持单个和批量)
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
+      const isBatch = !row || !row.id;
+      const ids = isBatch ? this.selectedIds.join(',') : row.id;
+      const count = isBatch ? this.selectedIds.length : 1;
+
+      if (!ids) {
+        this.$message.warning('请先勾选需要删除的产品！')
+        return
+      }
+
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 个产品吗？` : '确定要删除该产品吗？';
+
+      this.$confirm(confirmMsg, '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delProduct(row.id).then(res => {
+        delProduct(ids).then(res => {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
+            if (isBatch) {
+              this.selectedIds = []
+            }
           }
         })
       }).catch(() => {

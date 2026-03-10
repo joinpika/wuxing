@@ -17,11 +17,14 @@
     <!-- 操作按钮区域 -->
     <div class="form-function">
       <el-button type="primary" icon="el-icon-plus" class="form-btn" mini plain @click="handleEdit('add', '')">新增</el-button>
+      <el-button type="danger" mini plain style="margin-right: 18px;" icon="el-icon-delete"
+        @click="handleDelete">批量删除</el-button> 
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" align="center" width="55" />
         <el-table-column prop="supplierName" label="供应商名称" align="center" width="160" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.supplierName }}</el-link>
@@ -77,7 +80,8 @@ export default {
         pageSize: 100
       },
       total: 0,
-      pagedProductData: []
+      pagedProductData: [],
+      selectedIds: [] // 保存选中的供应商ID
     }
   },
   created() {
@@ -130,18 +134,36 @@ export default {
     handleDownload(row) {
       this.$message.info('下载模板功能待实现')
     },
+    // 表格多选事件
+    handleSelectionChange(selection) {
+      this.selectedIds = selection.map(item => item.id)
+    },
     // 删除产品
     handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '删除', {
+      const isBatch = !row || !row.id;
+      const ids = isBatch ? this.selectedIds.join(',') : row.id;
+      const count = isBatch ? this.selectedIds.length : 1;
+
+      if (!ids) {
+        this.$message.warning('请先勾选需要删除的数据！')
+        return
+      }
+
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 个供应商吗？` : '确定要删除该产品吗？';
+
+      this.$confirm(confirmMsg, '删除', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delSteelMill(row.id).then(res => {
+        delSteelMill(ids).then(res => {
           console.log(res, '=======删除')
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.getList()
+            if (isBatch) {
+              this.selectedIds = []
+            }
           }
         })
       }).catch(() => {
