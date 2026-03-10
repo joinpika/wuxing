@@ -104,6 +104,8 @@
                 <span v-if="scope.row.auditStatus == 3" class="status-text status-rejected">审核驳回</span>
               </template>
             </el-table-column>
+             <el-table-column prop="totalQuantity" label="退货件数" width="120" align="center" />
+            <el-table-column prop="totalWeight" label="退货重量" width="120" align="center" />
             <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
             <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
             <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />

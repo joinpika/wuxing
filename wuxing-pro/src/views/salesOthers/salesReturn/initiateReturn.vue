@@ -63,6 +63,9 @@
             <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
+        <el-form-item label="退货原因：" prop="returnReason">
+          <el-input v-model="returnForm.returnReason" type="textarea" placeholder="请输入退货原因" class="form-input" rows="2" />
+        </el-form-item>
       </el-form>
       <!-- <div class="form-desc">
                 <el-row class="mb-10">
@@ -286,7 +289,8 @@ export default {
         settleId: null,
         orderId: null,
         salesOrderId: null,
-        logisticsCompanyId: null
+        logisticsCompanyId: null,
+        returnReason: null
       },
       returnData: [],
       labelWidth: '120px',
@@ -390,8 +394,7 @@ export default {
         projectId: data.projectId || '',
         settleId: data.id || '',
         salesOrderId: data.salesOrderId || '',
-        logisticsCompanyId: ''
-
+        logisticsCompanyId: '' 
       }
       console.log('this.searchForm :>> ', this.searchForm)
       // 设置下拉选项的默认值
@@ -790,7 +793,8 @@ export default {
           projectId: this.returnForm.projectId,
           settleId: this.returnForm.settleId,
           salesOrderId: this.returnForm.salesOrderId,
-          logisticsCompanyId: this.returnForm.logisticsCompanyId
+          logisticsCompanyId: this.returnForm.logisticsCompanyId,
+          returnReason: this.returnForm.returnReason
         }
       }
       params.details = this.returnData.map(item => ({

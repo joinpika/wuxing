@@ -34,6 +34,11 @@
           </el-col>
         </el-row>
         <el-row class="mb-10">
+          <el-col :span="12">
+            退货原因：{{ basicInfo.returnReason || '--' }}
+          </el-col>
+        </el-row>
+        <el-row class="mb-10">
           <el-col :span="6">
             收款金额：{{ basicInfo.receiveAmount || 0 }}
           </el-col>
