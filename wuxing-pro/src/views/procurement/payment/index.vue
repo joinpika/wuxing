@@ -173,7 +173,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="actualPaymentAmount" label="付款金额" align="center" />
-        <el-table-column prop="payerAccountNo" label="付款账号" align="center" />
+        <!-- <el-table-column prop="payerAccountNo" label="付款账号" align="center" /> -->
         <el-table-column prop="payeeAccountNo" label="收款账户" align="center" />
         <el-table-column prop="paymentResult" label="付款结果" align="center">
           <!-- 1-待付款 2-已付款 3-付款失败 4-已取消 -->
