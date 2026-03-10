@@ -56,9 +56,9 @@
             >
               <el-table-column type="index" align="center" width="50" label="序号" />
               <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-              <el-table-column prop="material" label="牌号" align="center" />
-              <el-table-column prop="specification" label="规格" align="center" />
-              <el-table-column prop="length" label="米数" align="center" />
+              <el-table-column prop="material" label="材质" align="center" />
+              <el-table-column prop="specification" label="规格" align="center" width="50" />
+              <el-table-column prop="length" label="米数" align="center" width="50" />
               <el-table-column prop="warehouseName" label="仓库" align="center" />
               <el-table-column prop="pieceWeight" label="件重" align="center" />
               <el-table-column prop="quantity" label="入库件数" align="center" />
@@ -311,6 +311,7 @@ export default {
       queryParamsIn: {
         pageNum: 1,
         pageSize: 10,
+        sourceType: 1,
         steelMillId: this.$route.query.id
       },
       queryParamspay: {

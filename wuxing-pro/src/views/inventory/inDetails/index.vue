@@ -3,22 +3,34 @@
     <div class="form-head mb-10">
       <!-- 搜索区域 -->
       <el-form ref="queryForm" :inline="true" :model="queryParams" size="small" :label-width="labelWidth">
+        <el-form-item label="入库类型:" prop="sourceType">
+          <el-select v-model="queryParams.sourceType" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in sourceTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="供应商:" prop="steelMillId">
           <el-select v-model="queryParams.steelMillId" placeholder="请选择" class="form-input" filterable clearable>
             <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="入库单号:" prop="purchaseOrderNo">
-          <el-input
-            v-model="queryParams.purchaseOrderNo"
-            class="form-input"
-            placeholder="请输入入库单号"
-            @keyup.enter.native="handleQuery"
-          />
+        <el-form-item label="材质:">
+          <el-select v-model="queryParams.material" class="form-input" placeholder="请选择材质" filterable clearable @change="handleMaterialChange">
+            <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
-        <el-form-item label="产品名称:" prop="productType">
-          <el-select v-model="queryParams.productType" placeholder="请选择" class="form-input" filterable clearable>
-            <el-option v-for="item in optionsProduct" :key="item.value" :label="item.label" :value="item.value" />
+        <el-form-item label="规格:" prop="specification">
+          <el-select v-model="queryParams.specification" placeholder="请选择规格" class="form-input" filterable clearable @change="handleSpecificationChange">
+            <el-option v-for="item in specificationOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="米数:" prop="length">
+          <el-select v-model="queryParams.length" placeholder="请选择米数" class="form-input" filterable clearable>
+            <el-option v-for="item in lengthOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="仓库:" prop="warehouseId">
+          <el-select v-model="queryParams.warehouseId" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in optionsWarehouse" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="入库日期:">
@@ -32,9 +44,17 @@
             end-placeholder="结束日期"
           />
         </el-form-item>
-        <el-form-item label="材质:">
-          <el-select v-model="queryParams.material" class="form-input" placeholder="请选择材质" filterable clearable>
-            <el-option v-for="item in materialOptions" :key="item.value" :label="item.label" :value="item.value" />
+        <el-form-item label="入库单号:" prop="purchaseOrderNo">
+          <el-input
+            v-model="queryParams.purchaseOrderNo"
+            class="form-input"
+            placeholder="请输入入库单号"
+            @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="本方公司:" prop="deptId">
+          <el-select v-model="queryParams.deptId" placeholder="请选择" class="form-input" filterable clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
           </el-select>
         </el-form-item>
         <el-form-item label=" ">
@@ -58,21 +78,23 @@
     <!-- 表格区域 -->
     <div class="form-table">
       <el-table show-summary :summary-method="getTableSummaries" :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
-        <el-table-column type="index" align="center" label="序号" width="50" />
-        <el-table-column prop="steelMillName" align="center" label="供应商" width="110" :show-overflow-tooltip="true"/>
-        <el-table-column prop="deptName" align="center" label="本方公司" width="170" :show-overflow-tooltip="true"/>
+        <!-- <el-table-column type="index" align="center" label="序号" width="50" /> -->
+        <el-table-column prop="sourceType" align="center" label="入库类型" width="110" :formatter="formatSourceType" />
+        <el-table-column prop="steelMillName" align="center" label="供应商" width="110" :show-overflow-tooltip="true" />
+        
         <!-- <el-table-column prop="createTime" align="center" label="入库时间" width="210" /> -->
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="材质" width="80" />
-        <el-table-column prop="specification" align="center" label="规格" width="60" />
-        <el-table-column prop="length" align="center" label="米数" width="60" />
+        <el-table-column prop="material" align="center" label="材质" width="100" />
+        <el-table-column prop="specification" align="center" label="规格" width="50" />
+        <el-table-column prop="length" align="center" label="米数" width="50" />
         <el-table-column prop="warehouseName" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="quantity" align="center" label="入库件数" />
         <el-table-column prop="weight" align="center" label="入库重量" />
         <el-table-column prop="unitPrice" align="center" label="入库单价" />
         <el-table-column prop="amount" align="center" label="总金额" width="100" />
-        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" :show-overflow-tooltip="true"/>
+         <el-table-column prop="pieceWeight" align="center" label="件重" />
+        <el-table-column prop="deptName" align="center" label="本方公司" width="170" :show-overflow-tooltip="true" />
+        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" :show-overflow-tooltip="true" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
       </el-table>
       <pagination
@@ -90,23 +112,38 @@
 // import { listLedger } from '@/api/statistics/ledger'
 import { listInboundDetailIn, getinboundDetailExport } from '@/api/bus/warehouseTransaction.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listProductType, listProductMaterial } from '@/api/bus/product.js'
+import { listProductSpec, listProductMaterial, listProductLength } from '@/api/bus/product.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 
 export default {
   // 入库明细
   name: 'InDetails',
   data() {
     return {
+      sourceTypeOptions: [
+        { label: '采购', value: 1 },
+        { label: '退货', value: 2 },
+        { label: '召回', value: 5 },
+        { label: '采购收票调整', value: 6 }
+      ],
       materialOptions: [],
-      optionsProduct: [],
+      specificationOptions: [],
+      lengthOptions: [],
       optionsSteelMill: [],
+      optionsWarehouse: [],
+      companyOptions: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 100,
+        sourceType: '',
         steelMillId: '',
+        deptId: '',
+        warehouseId: '',
+        specification: '',
+        length: '',
         purchaseOrderNo: '',
-        productType: '',
         material: ''
       },
       labelWidth: '120px',
@@ -138,15 +175,70 @@ export default {
     this.getList()
     this.getListSteelMill()
     this.getMaterial()
-    this.getProductList()
+    this.getSpecification()
+    this.getLength()
+    this.getWarehouse()
+    this.getCompanyList()
   },
   mounted() {
 
   },
   methods: {
+    formatSourceType(row, column, cellValue) {
+      const val = Number(cellValue)
+      const typeMap = {
+        1: '采购',
+        2: '退货',
+        5: '召回',
+        6: '采购收票调整'
+      }
+      return typeMap[val] || (cellValue == null || cellValue === '' ? '-' : String(cellValue))
+    },
     onScroll() {
       this.$nextTick(() => {
         this.$refs.myTable.doLayout() // 强制重新计算列位置
+      })
+    },
+    handleMaterialChange(value) {
+      this.queryParams.specification = ''
+      this.queryParams.length = ''
+
+      if (!value) {
+        this.getSpecification()
+        this.getLength()
+        return
+      }
+
+      this.getSpecification({ material: value })
+      this.getLength({ material: value })
+    },
+    handleSpecificationChange(value) {
+      const material = this.queryParams.material
+      this.queryParams.length = ''
+
+
+      this.getLength({ material, specification: value })
+    },
+    // 查询产品规格
+    getSpecification(query = {}) {
+      listProductSpec(query).then(res => {
+        if (res.code === 200) {
+          this.specificationOptions = res.rows.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
+      })
+    },
+    // 查询产品米数
+    getLength(query = {}) {
+      listProductLength(query).then(res => {
+        if (res.code === 200) {
+          this.lengthOptions = res.data.map(item => ({
+            label: item,
+            value: item
+          }))
+        }
       })
     },
     // 查询产品材质
@@ -160,14 +252,22 @@ export default {
         }
       })
     },
-    // 获取产品品种
-    getProductList() {
-      listProductType().then(res => {
-        if (res.code === 200) {
-          this.optionsProduct = res.rows.map(item => ({
-            label: item,
-            value: item
+    // 获取仓库全部数据
+    getWarehouse() {
+      listWarehouseAll({ warehouseType: 1 }).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsWarehouse = res.rows.map(item => ({
+            label: item.warehouseName + '(' + (item.categoryType === 1 ? '良品库' : '不良品库') + ')',
+            value: item.id
           }))
+        }
+      })
+    },
+    // 本方公司
+    getCompanyList() {
+      listOurCompanyAll().then(res => {
+        if (res.code === 200) {
+          this.companyOptions = res.data
         }
       })
     },
@@ -208,11 +308,17 @@ export default {
       this.queryParams = {
         pageNum: 1,
         pageSize: 100,
+        sourceType: '',
         steelMillId: '',
+        deptId: '',
+        warehouseId: '',
+        specification: '',
+        length: '',
         purchaseOrderNo: '',
-        productType: '',
         material: ''
       }
+      this.getSpecification()
+      this.getLength()
       this.getList()
     },
     /** 导出按钮操作 */
