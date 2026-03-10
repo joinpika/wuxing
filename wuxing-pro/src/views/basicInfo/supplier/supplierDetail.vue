@@ -24,6 +24,11 @@
           <span class="font-gray">开户地址：</span><span>{{ supplierInfo.bankAddress }}</span>
         </el-col>
       </el-row>
+      <el-row class="mb-10">
+        <el-col :span="8">
+          <span class="font-gray">本方公司：</span><span>{{ supplierInfo.companyNames }}</span>
+        </el-col>
+      </el-row>
       <div class="mt-20 card-list">
         <div v-for="item in feeGroup" :key="item.name">
           <el-card shadow="hover" class="card-font">

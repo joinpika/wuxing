@@ -855,10 +855,10 @@ export default {
             // 构造新增/草稿 参数
             const params = this.buildOrderBase()
             console.log('新增params', params)
-            addTransfer(params).then((res) => {
+            addTransfer(params).then(async(res) => {
               if (res.code === 200) {
                 if (res.data) {
-                  this.getReview(res.data)
+                  await this.getReview(res.data)
                 }
                 // this.$message.success('库存调拨提交成功')
                 this.$store.dispatch('tagsView/delView', this.$route)
@@ -873,11 +873,20 @@ export default {
       }
     },
     getReview(id) {
-      inventoryTransferAudit({}, id).then((res) => {
+      const loading = this.$loading({
+        lock: true,
+        text: '处理中...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      })
+      return inventoryTransferAudit({}, id).then((res) => {
+        loading.close()
         if (res.code === 200) {
           this.$message.success('已进入审批流程!')
-          // this.getList()
         }
+      }).catch(err => {
+        loading.close()
+        throw err
       })
     },
     // 返回上一级

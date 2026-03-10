@@ -68,14 +68,14 @@
     </div>
 
     <!-- 编辑/新增对话框 -->
-    <el-drawer
+    <el-dialog
       :title="dialogTitle"
       :visible.sync="drawer"
-      :direction="direction"
       :before-close="handleClose"
-      size="70%"
+      width="60%"
+      append-to-body
     >
-      <el-form label-position="left" style="margin-left: 30px; " ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
+      <el-form style="margin-left: 30px; " ref="dialogFormRef" :inline="true" :model="dialogForm" :rules="formRules" :label-width="labelWithDialog">
         <el-row>
           <el-col :span="12" >
             <el-form-item label="合同编号：" prop="contractNo">
@@ -160,11 +160,11 @@
           </el-col>
         </el-row>
       </el-form>
-      <div style="text-align: center;margin-top:30%;">
+      <div slot="footer" class="dialog-footer" style="text-align: center;">
         <el-button class="form-btn" @click="handleClose">返回</el-button>
         <el-button type="primary" class="form-btn" @click="handleSubmit">保存</el-button>
       </div>
-    </el-drawer>
+    </el-dialog>
 
   </div>
 </template>
