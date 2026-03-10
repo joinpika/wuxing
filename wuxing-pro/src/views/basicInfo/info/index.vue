@@ -52,10 +52,7 @@
         <el-table :data="productData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
           <el-table-column prop="productCode" label="产品编码" align="center" width="150" :show-overflow-tooltip="true" />
           <!-- <el-table-column prop="productType" label="品种" align="center" width="150" :show-overflow-tooltip="true" /> -->
-          <el-table-column prop="steelMillId" label="钢厂" align="center" width="150" :show-overflow-tooltip="true">
-            <template slot-scope="scope">
-              {{ getSteelMillLabel(scope.row.steelMillId) }}
-            </template>
+          <el-table-column prop="steelMillName" label="钢厂" align="center" width="150" :show-overflow-tooltip="true"> 
           </el-table-column>
           <el-table-column prop="material" label="材质" align="center" width="150" :show-overflow-tooltip="true" />
           <el-table-column prop="specification" label="规格" align="center" width="150" :show-overflow-tooltip="true" />
