@@ -107,6 +107,9 @@ export default {
         supplierName: [
           { required: true, message: '请输入供应商名称', trigger: 'blur' }
         ],
+        supplierFullName: [
+          { required: true, message: '请输入供应商全称', trigger: 'blur' }
+        ],
         companyIds: [
           { required: true, message: '请选择本方公司', trigger: 'change' }
         ],

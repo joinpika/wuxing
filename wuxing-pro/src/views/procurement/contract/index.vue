@@ -171,7 +171,7 @@
                 placeholder="请选择"
                 class="form-input"
               >
-                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierFullName" :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -247,8 +247,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="供应商名称：">
-              <span>{{ viewData.supplierName }}</span>
+            <el-form-item label="供应商全称：">
+              <span>{{ viewData.supplierFullName }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="12">

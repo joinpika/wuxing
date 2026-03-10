@@ -203,7 +203,7 @@ export default {
       listSteelMill({ pageNum: 1, pageSize: 1000 })
         .then((response) => {
           this.supplierOptions = response.rows.map((item) => ({
-            label: item.supplierName,
+            label: item.supplierFullName,
             value: item.id
           }))
         })
