@@ -449,6 +449,9 @@ export default {
     },
     // 根据 interestRate 值获取对应的标签
     getInterestRateLabel(value, type) {
+      if (type === 0) {
+        return '--'
+      }
       return type == 4 ? value + ' 元/吨/天' : value + ' %'
     },
     getInterestType(value) {
