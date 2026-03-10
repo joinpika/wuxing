@@ -333,7 +333,7 @@ export default {
     // this.getSteel()
     this.getSupplierOptions()
     this.getProductLength()
-    this.getSerialNo()
+    // this.getSerialNo()
     this.getInfo()
   },
   methods: {
@@ -1080,10 +1080,10 @@ export default {
             console.log('submitData', submitData)
             // 调用API提交数据
             addPurchasePaymentAdd(submitData)
-              .then((res) => {
+              .then(async (res) => {
                 if (res.code === 200) {
                   if (res.data) {
-                    this.getReview(res.data)
+                    await this.getReview(res.data)
                   }
                   this.$modal.msgSuccess('提交成功')
                   this.$store.dispatch('tagsView/delView', this.$route)
@@ -1099,11 +1099,20 @@ export default {
       })
     },
     getReview(id) {
-      purchasePayAudit({}, id).then(res => {
+      const loading = this.$loading({
+        lock: true,
+        text: '处理中...',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.7)'
+      })
+      return purchasePayAudit({}, id).then(res => {
+        loading.close()
         if (res.code === 200) {
           this.$message.success('已进入审批流程!')
-          this.$parent.getList()
         }
+      }).catch(err => {
+        loading.close()
+        throw err
       })
     },
     // 取消
