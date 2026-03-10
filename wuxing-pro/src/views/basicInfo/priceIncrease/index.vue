@@ -609,7 +609,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
 import { listSalesPricing } from '@/api/bus/salesPricing'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import VueJsonExcel from 'vue-json-excel'
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
 
@@ -861,7 +861,7 @@ export default {
     //   })
     // },
     getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then((res) => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then((res) => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows

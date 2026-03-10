@@ -320,7 +320,7 @@ import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { getCustomer } from '@/api/bus/customer.js'
 import { listOrderFinance, getSalesOrderFinance } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
-import { listAllEmployees, listWarehouse } from '@/api/bus/index'
+import { listAllEmployees, listWarehouseAll } from '@/api/bus/index'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { listProductSpec, listProductMaterial, listProductType } from '@/api/bus/product.js'
 import { addSalesOrder, getProcesser } from '@/api/bus/salesOrder.js'
@@ -811,7 +811,7 @@ export default {
 
     /* 5. 仓库 */
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,

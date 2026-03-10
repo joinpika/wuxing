@@ -1077,7 +1077,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { checkPermi } from '@/utils/permission'
 import { download } from '@/utils/request'
 import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
@@ -1284,7 +1284,7 @@ export default {
       // 获取仓库列表
       if (this.warehouseOptions.length === 0) {
         try {
-          const res = await listWarehouse({ warehouseType: 1, categoryType: 1 })
+          const res = await listWarehouseAll({ warehouseType: 1, categoryType: 1 })
           if (res.code === 200) {
             this.warehouseOptions = res.rows || []
           }

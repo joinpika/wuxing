@@ -117,7 +117,7 @@
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
 import { listOutboundDetailIn, getInboundDetailOutExport } from '@/api/bus/warehouseTransaction.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listOurCompanyAll, listCustomerAll, getProductAll } from '@/api/bus/index.js'
 import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -264,7 +264,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,

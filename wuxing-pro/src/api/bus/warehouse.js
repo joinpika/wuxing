@@ -9,6 +9,15 @@ export function listWarehouse(query) {
   })
 }
 
+// 查询所有仓库信息列表
+export function listWarehouseAll(query) {
+  return request({
+    url: '/bus/warehouse/all',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询仓库信息详细
 export function getWarehouse(id) {
   return request({

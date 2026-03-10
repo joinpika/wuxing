@@ -239,7 +239,7 @@
 import { listLogisticsFreightRule, addLogisticsFreightRule, updateLogisticsFreightRule, delLogisticsFreightRule, importLogisticsFreightRule } from '@/api/bus/logisticsFreightRule.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { getToken } from '@/utils/auth'
 import { regionData } from 'element-china-area-data'
 import VueJsonExcel from 'vue-json-excel'
@@ -502,7 +502,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,

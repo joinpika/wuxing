@@ -309,7 +309,7 @@
 <script>
 import { listUnboundContract } from '@/api/bus/busPurchaseContract.js'
 import { getMarkup } from '@/api/bus/steelMillMarkup.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { addInbound } from '@/api/bus/warehouseTransaction.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
@@ -681,7 +681,7 @@ export default {
     },
     // 查询仓库信息
     getWarehouse() {
-      listWarehouse({ 'warehouseType': 1, categoryType: 1 }).then(res => {
+      listWarehouseAll({ 'warehouseType': 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {
           this.warehouseList = res.rows
         }

@@ -481,7 +481,7 @@
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
+import { listWarehouseAll, listGoods } from '@/api/bus/warehouse.js'
 import { pinyin } from 'pinyin-pro'
 import { listTransfer, addTransfer } from '@/api/bus/transfer.js'
 import { listOurCompanyAll, listSteelMillAll } from '@/api/bus/index.js'
@@ -830,7 +830,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({
+      listWarehouseAll({
         warehouseType: 1
       }).then((res) => {
         if (res.code === 200 && res.rows.length > 0) {
@@ -1131,7 +1131,7 @@ export default {
       // 设置加载状态
       this.loadingWarehouseId = true
       // 调用项目库接口查询数据
-      listWarehouse({
+      listWarehouseAll({
         pageNum: 1,
         pageSize: 100,
         warehouseName: query

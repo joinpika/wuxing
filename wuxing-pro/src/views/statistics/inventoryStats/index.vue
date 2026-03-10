@@ -111,7 +111,7 @@
 <script>
 import { inventoryStats } from '@/api/bus/statistics'
 import { listProduct } from '@/api/bus/product.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 export default {
   // 收发存统计
   data() {
@@ -243,7 +243,7 @@ export default {
     /** 获取仓库选项 */
     getWarehouseOptions() {
       this.loading = true
-      listWarehouse({
+      listWarehouseAll({
         pageNum: 1,
         pageSize: 1000
       })

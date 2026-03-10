@@ -186,7 +186,7 @@ import { listUnPickupDetail } from '@/api/bus/salesPick'
 import { getSalesDelivery } from '@/api/bus/salesDelivery.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listSteelMillAll, listOurCompanyAll } from '@/api/bus/index.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { addSalesPickup } from '@/api/bus/salesPickup.js'
 export default {
   data() {
@@ -362,7 +362,7 @@ export default {
       })
     },
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows
         }

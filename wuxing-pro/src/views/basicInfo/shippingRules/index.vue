@@ -152,7 +152,7 @@
 </template>
 
 <script>
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listBusSalesShippingFeeRule, listReceiveRegionList, updateBusSalesShippingFeeRule, addBusSalesShippingFeeRule, importBusSalesShippingFeeRule, delBusSalesShippingFeeRule } from '@/api/bus/busSalesShippingFeeRule.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
@@ -436,7 +436,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows.map(item => ({

@@ -257,7 +257,7 @@ import { listSteelMillAll, listCustomerAll, listOrderNoAll } from '@/api/bus/ind
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { getSalesOrder } from '@/api/bus/salesOrder.js'
 import { regionData } from 'element-china-area-data'
 import { parseAddress } from '@/api/system/address.js'
@@ -572,7 +572,7 @@ export default {
       })
     },
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows
         }

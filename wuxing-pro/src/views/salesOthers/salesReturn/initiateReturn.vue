@@ -274,7 +274,7 @@ import { listSteelMillAll, listCustomerAll, listOrderNoAll } from '@/api/bus/ind
 import { listSalesSettle } from '@/api/bus/salesSettle.js'
 import { listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { addSalesReturn, approvalSalesReturn } from '@/api/bus/salesReturn.js'
 export default {
@@ -614,7 +614,7 @@ export default {
       })
     },
     getWarehouse() {
-      listWarehouse({ warehouseType: 1 }).then(res => {
+      listWarehouseAll({ warehouseType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.warehouseIdList = res.rows
           console.log('this.warehouseIdList', this.warehouseIdList)

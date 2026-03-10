@@ -196,7 +196,7 @@
 import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
 import { getSalesDelivery, voidSalesDelivery, changeWarehouse, getThirdDelivery } from '@/api/bus/salesDelivery.js'
 import { queryWarehouseByProductAndSteelMill, queryChangeWarehouse } from '@/api/bus/warehouseSnapshot.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listProductMaterial } from '@/api/bus/product.js'
 export default {
@@ -279,7 +279,7 @@ export default {
       return sums
     },
     getWarehouseList() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {
           this.warehouseOptions = res.rows || []
         }
@@ -572,7 +572,7 @@ export default {
         }
         this.$set(row, 'warehouseOptions', [])
         if (row.productId && row.steelMillId) {
-          listWarehouse({warehouseType: 1, categoryType: 1}).then(res => {
+          listWarehouseAll({warehouseType: 1, categoryType: 1}).then(res => {
             if (res.code === 200) {
               row.warehouseOptions = res.rows || []
             }

@@ -559,7 +559,7 @@ import { listLogistics, getFullAddressList } from '@/api/bus/logisticsFreightRul
 import { listReceiveMaterials } from '@/api/bus/dayPricing.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice, getProductNewPrice } from '@/api/bus/index'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
@@ -1788,7 +1788,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1}).then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1}).then(res => {
         if (res.code === 200) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,

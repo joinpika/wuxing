@@ -512,7 +512,7 @@
 </template>
 
 <script>
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listSteelMillMarkup, delSteelMillMarkup, updateSteelMillMarkup, importSteelMillMarkup, addSteelMillMarkup } from '@/api/bus/steelMillMarkup.js'
 import { listProductSpec, listProductMaterial, listProductMaterials, listSpecificationsBySupplierMaterial } from '@/api/bus/product.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
@@ -877,7 +877,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log('仓库 :>> ', res.rows)
           this.optionsWarehouse = res.rows.map(item => ({

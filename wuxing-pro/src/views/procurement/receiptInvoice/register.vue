@@ -265,7 +265,7 @@
 
 <script>
 import { listProductType, listProductMaterial } from '@/api/bus/product.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { addPurchaseInvoice } from '@/api/bus/purchaseInvoice.js'
 import { importBusWarehouseTransaction, getImportTemplate } from '@/api/bus/warehouseTransaction.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
@@ -496,7 +496,7 @@ export default {
     },
     // 查询仓库信息
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll().then(res => {
         console.log('仓库信息 :>> ', res)
         if (res.code === 200) {
           this.warehouseList = res.rows || []

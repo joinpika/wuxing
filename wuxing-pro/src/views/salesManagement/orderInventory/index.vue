@@ -563,7 +563,7 @@ import { listCustomerAll } from '@/api/bus/index.js'
 import { listLogistics, getFullAddressList, syncSalesMarkupRule } from '@/api/bus/logisticsFreightRule.js'
 import { listCustomer, getCustomer, getCustomerFinanceStatus } from '@/api/bus/customer.js'
 import { listDeptByCompanyId, listAllEmployees, listUserNameByIds, listUserNameByDduserId, listOurCompanyAll, listContractAll, listFrameContract, listSteelMillAll, getProductSalesPrice, getProductNewPrice } from '@/api/bus/index'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listSnapshotWarehouseBySteelMill } from '@/api/bus/warehouseSnapshot.js'
 import { regionData } from 'element-china-area-data'
 import { addSalesOrder } from '@/api/bus/salesOrder.js'
@@ -833,7 +833,7 @@ export default {
         this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
         if (!val || val.length === 0) return
-        listWarehouse({ warehouseType: 2, categoryType: 1,steelMillId: val[0] }).then(res => {
+        listWarehouseAll({ warehouseType: 2, categoryType: 1,steelMillId: val[0] }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
             this.warehouseIdListSub = res.rows.map(item => ({
               warehouseId: item.id,
@@ -1588,7 +1588,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({ warehouseType: 1, categoryType: 1 }).then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           console.log(res.rows,'======初始化的仓库')
           this.warehouseIdList = res.rows.map(item => ({

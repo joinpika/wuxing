@@ -174,7 +174,7 @@ import { addPushPayment, addBatchPushPayment, addPushInventory } from '@/api/bus
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { batchPurchasePayApply } from '@/api/bus/purchaseDetail.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
+import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listStockProduct, listStockWarehouseList, listGetStock } from '@/api/bus/stock.js'
 
 export default {
@@ -445,7 +445,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse().then(res => {
+      listWarehouseAll().then(res => {
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map(item => ({
             label: item.warehouseName,

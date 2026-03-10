@@ -511,7 +511,7 @@
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
 import inAllocation from '@/views/inventory/allocation/components/inAllocation.vue'
-import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
+import { listWarehouseAll, listGoods } from '@/api/bus/warehouse.js'
 import { pinyin } from 'pinyin-pro'
 import Check from './checkPurchase.vue'
 import { listTransfer, addTransfer } from '@/api/bus/transfer.js'
@@ -886,7 +886,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouse({
+      listWarehouseAll({
         warehouseType: 1
       }).then((res) => {
         if (res.code === 200 && res.rows.length > 0) {

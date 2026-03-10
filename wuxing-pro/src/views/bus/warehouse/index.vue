@@ -246,7 +246,7 @@
 </template>
 
 <script>
-import { listWarehouse, getWarehouse, delWarehouse, addWarehouse, updateWarehouse } from '@/api/bus/warehouse'
+import { listWarehouseAll, getWarehouse, delWarehouse, addWarehouse, updateWarehouse } from '@/api/bus/warehouse'
 
 export default {
   name: 'Warehouse',
@@ -317,7 +317,7 @@ export default {
     /** 查询仓库信息列表 */
     getList() {
       this.loading = true
-      listWarehouse(this.queryParams).then(response => {
+      listWarehouseAll(this.queryParams).then(response => {
         this.warehouseList = response.rows
         this.total = response.total
         this.loading = false
