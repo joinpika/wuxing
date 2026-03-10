@@ -450,7 +450,6 @@
                 v-model.number="addFormData.otherAllowance1"
                 type="number"
                 placeholder="请输入其他"
-                :min="0"
                 @input="countTotal"
                 @focus="clearZero(addFormData, 'otherAllowance1')"
                 @blur="fillZero(addFormData, 'otherAllowance1')"
@@ -642,11 +641,11 @@ export default {
         ],
         otherAllowance1: [
           { required: false, message: '请输入其他', trigger: 'blur' },
-          {  pattern: /^\d+(\.\d{1,2})?$/, message: '其他必须为数字,最多保留两位小数', trigger: 'blur' }
+          {  pattern: /^-?\d+(\.\d{1,2})?$/, message: '其他必须为数字,最多保留两位小数', trigger: 'blur' }
         ],
         otherAllowance2: [
           { required: false, message: '请输入其他1', trigger: 'blur' },
-          {  pattern: /^\d+(\.\d{1,2})?$/, message: '其他1必须为数字,最多保留两位小数', trigger: 'blur' }
+          {  pattern: /^-?\d+(\.\d{1,2})?$/, message: '其他1必须为数字,最多保留两位小数', trigger: 'blur' }
         ],
       },
       formRules: {
@@ -741,7 +740,7 @@ export default {
 
       // 2. 负数/0 拦截
       const val = Number(row[key])
-      if (val < 0) {
+      if (val < 0 && key !== 'otherAllowance1' && key !== 'otherAllowance2') {
         row[key] = 0 // 静默重置
         this.countTotal()
       }
@@ -908,18 +907,35 @@ export default {
     },
     // 限制输入两位小数
     handleInputLimit(row, field) {
-      if (row[field]) {
+      if (row[field] !== undefined && row[field] !== null && row[field] !== '') {
         let value = String(row[field])
-        //先把非数字的都替换掉，除了数字和.
-        value = value.replace(/[^\d.]/g, '')
-        //保证只有出现一个.而没有多个.
-        value = value.replace(/\.{2,}/g, '.')
-        //必须保证第一个为数字而不是.
-        value = value.replace(/^\./g, '')
-        //保证.只出现一次，而不能出现两次以上
-        value = value.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
-        //只能输入两个小数
-        value = value.replace(/^(\-)*(\d+)\.(\d\d).*$/, '$1$2.$3')
+        if (field === 'otherAllowance1' || field === 'otherAllowance2') {
+          // 先把非数字的都替换掉，除了数字、. 和 - 号
+          value = value.replace(/[^\d.-]/g, '')
+          // 保证只有出现一个.
+          value = value.replace(/\.{2,}/g, '.')
+          // 减号只能出现在第一位
+          value = value.replace(/(?!^)-/g, '')
+          // .不能在第一位
+          value = value.replace(/^\./g, '')
+          // -后面如果是.则替换为-
+          value = value.replace(/^\-\./g, '-')
+          // 保证.只出现一次
+          value = value.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
+          // 只能输入两个小数
+          value = value.replace(/^(-)?(\d+)\.(\d\d).*$/, '$1$2.$3')
+        } else {
+          //先把非数字的都替换掉，除了数字和.
+          value = value.replace(/[^\d.]/g, '')
+          //保证只有出现一个.而没有多个.
+          value = value.replace(/\.{2,}/g, '.')
+          //必须保证第一个为数字而不是.
+          value = value.replace(/^\./g, '')
+          //保证.只出现一次，而不能出现两次以上
+          value = value.replace('.', '$#$').replace(/\./g, '').replace('$#$', '.')
+          //只能输入两个小数
+          value = value.replace(/^(\-)*(\d+)\.(\d\d).*$/, '$1$2.$3')
+        }
         row[field] = value
       }
       this.handleChange(row)
