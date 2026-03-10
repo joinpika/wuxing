@@ -2,12 +2,12 @@
   <div>
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="50%" :before-close="handleClose">
       <el-form ref="formRef" :model="formData" :label-width="labelWidth" :rules="formRules" style="padding:0 20px">
-        <el-row> 
+        <el-row>
           <el-col :span="12">
             <el-form-item label="供应商名称：" prop="supplierName">
               <el-input v-model="formData.supplierName" placeholder="请输入" />
             </el-form-item>
-          </el-col> 
+          </el-col>
           <el-col :span="12">
             <el-form-item label="本方公司：" prop="companyIds">
               <el-select v-model="formData.companyIds" multiple placeholder="请选择" style="width: 100%;">
@@ -18,6 +18,13 @@
                   :value="item.deptId"
                 />
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="供应商全称：" prop="supplierFullName">
+              <el-input v-model="formData.supplierFullName" placeholder="请输入" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -64,7 +71,6 @@
             </el-form-item>
           </el-col>
         </el-row>
-        
       </el-form>
       <div slot="footer" class="dialog-footer" style="text-align: center;">
         <el-button @click="handleClose">取消</el-button>
@@ -87,6 +93,7 @@ export default {
       companyList: [],
       formData: {
         supplierName: '',
+        supplierFullName: '',
         detailedAddress: '',
         contactPerson: '',
         contactPhone: '',
@@ -96,7 +103,7 @@ export default {
         bankAddress: '',
         companyIds: []
       },
-      formRules: { 
+      formRules: {
         supplierName: [
           { required: true, message: '请输入供应商名称', trigger: 'blur' }
         ],
@@ -122,7 +129,7 @@ export default {
         publicAccount: [
           { required: false, message: '请输入对公账户', trigger: 'blur' },
           { pattern: /^[0-9]+$/, message: '对公账户只能输入数字', trigger: 'blur' }
-        ],
+        ]
         // bankAddress: [
         //   { required: true, message: '请输入开户地址', trigger: 'blur' }
         // ]
@@ -148,7 +155,7 @@ export default {
       // 2. 等 DOM 更新完，Element 已把空值缓存为初始值
       this.$nextTick(() => {
         this.getCompanyList()
-         if (type === 'edit') {
+        if (type === 'edit') {
           this.currentProduct = row
           this.formData = { ...row }
           if (this.formData.companyIds) {
@@ -166,6 +173,7 @@ export default {
       this.dialogVisible = false
       this.formData = {
         supplierName: '',
+        supplierFullName: '',
         detailedAddress: '',
         contactPerson: '',
         contactPhone: '',
@@ -187,6 +195,7 @@ export default {
           this.loading = true
           const params = {
             supplierName: this.formData.supplierName,
+            supplierFullName: this.formData.supplierFullName,
             detailedAddress: this.formData.detailedAddress,
             contactPerson: this.formData.contactPerson,
             contactPhone: this.formData.contactPhone,

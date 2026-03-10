@@ -22,7 +22,7 @@
             class="form-input"
             @keyup.enter.native="getList"
           >
-            <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+            <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierFullName" :value="item.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="本方公司：" prop="deptId" style="margin-bottom: 10px">

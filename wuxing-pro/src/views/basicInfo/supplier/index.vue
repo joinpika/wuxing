@@ -16,20 +16,34 @@
 
     <!-- 操作按钮区域 -->
     <div class="form-function">
-      <el-button type="primary" icon="el-icon-plus" class="form-btn" mini plain @click="handleEdit('add', '')">新增</el-button>
-      <el-button type="danger" mini plain style="margin-right: 18px;" icon="el-icon-delete"
-        @click="handleDelete">批量删除</el-button> 
+      <el-button
+        type="primary"
+        icon="el-icon-plus"
+        class="form-btn"
+        mini
+        plain
+        @click="handleEdit('add', '')"
+      >新增</el-button>
+      <el-button
+        type="danger"
+        mini
+        plain
+        style="margin-right: 18px;"
+        icon="el-icon-delete"
+        @click="handleDelete"
+      >批量删除</el-button>
     </div>
 
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" align="center" width="55" />
-        <el-table-column prop="supplierName" label="供应商名称" align="center" width="160" :show-overflow-tooltip="true">
+        <el-table-column prop="supplierName" label="供应商简称" align="center" width="160" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.supplierName }}</el-link>
           </template>
         </el-table-column>
+        <el-table-column prop="supplierFullName" label="供应商全称" align="center" width="220" :show-overflow-tooltip="true" />
         <el-table-column prop="supplierCode" label="供应商编码" align="center" width="150" />
         <el-table-column prop="contactPerson" label="联系人" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="contactPhone" label="联系电话" align="center" width="150" />
@@ -140,16 +154,16 @@ export default {
     },
     // 删除产品
     handleDelete(row) {
-      const isBatch = !row || !row.id;
-      const ids = isBatch ? this.selectedIds.join(',') : row.id;
-      const count = isBatch ? this.selectedIds.length : 1;
+      const isBatch = !row || !row.id
+      const ids = isBatch ? this.selectedIds.join(',') : row.id
+      const count = isBatch ? this.selectedIds.length : 1
 
       if (!ids) {
         this.$message.warning('请先勾选需要删除的数据！')
         return
       }
 
-      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 个供应商吗？` : '确定要删除该产品吗？';
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 个供应商吗？` : '确定要删除该产品吗？'
 
       this.$confirm(confirmMsg, '删除', {
         confirmButtonText: '确定',
@@ -185,13 +199,13 @@ export default {
     handleCurrentChange(val) {
       this.searchForm.pageNum = val
       this.getList()
-    },
+    }
   }
 }
 </script>
 
 <style scoped>
-.form-input{
+.form-input {
   width: 220px;
 }
 .el-button {

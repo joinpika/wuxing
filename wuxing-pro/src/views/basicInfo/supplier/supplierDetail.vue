@@ -1,10 +1,10 @@
 <template>
   <div class="container">
     <div class="padding-form">
-      <div class="font-bold mb-20">供应商详情</div>
+      <div class="font-bold mb-20">{{ supplierInfo.supplierName }}</div>
       <el-row class="mb-10">
         <el-col :span="8">
-          <span class="font-gray">供应商名称：</span><span>{{ supplierInfo.supplierName }}</span>
+          <span class="font-gray">全称：</span><span>{{ supplierInfo.supplierFullName || '--' }}</span>
         </el-col>
         <el-col :span="8">
           <span class="font-gray">联系人：</span><span>{{ supplierInfo.contactPerson }}</span>
