@@ -20,6 +20,7 @@
             clearable
             placeholder="请选择"
             class="form-input"
+            @change="handleSearchSupplierChange"
             @keyup.enter.native="getList"
           >
             <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierFullName" :value="item.id" />
@@ -138,6 +139,27 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="供应商：" prop="supplierId">
+              <el-select
+                v-model="formData.supplierId"
+                filterable
+                clearable
+                placeholder="请选择"
+                class="form-input"
+                @change="handleSupplierChange"
+              >
+                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierFullName" :value="item.id" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="合同名称" prop="contractName">
+               <el-input v-model="formData.contractName" placeholder="请输入合同名称" class="form-input" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="本方公司：" prop="deptId" style="margin-bottom: 10px">
               <el-select
                 v-model="formData.deptId"
@@ -155,27 +177,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="合同名称" prop="contractName">
-               <el-input v-model="formData.contractName" placeholder="请输入合同名称" class="form-input" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="供应商：" prop="supplierId">
-              <el-select
-                v-model="formData.supplierId"
-                filterable
-                clearable
-                placeholder="请选择"
-                class="form-input"
-              >
-                <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierFullName" :value="item.id" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          
         </el-row>
         <el-row>
           <el-col :span="12">
@@ -310,10 +311,11 @@ import { listBusPurchaseContract, addBusPurchaseContract, updateBusPurchaseContr
 import VueJsonExcel from 'vue-json-excel'
 import { getToken } from '@/utils/auth'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import { listDeptByIds } from '@/api/system/dept.js'
 import SingleUpload from '@/components/upload/index.vue'
 
 export default {
-  name:'Contract',
+  name: 'Contract',
   dicts: ['bus_product_material'],
   components: {
     VueJsonExcel,
@@ -329,7 +331,7 @@ export default {
       searchForm: {
         contractName: '',
         deptId: '',
-        steelMillId: '', // 钢厂
+        supplierId: '',
         pageSize: 100,
         pageNum: 1
       },
@@ -409,6 +411,45 @@ export default {
     this.getDeptOptions()
   },
   methods: {
+    handleSupplierChange(value) {
+      if (!value) {
+        this.formData.deptId = null
+        this.getDeptOptions()
+        return
+      }
+      this.formData.deptId = null
+      const selectedSupplier = this.steelMillOptions.find(item => item.id === value)
+      console.log(selectedSupplier, '=======value')
+      if (selectedSupplier && selectedSupplier.companyIds) {
+        listDeptByIds(selectedSupplier.companyIds).then(res => {
+          if (res.code === 200) {
+            this.deptOptions = res.data.map(item => ({
+              label: item.deptName,
+              value: item.deptId
+            }))
+          }
+        })
+      }
+    },
+    handleSearchSupplierChange(value) {
+      if (!value) {
+        this.searchForm.deptId = null
+        this.getDeptOptions()
+        return
+      }
+      this.searchForm.deptId = null
+      const selectedSupplier = this.steelMillOptions.find(item => item.id === value)
+      if (selectedSupplier && selectedSupplier.companyIds) {
+        listDeptByIds(selectedSupplier.companyIds).then(res => {
+          if (res.code === 200) {
+            this.deptOptions = res.data.map(item => ({
+              label: item.deptName,
+              value: item.deptId
+            }))
+          }
+        })
+      }
+    },
     /** 获取本方公司选项 */
     getDeptOptions() {
       listOurCompanyAll()
@@ -472,11 +513,12 @@ export default {
       this.searchForm = {
         contractName: '',
         deptId: '',
-        steelMillId: '', // 钢厂
+        supplierId: '',
         pageSize: 100,
         pageNum: 1
       }
       this.dateRange = []
+      this.getDeptOptions()
       this.getList()
     },
     beforeUpload(file) {

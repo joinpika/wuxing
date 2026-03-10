@@ -268,7 +268,7 @@ export default {
         query: { ...this.$route.query, refresh: undefined }
       })
     }
-    this.getTodoList()
+    // this.getTodoList()
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()

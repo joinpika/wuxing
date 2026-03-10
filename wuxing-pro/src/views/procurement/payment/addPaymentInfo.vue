@@ -666,7 +666,7 @@ export default {
         }
         return
       }
-
+      this.form.ourCompany = null
       const selectedSupplier = this.supplierOptions.find(item => item.value === value)
       console.log(selectedSupplier, '=======selectedSupplier')
       if (selectedSupplier && selectedSupplier.companyIds) {
