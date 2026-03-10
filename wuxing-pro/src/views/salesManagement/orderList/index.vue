@@ -698,9 +698,9 @@
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
-        <el-table-column prop="projectName" label="项目名称" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" />
-        <el-table-column prop="createTime" label="创建时间" />
+        <el-table-column prop="projectName" label="项目名称" :show-overflow-tooltip="true" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" width="110"/>
+        <el-table-column prop="createTime" label="创建时间" width="170"/>
       </el-table>
       <div class="text-right mt-10">
         <el-pagination

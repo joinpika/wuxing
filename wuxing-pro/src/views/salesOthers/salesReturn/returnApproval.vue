@@ -272,7 +272,8 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批通过!');
-            this.$router.push('/index');
+            this.$store.dispatch('tagsView/delView', this.$route)
+            this.$router.push({ path: '/salesManagement/salesReturn', query: { refresh: '1' } })
           } else {
             this.$message.error(res.msg || '审批操作失败');
           }
@@ -288,7 +289,8 @@ export default {
         .then(res => {
           if (res.code === 200) {
             this.$message.success('审批驳回!');
-            this.$router.push('/index');
+            this.$store.dispatch('tagsView/delView', this.$route)
+            this.$router.push({ path: '/salesManagement/salesReturn', query: { refresh: '1' } })
           } else {
             this.$message.error(res.msg || '驳回操作失败');
           }

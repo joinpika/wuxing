@@ -365,14 +365,17 @@ export default {
       randomCount: this.generateRandomTwoDigit(), // 生成随机两位数
     }
   },
-  created() {
+  activated() {
     if (this.$route.query.refresh === '1') {
+      console.log('===========刷新了')
       this.getList() // 重新拉接口
       this.$router.replace({
         // 清掉标记，防止后退再刷新
         query: { ...this.$route.query, refresh: undefined }
       })
     }
+  },
+  created() {
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()

@@ -482,6 +482,7 @@
                 type="number"
                 placeholder="请输入销售加价总和"
                 :min="0"
+                disabled
                 @focus="clearZero(addFormData, 'totalMarkup')"
                 @blur="fillZero(addFormData, 'totalMarkup')"
                 @keyup.enter.native="submitAddForm"

@@ -284,10 +284,10 @@
       </el-form>
       <el-table ref="projectTable" :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
-        <el-table-column prop="projectName" label="项目名称" align="center" />
-        <el-table-column prop="projectAlias" label="项目别称" align="center" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="projectName" label="项目名称" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" width="110"/>
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170"/>
       </el-table>
       <div class="text-right mt-10">
         <el-pagination

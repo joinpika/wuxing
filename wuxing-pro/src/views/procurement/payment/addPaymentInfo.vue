@@ -1049,11 +1049,12 @@ export default {
             return
           }
         }
-
         // 提交逻辑
-        this.$modal
-          .confirm('确认提交付款申请？')
-          .then(() => {
+        this.$confirm('确认提交付款申请？', '提交', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
             const itemsData = this.productList.map(item => {
               return {
                 // paymentId: this.form.paymentNo, // 付款单id
