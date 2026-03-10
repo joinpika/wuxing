@@ -769,7 +769,7 @@
                 clearable
               >
                 <el-option
-                  v-for="item in optionsWarehouse"
+                  v-for="item in optionsWarehouseAll"
                   :key="item.value"
                   :label="item.label"
                   :value="item.value"
@@ -955,7 +955,7 @@
 // import { listLedger } from '@/api/statistics/ledger'
 import { getToken } from '@/utils/auth'
 import { listSteelMill } from '@/api/bus/steelMill.js'
-import { listWarehouse, listGoods } from '@/api/bus/warehouse.js'
+import { listWarehouseAll, listGoods } from '@/api/bus/warehouse.js'
 import {
   importBusWarehouseSnapshot,
   importStock
@@ -1085,6 +1085,7 @@ export default {
       totalSteel: 0,
       optionsSteelMill: [], // 钢厂
       optionsWarehouse: [], // 仓库
+      optionsWarehouseAll: [], // 钢厂新增的仓库
       // 缓存变量
       cachedQueryParams: null,
       cachedQueryParamsSteel: null,
@@ -1226,12 +1227,13 @@ export default {
     this.cachedTotalSteel = this.totalSteel
   },
   methods: {
-      // 自有库存：钢厂变化 → 查询对应仓库（库存快照）
+    // 自有库存：钢厂变化 → 查询对应仓库（库存快照）
     onSteelMillChangeOwn(val) {
       this.queryParams.warehouseIds = []
       this.optionsWarehouse = []
-      if (!val) return
-      listSnapshotWarehouseBySteelMill(val[0]).then(res => {
+      const steelMillId = Array.isArray(val) ? val[0] : val
+      if (!steelMillId) return
+      listSnapshotWarehouseBySteelMill(steelMillId).then(res => {
         const list = res.rows || res.data || []
         this.optionsWarehouse = list.map(item => ({
           label: item.warehouseName,
@@ -1243,8 +1245,9 @@ export default {
     onSteelMillChangeSteel(val) {
       this.queryParamsSteel.warehouseIds = []
       this.optionsWarehouse = []
-      if (!val) return
-      listStockWarehouseList({ steelMillId: val[0] }).then(res => {
+      const steelMillId = Array.isArray(val) ? val[0] : val
+      if (!steelMillId) return
+      listStockWarehouseList({ steelMillId }).then(res => {
         const list = res.rows || res.data || []
         this.optionsWarehouse = list.map(item => ({
           label: item.warehouseName,
@@ -1339,6 +1342,15 @@ export default {
         })
         return
       }
+      listWarehouseAll({ warehouseType: 2, steelMillId: steelMillId,categoryType: 1 }).then((res) => {
+        this.optionsWarehouseAll = []
+        if (res.code === 200 && res.rows.length > 0) {
+          this.optionsWarehouseAll = res.rows.map((item) => ({
+            label: item.warehouseName,
+            value: item.id
+          }))
+        }
+      })
       this.getMaterial({ steelMillId: steelMillId })
       this.getSpecification({ steelMillId: steelMillId })
       this.getLength({ steelMillId: steelMillId })
@@ -1601,8 +1613,8 @@ export default {
       }
     },
     // 获取仓库全部数据
-    getWarehouse(type) {
-      listGoods({ warehouseType: type }).then((res) => {
+    getWarehouse(warehouseType, steelMillId) {
+      listWarehouseAll({ warehouseType: warehouseType, steelMillId: steelMillId,categoryType: 1 }).then((res) => {
         this.optionsWarehouse = []
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map((item) => ({
