@@ -73,8 +73,7 @@ export function listSalesOrderPrice(query) {
 // 查询可借调的明细
 export function queryBorrowableSalesOrderItem(query) {
   return request({
-    url: '/bus/salesOrderItem/borrow/query',
-    method: 'get',
-    params: query
+    url: '/bus/salesOrderItem/borrow/query?borrowItemIds=' + query,
+    method: 'get' 
   })
 }

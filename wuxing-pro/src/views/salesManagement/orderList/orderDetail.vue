@@ -1184,7 +1184,8 @@ export default {
       deleteDetails: [],
       secondmentAuditVisible: false,
       warehouseOptions: [],
-      materialOptions: []
+      materialOptions: [],
+      borrowItems: [],
 
     }
   },
@@ -1205,7 +1206,8 @@ export default {
   created() {
     // 在组件创建时执行的逻辑
     this.id = this.$route.params.id || this.$route.query.id
-    
+    this.borrowItems = this.$route.query.borrowItems
+    console.log(this.borrowItems, '=====this.borrowItems')
     this.searchFormContract.orderId = this.id
     this.type = this.$route.query.type
     this.getOrderDetail(this.id)
@@ -1213,7 +1215,6 @@ export default {
   methods: {
     getAliasName(id){
       listSalesOrderProjectAlias(id).then(res => {
-        console.log(res, '=====res项目别称',res.rows[0].projectAlias)
         if (res.code === 200) {
           this.headerInfo.projectAlias = res.rows[0]?.projectAlias || ''
         }
@@ -1380,14 +1381,7 @@ export default {
     async queryBorrowable(item) {
       if (item.productId && item.queryWarehouseId) {
         try {
-          const params = {
-            warehouseId: item.queryWarehouseId,
-            productId: item.productId,
-            material: item.queryMaterial,
-            specification: item.specification,
-            length: item.length
-          }
-          const res = await queryBorrowableSalesOrderItem(params)
+          const res = await queryBorrowableSalesOrderItem(this.borrowItems)
           if (res.code === 200) {
             const list = (res.data || []).map(item => ({
               ...item,
