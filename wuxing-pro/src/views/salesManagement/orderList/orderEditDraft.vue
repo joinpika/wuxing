@@ -470,8 +470,8 @@
     </div>
 
     <div class="form-submit">
-      <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-      <el-button type="primary" @click="handleSubmitReview">保存并提交审核</el-button>
+      <el-button type="primary" :disabled="confirmLoading" @click="handleSaveDraft">保存为草稿</el-button>
+      <el-button type="primary" :disabled="confirmLoading" @click="handleSubmitReview">保存并提交审核</el-button>
       <el-button @click="returnBack">返回</el-button>
     </div>
     <!-- 确认下单弹框 -->
@@ -481,7 +481,7 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleCancelOrder">返回</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -527,8 +527,8 @@
 
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
-        <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :disabled="confirmLoading" @click="handleSaveDraft">保存为草稿</el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -716,6 +716,7 @@ export default {
       ],
       // 确认下单弹框
       confirmDialogVisible: false,
+      confirmLoading: false,
       loading: false,
       loadingPer: false,
       // 负库存提示弹框
@@ -2089,6 +2090,7 @@ export default {
     },
     // 保存为草稿：收集单位信息和新增库存物资信息并调用保存接口（接口代码为示例注释）
     async handleSaveDraft() {
+      if (this.confirmLoading) return
       // 准备要保存的 payload
       const payload = {
         unitInfo: { ...this.searchForm }, // 单位信息
@@ -2210,6 +2212,7 @@ export default {
     // 获取流水号
     // 保存并提交审核 → 直接弹出已有确认下单弹窗
     handleSubmitReview() {
+      if (this.confirmLoading) return
       if (!this.addedItems || this.addedItems.length === 0) {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
         return
@@ -2473,20 +2476,22 @@ updateItem(orderStatus) {
 
     // 确认下单
     async handleConfirmOrder() {
-      if (!this.validateAddedItemsValues(false)) {
-          this.confirmLoading = false
-          return
-        }this.negativeStockDialogVisible = false
-
-      const currentFiles = this.searchForm.fileContract || []
-      // 计算被删掉的附件
-      console.log('this.originAttachmentIds', this.originAttachmentIds)
-      // const deletedIds = this.originAttachmentIds.filter(id => !currentIds.includes(id))
-
-      /* 1. 全删才调删除接口 */
-      const allCleared = this.originAttachmentIds.length > 0 && currentFiles.length === 0
-      // 这里可以添加下单逻辑
+      if (this.confirmLoading) return
+      this.confirmLoading = true
       try {
+        if (!this.validateAddedItemsValues(false)) {
+          return
+        }
+        this.negativeStockDialogVisible = false
+
+        const currentFiles = this.searchForm.fileContract || []
+        // 计算被删掉的附件
+        console.log('this.originAttachmentIds', this.originAttachmentIds)
+        // const deletedIds = this.originAttachmentIds.filter(id => !currentIds.includes(id))
+
+        /* 1. 全删才调删除接口 */
+        const allCleared = this.originAttachmentIds.length > 0 && currentFiles.length === 0
+        // 这里可以添加下单逻辑
         await this.updateMain()
         await this.updateItem(1)
 
@@ -2509,6 +2514,8 @@ updateItem(orderStatus) {
       } catch (e) {
         console.error('catch到的完整错误：', e)
         this.$message.error(e.msg || '提交失败，请检查')
+      } finally {
+        this.confirmLoading = false
       }
     },
     // 同步销售加价规则
