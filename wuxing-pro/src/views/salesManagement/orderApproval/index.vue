@@ -165,6 +165,11 @@
           <el-table-column prop="pieceWeight" align="center" label="件重" width="80" />
           <el-table-column prop="quantity" align="center" label="件数" width="80" />
           <el-table-column prop="weight" align="center" label="重量" width="80" />
+          <el-table-column prop="excessQuantity" align="center" label="超量件数" width="80">
+            <template slot-scope="scope">
+              <span style="color: red">{{ scope.row.excessQuantity }}</span>
+            </template>
+          </el-table-column> 
           <el-table-column prop="excessWeight" align="center" label="超量重量" width="80">
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessWeight }}</span>

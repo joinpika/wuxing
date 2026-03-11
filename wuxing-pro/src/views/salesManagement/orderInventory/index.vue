@@ -480,7 +480,6 @@
         <el-table show-summary :data="negativeStockData" border style="width: 100%; margin-top: 5px"
           :summary-method="getTableSummaries">
           <el-table-column label="序号" type="index" width="60" align="center" />
-          <!-- <el-table-column prop="deptName" label="本方公司" align="center" width="220" /> -->
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
           <el-table-column prop="material" label="库存材质" align="center" min-width="160" :show-overflow-tooltip="true" />
           <!-- <el-table-column prop="contractMaterial" label="合同材质" align="center" min-width="160"
@@ -489,6 +488,7 @@
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" min-width="160" align="center" />
           <el-table-column prop="warehouseName" label="仓库" min-width="160" align="center" />
+          <el-table-column prop="deptName" label="本方公司" align="center" width="120" />
           <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="120">
             <template slot-scope="scope">
               <span :class="{ 'negative-number': scope.row.couldSaleQuantity < 0 }">
@@ -1448,9 +1448,12 @@ export default {
         /* ---------- 2. 订单产品明细 ---------- */
         details: this.addedItems.map(item => ({
           productId: item.productId, // 产品ID
+          specification: item.specification || '', // 规格
+          length: item.length || '', // 米数
           warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           steelMillId: item.steelMillId || null, // 钢厂ID（可选）
+          steelMill: item.steelMillName || '', // 钢厂名称
           warehouseId: item.warehouseId || null, // 仓库ID（可选）
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
@@ -2284,12 +2287,15 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
         return
       }
+      
       if (!this.validateTotalAmounts()) return
       if (!this.validateAddedItemsValues(false)) return
-
-      const negativeRows = this.addedItems.filter(
+      //根据key 合并同类型数据
+      const mergedItems = this.mergeAddedItemsForSubmit() 
+      const negativeRows = mergedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
       )
+      console.log(negativeRows, '=====negativeRows')
       if (negativeRows.length) {
         this.negativeStockData = negativeRows // 关键赋值
         this.negativeStockDialogVisible = true
@@ -2297,9 +2303,45 @@ export default {
         this.confirmDialogVisible = true
       }
     },
+    mergeAddedItemsForSubmit() {
+      const result = []
+      const map = new Map()
+      const items = this.addedItems || []
+      items.forEach((item) => {
+        const key = [
+          item.productId ?? '',
+          item.warehouseId ?? '',
+          item.steelMillId ?? '',
+          item.deptId ?? ''
+        ].join('|') 
+        const existing = map.get(key)
+        if (!existing) {
+          const row = { 
+            material:item.material,
+            specification :item.specification,
+            length :item.length,
+            steelMillName  :item.steelMillName,
+            warehouseName  :item.warehouseName,
+            couldSaleQuantity  :item.couldSaleQuantity,
+            couldSaleWeight  :item.couldSaleWeight,
+            lockQuantityOn  :item.lockQuantityOn,
+            pieceWeightOn :item.pieceWeightOn,
+            deptName: item.deptName
+          }
+          result.push(row)
+          map.set(key, row)
+        }else{
+           const qty = Number(existing.lockQuantityOn) || 0
+           const qtyAdd = Number(item.lockQuantityOn) || 0
+           existing.lockQuantityOn = qty + qtyAdd
 
-
-
+           const w = Number(existing.pieceWeightOn) || 0
+           const wAdd = Number(item.pieceWeightOn) || 0
+           existing.pieceWeightOn = Number((w + wAdd).toFixed(3))
+        } 
+      })
+      return result
+    },
     // 关闭提交审核/负库存弹窗（模板中部分按钮共用此方法，故同时处理两种弹窗）
     handleSubmitReviewClose() {
       this.submitReviewDialogVisible = false

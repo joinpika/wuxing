@@ -1532,9 +1532,12 @@ export default {
         /* ---------- 2. 订单产品明细 ---------- */
         details: this.addedItems.map(item => ({
           productId: item.productId, // 产品ID
+          specification: item.specification || '', // 规格
+          length: item.length || '', // 米数
           warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           steelMillId: item.steelMillId || null, // 钢厂ID（可选）
+          steelMill: item.steelMillName || '', // 钢厂名称
           warehouseId: item.warehouseId || null, // 仓库ID（可选）
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
@@ -2213,9 +2216,10 @@ export default {
       }
       if (!this.validateTotalAmounts()) return
       if (!this.validateAddedItemsValues(false)) return
-
+      //根据key 合并同类型数据
+      const mergedItems = this.mergeAddedItemsForSubmit() 
       /* 1. 找出负库存行（用 addedItems 里的字段） */
-      const negativeRows = this.addedItems.filter(
+      const negativeRows = mergedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
       )
       if (negativeRows.length) {
@@ -2230,7 +2234,45 @@ export default {
 
       // this.searchForm.serialNo = seriaName + seriaUserName + this.currentTime + this.generateRandomString5()
     },
+    mergeAddedItemsForSubmit() {
+      const result = []
+      const map = new Map()
+      const items = this.addedItems || []
+      items.forEach((item) => {
+        const key = [
+          item.productId ?? '',
+          item.warehouseId ?? '',
+          item.steelMillId ?? '',
+          item.deptId ?? ''
+        ].join('|') 
+        const existing = map.get(key)
+        if (!existing) {
+          const row = { 
+            material:item.material,
+            specification :item.specification,
+            length :item.length,
+            steelMillName  :item.steelMillName,
+            warehouseName  :item.warehouseName,
+            couldSaleQuantity  :item.couldSaleQuantity,
+            couldSaleWeight  :item.couldSaleWeight,
+            lockQuantityOn  :item.lockQuantityOn,
+            pieceWeightOn :item.pieceWeightOn,
+            deptName: item.deptName
+          }
+          result.push(row)
+          map.set(key, row)
+        }else{
+           const qty = Number(existing.lockQuantityOn) || 0
+           const qtyAdd = Number(item.lockQuantityOn) || 0
+           existing.lockQuantityOn = qty + qtyAdd
 
+           const w = Number(existing.pieceWeightOn) || 0
+           const wAdd = Number(item.pieceWeightOn) || 0
+           existing.pieceWeightOn = Number((w + wAdd).toFixed(3))
+        } 
+      })
+      return result
+    },
     // 重新查询 addedItems 的价格数据
     async refreshAddedItemsPrices() {
       if (!this.addedItems || this.addedItems.length === 0) return
