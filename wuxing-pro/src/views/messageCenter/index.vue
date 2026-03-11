@@ -70,6 +70,9 @@ export default {
             detailData: {}
         }
     },
+    activated() {
+        this.getList()
+    },
     created() {
         this.getList()
     },
@@ -98,6 +101,10 @@ export default {
             this.getList()
         },
         handleRead() {
+            if (!this.selectedRows.length) {
+                this.$message.warning('请先勾选需要已读的数据！')
+                return
+            }
             const promises = []
             this.selectedRows.forEach(row => {
                 if (row && row.messageId && row.status === 0) {

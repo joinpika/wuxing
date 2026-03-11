@@ -5,20 +5,20 @@
       class="notify-panel"
       :style="{ top: panelTop + 'px', left: panelLeft + 'px', width: panelWidth + 'px' }"
     >
-      <div class="notify-header" @mousedown="onDragStart">
+      <!-- <div class="notify-header" @mousedown="onDragStart">
         <span>消息</span>
         <div class="notify-actions">
           <i class="el-icon-close" @click="onClose" />
         </div>
-      </div>
+      </div> -->
       <div class="notify-body">
         <div v-if="!detailMessage">
-          <div class="notify-tabs">
+          <!-- <div class="notify-tabs">
             <el-tabs v-model="activeTab" @tab-click="onTabChange">
               <el-tab-pane label="未读消息" name="unread" />
               <el-tab-pane label="全部消息" name="all" />
             </el-tabs>
-          </div>
+          </div> -->
           <div class="message-list" style="overflow-y: auto;" @scroll="onListScroll">
             <div
               v-for="(item, index) in tableData"
@@ -26,10 +26,16 @@
               class="message-item"
               @click="handleMessageClick(item)"
             >
-              <div class="message-title">{{ item.title || '-' }}</div>
-              <div class="message-meta">{{ item.senderName || '-' }}</div>
+              <!-- @click="handleJump(item)" -->
+              <!-- @click="handleMessageClick(item)" -->
+              <div class="message-dot" :style="{ visibility: activeTab === 'unread' && !item._isRead ? 'visible' : 'hidden' }"></div>
+              <div class="message-content-wrapper">
+                <div class="message-title">{{ item.title || '-' }}</div>
+                <div class="message-desc">{{ item.notifyContent || item.content || item.senderName || '-' }}</div>
+                <div class="message-time">{{ item.createTime || item.gmtTime ? (item.createTime || gmtTimeFormatter(item.gmtTime)) : '-' }}</div>
+              </div>
             </div>
-            <div class="check" v-if="activeTab === 'all'"><span @click="onCheck">查看更多 > </span></div>
+            <div class="check"><span @click="onCheck">查看更多 > </span></div>
           </div>
         </div>
         <div v-else class="message-detail">
@@ -46,7 +52,10 @@
 
     <div class="bell-con" @click="onClick">
       <i class="el-icon-bell cursor" />
-      <span class="numFont" v-if="unreadCount > 0">{{ unreadCount }}</span>
+      <span class="numFont" v-if="unreadCount > 0">
+        {{ unreadCount > 99 ? 99 : unreadCount }}
+        <span v-if="unreadCount > 99" class="plus-icon">+</span>
+      </span>
     </div>
   </div>
 </template>
@@ -69,30 +78,14 @@ export default {
         cmsCode: "",
         notifyContent: "",
       },
-      tableData: [{
-        notifyContent: 'fsfds',
-        gmtTime: '254543543'
-      },
-      {
-        notifyContent: 'fsfds',
-        gmtTime: '254543543'
-      },
-      {
-        notifyContent: 'fsfds',
-        gmtTime: '254543543'
-      },
-      {
-        notifyContent: 'fsfds',
-        gmtTime: '254543543'
-      }
-      ],
+      tableData: [],
       totalPage: null,
       total: null,
       visible: false,
       panelTop: 80,
       panelLeft: 20,
-      panelWidth: 300,
-      panelHeight: 500,
+      panelWidth: 320,
+      panelHeight: 600,
       activeTab: 'unread',
       detailMessage: null,
       unreadCount: 0,
@@ -198,7 +191,9 @@ export default {
     onCheck() {
       this.visible = false
       this.detailMessage = null
-      this.$router.push({ path: '/messageCenter/index'}).catch(() => {})
+      this.$router.push({
+         path: '/basicInfo/messageCenter',
+      })
     },
     onTabChange() {
       this.detailMessage = null
@@ -207,22 +202,32 @@ export default {
       this.getList()
     },
     handleMessageClick(item) {
+      console.log(item,'=======item')
+      this.$router.push({
+        path:item.routeUrl ? item.routeUrl : ''
+      })
       if (item && item.messageId) {
-        readMessage(item.messageId).finally(() => {
-          this.detailMessage = item
-          if (this.activeTab === 'unread') {
-            this.getList()
+        readMessage(item.messageId).then((res) => {
+          console.log(res,'=======res消息已读')
+          if(res.code == 200){
+             this.$set(item, '_isRead', true)
           }
-          this.fetchUnreadCount()
+          // this.detailMessage = item
+          // if (this.activeTab === 'unread') {
+          //   // this.getList()
+          // }
+          // this.fetchUnreadCount()
         })
-      } else {
-        this.detailMessage = item
-      }
+      } 
+      // else {
+      //   this.detailMessage = item
+      // }
     },
     handleBackList() {
       this.detailMessage = null
     },
     handleJump() {
+      console.log(this.detailMessage,'=======77777')
       const msg = this.detailMessage || {}
       const routeUrl = msg && msg.routeUrl ? String(msg.routeUrl).trim() : ''
       if (!routeUrl) return
@@ -405,24 +410,53 @@ export default {
   max-height: 60vh;
 }
 .message-item {
-  padding: 8px 10px;
+  padding: 12px;
   border-radius: 6px;
-  border: 1px solid #ebeef5;
-  margin-bottom: 8px;
+  background-color: #f4f5f9;
+  border: none;
+  margin-bottom: 10px;
   cursor: pointer;
+  display: flex;
+  align-items: flex-start;
 }
 .message-item:hover {
-  background: #f5f7fa;
+  background-color: #eef0f5;
+}
+.message-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #e60000;
+  flex-shrink: 0;
+  margin-top: 6px;
+  margin-right: 8px;
+}
+.message-content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 .message-title {
-  color: #303133;
+  color: #333;
   font-weight: 600;
-  font-size: 13px;
-  margin-bottom: 4px;
+  font-size: 14px;
+  margin-bottom: 0;
+  line-height: 1.2;
 }
-.message-meta {
-  color: #606266;
-  font-size: 12px;
+.message-desc {
+  color: #999;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.message-time {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.2;
 }
 .message-detail {
   padding: 12px;
@@ -472,10 +506,19 @@ export default {
   position: absolute;
   left: 15%;
   color: #fff;
-  line-height: 21px;
-  padding: 1px 3px;
-  font-size: 10px;
+  line-height: 14px;
+  padding: 2px 6px;
+  font-size: 12px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: flex-start;
+}
+
+.plus-icon {
+  font-size: 10px;
+  line-height: 1;
+  margin-top: -2px;
+  margin-left: 1px;
 }
 
 .cursor {
@@ -517,13 +560,13 @@ export default {
 }
 
 .check {
-  position: absolute;
-  bottom: 0;
+  text-align: center;
   background: #fff;
   color: #1890ff;
   cursor: pointer;
-  font-size: 11px;
-  padding: 4px 35%;
+  font-size: 13px;
+  position: sticky;
+  bottom: -8px;
 }
 
 .isRead {
