@@ -9,43 +9,48 @@
             <!-- 详情信息 -->
             <div class="info-section mb-20">
                 <el-row :gutter="20" class="info-row">
-                    <el-col :span="6">
+                    <el-col :span="5">
                         <span class="info-label">客户名称：</span>
-                        <span class="info-value">前楼</span>
+                        <span class="info-value">{{detailData.customerName}}</span>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :span="5">
                         <span class="info-label">销售单号：</span>
-                        <span class="info-value">XH20260304185558499</span>
+                        <span class="info-value">{{detailData.orderSerialNo}}</span>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :span="4">
                         <span class="info-label">开单人：</span>
-                        <span class="info-value">何娟娟</span>
+                        <span class="info-value">{{ detailData.orderCreatorName }}</span>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :span="5">
                         <span class="info-label">开单时间：</span>
-                        <span class="info-value">2026-03-04 18:55:28</span>
-                        <span class="info-label ml-10">单号：</span>
-                        <span class="info-value">无</span>
+                        <span class="info-value">{{ detailData.orderDate }}</span>
+                    
+                    </el-col>
+                    <el-col :span="5">
+                        <span class="info-label">单号：</span>
+                        <span class="info-value">{{ detailData.orderNum || '无' }}</span>
                     </el-col>
                 </el-row>
                 <el-row :gutter="20" class="info-row">
-                    <el-col :span="6">
+                    <el-col :span="5">
                         <span class="info-label">本方公司：</span>
-                        <span class="info-value">安徽吾兴新材料有限公司</span>
+                        <span class="info-value">{{ detailData.deptName }}</span>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :span="5">
                         <span class="info-label">项目名称：</span>
-                        <span class="info-value">珠海市斗门区新如新智能制造...</span>
+                        <span class="info-value">{{ detailData.projectName }}</span>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :span="4">
                         <span class="info-label">业务员：</span>
-                        <span class="info-value">汪鹏飞,胡燕</span>
+                        <span class="info-value">{{ detailData.empName || '无'}}</span>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :span="5">
                         <span class="info-label">担保人：</span>
-                        <span class="info-value mr-20">胡燕</span>
-                        <span class="info-label ml-20">是否需要开票：</span>
-                        <span class="info-value">是</span>
+                        <span class="info-value mr-20">{{ detailData.guarantorName || '无'}}</span>
+                    </el-col>
+                    <el-col :span="5">
+                        <span class="info-label">是否需要开票：</span>
+                        <span class="info-value">{{ detailData.needInvoice }}</span>
                     </el-col>
                 </el-row>
             </div>
@@ -54,12 +59,13 @@
             <el-table :data="needBorrowData" border style="width: 100%"
                 :header-cell-style="{ textAlign: 'center', background: '#f8f8f9', color: '#606266' }"
                 :cell-style="{ textAlign: 'center' }">
-                <el-table-column prop="material" label="材质" />
+                <el-table-column prop="inventoryMaterial" label="库存材质" />
+               <el-table-column prop="contractMaterial" label="合同材质" />
                 <el-table-column prop="specification" label="规格" />
                 <el-table-column prop="length" label="米数" />
                 <el-table-column prop="steelMill" label="钢厂" />
-                <el-table-column prop="borrowCount" label="需借调件数" />
-                <el-table-column prop="borrowWeight" label="需借调重量" />
+                <el-table-column prop="excessQuantity" label="需借调件数" />
+                <el-table-column prop="excessWeight" label="需借调重量" />
             </el-table>
         </div>
 
@@ -77,23 +83,21 @@
                 <el-table-column prop="customerName" label="客户名称" min-width="150" align="center" header-align="center">
                     <!-- 自定义展开行的缩进以保持居中感，通常不需要特别处理如果 textAlign: 'center' 效果可接受 -->
                 </el-table-column>
-                <el-table-column prop="company" label="本方公司" min-width="120" />
-                <el-table-column prop="orderTime" label="下单时间" min-width="180" />
-                <el-table-column prop="creator" label="开单人" min-width="120" />
-                <el-table-column prop="availableCount" label="可借调件数" min-width="120" />
-                <el-table-column prop="availableWeight" label="可借调重量" min-width="120" />
+                <el-table-column prop="deptName" label="本方公司" min-width="120" />
+                <el-table-column prop="orderDate" label="下单时间" min-width="180" />
+                <el-table-column prop="orderCreatorName" label="开单人" min-width="120" />
+                <el-table-column prop="couldBorrowQuantity" label="可借调件数" min-width="120" />
+                <el-table-column prop="couldBorrowWeight" label="可借调重量" min-width="120" />
                 <el-table-column label="借调件数" min-width="150">
                     <template slot-scope="scope">
-                        <span v-if="!scope.row.isChild && scope.row.id !== 3">{{ scope.row.borrowCount }}</span>
-                        <span v-else-if="!scope.row.isChild && scope.row.id === 3">0</span>
+                        <span v-if="!scope.row.isChild">{{ getBorrowTotal(scope.row, 'borrowCount') }}</span>
                         <el-input v-else v-model="scope.row.borrowCount" placeholder="请输入" size="small"
                             class="narrow-input" />
                     </template>
                 </el-table-column>
                 <el-table-column label="借调重量" min-width="150">
                     <template slot-scope="scope">
-                        <span v-if="!scope.row.isChild && scope.row.id !== 3">{{ scope.row.borrowWeight }}</span>
-                        <span v-else-if="!scope.row.isChild && scope.row.id === 3">0</span>
+                        <span v-if="!scope.row.isChild">{{ getBorrowTotal(scope.row, 'borrowWeight') }}</span>
                         <el-input v-else v-model="scope.row.borrowWeight" placeholder="请输入" size="small"
                             class="narrow-input" />
                     </template>
@@ -109,98 +113,106 @@
 </template>
 
 <script>
+import { getSalesOrder,queryNeedBorrowOrder,borrowSalesOrder } from '@/api/bus/salesOrder.js'
+import { queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 export default {
     data() {
         return {
+            detailData: {},
+            id:null,
+            borrowItems:this.$route.query.borrowItems,
             // 需借调订单数据
-            needBorrowData: [
-                {
-                    id: 1,
-                    material: 'HG6/C',
-                    specification: '12',
-                    length: '8',
-                    steelMill: '',
-                    borrowCount: '',
-                    borrowWeight: ''
-                },
-                {
-                    id: 2,
-                    material: 'HG6/C',
-                    specification: '22',
-                    length: '8',
-                    steelMill: '',
-                    borrowCount: '',
-                    borrowWeight: ''
-                }
-            ],
+            needBorrowData: [],
             // 可借调订单树形数据
-            availableBorrowData: [
-                {
-                    id: 1,
-                    customerName: '前楼',
-                    company: '吾兴',
-                    orderTime: '2026-01-20 12:00:09',
-                    creator: '张三',
-                    availableCount: 40,
-                    availableWeight: '29.493',
-                    borrowCount: 20,
-                    borrowWeight: '29.383',
-                    isChild: false,
-                    children: [
-                        {
-                            id: 11,
-                            customerName: 'HG6/C',
-                            company: '12',
-                            orderTime: '8',
-                            creator: '马钢',
-                            availableCount: 20,
-                            availableWeight: '29.493',
-                            borrowCount: '',
-                            borrowWeight: '',
-                            isChild: true
-                        },
-                        {
-                            id: 12,
-                            customerName: 'HG6/C',
-                            company: '22',
-                            orderTime: '8',
-                            creator: '莱钢',
-                            availableCount: 20,
-                            availableWeight: '29.493',
-                            borrowCount: '',
-                            borrowWeight: '',
-                            isChild: true
-                        }
-                    ]
-                },
-                {
-                    id: 2,
-                    customerName: '一米',
-                    company: '吾兴',
-                    orderTime: '2026-01-20 12:00:09',
-                    creator: '张三',
-                    availableCount: 40,
-                    availableWeight: '29.493',
-                    borrowCount: 0,
-                    borrowWeight: 0,
-                    isChild: false
-                },
-                {
-                    id: 3,
-                    customerName: '测试',
-                    company: '吾兴',
-                    orderTime: '2026-01-20 12:00:09',
-                    creator: '张三',
-                    availableCount: 40,
-                    availableWeight: '29.493',
-                    borrowCount: 0,
-                    borrowWeight: 0,
-                    isChild: false
-                }
-            ]
+            availableBorrowData: []
         }
     },
+     created() {
+        this.id = this.$route.params.id || this.$route.query.id
+        console.log(this.id,'======id')
+        console.log(this.borrowItems,'======borrowItems')
+        this.getOrderDetail(this.id)
+        this.getNeedData()  // 需借调
+        this.getRequiredData() // 可借调
+    },
     methods: {
+        async getOrderDetail(id) {
+            const res = await getSalesOrder(id)
+            console.log(res,'=====resssss详情数据')
+            if(res.code ==200){
+              this.detailData = res.data
+            }
+        },
+        // 需借调
+        async getNeedData(){
+           let params = this.borrowItems ? String(this.borrowItems).split(',').map(Number) : []
+           console.log(params,'====dksajdkasjl')
+           const res = await queryNeedBorrowOrder(params)
+           console.log(res,'=====resssss需借调数据')
+           if(res.code ==200){
+             this.needBorrowData = res.data
+           }
+        },
+        // 可借调
+        async getRequiredData() {
+            let params = this.borrowItems ? String(this.borrowItems).split(',').map(Number) : []
+            console.log(params, '====6666666')
+            const res = await queryBorrowableSalesOrderItem(params)
+            console.log(res, '=====resssss可借调数据')
+            if (res.code == 200) {
+                const formatData = (res.data || []).map((item, index) => {
+                    const orderItem = item.order || {}
+                    const childItems = item.items || []
+
+                    let totalAvailableCount = 0
+                    let totalAvailableWeight = 0
+
+                    const children = childItems.map(child => {
+                        totalAvailableCount += child.couldBorrowQuantity || 0
+                        totalAvailableWeight += Number(child.couldBorrowWeight || 0)
+
+                        return {
+                            id: `child-${child.id}`,
+                            customerName: child.inventoryMaterial || child.contractMaterial || '-', // 材质
+                            deptName: child.specification || '-', // 规格
+                            orderDate: child.length || '-', // 米数
+                            orderCreatorName: child.steelMill || child.warehouse || '-', // 钢厂/仓库
+                            couldBorrowQuantity: child.couldBorrowQuantity || 0,
+                            couldBorrowWeight: child.couldBorrowWeight || 0,
+                            borrowCount: '',
+                            borrowWeight: '',
+                            isChild: true,
+                            originalData: child
+                        }
+                    })
+
+                    return {
+                        id: `parent-${orderItem.id || index}`,
+                        customerName: orderItem.customerName || '-',
+                        deptName: orderItem.deptName || '-',
+                        orderDate: orderItem.orderDate || '-',
+                        orderCreatorName: orderItem.orderCreatorName || orderItem.empName || '-',
+                        couldBorrowQuantity: totalAvailableCount,
+                        couldBorrowWeight: Number(totalAvailableWeight.toFixed(3)),
+                        borrowCount: '',
+                        borrowWeight: '',
+                        isChild: false,
+                        children: children,
+                        originalData: orderItem
+                    }
+                })
+                this.availableBorrowData = formatData
+            }
+        },
+        getBorrowTotal(row, field) {
+            if (!row.children || row.children.length === 0) return 0
+            let total = 0
+            row.children.forEach(child => {
+                const val = Number(child[field])
+                if (!isNaN(val)) total += val
+            })
+            return field === 'borrowWeight' ? (total > 0 ? total.toFixed(3) : 0) : total
+        },
         onCancel() {
             this.$router.push({
                 // path: '/salesManagement/orderDetail/index/' + row.salesOrderId,

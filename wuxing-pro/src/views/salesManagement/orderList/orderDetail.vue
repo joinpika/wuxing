@@ -1310,12 +1310,14 @@ export default {
     },
     // 借调审核
     // handleSecondmentAudit(){
-      // this.$router.push({ 
-      //   path: '/salesManagement/secondment',
-      //   query: {
-      //     // id: this.id,
-      //   }
-      // })
+    //   console.log(this.selectedOwnedRows,'======wiriewureiwruio')
+    //   this.$router.push({ 
+    //     path: '/salesManagement/secondment',
+    //     query: {
+    //       id:this.id,
+    //       borrowItems: this.$route.query.borrowItems?this.$route.query.borrowItems:null,
+    //     }
+    //   })
     // },
     // 借调确认
     handleSecondmentConfirm() {
