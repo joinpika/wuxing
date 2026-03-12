@@ -66,6 +66,16 @@
                 <el-table-column prop="steelMill" label="钢厂" />
                 <el-table-column prop="excessQuantity" label="需借调件数" />
                 <el-table-column prop="excessWeight" label="需借调重量" />
+                <el-table-column label="已借调件数">
+                    <template slot-scope="scope">
+                        {{ getGroupTotal(scope.$index, 'borrowCount') }}
+                    </template>
+                </el-table-column>
+                <el-table-column label="已借调重量">
+                    <template slot-scope="scope">
+                        {{ getGroupTotal(scope.$index, 'borrowWeight') }}
+                    </template>
+                </el-table-column>
             </el-table>
         </div>
 
@@ -75,34 +85,35 @@
                 <span class="title-text">可借调订单</span>
             </div>
 
-            <!-- 可借调订单树形表格 -->
-            <el-table :data="availableBorrowData" style="width: 100%" row-key="id" border default-expand-all
-                :tree-props="{ children: 'children', hasChildren: 'hasChildren' }" class="tree-table"
-                :header-cell-style="{ textAlign: 'center', background: '#f8f8f9', color: '#409EFF', fontWeight: 'bold' }"
-                :cell-style="{ textAlign: 'center' }">
-                <el-table-column prop="customerName" label="客户名称" min-width="150" align="center" header-align="center">
-                    <!-- 自定义展开行的缩进以保持居中感，通常不需要特别处理如果 textAlign: 'center' 效果可接受 -->
-                </el-table-column>
-                <el-table-column prop="deptName" label="本方公司" min-width="120" />
-                <el-table-column prop="orderDate" label="下单时间" min-width="180" />
-                <el-table-column prop="orderCreatorName" label="开单人" min-width="120" />
-                <el-table-column prop="couldBorrowQuantity" label="可借调件数" min-width="120" />
-                <el-table-column prop="couldBorrowWeight" label="可借调重量" min-width="120" />
-                <el-table-column label="借调件数" min-width="150">
-                    <template slot-scope="scope">
-                        <span v-if="!scope.row.isChild">{{ getBorrowTotal(scope.row, 'borrowCount') }}</span>
-                        <el-input v-else v-model="scope.row.borrowCount" placeholder="请输入" size="small"
-                            class="narrow-input" />
-                    </template>
-                </el-table-column>
-                <el-table-column label="借调重量" min-width="150">
-                    <template slot-scope="scope">
-                        <span v-if="!scope.row.isChild">{{ getBorrowTotal(scope.row, 'borrowWeight') }}</span>
-                        <el-input v-else v-model="scope.row.borrowWeight" placeholder="请输入" size="small"
-                            class="narrow-input" />
-                    </template>
-                </el-table-column>
-            </el-table>
+            <!-- 可借调订单分组表格 -->
+            <div v-for="(group, gIndex) in groupedAvailableData" :key="gIndex" class="group-container mb-20">
+                <div class="group-index mb-10">{{ gIndex + 1 }}、</div>
+                <el-table :data="group.items" border style="width: 100%"
+                    :header-cell-style="{ textAlign: 'center', background: '#f8f8f9', color: '#5b79a6', fontWeight: 'bold' }"
+                    :cell-style="{ textAlign: 'center' }">
+                    <el-table-column prop="customerName" label="客户名称" min-width="120" />
+                    <el-table-column prop="deptName" label="本方公司" min-width="120" />
+                    <el-table-column prop="shippingAddress" label="收货地址" min-width="150" />
+                    <el-table-column prop="orderCreatorName" label="开单人" min-width="100" />
+                    <el-table-column prop="displayMaterial" label="材质" min-width="100" />
+                    <el-table-column prop="specification" label="规格" min-width="80" />
+                    <el-table-column prop="length" label="米数" min-width="80" />
+                    <el-table-column prop="steelMill" label="钢厂" min-width="100" />
+                    <el-table-column prop="couldBorrowQuantity" label="可借调件数" min-width="100" />
+                    <el-table-column prop="couldBorrowWeight" label="可借调重量" min-width="100" />
+                    <el-table-column label="借调件数" min-width="120">
+                        <template slot-scope="scope">
+                            <el-input v-model="scope.row.borrowCount" placeholder="请输入" size="small" />
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="借调重量" min-width="120">
+                        <template slot-scope="scope">
+                            <el-input v-model="scope.row.borrowWeight" placeholder="请输入" size="small" />
+                        </template>
+                    </el-table-column>
+                </el-table>
+            </div>
+            <el-empty v-if="groupedAvailableData.length === 0" description="暂无可借调数据" />
         </div>
 
         <div class="action-buttons form-submit">
@@ -123,8 +134,10 @@ export default {
             borrowItems:this.$route.query.borrowItems,
             // 需借调订单数据
             needBorrowData: [],
-            // 可借调订单树形数据
-            availableBorrowData: []
+            // 可借调订单原始数据
+            availDataRaw: [],
+            // 可借调订单分组数据
+            groupedAvailableData: []
         }
     },
      created() {
@@ -146,81 +159,110 @@ export default {
         // 需借调
         async getNeedData(){
            let params = this.borrowItems ? String(this.borrowItems).split(',').map(Number) : []
-           console.log(params,'====dksajdkasjl')
            const res = await queryNeedBorrowOrder(params)
-           console.log(res,'=====resssss需借调数据')
-           if(res.code ==200){
+           console.log(res,'========需借调数据res')
+           if(res.code == 200){
              this.needBorrowData = res.data
+             this.calculateGroupedData()
            }
         },
         // 可借调
         async getRequiredData() {
             let params = this.borrowItems ? String(this.borrowItems).split(',').map(Number) : []
-            console.log(params, '====6666666')
             const res = await queryBorrowableSalesOrderItem(params)
-            console.log(res, '=====resssss可借调数据')
+            console.log(res,'========可借调数据res')
             if (res.code == 200) {
-                const formatData = (res.data || []).map((item, index) => {
-                    const orderItem = item.order || {}
-                    const childItems = item.items || []
-
-                    let totalAvailableCount = 0
-                    let totalAvailableWeight = 0
-
-                    const children = childItems.map(child => {
-                        totalAvailableCount += child.couldBorrowQuantity || 0
-                        totalAvailableWeight += Number(child.couldBorrowWeight || 0)
-
-                        return {
-                            id: `child-${child.id}`,
-                            customerName: child.inventoryMaterial || child.contractMaterial || '-', // 材质
-                            deptName: child.specification || '-', // 规格
-                            orderDate: child.length || '-', // 米数
-                            orderCreatorName: child.steelMill || child.warehouse || '-', // 钢厂/仓库
-                            couldBorrowQuantity: child.couldBorrowQuantity || 0,
-                            couldBorrowWeight: child.couldBorrowWeight || 0,
-                            borrowCount: '',
-                            borrowWeight: '',
-                            isChild: true,
-                            originalData: child
-                        }
-                    })
-
-                    return {
-                        id: `parent-${orderItem.id || index}`,
-                        customerName: orderItem.customerName || '-',
-                        deptName: orderItem.deptName || '-',
-                        orderDate: orderItem.orderDate || '-',
-                        orderCreatorName: orderItem.orderCreatorName || orderItem.empName || '-',
-                        couldBorrowQuantity: totalAvailableCount,
-                        couldBorrowWeight: Number(totalAvailableWeight.toFixed(3)),
-                        borrowCount: '',
-                        borrowWeight: '',
-                        isChild: false,
-                        children: children,
-                        originalData: orderItem
-                    }
-                })
-                this.availableBorrowData = formatData
+                this.availDataRaw = res.data || []
+                this.calculateGroupedData()
             }
         },
-        getBorrowTotal(row, field) {
-            if (!row.children || row.children.length === 0) return 0
+        // 分组计算逻辑
+        calculateGroupedData() {
+            if (!this.needBorrowData.length || !this.availDataRaw.length) {
+                this.groupedAvailableData = []
+                return
+            }
+
+            this.groupedAvailableData = this.needBorrowData.map(needItem => {
+                const matchingItems = []
+                this.availDataRaw.forEach(availOrder => {
+                    const orderInfo = availOrder.order || {}
+                    const childItems = availOrder.items || []
+
+                    childItems.forEach(item => {
+                        // 按照规格和米数进行匹配
+                        if (String(item.specification) === String(needItem.specification) &&
+                            String(item.length) === String(needItem.length)) {
+                            matchingItems.push({
+                                ...item,
+                                customerName: orderInfo.customerName || '-',
+                                deptName: orderInfo.deptName || '-',
+                                shippingAddress: orderInfo.shippingAddress || '-',
+                                orderCreatorName: orderInfo.orderCreatorName || orderInfo.empName || '-',
+                                displayMaterial: item.inventoryMaterial || item.contractMaterial || '-',
+                                borrowCount: '',
+                                borrowWeight: ''
+                            })
+                        }
+                    })
+                })
+                return {
+                    needItem,
+                    items: matchingItems
+                }
+            })
+        },
+        // 获取分组的借调合计
+        getGroupTotal(index, field) {
+            if (!this.groupedAvailableData || !this.groupedAvailableData[index]) return 0
+            const group = this.groupedAvailableData[index]
             let total = 0
-            row.children.forEach(child => {
-                const val = Number(child[field])
+            group.items.forEach(item => {
+                const val = Number(item[field])
                 if (!isNaN(val)) total += val
             })
             return field === 'borrowWeight' ? (total > 0 ? total.toFixed(3) : 0) : total
         },
         onCancel() {
-            this.$router.push({
-                // path: '/salesManagement/orderDetail/index/' + row.salesOrderId,
-                // query: { id: row.salesOrderId, type: 'fourth' }
-            })
+            this.$router.go(-1)
         },
         onSubmit() {
+            const payload = []
+            this.groupedAvailableData.forEach(group => {
+                const sourceItemId = group.needItem.id
+                group.items.forEach(item => {
+                    const quantity = Number(item.borrowCount)
+                    const weight = Number(item.borrowWeight)
+                    // 只有输入了件数或重量才收集
+                    if (quantity > 0 || weight > 0) {
+                        payload.push({
+                            sourceItemId: sourceItemId, // 原订单明细id
+                            targetItemId: item.id,       // 目标订单明细id
+                            weight: weight || 0,        // 借调重量
+                            quantity: quantity || 0     // 借调件数
+                        })
+                    }
+                })
+            })
 
+            if (payload.length === 0) {
+                this.$message.warning('请输入要借调的件数或重量')
+                return
+            }
+
+            console.log('提交借调数据 payload:', payload)
+            
+            this.$confirm('确定提交借调申请吗？', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(async () => {
+                const res = await borrowSalesOrder(this.id, payload)
+                if (res.code == 200) {
+                    this.$message.success('借调成功')
+                    this.onCancel()
+                }
+            }).catch(() => {})
         },
     }
 }
@@ -282,21 +324,9 @@ export default {
     width: 100%;
 }
 
-::v-deep .el-table__row--level-1 {
-    background-color: #fafafa;
-}
-
-::v-deep .el-table th.el-table__cell.is-leaf {
-    border-bottom: 1px solid #ebeef5;
-}
-
-/* 如果需要隐藏子节点的展开箭头（虽然 element-ui 默认子节点没 children 就没箭头） */
-::v-deep .el-table__expand-icon {
-    margin-right: 8px;
-}
-
-/* 覆盖表格头的字体颜色适应图片中蓝色字体 */
-.tree-table ::v-deep th {
-    color: #5b79a6 !important;
+.group-index {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
 }
 </style>

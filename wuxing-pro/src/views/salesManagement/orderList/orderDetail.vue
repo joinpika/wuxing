@@ -1271,54 +1271,54 @@ export default {
     },
 
     // 借调审核
-    async handleSecondmentAudit() {
-      // 获取当前订单的客户、开单人、项目信息
-      this.secondmentAuditData.customerName = this.detailData.customerName
-      this.secondmentAuditData.orderCreatorId = this.detailData.orderCreatorId
-      this.secondmentAuditData.orderCreatorName = this.detailData.orderCreatorName
-      this.secondmentAuditData.projectName = this.detailData.projectName
-      this.secondmentAuditData.deptName = this.detailData.deptName
+    // async handleSecondmentAudit() {
+    //   // 获取当前订单的客户、开单人、项目信息
+    //   this.secondmentAuditData.customerName = this.detailData.customerName
+    //   this.secondmentAuditData.orderCreatorId = this.detailData.orderCreatorId
+    //   this.secondmentAuditData.orderCreatorName = this.detailData.orderCreatorName
+    //   this.secondmentAuditData.projectName = this.detailData.projectName
+    //   this.secondmentAuditData.deptName = this.detailData.deptName
 
-      // 筛选出超量的订单明细 (excessWeight > 0)
-      this.secondmentAuditData.excessDetails = this.tableData.filter(item => item.excessWeight && parseFloat(item.excessWeight) > 0)
+    //   // 筛选出超量的订单明细 (excessWeight > 0)
+    //   this.secondmentAuditData.excessDetails = this.tableData.filter(item => item.excessWeight && parseFloat(item.excessWeight) > 0)
 
-      // 获取仓库列表
-      if (this.warehouseOptions.length === 0) {
-        try {
-          const res = await listWarehouseAll({ warehouseType: 1, categoryType: 1 })
-          if (res.code === 200) {
-            this.warehouseOptions = res.rows || []
-          }
-        } catch (error) {
-          console.error('获取仓库列表失败:', error)
-        }
-      }
-
-      // 查询可借调明细
-      if (this.secondmentAuditData.excessDetails.length > 0) {
-        for (const item of this.secondmentAuditData.excessDetails) {
-          this.$set(item, 'borrowableList', [])
-          // 初始化筛选条件
-          this.$set(item, 'queryMaterial', item.inventoryMaterial || item.contractMaterial)
-          this.$set(item, 'queryWarehouseId', item.warehouseId)
-
-          this.queryBorrowable(item)
-        }
-      }
-
-      this.secondmentAuditVisible = true
-    },
-    // 借调审核
-    // handleSecondmentAudit(){
-    //   console.log(this.selectedOwnedRows,'======wiriewureiwruio')
-    //   this.$router.push({ 
-    //     path: '/salesManagement/secondment',
-    //     query: {
-    //       id:this.id,
-    //       borrowItems: this.$route.query.borrowItems?this.$route.query.borrowItems:null,
+    //   // 获取仓库列表
+    //   if (this.warehouseOptions.length === 0) {
+    //     try {
+    //       const res = await listWarehouseAll({ warehouseType: 1, categoryType: 1 })
+    //       if (res.code === 200) {
+    //         this.warehouseOptions = res.rows || []
+    //       }
+    //     } catch (error) {
+    //       console.error('获取仓库列表失败:', error)
     //     }
-    //   })
+    //   }
+
+    //   // 查询可借调明细
+    //   if (this.secondmentAuditData.excessDetails.length > 0) {
+    //     for (const item of this.secondmentAuditData.excessDetails) {
+    //       this.$set(item, 'borrowableList', [])
+    //       // 初始化筛选条件
+    //       this.$set(item, 'queryMaterial', item.inventoryMaterial || item.contractMaterial)
+    //       this.$set(item, 'queryWarehouseId', item.warehouseId)
+
+    //       this.queryBorrowable(item)
+    //     }
+    //   }
+
+    //   this.secondmentAuditVisible = true
     // },
+    // 借调审核
+    handleSecondmentAudit(){
+      console.log(this.selectedOwnedRows,'======wiriewureiwruio')
+      this.$router.push({ 
+        path: '/salesManagement/secondment',
+        query: {
+          id:this.id,
+          borrowItems: this.$route.query.borrowItems?this.$route.query.borrowItems:null,
+        }
+      })
+    },
     // 借调确认
     handleSecondmentConfirm() {
       const borrowList = []
