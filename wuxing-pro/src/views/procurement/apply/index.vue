@@ -232,14 +232,12 @@ export default {
     }
   },
   activated() {
-    if (this.$route.query.refresh === '1') {
       console.log('===========刷新了')
       this.getList() // 重新拉接口
       this.$router.replace({
         // 清掉标记，防止后退再刷新
         query: { ...this.$route.query, refresh: undefined }
       })
-    }
   },
   created() {
     this.getList()
@@ -517,17 +515,18 @@ export default {
     /** 查看明细按钮操作 */
     async handleView(row) {
       // 查询待采明细
-      const details = await this.getpurchaseDetail(row.id)
+      // const details = await this.getpurchaseDetail(row.id)
 
       // 模拟获取详情数据
-      this.currentDetail = {
-        ...row,
-        items: details
-      }
+      // this.currentDetail = {
+      //   ...row,
+      //   items: details
+      // }
       this.$router.push({
         path: '/procurement/applyDetail',
         query: {
-          row: JSON.stringify(this.currentDetail)
+          // row: JSON.stringify(this.currentDetail)
+          id: row.id,
         }
       })
       // this.drawerDetailVisible = true

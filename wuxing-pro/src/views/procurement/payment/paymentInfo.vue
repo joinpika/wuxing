@@ -80,10 +80,20 @@
 
     <div class="form-submit">
       <div v-if="auditStatusTest === 1 && isFinish && checkPermission()">
-        <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
-          @click="onReview('approve')">通过</el-button>
-        <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
-          @click="onReview('reject')">拒绝</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-document-checked"
+          class="form-btn"
+          mini
+          @click="onReview('approve')"
+        >通过</el-button>
+        <el-button
+          type="danger"
+          icon="el-icon-document-delete"
+          class="form-btn"
+          mini
+          @click="onReview('reject')"
+        >拒绝</el-button>
       </div>
       <!-- <el-button v-if="rowData.auditStatus === 1" @click="cancelEdit">返回</el-button> -->
     </div>
@@ -93,6 +103,7 @@
 <script>
 import { getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { getPurchasePaymentDetail } from '@/api/bus/busPurchasePaymentDetail.js'
+import { getPurchasePayment } from '@/api/bus/purchasePayment.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
 
@@ -100,6 +111,7 @@ export default {
   data() {
     return {
       rowData: this.$route.query.row ? JSON.parse(this.$route.query.row) : {},
+      id: this.$route.query.id || null,
       itemData: this.$route.query.item ? JSON.parse(this.$route.query.item) : {},
       auditStatusTest: null,
       infoData: {
@@ -133,9 +145,9 @@ export default {
       productList: []
     }
   },
-  created() {
+  async created() {
     console.log(this.userId, '=====this.iuuu98')
-    if (Object.keys(this.itemData).length > 0) {   // 首页跳转
+    if (Object.keys(this.itemData).length > 0) { // 首页跳转
       console.log('this.$route.query.item :>> ', this.itemData)
       this.detailData = this.itemData.variables.saleOrder
       this.auditStatusTest = this.itemData.variables.saleOrder.auditStatus
@@ -144,12 +156,29 @@ export default {
       this.getDetailTable(this.infoData.id)
       this.getSupplierFinance(this.detailData.steelMillId)
       this.getFlowRecordList(this.infoData.processInstanceId)
-    } else if (Object.keys(this.rowData).length > 0) {    // 列表跳转
-      console.log('this.rowData :>> ', this.rowData)
-      this.detailData = this.rowData
-      this.auditStatusTest = this.rowData.auditStatus
-      this.infoData.processInstanceId = this.rowData?.processInstanceId || ''
-      this.infoData.id = this.rowData?.id || null
+    } else { // 列表跳转
+      console.log('this.id :>> ', this.id)
+      if (!this.id) {
+        this.$message.error('付款详情ID不存在')
+        return
+      }
+      // 根据id 查询付款详情
+      try {
+        const res = await getPurchasePayment(this.id)
+        if (res.code === 200) {
+          this.detailData = res.data || {}
+        } else {
+          this.$message.error(res.msg || '获取采购付款详情失败')
+          this.detailData = {}
+        }
+      } catch (e) {
+        this.$message.error(e?.msg || '获取采购付款详情失败')
+        this.detailData = {}
+      }
+
+      this.auditStatusTest = this.detailData.auditStatus
+      this.infoData.processInstanceId = this.detailData?.processInstanceId || ''
+      this.infoData.id = this.detailData?.id || this.id
       this.getDetailTable(this.infoData.id)
       this.getSupplierFinance(this.detailData.steelMillId)
       this.getFlowRecordList(this.infoData.processInstanceId)
@@ -157,7 +186,7 @@ export default {
   },
   methods: {
     checkPermission() {
-      console.log(this.flowRecordList,'====shksdhfkshdf',this.flowRecordList && this.flowRecordList.length > 0)
+      console.log(this.flowRecordList, '====shksdhfkshdf', this.flowRecordList && this.flowRecordList.length > 0)
       if (this.flowRecordList && this.flowRecordList.length > 0) {
         const candidateIds = this.flowRecordList[0].candidateIds
         if (candidateIds) {
@@ -243,7 +272,12 @@ export default {
           if (res.code === 200) {
             this.$message.success('审批通过!')
             this.$store.dispatch('tagsView/delView', this.$route)
-            this.$router.push({ path: '/procurement/payment', query: { refresh: '1' } })
+            this.$router.push({
+              path: '/procurement/payment',
+              query: {
+                refresh: '1'
+              }
+            })
           } else {
             this.$message.error(res.msg || '审批操作失败')
           }
@@ -259,7 +293,12 @@ export default {
           if (res.code === 200) {
             this.$message.success('审批驳回!')
             this.$store.dispatch('tagsView/delView', this.$route)
-            this.$router.push({ path: '/procurement/payment', query: { refresh: '1' } })
+            this.$router.push({
+              path: '/procurement/payment',
+              query: {
+                refresh: '1'
+              }
+            })
           } else {
             this.$message.error(res.msg || '驳回操作失败')
           }
@@ -285,7 +324,7 @@ export default {
           this.finaData = res.data.total
         }
       })
-    },
+    }
   }
 }
 </script>

@@ -688,7 +688,7 @@ export default {
     handleView(row) {
       this.$router.push({
         path: '/procurement/paymentInfo',
-        query: { row: JSON.stringify(row) }
+        query: { id: row.id }
       })
     },
     /** 付款按钮操作 */

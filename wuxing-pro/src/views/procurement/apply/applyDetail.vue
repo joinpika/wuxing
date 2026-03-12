@@ -66,6 +66,7 @@ import { getPurchaseDetailExport } from '@/api/bus/purchaseDetail.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
 import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
+import { getPurchase } from '@/api/bus/purchase.js'
 
 
 export default {
@@ -79,13 +80,14 @@ export default {
                 processInstanceId: '',
                 id: null
             },
+            id: this.$route.query.id || null,
             detailData: {},
             flowRecordList: [],
             userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
             isFinish: false,
         }
     },
-    created() {
+    async created() {
         console.log(this.userId, '=====this.iuuu98')
         if (Object.keys(this.itemData).length > 0) {   // 首页跳转
             console.log('this.$route.query.item :>> ', this.itemData)
@@ -95,12 +97,24 @@ export default {
             this.infoData.id = this.itemData?.variables?.id || null
             this.getIndexData(this.infoData.id)
             this.getFlowRecordList(this.infoData.processInstanceId)
-        } else if (Object.keys(this.rowData).length > 0) {    // 列表跳转
-            console.log('this.rowData :>> ', this.rowData)
-            this.detailData = this.rowData
-            this.auditStatusTest = this.rowData.auditStatus
-            this.infoData.processInstanceId = this.rowData?.processInstanceId || ''
-            this.infoData.id = this.rowData?.id || null
+        } else{    // 列表跳转
+            console.log('this.id :>> ', this.id)
+            try {
+                const res = await getPurchase(this.id)
+                if (res.code === 200) {
+                    this.detailData = res.data || {}
+                } else {
+                    this.$message.error(res.msg || '获取采购申请详情失败')
+                    this.detailData = {}
+                }
+            } catch (e) {
+                this.$message.error(e?.msg || '获取采购申请详情失败')
+                this.detailData = {}
+            }
+            this.auditStatusTest = this.detailData.auditStatus
+            this.infoData.processInstanceId = this.detailData?.processInstanceId || ''
+            this.infoData.id = this.detailData?.id || this.id
+            this.getIndexData(this.infoData.id)
             this.getFlowRecordList(this.infoData.processInstanceId)
         }
     },
