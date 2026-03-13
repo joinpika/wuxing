@@ -272,14 +272,7 @@
               @input="handleInputLimit(scope.row, 'salesShippingFee')"
             />
           </template>
-        </el-table-column>
-        <el-table-column
-          prop="warehouse"
-          label="仓库"
-          align="center"
-          width="140"
-          :show-overflow-tooltip="true"
-        />
+        </el-table-column> 
         <el-table-column
           prop="steelMillName"
           label="钢厂"
