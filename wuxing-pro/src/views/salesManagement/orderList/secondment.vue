@@ -277,7 +277,11 @@ export default {
                 const res = await borrowSalesOrder(this.id, payload)
                 if (res.code == 200) {
                     this.$message.success('借调成功')
-                    this.onCancel()
+                    // this.onCancel()
+                    this.$router.push({
+                        path: '/salesManagement/orderDetail/index/' + this.id,
+                        query: { id: this.id, type: 'fourth' }
+                    })
                 }
             }).catch(() => {})
         },

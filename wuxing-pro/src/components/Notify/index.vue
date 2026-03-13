@@ -130,6 +130,9 @@ export default {
       this.visible = !this.visible;
       if (this.visible) {
         this.repositionRight()
+        this.selectForm.pageNum = 1
+        this.getList()
+        this.fetchUnreadCount()
       }
     },
     onClose() {
