@@ -40,12 +40,12 @@
                     </template>
                 </el-table-column>
                 <el-table-column prop="title" label="消息标题" align="center" width="300" :show-overflow-tooltip="true"/>
-                <el-table-column label="消息内容" align="center" :show-overflow-tooltip="true">
+                <el-table-column label="消息内容" align="center" >
                     <template slot-scope="scope">
                         {{ getFirstLine(scope.row.content) }}
                     </template>
                 </el-table-column>
-                <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true"/>
+                <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
                 <el-table-column prop="status" label="状态" align="center" width="120">
                     <template slot-scope="scope">
                         <el-tag :type="scope.row.status === 0 ? 'warning' : 'success'">

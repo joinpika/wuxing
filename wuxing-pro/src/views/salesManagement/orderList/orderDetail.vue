@@ -2420,13 +2420,28 @@ export default {
         this.$message.warning('请先选择需要借调的产品！')
         return
       }
-      applyBorrow(this.id, this.selectedOwnedRows.map(item => item.id)).then(res => {
-        if (res.code === 200) {
-          this.$message.success('发起借调成功')
-        } else {
-          this.$message.error(res.message)
-        }
-      })
+      this.$confirm('是否确认进行借调?', '发起借调', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'info'
+        }).then(() => {
+          applyBorrow(this.id, this.selectedOwnedRows.map(item => item.id)).then(res => {
+            if (res.code === 200) {
+              this.$message.success('发起借调成功')
+              this.selectedOwnedRows = []
+              if (this.$refs.ownTable) {
+                this.$refs.ownTable.clearSelection()
+              }
+            } else {
+              this.$message.error(res.msg)
+            }
+          })
+        }).catch(() => {
+          this.$message({
+            type: 'info',
+            message: '已取消借调'
+          });          
+        });
     }
   }
 }

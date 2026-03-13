@@ -50,7 +50,7 @@
         <el-table-column prop="bankName" label="开户行名称" align="center" width="150" />
         <el-table-column prop="publicAccount" label="对公账号" align="center" width="150" />
         <el-table-column prop="bankAddress" label="开户行地址" align="center" width="150" />
-        <el-table-column prop="companyNames" label="本方公司" align="center" width="150" />
+        <el-table-column prop="companyNames" label="本方公司" align="center" width="150" :show-overflow-tooltip="true" />
         <el-table-column prop="createByName" label="创建人" align="center" width="120" :show-overflow-tooltip="true" />
         <el-table-column prop="createTime" label="创建时间" align="center" min-width="170" />
         <el-table-column label="操作" width="150" fixed="right" align="center">
