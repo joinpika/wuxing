@@ -35,7 +35,8 @@
                 <div class="message-time">{{ item.createTime || item.gmtTime ? (item.createTime || gmtTimeFormatter(item.gmtTime)) : '-' }}</div>
               </div>
             </div>
-            <div class="check"><span @click="onCheck">查看更多 > </span></div>
+            <div v-if="tableData.length > 0" class="check"><span @click="onCheck">查看更多 > </span></div>
+            <div v-else class="empty-text">暂无消息</div>
           </div>
         </div>
         <div v-else class="message-detail">
@@ -571,5 +572,12 @@ export default {
 
 .isRead {
   color: gray;
+}
+
+.empty-text {
+  text-align: center;
+  padding: 30px 0;
+  color: #909399;
+  font-size: 13px;
 }
 </style>

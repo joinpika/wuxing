@@ -21,7 +21,7 @@
             <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                 max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
                 <el-table-column type="selection" width="50" align="center" />
-                <el-table-column prop="title" label="消息标题" align="center" />
+                <el-table-column prop="title" label="消息标题" align="center" width="300" :show-overflow-tooltip="true"/>
                 <el-table-column prop="content" label="消息内容" align="center" :show-overflow-tooltip="true">
                 </el-table-column>
                 <el-table-column prop="status" label="状态" align="center" width="120">
@@ -112,6 +112,7 @@ export default {
                 }
             })
             Promise.all(promises).then(() => {
+                this.$message.success('操作成功')
                 this.getList()
             })
         },
@@ -126,20 +127,22 @@ export default {
         handleSelectionChange(val) {
             this.selectedRows = val
         },
+        // 点击行数据
         handleRowClick(row) {
             if (row && row.messageId) {
                 readMessage(row.messageId).then(() => {
-                    this.detailData = row
-                    this.dialogVisible = true
                     this.getList()
+                    this.messageJump(row)
                 }).catch(() => {
-                    this.detailData = row
-                    this.dialogVisible = true
+                    this.messageJump(row)
                 })
             }
         },
         handleJump() {
-            const routeUrl = this.detailData && this.detailData.routeUrl ? String(this.detailData.routeUrl).trim() : ''
+            this.messageJump(this.detailData)
+        },
+        messageJump(item) {
+            const routeUrl = item && item.routeUrl ? String(item.routeUrl).trim() : ''
             if (!routeUrl) return
 
             if (/^https?:\/\//i.test(routeUrl)) {
@@ -160,7 +163,7 @@ export default {
                 } catch (e) {}
             }
 
-            const msgParams = this.detailData && this.detailData.msgParams != null ? this.detailData.msgParams : null
+            const msgParams = item && item.msgParams != null ? item.msgParams : null
             if (msgParams) {
                 let extra = null
                 if (typeof msgParams === 'object') {
