@@ -21,9 +21,31 @@
             <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                 max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
                 <el-table-column type="selection" width="50" align="center" />
-                <el-table-column prop="title" label="消息标题" align="center" width="300" :show-overflow-tooltip="true"/>
-                <el-table-column prop="content" label="消息内容" align="center" :show-overflow-tooltip="true">
+                <el-table-column type="expand">
+                    <template slot-scope="props">
+                        <div class="expand-wrapper">
+                            <div class="expand-item">
+                                <span class="expand-label">消息标题：</span>
+                                <span class="expand-value">{{ props.row.title }}</span>
+                            </div>
+                            <div class="expand-item">
+                                <span class="expand-label">消息内容：</span>
+                                <div class="expand-value" style="white-space: pre-wrap;">{{ props.row.content }}</div>
+                            </div>
+                            <div class="expand-item">
+                                <span class="expand-label">创建时间：</span>
+                                <span class="expand-value">{{ props.row.createTime }}</span>
+                            </div>
+                        </div>
+                    </template>
                 </el-table-column>
+                <el-table-column prop="title" label="消息标题" align="center" width="300" :show-overflow-tooltip="true"/>
+                <el-table-column label="消息内容" align="center" :show-overflow-tooltip="true">
+                    <template slot-scope="scope">
+                        {{ getFirstLine(scope.row.content) }}
+                    </template>
+                </el-table-column>
+                <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true"/>
                 <el-table-column prop="status" label="状态" align="center" width="120">
                     <template slot-scope="scope">
                         <el-tag :type="scope.row.status === 0 ? 'warning' : 'success'">
@@ -138,6 +160,10 @@ export default {
                 })
             }
         },
+        getFirstLine(content) {
+            if (!content) return ''
+            return content.split('\n')[0]
+        },
         handleJump() {
             this.messageJump(this.detailData)
         },
@@ -192,4 +218,22 @@ export default {
     }
 }
 </script>
-<style scoped></style>
+<style scoped>
+.expand-wrapper {
+    padding: 10px 50px;
+}
+.expand-item {
+    margin-bottom: 15px;
+    display: flex;
+    line-height: 20px;
+}
+.expand-label {
+    width: 80px;
+    color: #99a9bf;
+    flex-shrink: 0;
+}
+.expand-value {
+    color: #333;
+    word-break: break-all;
+}
+</style>
