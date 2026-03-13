@@ -292,7 +292,7 @@
             <el-button class="mr-10" style="margin-left: 10px;" @click="exportProductList">生成产品清单</el-button>
             <el-button class="mr-10" @click="handleThaw">解冻库存</el-button>
             <el-button class="mr-10" @click="handleBorrow">发起借调</el-button>
-            <el-button type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
+            <el-button v-if="$route.query.borrowItems" type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
           </div>
           <el-table
             ref="ownTable"

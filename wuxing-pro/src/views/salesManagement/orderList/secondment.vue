@@ -101,9 +101,10 @@
                     <el-table-column prop="steelMill" label="钢厂" min-width="100" />
                     <el-table-column prop="couldBorrowQuantity" label="可借调件数" min-width="100" />
                     <el-table-column prop="couldBorrowWeight" label="可借调重量" min-width="100" />
+                    <el-table-column prop="pieceWeight" label="件重" min-width="80" />
                     <el-table-column label="借调件数" min-width="120">
                         <template slot-scope="scope">
-                            <el-input v-model="scope.row.borrowCount" placeholder="请输入" size="small" />
+                            <el-input v-model="scope.row.borrowCount" placeholder="请输入" size="small" @input="handleCountInput(scope.row)" />
                         </template>
                     </el-table-column>
                     <el-table-column label="借调重量" min-width="120">
@@ -222,6 +223,22 @@ export default {
                 if (!isNaN(val)) total += val
             })
             return field === 'borrowWeight' ? (total > 0 ? total.toFixed(3) : 0) : total
+        },
+        // 件数输入处理
+        handleCountInput(row) {
+            if (String(row.borrowCount).includes('.')) {
+                this.$message.warning('件数不允许输入小数！')
+                row.borrowCount = Math.floor(Number(row.borrowCount) || 0)
+            }
+            const qty = Number(row.borrowCount) || 0
+            // 优先使用 pieceWeight，如果没有则根据总量/总件数计算
+            let pieceWeight = Number(row.pieceWeight)
+            if (isNaN(pieceWeight) || pieceWeight === 0) {
+                const totalW = Number(row.couldBorrowWeight) || 0
+                const totalQ = Number(row.couldBorrowQuantity) || 0
+                pieceWeight = totalQ > 0 ? (totalW / totalQ) : 0
+            }
+            this.$set(row, 'borrowWeight', (qty * pieceWeight).toFixed(3))
         },
         onCancel() {
             this.$router.go(-1)
