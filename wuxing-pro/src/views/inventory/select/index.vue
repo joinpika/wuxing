@@ -1216,6 +1216,7 @@ export default {
     if (this.cachedTotalSteel) {
       this.totalSteel = this.cachedTotalSteel
     }
+    this.getList()
   },
   deactivated() {
     this.cachedQueryParams = { ...this.queryParams }
