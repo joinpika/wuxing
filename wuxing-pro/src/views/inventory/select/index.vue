@@ -197,6 +197,18 @@
                   <span v-else-if="scope.row.categoryType === 2">不良品库</span>
                 </template>
               </el-table-column>
+                             <el-table-column
+                prop="couldSaleQuantity"
+                align="center"
+                label="可下单件数"
+                width="100"
+              />
+              <el-table-column
+                prop="couldSaleWeight"
+                align="center"
+                label="可下单重量"
+                width="100"
+              />
               <el-table-column
                 prop="couldDeliveryQuantity"
                 align="center"
@@ -207,18 +219,6 @@
                 prop="couldDeliveryWeight"
                 align="center"
                 label="可发货重量"
-                width="100"
-              />
-               <el-table-column
-                prop="couldSaleQuantity"
-                align="center"
-                label="可下单件数"
-                width="100"
-              />
-              <el-table-column
-                prop="couldSaleWeight"
-                align="center"
-                label="可下单重量"
                 width="100"
               />
               <el-table-column
