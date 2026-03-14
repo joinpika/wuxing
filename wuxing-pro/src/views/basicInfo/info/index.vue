@@ -11,8 +11,14 @@
             @keyup.enter.native="getList" />
         </el-form-item> -->
         <el-form-item label="材质：">
-          <!-- <el-input v-model="searchForm.material" placeholder="请输入" class="form-input" @keyup.enter.native="getList" /> -->
-          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input">
+          <el-select
+            v-model="searchForm.materials"
+            placeholder="请选择"
+            filterable
+            clearable
+            multiple
+            class="form-input"
+          >
             <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
               :value="dict.value" />
           </el-select>
@@ -153,12 +159,22 @@ export default {
   components: {
     VueJsonExcel
   },
+  computed: {
+    selectedMaterialLabels() {
+      const dictList = this.dict && this.dict.type && this.dict.type.bus_product_material ? this.dict.type.bus_product_material : []
+      const materials = Array.isArray(this.searchForm.materials) ? this.searchForm.materials : []
+      return materials.map((value) => {
+        const found = dictList.find(item => String(item.value) === String(value))
+        return found ? found.label : String(value)
+      })
+    }
+  },
   data() {
     return {
       labelWidth: '100px',
       searchForm: {
         // productType: '', // 品种
-        material: '', // 材质
+        materials: [], // 材质
         specification: '', // 规格
         steelMillId: '', // 钢厂
         pageSize: 100,
@@ -231,6 +247,13 @@ export default {
     this.getSteel()
   },
   methods: {
+    getQueryParams() {
+      const materials = Array.isArray(this.searchForm.materials) ? this.searchForm.materials : []
+      return {
+        ...this.searchForm,
+        materials: materials.length ? materials.join(',') : undefined
+      }
+    },
  
     // 下拉单选数据转换
     getSteelMillLabel(value) {
@@ -248,7 +271,7 @@ export default {
     },
     // 搜索功能
     getList() {
-      listProduct(this.searchForm).then(res => {
+      listProduct(this.getQueryParams()).then(res => {
         if (res.code === 200) {
           console.log('res.rows :>> ', res.rows)
           this.productData = res.rows
@@ -264,7 +287,7 @@ export default {
     handleReset() {
       this.searchForm = {
         // productType: '', // 品种
-        material: '', // 材质
+        materials: [], // 材质
         specification: '', // 规格
         steelMillId: '', // 钢厂
         pageSize: 100, // 每页条数
@@ -423,7 +446,7 @@ export default {
     // 标记功能
     handleExport() {
       this.download('bus/product/export', {
-        ...this.searchForm
+        ...this.getQueryParams()
       }, `产品_${new Date().getTime()}.xlsx`)
     },
     // 导入功能
@@ -484,6 +507,15 @@ export default {
 
 .form-input {
   width: 220px;
+}
+
+.selected-materials {
+  margin-top: 6px;
+  max-width: 360px;
+}
+
+.selected-material-tag {
+  margin: 0 6px 6px 0;
 }
 
 .product-info-container {

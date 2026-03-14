@@ -258,6 +258,8 @@
             />
           </template>
         </el-table-column>
+        
+        <el-table-column label="采购参考单价" align="center" prop="totalMarkup" />
         <el-table-column label="操作" align="center" fixed="right" min-width="110">
           <template #default="scope">
             <el-button
@@ -840,6 +842,7 @@ export default {
           }))
         }
       })
+      this.fetchMarkupForRow(row) // 立即查加价
     },
     // 根据品种材质规格获取米数列表
     handleSpecList(row) {
@@ -865,6 +868,7 @@ export default {
           }))
         }
       })
+      this.fetchMarkupForRow(row) // 立即查加价
     },
 
     // 根据品种材质规格米数获取供应商列表
@@ -1046,22 +1050,23 @@ export default {
 
     async fetchMarkupForRow(row) {
       // 1. 直接取出页面字段（保持原名）
-      const { variety, material, specification, meterLength, steelMillId } = row
+      const {  material, specification, meterLength} = row
 
       // 2. 映射成接口字段
-      const productType = variety
+      const steelMillId = this.form.supplierName
       const length = meterLength
 
-      // 3. 五要素齐全再查
-      if (!productType || !material || !specification || !length || !steelMillId) return
+      console.log( material, specification, length, steelMillId,"sssssssssssssss")
+      // 3. 要素齐全再查
+      if (!material || !specification || !steelMillId) return
       // 4. 调接口
       try {
         const res = await getMarkup({
           material,
           specification,
           steelMillId
-        })
-        const m = res.data || {}
+        }) 
+        const m = res && res.data ? res.data : null
         // 1. 加价字段
         Object.assign(row, {
           purchasePrice: m.totalMarkup ?? 0, // 采购单价
@@ -1078,9 +1083,12 @@ export default {
           yearlyRebate: m.yearlyRebate ?? '', // 年返
           otherAllowance1: m.otherAllowance1 ?? '' // 其他
         })
+        row.unitPrice = m.totalMarkup ?? 0
         // 2. 自动算重量、总价（根据你们规则来）
         // this.calcWeightAndTotal(row)
       } catch (e) {
+        row.totalMarkup= 0.00, 
+        row.unitPrice = 0.00
         console.error('查询加价失败:', e)
       }
     },
@@ -1096,7 +1104,8 @@ export default {
     },
     // 供应商改变
     handleSupplierChange(value) {
-      
+      this.productList = []
+
       if (!value) {
         this.form.contractId = ''
         this.contractOptions = []
