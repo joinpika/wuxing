@@ -210,24 +210,33 @@
                 width="100"
               />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="couldDeliveryQuantity"
                 align="center"
                 label="可发货件数"
                 width="100"
               />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="couldDeliveryWeight"
                 align="center"
                 label="可发货重量"
                 width="100"
               />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="quantity"
                 align="center"
                 label="库存件数"
               />
-              <el-table-column prop="weight" align="center" label="库存总量" />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
+                prop="weight"
+                align="center"
+                label="库存总量"
+              />
+              <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="unitPriceAfter"
                 align="center"
                 label="库存成本单价"
@@ -235,18 +244,21 @@
                 :summary-method="() => ''"
               />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="costTotalAmount"
                 align="center"
                 label="库存成本总金额"
                 width="130"
               />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="lockQuantity"
                 align="center"
                 label="已发货件数"
                 width="100"
               />
               <el-table-column
+                v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="lockWeight"
                 align="center"
                 label="已发货重量"
@@ -1233,28 +1245,34 @@ export default {
       this.queryParams.warehouseIds = []
       this.optionsWarehouse = []
       const steelMillId = Array.isArray(val) ? val[0] : val
-      if (!steelMillId) return
-      listSnapshotWarehouseBySteelMill(steelMillId).then(res => {
-        const list = res.rows || res.data || []
-        this.optionsWarehouse = list.map(item => ({
-          label: item.warehouseName,
-          value: item.id || item.warehouseId
-        }))
-      })
+      if (!steelMillId) {
+        this.getWarehouse(1)
+      }else{
+        listSnapshotWarehouseBySteelMill(steelMillId).then(res => {
+          const list = res.rows || res.data || []
+          this.optionsWarehouse = list.map(item => ({
+            label: item.warehouseName,
+            value: item.id || item.warehouseId
+          }))
+        })
+      } 
     },
     // 钢厂库存：钢厂变化 → 查询对应仓库（钢厂库存）
     onSteelMillChangeSteel(val) {
       this.queryParamsSteel.warehouseIds = []
       this.optionsWarehouse = []
       const steelMillId = Array.isArray(val) ? val[0] : val
-      if (!steelMillId) return
-      listStockWarehouseList({ steelMillId }).then(res => {
-        const list = res.rows || res.data || []
-        this.optionsWarehouse = list.map(item => ({
-          label: item.warehouseName,
-          value: item.id || item.warehouseId
-        }))
-      })
+      if (!steelMillId) {
+        this.getWarehouse(2)
+      }else{
+        listStockWarehouseList({ steelMillId }).then(res => {
+          const list = res.rows || res.data || []
+          this.optionsWarehouse = list.map(item => ({
+            label: item.warehouseName,
+            value: item.id || item.warehouseId
+          }))
+        })
+      } 
     },
     handlePlannedWeightChange(row) {
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
@@ -1615,11 +1633,11 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse(warehouseType, steelMillId) {
-      listWarehouseAll({ warehouseType: warehouseType, steelMillId: steelMillId,categoryType: 1 }).then((res) => {
+      listWarehouseAll({ warehouseType: warehouseType, steelMillId: steelMillId }).then((res) => {
         this.optionsWarehouse = []
         if (res.code === 200 && res.rows.length > 0) {
           this.optionsWarehouse = res.rows.map((item) => ({
-            label: item.warehouseName,
+            label: item.warehouseName+(item.categoryType==1?'':'（不良品库）'),
             value: item.id
           }))
         }
