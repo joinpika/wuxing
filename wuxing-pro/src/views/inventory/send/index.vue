@@ -68,24 +68,24 @@
 
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table show-summary :summary-method="getTableSummaries" :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      <el-table ref="mainTable" border show-summary :summary-method="getTableSummaries" :data="sendList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600">
-        <el-table-column type="index" align="center" label="序号" width="50" />
-        <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
-        <el-table-column prop="customerName" align="center" label="客户" width="160" />
-        <el-table-column prop="projectName" align="center" label="项目" width="210" :show-overflow-tooltip="true" />
-        <el-table-column prop="createTime" align="center" label="发货时间" width="200" />
+        <el-table-column type="index" align="center" label="序号" />
+        <el-table-column prop="deptName" align="center" label="本方公司" />
+        <el-table-column prop="customerName" align="center" label="客户" />
+        <el-table-column prop="projectName" align="center" label="项目" />
+        <el-table-column prop="createTime" align="center" label="发货时间" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="库存材质" width="130" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="130" />
-        <el-table-column prop="specification" align="center" label="规格" width="130" />
-        <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="130" />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="130" />
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" />
+        <el-table-column prop="warehouse" align="center" label="仓库" />
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" />
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="130" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" width="200" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <pagination :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
         :page-sizes="[10, 20, 30, 50, 100]" @pagination="getList" />
@@ -105,10 +105,12 @@ import { listOurCompanyAll, listCustomerAll, getProductAll } from '@/api/bus/ind
 import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { getToken } from '@/utils/auth'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 发库明细
   name: 'Send',
+  mixins: [useColumnAutoWidth],
   dicts: [
     'bus_product_material',
   ],
@@ -283,6 +285,7 @@ export default {
         this.sendList = response.rows
         this.total = response.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
 

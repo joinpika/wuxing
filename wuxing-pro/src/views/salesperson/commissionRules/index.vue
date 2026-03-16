@@ -75,6 +75,7 @@
         show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="tableData"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
@@ -82,11 +83,11 @@
         <el-table-column label="年月" align="center" prop="ownDate" />
         <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
         <el-table-column label="手机号" align="center" prop="phone" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="200px" :show-overflow-tooltip="true" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
         <el-table-column label="材质" align="center" prop="materialCategory" />
         <el-table-column label="提成前期单价" align="center" prop="earlyStagePrice" />
         <el-table-column label="提成后期单价" align="center" prop="lateStagePrice" />
-        <el-table-column label="更新时间" align="center" prop="updateTime" width="180" />
+        <el-table-column label="更新时间" align="center" prop="updateTime" />
         <el-table-column label="更新人" align="center" prop="updateByName" />
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
           <template slot-scope="scope">

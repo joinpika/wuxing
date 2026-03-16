@@ -59,30 +59,30 @@
           >导出</el-button>
           <!-- 数据表格 -->
           <el-table
+            ref="logisticsTable"
             v-loading="loading"
             :data="detailList"
             show-summary :summary-method="getTableSummaries"
             style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            border
           >
-            <el-table-column label="序号" type="index" align="center" />
-            <el-table-column label="本方公司" align="center" prop="deptName" width="180" :show-overflow-tooltip="true" />
-            <el-table-column label="客户名称" align="center" prop="companyName" width="130" />
-            <el-table-column label="项目名称" align="center" prop="projectName" width="180" :show-overflow-tooltip="true" />
+             <el-table-column label="序号" type="index" align="center" />
+            <el-table-column label="本方公司" align="center" prop="deptName" />
+            <el-table-column label="客户名称" align="center" prop="companyName" />
+            <el-table-column label="项目名称" align="center" prop="projectName" />
             <el-table-column
               label="销售订单编号"
               align="center"
               prop="salesOrderNo"
-              width="180"
-              :show-overflow-tooltip="true"
             />
-            <el-table-column label="发货单" align="center" prop="deliveryNo" width="180" :show-overflow-tooltip="true" />
-            <el-table-column label="结算单号" align="center" prop="settleNo" width="180" :show-overflow-tooltip="true" />
+            <el-table-column label="发货单" align="center" prop="deliveryNo" />
+            <el-table-column label="结算单号" align="center" prop="settleNo" />
             <el-table-column label="结算件数" align="center" prop="quantity" />
-            <el-table-column label="结算重量/T" align="center" prop="weight" width="120" />
+            <el-table-column label="结算重量/T" align="center" prop="weight" />
             <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
-            <el-table-column label="运费总金额" align="center" prop="freightAmount" width="120" />
-            <el-table-column label="结算时间" align="center" prop="settleDate" fixed="right" width="170" />
+            <el-table-column label="运费总金额" align="center" prop="freightAmount" />
+            <el-table-column label="结算时间" align="center" prop="settleDate" />
           </el-table>
           <pagination
             v-show="totalDetail > 0"
@@ -106,31 +106,33 @@
           >导出</el-button>
           <!-- 数据表格 -->
           <el-table
+            ref="productTable"
             :data="productDetailList"
             style="width: 100%"
             class="detail-table"
             show-summary
             :summary-method="getTableSummaries"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            border
           >
             <el-table-column type="index" label="序号" width="50" align="center" />
-            <el-table-column label="发货单号" align="center" prop="deliveryNo" width="100" />
+            <el-table-column label="发货单号" align="center" prop="deliveryNo" />
             <!-- <el-table-column label="品种" align="center" prop="productType" width="80" /> -->
-            <el-table-column label="库存材质" align="center" prop="material" width="100" />
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" />
-            <el-table-column label="钢厂" align="center" prop="steelMill" width="80" />
-            <el-table-column label="仓库" align="center" prop="warehouse" width="80" />
-            <el-table-column label="规格" align="center" prop="specification" width="80" />
-            <el-table-column label="米数" align="center" prop="length" width="80" />
-            <el-table-column label="结算件数" align="center" prop="quantity" width="100" />
-            <el-table-column label="结算重量/T" align="center" prop="weight" width="100" />
-            <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="100" />
-            <el-table-column label="运费总金额" align="center" prop="freightAmount" width="100" />
-            <el-table-column label="结算时间" align="center" prop="settleDate" width="140" />
-            <el-table-column label="本方公司" align="center" prop="deptName" width="100" />
-            <el-table-column label="客户名称" align="center" prop="companyName" width="120" />
-            <el-table-column label="项目名称" align="center" prop="projectName" width="100" />
-            <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" fixed="right" width="120" />
+            <el-table-column label="库存材质" align="center" prop="material" />
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" />
+            <el-table-column label="钢厂" align="center" prop="steelMill" />
+            <el-table-column label="仓库" align="center" prop="warehouse" />
+            <el-table-column label="规格" align="center" prop="specification" />
+            <el-table-column label="米数" align="center" prop="length" />
+            <el-table-column label="结算件数" align="center" prop="quantity" />
+            <el-table-column label="结算重量/T" align="center" prop="weight" />
+            <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
+            <el-table-column label="运费总金额" align="center" prop="freightAmount" />
+            <el-table-column label="结算时间" align="center" prop="settleDate" />
+            <el-table-column label="本方公司" align="center" prop="deptName" />
+            <el-table-column label="客户名称" align="center" prop="companyName" />
+            <el-table-column label="项目名称" align="center" prop="projectName" />
+            <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" />
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -141,8 +143,10 @@
 <script>
 import { listFinanceLogisticsFeeDetail } from '@/api/bus/financeLogisticsFeeDetail.js'
 import { getFinanceLogisticsFeeSettle, getDetailProducts } from '@/api/bus/financeLogisticsFeeSettle.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'SettlementDetails',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -163,10 +167,28 @@ export default {
       flowRecordList: []
     }
   },
+  watch: {
+    detailList: {
+      handler() {
+        this.autoFitColumns('logisticsTable')
+      },
+      deep: true
+    },
+    productDetailList: {
+      handler() {
+        this.autoFitColumns('productTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getMainData()
     this.getDetailData()
     this.getProData()
+  },
+  mounted() {
+    this.autoFitColumns('logisticsTable')
+    this.autoFitColumns('productTable')
   },
   methods: {
     getMainData() {
@@ -195,6 +217,7 @@ export default {
         this.detailList = res.rows
         this.totalDetail = res.total
         this.loading = false
+        this.autoFitColumns('logisticsTable')
       })
     },
     getProData() {
@@ -202,6 +225,7 @@ export default {
         console.log(res, '=======res222777')
         if (res.code == 200) {
           this.productDetailList = res.rows
+          this.autoFitColumns('productTable')
         }
       })
     },

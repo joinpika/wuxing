@@ -65,7 +65,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table show-summary :summary-method="getTableSummaries" :data="otherDetailsList" border style="width: 100%" max-height="600">
+    <el-table show-summary :summary-method="getTableSummaries" :data="otherDetailsList" border style="width: 100%" max-height="600" ref="mainTable">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column
         align="center"
@@ -77,7 +77,6 @@
         align="center"
         prop="applicantName"
         label="申请人"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -93,9 +92,11 @@
 <script>
 import { listOtherDetailsDown } from '@/api/statistics/otherDetailsDown'
 import { listProjectAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 其他费用下钻
   name: 'OtherExpenseDetails',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -118,11 +119,21 @@ export default {
       total: 0
     }
   },
+  watch: {
+    otherDetailsList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -138,6 +149,7 @@ export default {
           })) || []
           this.total = response.total || 0
           this.loading = false
+          this.autoFitColumns('mainTable')
         })
         .catch((error) => {
           console.error('获取其他费用明细下级数据失败:', error)

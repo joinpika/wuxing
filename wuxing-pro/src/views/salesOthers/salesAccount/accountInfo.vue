@@ -147,46 +147,47 @@
     <div class="form-table table-bottom">
       <el-table
         v-loading="dataLoading"
+        ref="mainTable"
+        border
         :data="tableData"
         show-summary
         :summary-method="getTableSummaries"
-        style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
       >
         <el-table-column type="index" label="序号" width="70" align="center" />
         <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
-        <el-table-column prop="material" align="center" label="库存材质" width="120" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
-        <el-table-column prop="specification" align="center" label="规格" width="100" />
-        <el-table-column prop="length" align="center" label="米数" width="100" />
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="120" />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="120" />
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" />
+        <el-table-column prop="warehouse" align="center" label="仓库" />
 
-        <el-table-column prop="settleUnitPrice" align="center" label="结算单价" width="100">
+        <el-table-column prop="settleUnitPrice" align="center" label="结算单价">
           <template slot-scope="{ row }">
             <el-input v-model="row.settleUnitPrice" type="number" placeholder="请输入" :min="0" @input="updateSettleTotal(row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="settleQuantity" align="center" label="本次结算件数" width="140">
+        <el-table-column prop="settleQuantity" align="center" label="本次结算件数">
           <template slot-scope="{ row }">
             <el-input v-model="row.settleQuantity" type="number" placeholder="请输入" :min="0" @input="handleSettleQuantityChange(row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" width="140">
+        <el-table-column prop="settleWeight" align="center" label="本次结算重量/T">
           <template #default="{ row }">
             <el-input v-model="row.settleWeight" type="number" placeholder="请输入" :min="0" @input="onSettleWeightInput($event, row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" width="100" />
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" width="100" />
-        <el-table-column prop="pieceWeight" align="center" label="件重" width="100" />
-        <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="100" />
-        <el-table-column prop="settlementAmount" align="center" label="结算总金额" width="120" />
-        <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" width="120" />
-        <el-table-column prop="freightTotal" align="center" label="结算运费总价" width="120" />
-        <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryDate" align="center" label="发货时间" width="170" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" />
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" />
+        <el-table-column prop="pieceWeight" align="center" label="件重" />
+        <el-table-column prop="salesUnitPrice" align="center" label="销售单价" />
+        <el-table-column prop="settlementAmount" align="center" label="结算总金额" />
+        <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" />
+        <el-table-column prop="freightTotal" align="center" label="结算运费总价" />
+        <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" />
+        <el-table-column prop="deliveryDate" align="center" label="发货时间" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right"/>
       </el-table>
     </div>
     <div class="form-submit">
@@ -202,11 +203,13 @@ import { listOurCompanyAll, listCustomerAll, listOrderNoAll } from '@/api/bus/in
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addSalesSettle, unSettleList, getDeliveryNo } from '@/api/bus/salesSettle.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'AccountInfo',
   components: {
     SingleUpload
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '130px',
@@ -252,6 +255,14 @@ export default {
       queryType: ''
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.queryType = this.$route.query.type || ''
     this.isDisabled = this.queryType !== 'add'
@@ -266,6 +277,9 @@ export default {
     this.getlistProductSpec()
     this.getlistProductType()
     this.getlistProductMaterial()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     async getOpenData(id) {
@@ -365,6 +379,7 @@ export default {
             if (res.code === 200) {
               this.tableData = res.rows || []
               this.total = res.total || 0
+              this.autoFitColumns('mainTable')
               // 初始化计算所有行的结算重量
               this.tableData.forEach(row => {
                 row.pieceWeight = parseFloat(row.pieceWeight).toFixed(3) || 0

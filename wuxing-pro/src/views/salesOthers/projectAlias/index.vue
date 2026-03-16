@@ -59,7 +59,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table ref="table" v-loading="loading" :data="busSalesOrderProjectAliasList" @selection-change="handleSelectionChange" @expand-change="handleExpandChange" @row-click="handleRowClick">
+    <el-table ref="table" v-loading="loading" border :data="busSalesOrderProjectAliasList" @selection-change="handleSelectionChange" @expand-change="handleExpandChange" @row-click="handleRowClick">
       <el-table-column type="expand">
         <template slot-scope="props">
           <div style="padding: 10px 20px;">
@@ -174,9 +174,11 @@ import { listBusSalesOrderProjectAlias, getBusSalesOrderProjectAlias, delBusSale
 import { getSalesOrder } from '@/api/bus/salesOrder'
 import { listSalesOrderItem } from '@/api/bus/salesOrderItem'
 import { listProjectLibrary } from "@/api/bus/projectLibrary";
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: "BusSalesOrderProjectAlias",
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -223,8 +225,19 @@ export default {
       expandDataMap: {}
     };
   },
+  watch: {
+    busSalesOrderProjectAliasList: {
+      handler() {
+        this.autoFitColumns('table')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList();
+  },
+  mounted() {
+    this.autoFitColumns('table')
   },
   methods: {
     splitUrls(val) {
@@ -273,6 +286,7 @@ export default {
         this.busSalesOrderProjectAliasList = response.rows;
         this.total = response.total;
         this.loading = false;
+        this.autoFitColumns('table')
       });
     },
     // 取消按钮

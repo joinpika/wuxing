@@ -57,8 +57,8 @@
         @selection-change="handlePendingSelectionChange"
         @row-click="handlePendingRowClick"
       >
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column type="selection" align="center" />
+        <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="material" label="材质" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />
@@ -130,7 +130,6 @@
           <el-table-column
             type="index"
             label="序号"
-            width="60"
             align="center"
           />
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->

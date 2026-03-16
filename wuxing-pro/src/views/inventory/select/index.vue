@@ -137,6 +137,8 @@
             </div>
             <!-- 表格区域 -->
             <el-table
+              ref="ownTable"
+              border
               :data="ownWareHouseList"
               show-summary
               style="width: 100%"
@@ -148,19 +150,17 @@
                 prop="steelMillName"
                 align="center"
                 label="钢厂"
-                width="120"
               />
               <el-table-column
                 prop="material"
                 align="center"
                 label="库存材质"
-                width="120"
                 :summary-method="() => ''"
               />
               <el-table-column
                 prop="specification"
                 align="center"
-                label="规格" min-width="60"
+                label="规格"
                 :fit="true"
                 :summary-method="() => ''"
               >
@@ -171,7 +171,7 @@
               <el-table-column
                 prop="length"
                 align="center"
-                label="米数" min-width="60"
+                label="米数"
                 :fit="true"
                 :summary-method="() => ''"
               >
@@ -184,7 +184,6 @@
                 align="center"
                 label="仓库"
                 :fit="true"
-                :show-overflow-tooltip="true"
               />
               <el-table-column
                 prop="categoryType"
@@ -201,27 +200,23 @@
                 prop="couldSaleQuantity"
                 align="center"
                 label="可下单件数"
-                width="100"
               />
               <el-table-column
                 prop="couldSaleWeight"
                 align="center"
                 label="可下单重量"
-                width="100"
               />
               <el-table-column
                 v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="couldDeliveryQuantity"
                 align="center"
                 label="可发货件数"
-                width="100"
               />
               <el-table-column
                 v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="couldDeliveryWeight"
                 align="center"
                 label="可发货重量"
-                width="100"
               />
               <el-table-column
                 v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
@@ -240,7 +235,6 @@
                 prop="unitPriceAfter"
                 align="center"
                 label="库存成本单价"
-                width="130"
                 :summary-method="() => ''"
               />
               <el-table-column
@@ -248,34 +242,29 @@
                 prop="costTotalAmount"
                 align="center"
                 label="库存成本总金额"
-                width="130"
               />
               <el-table-column
                 v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="lockQuantity"
                 align="center"
                 label="已发货件数"
-                width="100"
               />
               <el-table-column
                 v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])"
                 prop="lockWeight"
                 align="center"
                 label="已发货重量"
-                width="100"
               />
               <el-table-column
                 prop="deptName"
                 align="center"
                 label="本方公司"
-                width="210"
               />
               <el-table-column
                 prop="pieceWeight"
                 align="center"
                 label="件重"
                 :summary-method="() => ''"
-                fixed="right"
               />
               <!-- <el-table-column prop="productType" align="center" label="品种" :summary-method="() => ''" /> -->
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
@@ -476,6 +465,8 @@
             </div>
             <!-- 表格区域 -->
             <el-table
+              ref="steelTable"
+              border
               :data="steelWareHouseList"
               show-summary
               :summary-method="getTableSummaries"
@@ -487,48 +478,37 @@
                 prop="steelMillName"
                 align="center"
                 label="钢厂"
-                width="130"
-                :show-overflow-tooltip="true"
               />
               <el-table-column
                 prop="warehouseName"
                 align="center"
                 label="仓库"
-                width="130"
-                :show-overflow-tooltip="true"
               />
               <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
               <el-table-column
                 prop="material"
                 align="center"
                 label="库存材质"
-                width="100"
-                :show-overflow-tooltip="true"
               />
               <el-table-column
                 prop="specification"
                 align="center"
                 label="规格"
-                width="100"
-                :show-overflow-tooltip="true"
               />
               <el-table-column
                 prop="length"
                 align="center"
                 label="米数"
-                width="80"
               />
               <el-table-column
                 prop="pieceWeight"
                 align="center"
                 label="件重"
-                width="80"
               />
               <el-table-column
                 prop="quantity"
                 align="center"
                 label="件数"
-                width="100"
               >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.quantity }}</span>
@@ -545,7 +525,6 @@
                 prop="weight"
                 align="center"
                 label="总重量"
-                width="100"
               >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.weight }}</span>
@@ -561,7 +540,6 @@
                 prop="plannedWeight"
                 align="center"
                 label="计划生产量"
-                width="130"
               >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.plannedWeight }}</span>
@@ -578,7 +556,6 @@
                 prop="actualWeight"
                 align="center"
                 label="已生产量"
-                width="130"
               >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.actualWeight }}</span>
@@ -600,8 +577,6 @@
                 prop="plannedDate"
                 align="center"
                 label="计划生产日期"
-                width="180"
-                :show-overflow-tooltip="true"
               >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{ scope.row.plannedDate }}</span>
@@ -620,7 +595,6 @@
                 align="center"
                 label="异常情况说明"
                 min-width="140"
-                :show-overflow-tooltip="true"
               >
                 <template slot-scope="scope">
                   <span v-if="!isEdit">{{
@@ -639,14 +613,10 @@
                 prop="createTime"
                 label="创建时间"
                 align="center"
-                width="180"
-                :show-overflow-tooltip="true"
               />
               <el-table-column
-                fixed="right"
                 align="center"
                 label="操作"
-                width="130"
               >
                 <template slot-scope="scope">
                   <el-button
@@ -966,6 +936,7 @@
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
 import { getToken } from '@/utils/auth'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouseAll, listGoods } from '@/api/bus/warehouse.js'
 import {
@@ -995,9 +966,11 @@ import {
   listProductLength,
   queryProductUnique
 } from '@/api/bus/product.js'
+import { checkPermi } from '@/utils/permission'
 
 export default {
   name: 'Select',
+  mixins: [useColumnAutoWidth],
   dicts: ['bus_product_material'],
   components: {
     VueJsonExcel
@@ -1240,6 +1213,7 @@ export default {
     this.cachedTotalSteel = this.totalSteel
   },
   methods: {
+    checkPermi,
     // 自有库存：钢厂变化 → 查询对应仓库（库存快照）
     onSteelMillChangeOwn(val) {
       this.queryParams.warehouseIds = []
@@ -1581,6 +1555,7 @@ export default {
         this.ownWareHouseList = response.rows
         this.total = response.total
         this.loading = false
+        this.autoFitColumns('ownTable')
       })
       // this.getOwnStatistics()
     },
@@ -1602,6 +1577,7 @@ export default {
         }))
         this.totalSteel = response.total
         this.loading = false
+        this.autoFitColumns('steelTable')
       })
       // this.getSteelStatistics()
     },

@@ -37,17 +37,18 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
-        ref="ownTable"
+        ref="mainTable"
         v-loading="loading"
-        :data="receiptInvoiceList"
+        :data="tableData"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary :summary-method="getTableSummaries"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
+        <el-table-column type="selection" align="center" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
         <el-table-column label="入库重量" align="center" prop="storageWeight" />
         <el-table-column label="入库总金额" align="center" prop="storageAmount" />
@@ -55,7 +56,7 @@
         <el-table-column label="已收票金额" align="center" prop="invoiceAmount" />
         <el-table-column label="未收票重量" align="center" prop="uninvoiceWeight" />
         <el-table-column label="未收票金额" align="center" prop="uninvoiceAmount" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="260px">
+        <el-table-column label="操作" align="center" width="180" fixed="right">
           <template slot-scope="scope">
             <el-button
               v-hasPermi="['procurement:receiptInvoice:register']"
@@ -121,6 +122,7 @@ import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listStatisticsInvoice, listPurchaseInvoice } from '@/api/bus/purchaseInvoice.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'ReceiptInvoice',
@@ -128,6 +130,7 @@ export default {
     ReceiptRegister,
     ReceiptRecord
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -144,7 +147,7 @@ export default {
       // 总条数
       total: 0,
       // 采购收票表格数据
-      receiptInvoiceList: [],
+      tableData: [],
       // 本方公司选项
       deptOptions: [],
       // 供应商选项
@@ -170,14 +173,25 @@ export default {
       }
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getDeptOptions()
     this.getSupplierOptions()
   },
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     handleRowClick(row, column, cell, event) {
-      this.$refs.ownTable.toggleRowSelection(row)
+      this.$refs.mainTable.toggleRowSelection(row)
     },
     /** 获取本方公司选项 */
     getDeptOptions() {
@@ -224,12 +238,13 @@ export default {
       listStatisticsInvoice(this.queryParams)
         .then((response) => {
           if (response.code === 200) {
-            this.receiptInvoiceList = response.rows || response.data || []
-            this.total = response.total || this.receiptInvoiceList.length
+            this.tableData = response.rows || response.data || []
+            this.total = response.total || this.tableData.length
+            this.autoFitColumns('mainTable')
           } else {
             this.$modal.msgError('获取收票数据失败')
             // 备用模拟数据
-            this.receiptInvoiceList = [
+            this.tableData = [
               {
                 id: 1,
                 deptName: '本公司',
@@ -261,7 +276,7 @@ export default {
                 unreceivedInvoiceAmount: 200000
               }
             ]
-            this.total = this.receiptInvoiceList.length
+            this.total = this.tableData.length
           }
           this.loading = false
         })
@@ -269,7 +284,7 @@ export default {
           console.error('获取采购收票列表失败:', error)
           this.$modal.msgError('获取收票数据失败')
           // 备用模拟数据
-          this.receiptInvoiceList = [
+          this.tableData = [
             {
               id: 1,
               deptName: '本公司',
@@ -301,7 +316,7 @@ export default {
               unreceivedInvoiceAmount: 200000
             }
           ]
-          this.total = this.receiptInvoiceList.length
+          this.total = this.tableData.length
           this.loading = false
         })
     },

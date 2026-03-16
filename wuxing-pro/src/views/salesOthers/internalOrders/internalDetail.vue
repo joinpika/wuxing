@@ -32,28 +32,28 @@
       <h3 style="font-weight: bold; margin-top:30px">产品基础信息</h3>
       <el-button type="primary" class="mt-10 mb-10 form-btn" @click="isEdit = !isEdit">编辑</el-button>
       <div class="form-table">
-        <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries"
+        <el-table border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column type="index" label="序号" align="center" width="50" />
           <!-- <el-table-column prop="productType" label="品种" align="center" width="100" /> -->
-          <el-table-column prop="material" label="库存材质" align="center" width="100" />
-          <el-table-column prop="specification" label="规格" align="center" width="100" />
-          <el-table-column prop="length" label="米数" align="center" width="100" />
-          <el-table-column prop="steelMillName" label="钢厂" align="center" width="100" />
-          <el-table-column prop="warehouseName" label="仓库" align="center" width="140" />
-          <el-table-column prop="pieceWeight" label="件重" align="center" width="100" />
-          <el-table-column prop="pieceCount" label="结算件数" align="center" width="120" />
-          <el-table-column prop="totalWeight" label="结算重量" align="center" width="120" />
-          <el-table-column prop="salesPrice" label="销售单价/元" align="center" width="120">
+          <el-table-column prop="material" label="库存材质" align="center" />
+          <el-table-column prop="specification" label="规格" align="center" />
+          <el-table-column prop="length" label="米数" align="center" />
+          <el-table-column prop="steelMillName" label="钢厂" align="center" />
+          <el-table-column prop="warehouseName" label="仓库" align="center" />
+          <el-table-column prop="pieceWeight" label="件重" align="center" />
+          <el-table-column prop="pieceCount" label="结算件数" align="center" />
+          <el-table-column prop="totalWeight" label="结算重量" align="center" />
+          <el-table-column prop="salesPrice" label="销售单价/元" align="center">
             <template slot-scope="scope">
               <span v-if="!isEdit">{{ scope.row.salesPrice }}</span>
               <el-input v-else v-model="scope.row.salesPrice" placeholder="请输入"
                 @input="calculateTotalPrice(scope.row)" />
             </template>
           </el-table-column>
-          <el-table-column prop="totalPrice" label="总价/元" align="center" width="120" />
-          <el-table-column prop="settleNo" label="结算单号" align="center" width="200" :show-overflow-tooltip="true" />
-          <el-table-column prop="settleTime" label="结算时间" align="center" fixed="right" width="180" />
+          <el-table-column prop="totalPrice" label="总价/元" align="center" />
+          <el-table-column prop="settleNo" label="结算单号" align="center" />
+          <el-table-column prop="settleTime" label="结算时间" align="center" />
         </el-table>
       </div>
       <div class="action-buttons">

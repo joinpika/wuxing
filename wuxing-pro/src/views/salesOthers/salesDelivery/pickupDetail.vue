@@ -35,6 +35,7 @@
           <template slot="prepend">车辆信息</template>
         </el-input>
         <el-table
+          border
           :data="item.tableData"
           show-summary
           style="width: 100%"
@@ -43,14 +44,14 @@
         >
           <el-table-column type="index" label="序号" width="50" align="center" />
           <!-- <el-table-column prop="productType" label="产品名称" width="180" align="center" /> -->
-          <el-table-column prop="inventoryMaterial" label="库存材质" width="180" align="center" />
-          <el-table-column prop="contractMaterial" label="合同材质" width="180" align="center" />
+          <el-table-column prop="inventoryMaterial" label="库存材质" align="center" />
+          <el-table-column prop="contractMaterial" label="合同材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
-          <el-table-column prop="steelMill" label="钢厂" align="center" width="150" />
-          <el-table-column prop="warehouse" label="仓库" width="180" align="center" />
+          <el-table-column prop="steelMill" label="钢厂" align="center" />
+          <el-table-column prop="warehouse" align="center" />
           <el-table-column prop="pickupQuantity" label="提单件数" align="center" />
-          <el-table-column prop="pickupWeight" label="提货重量" width="120" align="center" />
-          <el-table-column prop="unit" label="提单件重" align="center" fixed="right" />
+          <el-table-column prop="pickupWeight" label="提货重量" align="center" />
+          <el-table-column prop="unit" label="提单件重" align="center" />
         </el-table>
       </div>
     </div>

@@ -72,21 +72,19 @@
     <div class="form-table">
       <el-table
         ref="ownTable"
-        :data="productData"
-        style="width: 100%"
+        border
+        :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" align="center" fixed />
-        <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" width="100" fixed />
+        <el-table-column prop="material" label="材质" align="center" fixed />
         <el-table-column
           prop="receiveRegion"
           label="发货省份"
           align="center"
-          width="80"
-          :show-overflow-tooltip="true"
           fixed
         >
           <template slot-scope="scope">
@@ -108,9 +106,9 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="specification" label="规格" width="60" :show-overflow-tooltip="true" align="center" fixed />
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" :show-overflow-tooltip="true" width="100" fixed />
-        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="110" :show-overflow-tooltip="true">
+        <el-table-column prop="specification" label="规格" align="center" fixed />
+        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" fixed />
+        <el-table-column prop="referenceRegionMill" min-width="110" label="参考区域+钢厂" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select
@@ -129,7 +127,7 @@
               />
             </el-select>
           </template></el-table-column>
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="110">
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="110" align="center">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
             <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
@@ -156,10 +154,10 @@
         </el-table-column>
 
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
+        <el-table-column prop="createTime" label="创建时间"  align="center" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
-        <el-table-column prop="updateTime" label="更新时间" width="180" align="center" />
-        <el-table-column label="操作" width="300" fixed="right" align="center">
+        <el-table-column prop="updateTime" label="更新时间" align="center" />
+        <el-table-column label="操作" width="180" fixed="right" align="center">
           <!-- <el-table-column label="操作" width="300" align="center"> -->
           <template slot-scope="scope">
             <el-button
@@ -195,18 +193,18 @@
 
     <!-- 编辑/新增对话框 -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogHistoryVisible" width="70%" :before-close="handleClose">
-      <el-table :data="historyData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="historyData" border style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="material" label="材质" align="center" />
         <el-table-column prop="receiveRegion" label="收货区域" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" width="170" align="center" />
-        <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="170" align="center" />
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="170" align="center" />
+        <el-table-column prop="dailyReferencePrice" align="center" label="当日参考价" />
+        <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" />
+        <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" />
         <el-table-column prop="basePremium" label="基础加价" align="center" />
         <el-table-column prop="freightCost" label="运费" align="center" />
         <el-table-column prop="priceGap" label="极差" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
         <el-table-column prop="updateTime" label="更新时间" width="170" align="center" fixed="right" />
       </el-table>
@@ -389,6 +387,8 @@ import { listDayPricing, updateDayPricing, delDayPricing, addDayPricing } from '
 import VueJsonExcel from 'vue-json-excel'
 import { listProductSpec } from '@/api/bus/product.js'
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 
 export default {
   name:'SalesPricing',
@@ -396,6 +396,7 @@ export default {
     VueJsonExcel
   },
   dicts: ['bus_ship_province', 'bus_reference_region_mill', 'bus_product_material', 'bus_ship_province'],
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       specificationOptions: [],
@@ -416,7 +417,7 @@ export default {
       totaldetail: 0,
       optionsMaterial: [],
       optionsSteelMill: [],
-      productData: [],
+      tableData: [],
       updateAllFlag: false,
       dialogTitle: '历史记录',
       formData: {
@@ -526,11 +527,22 @@ export default {
       }
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('ownTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getMaterialList()
     this.getArea()
     this.getList()
     this.getSpecification()
+  },
+  mounted() {
+    this.autoFitColumns('ownTable')
   },
   methods: {
     // 聚焦时清掉 0
@@ -562,6 +574,7 @@ export default {
               this.$message.success('新增成功')
               this.addDialogVisible = false
               this.getList()
+              this.autoFitColumns('ownTable')
             } else {
               this.$message.error(res.msg || '新增失败')
             }
@@ -697,7 +710,7 @@ export default {
     getList() {
       listDayPricing(this.searchForm).then(res => {
         if (res.code === 200) {
-          this.productData = res.rows
+          this.tableData = res.rows
           this.total = res.total
         }
       })
@@ -797,7 +810,7 @@ export default {
     },
     async handleSubmit() {
       this.updateAllFlag = true
-      for (const index of this.productData) {
+      for (const index of this.tableData) {
         if (index.needUpdate) {
           const params = {
             ...index,

@@ -64,19 +64,20 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
-        ref="ownTable"
+        ref="mainTable"
         show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        border
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="滞纳金金额" align="center" prop="totalPenaltyAmount" width="150" />
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="滞纳金金额" align="center" prop="totalPenaltyAmount" />
         <el-table-column label="审核状态" align="center" prop="penaltyStatus">
           <template slot-scope="scope">
             <!-- 0-未审核 1-待审核 2-审核通过 3-审核驳回 -->
@@ -86,7 +87,7 @@
             <span v-if="scope.row.penaltyStatus === 3" class="danger">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remarks" :show-overflow-tooltip="true" width="200" />
+        <el-table-column label="备注" align="center" prop="remarks" />
         <el-table-column label="结算状态" align="center" prop="settleStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.settleStatus == 0">未结算</span>
@@ -94,7 +95,7 @@
             <span v-else-if="scope.row.settleStatus == 2">冻结</span>
           </template>
         </el-table-column>
-        <el-table-column label="附件" align="center" prop="attachmentIds" width="150" :show-overflow-tooltip="true">
+        <el-table-column label="附件" align="center" prop="attachmentIds">
           <template slot-scope="scope">
             <el-button
               v-if="scope.row.attachmentIds"
@@ -105,15 +106,15 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createByName" width="120" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+        <el-table-column label="创建人" align="center" prop="createByName" />
+        <el-table-column label="创建时间" align="center" prop="createTime" />
         <el-table-column label="审批人" align="center" prop="auditorName" />
-        <el-table-column label="审批时间" align="center" prop="auditDate" width="180">
+        <el-table-column label="审批时间" align="center" prop="auditDate">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" width="200" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
               v-hasPermi="['finance:lateFee:query']"
@@ -260,18 +261,20 @@
         <h4 class="ml-20">滞纳金明细</h4>
         <div class="form-table">
           <el-table
+            ref="detailTable"
             :data="lateFeeDetails"
             show-summary :summary-method="getTableSummaries"
             size="small"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            border
             @selection-change="handleDetailSelectionChange"
           >
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="序号" type="index" width="60" align="center" />
-            <el-table-column label="项目名称" prop="projectName" align="center" min-width="120" />
-            <el-table-column label="销售订单编号" prop="salesOrderNo" align="center" min-width="140" />
+            <el-table-column label="项目名称" prop="projectName" align="center" />
+            <el-table-column label="销售订单编号" prop="salesOrderNo" align="center" />
             <el-table-column label="下单日期" prop="salesOrderTime" align="center" width="120" />
-            <el-table-column label="计息规则" prop="interestRuleType" align="center" min-width="120">
+            <el-table-column label="计息规则" prop="interestRuleType" align="center">
               <template slot-scope="scope">
                 <!-- 1-按年 2-按月 3-按日(利率) 4-按日(单价) -->
                 <span v-if="scope.row.interestRuleType === '1'">按利率</span>
@@ -279,7 +282,7 @@
               </template>
             </el-table-column>
             <el-table-column label="利率" prop="interestRate" align="center" width="100" />
-            <el-table-column label="违约金金额" prop="deductionAmount" align="center" min-width="120">
+            <el-table-column label="违约金金额" prop="deductionAmount" align="center">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.deductionAmount" placeholder="请输入金额" size="small" />
               </template>
@@ -315,8 +318,10 @@ import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listCustomerFeeDetail, addCustomerLateFee, listCustomerLateFee, approvalLateFee } from '@/api/bus/customerLateFee.js'
 import { getCustomerFinanceStatus } from '@/api/bus/customer.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'LateFee',
+  mixins: [useColumnAutoWidth],
   components: {
     MultipleUpload
   },
@@ -395,10 +400,27 @@ export default {
       infoStatic: {}
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    },
+    lateFeeDetails: {
+      handler() {
+        this.autoFitColumns('detailTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getCustomerList()
     this.getOurCompanyOptions()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleRowClick(row, column, cell, event) {
@@ -453,6 +475,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
         this.loading = false
       })
@@ -506,6 +529,9 @@ export default {
         this.getDetailInfo(row.companyId)
       }
       this.dialogVisible = true
+      this.$nextTick(() => {
+        this.autoFitColumns('detailTable')
+      })
     },
     getDetailInfo(id) {
       getCustomerFinanceStatus(id).then(res => {
@@ -530,6 +556,7 @@ export default {
         console.log(res, '========客户滞纳金明细')
         if (res.code === 200) {
           this.lateFeeDetails = res.data
+          this.autoFitColumns('detailTable')
         }
       })
     },

@@ -70,18 +70,18 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table ref="ownTable" v-loading="loading" :data="applyList" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      <el-table ref="mainTable" v-loading="loading" :data="tableData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600" show-summary :summary-method="getTableSummaries" @row-click="handleRowClick"
         @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
+        <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="客户名称" align="center" prop="customerName" width="130" :show-overflow-tooltip="true" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="170" :show-overflow-tooltip="true" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="220" :show-overflow-tooltip="true" />
+        <el-table-column label="客户名称" align="center" prop="customerName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
         <el-table-column label="采购件数" align="center" prop="totalPieces" />
         <el-table-column label="采购重量" align="center" prop="totalWeight" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
@@ -98,13 +98,13 @@
             <span v-else-if="scope.row.storageStatus == 3">已入库</span>
           </template>
         </el-table-column>
-        <el-table-column label="入库申请单状态" align="center" prop="pushStorageStatus" width="130">
+        <el-table-column label="入库申请单状态" align="center" prop="pushStorageStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.pushStorageStatus == 0">未下推</span>
             <span v-else-if="scope.row.pushStorageStatus == 1">已下推</span>
           </template>
         </el-table-column>
-        <el-table-column label="付款申请单状态" align="center" prop="paymentApplicationStatus" width="130">
+        <el-table-column label="付款申请单状态" align="center" prop="paymentApplicationStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.paymentApplicationStatus == 0">未下推</span>
             <span v-else-if="scope.row.paymentApplicationStatus == 1">已下推</span>
@@ -117,11 +117,10 @@
             <span v-else-if="scope.row.paymentStatus == 3">已付款</span>
           </template>
         </el-table-column>
-        <el-table-column label="采购申请单编号" align="center" prop="applicationNo" width="220"
-          :show-overflow-tooltip="true" />
-        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="220" :show-overflow-tooltip="true" />
-        <el-table-column label="创建人" align="center" prop="createBy" width="120" :show-overflow-tooltip="true" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="200" fixed="right">
+        <el-table-column label="采购申请单编号" align="center" prop="applicationNo" />
+        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" />
+        <el-table-column label="创建人" align="center" prop="createBy" />
+        <el-table-column label="操作" align="center" width="220" class-name="small-padding fixed-width" fixed="right">
           <template slot-scope="scope">
             <el-button v-hasPermi="['procurement:apply:query']" size="mini" type="text" icon="el-icon-view"
               style="margin-right: 5px" @click="handleView(scope.row)">查看明细</el-button>
@@ -155,6 +154,7 @@ import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
 import { getPurchaseDetailEcho, getPurchaseDetailEchoPush } from '@/api/bus/purchaseDetail.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'Apply',
@@ -162,6 +162,7 @@ export default {
     ApplyInfo,
     // ApplyInfoDetail,
   },
+  mixins: [useColumnAutoWidth],
   dicts: [
     'procurement_audit_status',
     'procurement_payment_status',
@@ -182,7 +183,7 @@ export default {
       // 总条数
       total: 0,
       // 采购申请表格数据
-      applyList: [],
+      tableData: [],
       // 弹出层标题
       title: '',
       // 是否显示弹出层
@@ -231,6 +232,14 @@ export default {
       randomCount: this.generateRandomTwoDigit(),
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   activated() {
       console.log('===========刷新了')
       this.getList() // 重新拉接口
@@ -245,12 +254,15 @@ export default {
     this.getCustomer()
     this.getProjectOptions()
   },
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     generateRandomTwoDigit() {
       return Math.floor(Math.random() * 90) + 10
     },
     handleRowClick(row, column, cell, event) {
-      this.$refs.ownTable.toggleRowSelection(row)
+      this.$refs.mainTable.toggleRowSelection(row)
     },
     // 下推付款成功
     handleAgreeSend(row) {
@@ -317,14 +329,14 @@ export default {
       // 调用采购申请API获取数据
       listPurchase(this.queryParams).then(response => {
         console.log('列表数据 :>> ', response)
-        this.applyList = response.rows
+        this.tableData = response.rows
         this.total = response.total
         this.loading = false
       }).catch(error => {
         console.error('获取采购申请列表失败:', error)
         this.loading = false
         // 如果API调用失败，使用模拟数据作为备用
-        this.applyList = [
+        this.tableData = [
           {
             id: 1,
             applicationNo: 'CG20240001',

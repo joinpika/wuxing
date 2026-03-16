@@ -45,11 +45,11 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
-        <el-table-column prop="deptName" label="本方公司" align="center" width="190" :show-overflow-tooltip="true" />
-        <el-table-column prop="companyName" label="客户名称" width="190" align="center" />
-        <el-table-column prop="collectionAmount" label="收款金额" align="center" width="120" />
-        <el-table-column prop="referenceRegionMill" label="是否承兑" align="center" width="120">
+      <el-table ref="mainTable" border :data="productData" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table-column prop="deptName" label="本方公司" align="center" />
+        <el-table-column prop="companyName" label="客户名称" align="center" />
+        <el-table-column prop="collectionAmount" label="收款金额" align="center" />
+        <el-table-column prop="referenceRegionMill" label="是否承兑" align="center">
           <template slot-scope="scope">
             {{ scope.row.isAcceptance === 1 ? '是' : '否' }}
           </template>
@@ -60,16 +60,13 @@
           </template>
         </el-table-column>
         <el-table-column prop="acceptanceSubject" label="承兑主体" align="center" />
-        <el-table-column prop="maturityDate" label="到期日" width="170" align="center" />
-        <el-table-column prop="remarks" label="备注" align="center" :overflow-tooltip="true" />
+        <el-table-column prop="maturityDate" label="到期日" align="center" />
+        <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column
           prop="collectionDate"
           label="收款时间"
           align="center"
-          fixed="right"
-          width="180"
-          :show-overflow-tooltip="true"
         />
       </el-table>
       <div class="text-right mt-10">
@@ -187,8 +184,10 @@
 // import { listDayPricing, updateDayPricing, delDayPricing, } from '@/api/bus/dayPricing.js'
 import { getSalesCollectionAmount, addSalesCollection, listSalesCollection } from '@/api/bus/salesCollection.js'
 import { listOurCompanyAll, listCustomerAll, listOrderNoAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name:'SalesCollection',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWith: '110px',
@@ -252,11 +251,22 @@ export default {
       direction: 'rtl'
     }
   },
+  watch: {
+    productData: {
+      handler() {
+        this.autoFitColumns('mainTable', 'productData')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getCompanyList()
     this.getCustomerList()
     this.getList()
     this.getTotal()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable', 'productData')
   },
   methods: {
     getTotal() {
@@ -305,6 +315,7 @@ export default {
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable', 'productData')
         }
       })
       this.getTotal()

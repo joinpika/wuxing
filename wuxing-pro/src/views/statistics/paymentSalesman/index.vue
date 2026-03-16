@@ -71,11 +71,11 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="paymentList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="paymentList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <el-table-column align="center" prop="salesmanName" label="业务员" />
       <el-table-column align="center" prop="deptName" label="公司" />
-      <el-table-column align="center" prop="projectName" label="项目" :show-overflow-tooltip="true" />
-      <el-table-column align="center" prop="salesOrderNo" label="销售订单" :show-overflow-tooltip="true" />
+      <el-table-column align="center" prop="projectName" label="项目" />
+      <el-table-column align="center" prop="salesOrderNo" label="销售订单" />
       <el-table-column align="center" prop="totalLateFeeAmount" label="滞纳总金额" />
       <el-table-column align="center" prop="settledLateFeeAmount" label="已结算滞纳金" />
       <el-table-column align="center" prop="unsettledLateFeeAmount" label="未结算滞纳金" />
@@ -94,9 +94,11 @@
 import { listPayment, listPaymentAll } from '@/api/statistics/payment'
 import { listUser } from '@/api/system/user.js'
 import { listProjectAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 业务员缴纳金
   name: 'PaymentSalesman',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       total: 0,
@@ -129,12 +131,22 @@ export default {
       ]
     }
   },
+  watch: {
+    paymentList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getSalesmanOptions()
     this.getProjectOptions()
     this.getList()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -144,6 +156,7 @@ export default {
         this.paymentList = response.data.list.rows
         this.total = response.data.list.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     /** 搜索按钮操作 */

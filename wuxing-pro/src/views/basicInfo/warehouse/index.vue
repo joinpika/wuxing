@@ -66,17 +66,19 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
+        border
         :data="productData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" align="center" width="55" />
-        <el-table-column prop="warehouseCode" label="仓库编码" align="center" width="120" :show-overflow-tooltip="true"/>
-        <el-table-column prop="warehouseName" label="仓库" align="center" width="120" :show-overflow-tooltip="true" />
-         <el-table-column prop="steelMillName" label="钢厂" align="center" width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="warehouseName" label="省市区" align="center"  :show-overflow-tooltip="true">
+        <el-table-column type="selection" align="center" />
+        <el-table-column prop="warehouseCode" label="仓库编码" align="center" />
+        <el-table-column prop="warehouseName" label="仓库" align="center" />
+         <el-table-column prop="steelMillName" label="钢厂" align="center" />
+        <el-table-column prop="warehouseName" label="省市区" align="center" width="160">
           <template slot-scope="scope">
             {{ scope.row.province }} {{ scope.row.city }} {{ scope.row.area }}
           </template>
@@ -85,27 +87,25 @@
           prop="warehouseAddress"
           label="仓库地址"
           align="center"
-          width="180"
-          :show-overflow-tooltip="true"
         />
         <el-table-column prop="warehouseType" label="仓库类型" align="center">
           <template slot-scope="scope">
             {{ scope.row.warehouseType === 1 ? '自有库' : '钢厂库' }}
           </template>
         </el-table-column>
-        <el-table-column prop="categoryType" label="仓库种类" align="center" width="120">
+        <el-table-column prop="categoryType" label="仓库种类" align="center">
           <template slot-scope="scope">
             {{ scope.row.categoryType === 1 ? '良品库' : '不良品库' }}
           </template>
         </el-table-column>
-        <el-table-column prop="contactPerson" label="仓库联系人" align="center" width="130" />
-        <el-table-column prop="contactPhone" label="电话" align="center" width="180" />
-        <el-table-column prop="remark" label="备注" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="createByName" label="创建人" align="center" width="130" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
-        <el-table-column prop="updateByName" label="更新人" align="center" width="150" />
-        <el-table-column prop="updateTime" label="更新时间" align="center" width="180" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column prop="contactPerson" label="仓库联系人" align="center" />
+        <el-table-column prop="contactPhone" label="电话" align="center" />
+        <el-table-column prop="remark" label="备注" align="center" />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="updateByName" label="更新人" align="center" />
+        <el-table-column prop="updateTime" label="更新时间" align="center" />
+        <el-table-column label="操作" fixed="right" align="center" width="120">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
@@ -220,6 +220,7 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 import { regionData } from 'element-china-area-data'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 
 export default {
@@ -227,6 +228,7 @@ export default {
   components: {
     VueJsonExcel
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       areaData: [],
@@ -309,9 +311,20 @@ export default {
 
     }
   },
+  watch: {
+    productData: {
+      handler() {
+        this.autoFitColumns('mainTable', 'productData')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getSteel()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable', 'productData')
   },
   methods: {
     handleProvinceChange(data) {
@@ -341,6 +354,7 @@ export default {
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable', 'productData')
         }
       })
     },

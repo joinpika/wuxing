@@ -72,29 +72,30 @@
       </div>
       <div class="form-table">
         <el-table
+          border
           :data="tableData"
           show-summary :summary-method="getTableSummaries"
           style="width: 100%"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         >
           <el-table-column type="index" label="序号" width="55" align="center" />
-          <el-table-column prop="deliveryNo" align="center" label="发货时间" width="170" />
-          <!-- <el-table-column prop="productName" align="center" label="品种" width="120" /> -->
-          <el-table-column prop="stockMaterial" align="center" label="库存材质" width="120" />
-          <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" />
-          <el-table-column prop="ownCompany" align="center" label="钢厂" width="120" />
-          <el-table-column prop="warehouseName" align="center" label="仓库" width="120" />
-          <el-table-column prop="specification" align="center" label="规格" width="100" />
-          <el-table-column prop="pickUpNum" align="center" label="发货件数" width="100" />
-          <el-table-column prop="pickUpWeight" align="center" label="发货重量/T" width="100" />
-          <el-table-column prop="settlementNum" align="center" label="本次结算件数" width="140" />
-          <el-table-column prop="settlementWeight" align="center" label="本次结算重量/T" width="140" />
-          <el-table-column prop="salesPrice" align="center" label="销售单价" width="100" />
-          <el-table-column prop="freightTotalPrice" align="center" label="销售总金额" width="120" />
-          <el-table-column prop="salesOrderNo" align="center" label="结算运费单价" width="120" />
-          <el-table-column prop="deliveryNo" align="center" label="结算运费总价" width="120" />
-          <el-table-column prop="deliveryNo" align="center" label="销售订单编号" width="200" />
-          <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" width="200" />
+          <el-table-column prop="deliveryNo" align="center" label="发货时间" />
+          <!-- <el-table-column prop="productName" align="center" label="品种" /> -->
+          <el-table-column prop="stockMaterial" align="center" label="库存材质" />
+          <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+          <el-table-column prop="ownCompany" align="center" label="钢厂" />
+          <el-table-column prop="warehouseName" align="center" label="仓库" />
+          <el-table-column prop="specification" align="center" label="规格" />
+          <el-table-column prop="pickUpNum" align="center" label="发货件数" />
+          <el-table-column prop="pickUpWeight" align="center" label="发货重量/T" />
+          <el-table-column prop="settlementNum" align="center" label="本次结算件数" />
+          <el-table-column prop="settlementWeight" align="center" label="本次结算重量/T" />
+          <el-table-column prop="salesPrice" align="center" label="销售单价" />
+          <el-table-column prop="freightTotalPrice" align="center" label="销售总金额" />
+          <el-table-column prop="salesOrderNo" align="center" label="结算运费单价" />
+          <el-table-column prop="deliveryNo" align="center" label="结算运费总价" />
+          <el-table-column prop="deliveryNo" align="center" label="销售订单编号" />
+          <el-table-column prop="deliveryNo" align="center" label="发货编号" />
         </el-table>
       </div>
       <!-- <div class="form-table">

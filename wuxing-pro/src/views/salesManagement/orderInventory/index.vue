@@ -201,16 +201,15 @@
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
-          <el-table ref="addedItemsTable" show-summary :data="addedItems" style="width: 100%"
+          <el-table ref="addedItemsTable" border show-summary :data="addedItems" style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries"
             @selection-change="handleAddedItemsSelectionChange">
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" fixed/>
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" fixed
-              :show-overflow-tooltip="true" />
+            <el-table-column prop="material" label="库存材质" align="center" />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="120" fixed>
+            <el-table-column label="合同材质" align="center" prop="contractMaterial">
               <template slot-scope="scope">
                 <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
                   @change="handleContractMaterialChange($event, scope.row)">
@@ -219,15 +218,14 @@
                 <!-- <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" /> -->
               </template>
             </el-table-column>
-            <el-table-column prop="specification" label="规格" align="center" fixed />
-            <el-table-column prop="length" label="米数" align="center" fixed />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" width="100" :show-overflow-tooltip="true" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" width="100"
-              :show-overflow-tooltip="true" fixed />
-            <el-table-column prop="couldSaleQuantity" label="可下单件数" width="100" align="center" />
-            <el-table-column prop="couldSaleWeight" label="可下单重量" width="100" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" />
+            <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
-            <el-table-column label="件数" align="center" width="100px" prop="lockQuantityOn">
+            <el-table-column label="件数" align="center" prop="lockQuantityOn">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数" :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
@@ -235,7 +233,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center" width="120" prop="pieceWeightOn">
+            <el-table-column label="重量" align="center" prop="pieceWeightOn">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.pieceWeightOn" type="number" :min="0" placeholder="请输入重量"
                   @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')"
@@ -243,13 +241,13 @@
               </template>
             </el-table-column>
             <!-- 销售单价（可编辑） -->
-            <el-table-column label="销售单价/元" width="100" align="center">
+            <el-table-column label="销售单价/元" align="center">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价"
                   @input="calcCostTotal(scope.row)" />
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="总价/元" width="90" align="center">
+            <el-table-column prop="amount" label="总价/元" align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row.amount) }">
                   {{ scope.row.amount }}
@@ -260,11 +258,11 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="totalPrice" label="销售参考单价/元" width="120" align="center" />
+            <el-table-column prop="totalPrice" label="销售参考单价/元" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter" label="库存成本单价"
-              width="120" align="center" />
+              align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costTotalAmount" label="库存成本总价"
-              width="120" align="center">
+              align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row.costTotalAmount) }">
                   {{ scope.row.costTotalAmount }}
@@ -275,9 +273,9 @@
               </template>
             </el-table-column>
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseCostPrice"
-              label="采购成本单价(参考)" width="110" align="center" />
+              label="采购成本单价(参考)" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseCostAmount"
-              label="采购成本总价(参考)" width="110" align="center">
+              label="采购成本总价(参考)" align="center">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row.purchaseCostAmount) }">
                   {{ scope.row.purchaseCostAmount }}
@@ -287,21 +285,20 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="freightPrice" label="物流结算运价单价" width="150" align="center" />
-            <el-table-column prop="freightTotalAmount" label="运价总金额" width="120" align="center" />
+            <el-table-column prop="freightPrice" label="物流结算运价单价" align="center" />
+            <el-table-column prop="freightTotalAmount" label="运价总金额" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="xsckj" label="销售参考利润单价"
-              width="150" align="center" />
+              align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="xscklr" label="销售参考利润"
-              width="150" align="center" />
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="ml" label="毛利" align="center"
-              width="200" />
-            <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" width="150" align="center" />
-            <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="150" align="center" />
+              align="center" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="ml" label="毛利" align="center" />
+            <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" />
+            <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" />
             <el-table-column prop="priceGap" label="极差" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" label="销售加价"
               align="center" />
-            <el-table-column prop="salesShippingFee" label="销售发货运费" width="150" align="center" />
-            <el-table-column prop="deptName" width="100" label="本方公司" align="center" :show-overflow-tooltip="true" />
+            <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" />
+            <el-table-column prop="deptName" label="本方公司" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button size="small" style="color: #f56c6c;" type="text"
@@ -355,33 +352,33 @@
             <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
           </div>
           <!-- 目标表格001 -->
-          <el-table ref="ownTable" show-summary :data="ownInventory" style="width: 100%" class="mt-10"
+          <el-table ref="ownTable" border show-summary :data="ownInventory" style="width: 100%" class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" :summary-method="getTableSummaries"
             @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="60" :selectable="checkSelectable" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" fixed />
-            <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" fixed />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="材质" align="center" :show-overflow-tooltip="true" fixed />
-            <el-table-column prop="specification" label="规格" align="center" width="90" fixed />
-            <el-table-column prop="length" label="米数" align="center" width="90" fixed />
-            <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="100" />
-            <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" width="100" />
+            <el-table-column prop="material" label="材质" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" />
+            <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="lockQuantity" label="已发货件数"
-              align="center" width="100" />
+              align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="lockWeight" label="已发货重量"
-              align="center" width="100" />
+              align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter"
-              label="库存成本（单价）" align="center" width="130" />
+              label="库存成本（单价）" align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costUnitPrice" label="采购成本（单价）"
-              align="center" width="130" />
+              align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="logisticsFee" label="参考运费单价"
-              align="center" width="120" />
+              align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="costTotalAmount" label="总成本"
-              align="center" width="100" />
+              align="center" />
             <!-- <el-table-column prop="createByName" label="创建人" align="center" width="120" /> -->
-            <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" width="120" />
-            <el-table-column prop="deptName" label="本方公司" align="center" fixed="right" :show-overflow-tooltip="true" />
+            <el-table-column prop="pieceWeight" label="件重（吨/件）" align="center" />
+            <el-table-column prop="deptName" label="本方公司" align="center" />
             <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="190" fixed="right" /> -->
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
@@ -429,9 +426,9 @@
             </el-col>
           </el-row>
 
-          <el-table show-summary :data="steelWareHouseList" style="width: 100%" :summary-method="getTableSummaries">
-            <el-table-column prop="steelMillName" label="钢厂" align="center" :show-overflow-tooltip="true" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" :show-overflow-tooltip="true" />
+          <el-table show-summary border :data="steelWareHouseList" style="width: 100%" :summary-method="getTableSummaries">
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouseName" label="仓库" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="材质" align="center" />
             <el-table-column prop="specification" label="规格" align="center" />
@@ -439,12 +436,12 @@
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <el-table-column prop="quantity" label="件数" align="center" />
             <el-table-column prop="weight" label="总重量" align="center" />
-            <el-table-column prop="plannedDate" label="计划生产日期" align="center" width="150" />
-            <el-table-column prop="plannedWeight" label="计划生产量" align="center" width="150" />
-            <el-table-column prop="actualWeight" label="已生产量" align="center" width="150" />
-            <el-table-column prop="Unproduced" label="未生产量" align="center" width="150" />
+            <el-table-column prop="plannedDate" label="计划生产日期" align="center" />
+            <el-table-column prop="plannedWeight" label="计划生产量" align="center" />
+            <el-table-column prop="actualWeight" label="已生产量" align="center" />
+            <el-table-column prop="Unproduced" label="未生产量" align="center" />
             <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="160" /> -->
-            <el-table-column prop="abnormalDescription" label="异常情况说明" align="center" fixed="right" width="150" />
+            <el-table-column prop="abnormalDescription" label="异常情况说明" align="center" />
           </el-table>
           <pagination :total="totalSteel" :page.sync="queryParamsSteel.pageNum" :limit.sync="queryParamsSteel.pageSize"
             :page-sizes="[10, 20, 30, 50, 100]" @pagination="getSteelList" />
@@ -524,7 +521,7 @@
             @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
-      <el-table ref="projectTable" :data="projectList" style="width: 100%" :row-class-name="tableRowClassName"
+      <el-table ref="projectTable" border :data="projectList" style="width: 100%" :row-class-name="tableRowClassName"
         @row-dblclick="handleProjectRowDblClick">
         <!-- 添加选中状态列 -->
         <el-table-column width="50" align="center">
@@ -533,10 +530,10 @@
               style="color: #409eff; font-size: 18px; font-weight: bold;" />
           </template>
         </el-table-column>
-        <el-table-column prop="projectName" label="项目名称" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectAlias" label="项目别称" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" width="110"/>
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170"/>
+        <el-table-column prop="projectName" label="项目名称" align="center" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
@@ -578,6 +575,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 import { checkPermi } from '@/utils/permission'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'OrderInventory',
@@ -586,6 +584,7 @@ export default {
     MultipleUpload
   },
   dicts: ['bus_receive_region', 'bus_ship_province'],
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       loadingProduct: false,
@@ -770,6 +769,20 @@ export default {
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
+  watch: {
+    addedItems: {
+      handler() {
+        this.autoFitColumns('addedItemsTable','addedItems')
+      },
+      deep: true
+    },
+    ownInventory: {
+      handler() {
+        this.autoFitColumns('ownTable','ownInventory')
+      },
+      deep: true
+    },
+  },
   computed: {
     ...mapState({
       id: state => state.user.id, // 从 user 模块里拿
@@ -803,6 +816,10 @@ export default {
     this.getDeliveryProvince('')
     this.getReceiveRegionList('')
     this.getSettleFullAddressList('')
+  },
+  mounted() {
+    this.autoFitColumns('addedItemsTable','addedItems')
+    this.autoFitColumns('ownTable','ownInventory')
   },
   methods: {
      // 批量删除

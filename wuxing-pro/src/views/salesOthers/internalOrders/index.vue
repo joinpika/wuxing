@@ -53,10 +53,10 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table ref="ownTable" :data="tableData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @row-click="handleRowClick">
+      <el-table ref="ownTable" border :data="tableData" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="orderNo" label="内部订单编号" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="auditStatus" label="状态" align="center" width="150">
+        <el-table-column prop="orderNo" label="内部订单编号" align="center" />
+        <el-table-column prop="auditStatus" label="状态" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.auditStatus === 1">待审核</span>
             <span v-else-if="scope.row.auditStatus === 2">审核通过</span>
@@ -65,28 +65,24 @@
             <span v-else-if="scope.row.auditStatus === 0">未发起审批</span>
           </template>
         </el-table-column>
-        <el-table-column prop="salesDeptName" label="销售方" align="center" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="buyerDeptName" label="购买方" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="salesPieces" label="销售件数" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="salesWeight" label="销售重量(吨)" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="salesDeptName" label="销售方" align="center" />
+        <el-table-column prop="buyerDeptName" label="购买方" align="center" />
+        <el-table-column prop="salesPieces" label="销售件数" align="center" />
+        <el-table-column prop="salesWeight" label="销售重量(吨)" align="center" />
+        <el-table-column prop="totalAmount" label="销售总金额(元)" align="center" />
         <el-table-column
           prop="invoicedAmount"
           label="已开票金额(元)"
           align="center"
-          width="200"
-          :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="uninvoicedAmount"
           label="未开票金额(元)"
           align="center"
-          width="200"
-          :show-overflow-tooltip="true"
         />
-        <el-table-column prop="createByName" label="创建人" align="center" width="180" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
-        <el-table-column label="操作" align="center" fixed="right" width="250">
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看详情</el-button>
             <el-button type="text" @click="handleInvoice(scope.row)">开票记录</el-button>
@@ -109,9 +105,11 @@
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { listOurCompanyAll } from '@/api/bus/index'
 import { listSalesOrder } from '@/api/bus/salesInvoice'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name:'InternalOrders',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       buyUnitList: [],
@@ -136,10 +134,21 @@ export default {
 
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('ownTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getCompanyList()
     this.getList()
     console.log('=====909090')
+  },
+  mounted() {
+    this.autoFitColumns('ownTable')
   },
   methods: {
     handleRowClick(row, column, cell, event) {
@@ -182,6 +191,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows || []
           this.total = res.total || 0
+          this.autoFitColumns('ownTable')
         }
       })
     },

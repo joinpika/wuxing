@@ -67,6 +67,8 @@
           <el-tabs v-model="activeName">
             <el-tab-pane label="调拨明细" name="first">
               <el-table
+                ref="addedItemsTable"
+                border
                 :data="addedItems"
                 style="width: 100%"
                 show-summary
@@ -79,38 +81,31 @@
                   prop="material"
                   label="库存材质"
                   align="center"
-                  min-width="130px"
                 />
                 <el-table-column
                   prop="specification"
                   label="规格"
                   align="center"
-                  min-width="70"
                 />
-                <el-table-column prop="length" label="米数" align="center" min-width="70" />
+                <el-table-column prop="length" label="米数" align="center" />
                 <el-table-column
                   prop="steelMillName"
                   label="钢厂"
                   align="center"
-                  min-width="130px"
-                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
                   prop="warehouseName"
                   label="调出仓库"
                   align="center"
-                  min-width="130px"
                 />
                 <el-table-column
                   prop="couldSaleQuantity"
                   label="可调拨件数"
-                  min-width="120"
                   align="center"
                 />
                 <el-table-column
                   prop="couldSaleWeight"
                   label="可调拨重量"
-                  min-width="120"
                   align="center"
                 />
                 <!-- <el-table-column
@@ -131,7 +126,6 @@
                   prop="lockQuantityOn"
                   label="件数"
                   align="center"
-                  min-width="130px"
                 >
                   <template slot-scope="scope">
                     <el-input
@@ -156,7 +150,6 @@
                   prop="pieceWeightOn"
                   label="重量"
                   align="center"
-                  min-width="130"
                 >
                   <template slot-scope="scope">
                     <el-input
@@ -179,7 +172,6 @@
                 <el-table-column
                   prop="warehouseNameOn"
                   label="调入仓库"
-                  min-width="150"
                   align="center"
                 >
                   <template slot-scope="scope">
@@ -201,8 +193,6 @@
                 </el-table-column>
                 <el-table-column
                   label="操作"
-                  width="150"
-                  fixed="right"
                   align="center"
                 >
                   <template slot-scope="scope">
@@ -313,7 +303,8 @@
               </el-row>
               <!-- 目标表格001 -->
               <el-table
-                ref="ownTable"
+                ref="ownInventoryTable"
+                border
                 :data="ownInventory"
                 style="width: 100%"
                 show-summary
@@ -328,53 +319,41 @@
                   prop="steelMillName"
                   label="钢厂"
                   align="center"
-                  min-width="120"
-                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
                   prop="material"
                   label="材质"
                   align="center"
-                  :show-overflow-tooltip="true"
-                  min-width="70"
                 />
                 <el-table-column
                   prop="specification"
                   label="规格"
                   align="center"
-                  min-width="70"
                 />
                 <el-table-column
                   prop="length"
                   label="米数"
                   align="center"
-                  min-width="70"
                 />
                 <el-table-column
                   prop="warehouseName"
                   label="仓库"
                   align="center"
-                  min-width="120"
-                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
                   prop="couldSaleQuantity"
                   label="可下单件数"
                   align="center"
-                  min-width="110"
                 />
                 <el-table-column
                   prop="couldSaleWeight"
                   label="可下单重量"
                   align="center"
-                  min-width="110"
                 />
                 <el-table-column
                   prop="deptName"
                   label="本方公司"
-                  :show-overflow-tooltip="true"
                   align="center"
-                  min-width="140"
                 />
                 <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
                 <!-- <el-table-column
@@ -529,10 +508,12 @@ import {
   listProductSpec,
   listProductMaterial
 } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 仓库调拨
   name: 'Allocation',
+  mixins: [useColumnAutoWidth],
   components: {
     Check,
     inAllocation
@@ -611,6 +592,20 @@ export default {
       currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
     }
   },
+  watch: {
+    addedItems: {
+      handler() {
+        this.autoFitColumns('addedItemsTable')
+      },
+      deep: true
+    },
+    ownInventory: {
+      handler() {
+        this.autoFitColumns('ownInventoryTable')
+      },
+      deep: true
+    }
+  },
   computed: {
     // 根据标签页自动过滤
     filteredList() {
@@ -650,12 +645,16 @@ export default {
 
     this.getMaterList()
     this.getSpecList()
+    this.getSpecList()
     this.getSteelMillList()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('addedItemsTable')
+    this.autoFitColumns('ownInventoryTable')
+  },
   methods: {
     handleRowClick(row, column, cell, event) {
-      this.$refs.ownTable.toggleRowSelection(row)
+      this.$refs.ownInventoryTable.toggleRowSelection(row)
     },
     // 限制小数位数
     limitDecimalPrecision(row, fieldName, precision) {

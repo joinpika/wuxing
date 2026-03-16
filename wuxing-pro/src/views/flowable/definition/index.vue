@@ -68,18 +68,18 @@
       </template>
     </el-alert>
     <el-table show-summary :summary-method="getTableSummaries" ref="ownTable" v-loading="loading" fit :data="definitionList" border max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="流程编号" align="center" prop="deploymentId" :show-overflow-tooltip="true" />
-      <el-table-column label="流程标识" align="center" prop="flowKey" :show-overflow-tooltip="true" />
+      <el-table-column type="selection" align="center" />
+      <el-table-column label="流程编号" align="center" prop="deploymentId" />
+      <el-table-column label="流程标识" align="center" prop="flowKey" />
       <el-table-column label="流程分类" align="center" prop="category" />
-      <el-table-column label="流程名称" align="center" width="120" :show-overflow-tooltip="true">
+      <el-table-column label="流程名称" align="center">
         <template slot-scope="scope">
           <el-button type="text" @click="handleReadImage(scope.row.deploymentId)">
             <span>{{ scope.row.name }}</span>
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column label="业务表单" align="center" :show-overflow-tooltip="true">
+      <el-table-column label="业务表单" align="center">
         <template slot-scope="scope">
           <el-button v-if="scope.row.formId" type="text" @click="handleForm(scope.row.formId)">
             <span>{{ scope.row.formName }}</span>
@@ -98,8 +98,8 @@
           <el-tag v-if="scope.row.suspensionState === 2" type="warning">挂起</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180" />
-      <el-table-column label="操作" width="250" fixed="right"class-name="small-padding fixed-width">
+      <el-table-column label="部署时间" align="center" prop="deploymentTime" />
+      <el-table-column label="操作" align="center">
         <template slot-scope="scope">
           <el-button icon="el-icon-edit-outline" type="text" size="small" @click="handleLoadXml(scope.row)">设计</el-button>
           <el-button v-if="scope.row.formId == null" icon="el-icon-edit-el-icon-s-promotion" type="text" size="small" @click="handleAddForm(scope.row)">配置主表单</el-button>
@@ -255,9 +255,11 @@ import { getToken } from '@/utils/auth'
 import { getForm, addDeployForm, listForm } from '@/api/flowable/form'
 import BpmnViewer from '@/components/Process/viewer'
 import Model from './model'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'Definition',
+  mixins: [useColumnAutoWidth],
   dicts: ['sys_process_category'],
   components: {
     BpmnViewer,
@@ -364,6 +366,7 @@ export default {
         this.definitionList = response.data.records
         this.total = response.data.total
         this.loading = false
+        this.autoFitColumns('ownTable')
       })
     },
     handleClose(done) {

@@ -18,7 +18,8 @@
                 @click="handleRead">标记为已读</el-button>
         </div>
         <div class="form-table">
-            <el-table :data="tableData" style="width: 100%;" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            <!-- ref="mainTable" -->
+            <el-table :data="tableData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }"
                 max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
                 <el-table-column type="selection" width="50" align="center" />
                 <el-table-column type="expand">
@@ -39,14 +40,14 @@
                         </div>
                     </template>
                 </el-table-column>
-                <el-table-column prop="title" label="消息标题" align="center" width="300" :show-overflow-tooltip="true"/>
+                <el-table-column prop="title" label="消息标题" align="center" />
                 <el-table-column label="消息内容" align="center" >
                     <template slot-scope="scope">
                         {{ getFirstLine(scope.row.content) }}
                     </template>
                 </el-table-column>
-                <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
-                <el-table-column prop="status" label="状态" align="center" width="120">
+                <el-table-column prop="createTime" label="创建时间" align="center" />
+                <el-table-column prop="status" label="状态" align="center">
                     <template slot-scope="scope">
                         <el-tag :type="scope.row.status === 0 ? 'warning' : 'success'">
                             {{ scope.row.status === 0 ? '未读' : '已读' }}
@@ -71,7 +72,9 @@
 </template>
 <script>
 import { listMyMessages, readMessage } from '@/api/system/userMessage.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+    mixins: [useColumnAutoWidth],
     data() {
         return {
             labelWidth: '120px',
@@ -92,11 +95,22 @@ export default {
             detailData: {}
         }
     },
+    watch: {
+        tableData: {
+            handler() {
+                this.autoFitColumns('mainTable')
+            },
+            deep: true
+        }
+    },
     activated() {
         this.getList()
     },
     created() {
         this.getList()
+    },
+    mounted() {
+     this.autoFitColumns('mainTable')
     },
     methods: {
         getList() {
@@ -112,6 +126,7 @@ export default {
                 const total = Number.isFinite(res?.total) ? res.total : (Number.isFinite(res?.data?.total) ? res.data.total : rows.length)
                 this.tableData = rows
                 this.total = total
+                this.autoFitColumns('mainTable')
             })
         },
         onReset() {

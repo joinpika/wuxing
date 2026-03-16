@@ -78,25 +78,24 @@
         </div>
         <div>
           <el-table
+            ref="mainTable"
             v-loading="loadingTable"
             show-summary :summary-method="getTableSummaries"
+            border
             :data="tableData"
-            style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             max-height="600"
             @selection-change="handleSelectionChange"
           >
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column prop="deptName" label="本方公司" width="180" :show-overflow-tooltip="true" align="center" />
+            <el-table-column prop="deptName" label="本方公司" align="center" />
             <el-table-column
               prop="customerName"
               label="客户名称"
-              width="150"
               align="center"
-              :show-overflow-tooltip="true"
             />
-            <el-table-column prop="projectName" label="项目名称" width="180" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="auditStatus" label="状态" width="100" align="center">
+            <el-table-column prop="projectName" label="项目名称" align="center" />
+            <el-table-column prop="auditStatus" label="状态" align="center">
               <template slot-scope="scope">
                 <span v-if="scope.row.auditStatus == 0" class="status-text status-not-audit">未审核</span>
                 <span v-if="scope.row.auditStatus == 1" class="status-text status-pending">待审核</span>
@@ -104,16 +103,16 @@
                 <span v-if="scope.row.auditStatus == 3" class="status-text status-rejected">审核驳回</span>
               </template>
             </el-table-column>
-             <el-table-column prop="totalQuantity" label="退货件数" width="120" align="center" />
-            <el-table-column prop="totalWeight" label="退货重量" width="120" align="center" />
-            <el-table-column prop="totalReturnAmount" label="退货总金额" width="120" align="center" />
-            <el-table-column prop="totalFreightAmount" label="运费金额" width="120" align="center" />
-            <el-table-column prop="returnReason" label="原因备注" width="140" align="center" />
-            <el-table-column prop="returnNo" label="退货申请单号" width="200" align="center" :show-overflow-tooltip="true" />
-            <el-table-column prop="settleNo" label="关联结算单号" width="200" align="center" :show-overflow-tooltip="true" />
-            <el-table-column prop="createByName" label="发起人" width="120" align="center" />
-            <el-table-column prop="createTime" label="发起时间" width="170" align="center" :show-overflow-tooltip="true" />
-            <el-table-column label="操作" width="300" fixed="right" align="center">
+             <el-table-column prop="totalQuantity" label="退货件数" align="center" />
+            <el-table-column prop="totalWeight" label="退货重量" align="center" />
+            <el-table-column prop="totalReturnAmount" label="退货总金额" align="center" />
+            <el-table-column prop="totalFreightAmount" label="运费金额" align="center" />
+            <el-table-column prop="returnReason" label="原因备注" align="center" />
+            <el-table-column prop="returnNo" label="退货申请单号" align="center" />
+            <el-table-column prop="settleNo" label="关联结算单号" align="center" />
+            <el-table-column prop="createByName" label="发起人" align="center" />
+            <el-table-column prop="createTime" label="发起时间" align="center" />
+            <el-table-column label="操作" align="center" width="180">
               <template slot-scope="scope">
                 <el-button type="text" size="mini" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
                 <el-button
@@ -147,9 +146,11 @@
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listSalesReturn, getSalesReturnSum } from '@/api/bus/salesReturn.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name:'SalesReturn',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       activeName: 'first',
@@ -172,6 +173,14 @@ export default {
       selectList: []
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   activated() {
     if (this.$route.query.refresh === '1') {
       console.log('===========刷新了')
@@ -186,6 +195,9 @@ export default {
     this.getCustomerList()
     this.getList()
     this.getSum()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleClick(tab, event) {
@@ -217,6 +229,7 @@ export default {
           this.tableData = res.rows || []
           this.total = res.total || 0
           this.loadingTable = false
+          this.autoFitColumns('mainTable')
         } else {
           this.loadingTable = false
         }

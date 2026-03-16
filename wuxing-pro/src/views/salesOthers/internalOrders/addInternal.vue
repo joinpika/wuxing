@@ -45,8 +45,10 @@
       </div>
       <div class="form-table">
         <el-table
+          ref="mainTable"
+          border
           :data="tableData"
-          style="width: 100%"
+          style="margin-bottom: 20px;"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }"
           @selection-change="handleSelectionChange"
         >
@@ -56,27 +58,23 @@
           <el-table-column prop="material" align="center" label="库存材质" />
           <el-table-column prop="specification" align="center" label="规格" />
           <el-table-column prop="length" align="center" label="米数" />
-          <el-table-column prop="steelMill" align="center" label="钢厂" width="150" :show-overflow-tooltip="true" />
-          <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
+          <el-table-column prop="steelMill" align="center" label="钢厂" />
+          <el-table-column prop="warehouse" align="center" label="仓库" />
           <el-table-column prop="pieceWeight" align="center" label="件重" />
           <el-table-column
             prop="settleQuantity"
             align="center"
             label="结算件数"
-            width="120"
-            :show-overflow-tooltip="true"
           />
-          <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" :show-overflow-tooltip="true" />
+          <el-table-column prop="settleWeight" align="center" label="结算重量" />
           <el-table-column
             prop="settleUnitPrice"
             align="center"
             label="销售单价/元"
-            width="120"
-            :show-overflow-tooltip="true"
           />
-          <el-table-column prop="settlementAmount" align="center" label="总价/元" width="130" :show-overflow-tooltip="true"/>
-          <el-table-column prop="settleNo" align="center" label="结算单号" width="200" :show-overflow-tooltip="true"/>
-          <el-table-column prop="settleDate" align="center" label="结算时间" width="180" fixed="right" />
+          <el-table-column prop="settlementAmount" align="center" label="总价/元" />
+          <el-table-column prop="settleNo" align="center" label="结算单号" />
+          <el-table-column prop="settleDate" align="center" label="结算时间" fixed="right"/>
         </el-table>
         <pagination
           :total="total"
@@ -106,10 +104,12 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { getToken } from '@/utils/auth'
 
 import { addSalesOrderInternal, initiateInternalSalesOrderApproval } from '@/api/bus/salesInvoice.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 发库明细
   name: 'Send',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       isEdit: false,
@@ -139,9 +139,20 @@ export default {
       selectingList: []
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getCompanyList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getList() {
@@ -155,6 +166,7 @@ export default {
         if (res.code == 200) {
           console.log(res, '=======主表')
           this.tableData = res.rows || []
+          this.autoFitColumns('mainTable')
           this.total = res.total
           this.loading = false
         }

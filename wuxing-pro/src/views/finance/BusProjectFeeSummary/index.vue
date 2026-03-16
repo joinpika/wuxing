@@ -32,23 +32,23 @@
       </el-col>
     </el-row> -->
     <div class="form-table">
-      <el-table ref="ownTable" v-loading="loading" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" max-height="600" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+      <el-table ref="mainTable" v-loading="loading" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" :data="BusProjectFeeSummaryList" max-height="600" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="月份" align="center" prop="ownMonth" />
-        <el-table-column label="费用名称" align="center" prop="feeName" width="150" :show-overflow-tooltip="true" />
+        <el-table-column label="费用名称" align="center" prop="feeName" />
         <el-table-column label="统计结果" align="center" prop="statResult" />
         <el-table-column label="是否确认" align="center" prop="confirmFlag">
           <template slot-scope="scope">
             <span>{{ scope.row.confirmFlag === 0 ? '否' : '是' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
-        <el-table-column label="确认时间" align="center" prop="confirmTime" width="180">
+        <el-table-column label="创建时间" align="center" prop="createTime" />
+        <el-table-column label="确认时间" align="center" prop="confirmTime">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.confirmTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="确认人" align="center" prop="confirmUserId" width="180" />
+        <el-table-column label="确认人" align="center" prop="confirmUserId" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
@@ -122,9 +122,11 @@
 <script>
 import { listBusProjectFeeSummary, getBusProjectFeeSummary, resetBusProjectFeeSummary, delBusProjectFeeSummary, addBusProjectFeeSummary, updateBusProjectFeeSummary } from '@/api/bus/BusProjectFeeSummary'
 import { getProjectFeeStatement, updateProjectFeeStatement } from '@/api/bus/projectFeeStatement.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 // summaryId  详情传
 export default {
   name: 'BusProjectFeeSummary',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -176,8 +178,19 @@ export default {
       }
     }
   },
+  watch: {
+    BusProjectFeeSummaryList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleRowClick(row, column, cell, event) {
@@ -190,6 +203,7 @@ export default {
         this.BusProjectFeeSummaryList = res.rows
         this.total = res.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     // 取消按钮

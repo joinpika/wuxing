@@ -49,7 +49,7 @@
       <el-button type="primary" class="mt-10 mb-10 mr-30" @click="addItem">新增一项</el-button>
       <span style="color:#396cee">本次开票金额：{{ totalInvoiceAmount }}</span>
       <div class="form-table">
-        <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+        <el-table border :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column prop="invoiceNo" label="发票号" align="center">
             <template slot-scope="scope">
               <el-input v-model="scope.row.invoiceNo" placeholder="请输入" />
@@ -68,7 +68,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center" width="150" fixed="right">
+          <el-table-column label="操作" align="center">
             <template slot-scope="scope">
               <el-button type="danger" size="mini" style="color:#f56c6c" @click="handleDelete(scope.$index)">删除</el-button>
             </template>

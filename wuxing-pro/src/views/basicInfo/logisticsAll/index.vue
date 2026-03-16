@@ -27,16 +27,16 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+      <el-table ref="mainTable" :data="tableData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" align="center" width="55" />
         <el-table-column prop="companyName" label="物流公司名称" align="center" />
         <el-table-column prop="contact" label="联系人" align="center" />
         <el-table-column prop="siteContact" label="联系电话" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" min-width="130" />
+        <el-table-column prop="createTime" label="创建时间" align="center"/>
         <el-table-column prop="updateByName" label="更新人" align="center" />
-        <el-table-column prop="updateTime" label="更新时间" align="center" min-width="130" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column prop="updateTime" label="更新时间" align="center"/>
+        <el-table-column label="操作" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
@@ -93,12 +93,14 @@ import { listBusLogisticsCompany, addBusLogisticsCompany, updateBusLogisticsComp
 import { listSteelMillAll } from '@/api/bus/index.js'
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name:'LogisticsAll',
   components: {
     VueJsonExcel
   },
+   mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWith: '140px',
@@ -108,7 +110,7 @@ export default {
         pageSize: 100
       },
       steelMillOptions: [], // 钢厂
-      productData: [],
+      tableData: [],
       selectedIds: [], // 保存选中的物流公司ID
       dialogVisible: false,
       dialogTitle: '',
@@ -169,9 +171,20 @@ export default {
 
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getMill()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getMill() {
@@ -186,8 +199,9 @@ export default {
       listBusLogisticsCompany(this.searchForm).then(res => {
         console.log(res, '======res主表')
         if (res.code === 200) {
-          this.productData = res.rows
+          this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

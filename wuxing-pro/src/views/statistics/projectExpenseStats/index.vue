@@ -98,18 +98,16 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="expenseList" border show-summary :summary-method="getTableSummaries" :span-method="objectSpanMethod" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="expenseList" border show-summary :summary-method="getTableSummaries" :span-method="objectSpanMethod" style="width: 100%" max-height="600">
       <el-table-column
         align="center"
         prop="projectName"
         label="项目名称"
-        width="230"
       />
       <el-table-column
         align="center"
         prop="feeDate"
         label="费用申请日期"
-        width="160"
       />
       <el-table-column
         align="center"
@@ -149,8 +147,6 @@
         align="center"
         prop="totalPayment"
         label="项目付款费用合计"
-        fixed="right"
-        width="130"
       />
     </el-table>
     <!-- <pagination
@@ -167,9 +163,11 @@ import { listExpense, listExpenseAll } from '@/api/statistics/expense'
 import { listProjectAll } from '@/api/bus/index.js'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listProduct } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 项目费用统计
   name: 'ProjectExpenseStats',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       total: 0,
@@ -213,6 +211,14 @@ export default {
       showRowArr: [] // 每一行「是否显示」
     }
   },
+  watch: {
+    expenseList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getProjectOptions()
     this.getClientOptions()
@@ -220,7 +226,9 @@ export default {
     this.defaultDate()
     this.getList()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     defaultDate() {
       const date = new Date()
@@ -279,6 +287,7 @@ export default {
           this.rowspanArr = rowspanArr
           this.showRowArr = showRowArr
           this.loading = false
+          this.autoFitColumns('mainTable')
         }
       })
     },

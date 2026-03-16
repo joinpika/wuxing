@@ -55,8 +55,8 @@
     <div class="form-table">
       <el-table
         ref="ownTable"
+        border
         :data="tableData"
-        style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary :summary-method="getTableSummaries"
@@ -64,24 +64,24 @@
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="settlNo" align="center" label="结算单编号" width="180" :show-overflow-tooltip="true" />
-        <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
-        <el-table-column prop="deptName" align="center" label="本方公司" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="settleDate" align="center" label="结算时间" width="170" />
-        <el-table-column prop="settleWeight" align="center" label="结算重量" width="120" />
-        <el-table-column prop="settleAmount" align="center" label="结算总金额" width="100" />
-        <el-table-column prop="settleType" align="center" label="类型" width="120">
+        <el-table-column prop="settlNo" align="center" label="结算单编号" />
+        <el-table-column prop="customerName" align="center" label="客户名称" />
+        <el-table-column prop="projectName" align="center" label="项目名称" />
+        <el-table-column prop="deptName" align="center" label="本方公司" />
+        <el-table-column prop="settleDate" align="center" label="结算时间" />
+        <el-table-column prop="settleWeight" align="center" label="结算重量" />
+        <el-table-column prop="settleAmount" align="center" label="结算总金额" />
+        <el-table-column prop="settleType" align="center" label="类型">
           <template slot-scope="scope">
             <span v-if="scope.row.settleType === 1">蓝字结算</span>
             <span v-else style="color:#f56c6c">红字结算</span>
           </template>
         </el-table-column>
-        <el-table-column prop="relatedSettleNo" align="center" label="关联单据" width="220" :show-overflow-tooltip="true" />
-        <el-table-column prop="initiatorName" align="center" label="结算发起人" width="100" />
-        <el-table-column prop="createTime" align="center" label="发起时间" width="160" />
-        <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="220" :show-overflow-tooltip="true" />
-        <el-table-column label="操作" fixed="right" align="center" width="200">
+        <el-table-column prop="relatedSettleNo" align="center" label="关联单据" />
+        <el-table-column prop="initiatorName" align="center" label="结算发起人" />
+        <el-table-column prop="createTime" align="center" label="发起时间" />
+        <el-table-column prop="salesOrderNo" align="center" label="订单编号" />
+        <el-table-column label="操作" align="center">
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">查看</el-button>
             <!-- <el-button type="text" @click="handleChange(scope.row)">变更</el-button>
@@ -126,8 +126,11 @@ import redSheet from './component/redSheet.vue'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listSalesSettle } from '@/api/bus/salesSettle.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 export default {
   name:'SalesAccount',
+  mixins: [useColumnAutoWidth],
   components: {
     accountDetail,
     accountEdit,
@@ -155,6 +158,14 @@ export default {
       direction: 'rtl' // 从右往左开
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('ownTable')
+      },
+      deep: true
+    }
+  },
   created() {
     // 1. 先拉下拉数据
     Promise.all([this.getCustomerList()]).then(() => {
@@ -165,6 +176,9 @@ export default {
       }
     })
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('ownTable')
   },
   methods: {
     handleRowClick(row, column, cell, event) {
@@ -191,6 +205,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows || []
           this.total = res.total || 0
+          this.autoFitColumns('ownTable')
         }
       })
     },

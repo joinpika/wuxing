@@ -95,9 +95,10 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
-        ref="ownTable"
+        ref="mainTable"
         v-loading="loading"
-        :data="warehousingList"
+        :data="tableData"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary
@@ -105,9 +106,9 @@
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
-        <el-table-column type="selection" width="60" align="center" />
+        <el-table-column type="selection" align="center" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
         <el-table-column
           label="入库件数"
           align="center"
@@ -125,7 +126,7 @@
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="采购入库单" align="center" prop="inboundNo" width="210" :show-overflow-tooltip="true"/>
+        <el-table-column label="采购入库单" align="center" prop="inboundNo" />
         <el-table-column
           label="操作"
           align="center"
@@ -197,12 +198,14 @@ import WarehousingInfo from './warehousingInfo.vue'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listInboundList, listMainInboundList } from '@/api/bus/warehouseTransaction.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'Warehousing',
   components: {
     WarehousingInfo
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -221,7 +224,7 @@ export default {
       // 日期范围
       dateRange: [],
       // 采购入库表格数据
-      warehousingList: [],
+      tableData: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -258,6 +261,12 @@ export default {
           query: {}
         })
       }
+    },
+     tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
     }
   },
   activated() {
@@ -279,13 +288,16 @@ export default {
     this.getDeptOptions()
     this.getSupplierOptions()
   },
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     // 生成随机两位数 (10-99)
     generateRandomTwoDigit() {
       return Math.floor(Math.random() * 90) + 10
     },
     handleRowClick(row, column, cell, event) {
-      this.$refs.ownTable.toggleRowSelection(row)
+      this.$refs.mainTable.toggleRowSelection(row)
     },
     handleAgree() {
       this.addWarehousingDrawer.visible = false
@@ -346,8 +358,9 @@ export default {
       }
       listMainInboundList(params).then(res => {
         console.log('1111', res)
-        this.warehousingList = res.rows
+        this.tableData = res.rows
         this.total = res.total
+        this.autoFitColumns('mainTable')
         this.loading = false
       })
     },

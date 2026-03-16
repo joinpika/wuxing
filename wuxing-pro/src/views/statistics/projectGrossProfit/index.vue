@@ -54,6 +54,7 @@
     <!-- 表格区域 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
         :data="grossList"
         border
         show-summary
@@ -62,20 +63,20 @@
         :summary-method="getTableSummaries"
         max-height="600"
       >
-        <el-table-column align="center" prop="projectName" label="项目名称" width="200" :show-overflow-tooltip="true" />
-        <el-table-column align="center" prop="customerName" label="客户名称" width="180" />
-        <el-table-column align="center" prop="month" label="销售结算月份" width="160" />
-        <el-table-column align="center" prop="settleQuantity" label="结算数量" width="130" />
+        <el-table-column align="center" prop="projectName" label="项目名称" />
+        <el-table-column align="center" prop="customerName" label="客户名称" />
+        <el-table-column align="center" prop="month" label="销售结算月份" />
+        <el-table-column align="center" prop="settleQuantity" label="结算数量" />
         <el-table-column align="center" prop="settleUnitPrice" label="结算单价" />
-        <el-table-column align="center" prop="settleAmount" label="结算总金额" width="130" />
+        <el-table-column align="center" prop="settleAmount" label="结算总金额" />
         <el-table-column align="center" prop="outboundAmount" label="采购成本" />
-        <el-table-column align="center" prop="logisticsFee" label="物流运费合计" width="130" />
-        <el-table-column align="center" prop="commissionTotal" label="佣金费用" width="130" />
+        <el-table-column align="center" prop="logisticsFee" label="物流运费合计" />
+        <el-table-column align="center" prop="commissionTotal" label="佣金费用" />
         <el-table-column align="center" prop="designFeeTotal" label="设计费" />
-        <el-table-column align="center" prop="totalFeeAmount" label="业务提成费合计" width="180" />
-        <el-table-column align="center" prop="otherFeeTotal" label="其他费用合计" width="130" />
+        <el-table-column align="center" prop="totalFeeAmount" label="业务提成费合计" />
+        <el-table-column align="center" prop="otherFeeTotal" label="其他费用合计" />
         <el-table-column align="center" prop="purchaseGrossProfit" label="采购毛利" />
-        <el-table-column align="center" prop="grossProfit" label="毛利润" fixed="right" />
+        <el-table-column align="center" prop="grossProfit" label="毛利润" />
       </el-table>
       <!-- <pagination
         v-show="total > 0"
@@ -92,7 +93,9 @@
 import { projectGrossProfit } from '@/api/bus/statistics'
 import { listCustomer } from '@/api/bus/customer.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -115,9 +118,20 @@ export default {
       total: 0
     }
   },
+  watch: {
+    grossList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getClientOptions()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getOwnSummaries(param) {
@@ -182,6 +196,7 @@ export default {
           this.grossList = res.data.rows
           // this.total = res.total
           this.loading = false
+          this.autoFitColumns('mainTable')
         }
       })
     },

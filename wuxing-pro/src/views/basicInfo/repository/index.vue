@@ -63,20 +63,20 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="companyName" label="公司名称" width="160" align="center" />
-        <el-table-column prop="projectCode" label="项目编号" width="160" align="center" />
-        <el-table-column prop="projectName" label="项目名称" width="220" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectAlias" label="项目别称" width="180" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="productType" label="产品" width="160" align="center" />
-        <el-table-column prop="projectCategory" label="项目分类" width="150" align="center" />
+      <el-table ref="mainTable" border :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+        <el-table-column prop="companyName" label="公司名称" align="center" />
+        <el-table-column prop="projectCode" label="项目编号"  align="center" />
+        <el-table-column prop="projectName" label="项目名称" align="center"  />
+        <el-table-column prop="projectAlias" label="项目别称" align="center"  />
+        <el-table-column prop="productType" label="产品" align="center" />
+        <el-table-column prop="projectCategory" label="项目分类" align="center" />
         <el-table-column prop="projectType" label="项目类型" align="center" />
         <el-table-column prop="projectStatus" label="项目状态" align="center" />
-        <el-table-column prop="projectAddress" label="项目地址" width="200" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="projectAddress" label="详细地址" width="200" :show-overflow-tooltip="true" align="center" />
+        <el-table-column prop="projectAddress" label="项目地址"  align="center" />
+        <el-table-column prop="projectAddress" label="详细地址"  align="center" />
         <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
-        <el-table-column prop="createTime" label="创建时间" align="center" width="200" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" align="center" fixed="right" width="150">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleChange(scope.row)">修改别称</el-button>
@@ -152,12 +152,14 @@
 <script>
 import { listProjectLibrary, updateProjectLibrary } from '@/api/bus/projectLibrary.js'
 import Details from './details.vue'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name:'Repository',
   components: {
     Details
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       changeDialogVisible: false,
@@ -188,19 +190,7 @@ export default {
         { value: 1, label: '通用' },
         { value: 2, label: '专属' }
       ],
-      tableData: [
-        {
-          companyName: '云创科技',
-          projectCode: 'PRJ-2025',
-          projectName: '智慧园二期',
-          productType: '企业软件',
-          projectCategory: '数字化转型',
-          projectType: '研发类',
-          projectStatus: '实施中',
-          projectAddress: '浙江杭州',
-          detailedAddress: '物联网街2'
-        }
-      ],
+      tableData: [],
       dialogVisible: false,
       dialogTitle: '新增模板',
       formData: {
@@ -247,10 +237,19 @@ export default {
       projectNumberList: [],
       projectAddressList: [],
       loading: false,
+      tableLoading: false,
       drawerVisible: false,
       // 当前详情数据
       currentDetail: {}
 
+    }
+  },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
     }
   },
   computed: {
@@ -262,6 +261,9 @@ export default {
   created() {
     this.getList()
     // this.getProject()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleCloseTwo() {
@@ -345,6 +347,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
       // 实际应用中，这里应该调用API获取数据
@@ -355,7 +358,9 @@ export default {
         companyName: '',
         projectCode: '',
         projectName: '',
-        projectAddress: ''
+        projectAddress: '',
+        pageNum: 1,
+        pageSize: 100
       }
       this.getList()
     },

@@ -12,7 +12,7 @@
     </div>
     <div class="form-table">
       <el-table
-        show-summary :summary-method="getTableSummaries"
+        show-summary border :summary-method="getTableSummaries"
         :data="tableData"
         style="width: 100%"
       >

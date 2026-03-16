@@ -91,23 +91,23 @@
                 <el-table :data="group.items" border style="width: 100%"
                     :header-cell-style="{ textAlign: 'center', background: '#f8f8f9', color: '#5b79a6', fontWeight: 'bold' }"
                     :cell-style="{ textAlign: 'center' }">
-                    <el-table-column prop="customerName" label="客户名称" min-width="120" />
-                    <el-table-column prop="deptName" label="本方公司" min-width="120" />
-                    <el-table-column prop="shippingAddress" label="收货地址" min-width="150" />
-                    <el-table-column prop="orderCreatorName" label="开单人" min-width="100" />
-                    <el-table-column prop="displayMaterial" label="材质" min-width="100" />
-                    <el-table-column prop="specification" label="规格" min-width="80" />
-                    <el-table-column prop="length" label="米数" min-width="80" />
-                    <el-table-column prop="steelMill" label="钢厂" min-width="100" />
-                    <el-table-column prop="couldBorrowQuantity" label="可借调件数" min-width="100" />
-                    <el-table-column prop="couldBorrowWeight" label="可借调重量" min-width="100" />
-                    <el-table-column prop="pieceWeight" label="件重" min-width="80" />
-                    <el-table-column label="借调件数" min-width="120">
+                    <el-table-column prop="customerName" label="客户名称" />
+                    <el-table-column prop="deptName" label="本方公司" />
+                    <el-table-column prop="shippingAddress" label="收货地址" />
+                    <el-table-column prop="orderCreatorName" label="开单人" />
+                    <el-table-column prop="displayMaterial" label="材质" />
+                    <el-table-column prop="specification" label="规格" />
+                    <el-table-column prop="length" label="米数" />
+                    <el-table-column prop="steelMill" label="钢厂" />
+                    <el-table-column prop="couldBorrowQuantity" label="可借调件数" />
+                    <el-table-column prop="couldBorrowWeight" label="可借调重量" />
+                    <el-table-column prop="pieceWeight" label="件重" />
+                    <el-table-column label="借调件数">
                         <template slot-scope="scope">
                             <el-input v-model="scope.row.borrowCount" placeholder="请输入" size="small" @input="handleCountInput(scope.row)" />
                         </template>
                     </el-table-column>
-                    <el-table-column label="借调重量" min-width="120">
+                    <el-table-column label="借调重量">
                         <template slot-scope="scope">
                             <el-input v-model="scope.row.borrowWeight" placeholder="请输入" size="small" />
                         </template>

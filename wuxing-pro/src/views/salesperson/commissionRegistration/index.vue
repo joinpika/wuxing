@@ -52,6 +52,7 @@
         show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="tableData"
+        border
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"

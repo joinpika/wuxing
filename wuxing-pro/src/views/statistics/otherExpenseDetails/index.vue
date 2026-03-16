@@ -54,6 +54,7 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
+      ref="mainTable"
       :data="otherCommissionList"
       border
       show-summary :summary-method="getTableSummaries"
@@ -81,7 +82,6 @@
         align="center"
         prop="unaccountedOtherFeeAmount"
         label="未付其他费用金额"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -97,9 +97,11 @@
 <script>
 import { listOtherDetails } from '@/api/statistics/otherDetails'
 import { listProjectAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 其他费用统计
   name: 'OtherExpenseDetails',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -118,11 +120,21 @@ export default {
       total: 0
     }
   },
+  watch: {
+    otherCommissionList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -137,6 +149,7 @@ export default {
           this.otherCommissionList = response.rows || []
           this.total = response.total || 0
           this.loading = false
+          this.autoFitColumns('mainTable')
         } else {
           this.otherCommissionList = []
           this.total = 0

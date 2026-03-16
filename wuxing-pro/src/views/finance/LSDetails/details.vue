@@ -31,28 +31,26 @@
         <el-tab-pane label="产品明细" name="product">
           <el-button type="primary" size="mini" @click="handleExport" style="margin-bottom: 10px">导出</el-button>
           <!-- 详细数据表格 -->
-          <el-table :data="detailInfo.detailList" style="width: 100%" class="detail-table" show-summary
-            :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+          <el-table ref="mainTable" :data="detailInfo.detailList" style="width: 100%" class="detail-table" show-summary
+            :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" border>
             <el-table-column type="index" label="序号" width="50" align="center" />
-            <el-table-column label="发货单号" align="center" prop="deliveryNo" width="200" :show-overflow-tooltip="true" />
+            <el-table-column label="发货单号" align="center" prop="deliveryNo" />
             <!-- <el-table-column label="品种" align="center" prop="productType" width="100" /> -->
-            <el-table-column label="库存材质" align="center" prop="material" width="100" />
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" />
-            <el-table-column label="钢厂" align="center" prop="steelMill" width="100" />
-            <el-table-column label="仓库" align="center" prop="warehouse" width="100" />
-            <el-table-column label="规格" align="center" prop="specification" width="100" />
-            <el-table-column label="米数" align="center" prop="length" width="100" />
-            <el-table-column label="结算件数" align="center" prop="settleQuantity" width="100" />
-            <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="100" />
-            <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="100" />
-            <el-table-column label="运费总金额" align="center" prop="freightTotal" width="100" />
-            <el-table-column label="结算时间" align="center" prop="settleDate" width="140" />
-            <el-table-column label="本方公司" align="center" prop="deptName" width="160" :show-overflow-tooltip="true" />
-            <el-table-column label="客户名称" align="center" prop="customerName" width="120"
-              :show-overflow-tooltip="true" />
-            <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
-            <el-table-column label="销售订单编号" align="center" prop="orderNo" fixed="right" width="200"
-              :show-overflow-tooltip="true" />
+            <el-table-column label="库存材质" align="center" prop="material" />
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" />
+            <el-table-column label="钢厂" align="center" prop="steelMill" />
+            <el-table-column label="仓库" align="center" prop="warehouse" />
+            <el-table-column label="规格" align="center" prop="specification" />
+            <el-table-column label="米数" align="center" prop="length" />
+            <el-table-column label="结算件数" align="center" prop="settleQuantity" />
+            <el-table-column label="结算重量/T" align="center" prop="settleWeight" />
+            <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
+            <el-table-column label="运费总金额" align="center" prop="freightTotal" />
+            <el-table-column label="结算时间" align="center" prop="settleDate" />
+            <el-table-column label="本方公司" align="center" prop="deptName" />
+            <el-table-column label="客户名称" align="center" prop="customerName" />
+            <el-table-column label="项目名称" align="center" prop="projectName" />
+            <el-table-column label="销售订单编号" align="center" prop="orderNo" />
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -67,7 +65,9 @@
 <script>
 import { listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       detailInfo: {
@@ -78,9 +78,20 @@ export default {
       activeDetailTab: 'product',
     };
   },
+  watch: {
+    'detailInfo.detailList': {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getDetailInfo()
     this.getDetailData();
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     /** 导出按钮操作 */
@@ -104,6 +115,7 @@ export default {
         console.log(res, '========产品明细')
         if (res.code == 200) {
           this.detailInfo.detailList = res.rows
+          this.autoFitColumns('mainTable')
         }
       })
     },

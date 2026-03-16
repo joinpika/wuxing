@@ -64,6 +64,7 @@
         ref="ownTable"
         v-loading="loading"
         :data="BusSalesmanTrackingMonthlyList"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
@@ -77,7 +78,7 @@
         <el-table-column label="项目" align="center" prop="salesmanId" />
         <el-table-column label="发货数量" align="center" prop="salesmanName" />
         <el-table-column label="前期提成" align="center" prop="earlyTracking" />
-        <el-table-column label="后期提成" align="center" fixed="right" prop="lateTracking" />
+        <el-table-column label="后期提成" align="center" prop="lateTracking" />
       </el-table>
       <pagination
         v-show="total > 0"
@@ -95,7 +96,9 @@
 import { listBusSalesmanTrackingMonthly, getBusSalesmanTrackingMonthly, delBusSalesmanTrackingMonthly, addBusSalesmanTrackingMonthly, updateBusSalesmanTrackingMonthly } from '@/api/bus/BusSalesmanTrackingMonthly.js'
 
 import { listSalesmanByName } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -141,8 +144,19 @@ export default {
       }
     }
   },
+  watch: {
+    BusSalesmanTrackingMonthlyList: {
+      handler() {
+        this.autoFitColumns('ownTable')
+      },
+      deep: true
+    }
+  },
   created() {
     // this.getList();
+  },
+  mounted() {
+    this.autoFitColumns('ownTable')
   },
   methods: {
     handleRowClick(row, column, event) {
@@ -183,6 +197,7 @@ export default {
         this.BusSalesmanTrackingMonthlyList = res.rows
         this.total = res.total
         this.loading = false
+        this.autoFitColumns('ownTable')
       })
     },
     // 取消按钮

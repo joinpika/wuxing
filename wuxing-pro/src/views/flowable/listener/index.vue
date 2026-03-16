@@ -71,7 +71,7 @@
       <right-toolbar :show-search.sync="showSearch" @queryTable="getList" />
     </el-row>
 
-    <el-table show-summary :summary-method="getTableSummaries" ref="ownTable" v-loading="loading" :data="listenerList" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+    <el-table show-summary :summary-method="getTableSummaries" ref="ownTable" v-loading="loading" :data="listenerList" border @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="监听类型" align="center" prop="type">

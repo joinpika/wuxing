@@ -79,6 +79,7 @@
     </el-row>
     <!-- 表格区域 -->
     <el-table
+      ref="mainTable"
       :data="receiptList"
       border
       show-summary :summary-method="getTableSummaries"
@@ -90,13 +91,11 @@
         align="center"
         prop="deptName"
         label="本方公司"
-        width="180"
       />
       <el-table-column
         align="center"
         prop="customerName"
         label="客户名称"
-        width="180"
       />
       <el-table-column align="center" prop="receiveAmount" label="已收金额" />
       <el-table-column align="center" prop="settleAmount" label="结算金额" />
@@ -114,8 +113,6 @@
         align="center"
         prop="externalBalance"
         label="外账核对余额"
-        fixed="right"
-        width="180"
       />
     </el-table>
   </div>
@@ -125,9 +122,11 @@
 import { listCustomerReceiptStats } from '@/api/statistics/customerReceiptStats'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listCustomer } from '@/api/bus/customer.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 客户收款开票统计表
   name: 'CustomerReceiptStats',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 查询参数
@@ -150,12 +149,22 @@ export default {
       spanArr: []
     }
   },
+  watch: {
+    receiptList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getCompanyOptions()
     this.getClientOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -191,6 +200,7 @@ export default {
 
           this.receiptList = flatData
           this.total = response.data.total
+          this.autoFitColumns('mainTable')
         }
         this.loading = false
       })

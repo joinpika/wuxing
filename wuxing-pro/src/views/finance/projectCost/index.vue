@@ -48,34 +48,34 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table show-summary :summary-method="getTableSummaries" v-loading="loading" :data="projectCostList" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column label="月份" align="center" prop="ruleMonth" min-width="120" />
-        <el-table-column label="项目名称" align="center" prop="projectName" min-width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="材质" align="center" prop="materialType" min-width="150" />
-        <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice" min-width="120">
+      <el-table ref="mainTable" show-summary :summary-method="getTableSummaries" v-loading="loading" :data="projectCostList" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" border>
+        <el-table-column label="月份" align="center" prop="ruleMonth" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
+        <el-table-column label="材质" align="center" prop="materialType" />
+        <el-table-column label="设计费单价" align="center" prop="designFeeUnitPrice">
           <template slot-scope="scope">
             <!-- v-if="scope.row.editing" -->
             <el-input v-model="scope.row.designFeeUnitPrice" size="small" placeholder="请输入" />
             <!-- <span v-else>{{ scope.row.designFeeUnitPrice || '0.00' }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice" min-width="120">
+        <el-table-column label="佣金单价" align="center" prop="commissionUnitPrice">
           <template slot-scope="scope">
             <!-- v-if="scope.row.editing" -->
             <el-input v-model="scope.row.commissionUnitPrice" size="small" placeholder="请输入" />
             <!-- <span v-else>{{ scope.row.commissionUnitPrice || '0.00' }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice" min-width="120">
+        <el-table-column label="其他费用单价" align="center" prop="otherFeeUnitPrice">
           <template slot-scope="scope">
             <!-- v-if="scope.row.editing" -->
             <el-input v-model="scope.row.otherFeeUnitPrice" size="small" placeholder="请输入" />
             <!-- <span v-else>{{ scope.row.otherFeeUnitPrice || '0.00' }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createByName" min-width="140" />
-        <el-table-column label="创建时间" align="center" prop="createTime" min-width="180" />
-        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="200">
+        <el-table-column label="创建人" align="center" prop="createByName" />
+        <el-table-column label="创建时间" align="center" prop="createTime" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <!-- 编辑状态显示保存和取消按钮 -->
             <!-- v-if="scope.row.editing" -->
@@ -158,8 +158,10 @@
 <script>
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addProjectFeeRule, listProjectFeeRule, updateProjectFeeRule } from '@/api/bus/projectFeeRule.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'ProjectCost',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -236,6 +238,9 @@ export default {
   created() {
     this.getList()
   },
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
@@ -273,6 +278,7 @@ export default {
           this.projectCostList = res.rows
           this.total = res.total
           this.loading = false
+          this.autoFitColumns('mainTable')
         }
       })
     },

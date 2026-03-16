@@ -63,7 +63,7 @@
       </el-col>
     </el-row>
     <!-- 表格区域 -->
-    <el-table show-summary :summary-method="getTableSummaries" :data="designListDetail" border style="width: 100%" max-height="600">
+    <el-table ref="mainTable" show-summary :summary-method="getTableSummaries" :data="designListDetail" border style="width: 100%" max-height="600">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column
         align="center"
@@ -75,7 +75,6 @@
         align="center"
         prop="applicantName"
         label="申请人"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -91,9 +90,11 @@
 <script>
 import { listDesignDown } from '@/api/statistics/designDown'
 import { listProjectAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 设计费统计下钻
   name: 'DesignFeeStatsDown',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -114,11 +115,21 @@ export default {
       total: 0
     }
   },
+  watch: {
+    designListDetail: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 搜索按钮操作 */
     handleQuery() {
@@ -169,6 +180,7 @@ export default {
           console.log('this.designListDetail', this.designListDetail)
           this.total = response.total
           this.loading = false
+          this.autoFitColumns('mainTable')
         })
         .catch((error) => {
           console.error('获取设计费统计下级数据失败:', error)

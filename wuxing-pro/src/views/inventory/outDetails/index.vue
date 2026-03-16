@@ -69,7 +69,7 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table show-summary :summary-method="getTableSummaries" :data="outDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table ref="mainTable" border show-summary :summary-method="getTableSummaries" :data="outDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
        
         <!-- <el-table-column prop="settleDate" align="center" label="结算时间" width="130" /> -->
         <!-- <el-table-column label="结算时间" align="center" prop="settleDate" width="160">
@@ -77,24 +77,24 @@
             <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column> -->
-        <el-table-column prop="sourceType" align="center" label="出库类型" width="110" :formatter="formatSourceType" />
+        <el-table-column prop="sourceType" align="center" label="出库类型" :formatter="formatSourceType" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="材质" width="100" />
-        <!-- <el-table-column prop="material" align="center" label="合同材质" width="130" /> -->
-        <el-table-column prop="specification" align="center" label="规格" width="50" />
-        <el-table-column prop="length" align="center" label="米数" width="50" />
-        <el-table-column prop="warehouseName" align="center" label="仓库" width="120" />
+        <el-table-column prop="material" align="center" label="材质" />
+        <!-- <el-table-column prop="material" align="center" label="合同材质" /> -->
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数" />
+        <el-table-column prop="warehouseName" align="center" label="仓库" />
         <el-table-column prop="quantity" align="center" label="结算件数" />
-        <el-table-column prop="weight" align="center" label="结算重量/T" width="130" />
+        <el-table-column prop="weight" align="center" label="结算重量/T" />
         <el-table-column prop="unitPrice" align="center" label="结算单价" />
         <el-table-column prop="amount" align="center" label="结算总价" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
-         <el-table-column prop="deptName" align="center" label="本方公司" width="200" />
-        <el-table-column prop="customerName" align="center" label="客户名称" width="160" />
-        <el-table-column prop="projectName" align="center" label="项目名称" width="210" :show-overflow-tooltip="true" />
-        <el-table-column prop="salesOrderNo" align="center" label="订单编号" width="210" :show-overflow-tooltip="true" />
-        <el-table-column prop="settleNo" align="center" label="结算编号" width="210" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
+         <el-table-column prop="deptName" align="center" label="本方公司" />
+        <el-table-column prop="customerName" align="center" label="客户名称" />
+        <el-table-column prop="projectName" align="center" label="项目名称" />
+        <el-table-column prop="salesOrderNo" align="center" label="订单编号" />
+        <el-table-column prop="settleNo" align="center" label="结算编号" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <pagination
         :total="total"
@@ -113,10 +113,12 @@ import { listOutboundDetailIn, getInboundDetailOutExport } from '@/api/bus/wareh
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listProductMaterial, listProductSpec, listProductLength } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 出库明细
   name: 'OutDetails',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -203,6 +205,7 @@ export default {
         this.outDetailsList = response.rows
         this.total = response.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     handleMaterialChange(value) {

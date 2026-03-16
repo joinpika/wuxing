@@ -139,7 +139,7 @@
       <div class="table-header">
         <h3>产品明细</h3>
       </div>
-      <el-table :data="tableData">
+      <el-table border :data="tableData">
         <el-table-column type="index" label="序号" align="center" width="60" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
@@ -153,7 +153,7 @@
         <el-table-column prop="steelMill" align="center" label="钢厂" />
         <el-table-column prop="warehouse" align="center" label="仓库" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
-        <el-table-column prop="quantity" align="center" label="件数" width="120px">
+        <el-table-column prop="quantity" align="center" label="件数">
           <template slot-scope="scope">
             <el-input
               v-model.number="scope.row.quantity"
@@ -165,7 +165,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="weight" align="center" label="重量" width="120px">
+        <el-table-column prop="weight" align="center" label="重量">
           <template slot-scope="scope">
             <el-input
               v-model.number="scope.row.weight"
@@ -178,28 +178,28 @@
         </el-table-column>
         <!-- <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价(元)" width="140" />
         <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="80" /> -->
-        <el-table-column prop="deliveryWeight" align="center" label="已发货重量" width="150" />
-        <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" width="150" />
-        <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" width="150" />
-        <el-table-column prop="settledTotalAmount" align="center" label="结算总金额" width="150" />
-        <el-table-column prop="invoicedWeight" align="center" label="已开票重量" width="150" />
-        <el-table-column prop="invoicedTotalAmount" align="center" label="已开票总金额" width="150" />
-        <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" width="150" />
-        <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" width="150" />
-        <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" width="150" />
-        <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" width="150" />
-        <el-table-column prop="amount" align="center" label="总价/元" width="150" />
-        <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" width="150" />
-        <el-table-column prop="purchaseCost" align="center" label="采购成本总价" width="150" />
-        <el-table-column prop="logisticsUnitPrice" align="center" label="物流结算运价" width="150" />
-        <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" width="150" />
-        <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" width="150" />
-        <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" width="150" />
-        <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
-        <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
+        <el-table-column prop="deliveryWeight" align="center" label="已发货重量" />
+        <el-table-column prop="unDeliveryWeight" align="center" label="剩余发货重量" />
+        <el-table-column prop="settledTotalWeight" align="center" label="结算总重量" />
+        <el-table-column prop="settledTotalAmount" align="center" label="结算总金额" />
+        <el-table-column prop="invoicedWeight" align="center" label="已开票重量" />
+        <el-table-column prop="invoicedTotalAmount" align="center" label="已开票总金额" />
+        <el-table-column prop="remainingInvoicedWeight" align="center" label="剩余开票重量" />
+        <el-table-column prop="remainingInvoicedAmount" align="center" label="剩余开票总金额" />
+        <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" />
+        <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" />
+        <el-table-column prop="amount" align="center" label="总价/元" />
+        <el-table-column prop="purchaseUnitPrice" align="center" label="采购成本单价" />
+        <el-table-column prop="purchaseCost" align="center" label="采购成本总价" />
+        <el-table-column prop="logisticsUnitPrice" align="center" label="物流结算运价" />
+        <el-table-column prop="logisticsTotalAmount" align="center" label="运价总金额" />
+        <el-table-column prop="salesRefProfitUnit" align="center" label="销售参考利润单价" />
+        <el-table-column prop="salesRefProfit" align="center" label="销售参考利润" />
+        <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" />
+        <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" />
         <el-table-column prop="priceGap" align="center" label="极差" />
         <el-table-column prop="salesMarkup" align="center" label="销售加价" />
-        <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" fixed="right" width="150" />
+        <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" />
         <el-table-column label="操作" width="80" fixed="right">
           <template slot-scope="scope">
             <el-button
@@ -238,7 +238,7 @@
         </p>
         <el-table :data="negativeStockData" border style="width: 100%; margin-top: 20px">
           <el-table-column label="序号" type="index" width="60" align="center" />
-          <el-table-column prop="deptName" label="本方公司" align="center" width="220" />
+          <el-table-column prop="deptName" label="本方公司" align="center" />
           <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
           <el-table-column prop="material" label="库存材质" align="center" />
           <el-table-column prop="contractMaterial" label="合同材质" align="center" />
@@ -246,14 +246,14 @@
           <el-table-column prop="length" label="米数" align="center" />
           <el-table-column prop="steelMillName" label="钢厂" align="center" />
           <el-table-column prop="warehouseName" label="仓库" align="center" />
-          <el-table-column prop="quantityAfter" label="库存可用件数" align="center" width="120">
+          <el-table-column prop="quantityAfter" label="库存可用件数" align="center">
             <template slot-scope="scope">
               <span :class="{ 'negative-number': scope.row.quantityAfter < 0 }">
                 {{ scope.row.quantityAfter }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column prop="weightAfter" label="库存可用重量" align="center" width="120">
+          <el-table-column prop="weightAfter" label="库存可用重量" align="center">
             <template slot-scope="scope">
               <span :class="{ 'negative-number': scope.row.weightAfter < 0 }">
                 {{ scope.row.weightAfter }}
@@ -282,12 +282,12 @@
           />
         </el-form-item>
       </el-form>
-      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+      <el-table ref="projectTable" border :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
-        <el-table-column prop="projectName" label="项目名称" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectAlias" label="项目别称" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" width="110"/>
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170"/>
+        <el-table-column prop="projectName" label="项目名称" align="center" />
+        <el-table-column prop="projectAlias" label="项目别称" align="center" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination

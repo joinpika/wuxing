@@ -72,15 +72,15 @@
     </div>
 
     <div class="form-table">
-      <el-table show-summary :summary-method="getTableSummaries" v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column label="客户名称" align="center" prop="companyName" width="180" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" />
+      <el-table ref="mainTable" show-summary :summary-method="getTableSummaries" v-loading="loading" :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" border>
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
         <el-table-column label="退款金额" align="center" prop="refundAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.refundAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" />
+        <el-table-column label="备注" align="center" prop="remark" />
         <el-table-column label="审批状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <!-- 1-待审核 2-审核通过 3-审核驳回 -->
@@ -97,12 +97,12 @@
           </template>
         </el-table-column>
         <el-table-column label="创建人" align="center" prop="createByName" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" fixed="right" align="center" width="300" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
               v-hasPermi="['finance:refund:view']"
@@ -189,8 +189,10 @@
 import { listProjectLibrary, approvalDiscount } from '@/api/bus/projectLibrary.js'
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listBusFinanceRefund, addBusFinanceRefund, updateBusFinanceRefund } from '@/api/bus/financeRefund.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'Refund',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -235,11 +237,22 @@ export default {
       title: ''
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
     this.getCustomerList()
     this.getCompanyList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleRefund(row) {
@@ -349,6 +362,7 @@ export default {
           this.tableData = res.rows || []
           this.total = res.total || 0
           this.loading = false
+          this.autoFitColumns('mainTable')
         }
       })
     },

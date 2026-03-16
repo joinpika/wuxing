@@ -89,15 +89,15 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+      <el-table ref="mainTable" border :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="logisticsCompany" label="物流公司" align="center" min-width="130" />
+        <el-table-column prop="logisticsCompany" label="物流公司" align="center"/>
         <!-- <el-table-column prop="steelMillId" label="钢厂" align="center">
           <template slot-scope="scope">
             {{ getSteelMillLabel(scope.row.steelMillId) }}
           </template>
 </el-table-column> -->
-        <el-table-column prop="warehouseId" label="仓库" align="center" :show-overflow-tooltip="true">
+        <el-table-column prop="warehouseId" label="仓库" align="center" >
           <template slot-scope="scope">
             {{ getWareHouseLabel(scope.row.warehouseId) }}
           </template>
@@ -106,21 +106,20 @@
           prop="destinationFullAddress"
           label="结算运费地址（目的地）"
           align="center"
-          width="200"
-          :show-overflow-tooltip="true"
+          width="170"
         >
           <template slot-scope="scope">
             {{ scope.row.destinationFullAddress.replace(/,/g, "") }}
           </template>
         </el-table-column>
-        <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" align="center" width="200" />
+        <el-table-column prop="freightUnitPrice" type="number" label="结算运费单价（元/吨）" width="170" align="center" />
         <el-table-column prop="remarks" label="备注" align="center" />
         <el-table-column prop="contactPerson" label="联系人" align="center" />
         <el-table-column prop="contactPhone" label="联系方式" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" :show-overflow-tooltip="true" />
+        <el-table-column prop="createTime" label="创建时间" width="180" align="center" />
         <!-- <el-table-column v-if="false" prop="createdBy" label="创建人" align="center" /> -->
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column label="操作" width="110" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
@@ -243,6 +242,8 @@ import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { getToken } from '@/utils/auth'
 import { regionData } from 'element-china-area-data'
 import VueJsonExcel from 'vue-json-excel'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 
 export default {
   name:'Logistics',
@@ -250,6 +251,7 @@ export default {
     VueJsonExcel
   },
   dicts: ['bus_receive_region'],
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       areaData: [], // 地区数据
@@ -351,12 +353,23 @@ export default {
       cascaderKey: 0
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getLogisticsCompany()
     this.getSteel()
     this.getWarehouse()
     // this.getDestination()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 根据 element-china-area-data 生成 文字→code 映射
@@ -557,6 +570,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

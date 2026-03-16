@@ -64,7 +64,7 @@
 
     <el-card header="产品明细">
       <el-table :data="info.productList || []" border stripe show-summary :summary-method="getTableSummaries">
-        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" prop="productType" align="center" /> -->
         <el-table-column label="材质" prop="material" align="center" />
         <el-table-column label="规格" prop="specification" align="center" />

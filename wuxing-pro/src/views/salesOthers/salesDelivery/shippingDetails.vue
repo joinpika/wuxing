@@ -91,7 +91,7 @@
               :disabled="selectedLogisticsIds.includes(item.id) && group.logisticsCompanyId !== item.id" />
           </el-select>
         </div>
-        <el-table :data="group.items" style="width: 100%" show-summary :summary-method="getTableSummaries"
+        <el-table ref="shipTable" border :data="group.items" show-summary :summary-method="getTableSummaries"
           :header-cell-style="{ background: '#f5f7fa' }"
           @selection-change="(val) => handleGroupSelectionChange(val, groupIndex)">
           <el-table-column type="selection" width="55" align="center" />
@@ -100,24 +100,24 @@
           <el-table-column label="合同材质" align="center" prop="contractMaterial" />
           <el-table-column label="规格" align="center" prop="specification"  />
           <el-table-column label="米数" align="center" prop="length"  />
-          <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
-          <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
-          <el-table-column label="发货件数" align="center" prop="deliveryQuantity" min-width="110">
+          <el-table-column label="钢厂" align="center" prop="steelMill" />
+          <el-table-column label="仓库" align="center" prop="warehouse" />
+          <el-table-column label="发货件数" align="center" prop="deliveryQuantity">
             <!-- <template slot-scope="scope">
               <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
                 @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
                 @blur="fillZero(scope.row, 'deliveryQuantity')" />
             </template> -->
           </el-table-column>
-          <el-table-column label="发货重量" align="center" prop="deliveryWeight" min-width="150">
+          <el-table-column label="发货重量" align="center" prop="deliveryWeight">
             <!-- <template slot-scope="scope">
               <el-input v-model="scope.row.deliveryWeight" placeholder="0" type="number" :min="0"
                 @input="onChangeWeight($event, scope.row)" @focus="clearZero(scope.row, 'deliveryWeight')"
                 @blur="fillZero(scope.row, 'deliveryWeight')" />
             </template> -->
           </el-table-column>
-          <el-table-column label="运费单价" align="center" prop="freightUnitPrice" min-width="120" />
-          <el-table-column label="运费总额" align="center" prop="freightTotal" minwidth="120" />
+          <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
+          <el-table-column label="运费总额" align="center" prop="freightTotal" />
           <!-- <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" /> -->
           <!-- <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
             <template slot-scope="scope">
@@ -172,7 +172,7 @@
       </el-form>
       <el-button type="primary" icon="el-icon-plus" @click="handleAdd">加入发货</el-button>
       <el-button type="primary" icon="el-icon-plus" @click="handleMixed">混仓发货</el-button>
-      <el-table ref="unshipTable" :data="unshipData" style="width: 100%;margin:10px 0 80px;"
+      <el-table ref="unshipTable" border :data="unshipData" style="width: 100%;margin:10px 0 80px;"
         :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange"
         @row-click="handleRowClick">
         <el-table-column width="60" align="center" type="selection" />
@@ -189,8 +189,8 @@
             {{ scope.row.length }}
           </template>
         </el-table-column>
-        <el-table-column label="钢厂" align="center" prop="steelMill" :show-overflow-tooltip="true" />
-        <el-table-column label="仓库" align="center" prop="warehouse" :show-overflow-tooltip="true" />
+        <el-table-column label="钢厂" align="center" prop="steelMill" />
+        <el-table-column label="仓库" align="center" prop="warehouse" />
         <el-table-column label="本次发货件数" align="center" prop="" width="100">
           <template slot-scope="scope">
             <el-input v-model="scope.row.deliveryQuantityOnce" placeholder="请输入" type="number" :min="0"
@@ -204,17 +204,17 @@
           </template>
         </el-table-column>
         <el-table-column label="可发货件数" align="center" prop="couldDeliveryQuantity" />
-        <el-table-column label="可发货重量/T" align="center" prop="couldDeliveryWeight" width="110"/>
+        <el-table-column label="可发货重量/T" align="center" prop="couldDeliveryWeight" />
         <el-table-column label="超重件数" align="center" prop="excessQuantity" />
-        <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="130">
+        <el-table-column label="超量重量/T" align="center" prop="excessWeight">
           <template slot-scope="scope">
             <span style="color: red">{{ scope.row.excessWeight }}</span>
           </template>
         </el-table-column>
         <el-table-column label="已发货件数" align="center" prop="deliveryedQuantity" />
-        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" width="110"/>
+        <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" />
         <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" />
-        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" width="110" fixed="right"/>
+        <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" fixed="right"/>
         <!-- <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
         <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="130" />
         <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="130" />
@@ -261,10 +261,12 @@ import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { getSalesOrder } from '@/api/bus/salesOrder.js'
 import { regionData } from 'element-china-area-data'
 import { parseAddress } from '@/api/system/address.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'ShippingDetails',
   dicts: ['bus_receive_region'],
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       cascaderKey: 0,
@@ -406,6 +408,24 @@ export default {
     const mm = pad(now.getMinutes())
     const ss = pad(now.getSeconds())
     this.searchForm.deliveryDate = `${y}-${m}-${d} ${hh}:${mm}:${ss}`
+  },
+  mounted() {
+    this.autoFitColumns('shipTable')
+    this.autoFitColumns('unshipTable', 'unshipData')
+  },
+  watch: {
+    shipData: {
+      handler() {
+        this.autoFitColumns('shipTable')
+      },
+      deep: true
+    },
+    unshipData: {
+      handler() {
+        this.autoFitColumns('unshipTable', 'unshipData')
+      },
+      deep: true
+    }
   },
   methods: {
     handleCloseMixed() {

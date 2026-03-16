@@ -4,20 +4,20 @@
     <div class="form-function form-con">
       <h4>提货单记录</h4>
       <div class="mt-10 mb-10">
-        <el-table :data="tableData" style="width: 100%;">
+        <el-table border :data="tableData" style="width: 100%;">
           <el-table-column type="index" align="center" label="序号" width="60" />
-          <el-table-column prop="deliveryNo" align="center" label="提货单号" width="200" />
-          <el-table-column prop="pickUpUnit" align="center" label="提货单位" width="150" />
-          <el-table-column prop="receiveUnit" align="center" label="收货单位" width="150" />
-          <el-table-column prop="address" align="center" label="地址" width="170" />
-          <el-table-column prop="contact" align="center" label="联系人" width="150" />
-          <el-table-column prop="contactPhone" align="center" label="联系电话" width="150" />
-          <el-table-column prop="pickUpNum" align="center" label="提货件数" width="100" />
-          <el-table-column prop="pickUpWeight" align="center" label="提货重量/T" width="100" />
-          <el-table-column prop="deliveryTime" align="center" label="发货时间" width="170" />
-          <el-table-column prop="expectedArrivalTime" align="center" label="预计到货时间" width="170" />
-          <el-table-column prop="pickUpPerson" align="center" label="提货人" width="120" />
-          <el-table-column align="center" fixed="right" label="操作" width="200">
+          <el-table-column prop="deliveryNo" align="center" label="提货单号" />
+          <el-table-column prop="pickUpUnit" align="center" label="提货单位" />
+          <el-table-column prop="receiveUnit" align="center" label="收货单位" />
+          <el-table-column prop="address" align="center" label="地址" />
+          <el-table-column prop="contact" align="center" label="联系人" />
+          <el-table-column prop="contactPhone" align="center" label="联系电话" />
+          <el-table-column prop="pickUpNum" align="center" label="提货件数" />
+          <el-table-column prop="pickUpWeight" align="center" label="提货重量/T" />
+          <el-table-column prop="deliveryTime" align="center" label="发货时间" />
+          <el-table-column prop="expectedArrivalTime" align="center" label="预计到货时间" />
+          <el-table-column prop="pickUpPerson" align="center" label="提货人" />
+          <el-table-column align="center" label="操作">
             <template slot-scope="scope">
               <el-button type="text" size="mini">查看明细</el-button>
               <el-button type="text" size="mini">编辑</el-button>

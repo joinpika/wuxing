@@ -106,71 +106,72 @@
         :span-method="arraySpanMethod"
         show-summary
         :summary-method="getTableSummaries"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="100" align="center" />
-        <el-table-column label="月份" align="center" pro. p="" width="100" />
-        <el-table-column label="业务员姓名" align="center" prop="salesmanName" width="120" />
-        <el-table-column label="滞纳金和其他扣款" align="center" prop="deductionAmount" width="150">
+        <el-table-column label="月份" align="center" pro. p="" />
+        <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
+        <el-table-column label="滞纳金和其他扣款" align="center" prop="deductionAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.deductionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="项目" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="材质" align="center" prop="materialCategory" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="发货量" align="center" prop="" width="100">
+        <el-table-column label="公司" align="center" prop="deptName" />
+        <el-table-column label="项目" align="center" prop="projectName" />
+        <el-table-column label="材质" align="center" prop="materialCategory" />
+        <el-table-column label="发货量" align="center" prop="">
           <template slot-scope="scope">
             <!-- <span>{{ formatQuantity(scope.row.deliveryQuantity) }}</span> -->
           </template>
         </el-table-column>
-        <el-table-column label="提成前期单价" align="center" prop="earlyStagePrice" width="120">
+        <el-table-column label="提成前期单价" align="center" prop="earlyStagePrice">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.earlyStagePrice) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="前期金额" align="center" prop="earlyCommissionAmount" width="120">
+        <el-table-column label="前期金额" align="center" prop="earlyCommissionAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.earlyCommissionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="总金额" align="center" prop="commissionAmount" width="120">
+        <el-table-column label="总金额" align="center" prop="commissionAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.commissionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="前期提成是否推送" align="center" prop="earlyPush" width="140">
+        <el-table-column label="前期提成是否推送" align="center" prop="earlyPush">
           <template slot-scope="scope">
             <!-- 0 未推送，1 已推送 -->
             <span>{{ scope.row.earlyPush === 0 ? '未推送' : '已推送' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="提成后期单价" align="center" prop="lateStagePrice" width="120">
+        <el-table-column label="提成后期单价" align="center" prop="lateStagePrice">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.lateStagePrice) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="后期金额" align="center" prop="lateCommissionAmount" width="120">
+        <el-table-column label="后期金额" align="center" prop="lateCommissionAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.lateCommissionAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="后期提成是否推送" align="center" prop="latePush" width="140">
+        <el-table-column label="后期提成是否推送" align="center" prop="latePush">
           <template slot-scope="scope">
             <!-- 0 未推送，1 已推送 -->
             <span>{{ scope.row.latePush === 0 ? '未推送' : '已推送' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员是否确认（前期）" align="center" prop="earlyComfirm" width="220">
+        <el-table-column label="业务员是否确认（前期）" align="center" prop="earlyComfirm">
           <template slot-scope="scope">
             <!-- ：0 否，1 是 -->
             <span>{{ scope.row.earlyComfirm === 0 ? '否' : '是' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员是否确认（后期）" align="center" prop="lateComfirm" width="220">
+        <el-table-column label="业务员是否确认（后期）" align="center" prop="lateComfirm">
           <template slot-scope="scope">
             <!-- ：0 否，1 是 -->
             <span>{{ scope.row.lateComfirm === 0 ? '否' : '是' }}</span>
@@ -180,9 +181,7 @@
           label="备注"
           align="center"
           prop="remark"
-          width="220"
           fixed="right"
-          :show-overflow-tooltip="true"
         />
       </el-table>
       <pagination

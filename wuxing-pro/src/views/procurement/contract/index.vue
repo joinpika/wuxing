@@ -86,12 +86,12 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%;"  :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-        <el-table-column prop="contractNo" label="合同编号" align="center" width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="supplierName" label="供应商名称" align="center" min-width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deptName" label="本方公司" align="center" min-width="150" :show-overflow-tooltip="true" />
-         <el-table-column prop="contractName" label="合同名称" align="center" min-width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="frameContract" label="是否框架合同" width="100" align="center">
+      <el-table ref="mainTable" :data="tableData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+        <el-table-column prop="contractNo" label="合同编号" align="center" />
+        <el-table-column prop="supplierName" label="供应商名称" align="center" />
+        <el-table-column prop="deptName" label="本方公司" align="center" />
+         <el-table-column prop="contractName" label="合同名称" align="center" />
+        <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
             {{ scope.row.frameContract === 1 ? '是' : '否' }}
           </template>
@@ -102,8 +102,8 @@
           </template>
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)" v-hasPermi="['procurement:contract:check']">查看</el-button>
             <el-button size="small" type="text" @click="handleEdit(scope.row)" v-hasPermi="['procurement:contract:edit']">编辑</el-button>
@@ -313,9 +313,11 @@ import { getToken } from '@/utils/auth'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listDeptByIds } from '@/api/system/dept.js'
 import SingleUpload from '@/components/upload/index.vue'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'Contract',
+  mixins: [useColumnAutoWidth],
   dicts: ['bus_product_material'],
   components: {
     VueJsonExcel,
@@ -336,7 +338,7 @@ export default {
         pageNum: 1
       },
       total: 0,
-      productData: [],
+      tableData: [],
       // 钢厂
       steelMillOptions: [],
       dialogVisible: false,
@@ -405,10 +407,21 @@ export default {
 
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getSteel()
     this.getDeptOptions()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleSupplierChange(value) {
@@ -499,8 +512,9 @@ export default {
       listBusPurchaseContract(params).then(res => {
         if (res.code === 200) {
           console.log('res.rows :>> ', res.rows)
-          this.productData = res.rows
+          this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

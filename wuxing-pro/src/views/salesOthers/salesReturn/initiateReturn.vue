@@ -97,25 +97,26 @@
       <div class="form-table">
         <h4 class="mb-10">本次退货明细</h4>
         <el-table
+          ref="returnTable"
+          border
           :data="returnData"
-          style="width: 100%"
           show-summary
           :summary-method="getTableSummaries"
           :header-cell-style="{ background: '#f5f7fa' }"
         >
           <el-table-column label="序号" width="60" align="center" type="index" />
           <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
-          <el-table-column label="库存材质" align="center" prop="material" width="100" :show-overflow-tooltip="true" />
-          <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" :show-overflow-tooltip="true" />
+          <el-table-column label="库存材质" align="center" prop="material" />
+          <el-table-column label="合同材质" align="center" prop="contractMaterial" />
           <el-table-column label="规格" align="center" prop="specification" />
           <el-table-column label="米数" align="center" prop="length" />
-          <el-table-column label="钢厂" align="center" prop="steelMill" width="90" :show-overflow-tooltip="true" />
-          <el-table-column label="仓库" align="center" prop="warehouse" width="90" :show-overflow-tooltip="true" />
+          <el-table-column label="钢厂" align="center" prop="steelMill" />
+          <el-table-column label="仓库" align="center" prop="warehouse" />
           <!-- <el-table-column label="结算件数" align="center" prop="settleQuantity" />
           <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" /> -->
-          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" width="100" />
-          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" width="100" />  
-          <el-table-column label="退货件数" align="center" prop="returnQuantity" width="110">
+          <el-table-column label="可退货件数" align="center" prop="couldReturnQuantity" />
+          <el-table-column label="可退货重量" align="center" prop="couldReturnWeight" />  
+          <el-table-column label="退货件数" align="center" prop="returnQuantity">
             <template slot-scope="scope">
               <el-input
                 v-model="scope.row.returnQuantity"
@@ -124,12 +125,12 @@
               />
             </template>
           </el-table-column>
-          <el-table-column label="退货重量" align="center" prop="returnWeight" width="110">
+          <el-table-column label="退货重量" align="center" prop="returnWeight">
             <template slot-scope="scope">
               <el-input v-model="scope.row.returnWeight" placeholder="请输入" @input="onReturnWeightChange(scope.row)" />
             </template>
           </el-table-column>
-          <el-table-column label="退货仓库" align="center" prop="returnWarehouse" width="150" show-summary >
+          <el-table-column label="退货仓库" align="center" prop="returnWarehouse">
             <template slot-scope="scope">
               <el-select
                 v-model="scope.row.returnWarehouse"
@@ -145,7 +146,7 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="仓库种类" align="center" prop="warehouseType" width="120" show-summary >
+          <el-table-column label="仓库种类" align="center" prop="warehouseType">
             <template slot-scope="scope">
               <el-select v-model="scope.row.warehouseType" placeholder="请选择" disabled>
                 <el-option
@@ -157,27 +158,27 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice" width="130">
+          <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice">
             <template slot-scope="scope">
               <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" @input="onFreightUnitPriceChange(scope.row)" />
             </template>
           </el-table-column>
-          <el-table-column label="退货运费总价" align="center" prop="freightAmount" width="150" />
-          <el-table-column label="已退货件数" align="center" prop="returnedQuantity" width="100">
+          <el-table-column label="退货运费总价" align="center" prop="freightAmount" />
+          <el-table-column label="已退货件数" align="center" prop="returnedQuantity">
           <template slot-scope="scope">
               <span style="color: #f56c6c;">{{ scope.row.returnedQuantity }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="已退货重量/T" align="center" prop="returnedWeight" width="100">
+          <el-table-column label="已退货重量/T" align="center" prop="returnedWeight">
             <template slot-scope="scope">
               <span style="color: #f56c6c;">{{ scope.row.returnedWeight }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
-          <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
+          <el-table-column label="销售单价" align="center" prop="saleUnitPrice" />
+          <el-table-column label="结算总金额" align="center" prop="settlementAmount" />
           <!-- <el-table-column label="运费结算单价" align="center" prop="freightUnitPrice" width="150" /> -->
           <!-- <el-table-column label="运费结算总价" align="center" prop="freightTotal" width="150" /> -->
-          <el-table-column label="操作" align="center" width="150" fixed="right">
+          <el-table-column label="操作" align="center" fixed="right">
             <template slot-scope="scope">
               <el-button type="text" style="color: #f56c6c;" @click="onDelete(scope.row)">删除</el-button>
             </template>
@@ -220,38 +221,39 @@
         <el-button type="primary" icon="el-icon-plus" @click="handleReturn">加入退货</el-button>
         <el-table
           ref="settleTable"
+          border
           :data="settleData"
-          style="width: 100%;margin:10px 0 80px;"
+          style="margin:10px 0 80px;"
           :header-cell-style="{ background: '#f5f7fa' }"
           @selection-change="handleSelectionChange"
           @row-click="handleRowClick"
         >
           <el-table-column width="60" align="center" type="selection" :selectable="selectableSettleRow" />
           <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
-          <el-table-column label="库存材质" align="center" prop="material" width="100" :show-overflow-tooltip="true" />
-          <el-table-column label="合同材质" align="center" prop="contractMaterial" width="100" :show-overflow-tooltip="true" />
+          <el-table-column label="库存材质" align="center" prop="material" />
+          <el-table-column label="合同材质" align="center" prop="contractMaterial" />
           <el-table-column label="规格" align="center" prop="specification" />
           <el-table-column label="米数" align="center" prop="length" />
-          <el-table-column label="钢厂" align="center" prop="steelMill" width="90" :show-overflow-tooltip="true" />
-          <el-table-column label="仓库" align="center" prop="warehouse" width="90" :show-overflow-tooltip="true" />
+          <el-table-column label="钢厂" align="center" prop="steelMill" />
+          <el-table-column label="仓库" align="center" prop="warehouse" />
           <el-table-column label="结算件数" align="center" prop="settleQuantity" />
-          <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
-          <el-table-column label="已退货件数" align="center" prop="returnedQuantity" width="150">
+          <el-table-column label="结算重量/T" align="center" prop="settleWeight" />
+          <el-table-column label="已退货件数" align="center" prop="returnedQuantity">
             <template slot-scope="scope">
               <span style="color: #f56c6c;">{{ scope.row.returnedQuantity }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="已退货重量/T" align="center" prop="returnedWeight" width="150">
+          <el-table-column label="已退货重量/T" align="center" prop="returnedWeight">
             <template slot-scope="scope">
               <span style="color: #f56c6c;">{{ scope.row.returnedWeight }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="未退货件数" align="center" prop="couldReturnQuantity" width="150" />
-          <el-table-column label="未退货重量" align="center" prop="couldReturnWeight" width="150" />
-          <el-table-column label="销售单价" align="center" prop="saleUnitPrice" width="150" />
-          <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
-          <el-table-column label="运价单价" align="center" prop="freightUnitPrice" width="150" />
-          <el-table-column label="运价总价" align="center" prop="freightTotal" fixed="right" width="150" />
+          <el-table-column label="未退货件数" align="center" prop="couldReturnQuantity" />
+          <el-table-column label="未退货重量" align="center" prop="couldReturnWeight" />
+          <el-table-column label="销售单价" align="center" prop="saleUnitPrice" />
+          <el-table-column label="结算总金额" align="center" prop="settlementAmount" />
+          <el-table-column label="运价单价" align="center" prop="freightUnitPrice" />
+          <el-table-column label="运价总价" align="center" prop="freightTotal" fixed="right"/>
         </el-table>
         <div class="text-right mt-10">
           <el-pagination
@@ -280,7 +282,9 @@ import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { addSalesReturn, approvalSalesReturn } from '@/api/bus/salesReturn.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       returnForm: {
@@ -330,6 +334,20 @@ export default {
       rowData: {}
     }
   },
+  watch: {
+    returnData: {
+      handler() {
+        this.autoFitColumns('returnTable')
+      },
+      deep: true
+    },
+    settleData: {
+      handler() {
+        this.autoFitColumns('settleTable')
+      },
+      deep: true
+    },
+  },
   created() {
     console.log('123', this.rowData)
     if (this.$route.query.selectList) {
@@ -344,6 +362,10 @@ export default {
     this.getLogistics()
     console.log(this.rowData, '=======opopopo')
     // this.returnForm = this.rowData
+  },
+  mounted() {
+    this.autoFitColumns('returnTable')
+    this.autoFitColumns('settleTable')
   },
   methods: {
     selectableSettleRow(row, index) {
@@ -578,6 +600,7 @@ export default {
       listDetailBySettleId(params).then(res => {
         if (res.code === 200) {
           this.settleData = res.rows || []
+          this.autoFitColumns('settleTable')
         }
       })
     },
@@ -693,6 +716,7 @@ export default {
         console.log(res, '========结算明细')
         if (res.code === 200) {
           this.settleData = res.rows || []
+          this.autoFitColumns('settleTable')
         }
       })
     },

@@ -60,22 +60,22 @@
           <el-input v-model="item.carInfo" class="mb-10" placeholder="请输入" style="width: 500px;">
             <template slot="prepend">车辆信息</template>
           </el-input>
-          <el-table :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
+          <el-table border :data="item.productsData" :header-cell-style="{ background: '#f5f7fa' }">
             <el-table-column type="index" label="序号" width="60" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" />
             <el-table-column prop="contractMaterial" label="合同材质" align="center" />
             <el-table-column prop="specification" label="规格" align="center" />
             <el-table-column prop="length" label="米数" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
-            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="150" :show-overflow-tooltip="true" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
+            <el-table-column prop="warehouse" label="仓库" align="center" />
+            <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
             <!-- <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/> -->
             <!-- <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="150" :show-overflow-tooltip="true"/> -->
             <el-table-column prop="pickQuantity" label="提单件数" align="center" />
             <el-table-column prop="pickupWeight" label="提单重量" align="center" />
             <el-table-column prop="pieceWeight" label="件重吨/件" align="center" />
-            <el-table-column label="操作" width="80" fixed="right" align="center">
+            <el-table-column label="操作" align="center">
               <template slot-scope="scope">
                 <el-button
                   type="text"
@@ -129,6 +129,7 @@
       </div>
       <el-table
         ref="unloadedTable"
+        border
         style="margin-bottom:100px"
         :data="unloadedProducts"
         :header-cell-style="{ background: '#f5f7fa' }"
@@ -141,33 +142,33 @@
         <el-table-column prop="contractMaterial" label="合同材质" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />
         <el-table-column prop="length" label="米数" align="center" />
-        <el-table-column prop="steelMillName" label="钢厂" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="warehouse" label="仓库" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="deliveryQuantity" label="发货件数" :show-overflow-tooltip="true" align="center" />
-        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" width="130" :show-overflow-tooltip="true" />
-        <el-table-column prop="pickedQuantity" label="已提单件数" :show-overflow-tooltip="true" align="center" width="120"/>
-        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" width="130" :show-overflow-tooltip="true" />
-        <el-table-column  label="未提单件数" align="center" width="130" :show-overflow-tooltip="true">
+        <el-table-column prop="steelMillName" label="钢厂" align="center" />
+        <el-table-column prop="warehouse" label="仓库" align="center" />
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" />
+        <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
+        <el-table-column prop="pickedQuantity" align="center" label="已提单件数" />
+        <el-table-column prop="pickedWeight" label="已提单重量/T" align="center" />
+        <el-table-column  label="未提单件数" align="center">
           <template slot-scope="scope">
             {{ (scope.row.deliveryQuantity || 0) - (scope.row.pickedQuantity || 0) }}
           </template>
         </el-table-column>
-        <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center" width="130" :show-overflow-tooltip="true">
+        <el-table-column prop="unPickupWeight" label="未提单重量/T" align="center">
           <template slot-scope="scope">
             {{ scope.row.deliveryWeight - scope.row.pickedWeight }}
           </template>
         </el-table-column>
-        <el-table-column prop="pickQuantity" label="提单件数" align="center" width="150" :show-overflow-tooltip="true">
+        <el-table-column prop="pickQuantity" label="提单件数" align="center">
           <template slot-scope="scope">
             <el-input v-model="scope.row.pickQuantity" size="small" @input="onPickQuantityInput(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="pickupWeight" label="提单重量" align="center" width="150" :show-overflow-tooltip="true">
+        <el-table-column prop="pickupWeight" label="提单重量" align="center">
           <template slot-scope="scope">
             <el-input v-model="scope.row.pickupWeight" size="small" @input="onPickupWeightInput(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="件重吨/件" prop="pieceWeight" align="center" fixed="right" width="150" :show-overflow-tooltip="true">
+        <el-table-column label="件重吨/件" prop="pieceWeight" align="center">
           <template slot-scope="scope">
             {{ Number(scope.row.pieceWeight).toFixed(3) }}
           </template>

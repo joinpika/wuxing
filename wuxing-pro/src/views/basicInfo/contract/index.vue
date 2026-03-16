@@ -27,9 +27,9 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+      <el-table ref="mainTable" :data="tableData" border  :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" align="center" width="55" />
-        <el-table-column prop="templateName" label="模板名称" align="center" width="180" :show-overflow-tooltip="true" />
+        <el-table-column prop="templateName" label="模板名称" align="center"   />
         <el-table-column prop="category" label="分类" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.category === 1">合同模板</span>
@@ -42,10 +42,10 @@
             <span v-else-if="scope.row.templateType === 2">专属</span>
           </template>
         </el-table-column>
-        <el-table-column prop="exclusiveClientName" label="专属客户" align="center" width="180" :show-overflow-tooltip="true" />
+        <el-table-column prop="exclusiveClientName" label="专属客户" align="center"   />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="190" />
-        <el-table-column label="操作" width="350" fixed="right" align="center">
+        <el-table-column prop="createTime" label="创建时间" align="center"  />
+        <el-table-column label="操作" width='220' fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" @click="handlePreview(scope.row)">预览</el-button>
@@ -107,11 +107,13 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listContractTemplate, addContractTemplate, updateContractTemplate, delContractTemplate } from '@/api/bus/contractTemplate.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name:'Contract',
   components: {
     SingleUpload
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWith: '120px',
@@ -143,9 +145,20 @@ export default {
       currentProduct: null
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getCustomerList()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getCustomerList() {
@@ -162,6 +175,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

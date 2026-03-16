@@ -52,7 +52,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="payList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="payList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <el-table-column prop="supplierName" align="center" label="供应商名称" />
       <el-table-column prop="paidAmount" align="center" label="已付金额" />
       <el-table-column prop="receivedAmount" align="center" label="入库金额" />
@@ -70,7 +70,6 @@
         prop="accountBalance"
         align="center"
         label="未收票"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -86,9 +85,11 @@
 <script>
 import { listSupperlier } from '@/api/statistics/supplier'
 import { listSteelMill } from '@/api/bus/steelMill.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 供应商付款收票统计
   name: 'SupplierPaymentStats',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       total: 0,
@@ -106,11 +107,21 @@ export default {
       supplierOptions: []
     }
   },
+  watch: {
+    payList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getSupplierOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -119,6 +130,7 @@ export default {
         this.payList = response.rows
         this.total = response.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     /** 搜索按钮操作 */

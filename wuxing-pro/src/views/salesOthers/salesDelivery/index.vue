@@ -64,15 +64,15 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
-        <el-table-column prop="deliveryDate" align="center" label="发货日期" width="180" />
+      <el-table ref="mainTable" border :data="tableData" show-summary :summary-method="getTableSummaries" max-height="600">
+        <el-table-column prop="deliveryDate" align="center" label="发货日期" />
         <!-- <el-table-column prop="warehouseName" align="center" label="仓库名称" width="130" :show-overflow-tooltip="true" /> -->
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
-        <el-table-column prop="totalWeight" align="center" label="发货重量/T" width="100" />
-        <el-table-column prop="customerName" align="center" label="客户名称" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deptName" align="center" label="本方单位" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectName" align="center" label="项目名称" width="220" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryStatus" align="center" label="发货状态" width="100">
+        <el-table-column prop="totalWeight" align="center" label="发货重量/T" />
+        <el-table-column prop="customerName" align="center" label="客户名称" />
+        <el-table-column prop="deptName" align="center" label="本方单位" />
+        <el-table-column prop="projectName" align="center" label="项目名称" />
+        <el-table-column prop="deliveryStatus" align="center" label="发货状态">
           <template slot-scope="scope">
             <span v-if="scope.row.deliveryStatus === 1||scope.row.deliveryStatus === 2" >发货中</span>
             <span v-else-if="scope.row.deliveryStatus === 3">已完成</span>
@@ -80,15 +80,15 @@
             <span v-else>未知状态</span>
           </template>
         </el-table-column>
-        <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" width="100" />
-        <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" width="100" />
-        <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" width="120" />
-        <el-table-column prop="salesOrderNo" align="center" label="销售单号" width="200" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200" />
-        <el-table-column prop="departmentName" align="center" label="业务部门" width="100" />
-        <el-table-column prop="orderCreatorName" align="center" label="业务员" width="100" />
-        <el-table-column prop="createByName" align="center" label="操作人" width="100" />
-        <el-table-column label="操作" fixed="right" align="center" width="250">
+        <el-table-column prop="totalOrderQuantity" align="center" label="订单件数" />
+        <el-table-column prop="totalOrderWeight" align="center" label="销售订单重量" />
+        <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" />
+        <el-table-column prop="salesOrderNo" align="center" label="销售单号" />
+        <el-table-column prop="deliveryNo" align="center" label="发货单号" />
+        <el-table-column prop="departmentName" align="center" label="业务部门" />
+        <el-table-column prop="orderCreatorName" align="center" label="业务员" />
+        <el-table-column prop="createByName" align="center" label="操作人" />
+        <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
             <el-button type="text" v-if="scope.row.deliveryStatus !== 4" @click="handleCancel(scope.row)">取消</el-button>
@@ -180,9 +180,11 @@ import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingT
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name:'SalesDelivery',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       searchForm: {
@@ -210,6 +212,14 @@ export default {
       randomCount: this.generateRandomTwoDigit()
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     if (this.$route.query.id) {
       this.searchForm.salesOrderNo = this.$route.query.orderSerialNo
@@ -218,6 +228,9 @@ export default {
     this.getList()
     this.getCustomer()
     this.remoteMethod('')
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 获取客户信息
@@ -300,6 +313,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

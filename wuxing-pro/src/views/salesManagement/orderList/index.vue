@@ -230,9 +230,9 @@
       <el-table
         ref="multipleTable"
         v-loading="loadingAll"
+        border
         show-summary
         :data="tableData"
-        style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         :summary-method="getTableSummaries"
@@ -243,13 +243,11 @@
         <el-table-column
           prop="orderDate"
           label="开单日期"
-          width="160"
           align="center"
         />
         <el-table-column
           prop="orderStatus"
           label="订单状态"
-          width="120"
           align="center"
         >
           <template slot-scope="scope">
@@ -264,106 +262,88 @@
         <el-table-column
           prop="customerName"
           label="客户名称"
-          width="180"
           align="center"
         />
         <el-table-column
           prop="deptName"
           label="本方单位"
-          width="200"
           align="center"
         />
         <el-table-column
           prop="projectName"
           label="项目名称"
-          width="200"
-          :show-overflow-tooltip="true"
           align="center"
         />
         <el-table-column
           prop="totalOrderQuantity"
           label="订单件数"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="totalOrderWeight"
           label="订单总重量/T"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="totalExcessQuantity"
           label="超量件数"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="totalExcessWeight"
           label="超量重量/T"
-          width="120"
           align="center"
         />
 
         <el-table-column
           prop="totalOrderAmount"
           label="销售订单总金额"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="deliveryWeight"
           label="发货重量/T"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="unDeliveryWeight"
           label="未发货重量/T"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="totalSettledWeight"
           label="结算总重量/T"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="totalSettledAmount"
           label="结算总金额"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="totalInvoicedAmount"
           label="已开票金额"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="unInvoiceAmount"
           label="未开票金额"
-          width="120"
           align="center"
         />
         <!-- <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" /> -->
         <el-table-column
           prop="departmentName"
           label="业务部门"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="empName"
           label="业务员"
-          width="120"
           align="center"
         />
         <el-table-column
           prop="isFrameworkContract"
           label="是否关联框架合同"
-          width="140"
           align="center"
         >
           <template slot-scope="scope">
@@ -375,33 +355,28 @@
         <el-table-column
           prop="orderSerialNo"
           label="销售单号"
-          width="200"
-          :show-overflow-tooltip="true"
           align="center"
         />
         <el-table-column
           prop="contractNo"
           label="关联框架合同号"
-          width="180"
           align="center"
         />
         <el-table-column
           prop="orderCreatorName"
           label="创建人"
           align="center"
-          width="120"
         />
         <el-table-column
           prop="createTime"
           label="创建时间"
           align="center"
-          width="160"
         />
         <el-table-column
           prop="invoicedAmount"
           label="操作"
-          align="center"
           width="220"
+          align="center"
           fixed="right"
         >
           <template slot-scope="scope">
@@ -696,11 +671,11 @@
           />
         </el-form-item>
       </el-form>
-      <el-table ref="projectTable" :data="projectList" style="width: 100%">
+      <el-table ref="projectTable" border :data="projectList" style="width: 100%">
         <el-table-column type="selection" align="center" width="50" />
-        <el-table-column prop="projectName" label="项目名称" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" width="110"/>
-        <el-table-column prop="createTime" label="创建时间" width="170"/>
+        <el-table-column prop="projectName" label="项目名称" />
+        <el-table-column prop="projectMainEmp" label="项目主负责人" />
+        <el-table-column prop="createTime" label="创建时间" />
       </el-table>
       <div class="text-right mt-10">
         <el-pagination
@@ -902,9 +877,12 @@ import {
 } from '@/api/bus/salesOrderItem.js'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 
 export default {
   name: 'OrderList',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // ifshow: true,
@@ -1023,6 +1001,14 @@ export default {
       totalPro: 0
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('multipleTable')
+      },
+      deep: true
+    }
+  },
   computed: {
     // 是否显示整批发货/结算/开票按钮
     ifshow() {
@@ -1057,10 +1043,6 @@ export default {
       }
     }
   },
-  watch: {
-    // 移除statusCounts监听，保持初始化时的值不变
-    // 表格total值会根据条件实时查询更新
-  },
   activated() {
       console.log('===========刷新了')
       this.getList() // 重新拉接口
@@ -1084,6 +1066,9 @@ export default {
         query: { ...this.$route.query, refresh: undefined }
       })
     }
+  },
+  mounted() {
+    this.autoFitColumns('multipleTable')
   },
   methods: {
     // 点击复制跳转到新增
@@ -1554,6 +1539,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('multipleTable')
           this.loadingAll = false
           // 不再在此处统计状态数量，因为已在初始化时获取且保持不变
           // statusCounts由initStatusCounts一次性获取，tab切换时不更新

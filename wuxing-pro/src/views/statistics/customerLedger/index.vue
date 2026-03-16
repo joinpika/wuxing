@@ -112,76 +112,65 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="handleQuery" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="ledgerList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="ledgerList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <!-- <el-table-column prop="date" align="center" label="日期" width="130" /> -->
       <el-table-column
         prop="customerName"
         align="center"
         label="客户名称"
-        width="180"
       />
       <el-table-column
         prop="deptName"
         align="center"
         label="本方公司"
-        width="180"
       />
       <el-table-column
         prop="projectName"
         align="center"
         label="项目"
-        width="160"
       />
       <el-table-column prop="salesmanName" align="center" label="业务员" />
       <el-table-column
         prop="deliveryDate"
         align="center"
         label="发货日期"
-        width="190"
       />
       <el-table-column
         prop="logisticsCompany"
         align="center"
         label="物流公司"
-        width="160"
       />
       <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
       <el-table-column
         prop="material"
         align="center"
         label="库存材质"
-        width="130"
       />
       <el-table-column
         prop="contractMaterial"
         align="center"
         label="合同材质"
-        width="130"
       />
       <el-table-column
         prop="specification"
         align="center"
         label="规格"
-        width="130"
       />
       <el-table-column prop="length" align="center" label="米数" />
       <el-table-column
         prop="settleQuantity"
         align="center"
         label="结算件数"
-        width="100"
       />
       <el-table-column
         prop="settleWeight"
         align="center"
         label="结算重量"
-        width="100"
       />
       <el-table-column
         prop="settleAmout"
         align="center"
         label="结算总金额"
-        width="100"
       />
       <el-table-column prop="invoiceWeight" align="center" label="开票重量" />
       <el-table-column
@@ -193,19 +182,16 @@
         prop="invoiceAmout"
         align="center"
         label="开票总金额"
-        width="130"
       />
       <el-table-column
         prop="freightUnitPrice"
         align="center"
         label="销售运费单价"
-        width="100"
       />
       <el-table-column
         prop="freightAmount"
         align="center"
         label="销售运费合计"
-        width="100"
       />
       <el-table-column prop="collectionAmount" align="center" label="收款" />
       <el-table-column prop="lateFeeAmount" align="center" label="滞纳金" />
@@ -224,15 +210,11 @@
         prop="orderDate"
         align="center"
         label="下单日期"
-        width="190"
       />
       <el-table-column
         prop="orderNo"
         align="center"
-        :show-overflow-tooltip="true"
         label="销售订单编号"
-        min-width="270"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -251,10 +233,12 @@ import { listUser } from '@/api/system/user.js'
 // import { listLedger } from '@/api/statistics/ledger'
 import { listCustomerLedger } from '@/api/statistics/customerLedger.js'
 import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 客户台账
   name: 'CustomerLedger',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       total: 0,
@@ -317,6 +301,14 @@ export default {
       ]
     }
   },
+  watch: {
+    ledgerList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getSalespersonOptions()
     this.getList()
@@ -324,7 +316,9 @@ export default {
     this.getMaterial()
     this.getSpecification()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     // 查询产品规格
     getSpecification() {
@@ -431,6 +425,7 @@ export default {
         this.ledgerList = response.rows
         this.total = response.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     /** 搜索按钮操作 */

@@ -82,46 +82,47 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
         :data="tableData"
-        style="width: 100%"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         show-summary
         :summary-method="getTableSummaries"
       >
-        <el-table-column prop="customerName" label="客户名称" align="center" width="170" :show-overflow-tooltip="true">
+        <el-table-column prop="customerName" label="客户名称" align="center">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.customerName }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="accountPeriod" label="账期" align="center" width="120" />
-        <el-table-column prop="financingLimit" label="垫资额度（万）" align="center" width="180" />
-        <el-table-column prop="interestRuleType" label="计息规则" align="center" width="140" :show-overflow-tooltip="true">
+        <el-table-column prop="accountPeriod" label="账期" align="center" />
+        <el-table-column prop="financingLimit" label="垫资额度（万）" align="center" />
+        <el-table-column prop="interestRuleType" label="计息规则" align="center" >
           <template slot-scope="scope">
             <span>{{ getInterestType(scope.row.interestRuleType) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="interestRate" label="利率/单价" align="center" width="140" :show-overflow-tooltip="true">
+        <el-table-column prop="interestRate" label="利率/单价" align="center">
           <template slot-scope="scope">
             <span>{{ getInterestRateLabel(scope.row.interestRate,scope.row.interestRuleType) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center" width="120">
+        <el-table-column prop="shouldReceiveAmount" label="应收款金额" align="center">
           <!-- <template slot-scope="scope">
             <span v-if="scope.row.shouldReceiveAmount > 0">大于0</span>
             <span v-else-if="scope.row.shouldReceiveAmount < 0">小于0</span>
             <span v-else-if="scope.row.shouldReceiveAmount === 0">等于0</span>
           </template> -->
         </el-table-column>
-        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" width="120" />
+        <el-table-column prop="overdueReceiveAmount" label="逾期应收款金额" align="center" />
         <el-table-column prop="accountAge" label="账龄" align="center" />
-        <el-table-column prop="totalLatFee" label="违约金总额" align="center" width="120" />
-        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center" width="160" />
-        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center" width="160" />
+        <el-table-column prop="totalLatFee" label="违约金总额" align="center" />
+        <el-table-column prop="settledLatFee" label="客户违约金已结算" align="center"/>
+        <el-table-column prop="unsettledLatFee" label="客户违约金未结算" align="center"  />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180px" />
-        <el-table-column prop="detailedAddress" label="地址" align="center" width="120" :show-overflow-tooltip="true" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column prop="detailedAddress" label="地址" align="center" />
+        <el-table-column label="操作" width="120" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleDetail(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleAdd('edit', scope.row)">编辑</el-button>
@@ -169,6 +170,8 @@ import { listCustomer, getCustomerReceivable, importCustomer } from '@/api/bus/c
 import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 
 import AddInfo from './components/addInfo.vue'
 export default {
@@ -177,6 +180,7 @@ export default {
     AddInfo,
     VueJsonExcel
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 本方公司选项
@@ -229,10 +233,21 @@ export default {
       ]
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     //this.getDeptOptions()
     this.getPay()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getOwnSummaries(param) {
@@ -381,6 +396,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

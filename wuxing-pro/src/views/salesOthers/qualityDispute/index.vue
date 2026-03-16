@@ -63,27 +63,22 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table ref="mainTable" border :data="tableData" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column
           prop="projectName"
           label="项目名称"
           align="center"
-          width="230"
-          :show-overflow-tooltip="true"
         />
-        <el-table-column prop="customerName" label="客户名称" width="230" align="center" :show-overflow-tooltip="true" />
+        <el-table-column prop="customerName" label="客户名称" align="center" />
         <el-table-column
           prop="supplierName"
           label="供应商"
           align="center"
-          width="150"
-          :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="auditStatus"
           label="状态"
           align="center"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <span v-if="scope.row.auditStatus === 0">未提交</span>
@@ -92,7 +87,7 @@
             <span v-if="scope.row.auditStatus === 3">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column prop="problemType" label="问题类型" width="150" align="center" :show-overflow-tooltip="true">
+        <el-table-column prop="problemType" label="问题类型" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.problemType === '1'">母材问题</span>
             <span v-if="scope.row.problemType === '2'">机械连接件问题</span>
@@ -104,17 +99,13 @@
           prop="problemDesc"
           label="问题描述"
           align="center"
-          width="200"
-          :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="siteContact"
           label="工地联系方式"
           align="center"
-          width="200"
-          :show-overflow-tooltip="true"
         />
-        <el-table-column prop="attachmentUrl" label="附件查看" width="130" align="center">
+        <el-table-column prop="attachmentUrl" label="附件查看" align="center">
           <!-- <template slot-scope="scope">
             <el-button type="text" @click="handleAttachment(scope.row.attachmentUrl)">查看</el-button>
           </template> -->
@@ -135,8 +126,6 @@
         <el-table-column
           prop="createTime"
           label="提交时间"
-          fixed="right"
-          width="200"
           align="center"
         />
       </el-table>
@@ -281,8 +270,10 @@ import { listBusQualityObjection, addBusQualityObjection } from '@/api/bus/BusQu
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import SingleUpload from '@/components/upload/index.vue'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name:'QualityDispute',
+  mixins: [useColumnAutoWidth],
   components: {
     SingleUpload
   },
@@ -330,7 +321,7 @@ export default {
         contactName: null
       },
       optionsSteelMill: [],
-      productData: [],
+      tableData: [],
       formRules: {
         productCode: [
           { required: true, message: '请输入仓库名称', trigger: 'blur' }
@@ -389,10 +380,21 @@ export default {
       direction: 'rtl'
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getCustomer()
     this.getSupplierOptions()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getCustomer() {
@@ -452,8 +454,9 @@ export default {
       listBusQualityObjection(this.searchForm).then(res => {
         // console.log(res, '=====777777')
         if (res.code === 200) {
-          this.productData = res.rows
+          this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

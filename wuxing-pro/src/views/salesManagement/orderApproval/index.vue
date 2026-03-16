@@ -156,39 +156,39 @@
           <!-- :summary-method="getOwnSummaries" -->
           <el-table-column type="index" label="序号" width="60" align="center"  />
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
-          <el-table-column prop="inventoryMaterial" align="center" label="库存材质" width="100" />
-          <el-table-column prop="contractMaterial" align="center" label="合同材质" width="100" />
-          <el-table-column prop="specification" align="center" label="规格" width="80" />
-          <el-table-column prop="length" align="center" label="米数" width="60" />
-          <el-table-column prop="steelMill" align="center" label="钢厂" width="120" :show-overflow-tooltip="true" />
-          <el-table-column prop="warehouse" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
-          <el-table-column prop="pieceWeight" align="center" label="件重" width="80" />
-          <el-table-column prop="quantity" align="center" label="件数" width="80" />
-          <el-table-column prop="weight" align="center" label="重量" width="80" />
-          <el-table-column prop="excessQuantity" align="center" label="超量件数" width="80">
+          <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
+          <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+          <el-table-column prop="specification" align="center" label="规格" />
+          <el-table-column prop="length" align="center" label="米数" />
+          <el-table-column prop="steelMill" align="center" label="钢厂" />
+          <el-table-column prop="warehouse" align="center" label="仓库" />
+          <el-table-column prop="pieceWeight" align="center" label="件重" />
+          <el-table-column prop="quantity" align="center" label="件数" />
+          <el-table-column prop="weight" align="center" label="重量" />
+          <el-table-column prop="excessQuantity" align="center" label="超量件数">
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessQuantity }}</span>
             </template>
           </el-table-column> 
-          <el-table-column prop="excessWeight" align="center" label="超量重量" width="80">
+          <el-table-column prop="excessWeight" align="center" label="超量重量">
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessWeight }}</span>
             </template>
           </el-table-column>          
-          <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价(元)" width="140" />
-          <el-table-column prop="salesUnitPrice" align="center" label="销售单价" width="80" />
-          <el-table-column prop="amount" align="center" label="总价(元)" width="100" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseUnitPrice" align="center" label="采购成本单价" width="100" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center" label="采购成本" width="100" />
-          <el-table-column prop="freightPrice" align="center" label="物流结算运价" width="150" />
-          <el-table-column prop="freightRate" align="center" label="运价总金额" width="120" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPrice" align="center" label="销售参考利润单价" width="150" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPriceAll" align="center" label="销售参考利润" width="150" />
-          <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" width="150" />
-          <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" width="150" />
+          <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价(元)" />
+          <el-table-column prop="salesUnitPrice" align="center" label="销售单价" />
+          <el-table-column prop="amount" align="center" label="总价(元)" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseUnitPrice" align="center" label="采购成本单价" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center" label="采购成本" />
+          <el-table-column prop="freightPrice" align="center" label="物流结算运价" />
+          <el-table-column prop="freightRate" align="center" label="运价总金额" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPrice" align="center" label="销售参考利润单价" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPriceAll" align="center" label="销售参考利润" />
+          <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" />
+          <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" />
           <el-table-column prop="priceGap" align="center" label="极差" />
           <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" align="center" label="销售加价" />
-          <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" width="150" fixed="right" />
+          <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" />
         </el-table>
       </div>
     </div>

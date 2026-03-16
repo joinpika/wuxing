@@ -24,24 +24,24 @@
 
     <!-- 条款表格 -->
     <el-table :data="tableData" border style="margin-top: 20px; width: 100%">
-      <el-table-column prop="businessId" label="销售单号" width="180" align="center" />
-      <el-table-column prop="customerName" label="客户名称" width="180" align="center" />
-      <el-table-column prop="deptName" label="本方单位" width="200" align="center" />
-      <el-table-column prop="projectName" label="项目名称" width="180" align="center" />
-      <el-table-column prop="totalOrderQuantity" label="订单件数" width="120" align="center" />
-      <el-table-column prop="totalOrderWeight" label="订单总重量/T2" width="120" align="center" />
-      <el-table-column prop="totalOrderAmount1" label="销售订单总金额" width="120" align="center" />
-      <el-table-column prop="deliveryWeight" label="发货重量/T" width="120" align="center" />
-      <el-table-column prop="unDeliveryWeight" label="未发货重量/T" width="120" align="center" />
-      <el-table-column prop="totalSettledWeight" label="结算总重量/T" width="120" align="center" />
-      <el-table-column prop="invoicedAmount" label="结算总金额" width="120" align="center" />
-      <el-table-column prop="totalSettledAmount" label="已开票金额" width="120" align="center" />
-      <el-table-column prop="unInvoiceAmount" label="未开票金额" width="120" align="center" />
-      <el-table-column prop="orderCreatorDeptName" label="业务部门" width="120" align="center" />
-      <el-table-column prop="orderCreatorName" label="业务员" width="120" align="center" />
-      <el-table-column prop="orderDate" label="开单日期" width="120" align="center" />
-      <el-table-column prop="isFrameworkContract" label="是否关联框架合同" width="140" align="center" />
-      <el-table-column prop="orderStatus" label="订单状态" width="120" align="center" />
+      <el-table-column prop="businessId" label="销售单号" align="center" />
+      <el-table-column prop="customerName" label="客户名称" align="center" />
+      <el-table-column prop="deptName" label="本方单位" align="center" />
+      <el-table-column prop="projectName" label="项目名称" align="center" />
+      <el-table-column prop="totalOrderQuantity" label="订单件数" align="center" />
+      <el-table-column prop="totalOrderWeight" label="订单总重量/T2" align="center" />
+      <el-table-column prop="totalOrderAmount1" label="销售订单总金额" align="center" />
+      <el-table-column prop="deliveryWeight" label="发货重量/T" align="center" />
+      <el-table-column prop="unDeliveryWeight" label="未发货重量/T" align="center" />
+      <el-table-column prop="totalSettledWeight" label="结算总重量/T" align="center" />
+      <el-table-column prop="invoicedAmount" label="结算总金额" align="center" />
+      <el-table-column prop="totalSettledAmount" label="已开票金额" align="center" />
+      <el-table-column prop="unInvoiceAmount" label="未开票金额" align="center" />
+      <el-table-column prop="orderCreatorDeptName" label="业务部门" align="center" />
+      <el-table-column prop="orderCreatorName" label="业务员" align="center" />
+      <el-table-column prop="orderDate" label="开单日期" align="center" />
+      <el-table-column prop="isFrameworkContract" label="是否关联框架合同" align="center" />
+      <el-table-column prop="orderStatus" label="订单状态" align="center" />
   </el-table>
 
   <div class="contract-text">

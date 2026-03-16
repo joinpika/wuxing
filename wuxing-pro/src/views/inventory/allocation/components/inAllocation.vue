@@ -6,6 +6,7 @@
         <el-tab-pane label="调拨明细" name="first">
           <el-table
             :data="addedItems"
+            border
             style="width: 100%"
             show-summary
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -17,27 +18,23 @@
               prop="material"
               label="库存材质"
               align="center"
-              min-width="130px"
             />
-            <el-table-column prop="specification" label="规格" align="center" min-width="70" />
-            <el-table-column prop="length" label="米数" align="center" min-width="70" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" min-width="130px" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
+            <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column
               prop="warehouseName"
               label="调出仓库"
               align="center"
-              min-width="130px"
             />
             <el-table-column
               prop="couldSaleQuantity"
               label="可调拨件数"
-              min-width="120"
               align="center"
             />
             <el-table-column
               prop="couldSaleWeight"
               label="可调拨重量"
-              min-width="120"
               align="center"
             />
             <!-- <el-table-column prop="lockQuantity" label="在途件数" width="120" align="center" />
@@ -325,6 +322,7 @@
           <!-- 目标表格001 -->
           <el-table
             ref="ownTable"
+            border
             :data="ownInventory"
             style="width: 100%"
             class="mt-10"
@@ -336,7 +334,6 @@
             <el-table-column
               prop="deptName"
               label="本方公司"
-              min-width="140"
               align="center"
             />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -344,39 +341,33 @@
               prop="material"
               label="材质"
               align="center"
-              min-width="70"
             />
-            <el-table-column prop="specification" label="规格" align="center" min-width="70" />
-            <el-table-column prop="length" label="米数" align="center" min-width="70" />
+            <el-table-column prop="specification" label="规格" align="center" />
+            <el-table-column prop="length" label="米数" align="center" />
             <el-table-column
               prop="steelMillName"
               label="钢厂"
               align="center"
-              min-width="120"
             />
             <el-table-column
               prop="warehouseName"
               label="仓库"
               align="center"
-              min-width="120"
             />
             <el-table-column
               prop="pieceWeight"
               label="件重（吨/件）"
               align="center"
-              min-width="110"
             />
             <el-table-column
               prop="couldSaleQuantity"
               label="可调拨件数"
               align="center"
-              min-width="110"
             />
             <el-table-column
               prop="couldSaleWeight"
               label="可调拨重量"
               align="center"
-              min-width="110"
             />
             <!-- <el-table-column
               prop="lockQuantity"

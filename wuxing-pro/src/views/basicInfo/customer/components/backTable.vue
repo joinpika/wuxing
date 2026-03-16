@@ -10,7 +10,7 @@
         @click="handleExport"
       >导出</el-button>
     </div>
-    <el-table show-summary :summary-method="getTableSummaries" ref="ownTable" :data="tableData" style="width: 100%" @row-click="handleRowClick">
+    <el-table show-summary border :summary-method="getTableSummaries" ref="ownTable" :data="tableData" style="width: 100%" @row-click="handleRowClick">
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column
         prop="returnNo"

@@ -93,18 +93,20 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
         show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="tableData"
+        border
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
       >
-        <el-table-column label="业务员姓名" align="center" width="120" prop="salesmanName" />
-        <el-table-column label="部门" align="center" prop="departmentName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
+        <el-table-column label="部门" align="center" prop="departmentName" />
+        <el-table-column label="公司" align="center" prop="deptName" />
         <el-table-column label="客户名称" align="center" prop="customerName" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="结算重量" align="center" prop="settleWeight" />
         <el-table-column label="类型" align="center" prop="settleType">
@@ -114,34 +116,34 @@
             <span v-else>{{ scope.row.settleType }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="结算单号" align="center" prop="settleNo" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="结算日期" align="center" prop="settleDate" width="120">
+        <el-table-column label="结算单号" align="center" prop="settleNo" />
+        <el-table-column label="结算日期" align="center" prop="settleDate">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.settleDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="提成登记状态" align="center" prop="commissionStatus" width="100">
+        <el-table-column label="提成登记状态" align="center" prop="commissionStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.commissionStatus === 1" class="success">已登记</span>
             <span v-else-if="scope.row.commissionStatus === 0" class="warning">未登记</span>
             <el-tag v-else>{{ scope.row.commissionStatus }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="设计费登记状态" align="center" prop="designFeeStatus" width="120">
+        <el-table-column label="设计费登记状态" align="center" prop="designFeeStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.designFeeStatus === 1" class="success">已登记</span>
             <span v-else-if="scope.row.designFeeStatus === 0" class="warning">未登记</span>
             <span v-else>{{ scope.row.designFeeStatus }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="佣金登记状态" align="center" prop="bonusStatus" width="120">
+        <el-table-column label="佣金登记状态" align="center" prop="bonusStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.bonusStatus === 1" class="success">已登记</span>
             <span v-else-if="scope.row.bonusStatus === 0" class="warning">未登记</span>
             <span v-else class="warning">{{ scope.row.bonusStatus }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="其他费用登记状态" align="center" width="180" fixed="right" prop="otherFeeStatus">
+        <el-table-column label="其他费用登记状态" align="center" prop="otherFeeStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.otherFeeStatus === 1" class="success">已登记</span>
             <span v-else-if="scope.row.otherFeeStatus === 0" class="warning">未登记</span>
@@ -163,11 +165,10 @@
 </template>
 
 <script>
-import { listSalesmanDelivery } from '@/api/bus/salesmanDelivery.js'
-import { listCustomerAll, listSalesmanByName } from '@/api/bus/index.js'
-import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listProductType } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '100px',
@@ -209,10 +210,21 @@ export default {
       productTypeList: []
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getCustomerList()
     this.getlistProductType()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     /** 查询发货明细列表 */
@@ -225,6 +237,7 @@ export default {
           this.tableData = res.rows
           this.total = res.total
           this.loading = false
+          this.autoFitColumns('mainTable')
         })
         .catch((error) => {
           console.error('获取业务员发货明细列表失败:', error)

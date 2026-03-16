@@ -37,7 +37,7 @@
           </el-card>
         </div>
       </div>
-      <el-table :data="feeTableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table :data="feeTableData" border style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="deptName" label="本方公司" align="center" />
         <el-table-column prop="accountBalance" label="账户余额" align="center" />
         <el-table-column prop="paidAmount" label="已付款金额" align="center" />
@@ -50,6 +50,7 @@
           <el-tab-pane label="入库明细" name="second">
             <el-table
               :data="recordTableDetail"
+              border
               style="width: 100%"
               show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -79,6 +80,7 @@
           <el-tab-pane label="入库记录" name="first">
             <el-table
               :data="recordTableData"
+              border
               style="width: 100%"
               show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -108,6 +110,7 @@
             <!-- 数据表格 -->
             <el-table
               :data="paymentList"
+              border
               style="width: 100%"
               show-summary :summary-method="getTableSummaries"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"

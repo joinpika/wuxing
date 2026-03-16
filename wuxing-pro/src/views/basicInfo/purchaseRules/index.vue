@@ -75,17 +75,17 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="steelMillName" label="供应商" align="center" width="120" fixed :show-overflow-tooltip="true"/>
-        <el-table-column prop="material" label="材质" align="center" width="90" fixed :show-overflow-tooltip="true"/>
-        <el-table-column prop="specification" label="规格" align="center" width="70" fixed />
-        <el-table-column prop="totalMarkup" label="采购参考价" align="center" width="90" fixed>
+      <el-table ref="mainTable" :data="tableData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" align="center" />
+        <el-table-column prop="steelMillName" label="供应商" align="center" fixed />
+        <el-table-column prop="material" label="材质" align="center"   fixed />
+        <el-table-column prop="specification" label="规格" align="center" fixed />
+        <el-table-column prop="totalMarkup" label="采购参考价" align="center" fixed>
           <template slot-scope="scope">
             <span>{{ scope.row.totalMarkup }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center" width="110" :show-overflow-tooltip="true">
+        <el-table-column prop="referenceRegionMill" label="区域+钢厂" align="center"  >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select
@@ -105,7 +105,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="120">
+        <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center">
           <template slot-scope="scope">
             <span>{{ scope.row.dailyFourEPrice }}</span>
             <!-- <span v-if="!isEdit">{{ scope.row.dailyFourEPrice }}</span>
@@ -172,7 +172,7 @@
             <el-input v-else v-model="scope.row.otherAllowance1" placeholder="请输入" @input="handleInputLimit(scope.row, 'otherAllowance1')" />
           </template>
         </el-table-column>
-        <el-table-column prop="remark1" label="备注" width="200" align="center" >
+        <el-table-column prop="remark1" label="备注" align="center" >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.remark1 }}</span>
             <el-input v-else v-model="scope.row.remark1" @input="handleChange(scope.row)" placeholder="请输入" />
@@ -184,15 +184,14 @@
             <el-input v-else v-model="scope.row.otherAllowance2" placeholder="请输入" @input="handleInputLimit(scope.row, 'otherAllowance2')" />
           </template>
         </el-table-column>
-        <el-table-column prop="remark2" label="备注1" width="200" align="center" >
+        <el-table-column prop="remark2" label="备注1" align="center" >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.remark2 }}</span>
             <el-input v-else v-model="scope.row.remark2" @input="handleChange(scope.row)" placeholder="请输入" />
           </template>
         </el-table-column>
-
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column label="操作" width="150" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button
@@ -519,6 +518,8 @@ import { getToken } from '@/utils/auth'
 import VueJsonExcel from 'vue-json-excel'
 
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 
 export default {
   dicts: ['bus_product_material', 'bus_reference_region_mill'],
@@ -527,6 +528,7 @@ export default {
     VueJsonExcel
   },
 
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       materialOptions: [],
@@ -543,7 +545,7 @@ export default {
       },
       optionsSteelMill: [],
       optionsWarehouse: [],
-      pagedProductData: [],
+      tableData: [],
       updateAllFlag: false,
       // 选中数组
       ids: [],
@@ -706,10 +708,10 @@ export default {
     }
   },
   computed: {
-    pagedProductData() {
+    tableData() {
       const start = (this.currentPage - 1) * this.pageSize
       const end = start + this.pageSize
-      return this.pagedProductData.slice(start, end)
+      return this.tableData.slice(start, end)
     }
   },
   watch: {
@@ -718,6 +720,12 @@ export default {
         this.total = val.length
       },
       immediate: true
+    },
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
     }
   },
   created() {
@@ -726,6 +734,9 @@ export default {
     this.getWarehouse()
     this.getSpecification()
     this.getListSteelMill()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 聚焦时清掉 0
@@ -860,8 +871,9 @@ export default {
       listSteelMillMarkup(this.searchForm).then(res => {
         console.log('res :>> ', res)
         if (res.code === 200) {
-          this.pagedProductData = res.rows
+          this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },
@@ -947,7 +959,7 @@ export default {
     // 保存
     async handleSubmit() {
       this.updateAllFlag = true
-      for (const row of this.pagedProductData) {
+      for (const row of this.tableData) {
         if (row.needUpdate) {
           const params = {
             steelMillId: row.steelMillId, // 供应商

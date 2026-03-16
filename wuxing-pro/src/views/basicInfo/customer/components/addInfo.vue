@@ -137,7 +137,7 @@
             <el-button type="primary" size="small" icon="el-icon-plus" mini plain @click="onAdd">新增一项</el-button>
           </el-col>
         </el-row>
-        <el-table v-loading="loading" :data="formData.shipData" style="width: 100%;margin-top:10px;" show-summary :summary-method="getTableSummaries"
+        <el-table v-loading="loading" border :data="formData.shipData" style="width: 100%;margin-top:10px;"
           :header-cell-style="{ backgroundColor: '#f5f7fa' }">
           <el-table-column prop="shippingAddress" label="地址">
             <template slot-scope="scope">

@@ -53,7 +53,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="ledgerList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="ledgerList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <el-table-column align="center" prop="projectName" label="项目名称" />
       <el-table-column align="center" prop="settleWeight" label="结算重量" />
       <el-table-column
@@ -70,13 +70,11 @@
         align="center"
         prop="accountedDesignFeeAmount"
         label="已付设计费金额"
-        width="130"
       />
       <el-table-column
         align="center"
         prop="unaccountedDesignFeeAmount"
         label="未付设计费"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -92,9 +90,11 @@
 <script>
 import { listDesign } from '@/api/statistics/design'
 import { listProjectAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 设计费统计
   name: 'DesignFeeStats',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 分页总数
@@ -115,11 +115,21 @@ export default {
       projectOptions: []
     }
   },
+  watch: {
+    ledgerList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -130,6 +140,7 @@ export default {
         this.ledgerList = response.rows
         this.total = response.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     /** 搜索按钮操作 */

@@ -131,7 +131,9 @@
     <!-- 产品信息表格 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
         :data="tableData" 
+        border
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
@@ -143,24 +145,18 @@
           prop="customerName"
           label="客户"
           align="center"
-          :show-overflow-tooltip="true"
-          width="120"
           fixed
         />
         <el-table-column
           prop="material"
           label="材质"
           align="center"
-          width="90"
-          :show-overflow-tooltip="true"
           fixed
         />
         <el-table-column
           prop="warehouse"
           label="仓库"
           align="center"
-          width="100"
-          :show-overflow-tooltip="true"
           fixed
         />
         <el-table-column
@@ -168,8 +164,6 @@
           label="收货区域"
           align="center"
           fixed
-          width="120"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.deliveryAddress }}</span>
@@ -195,15 +189,11 @@
           label="销售加价总和"
           align="center"
           fixed
-          width="100"
-          :show-overflow-tooltip="true"
         />
         <el-table-column
           prop="referenceRegionMill"
           label="参考区域+钢厂"
           align="center"
-          width="170"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
@@ -228,8 +218,6 @@
           prop="dailyFourEPrice"
           label="每日400E网价"
           align="center"
-          width="140"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <span>{{ scope.row.dailyFourEPrice }}</span>
@@ -241,8 +229,6 @@
           prop="salesMarkupAmount"
           label="销售加价"
           align="center"
-          width="120"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.salesMarkupAmount }}</span> -->
@@ -259,8 +245,6 @@
           prop="salesShippingFee"
           label="销售发货运费"
           align="center"
-          width="120"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
@@ -277,8 +261,6 @@
           prop="steelMillName"
           label="钢厂"
           align="center"
-          width="140"
-          :show-overflow-tooltip="true"
         >
           <!-- <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.steelMillName }}</span>
@@ -291,8 +273,6 @@
           prop="isOneTicket"
           label="是否一票制"
           align="center"
-          width="120"
-          :show-overflow-tooltip="true"
         >
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.isOneTicket === 1 ? '是' : '否' }}</span>
@@ -315,7 +295,6 @@
           prop="createTime"
           label="创建时间"
           align="center"
-          width="170"
         />
         <el-table-column label="操作" width="150" fixed="right" align="center">
           <template slot-scope="scope">
@@ -606,6 +585,7 @@ import { listSalesPricing } from '@/api/bus/salesPricing'
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import VueJsonExcel from 'vue-json-excel'
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'PriceIncrease',
@@ -613,6 +593,7 @@ export default {
     VueJsonExcel
   },
   dicts: ['bus_receive_region', 'bus_reference_region_mill', 'bus_product_material'],
+  mixins: [useColumnAutoWidth],
   data() {
     const validateDecimal = (rule, value, callback) => {
       if (!value && value !== 0) {
@@ -789,13 +770,23 @@ export default {
       }
     }
   },
-
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getSteel()
     this.getCustomer()
     // this.getlistProductMaterial()
     this.getWarehouse()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 聚焦时清掉 0
@@ -1027,6 +1018,7 @@ export default {
         if (res.code === 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
     },

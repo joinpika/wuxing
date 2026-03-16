@@ -84,7 +84,7 @@
       <div class="mt-10 mb-10">
         <el-button type="primary" icon="el-icon-plus" @click="onAdd">新增一项</el-button>
       </div>
-      <el-table :data="billsData" style="width: 100%" :header-cell-style="{ background: '#f5f7fa' }">
+      <el-table ref="billsTable" border :data="billsData" :header-cell-style="{ background: '#f5f7fa' }">
         <el-table-column label="发票号" align="center" prop="">
           <template slot-scope="scope">
             <el-input v-model="scope.row.invoiceNumber" placeholder="请输入" class="form-input" />
@@ -95,12 +95,12 @@
             <el-input v-model="scope.row.invoiceAmount" placeholder="请输入" class="form-input" />
           </template>
         </el-table-column>
-        <el-table-column label="附件" align="center" width="130" prop="">
+        <el-table-column label="附件" align="center" prop="">
           <template slot-scope="scope">
             <single-upload v-model="scope.row.attachmentId" accept=".jpg,.jpeg,.png,.pdf" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right">
+        <el-table-column label="操作" align="center">
           <template slot-scope="scope">
             <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete" @click="handleDelete(scope.row)">删除</el-button>
           </template>
@@ -190,10 +190,11 @@
             <!-- 不开票状态不让选择，不让编辑 -->
             <el-table
               ref="productsTable"
+              border
               :data="productsData"
               show-summary
               :summary-method="getTableSummaries"
-              style="width: 100%;margin:10px 0 80px;"
+              style="margin:10px 0 80px;"
               :header-cell-style="{ background: '#f5f7fa' }"
               @selection-change="handleSelectionChange"
               @row-click="handleRowClickProducts"
@@ -204,11 +205,11 @@
               <el-table-column label="合同材质" align="center" prop="contractMaterial" />
               <el-table-column label="规格" align="center" prop="specification" />
               <el-table-column label="米数" align="center" prop="length" />
-              <el-table-column label="钢厂" align="center" prop="steelMill" width="150" :show-overflow-tooltip="true" />
-              <el-table-column label="仓库" align="center" prop="warehouse" width="150" :show-overflow-tooltip="true" />
+              <el-table-column label="钢厂" align="center" prop="steelMill" />
+              <el-table-column label="仓库" align="center" prop="warehouse" />
               <el-table-column label="结算件数" align="center" prop="settleQuantity" />
-              <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
-              <el-table-column label="本次开票单价" align="center" prop="settleUnitPrice" width="150">
+              <el-table-column label="结算重量/T" align="center" prop="settleWeight" />
+              <el-table-column label="本次开票单价" align="center" prop="settleUnitPrice">
                 <template slot-scope="scope">
                   <el-input
                     v-model="scope.row.settleUnitPrice"
@@ -218,20 +219,20 @@
                   />
                 </template>
               </el-table-column>
-              <el-table-column label="开票总金额" align="center" prop="invoiceAmount" width="150">
+              <el-table-column label="开票总金额" align="center" prop="invoiceAmount">
                 <template slot-scope="scope">
                   {{ scope.row.invoiceAmount || 0 }}
                 </template>
               </el-table-column>
               <el-table-column label="销售单价" align="center" prop="saleUnitPrice" />
-              <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
+              <el-table-column label="结算总金额" align="center" prop="settlementAmount" />
               <el-table-column label="运价单价" align="center" prop="freightUnitPrice" />
               <el-table-column label="运价总价" align="center" prop="freightTotal">
                 <template slot-scope="scope">
                   {{ ((parseFloat(scope.row.freightUnitPrice) || 0) * (parseFloat(scope.row.settleWeight) || 0)).toFixed(2) }}
                 </template>
               </el-table-column>
-              <el-table-column label="是否开票" align="center" prop="needInvoice" fixed="right" width="150">
+              <el-table-column label="是否开票" align="center" prop="needInvoice" fixed="right">
                 <template slot-scope="scope">
                   <span>{{ scope.row.needInvoice == 1 ? '是' : '否' }}</span>
                 </template>
@@ -254,8 +255,9 @@
           <h4>返利单据</h4>
           <el-table
             ref="rebateTable"
+            border
             :data="rebateData"
-            style="width: 100%;margin:10px 0 80px;"
+            style="margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
             @selection-change="handleFlChange"
             @row-click="handleRowClickRebate"
@@ -284,8 +286,9 @@
           <h4>承兑贴息单据</h4>
           <el-table
             ref="acceptTable"
+            border
             :data="acceptData"
-            style="width: 100%;margin:10px 0 80px;"
+            style="margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
             @selection-change="handleCtxChange"
             @row-click="handleRowClickAccept"
@@ -314,8 +317,9 @@
           <h4>违约金单据</h4>
           <el-table
             ref="breakTable"
+            border
             :data="breakData"
-            style="width: 100%;margin:10px 0 80px;"
+            style="margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
             @selection-change="handleBreakChange"
             @row-click="handleRowClickBreak"
@@ -358,8 +362,9 @@ import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus
 import { unInvoiceList, addSalesInvoice, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList, uninvoicedSummary } from '@/api/bus/salesInvoiceBill.js'
 import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject } from '@/api/bus/salesOrder.js'
-
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   components: {
     SingleUpload
   },
@@ -414,6 +419,23 @@ export default {
       idOnly: ''
     }
   },
+  watch: {
+    billsData() {
+      this.autoFitColumns('billsTable')
+    },
+    productsData() {
+      this.autoFitColumns('productsTable')
+    },
+    rebateData() {
+      this.autoFitColumns('rebateTable')
+    },
+    acceptData() {
+      this.autoFitColumns('acceptTable')
+    },
+    breakData() {
+      this.autoFitColumns('breakTable')
+    }
+  },
   async created() {
     this.getMill()
     await this.getCustomerList()
@@ -443,6 +465,9 @@ export default {
     // this.getCustomerFinance()
     // this.getDetail()
     // this.getOtherSituation()
+  },
+  mounted() {
+    this.autoFitColumns(['billsTable', 'productsTable', 'rebateTable', 'acceptTable', 'breakTable'])
   },
   methods: {
     handleRowClickProducts(row, column, event) {
@@ -649,12 +674,11 @@ export default {
         deptId: this.billsForm.deptId,
         customerId: this.billsForm.companyId,
         salesOrderId: this.billsForm.salesOrderId
-        // beginTime
-        // endTime
       }
       unInvoiceList(params).then(res => {
         if (res.code === 200) {
           this.productsData = res.data
+          this.autoFitColumns('productsTable')
           // 初始化计算所有行的开票总金额
           this.productsData.forEach(row => {
             this.handleInvoiceUnitPriceChange(row)
@@ -691,6 +715,7 @@ export default {
       penaltyUninvoicedList(params).then(res => {
         if (res.code === 200) {
           this.breakData = res.data
+          this.autoFitColumns(['rebateTable', 'acceptTable', 'breakTable'])
         }
       })
     },
@@ -712,6 +737,7 @@ export default {
         const index = this.billsData.findIndex(item => item === row)
         if (index > -1) {
           this.billsData.splice(index, 1)
+          this.autoFitColumns('billsTable')
           this.$message({
             type: 'success',
             message: '删除成功!'
@@ -732,6 +758,7 @@ export default {
         attachmentId: '' // 附件ID
       }
       this.billsData.push(newBill)
+      this.autoFitColumns('billsTable')
     },
     // handleReset() {
     //     this.unshippedForm = {

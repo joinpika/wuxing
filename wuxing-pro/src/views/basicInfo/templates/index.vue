@@ -27,7 +27,7 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+      <el-table ref="mainTable" :data="productData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" align="center" width="55" />
         <el-table-column prop="templateName" label="模板名称" align="center" />
         <el-table-column prop="category" label="分类" align="center">
@@ -45,8 +45,8 @@
         </el-table-column>
         <el-table-column prop="exclusiveSupplierName" label="专属钢厂供应商" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="180" />
-        <el-table-column label="操作" width="350" fixed="right" align="center">
+        <el-table-column prop="createTime" label="创建时间" align="center" />
+        <el-table-column label="操作" width="220" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" @click="handlePreview(scope.row)">预览</el-button>
@@ -182,9 +182,20 @@ export default {
       currentProduct: null
     }
   },
+  watch: {
+    productData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getListSteelMill()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 获取供应商全部数据
@@ -204,6 +215,7 @@ export default {
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
       console.log('搜索条件:', this.searchForm)

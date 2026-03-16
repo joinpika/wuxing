@@ -40,7 +40,7 @@
     <!-- 本次物流费结算明细 -->
     <div class="form-table">
       <el-table
-        ref="ownTable"
+        ref="mainTable"
         v-loading="loading"
         :data="tableData"
         style="width: 100%"
@@ -48,14 +48,15 @@
         show-summary
         :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        border
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" width="150" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="物流结算状态" align="center" prop="settleStatus" width="120">
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
+        <el-table-column label="物流结算状态" align="center" prop="settleStatus">
           <template slot-scope="scope">
             <!-- 1-待结算 2-已结算 3 结算中 -->
             <el-tag v-if="scope.row.settleStatus === 1" type="warning">待结算</el-tag>
@@ -63,27 +64,27 @@
             <el-tag v-else-if="scope.row.settleStatus === 3" type="info">结算中</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="结算件数" align="center" prop="settleQuantity" width="180">
+        <el-table-column label="结算件数" align="center" prop="settleQuantity">
           <template slot-scope="scope">
             <el-input v-model="scope.row.settleQuantity" placeholder="请输入" size="small" />
           </template>
         </el-table-column>
-        <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="180">
+        <el-table-column label="结算重量/T" align="center" prop="settleWeight">
           <template slot-scope="scope">
             <el-input v-model="scope.row.settleWeight" placeholder="请输入" size="small" />
           </template>
         </el-table-column>
-        <el-table-column label="运费单价" align="center" prop="freightUnitPrice" width="180">
+        <el-table-column label="运费单价" align="center" prop="freightUnitPrice">
           <template slot-scope="scope">
             <el-input v-model="scope.row.freightUnitPrice" placeholder="请输入" size="small" />
           </template>
         </el-table-column>
-        <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="180" />
-        <el-table-column label="发货时间" align="center" prop="deliveryDate" width="180" />
-        <el-table-column label="发货单编号" align="center" prop="deliveryNo" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="结算单号" align="center" prop="settleNo" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width" width="120">
+        <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
+        <el-table-column label="发货时间" align="center" prop="deliveryDate" />
+        <el-table-column label="发货单编号" align="center" prop="deliveryNo" />
+        <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" />
+        <el-table-column label="结算单号" align="center" prop="settleNo" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" class="detail-link" @click="handleViewDetail(scope.row)">查看明细</el-button>
           </template>
@@ -101,8 +102,10 @@
 import SingleUpload from '@/components/upload/index.vue'
 import { listBusLogisticsCompany, approvalFeeSettle } from '@/api/bus/busLogisticsCompany.js'
 import { addFinanceLogisticsFeeSettle, unregisteredList } from '@/api/bus/financeLogisticsFeeSettle.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'SettlementLaunch',
+  mixins: [useColumnAutoWidth],
   components: {
     SingleUpload
   },
@@ -139,9 +142,20 @@ export default {
       }
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getLogistics()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleRowClick(row, column, cell, event) {
@@ -157,6 +171,7 @@ export default {
         console.log(res, '======res未结算列表')
         if (res.code == 200) {
           this.tableData = res.data || []
+          this.autoFitColumns('mainTable')
         }
       })
     },

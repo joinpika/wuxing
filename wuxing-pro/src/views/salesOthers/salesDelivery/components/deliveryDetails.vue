@@ -46,50 +46,50 @@
       <el-button type="danger" v-if="deliveryStatus !== 4" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table ref="mainTable" border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" align="center" label="序号" width="60" />
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="库存材质" width="120" :show-overflow-tooltip="true"/>
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="120" :show-overflow-tooltip="true"/>
-        <el-table-column prop="specification" align="center" label="规格" width="60"/> 
-        <el-table-column prop="length" align="center" label="米数" width="60"/>
-        <el-table-column prop="steelMillName" align="center" label="钢厂" width="100" />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数" min-width="100"> 
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格" /> 
+        <el-table-column prop="length" align="center" label="米数" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" />
+        <el-table-column prop="warehouse" align="center" label="仓库" />
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数"> 
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" min-width="150"> 
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T"> 
         </el-table-column>
-        <el-table-column prop="freightUnitPrice" align="center" label="运费单价" min-width="120"> 
+        <el-table-column prop="freightUnitPrice" align="center" label="运费单价"> 
         </el-table-column>
-        <el-table-column prop="freightTotal" align="center" label="运费总额" min-width="120"/> 
-        <el-table-column prop="originalWarehouse" align="center" label="原始仓库" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right" min-width="200" :show-overflow-tooltip="true" />
+        <el-table-column prop="freightTotal" align="center" label="运费总额" /> 
+        <el-table-column prop="originalWarehouse" align="center" label="原始仓库" />
+        <el-table-column prop="deliveryNo" align="center" label="发货编号" />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
       </el-table>
     </div>
 
 
     <!-- 召回弹窗 -->
-    <el-dialog title="发货召回" :visible.sync="recallVisible" width="80%" append-to-body>
-      <el-table :data="recallTableData" @selection-change="handleRecallSelectionChange">
+    <el-dialog title="发货召回" :visible.sync="recallVisible" width="70%" append-to-body>
+      <el-table border :data="recallTableData" @selection-change="handleRecallSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column prop="material" align="center" label="库存材质" width="140" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" width="140" />
-        <el-table-column prop="specification" align="center" label="规格" width="70" />
-        <el-table-column prop="length" align="center" label="米数" width="70"  />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="150" :show-overflow-tooltip="true">
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数"  />
+        <el-table-column prop="warehouse" align="center" label="仓库">
           <template slot-scope="scope">
             <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
               <el-option v-for="item in scope.row.warehouseOptions" :key="item.id" :label="item.warehouseName" :value="item.id" />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="deliveryQuantity" align="center" label="召回件数" width="130">
+        <el-table-column prop="deliveryQuantity" align="center" label="召回件数">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数" size="small" type="number" @input="handleRecallQuantityChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T" width="130">
+        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T">
           <template slot-scope="scope">
             <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
           </template>
@@ -101,7 +101,7 @@
             </el-select>
           </template> -->
         </el-table-column>
-        <el-table-column prop="warehouseDeptName" align="center" label="采购方" :fit="true" :show-overflow-tooltip="true" />
+        <el-table-column prop="warehouseDeptName" align="center" label="采购方" :fit="true" />
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="recallVisible = false">取消</el-button>
@@ -162,23 +162,23 @@
                 @selection-change="(val) => handleChildSelectionChange(item, val)"
               >
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column prop="warehouseName" label="仓库" width="120" align="center"/>
-                <el-table-column prop="material" label="材质" width="100" align="center"/>
-                <el-table-column prop="specification" label="规格" width="60" align="center"/>
-                <el-table-column prop="length" label="米数" width="60" align="center"/>
-                <el-table-column prop="couldDeliveryQuantity" label="可发件数" width="90" align="center"/>
-                <el-table-column prop="couldDeliveryWeight" label="可发重量" width="90" align="center"/>
-                <el-table-column label="发货件数" width="120" align="center">
+                <el-table-column prop="warehouseName" label="仓库" align="center"/>
+                <el-table-column prop="material" label="材质" align="center"/>
+                <el-table-column prop="specification" label="规格" align="center"/>
+                <el-table-column prop="length" label="米数" align="center"/>
+                <el-table-column prop="couldDeliveryQuantity" label="可发件数" align="center"/>
+                <el-table-column prop="couldDeliveryWeight" label="可发重量" align="center"/>
+                <el-table-column label="发货件数" align="center">
                   <template slot-scope="scope">
                     <el-input v-model.number="scope.row.deliveryQuantity" size="mini" type="number" @input="handleChangeWarehouseQuantityChange(scope.row)" />
                   </template>
                 </el-table-column>
-                <el-table-column label="发货重量" width="120" align="center">
+                <el-table-column label="发货重量" align="center">
                   <template slot-scope="scope">
                     <el-input v-model.number="scope.row.deliveryWeight" size="mini" type="number" @input="handleChangeWarehouseWeightChange(scope.row)" />
                   </template>
                 </el-table-column>
-                <el-table-column prop="deptName" label="采购方" width="140" align="center"/>
+                <el-table-column prop="deptName" label="采购方" align="center"/>
               </el-table>
             </div>
           </el-card>
@@ -198,6 +198,8 @@ import { queryWarehouseByProductAndSteelMill, queryChangeWarehouse } from '@/api
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listProductMaterial } from '@/api/bus/product.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
 export default {
   props: {
     id: {
@@ -213,6 +215,7 @@ export default {
       default: null
     }
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       tableData: [],
@@ -228,11 +231,22 @@ export default {
       thirdDeliveryNo: []
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     console.log(this.id, '========pppppppid')
     this.getDetaiMain()
     this.getDetailSub()
     this.getWarehouseList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getStockSummaries(param) {

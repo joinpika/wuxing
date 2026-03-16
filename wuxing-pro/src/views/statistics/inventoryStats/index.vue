@@ -59,7 +59,9 @@
     <!-- 表格区域 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
         :data="inventoryList"
+        border
         show-summary
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -67,12 +69,12 @@
         max-height="600"
       >
         <el-table-column label="产品信息" align="center">
-          <!-- <el-table-column align="center" prop="productType" label="品种" width="100" /> -->
-          <el-table-column align="center" prop="material" label="材质" width="160" />
-          <el-table-column align="center" prop="specification" label="规格" width="160" />
-          <el-table-column align="center" prop="length" label="米数" width="160" />
-          <el-table-column align="center" prop="steelMillName" label="钢厂" width="180" />
-          <el-table-column align="center" prop="warehouseName" label="仓库" width="160" />
+          <!-- <el-table-column align="center" prop="productType" label="品种" /> -->
+          <el-table-column align="center" prop="material" label="材质" />
+          <el-table-column align="center" prop="specification" label="规格" />
+          <el-table-column align="center" prop="length" label="米数" />
+          <el-table-column align="center" prop="steelMillName" label="钢厂" />
+          <el-table-column align="center" prop="warehouseName" label="仓库" />
         </el-table-column>
         <el-table-column label="期初" align="center">
           <el-table-column align="center" prop="beginWeight" label="数量" />
@@ -112,7 +114,9 @@
 import { inventoryStats } from '@/api/bus/statistics'
 import { listProduct } from '@/api/bus/product.js'
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   // 收发存统计
   data() {
     return {
@@ -137,10 +141,21 @@ export default {
       total: 0
     }
   },
+  watch: {
+    inventoryList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getProductOptions()
     this.getWarehouseOptions()
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getOwnSummaries(param) {
@@ -204,6 +219,7 @@ export default {
         this.inventoryList = res.rows
         this.total = res.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     /** 搜索按钮操作 */

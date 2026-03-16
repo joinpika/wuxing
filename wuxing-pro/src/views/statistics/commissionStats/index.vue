@@ -53,7 +53,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="commissionList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="commissionList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <el-table-column align="center" prop="name" label="项目名称" />
       <el-table-column align="center" prop="settleWeight" label="结算数量" />
       <el-table-column
@@ -90,10 +90,12 @@
 <script>
 import { listCommission } from '@/api/statistics/commission'
 import { listProjectAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 佣金统计
   name: 'CommissionStats',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 分页总数
@@ -114,11 +116,21 @@ export default {
       projectOptions: []
     }
   },
+  watch: {
+    commissionList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -131,6 +143,7 @@ export default {
           this.commissionList = response.rows || []
           this.total = response.total || 0
           this.loading = false
+          this.autoFitColumns('mainTable')
         })
         .catch((error) => {
           console.error('获取佣金统计数据失败:', error)

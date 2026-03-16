@@ -5,9 +5,9 @@
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="开票记录" name="first">
           <!-- <records :rowData="rowData" /> -->
-          <el-table :data="tableData" style="width: 100%">
+          <el-table ref="mainTable" border :data="tableData">
             <el-table-column prop="companyName" align="center" label="客户名称" />
-            <el-table-column prop="invoiceDate" align="center" label="登记时间" width="180" />
+            <el-table-column prop="invoiceDate" align="center" label="登记时间" />
             <el-table-column prop="invoiceAmount" align="center" label="开票金额" />
             <el-table-column prop="createByName" align="center" label="登记人" />
             <el-table-column align="center" label="操作">
@@ -70,44 +70,41 @@
           </div>
           <div class="form-table">
             <el-table
+              ref="othersTable"
+              border
               :data="tableOthersData"
               show-summary :summary-method="getTableSummaries"
-              style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             >
               <el-table-column label="序号" type="index" width="50" align="center" />
-              <el-table-column prop="settleNo" label="结算单编号" align="center" width="200" />
-              <el-table-column prop="settleDate" label="结算时间" align="center" width="180" />
+              <el-table-column prop="settleNo" label="结算单编号" align="center" />
+              <el-table-column prop="settleDate" label="结算时间" align="center" />
               <el-table-column
                 prop="projectName"
                 label="项目名称"
                 align="center"
-                width="200"
-                :show-overflow-tooltip="true"
               />
-              <el-table-column prop="orderNo" label="订单编号" align="center" width="200" :show-overflow-tooltip="true" />
+              <el-table-column prop="orderNo" label="订单编号" align="center" />
               <!-- <el-table-column prop="productCategory" label="品种" align="center" /> -->
-              <el-table-column prop="inventoryMaterial" label="库存材质" align="center" width="120" />
-              <el-table-column prop="contractMaterial" label="合同材质" align="center" width="120" />
+              <el-table-column prop="inventoryMaterial" label="库存材质" align="center" />
+              <el-table-column prop="contractMaterial" label="合同材质" align="center" />
               <el-table-column prop="specification" label="规格" align="center" />
               <el-table-column prop="length" label="米数" align="center" />
-              <el-table-column prop="steelMill" label="钢厂" align="center" width="120" />
+              <el-table-column prop="steelMill" label="钢厂" align="center" />
               <el-table-column
                 prop="warehouseName"
                 label="仓库"
                 align="center"
-                width="120"
-                :show-overflow-tooltip="true"
               />
-              <el-table-column prop="settleQuantity" label="结算件数" align="center" width="120" />
-              <el-table-column prop="settleWeight" label="结算重量/T" align="center" width="120" />
-              <el-table-column prop="settlementAmount" label="结算总金额" align="center" width="120" />
-              <el-table-column prop="invoiceUnitPrice" label="本次开票单价" align="center" width="120" />
-              <el-table-column prop="invoiceTotalAmount" label="开票总金额" align="center" width="120" />
+              <el-table-column prop="settleQuantity" label="结算件数" align="center" />
+              <el-table-column prop="settleWeight" label="结算重量/T" align="center" />
+              <el-table-column prop="settlementAmount" label="结算总金额" align="center" />
+              <el-table-column prop="invoiceUnitPrice" label="本次开票单价" align="center" />
+              <el-table-column prop="invoiceTotalAmount" label="开票总金额" align="center" />
               <el-table-column prop="saleUnitPrice" label="销售单价" align="center" />
               <el-table-column prop="freightUnitPrice" label="运价单价" align="center" />
               <el-table-column prop="freightTotal" label="运价总价" align="center" />
-              <el-table-column prop="invoiceDate" label="开票时间" fixed="right" align="center" width="180" />
+              <el-table-column prop="invoiceDate" label="开票时间" align="center" fixed="right"/>
             </el-table>
             <div class="text-right mt-10">
               <el-pagination
@@ -124,8 +121,10 @@
         <el-tab-pane label="其他票据的明细记录" name="third">
           <h4>返利单据</h4>
           <el-table
+            ref="rebateTable"
+            border
             :data="rebateData"
-            style="width: 100%;margin:10px 0 80px;"
+            style="margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
           >
             <!-- <el-table-column width="60" align="center" type="selection" /> -->
@@ -151,8 +150,10 @@
           </el-table>
           <h4>承兑贴息单据</h4>
           <el-table
+            ref="acceptTable"
+            border
             :data="acceptData"
-            style="width: 100%;margin:10px 0 80px;"
+            style="margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
           >
             <!-- <el-table-column width="60" align="center" type="selection" /> -->
@@ -178,8 +179,10 @@
           </el-table>
           <h4>违约金单据</h4>
           <el-table
+            ref="breakTable"
+            border
             :data="breakData"
-            style="width: 100%;margin:10px 0 80px;"
+            style="margin:10px 0 80px;"
             :header-cell-style="{ background: '#f5f7fa' }"
           >
             <!-- <el-table-column width="60" align="center" type="selection" /> -->
@@ -215,7 +218,9 @@
 import { listSalesInvoice, listSalesInvoiceDetail } from '@/api/bus/salesInvoice.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listSalesInvoiceOther } from '@/api/bus/salesInvoiceOther.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   props: {
     rowData: {
       type: Object,
@@ -260,6 +265,21 @@ export default {
         }
       },
       deep: true
+    },
+    tableData() {
+      this.autoFitColumns('mainTable')
+    },
+    tableOthersData() {
+      this.autoFitColumns('othersTable')
+    },
+    rebateData() {
+      this.autoFitColumns('rebateTable')
+    },
+    acceptData() {
+      this.autoFitColumns('acceptTable')
+    },
+    breakData() {
+      this.autoFitColumns('breakTable')
     }
   },
   created() {
@@ -269,6 +289,9 @@ export default {
       this.initData()
     }
   },
+  mounted() {
+    this.autoFitColumns(['mainTable', 'othersTable', 'rebateTable', 'acceptTable', 'breakTable'])
+  },
   methods: {
     // 开票记录
     initData() {
@@ -276,6 +299,7 @@ export default {
         // console.log(res, '========开票记录777')
         if (res.code === 200) {
           this.tableData = res.rows || []
+          this.autoFitColumns('mainTable')
         }
       })
     },
@@ -299,6 +323,7 @@ export default {
           this.rebateData = res.rows || []
           this.acceptData = res.rows || []
           this.breakData = res.rows || []
+          this.autoFitColumns(['rebateTable', 'acceptTable', 'breakTable'])
         }
       })
     },
@@ -310,13 +335,14 @@ export default {
         console.log(res, '========开票产品明细==查看跳转')
         if (res.code === 200) {
           // this.$parent.selectedInvoiceRecord.products = res.rows || []
-          this.tableOthersData = res.rows.map(item => ({
-            ...item,
-            freightTotal: item.freightUnitPrice * item.settleQuantity
-          })) || []
-        }
-      })
-    },
+            this.tableOthersData = res.rows.map(item => ({
+              ...item,
+              freightTotal: item.freightUnitPrice * item.settleQuantity
+            })) || []
+            this.autoFitColumns('othersTable')
+          }
+        })
+      },
     handleEditDetail(row) {
       this.activeName = 'third'
       listSalesInvoiceOther({ invoiceId: row.id }).then(res => {
@@ -325,6 +351,7 @@ export default {
           this.rebateData = res.rows || []
           this.acceptData = res.rows || []
           this.breakData = res.rows || []
+          this.autoFitColumns(['rebateTable', 'acceptTable', 'breakTable'])
         }
       })
     },
@@ -346,6 +373,7 @@ export default {
           // this.$parent.selectedInvoiceRecord.products = res.rows || []
           this.tableOthersData = res.rows || []
           this.total = res.total
+          this.autoFitColumns('othersTable')
         }
       })
     },

@@ -46,12 +46,12 @@
 
     <!-- 数据表格 -->
     <div class="form-table">
-      <el-table show-summary :summary-method="getTableSummaries" ref="ownTable" v-loading="loading" :data="paymentList"
+      <el-table show-summary :summary-method="getTableSummaries" ref="mainTable" v-loading="loading" :data="tableData" border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @row-click="handleRowClick"
         @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="供应商名称" align="center" prop="steelMillName" width="150px" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="180px" />
+        <el-table-column type="selection" align="center" />
+        <el-table-column label="供应商名称" align="center" prop="steelMillName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <span :style="{ color: scope.row.auditStatus == '1' ? '#409EFF' : scope.row.auditStatus == '3' ? '#F56C6C' : '' }">{{ getAuditStatusText(scope.row.auditStatus) }}</span>
@@ -64,27 +64,27 @@
         </el-table-column>
         <el-table-column label="采购件数" align="center" prop="purchasePieces" />
         <el-table-column label="采购重量" align="center" prop="purchaseWeight" />
-        <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount" width="150px">
+        <el-table-column label="采购总金额" align="center" prop="purchaseTotalAmount">
           <template slot-scope="scope">
             <span>{{ formatAmount(scope.row.purchaseTotalAmount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="采购付款申请单号" align="center" prop="paymentApplicationNo" width="210px" />
+        <el-table-column label="采购付款申请单号" align="center" prop="paymentApplicationNo" />
         <el-table-column label="发起人" align="center" prop="createByName" />
-        <el-table-column label="发起时间" align="center" prop="createTime" width="180">
+        <el-table-column label="发起时间" align="center" prop="createTime">
           <!-- <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
         </template> -->
         </el-table-column>
-        <el-table-column label="关联采购申请单" align="center" prop="purchaseNo" width="200px" :show-overflow-tooltip="true" />
-        <el-table-column label="附件" align="center" width="100">
+        <el-table-column label="关联采购申请单" align="center" prop="purchaseNo" />
+        <el-table-column label="附件" align="center">
           <template slot-scope="scope">
             <el-button v-if="scope.row.attachmentIds > 0" type="text" size="mini"
               @click="handleViewAttachment(scope.row)">查看</el-button>
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="300" fixed="right">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="200">
           <template slot-scope="scope">
             <el-button v-hasPermi="['procurement:payment:query']" size="mini" type="text" icon="el-icon-view"
               style="margin-right: 5px" @click="handleView(scope.row)">查看明细</el-button>
@@ -211,7 +211,7 @@
             <span v-else>-</span>
           </template>
         </el-table-column> -->
-        <el-table-column label="回单" align="center" width="120">
+        <el-table-column label="回单" align="center">
           <template slot-scope="scope">
             <div v-if="scope.row.receiptIds">
               <a v-for="(url, idx) in scope.row.receiptIds.split(',')" :key="idx" :href="url" target="_blank"
@@ -258,6 +258,7 @@ import { listPurchasePayment, getPurchasePayment, updatePurchasePayment, addPush
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listPurchasePaymentRecord, updatePurchasePaymentRecord } from '@/api/bus/purchasePaymentRecord.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'Payment',
@@ -266,8 +267,8 @@ export default {
     AddPaymentInfo,
     MultipleUpload,
     uploadnew
-  },
-
+  }, 
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '140px',
@@ -291,7 +292,7 @@ export default {
       // 总条数
       total: 0,
       // 采购付款表格数据
-      paymentList: [],
+      tableData: [],
       // 弹出层标题
       title: '',
       // 是否显示弹出层
@@ -365,6 +366,14 @@ export default {
       randomCount: this.generateRandomTwoDigit(), // 生成随机两位数
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   activated() {
     if (this.$route.query.refresh === '1') {
       console.log('===========刷新了')
@@ -381,12 +390,15 @@ export default {
     this.getSupplierOptions()
     // this.getPurchasePaymentList()
   },
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     generateRandomTwoDigit() {
       return Math.floor(Math.random() * 90) + 10
     },
     handleRowClick(row, column, cell, event) {
-      this.$refs.ownTable.toggleRowSelection(row)
+      this.$refs.mainTable.toggleRowSelection(row)
     },
     /** 获取回单显示名称 */
     getReceiptDisplayName(url, index) {
@@ -533,15 +545,16 @@ export default {
       // 调用采购付款API获取数据
       listPurchasePayment(this.queryParams)
         .then((response) => {
-          this.paymentList = response.rows
+          this.tableData = response.rows
           this.total = response.total
+          this.autoFitColumns('mainTable')
           this.loading = false
         })
         .catch((error) => {
           console.error('获取采购付款列表失败:', error)
           this.loading = false
           // 如果API调用失败，使用模拟数据作为备用
-          this.paymentList = [
+          this.tableData = [
             {
               id: 1,
               paymentApplicationNo: 'CG20250815160322',

@@ -76,25 +76,25 @@
     <div class="form-table">
       <el-table
         v-loading="loading"
+        ref="mainTable"
         show-summary :summary-method="getTableSummaries"
         :data="lsDetailsList"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        border
       >
-        <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" width="150" :show-overflow-tooltip="true" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200px" :show-overflow-tooltip="true" />
-        <el-table-column label="客户名称" align="center" prop="companyName" width="200px" :show-overflow-tooltip="true" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="200px" :show-overflow-tooltip="true" />
+        <el-table-column label="物流公司" align="center" prop="logisticsCompanyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
         <el-table-column
           label="销售订单编号"
           align="center"
           prop="salesOrderNo"
-          width="200px"
-          :show-overflow-tooltip="true"
         />
-        <el-table-column label="结算单号" align="center" prop="settleNo" width="200px" :show-overflow-tooltip="true" />
-        <el-table-column label="物流结算状态" align="center" prop="settleStatus" width="120px">
+        <el-table-column label="结算单号" align="center" prop="settleNo" />
+        <el-table-column label="物流结算状态" align="center" prop="settleStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.settleStatus === 1">待结算</span>
             <span v-else-if="scope.row.settleStatus === 2">已结算</span>
@@ -103,12 +103,12 @@
           </template>
         </el-table-column>
         <el-table-column label="结算件数" align="center" prop="settleQuantity" />
-        <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="130" />
-        <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" width="130" />
-        <el-table-column label="结算时间" align="center" prop="settleDate" width="180" />
+        <el-table-column label="结算重量/T" align="center" prop="settleWeight" />
+        <el-table-column label="运费总金额" align="center" prop="totalFreightAmount" />
+        <el-table-column label="结算时间" align="center" prop="settleDate" />
         <!-- <el-table-column prop="createBy" label="创建人" align="center" width="120" fixed="right" />
         <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" /> -->
-        <el-table-column label="操作" align="center" width="120" fixed="right" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" class="detail-link" @click="handleViewDetail(scope.row)">查看明细</el-button>
           </template>
@@ -132,8 +132,10 @@
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listFinanceLogisticsFee, getFinanceLogistics } from '@/api/bus/financeLogisticsFee.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'LSDetails',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -166,10 +168,21 @@ export default {
       infoData: {}
     }
   },
+  watch: {
+    lsDetailsList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getStatistics() // 统计
     this.getCustomerList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getStatistics() {
@@ -214,7 +227,6 @@ export default {
         this.loadingPro = false
       })
     },
-    /** 查询LS明细列表 */
     getList() {
       this.loading = true
       listFinanceLogisticsFee(this.queryForm).then(res => {
@@ -222,6 +234,7 @@ export default {
         if (res.code == 200) {
           this.lsDetailsList = res.rows || []
           this.total = res.total || 0
+          this.autoFitColumns('mainTable')
         }
       }).finally(() => {
         this.loading = false

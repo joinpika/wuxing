@@ -77,25 +77,25 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table show-summary :summary-method="getTableSummaries" :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
+      <el-table ref="mainTable" border show-summary :summary-method="getTableSummaries" :data="inDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @body-scroll="onScroll">
         <!-- <el-table-column type="index" align="center" label="序号" width="50" /> -->
-        <el-table-column prop="sourceType" align="center" label="入库类型" width="110" :formatter="formatSourceType" />
-        <el-table-column prop="steelMillName" align="center" label="供应商" width="110" :show-overflow-tooltip="true" />
+        <el-table-column prop="sourceType" align="center" label="入库类型" :formatter="formatSourceType" />
+        <el-table-column prop="steelMillName" align="center" label="供应商" />
         
-        <!-- <el-table-column prop="createTime" align="center" label="入库时间" width="210" /> -->
+        <!-- <el-table-column prop="createTime" align="center" label="入库时间" /> -->
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
-        <el-table-column prop="material" align="center" label="材质" width="100" />
-        <el-table-column prop="specification" align="center" label="规格" width="50" />
-        <el-table-column prop="length" align="center" label="米数" width="50" />
-        <el-table-column prop="warehouseName" align="center" label="仓库" width="120" :show-overflow-tooltip="true" />
+        <el-table-column prop="material" align="center" label="材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数" />
+        <el-table-column prop="warehouseName" align="center" label="仓库" />
         <el-table-column prop="quantity" align="center" label="入库件数" />
         <el-table-column prop="weight" align="center" label="入库重量" />
         <el-table-column prop="unitPrice" align="center" label="入库单价" />
-        <el-table-column prop="amount" align="center" label="总金额" width="100" />
+        <el-table-column prop="amount" align="center" label="总金额" />
          <el-table-column prop="pieceWeight" align="center" label="件重" />
-        <el-table-column prop="deptName" align="center" label="本方公司" width="170" :show-overflow-tooltip="true" />
-        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" width="210" :show-overflow-tooltip="true" />
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170" fixed="right" />
+        <el-table-column prop="deptName" align="center" label="本方公司" />
+        <el-table-column prop="purchaseOrderNo" align="center" label="入库单号" />
+        <el-table-column prop="createTime" label="创建时间" align="center" />
       </el-table>
       <pagination
         :total="total"
@@ -115,10 +115,12 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listProductSpec, listProductMaterial, listProductLength } from '@/api/bus/product.js'
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   // 入库明细
   name: 'InDetails',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       sourceTypeOptions: [
@@ -294,6 +296,7 @@ export default {
         this.inDetailsList = response.rows
         this.total = response.total
         // this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     /** 搜索按钮操作 */

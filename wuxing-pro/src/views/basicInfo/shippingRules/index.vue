@@ -65,18 +65,18 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table  :data="productData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      <el-table ref="mainTable" :data="productData" border :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <!-- <el-table-column prop="logisticsCompanyName" label="物流公司" align="center" fixed/> -->
-        <el-table-column prop="warehouseName" label="仓库" align="center" width="120" fixed
+        <el-table-column prop="warehouseName" label="仓库" align="center" fixed
           :show-overflow-tooltip="true" />
         <!-- <el-table-column prop="steelMillName" label="钢厂" align="center" fixed/> -->
         <el-table-column prop="receiveRegion" label="收货区域" align="center" fixed />
         <el-table-column prop="shippingFee" label="运费价格" align="center" />
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column label="操作" width="120" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="text" style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
@@ -159,6 +159,9 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { getToken } from '@/utils/auth'
 import { regionData } from 'element-china-area-data'
 import VueJsonExcel from 'vue-json-excel'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+
+
 
 export default {
   name: 'ShippingRules',
@@ -166,6 +169,7 @@ export default {
     VueJsonExcel
   },
   dicts: ['bus_receive_region'],
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       options: regionData,
@@ -268,6 +272,12 @@ export default {
     //   },
     //   immediate: true
     // }
+    productData: {
+      handler() {
+        this.autoFitColumns('mainTable',productData)
+      },
+      deep: true
+    }
   },
   created() {
     this.getList()
@@ -275,6 +285,9 @@ export default {
     this.getDestination()
     this.getLogisticsCompany()
     this.getSteel()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable',productData)
   },
   methods: {
     // 根据 element-china-area-data 生成 文字→code 映射
@@ -420,6 +433,7 @@ export default {
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable',productData)
         }
       })
     },

@@ -65,16 +65,17 @@
         ref="ownTable"
         v-loading="loading"
         :data="tableData"
+        border
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="业务员名称" align="center" prop="createdBy" width="120" />
-        <el-table-column label="部门" align="center" prop="departmentName" width="150" />
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="业务员名称" align="center" prop="createdBy" />
+        <el-table-column label="部门" align="center" prop="departmentName" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.auditStatus === 1" type="warning">待审核</span>
@@ -83,9 +84,9 @@
             <span v-else type="info">{{ scope.row.auditStatus }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="滞纳金总额" align="center" prop="lateFee" width="120" />
+        <el-table-column label="滞纳金总额" align="center" prop="lateFee" />
         <el-table-column label="其他扣款" align="center" prop="otherFee" />
-        <el-table-column label="备注" align="center" prop="remarks" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="备注" align="center" prop="remarks" />
         <el-table-column label="结算状态" align="center" prop="settleStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.settleStatus === 0" type="warning">未结算</span>
@@ -95,20 +96,20 @@
           </template>
         </el-table-column>
         <el-table-column label="创建人" align="center" prop="createByName" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="150">
+        <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="审批人" align="center" prop="auditorName" width="120" />
-        <el-table-column label="审批时间" align="center" prop="auditDate" width="170">
+        <el-table-column label="审批人" align="center" prop="auditorName" />
+        <el-table-column label="审批时间" align="center" prop="auditDate">
           <template slot-scope="scope">
             <span>{{
               parseTime(scope.row.auditDate, "{y}-{m}-{d} {h}:{i}:{s}")
             }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" width="200" fixed="right" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button size="mini" type="text" icon="el-icon-view" @click="handleAdd('check', scope.row)">查看</el-button>
             <el-button
@@ -147,9 +148,11 @@
 import AddLatefeeDialog from './addlatefee.vue'
 import { listCustomerAll } from '@/api/bus/index.js'
 import { listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'SalespersonLatefee',
+  mixins: [useColumnAutoWidth],
   components: {
     AddLatefeeDialog
   },
@@ -184,9 +187,20 @@ export default {
       openAddDialog: false
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('ownTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getCustomerList()
+  },
+  mounted() {
+    this.autoFitColumns('ownTable')
   },
   methods: {
     handleRowClick(row, column, event) {
@@ -208,6 +222,7 @@ export default {
           this.tableData = res.rows
           this.total = res.total
           this.loading = false
+          this.autoFitColumns('ownTable')
         })
         .catch((error) => {
           console.error('获取客户滞纳金列表失败:', error)

@@ -78,19 +78,19 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
+        ref="mainTable"
         v-loading="loading"
         show-summary :summary-method="getTableSummaries"
         :data="tableData"
         style="width: 100%"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        border
       >
         <el-table-column
           label="物流运费结算单据"
           align="center"
           prop="registrationNo"
-          width="200"
-          :show-overflow-tooltip="true"
         />
         <el-table-column label="物流公司主体" align="center" prop="logisticsCompanyName" />
         <el-table-column label="运费总金额" align="center" prop="totalAmount" />
@@ -105,7 +105,7 @@
         <el-table-column label="备注" align="center" prop="remark" />
         <el-table-column label="发起时间" align="center" prop="createTime" />
         <el-table-column label="发起人" align="center" prop="createByName" />
-        <el-table-column label="操作" align="center" fixed="right" width="200" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
               size="mini"
@@ -204,8 +204,10 @@ import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { getFinanceLogistics } from '@/api/bus/financeLogisticsFee.js'
 import { listFinanceLogisticsFeeSettle } from '@/api/bus/financeLogisticsFeeSettle.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'SettlementRegistration',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       // 遮罩层
@@ -253,11 +255,22 @@ export default {
       infoData: {}
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getStatistics()
     this.getLogistics()
     this.getCompanyList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getStatistics() {
@@ -309,6 +322,7 @@ export default {
         this.tableData = res.rows
         this.total = res.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     // 标签页切换

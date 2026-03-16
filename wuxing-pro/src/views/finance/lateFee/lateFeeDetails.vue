@@ -109,29 +109,31 @@
         <h4 class="ml-20">滞纳金明细</h4>
         <div class="form-table">
           <el-table
+            ref="mainTable"
             :data="lateFeeDetails"
             size="small"
             show-summary :summary-method="getTableSummaries"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            border
           >
             <el-table-column label="序号" type="index" width="60" align="center" />
-            <el-table-column label="项目名称" prop="projectName" align="center" min-width="120" />
-            <el-table-column label="销售订单编号" prop="salesOrderNo" align="center" min-width="140" />
-            <el-table-column label="下单日期" prop="salesOrderTime" align="center" width="120" />
-            <el-table-column label="计息规则" prop="interestRuleType" align="center" min-width="120">
+            <el-table-column label="项目名称" prop="projectName" align="center" />
+            <el-table-column label="销售订单编号" prop="salesOrderNo" align="center" />
+            <el-table-column label="下单日期" prop="salesOrderTime" align="center" />
+            <el-table-column label="计息规则" prop="interestRuleType" align="center">
               <template slot-scope="scope">
                 <!-- 1-按年 2-按月 3-按日(利率) 4-按日(单价) -->
                 <span v-if="scope.row.interestRuleType === '1'">按利率</span>
                 <span v-if="scope.row.interestRuleType === '2'">按日（单价）</span>
               </template>
             </el-table-column>
-            <el-table-column label="利率" prop="interestRate" align="center" width="100" />
-            <el-table-column label="违约金金额" prop="deductionAmount" align="center" min-width="120">
+            <el-table-column label="利率" prop="interestRate" align="center" />
+            <el-table-column label="违约金金额" prop="deductionAmount" align="center">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.deductionAmount" placeholder="请输入金额" size="small" />
               </template>
             </el-table-column>
-            <el-table-column label="操作" align="center" width="80" fixed="right">
+            <el-table-column label="操作" align="center">
               <template slot-scope="scope">
                 <el-button
                   size="mini"
@@ -158,7 +160,9 @@ import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { getCustomerLateFee } from '@/api/bus/customerLateFee.js'
 import { listCustomerAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   components: {
     MultipleUpload
   },
@@ -183,12 +187,23 @@ export default {
       infoStatic: {}
     }
   },
+  watch: {
+    lateFeeDetails: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getBasic()
     this.getDetailInfo(this.customerId)
     this.getCustomerList()
     this.getOurCompanyOptions()
     this.getLatefeeDetail()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 查询客户滞纳金明细
@@ -201,6 +216,7 @@ export default {
         console.log(res, '========客户滞纳金明细')
         if (res.code === 200) {
           this.lateFeeDetails = res.data
+          this.autoFitColumns('mainTable')
         }
       })
     },
@@ -218,6 +234,7 @@ export default {
           this.form.totalPenaltyAmount = res.data.totalPenaltyAmount
           this.form.remarks = res.data.remarks
           this.form.otherDeductionAmount = res.data.otherDeductionAmount
+          this.autoFitColumns('mainTable')
         }
       })
     },

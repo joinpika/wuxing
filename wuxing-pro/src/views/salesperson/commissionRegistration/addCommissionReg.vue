@@ -26,10 +26,11 @@
       :span-method="arraySpanMethod"
       show-summary
       :summary-method="getTableSummaries"
+      border
       :header-cell-style="{ backgroundColor: '#f5f7fa' }"
     >
-      <el-table-column label="业务员姓名" align="center" prop="salesmanName" width="150" />
-      <el-table-column label="扣款（滞纳金）" align="center" prop="deductionAmount" width="120">
+      <el-table-column label="业务员姓名" align="center" prop="salesmanName" />
+      <el-table-column label="扣款（滞纳金）" align="center" prop="deductionAmount">
         <template slot-scope="scope">
           <div>
             <span
@@ -48,10 +49,10 @@
         </template>
       </el-table-column>
       <el-table-column label="客户公司" align="center" prop="deptName" />
-      <el-table-column label="项目名称" align="center" prop="projectName" width="180" :show-overflow-tooltip="true" />
-      <el-table-column label="材质" align="center" prop="materialCategory" width="150" :show-overflow-tooltip="true" />
-      <el-table-column label="结算重量(T)" align="center" prop="settleWeight" width="150" />
-      <el-table-column label="前期单价" align="center" prop="earlyStagePrice" width="200">
+      <el-table-column label="项目名称" align="center" prop="projectName" />
+      <el-table-column label="材质" align="center" prop="materialCategory" />
+      <el-table-column label="结算重量(T)" align="center" prop="settleWeight" />
+      <el-table-column label="前期单价" align="center" prop="earlyStagePrice">
         <template slot-scope="scope">
           <el-input
             v-model="scope.row.earlyStagePrice"
@@ -61,7 +62,7 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="后期单价" align="center" prop="lateStagePrice" width="200">
+      <el-table-column label="后期单价" align="center" prop="lateStagePrice">
         <template slot-scope="scope">
           <el-input
             v-model="scope.row.lateStagePrice"
@@ -71,7 +72,7 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="金额" align="center" prop="" width="120">
+      <el-table-column label="金额" align="center" prop="">
         <template slot-scope="scope">
           <!-- 结算重量*前期单价+结算重量*后期单价 -->
           {{
@@ -80,7 +81,7 @@
               || "0.00" }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right" width="120">
+      <el-table-column label="操作" align="center" fixed="right">
         <template slot-scope="scope">
           <el-button type="text" size="mini" @click="handleSubmit(scope.row)">保存</el-button>
         </template>

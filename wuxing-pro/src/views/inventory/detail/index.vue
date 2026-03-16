@@ -49,7 +49,7 @@
     <!-- 表格区域 -->
     <div class="form-function">
       <h4>产品明细</h4>
-      <el-table show-summary :summary-method="getTableSummaries" :data="checkList" border style="width: 100%">
+      <el-table ref="mainTable" show-summary :summary-method="getTableSummaries" :data="checkList" border style="width: 100%">
         <el-table-column prop="productType" align="center" label="产品名称" />
         <el-table-column prop="specification" align="center" label="材质" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" />
@@ -58,7 +58,7 @@
         <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="quantity" align="center" label="件数" />
         <el-table-column prop="weight" align="center" label="重量/T" />
-        <el-table-column prop="costTotalAmount" align="center" label="库存成本" fixed="right" />
+        <el-table-column prop="costTotalAmount" align="center" label="库存成本" />
       </el-table>
     </div>
 
@@ -75,10 +75,11 @@
 import { getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listDetailList } from '@/api/bus/transferDetail.js'
 import { listDeptBalance } from '@/api/system/dept.js'
-
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 仓库调拨审核
   name: 'Check',
+  mixins: [useColumnAutoWidth],
   props: {
     detailData: {
       type: Object,
@@ -135,6 +136,7 @@ export default {
       // })
       const { rows } = await listDetailList(params)
       this.checkList = rows
+      this.autoFitColumns('mainTable')
       this.outBalance = await this.getBalance(this.detailData.outDeptId)
       this.inBalance = await this.getBalance(this.detailData.inDeptId)
     },

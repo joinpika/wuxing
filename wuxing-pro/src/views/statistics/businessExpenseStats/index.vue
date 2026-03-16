@@ -86,7 +86,7 @@
       <!-- <right-toolbar :show-search.sync="showSearch" @queryTable="getList" /> -->
     </el-row>
     <!-- 表格区域 -->
-    <el-table :data="businessList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
+    <el-table ref="mainTable" :data="businessList" border show-summary :summary-method="getTableSummaries" style="width: 100%" max-height="600">
       <el-table-column
         align="center"
         prop="projectName"
@@ -132,7 +132,6 @@
         align="center"
         prop="lateBusinessFeeUnpaid"
         label="后期业务费未付"
-        fixed="right"
       />
     </el-table>
     <pagination
@@ -149,7 +148,9 @@
 import { listBusinessExpen, listBusinessExpenAll } from '@/api/statistics/businessExpen'
 import { listProjectAll, listOurCompanyAll } from '@/api/bus/index.js'
 import { listUser } from '@/api/system/user.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   // 业务费统计
   name: 'BusinessExpenseStats',
   data() {
@@ -187,13 +188,23 @@ export default {
       ]
     }
   },
+  watch: {
+    businessList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getProjectOptions()
     this.getSalespersonOptions()
     this.getCompanyOptions()
   },
-  mounted() {},
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     /** 查询列表 */
     getList() {
@@ -204,6 +215,7 @@ export default {
           this.businessList = response.rows
           this.total = response.total
           this.loading = false
+          this.autoFitColumns('mainTable')
         }
       })
     },

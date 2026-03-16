@@ -44,14 +44,14 @@
       </el-form>
     </div>
     <div class="form-table">
-      <el-table :data="tableData" show-summary :summary-method="getTableSummaries" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
+      <el-table ref="mainTable" border :data="tableData" show-summary :summary-method="getTableSummaries"  :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
         <el-table-column type="index" label="序号" width="55" align="center" />
-        <el-table-column prop="deptName" align="center" label="本方公司" width="220" :show-overflow-tooltip="true" />
-        <el-table-column prop="customerName" align="center" label="客户名称" width="220" :show-overflow-tooltip="true" />
+        <el-table-column prop="deptName" align="center" label="本方公司" />
+        <el-table-column prop="customerName" align="center" label="客户名称" />
         <el-table-column prop="settleAmount" align="center" label="已结算金额" />
         <el-table-column prop="invoiceAmount" align="center" label="已开票金额" />
         <el-table-column prop="unInvoiceAmount" align="center" label="未开票金额" />
-        <el-table-column align="center" label="操作" width="190">
+        <el-table-column align="center" label="操作">
           <template slot-scope="scope">
             <el-button type="text" class="font-color" @click="handleDetail(scope.row)">开票登记</el-button>
             <el-button type="text" @click="handleRecord(scope.row)">开票记录</el-button>
@@ -85,8 +85,10 @@
 import invoice from './components/invoice.vue'
 import { salesBillList } from '@/api/bus/salesInvoiceBill.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name:'OrderInvoicing',
+  mixins: [useColumnAutoWidth],
   components: {
     invoice
   },
@@ -109,6 +111,14 @@ export default {
       rowData: {}
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
   // 1. 先拉下拉数据
     Promise.all([this.getCompanyList(), this.getCustomerList()]).then(() => {
@@ -119,6 +129,9 @@ export default {
       }
     })
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     getOpenData() {
@@ -157,6 +170,7 @@ export default {
         if (res.code == 200) {
           this.tableData = res.rows
           this.total = res.total
+          this.autoFitColumns('mainTable')
         }
       })
       console.log(this.searchForm)

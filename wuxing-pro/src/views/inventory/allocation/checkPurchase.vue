@@ -18,7 +18,7 @@
           <span class="font-gray">调拨单号：</span>{{ detailData.transferOrderNo }}
         </el-col>
       </el-row>
-      <el-table show-summary :summary-method="getTableSummaries" :data="checkList" border style="width: 100%">
+      <el-table ref="mainTable" show-summary :summary-method="getTableSummaries" :data="checkList" border style="width: 100%">
         <el-table-column prop="material" align="center" label="材质" />
         <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="length" align="center" label="米数" />
@@ -45,9 +45,10 @@ import { listDetailList } from '@/api/bus/transferDetail.js'
 import { listDeptBalance } from '@/api/system/dept.js'
 import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
-
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'checkPurchase',
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       rowData: this.$route.query.rowData ? JSON.parse(this.$route.query.rowData) : {},
@@ -213,6 +214,7 @@ export default {
       }
       const { rows } = await listDetailList(params)
       this.checkList = rows
+      this.autoFitColumns('mainTable')
       this.outBalance = await this.getBalance(this.detailData.outDeptId)
       this.inBalance = await this.getBalance(this.detailData.inDeptId)
     },

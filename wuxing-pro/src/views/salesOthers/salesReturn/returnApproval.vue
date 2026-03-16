@@ -56,7 +56,7 @@
     </div>
     <div class="form-function">
       <h4>退货明细</h4>
-      <el-table :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="material" />
@@ -64,17 +64,17 @@
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
         <el-table-column label="钢厂" align="center" prop="steelMill" />
-        <el-table-column label="仓库" align="center" prop="warehouseName" width="150" />
+        <el-table-column label="仓库" align="center" prop="warehouseName" />
         <el-table-column label="结算件数" align="center" prop="settleQuantity" />
-        <el-table-column label="结算重量/T" align="center" prop="settleWeight" width="150" />
-        <el-table-column label="退货件数" align="center" prop="returnQuantity" width="150" />
-        <el-table-column label="退货重量" align="center" prop="returnWeight" width="150" />
-        <el-table-column label="退货仓库" align="center" prop="returnWarehouseName" width="150" />
-        <el-table-column label="销售单价" align="center" prop="salesUnitPrice" width="150" />
-        <el-table-column label="结算总金额" align="center" prop="settlementAmount" width="150" />
-        <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice" width="150" />
-        <el-table-column label="运费结算单价" align="center" prop="deliveryFreightUnitPrice" width="150" />
-        <el-table-column label="运费结算总价" align="center" prop="deliveryFreightTotal" width="150" fixed="right" />
+        <el-table-column label="结算重量/T" align="center" prop="settleWeight" />
+        <el-table-column label="退货件数" align="center" prop="returnQuantity" />
+        <el-table-column label="退货重量" align="center" prop="returnWeight" />
+        <el-table-column label="退货仓库" align="center" prop="returnWarehouseName" />
+        <el-table-column label="销售单价" align="center" prop="salesUnitPrice" />
+        <el-table-column label="结算总金额" align="center" prop="settlementAmount" />
+        <el-table-column label="退货运费单价" align="center" prop="freightUnitPrice" />
+        <el-table-column label="运费结算单价" align="center" prop="deliveryFreightUnitPrice" />
+        <el-table-column label="运费结算总价" align="center" prop="deliveryFreightTotal" />
       </el-table>
     </div>
     <div class="form-submit"

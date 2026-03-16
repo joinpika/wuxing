@@ -36,24 +36,24 @@
 
     <!-- 产品信息表格 -->
     <div class="form-table">
-      <el-table :data="pagedProductData" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" align="center" width="55" />
-        <el-table-column prop="supplierName" label="供应商简称" align="center" width="160" :show-overflow-tooltip="true">
+      <el-table ref="mainTable" border :data="tableData" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" align="center"/>
+        <el-table-column prop="supplierName" label="供应商简称" align="center">
           <template slot-scope="scope">
             <el-link type="primary" @click="handleDetail(scope.row)">{{ scope.row.supplierName }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="supplierFullName" label="供应商全称" align="center" width="220" :show-overflow-tooltip="true" />
-        <el-table-column prop="supplierCode" label="供应商编码" align="center" width="150" />
-        <el-table-column prop="contactPerson" label="联系人" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="contactPhone" label="联系电话" align="center" width="150" />
-        <el-table-column prop="bankName" label="开户行名称" align="center" width="150" />
-        <el-table-column prop="publicAccount" label="对公账号" align="center" width="150" />
-        <el-table-column prop="bankAddress" label="开户行地址" align="center" width="150" />
-        <el-table-column prop="companyNames" label="本方公司" align="center" width="150" :show-overflow-tooltip="true" />
-        <el-table-column prop="createByName" label="创建人" align="center" width="120" :show-overflow-tooltip="true" />
-        <el-table-column prop="createTime" label="创建时间" align="center" min-width="170" />
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column prop="supplierFullName" label="供应商全称" align="center" />
+        <el-table-column prop="supplierCode" label="供应商编码" align="center" />
+        <el-table-column prop="contactPerson" label="联系人" align="center"  />
+        <el-table-column prop="contactPhone" label="联系电话" align="center" />
+        <el-table-column prop="bankName" label="开户行名称" align="center" />
+        <el-table-column prop="publicAccount" label="对公账号" align="center" />
+        <el-table-column prop="bankAddress" label="开户行地址" align="center" />
+        <el-table-column prop="companyNames" label="本方公司" align="center"  />
+        <el-table-column prop="createByName" label="创建人" align="center" />
+        <el-table-column prop="createTime" label="创建时间" align="center"/>
+        <el-table-column label="操作" fixed="right" width="150" align="center">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button size="small" type="text" @click="handleEdit('edit', scope.row)">编辑</el-button>
@@ -80,11 +80,13 @@
 <script>
 import { listSteelMill, delSteelMill } from '@/api/bus/steelMill.js'
 import addSupplier from './components/addSupplier.vue'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'Supplier',
   components: {
     addSupplier
   },
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
@@ -94,20 +96,32 @@ export default {
         pageSize: 100
       },
       total: 0,
-      pagedProductData: [],
+      tableData: [],
       selectedIds: [] // 保存选中的供应商ID
+    }
+  },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('tableData')
+      },
+      deep: true
     }
   },
   created() {
     this.getList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     // 搜索功能
     getList() {
       listSteelMill(this.searchForm).then(res => {
         console.log(res, '=======resssss')
-        this.pagedProductData = res.rows
+        this.tableData = res.rows
         this.total = res.total
+        this.autoFitColumns('mainTable')
       })
     },
     // 重置搜索条件

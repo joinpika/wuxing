@@ -55,19 +55,20 @@
     <!-- 数据表格 -->
     <div class="form-table">
       <el-table
-        ref="ownTable"
+        ref="mainTable"
         show-summary :summary-method="getTableSummaries"
         v-loading="loading"
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         max-height="600"
+        border
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="客户名称" align="center" prop="companyName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="本方公司" align="center" prop="deptName" width="200" :show-overflow-tooltip="true" />
-        <el-table-column label="项目名称" align="center" prop="projectName" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="客户名称" align="center" prop="companyName" />
+        <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="项目名称" align="center" prop="projectName" />
         <el-table-column label="审核状态" align="center" prop="auditStatus">
           <template slot-scope="scope">
             <!-- 0-未审核 1-待审核 2-审核通过 3-审核驳回 -->
@@ -77,8 +78,8 @@
             <span v-if="scope.row.auditStatus === 3" class="danger">审核驳回</span>
           </template>
         </el-table-column>
-        <el-table-column label="承兑贴息金额" align="center" prop="discountAmount" width="150" />
-        <el-table-column label="备注" align="center" prop="remarks" width="200" :show-overflow-tooltip="true" />
+        <el-table-column label="承兑贴息金额" align="center" prop="discountAmount" />
+        <el-table-column label="备注" align="center" prop="remarks" />
         <el-table-column label="结算状态" align="center" prop="discountStatus">
           <template slot-scope="scope">
             <span v-if="scope.row.discountStatus === 0" class="danger">未结算</span>
@@ -86,18 +87,18 @@
           </template>
         </el-table-column>
         <el-table-column label="创建人" align="center" prop="createByName" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
         <el-table-column label="审批人" align="center" prop="auditorName" />
-        <el-table-column label="审批时间" align="center" prop="auditDate" width="180">
+        <el-table-column label="审批时间" align="center" prop="auditDate">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.auditDate, "{y}-{m}-{d}") }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" width="220" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template slot-scope="scope">
             <el-button
               v-hasPermi="['finance:acceptance:query']"
@@ -290,8 +291,10 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listFinanceAcceptanceDiscount, addFinanceAcceptanceDiscount, approvalDiscount } from '@/api/bus/financeAcceptanceDiscount.js'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   name: 'Acceptance',
+  mixins: [useColumnAutoWidth],
   components: {
     MultipleUpload
   },
@@ -365,10 +368,21 @@ export default {
       financialRaw: {}
     }
   },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   created() {
     this.getList()
     this.getCustomerList()
     this.getCompanyList()
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   methods: {
     handleRowClick(row, column, cell, event) {
@@ -452,6 +466,7 @@ export default {
           this.tableData = res.rows
           this.total = res.total
           this.loading = false
+          this.autoFitColumns('mainTable')
         }
       })
     },

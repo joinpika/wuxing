@@ -44,11 +44,19 @@
     </div>
     <!-- 表格区域 -->
     <div class="form-table">
-      <el-table v-loading="loading" :data="allocationList" style="width: 100%"
-        :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary
-        :summary-method="getTableSummaries">
-        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" width="200" />
-        <el-table-column prop="inventoryStatus" align="center" label="调拨类型" width="180">
+      <el-table
+        ref="mainTable"
+        v-loading="loading"
+        :data="allocationList"
+        border
+        style="width: 100%"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        max-height="600"
+        show-summary
+        :summary-method="getTableSummaries"
+      >
+        <el-table-column prop="transferOrderNo" align="center" label="调拨单号" />
+        <el-table-column prop="inventoryStatus" align="center" label="调拨类型">
           <template slot-scope="scope">
             <span v-if="scope.row.inventoryStatus === 0">公司调拨</span>
             <span v-if="scope.row.inventoryStatus === 1">内部调拨</span>
@@ -67,13 +75,13 @@
             <span v-if="scope.row.storageStatus === 1">入库</span>
           </template>
         </el-table-column>
-        <!-- <el-table-column prop="outDeptName" align="center" label="调出公司" width="180" />
-        <el-table-column prop="inDeptName" align="center" label="调入公司" width="180" /> -->
+        <!-- <el-table-column prop="outDeptName" align="center" label="调出公司" />
+        <el-table-column prop="inDeptName" align="center" label="调入公司" /> -->
         <el-table-column prop="totalQuantity" align="center" label="总件数" />
         <el-table-column prop="totalWeight" align="center" label="总重量" />
-        <el-table-column prop="createBy" align="center" label="发起人" width="160" :show-overflow-tooltip="true"/>
-        <el-table-column prop="createTime" align="center" label="发起时间" width="180" />
-        <el-table-column fixed="right" align="center" label="操作" width="240">
+        <el-table-column prop="createBy" align="center" label="发起人" />
+        <el-table-column prop="createTime" align="center" label="发起时间" />
+        <el-table-column align="center" label="操作">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button v-if="scope.row.storageStatus === 0 && scope.row.auditStatus === 2" type="text"
@@ -156,10 +164,11 @@ import Check from './checkPurchase.vue'
 import { listTransfer, listTransferIn } from '@/api/bus/transfer.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { inventoryTransferAudit } from '@/api/bus/purchaseDetail.js'
-
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   // 仓库调拨
   name: 'Allocation',
+  mixins: [useColumnAutoWidth],
   components: {
     Check
   },
@@ -193,6 +202,14 @@ export default {
       allocationList: []
     }
   },
+  watch: {
+    allocationList: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
+    }
+  },
   activated() {
     if (this.$route.query.refresh === '1') {
       console.log('===========刷新了')
@@ -208,7 +225,7 @@ export default {
     this.getCompanyList()
   },
   mounted() {
-
+    this.autoFitColumns('mainTable')
   },
   methods: {
     generateRandomTwoDigit() {
@@ -325,6 +342,7 @@ export default {
         this.allocationList = res.rows
         this.total = res.total
         this.loading = false
+        this.autoFitColumns('mainTable')
       })
     },
     // 本方公司

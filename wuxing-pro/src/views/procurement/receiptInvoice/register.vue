@@ -179,14 +179,21 @@
         </el-upload></div>
 
       <!-- 待收票明细表格 -->
-      <el-table :data="pendingReceiptList" stripe show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table
+        ref="pendingReceiptTable"
+        :data="pendingReceiptList"
+        border
+        stripe
+        show-summary
+        :summary-method="getTableSummaries"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+      >
         <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="入库单编号" prop="purchaseOrderNo" align="center" width="210px" />
+        <el-table-column label="入库单编号" prop="purchaseOrderNo" align="center" />
         <el-table-column
           label="入库时间"
           align="center"
           prop="createTime"
-          width="160"
         >
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
@@ -194,8 +201,8 @@
         </el-table-column>
         <!-- <el-table-column label="品种" prop="productType" align="center" /> -->
         <el-table-column label="材质" prop="material" align="center"  />
-        <el-table-column label="规格" prop="specification" align="center" width="50px"/>
-        <el-table-column label="米数" prop="length" align="center" width="50px"/>
+        <el-table-column label="规格" prop="specification" align="center" />
+        <el-table-column label="米数" prop="length" align="center" />
         <el-table-column label="钢厂" prop="steelMillName" align="center" />
         <el-table-column label="仓库" prop="warehouseName" align="center" />
         <el-table-column label="开票件数" prop="quantity" align="center">
@@ -209,7 +216,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="开票重量" prop="weight" align="center" width="120px">
+        <el-table-column label="开票重量" prop="weight" align="center">
           <template slot-scope="scope">
             <el-input
               v-model.number="scope.row.weight"
@@ -225,7 +232,7 @@
             <el-input v-model.number="scope.row.invoiceUnitPrice" placeholder="请输入开票单价" @input="onUnitPriceChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="开票总金额" prop="amount" align="center" width="120">
+        <el-table-column label="开票总金额" prop="amount" align="center">
           <template slot-scope="scope">
             {{ calculateInvoiceTotalAmount(scope.row) }}
           </template>
@@ -271,9 +278,11 @@ import { importBusWarehouseTransaction, getImportTemplate } from '@/api/bus/ware
 import { listPurchaseInvoiceDetail } from '@/api/bus/purchaseInvoiceDetail.js'
 import { listInvoiceList, getWarehouseTransactionExport } from '@/api/bus/warehouseTransaction.js'
 import { getToken } from '@/utils/auth'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'ReceiptRegister',
+  mixins: [useColumnAutoWidth],
   components: {
   },
   props: {
@@ -353,6 +362,12 @@ export default {
           this.baseInfo.supplierName = newVal.supplierName || ''
         }
       }
+    },
+    pendingReceiptList: {
+      handler() {
+        this.autoFitColumns('pendingReceiptTable')
+      },
+      deep: true
     }
   },
   created() {
@@ -362,6 +377,9 @@ export default {
     // this.getPendingReceiptList()
     this.getPendingReceiptListTwo()
     console.log('info :>> ', this.info)
+  },
+  mounted() {
+    this.autoFitColumns('pendingReceiptTable')
   },
   methods: {
     upLoadExcel(file) {
@@ -460,6 +478,7 @@ export default {
             invoiceUnitPrice: item.unitPrice || 0, // ✅ 默认开票单价 = 入库单价
             invoiceAmount: (item.weight * item.unitPrice).toFixed(2) || 0 // 你也可以默认算好： (item.weight * item.unitPrice).toFixed(2)
           }))
+          this.autoFitColumns('pendingReceiptTable')
           console.log('this.pendingReceiptList', this.pendingReceiptList)
         }
       })
