@@ -213,10 +213,7 @@ export default {
     },
     handleMessageClick(item) {
       console.log(item,'=======item')
-      this.$router.push({
-        path:item.routeUrl ? item.routeUrl : ''
-      })
-      if (item && item.messageId) {
+      if (item && item.messageId && Number(item.status) === 0) {
         readMessage(item.messageId).then((res) => {
           console.log(res,'=======res消息已读')
           if(res.code == 200){
@@ -226,6 +223,9 @@ export default {
           this.getList()
         })
       } 
+      this.$router.push({
+        path:item.routeUrl ? item.routeUrl : ''
+      })
       // else {
       //   this.detailMessage = item
       // }
