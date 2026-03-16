@@ -33,8 +33,12 @@
                   <span>
                     客户：{{ item.variables.saleOrder.customerName }}，收件地址：{{
                       item.variables.saleOrder.receiveRegion
-                    }}，合计吨位：{{ item.variables.saleOrder.totalOrderWeight }} ，采购金额：{{ item.variables.saleOrder.totalOrderAmount }}元
+                    }}，合计吨位：{{ item.variables.saleOrder.totalOrderWeight }} ，订单金额：{{ item.variables.saleOrder.totalOrderAmount }}元
+                    <span style="margin-left: 20px; color: #3E80F5;">
+                      已处理：{{ item.variables.saleOrder.processSuccessCount }}次
+                    </span>
                   </span>
+                  
                 </el-tooltip>
                 <!--  'purchase' 采购申请 -->
                 <el-tooltip v-if="item.variables.processType === 'purchase'" effect="dark"

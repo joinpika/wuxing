@@ -570,7 +570,7 @@ import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { parseNamePhone } from '@/api/system/address.js'
-import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import { listProduct, listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
@@ -2027,8 +2027,30 @@ export default {
     },
 
     // 合同材质变化
-    handleContractMaterialChange(val, row) {
+    async handleContractMaterialChange(val, row) {
       if (!val) return
+
+      const query = {
+        material: val,
+        specification: row.specification,
+        length: row.length,
+        steelMillId: row.steelMillId,
+        pageNum: 1,
+        pageSize: 1
+      }  
+      try {
+        const productRes = await listProduct(query)
+        const rows = productRes && Array.isArray(productRes.rows) ? productRes.rows : []
+        if (!(productRes && productRes.code === 200 && rows.length > 0)) {
+          this.$message.error('无该产品')
+          return
+        }
+      } catch (e) {
+        row.contractMaterial = fallbackMaterial
+        this.$message.error('查询产品失败')
+        return
+      }
+
       const params = {
         'customerId': this.searchForm.customerId, // 客户id
         'material': val, // 材质
@@ -2039,17 +2061,19 @@ export default {
         'warehouseId': row.warehouseId, // 仓库id
         'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
       }
-      this.getProductSales(params).then(res => {
+      try {
+        const res = await this.getProductSales(params)
         if (res) {
-          // 排除 采购成本单价
           delete res.purchaseCostPrice
           Object.assign(row, res)
           this.calcCostTotal(row)
           this.applySaleRulesToItems()
+        } else {
+          row.totalPrice = 0
         }
-      }).catch(() => {
+      } catch (e) {
         row.totalPrice = 0
-      })
+      }
     },
 
     handleClickNew(tab, event) {
