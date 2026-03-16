@@ -13,12 +13,12 @@
       </div> -->
       <div class="notify-body">
         <div v-if="!detailMessage">
-          <!-- <div class="notify-tabs">
+          <div class="notify-tabs">
             <el-tabs v-model="activeTab" @tab-click="onTabChange">
               <el-tab-pane label="未读消息" name="unread" />
               <el-tab-pane label="全部消息" name="all" />
             </el-tabs>
-          </div> -->
+          </div>
           <div class="message-list" style="overflow-y: auto;" @scroll="onListScroll">
             <div
               v-for="(item, index) in tableData"
@@ -28,7 +28,7 @@
             >
               <!-- @click="handleJump(item)" -->
               <!-- @click="handleMessageClick(item)" -->
-              <div class="message-dot" :style="{ visibility: activeTab === 'unread' && !item._isRead ? 'visible' : 'hidden' }"></div>
+              <div class="message-dot" :style="{ visibility: Number(item.status) === 0 ? 'visible' : 'hidden' }"></div>
               <div class="message-content-wrapper">
                 <div class="message-title">{{ item.title || '-' }}</div>
                 <div class="message-desc">{{ item.notifyContent || item.content || item.senderName || '-' }}</div>
@@ -153,11 +153,17 @@ export default {
           this.isLoadingList = false
         })
       } else {
+        this.isLoadingList = true
         const params = { pageNum: this.selectForm.pageNum, pageSize: this.selectForm.pageSize }
         listMyMessages(params).then(res => {
           const rows = Array.isArray(res?.rows) ? res.rows : (Array.isArray(res?.data) ? res.data : [])
-          this.tableData = rows
-          this.total = Number.isFinite(res?.total) ? res.total : rows.length
+          const total = Number.isFinite(res?.total) ? res.total : rows.length
+          this.tableData = append ? this.tableData.concat(rows) : rows
+          this.totalPage = Math.ceil(total / (params.pageSize || 1))
+          this.total = total
+          this.isLoadingList = false
+        }).catch(() => {
+          this.isLoadingList = false
         })
       }
     },
@@ -215,12 +221,9 @@ export default {
           console.log(res,'=======res消息已读')
           if(res.code == 200){
              this.$set(item, '_isRead', true)
-          }
-          // this.detailMessage = item
-          // if (this.activeTab === 'unread') {
-          //   // this.getList()
-          // }
-          // this.fetchUnreadCount()
+             this.$set(item, 'status', 1)
+          } 
+          this.getList()
         })
       } 
       // else {
@@ -287,10 +290,10 @@ export default {
       }).catch(() => {})
     },
     pollNewMessage() {
-      listUnreadMessages({ pageNum: 1, pageSize: 1 }).then(res => {
+      listUnreadMessages({ pageNum: 1, pageSize: 10 }).then(res => {
         const rows = Array.isArray(res?.rows) ? res.rows : (Array.isArray(res?.data) ? res.data : [])
         const first = rows && rows.length ? rows[0] : null
-        const firstId = first ? (first.messageId ?? first.id ?? null) : null
+        const firstId = first.messageId
         if (!firstId) {
           this.lastPolledFirstMessageId = null
           return
@@ -299,19 +302,22 @@ export default {
           this.lastPolledFirstMessageId = firstId
           return
         }
-        if (String(firstId) !== String(this.lastPolledFirstMessageId)) {
+        console.log(firstId,'=======this.visible',this.lastPolledFirstMessageId)
+        if (firstId !== this.lastPolledFirstMessageId) {
+          this.tableData = rows
           this.lastPolledFirstMessageId = firstId
-          const title = first && first.title ? String(first.title) : '收到新消息'
-          this.$modal.notifySuccess({
-            title: '新消息',
-            message: title,
-            duration: 5000
-          })
+          
+          this.activeTab = 'unread'
+          this.selectForm.pageNum = 1
+          if (!this.visible) {  
+            this.visible = true
+          }
+          console.log(this.visible,'=======this.visible')
         }
       }).catch(() => {})
     },
     onListScroll(e) {
-      if (this.activeTab !== 'unread' || this.isLoadingList) return
+      if (this.isLoadingList) return
       const el = e.target
       const nearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 10
       if (nearBottom && this.selectForm.pageNum < this.totalPage) {
