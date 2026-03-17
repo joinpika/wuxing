@@ -3,6 +3,20 @@
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form ref="searchFormRef" :rules="formRules" :model="searchForm" label-width="120px" class="demo-form-inline">
+        <el-row class="mb-20">
+          <el-col :span="12">
+            <el-form-item label="项目名称：" prop="projectName">
+              <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
+                class="form-input" readonly clearable @focus="openProjectDialog" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="项目别称：" prop="projectAlias">
+              <el-input v-model="searchForm.projectAlias" type="textarea" :rows="2" placeholder="请选择项目"
+                class="form-input" readonly clearable />
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row class="row-form">
           <el-col :span="6">
             <el-form-item prop="ownCompanyId" label="本方公司：">
@@ -11,13 +25,6 @@
                 <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                   :value="item.deptId" />
               </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="项目名称：" prop="projectName">
-              <!-- 只读输入框，点击触发弹窗 -->
-              <el-input v-model="searchForm.projectName" placeholder="请选择项目" class="form-input" readonly clearable
-                @focus="openProjectDialog" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -35,11 +42,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <!-- <el-form-item label="流水号：">
-          <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
-        </el-form-item> -->
-        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item label="客户名称：" prop="customerId">
               <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable
@@ -49,6 +51,11 @@
               </el-select>
             </el-form-item>
           </el-col>
+        </el-row>
+        <!-- <el-form-item label="流水号：">
+          <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
+        </el-form-item> -->
+        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item label="开单人：" prop="invoicePerson">
               <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
@@ -200,12 +207,13 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
-          <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
+          <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain
+            size="mini">批量删除</el-button>
           <el-table ref="addedItemsTable" border show-summary :data="addedItems" style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries"
             @selection-change="handleAddedItemsSelectionChange">
             <el-table-column align="center" type="selection" width="55" fixed />
-            <el-table-column label="序号" align="center" type="index" fixed/>
+            <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" />
             <!-- 合同材质（可编辑） -->
@@ -291,7 +299,8 @@
               align="center" />
             <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="xscklr" label="销售参考利润"
               align="center" />
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="ml" label="毛利" align="center" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="ml" label="毛利"
+              align="center" />
             <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" />
             <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" />
             <el-table-column prop="priceGap" label="极差" align="center" />
@@ -328,15 +337,15 @@
                   </el-select>
                 </el-form-item>
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillIds" placeholder="请选择" class="form-input-select" filterable
-                    clearable @change="onSteelMillChange" multiple>
+                  <el-select v-model="searchFormData.steelMillIds" placeholder="请选择" class="form-input-select"
+                    filterable clearable @change="onSteelMillChange" multiple>
                     <el-option v-for="item in steelMillIdList" :key="item.id" :label="item.supplierName"
                       :value="item.id" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label="仓库：">
-                  <el-select v-model="searchFormData.warehouseIds" placeholder="请选择" class="form-input-select" filterable
-                    clearable multiple>
+                  <el-select v-model="searchFormData.warehouseIds" placeholder="请选择" class="form-input-select"
+                    filterable clearable multiple>
                     <el-option v-for="item in warehouseIdList" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
@@ -426,7 +435,8 @@
             </el-col>
           </el-row>
 
-          <el-table show-summary border :data="steelWareHouseList" style="width: 100%" :summary-method="getTableSummaries">
+          <el-table show-summary border :data="steelWareHouseList" style="width: 100%"
+            :summary-method="getTableSummaries">
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column prop="warehouseName" label="仓库" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -600,6 +610,7 @@ export default {
         companyName: '',
         ownCompanyId: '', // 本方公司
         projectName: '', // 项目名称
+        projectAlias: '', // 项目别称
         projectId: '', // 项目id
         salesman: '', // 业务员
         department: '', // 部门
@@ -772,13 +783,13 @@ export default {
   watch: {
     addedItems: {
       handler() {
-        this.autoFitColumns('addedItemsTable','addedItems')
+        this.autoFitColumns('addedItemsTable', 'addedItems')
       },
       deep: true
     },
     ownInventory: {
       handler() {
-        this.autoFitColumns('ownTable','ownInventory')
+        this.autoFitColumns('ownTable', 'ownInventory')
       },
       deep: true
     },
@@ -818,12 +829,12 @@ export default {
     this.getSettleFullAddressList('')
   },
   mounted() {
-    this.autoFitColumns('addedItemsTable','addedItems')
-    this.autoFitColumns('ownTable','ownInventory')
+    this.autoFitColumns('addedItemsTable', 'addedItems')
+    this.autoFitColumns('ownTable', 'ownInventory')
   },
   methods: {
-     // 批量删除
-     onBatchDelete() {
+    // 批量删除
+    onBatchDelete() {
       if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
         this.$message.warning('请先勾选需要删除的项')
         return
@@ -850,8 +861,8 @@ export default {
         this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
         if (!val || val.length === 0) return
-        listWarehouseAll({ warehouseType: 2, categoryType: 1,steelMillId: val[0] }).then(res => {
-        if (res.code === 200 && res.rows.length > 0) {
+        listWarehouseAll({ warehouseType: 2, categoryType: 1, steelMillId: val[0] }).then(res => {
+          if (res.code === 200 && res.rows.length > 0) {
             this.warehouseIdListSub = res.rows.map(item => ({
               warehouseId: item.id,
               warehouseName: item.warehouseName
@@ -888,6 +899,7 @@ export default {
         ownCompanyId: data.deptId || '',
         projectId: data.projectId || '',
         projectName: data.projectName || '',
+        projectAlias: data.projectAlias || '',
         salesman: data.empId || data.salesmanId || '',
         department: data.departmentId || '',
         customerId: data.customerId || '',
@@ -1610,7 +1622,7 @@ export default {
     getWarehouse() {
       listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200 && res.rows.length > 0) {
-          console.log(res.rows,'======初始化的仓库')
+          console.log(res.rows, '======初始化的仓库')
           this.warehouseIdList = res.rows.map(item => ({
             value: item.id,
             label: item.warehouseName
@@ -1718,6 +1730,7 @@ export default {
     // 选择项目并关闭弹窗
     selectProject(project) {
       this.searchForm.projectName = project.projectName
+      this.searchForm.projectAlias = project.projectAlias
       this.searchForm.projectId = project.id
       this.selectedProject = project
       // 获取业务员列表
@@ -2054,7 +2067,7 @@ export default {
         steelMillId: row.steelMillId,
         pageNum: 1,
         pageSize: 1
-      }  
+      }
       try {
         const productRes = await listProduct(query)
         const rows = productRes && Array.isArray(productRes.rows) ? productRes.rows : []
@@ -2328,11 +2341,11 @@ export default {
         this.$message.warning('请先选择并加入至少一条库存物资信息后再提交审核')
         return
       }
-      
+
       if (!this.validateTotalAmounts()) return
       if (!this.validateAddedItemsValues(false)) return
       //根据key 合并同类型数据
-      const mergedItems = this.mergeAddedItemsForSubmit() 
+      const mergedItems = this.mergeAddedItemsForSubmit()
       const negativeRows = mergedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
       )
@@ -2354,32 +2367,32 @@ export default {
           item.warehouseId ?? '',
           item.steelMillId ?? '',
           item.deptId ?? ''
-        ].join('|') 
+        ].join('|')
         const existing = map.get(key)
         if (!existing) {
-          const row = { 
-            material:item.material,
-            specification :item.specification,
-            length :item.length,
-            steelMillName  :item.steelMillName,
-            warehouseName  :item.warehouseName,
-            couldSaleQuantity  :item.couldSaleQuantity,
-            couldSaleWeight  :item.couldSaleWeight,
-            lockQuantityOn  :item.lockQuantityOn,
-            pieceWeightOn :item.pieceWeightOn,
+          const row = {
+            material: item.material,
+            specification: item.specification,
+            length: item.length,
+            steelMillName: item.steelMillName,
+            warehouseName: item.warehouseName,
+            couldSaleQuantity: item.couldSaleQuantity,
+            couldSaleWeight: item.couldSaleWeight,
+            lockQuantityOn: item.lockQuantityOn,
+            pieceWeightOn: item.pieceWeightOn,
             deptName: item.deptName
           }
           result.push(row)
           map.set(key, row)
-        }else{
-           const qty = Number(existing.lockQuantityOn) || 0
-           const qtyAdd = Number(item.lockQuantityOn) || 0
-           existing.lockQuantityOn = qty + qtyAdd
+        } else {
+          const qty = Number(existing.lockQuantityOn) || 0
+          const qtyAdd = Number(item.lockQuantityOn) || 0
+          existing.lockQuantityOn = qty + qtyAdd
 
-           const w = Number(existing.pieceWeightOn) || 0
-           const wAdd = Number(item.pieceWeightOn) || 0
-           existing.pieceWeightOn = Number((w + wAdd).toFixed(3))
-        } 
+          const w = Number(existing.pieceWeightOn) || 0
+          const wAdd = Number(item.pieceWeightOn) || 0
+          existing.pieceWeightOn = Number((w + wAdd).toFixed(3))
+        }
       })
       return result
     },
@@ -2428,7 +2441,7 @@ export default {
         addSalesOrder(params)
           .then(res => {
             if (res.code === 200) {
-              if(res.data.failMsg){
+              if (res.data.failMsg) {
                 this.$message.error(res.data.failMsg)
               }
               return getProcesser(res.data.id)
@@ -2542,13 +2555,13 @@ export default {
         if (isDraft) {
           // 草稿：允许为空或0，但不能小于0
           return Number(item.lockQuantityOn || 0) < 0 ||
-                 Number(item.pieceWeightOn || 0) < 0 ||
-                 Number(item.totalPriceChange || 0) < 0;
+            Number(item.pieceWeightOn || 0) < 0 ||
+            Number(item.totalPriceChange || 0) < 0;
         } else {
           // 提交：必须大于0
           return !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
-                 !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
-                 !item.totalPriceChange || Number(item.totalPriceChange) <= 0;
+            !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
+            !item.totalPriceChange || Number(item.totalPriceChange) <= 0;
         }
       });
 

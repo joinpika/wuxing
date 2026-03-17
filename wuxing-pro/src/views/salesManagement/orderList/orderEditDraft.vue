@@ -13,6 +13,20 @@
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form :model="searchForm" label-width="120px" class="demo-form-inline">
+        <el-row class="mb-20">
+          <el-col :span="12">
+            <el-form-item label="项目名称：" prop="projectName">
+              <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
+                class="form-input" readonly clearable @focus="openProjectDialog" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="项目别称：" prop="projectAlias">
+              <el-input v-model="searchForm.projectAlias" type="textarea" :rows="2" placeholder="请选择项目"
+                class="form-input" readonly clearable />
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row class="row-form">
           <el-col :span="6">
             <el-form-item prop="ownCompanyId" label="本方公司：">
@@ -21,13 +35,6 @@
                 <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                   :value="item.deptId" />
               </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="项目名称：" prop="projectName">
-              <!-- 只读输入框，点击触发弹窗 -->
-              <el-input v-model="searchForm.projectName" placeholder="请选择项目" class="form-input" readonly clearable
-                @focus="openProjectDialog" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -45,8 +52,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item label="客户名称：" prop="customerId">
               <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable
@@ -56,6 +61,8 @@
               </el-select>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row class="row-form">
           <el-col :span="6">
             <el-form-item label="开单人：" prop="invoicePerson">
               <el-select v-model="searchForm.invoicePerson" placeholder="请选择" class="form-input" clearable filterable>
@@ -624,6 +631,7 @@ export default {
         companyName: '',
         ownCompanyId: '', // 本方公司
         projectName: '', // 项目名称
+        projectAlias: '', // 项目别称
         projectId: '', // 项目id
         salesman: '', // 业务员
         department: '', // 部门
@@ -1084,6 +1092,7 @@ export default {
         ownCompanyId: data.deptId || '',
         projectId: data.projectId || '',
         projectName: data.projectName || '',
+        projectAlias: data.projectAlias || '',
         salesman: data.empId || data.salesmanId || '',
         department: data.departmentId || '',
         customerId: data.customerId || '',
@@ -1772,6 +1781,7 @@ export default {
     // 选择项目逻辑
     selectProject(project) {
       this.searchForm.projectName = project.projectName
+      this.searchForm.projectAlias = project.projectAlias
       this.searchForm.projectId = project.id
       // 获取业务员列表
       this.getSalesmanOptions(project)

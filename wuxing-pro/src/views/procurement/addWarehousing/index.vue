@@ -97,7 +97,16 @@
       </div>
 
       <!-- 123 -->
-      <el-table v-loading="loading" :data="productList" style="margin-bottom: 30px;" border stripe show-summary :summary-method="getTableSummaries">
+      <el-table
+        ref="productTable"
+        v-loading="loading"
+        :data="productList"
+        style="margin-bottom: 30px;"
+        border
+        stripe
+        show-summary
+        :summary-method="getTableSummaries"
+      >
         <el-table-column type="index" label="序号" align="center" />
         <!-- <el-table-column label="品种" align="center">
           <template #default="scope">
@@ -107,7 +116,7 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column label="材质" align="center" min-width="100">
+        <el-table-column label="材质" align="center" min-width="130">
           <template #default="scope">
             <el-select
               v-model="scope.row.material"
@@ -126,7 +135,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="规格" align="center" min-width="100">
+        <el-table-column label="规格" align="center">
           <template #default="scope">
             <el-select
               v-model="scope.row.specification"
@@ -146,7 +155,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="米数" align="center" min-width="100">
+        <el-table-column label="米数" align="center">
           <template #default="scope">
             <el-select
               v-model="scope.row.meterLength"
@@ -186,14 +195,14 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column label="仓库" align="center" min-width="100">
+        <el-table-column label="仓库" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.warehouse" placeholder="请选择仓库" size="small" filterable clearable>
               <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id" />
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="仓库（钢厂库）" align="center" min-width="140">
+        <el-table-column label="仓库（钢厂库）" align="center">
           <template #default="scope">
             <el-select v-model="scope.row.warehouseSupplier" placeholder="请选择仓库" size="small" filterable clearable @change="handleWarehouseSupplierChange(scope.row)">
               <el-option v-for="item in scope.row.warehouseSupplierOptions || []" :key="item.warehouseId" :label="item.warehouseName" :value="item.warehouseId" />
@@ -202,7 +211,7 @@
         </el-table-column>
         <el-table-column label="总重量" align="center" prop="totalWeightSupplier" />
         <el-table-column label="件重" align="center" prop="pieceWeight" />
-        <el-table-column label="入库件数" width="120" align="center" prop="warehousingPieces">
+        <el-table-column label="入库件数" align="center" prop="warehousingPieces">
           <template #default="scope">
             <el-input
               v-model="scope.row.warehousingPieces"
@@ -217,7 +226,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="入库重量" align="center" min-width="110" prop="warehousingWeight">
+        <el-table-column label="入库重量" align="center" prop="warehousingWeight">
           <template #default="scope">
             <el-input
               v-model="scope.row.warehousingWeight"
@@ -260,7 +269,7 @@
         </el-table-column>
         
         <el-table-column label="采购参考单价" align="center" prop="totalMarkup" />
-        <el-table-column label="操作" align="center" fixed="right" min-width="110">
+        <el-table-column label="操作" align="center" fixed="right">
           <template #default="scope">
             <el-button
               type="danger"
@@ -291,7 +300,12 @@
             <el-button type="danger" size="small" icon="el-icon-download">下载失败记录</el-button>
           </download-excel>
         </div>
-        <el-table :data="errorData" border height="300px" style="width: 100%">
+        <el-table
+          ref="errorTable"
+          :data="errorData"
+          border
+          height="300px"
+        >
           <el-table-column prop="material" label="材质" />
           <el-table-column prop="specification" label="规格" />
           <el-table-column prop="meterLength" label="米数" />
@@ -322,9 +336,11 @@ import { listDeptByIds } from '@/api/system/dept.js'
 import { importTemplate, importData } from '@/api/system/inbound.js'
 import { saveAs } from 'file-saver'
 import JsonExcel from 'vue-json-excel'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   name: 'AddWarehousing',
+  mixins: [useColumnAutoWidth],
   components: {
     SingleUpload,
     'download-excel': JsonExcel
@@ -428,6 +444,20 @@ export default {
       cachedProductList: null
     }
   },
+  watch: {
+    productList: {
+      handler() {
+        this.autoFitColumns('productTable')
+      },
+      deep: true
+    },
+    errorData: {
+      handler() {
+        this.autoFitColumns('errorTable')
+      },
+      deep: true
+    }
+  },
   computed: {
     rules() {
       return {
@@ -477,6 +507,10 @@ export default {
     // this.getInfo()
     this.getWarehouse()
     // this.getContractTemplate()
+  },
+  mounted() {
+    this.autoFitColumns('productTable')
+    this.autoFitColumns('errorTable')
   },
   activated() {
     // 页面被激活时的操作，恢复之前保存的数据
