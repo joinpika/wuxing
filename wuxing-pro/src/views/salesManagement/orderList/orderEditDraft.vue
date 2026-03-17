@@ -1452,7 +1452,7 @@ export default {
 
         // 前端表格数据移除（全部勾选的无论是否有id都要移除）
         this.addedItems = this.addedItems.filter(item => !itemsToDelete.includes(item))
-        
+
         // 如果包含已经在后端的 id，调用删除接口
         if (idsToDelete.length > 0) {
           // 这里传入 ids (或者用逗号拼接成的字符串，视后端 API 情况而定)
@@ -1561,7 +1561,7 @@ export default {
           productId: item.productId, // 产品ID
           specification: item.specification || '', // 规格
           length: item.length || '', // 米数
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          warehouseDeptId: item.warehouseDeptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           steelMillId: item.steelMillId || null, // 钢厂ID（可选）
           steelMill: item.steelMillName || '', // 钢厂名称
@@ -1772,7 +1772,7 @@ export default {
     handleProjectRowDblClick(row) {
       // 设置选中行的视觉效果
       this.selectedProjectRow = row
-      
+
       // 确认选择并关闭弹窗
       this.selectProject(row)
       this.projectDialogVisible = false
@@ -2248,7 +2248,7 @@ export default {
       if (!this.validateTotalAmounts()) return
       if (!this.validateAddedItemsValues(false)) return
       //根据key 合并同类型数据
-      const mergedItems = this.mergeAddedItemsForSubmit() 
+      const mergedItems = this.mergeAddedItemsForSubmit()
       /* 1. 找出负库存行（用 addedItems 里的字段） */
       const negativeRows = mergedItems.filter(
         item => Number(item.couldSaleWeight) < Number(item.pieceWeightOn)
@@ -2275,10 +2275,10 @@ export default {
           item.warehouseId ?? '',
           item.steelMillId ?? '',
           item.deptId ?? ''
-        ].join('|') 
+        ].join('|')
         const existing = map.get(key)
         if (!existing) {
-          const row = { 
+          const row = {
             material:item.material,
             specification :item.specification,
             length :item.length,
@@ -2300,7 +2300,7 @@ export default {
            const w = Number(existing.pieceWeightOn) || 0
            const wAdd = Number(item.pieceWeightOn) || 0
            existing.pieceWeightOn = Number((w + wAdd).toFixed(3))
-        } 
+        }
       })
       return result
     },

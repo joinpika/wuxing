@@ -1479,7 +1479,7 @@ export default {
           productId: item.productId, // 产品ID
           specification: item.specification || '', // 规格
           length: item.length || '', // 米数
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          warehouseDeptId: item.warehouseDeptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           steelMillId: item.steelMillId || null, // 钢厂ID（可选）
           steelMill: item.steelMillName || '', // 钢厂名称
@@ -1847,6 +1847,7 @@ export default {
             newRow.pieceWeightOn = 0 // 重量
             newRow.amount = 0 // 总价
             newRow.purchaseCostAmount = 0 // 采购成本总价
+            newRow.warehouseDeptId = row.deptId
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 
@@ -2073,10 +2074,11 @@ export default {
         const rows = productRes && Array.isArray(productRes.rows) ? productRes.rows : []
         if (!(productRes && productRes.code === 200 && rows.length > 0)) {
           this.$message.error('无该产品')
+          row.contractMaterial = row.material
           return
         }
       } catch (e) {
-        row.contractMaterial = fallbackMaterial
+        row.contractMaterial = row.material
         this.$message.error('查询产品失败')
         return
       }

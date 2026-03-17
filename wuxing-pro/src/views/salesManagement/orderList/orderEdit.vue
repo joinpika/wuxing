@@ -457,7 +457,7 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleCancelOrder">返回</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -504,7 +504,7 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
         <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-        <el-button type="primary" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -565,7 +565,7 @@ import { addSalesOrder } from '@/api/bus/salesOrder.js'
 import { getProcesser } from '@/api/bus/index.js'
 import { listReceiveRegion } from '@/api/bus/dayPricing.js'
 import { getSalesMarkupReceiveRegionList } from '@/api/bus/salesMarkup.js'
-import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
+import { listProduct, listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { pinyin } from 'pinyin-pro'
 import { mapState } from 'vuex'
@@ -690,6 +690,7 @@ export default {
       ],
       // 确认下单弹框
       confirmDialogVisible: false,
+      confirmLoading: false,
       loading: false,
       loadingPer: false,
       // 负库存提示弹框
@@ -1624,7 +1625,7 @@ export default {
         /* ---------- 2. 订单产品明细 ---------- */
         details: this.addedItems.map(item => ({
           productId: item.productId, // 产品ID
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
+          warehouseDeptId: item.warehouseDeptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           steelMillId: item.steelMillId || null, // 钢厂ID（可选）
           warehouseId: item.warehouseId || null, // 仓库ID（可选）
@@ -1717,8 +1718,30 @@ export default {
       })
     },
     // 合同材质变化联动销售价格等字段
-    handleContractMaterialChange(val, row) {
+    async handleContractMaterialChange(val, row) {
       if (!val) return
+
+      const query = {
+        material: val,
+        specification: row.specification,
+        length: row.length,
+        steelMillId: row.steelMillId,
+        pageNum: 1,
+        pageSize: 1
+      }
+      try {
+        const productRes = await listProduct(query)
+        const rows = productRes && Array.isArray(productRes.rows) ? productRes.rows : []
+        if (!(productRes && productRes.code === 200 && rows.length > 0)) {
+          this.$message.error('无该产品')
+          row.contractMaterial = row.material
+          return
+        }
+      } catch (e) {
+        row.contractMaterial = row.material
+        this.$message.error('查询产品失败')
+        return
+      }
       const params = {
         customerId: this.searchForm.customerId,
         material: val,
@@ -1729,13 +1752,19 @@ export default {
         warehouseId: row.warehouseId,
         freightSettlementRoute: this.searchForm.settlementRoute
       }
-      this.getProductSales(params).then(res => {
+      try {
+        const res = await this.getProductSales(params)
         if (res) {
           delete res.purchaseCostPrice
           Object.assign(row, res)
           this.applySaleRulesToItems()
+        } else {
+          row.totalPrice = 0
         }
-      })
+      } catch (e) {
+        console.log("sssssssssssss", e)
+        row.totalPrice = 0
+      }
     },
     // 获取产品品种
     getlistProductType() {
@@ -1796,7 +1825,7 @@ export default {
           }))
         }
       })
-    }, 
+    },
     // 获取本方公司
     getCompanyList() {
       listOurCompanyAll().then(res => {
@@ -1891,7 +1920,7 @@ export default {
     handleProjectRowDblClick(row) {
       // 设置选中行的视觉效果
       this.selectedProjectRow = row
-      
+
       // 确认选择并关闭弹窗
       this.selectProject(row)
       this.projectDialogVisible = false
@@ -2501,7 +2530,6 @@ export default {
         'updateList': this.updateList.map(item => ({
           ...item,
           salesOrderId: this.idOnly,
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
@@ -2517,7 +2545,6 @@ export default {
           ...item,
           salesOrderId: this.idOnly,
           salesOrderNo: this.searchForm.orderSerialNo,
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
@@ -2533,7 +2560,6 @@ export default {
         'deleteList': this.deleteList.map(item => ({
           ...item,
           salesOrderId: this.idOnly,
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
@@ -2547,7 +2573,6 @@ export default {
         'updatePriceList': this.updatePriceList.map(item => ({
           ...item,
           salesOrderId: this.idOnly,
-          warehouseDeptId: item.deptId, // 仓库本方公司ID
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           warehouse: item.warehouseName || '', // 仓库名称
           inventoryMaterial: item.material, // 库存材质
@@ -2580,10 +2605,16 @@ export default {
 
     // 确认下单
     async handleConfirmOrder() {
+      if (this.confirmLoading) return
       if (!this.validateAddedItemsValues(false)) {
-        this.confirmLoading = false
         return
       }
+      this.confirmLoading = true
+      const loadingInstance = this.$loading({
+        lock: true,
+        text: '下单中...',
+        background: 'rgba(0, 0, 0, 0.3)'
+      })
       this.negativeStockDialogVisible = false
       // 这里可以添加下单逻辑
       try {
@@ -2600,6 +2631,9 @@ export default {
         }
       } catch (e) {
         this.$message.error(e.msg || '提交失败，请检查')
+      } finally {
+        loadingInstance && loadingInstance.close && loadingInstance.close()
+        this.confirmLoading = false
       }
     },
     // 更新订单主表

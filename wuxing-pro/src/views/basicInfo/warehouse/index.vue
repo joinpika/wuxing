@@ -60,7 +60,7 @@
       </el-upload>
       <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
       <el-button type="danger" mini plain style="margin-right: 18px;" icon="el-icon-delete"
-        @click="handleDelete">批量删除</el-button> 
+        @click="handleDelete">批量删除</el-button>
     </div>
 
     <!-- 产品信息表格 -->
@@ -306,6 +306,9 @@ export default {
         '仓库种类：1-良品库,2-不良品库': 'categoryType',
         '联系人': 'contactPerson',
         '联系电话': 'contactPhone',
+        '省': 'province',
+        '市': 'city',
+        '区': 'area',
         '导入结果': 'importMsg'
       }
 
@@ -327,6 +330,18 @@ export default {
     this.autoFitColumns('mainTable', 'productData')
   },
   methods: {
+    getWarehouseTypeLabel(val) {
+      const v = Number(val)
+      if (v === 1) return '自有库'
+      if (v === 2) return '钢厂库'
+      return val == null ? '' : String(val)
+    },
+    getCategoryTypeLabel(val) {
+      const v = Number(val)
+      if (v === 1) return '良品库'
+      if (v === 2) return '不良品库'
+      return val == null ? '' : String(val)
+    },
     handleProvinceChange(data) {
       this.$nextTick(() => {
         const checkedNodes = this.$refs['cascader'].getCheckedNodes()
@@ -442,7 +457,11 @@ export default {
 
               if (res.data && Array.isArray(res.data)) {
                 this.$message.error(res.msg || '导入数据失败')
-                this.exportData = res.data
+                this.exportData = res.data.map(item => ({
+                  ...item,
+                  warehouseType: this.getWarehouseTypeLabel(item.warehouseType),
+                  categoryType: this.getCategoryTypeLabel(item.categoryType)
+                }))
                 this.showExcelExport = true
                 this.$nextTick(() => {
                   if (this.$refs.excelExport) {
