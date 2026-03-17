@@ -150,7 +150,7 @@
           <template #default="scope">
             <el-select
               v-model="scope.row.meterLength"
-              :disabled="!scope.row.specification"
+              :disabled="!scope.row.specification || !scope.row.material"
               placeholder="请选择米数"
               size="small"
               filterable
@@ -606,7 +606,11 @@ export default {
     handleProductList(row) {
       row.infoId = ''
       row.pieceWeight = 0
-
+      if (!row.meterLength){ 
+        row.warehousingWeight=0
+        row.warehousingPieces=0
+        return
+      }
       const params = {
         material: row.material,
         specification: row.specification,
@@ -819,7 +823,15 @@ export default {
     },
     // 根据品种材质获取规格列表
     handleMaterialList(row) {
-      if (!row.material) return
+      if (!row.material) {
+        row.specification = ''
+        row.meterLength = ''
+        row.unitPrice =  0
+        row.totalMarkup = 0
+        row.totalAmount = 0
+        row.pieceWeight= 0 
+        return
+      }
 
       row.specification = ''
       row.meterLength = ''
@@ -846,7 +858,14 @@ export default {
     },
     // 根据品种材质规格获取米数列表
     handleSpecList(row) {
-      if (!row.specification) return
+      if (!row.specification){
+        row.meterLength = ''
+        row.unitPrice =  0
+        row.totalMarkup = 0
+        row.totalAmount = 0
+        row.pieceWeight= 0 
+        return
+      } 
 
       row.meterLength = ''
       row.steelMillId = ''
