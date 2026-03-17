@@ -201,6 +201,8 @@
     <div class="form-head mb-10">
       <el-tabs v-model="activeName">
         <el-tab-pane label="新增库存物资信息" name="first">
+          <el-button @click="onAddOtherItem" class="mb-10" icon="el-icon-plus" type="primary" plain
+            size="mini">其他费用</el-button>
           <el-table border :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" />
@@ -211,11 +213,12 @@
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="contractMaterial">
               <template slot-scope="scope">
-                <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
+                <el-select v-if="scope.row.itemType === 1"  v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
                   :disabled="Number(scope.row.deliveryedWeight || 0) > 0"
                   @change="handleContractMaterialChange($event, scope.row)">
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
                 </el-select>
+                <el-input v-else v-model="scope.row.contractMaterial" placeholder="请输入其他费用名称" />
               </template>
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" />
@@ -253,12 +256,14 @@
             <el-table-column label="销售单价/元" align="center">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价"
-                  :disabled="scope.row.invoicedAmount !== 0" />
+                  :disabled="scope.row.invoicedAmount !== 0 && scope.row.itemType === 1" />
               </template>
             </el-table-column>
             <el-table-column prop="amount" label="总价/元" align="center">
               <template slot-scope="scope">
-                <span :class="{ 'amount-over': isOverMax(scope.row) }">
+               <el-input v-if="scope.row.itemType === 2" v-model.number="scope.row.amount" type="number" :min="0"
+                  placeholder="请输入总价" />
+                <span v-else :class="{ 'amount-over': isOverMax(scope.row) }">
                   {{ getTotalAmount(scope.row) }}
                 </span>
                 <!-- 超过 8 位红色提示 -->
@@ -297,7 +302,7 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button v-if="scope.row.deliveryedWeight === 0" size="small" type="text" style="color: #f56c6c;"
+                <el-button v-if="scope.row.deliveryedWeight === 0 || scope.row.itemType === 2" size="small" type="text" style="color: #f56c6c;"
                   @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
@@ -547,7 +552,7 @@
 // import { v4 as uuidv4 } from 'uuid'
 import { listSupplierList, listLengthList, listProductMaterList, listProductSpecificationList } from '@/api/bus/product.js'
 import { listSalesOrder, updateSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderItem, listSalesOrderPrice, updateSalesOrderItem, updateSalesOrderBatch } from '@/api/bus/salesOrderItem.js'
+import { addSalesOrderItemOther, delSalesOrderItemOther, listSalesOrderItem, listSalesOrderItemOther, listSalesOrderPrice, updateSalesOrderItem, updateSalesOrderBatch } from '@/api/bus/salesOrderItem.js'
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listStockStatistics, listStock, getStockExport, updateStock } from '@/api/bus/stock.js'
 import { listWarehouseSnapshot, listSnapshotWarehouseBySteelMill } from '@/api/bus/warehouseSnapshot.js'
@@ -740,6 +745,7 @@ export default {
 
       // 修改为使用Set或Map来避免重复，或者使用数组但要处理去重
       updateSet: new Map(), // 用于存储需要更新的数据，key为行id
+      updateOtherSet: new Map(), // 用于存储需要更新的其他数据，key为行id
       addSet: new Map(), // 用于存储新增的数据，key为行id
       deleteSet: new Map(), // 用于存储删除的数据id
       updatePriceSet: new Map(), // 用于存储单价更新的数据
@@ -800,6 +806,7 @@ export default {
     },
     checkPermi,
     getUnitPriceAfterAmount(row) {
+      if (Number(row.itemType || 1) === 2) return ''
       const w = Number(row.weight) || 0
       const p = Number(row.unitPriceAfter) || 0
       return (w * p).toFixed(2) // 保留两位小数
@@ -961,6 +968,7 @@ export default {
       this.addSet.clear()
       this.deleteSet.clear()
       this.updatePriceSet.clear()
+      this.updateOtherSet.clear()
 
       // 获取所有ID
       const currentIds = new Set(this.addedItems.map(row => row.id))
@@ -976,7 +984,10 @@ export default {
       // 2. 处理当前所有行
       this.addedItems.forEach(currentRow => {
         const rowId = currentRow.id
-
+        if(currentRow.itemType === 2){
+           this.updateOtherSet.set(rowId, { ...currentRow })
+           return 
+        }
         // 查找这条数据是否在原始数据中
         const originalRow = this.originalAddedItems.find(item => item.id === rowId)
         if (!originalRow) {
@@ -1023,6 +1034,7 @@ export default {
     prepareSubmissionData() {
       this.addList = Array.from(this.addSet.values())
       this.updateList = Array.from(this.updateSet.values())
+      this.updateOtherList = Array.from(this.updateOtherSet.values())
       this.deleteList = Array.from(this.deleteSet.values())
       this.updatePriceList = Array.from(this.updatePriceSet.values())
     },
@@ -1081,7 +1093,9 @@ export default {
         customerId: data.customerId, // 客户id
         receiveRegion: data.receiveRegion// 收货区域
       }
-      const datas = await this.getOrderItems(paramsOrder)
+      const datas = (await this.getOrderItems(paramsOrder)) || []
+      const datasOther = (await this.getOrderOtherItems({ salesOrderId: data.id, delFlag: 0 })) || []
+      datas.push(...datasOther)
       // const saleData = await this.getSalesOrder(data.id)
 
       // this.financialSummary = {
@@ -1105,19 +1119,20 @@ export default {
       const result = []
       let allUnshipped = true
       datas.forEach((item, index) => {
+        const itemType = item.itemType
         const object = {
           ...item,
           material: item.inventoryMaterial, // 库存材质
-          contractMaterial: item.inventoryMaterial, // 合同材质
-          warehouseName: item.warehouse,
-          quantityAfter: item.availableQuantity,
-          weightAfter: item.availableWeight,
+          contractMaterial: item.contractMaterial , // 合同材质
+          warehouseName: itemType === 2 ? '' : item.warehouse,
+          quantityAfter: itemType === 2 ? '' : item.availableQuantity,
+          weightAfter: itemType === 2 ? '' : item.availableWeight,
           lockQuantityOn: item.quantity, // 件数
           pieceWeightOn: item.weight, // 重量
-          totalPrice: item.salesReferencePrice,
+          totalPrice: itemType === 2 ? '' : item.salesReferencePrice,
           totalPriceChange: item.salesUnitPrice,
-          purchaseCostPrice: item.purchaseUnitPrice,
-          purchaseCostAmount: item.purchaseAmount,
+          purchaseCostPrice: itemType === 2 ? '' : item.purchaseUnitPrice,
+          purchaseCostAmount: itemType === 2 ? '' : item.purchaseAmount,
           deptName: item.warehouseDeptName,
           steelMillName: item.steelMill
         }
@@ -1322,6 +1337,13 @@ export default {
         }
       })
     },
+    getOrderOtherItems(params) {
+      return listSalesOrderItemOther(params).then(res => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
 
     // 通过材质和收货区域查询每日销售定价信息
     getreceiveRegion(params) {
@@ -1486,6 +1508,7 @@ export default {
     },
     // 实时计算总价
     getTotalAmount(row) {
+      if (Number(row.itemType || 1) === 2) return row.amount ?? ''
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.totalPriceChange) || 0
       const total = Number((w * p).toFixed(2))
@@ -1495,12 +1518,14 @@ export default {
     },
     // 实时计算采购总价
     getTotalSaleAmount(row) {
+      if (Number(row.itemType || 1) === 2) return ''
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.purchaseCostPrice) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
     // 是否超过 10 位整数
     isOverMax(row) {
+      if (Number(row.itemType || 1) === 2) return false
       const weight = Number(row.pieceWeightOn) || 0
       const price = Number(row.totalPriceChange) || 0
       const total = weight * price
@@ -1541,6 +1566,33 @@ export default {
         })
       })
     },
+    onAddOtherItem() {
+      const deptId = this.searchForm.ownCompanyId || null
+      const row = {
+        deptId,
+        salesOrderId: this.idOnly,
+        material: '其他费用',
+        inventoryMaterial: '其他费用',
+        contractMaterial: '其他费用',
+        lockQuantityOn: 0,
+        pieceWeightOn: 0,
+        totalPriceChange: 0,
+        amount: 0,
+        itemType: 2, 
+        invoicedAmount: 0
+      }
+      return addSalesOrderItemOther(row).then(res => {
+        if (res.code === 200) {
+          const created = res.data && typeof res.data === 'object' ? res.data : {}
+          row.id = created.id
+          this.addedItems = [...this.addedItems, row]
+          this.$message.success('新增成功')
+        }
+        return res
+      }).catch(err => {
+        this.$message.error('新增失败：' + (err.msg || err.message || ''))
+      })
+    },
     // 添加删除方法
     handleDelete(row) {
       this.$confirm('确定要删除该项吗？', '提示', {
@@ -1548,14 +1600,31 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        const index = this.addedItems.indexOf(row)
-        if (index > -1) {
-          const deletedItem = this.addedItems.splice(index, 1)[0]
-          // 重新计算并刷新销售加价规则
-          this.applySaleRulesToItems()
-
-          this.$message.success('删除成功')
+        if (row.itemType === 2) {
+          const ids = row.id
+          if (!ids) {
+            this.$message.warning('该费用明细缺少ID，无法删除')
+            return
+          }
+          delSalesOrderItemOther(ids).then(res => {
+            if (res.code === 200) { 
+              const index = this.addedItems.indexOf(row)
+              if (index > -1) {
+                this.addedItems.splice(index, 1)
+                this.$message.success('删除成功')
+              }
+            } 
+          })
+        } else {
+          const index = this.addedItems.indexOf(row)
+          if (index > -1) {
+            const deletedItem = this.addedItems.splice(index, 1)[0]
+            // 重新计算并刷新销售加价规则
+            this.applySaleRulesToItems() 
+            this.$message.success('删除成功')
+          }
         }
+        
       }).catch(() => {
         this.$message.info('已取消删除')
       })
@@ -2036,6 +2105,7 @@ export default {
             newRow.inventoryMaterial = row.material
             newRow.id = null
             newRow.warehouseDeptId = row.deptId
+            newRow.itemType = 1 // 标识为产品费用
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 
@@ -2114,6 +2184,7 @@ export default {
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.addedItems.forEach(item => {
+        if (item.itemType === 2) return 
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(
@@ -2541,13 +2612,20 @@ export default {
           salesUnitPrice: item.totalPriceChange ?? 0 // 销售单价（手工改）
 
         })),
+        'updateOtherList': this.updateOtherList.map(item => ({
+          ...item,
+          deptId: this.searchForm.ownCompanyId, 
+          quantity: item.lockQuantityOn ?? 0, // 订单件数
+          weight: item.pieceWeightOn ?? 0, // 订单重量
+          salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
+        })),
         'addList': this.addList.map(item => ({
           ...item,
           salesOrderId: this.idOnly,
           salesOrderNo: this.searchForm.orderSerialNo,
           deptId: this.searchForm.ownCompanyId, // 本方公司ID
           warehouse: item.warehouseName || '', // 仓库名称
-          inventoryMaterial: item.material, // 库存材质
+          inventoryMaterial: item.material, // 库存材质 
           availableQuantity: item.quantityAfter ?? 0, // 库存可用件数
           availableWeight: item.weightAfter ?? 0, // 库存可用重量
           quantity: item.lockQuantityOn ?? 0, // 订单件数
@@ -2626,6 +2704,7 @@ export default {
         // 3. 都成功后，再提交审批流
         const res = await getProcesser(this.idOnly)
         if (res.code === 200) {
+          this.confirmLoading = false
           this.$message.success('销售订单已下单成功')
           this.$router.push({ path: '/salesManagement/orderList', query: { refresh: '1' } })
         }
@@ -2679,6 +2758,7 @@ export default {
       if (!this.addedItems || this.addedItems.length === 0) return true;
 
       const invalidItem = this.addedItems.find(item => {
+        if (Number(item.itemType || 1) === 2) return false
         if (isDraft) {
           // 草稿：允许为空或0，但不能小于0
           return Number(item.lockQuantityOn || 0) < 0 ||

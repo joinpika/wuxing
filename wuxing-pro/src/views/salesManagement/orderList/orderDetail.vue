@@ -1053,7 +1053,7 @@ import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
-import { listSalesOrderItem, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItem, listSalesOrderItemOther, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder, applyBorrow, queryNeedBorrowOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue' 
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -1455,21 +1455,25 @@ export default {
       }
     },
     getPurchaseTotalAmount(row) {
+      if (row.itemType === 2) return ''
       const w = Number(row.weight) || 0
       const p = Number(row.purchaseCostPrice) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
     getUnitPriceAfterAmount(row) {
+      if (row.itemType === 2) return ''
       const w = Number(row.weight) || 0
       const p = Number(row.unitPriceAfter) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
     getFreightTotalAmount(row) {
+      if (row.itemType === 2) return ''
       const w = Number(row.weight) || 0
       const p = Number(row.freightPrice) || 0
       return (w * p).toFixed(2) // 保留两位小数
     },
     getSalesRefProfitUnit(row) {
+      if (row.itemType === 2) return ''
       const w = Number(row.weight) || 0 // 重量
       const p = Number(row.salesUnitPrice) || 0 // 销售单价
       const pu = Number(row.purchaseCostPrice) || 0 // 采购成本单价
@@ -2098,6 +2102,13 @@ export default {
         }
       })
     },
+    getOrderOtherItems(params) {
+      return listSalesOrderItemOther(params).then(res => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
     // 获取销售订单财务信息
     getSalesOrderFinance(orderId) {
       return getSalesOrderFinance(orderId).then(res => {
@@ -2158,7 +2169,9 @@ export default {
         receiveRegion: data.receiveRegion// 收货区域
       }
       const datas = await this.getOrderItems(paramsOrder)
-
+      // 查询其他item
+      const datasOther = await this.getOrderOtherItems({ salesOrderId: data.id, delFlag: 0 })
+      datas.push(...datasOther)
       // 获取销售订单财务信息
       const saleData = await this.getSalesOrderFinance(data.id)
 
@@ -2187,23 +2200,24 @@ export default {
       console.log('this.detailData :>> ', this.detailData)
       const result = []
       datas.forEach((item, index) => {
+        const itemType = item.itemType == null ? 1 : Number(item.itemType)
         // 计算库存成本总价
         const w = Number(item.weight) || 0
         const p = Number(item.unitPriceAfter) || 0
-        const unitPriceAfterAmount = (w * p).toFixed(2)
+        const unitPriceAfterAmount = itemType === 2 ? '' : (w * p).toFixed(2)
 
         // 计算采购成本总价(参考)
         const pp = Number(item.purchaseCostPrice) || 0
-        const purchaseAmount = (w * pp).toFixed(2)
+        const purchaseAmount = itemType === 2 ? '' : (w * pp).toFixed(2)
 
         // 计算运价总金额
         const fp = Number(item.freightPrice) || 0
-        const logisticsTotalAmount = (w * fp).toFixed(2)
+        const logisticsTotalAmount = itemType === 2 ? '' : (w * fp).toFixed(2)
 
         // 计算销售参考利润
         const sp = Number(item.salesUnitPrice) || 0
-        const xsckj = Number((sp - pp - fp).toFixed(2)) || 0
-        const salesRefProfit = Number((w * xsckj).toFixed(2))
+        const xsckj = itemType === 2 ? 0 : (Number((sp - pp - fp).toFixed(2)) || 0)
+        const salesRefProfit = itemType === 2 ? '' : Number((w * xsckj).toFixed(2))
 
         // 计算剩余开票重量
         const settledWeight = Number(item.settledWeight) || 0
@@ -2217,6 +2231,7 @@ export default {
 
         const object = {
           ...item,
+          itemType,
           index: index + 1, // 序号
           unitPriceAfterAmount: unitPriceAfterAmount,
           purchaseAmount: purchaseAmount,
@@ -2272,6 +2287,7 @@ export default {
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.tableData.forEach(item => {
+        if (item.itemType === 2) return
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(

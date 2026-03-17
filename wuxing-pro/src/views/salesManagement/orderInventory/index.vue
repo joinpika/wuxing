@@ -50,7 +50,7 @@
                   :value="item.value" />
               </el-select>
             </el-form-item>
-          </el-col>         
+          </el-col>
         </el-row>
         <!-- <el-form-item label="流水号：">
           <el-input v-model="searchForm.serialNo" disabled placeholder="请输入" class="form-input" />
@@ -209,6 +209,8 @@
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-button @click="onBatchDelete" class="mb-10" icon="el-icon-delete" type="danger" plain
             size="mini">批量删除</el-button>
+          <el-button @click="onAddOtherItem" class="mb-10" icon="el-icon-plus" type="primary" plain
+            size="mini">其他费用</el-button>
           <el-table ref="addedItemsTable" border show-summary :data="addedItems" style="width: 100%"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries"
             @selection-change="handleAddedItemsSelectionChange">
@@ -219,11 +221,11 @@
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="contractMaterial">
               <template slot-scope="scope">
-                <el-select v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
+                <el-select v-if="scope.row.itemType === 1" v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
                   @change="handleContractMaterialChange($event, scope.row)">
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
                 </el-select>
-                <!-- <el-input v-model="scope.row.contractMaterial" placeholder="请输入合同材质" /> -->
+                <el-input v-else v-model="scope.row.contractMaterial" placeholder="请输入其他费用名称" />
               </template>
             </el-table-column>
             <el-table-column prop="specification" label="规格" align="center" />
@@ -257,7 +259,9 @@
             </el-table-column>
             <el-table-column prop="amount" label="总价/元" align="center">
               <template slot-scope="scope">
-                <span :class="{ 'amount-over': isOverMax(scope.row.amount) }">
+                <el-input v-if="scope.row.itemType === 2" v-model.number="scope.row.amount" type="number" :min="0"
+                  placeholder="请输入总价" />
+                <span v-else :class="{ 'amount-over': isOverMax(scope.row.amount) }">
                   {{ scope.row.amount }}
                 </span>
                 <!-- 超过 8 位红色提示 -->
@@ -855,6 +859,21 @@ export default {
         this.$message.info('已取消批量删除')
       })
     },
+    onAddOtherItem() {
+      const deptId = this.searchForm.ownCompanyId || null
+      const row = {
+        deptId,
+        material: '其他费用',
+        contractMaterial: '其他费用',
+        lockQuantityOn: 0,
+        pieceWeightOn: 0,
+        salesUnitPrice: 0,
+        amount: 0,      //总价
+        itemType: 2,
+        totalPriceChange: 0, // 销售单价
+      }
+      this.addedItems = [...this.addedItems, row]
+    },
     // 钢厂change查仓库
     onSteelMillChange(val, type) {
       if (type === 'sub') {
@@ -1332,6 +1351,9 @@ export default {
     validateTotalAmounts() {
       const invalidItems = []
       this.addedItems.forEach((item, index) => {
+        if(item.itemType === 2){
+          return
+        }
         const amount = Number(item.amount)
         if (isNaN(amount) || amount < 0) {
           invalidItems.push(`第 ${index + 1} 行总价为非法数值`)
@@ -1475,7 +1497,7 @@ export default {
           delFlag: 0 // 删除标记：0正常 1删除
         },
         /* ---------- 2. 订单产品明细 ---------- */
-        details: this.addedItems.map(item => ({
+        details: this.addedItems.filter(item => item.itemType === 1).map(item => ({
           productId: item.productId, // 产品ID
           specification: item.specification || '', // 规格
           length: item.length || '', // 米数
@@ -1503,6 +1525,16 @@ export default {
           salesShippingFee: item.salesShippingFee,
           purchaseCostPrice: item.purchaseCostPrice,
           freightPrice: item.freightPrice,
+        })),
+        othersdetails: this.addedItems.filter(item => item.itemType === 2).map(item => ({
+          deptId: this.searchForm.ownCompanyId,
+          inventoryMaterial: item.inventoryMaterial || item.material || '其他费用',
+          contractMaterial: item.contractMaterial || '',
+          quantity: item.quantity ?? item.lockQuantityOn ?? 0,
+          weight: item.weight ?? item.pieceWeightOn ?? 0,
+          salesUnitPrice: item.totalPriceChange ?? 0,
+          amount: item.amount ?? 0,
+          itemType: 2
         })),
         /* ---------- 3. 附件 ---------- */
         files: this.searchForm.fileContract.map(file => ({
@@ -1848,6 +1880,7 @@ export default {
             newRow.amount = 0 // 总价
             newRow.purchaseCostAmount = 0 // 采购成本总价
             newRow.warehouseDeptId = row.deptId
+            newRow.itemType = 1 // 标识为产品费用
             // 将获取到的销售价格数据合并到新行中
             Object.assign(newRow, salesData)
 
@@ -1877,7 +1910,7 @@ export default {
 
       // 追加满足条件的项到"已加入订单"表格
       if (toAdd.length > 0) {
-        this.addedItems = [...this.addedItems, ...toAdd]
+        this.addedItems = [...toAdd,...this.addedItems]
         this.applySaleRulesToItems()
       }
 
@@ -1911,6 +1944,7 @@ export default {
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.addedItems.forEach(item => {
+        if (item.itemType === 2) return
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(
@@ -2554,6 +2588,7 @@ export default {
       if (!this.addedItems || this.addedItems.length === 0) return true;
 
       const invalidItem = this.addedItems.find(item => {
+        if (item.itemType === 2) return false
         if (isDraft) {
           // 草稿：允许为空或0，但不能小于0
           return Number(item.lockQuantityOn || 0) < 0 ||

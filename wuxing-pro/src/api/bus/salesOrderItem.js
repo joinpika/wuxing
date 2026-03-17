@@ -70,6 +70,32 @@ export function listSalesOrderPrice(query) {
   })
 }
 
+// 查询销售订单其他费用明细
+export function listSalesOrderItemOther(query) {
+  return request({
+    url: '/bus/salesOrderItem/otherList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 新增销售订单其他费用明细
+export function addSalesOrderItemOther(data) {
+  return request({
+    url: '/bus/salesOrderItem/otherItem',
+    method: 'post',
+    data: data
+  })
+}
+
+// 删除销售订单其他费用明细
+export function delSalesOrderItemOther(ids) {
+  return request({
+    url: '/bus/salesOrderItem/other/' + ids,
+    method: 'delete'
+  })
+}
+
 // 查询可借调的明细
 export function queryBorrowableSalesOrderItem(query) {
   return request({

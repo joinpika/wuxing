@@ -207,7 +207,7 @@
 
 <script>
 import { listSalesOrder, updateSalesOrder, getSalesOrder } from '@/api/bus/salesOrder.js'
-import { listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
+import { listSalesOrderItemOther, listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
 import { getCustomerFinanceStatus, getCustomer, listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 import { getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { uiUtil } from '@/utils/uiUtil.js'
@@ -420,6 +420,13 @@ export default {
         }
       })
     },
+    getOrderOtherItems(params) {
+      return listSalesOrderItemOther(params).then(res => {
+        if (res.code === 200) {
+          return res.rows
+        }
+      })
+    },
     getOwnSummaries(param) {
       const { columns, data } = param
       const sums = []
@@ -496,7 +503,8 @@ export default {
           receiveRegion: data.receiveRegion// 收货区域
         }
         const datas = await this.getOrderItems(paramsOrder)
-        console.log(datas, '=====datas')
+        const datasOther = await this.getOrderOtherItems({ salesOrderId: data.id, delFlag: 0 })
+        datas.push(...datasOther)
         // 订单主表
         this.headerInfo = {
           ...data
@@ -543,9 +551,11 @@ export default {
         }
         const result = []
         datas.forEach((item, index) => {
+          const itemType = item.itemType
           const object = {
             // index: index + 1, // 序号
             // productType: item.productType, // 品种
+            itemType,
             inventoryMaterial: item.inventoryMaterial, // 库存材质
             contractMaterial: item.contractMaterial, // 合同材质
             specification: item.specification, // 规格
@@ -561,11 +571,11 @@ export default {
             salesUnitPrice: item.salesUnitPrice, // 销售单价
             amount: item.amount, // 总价(元)
             purchaseUnitPrice: item.purchaseUnitPrice, // 采购成本单价
-            purchaseAmount: (item.purchaseUnitPrice * item.weight).toFixed(2), // 采购成本(采购总价)
+            purchaseAmount: itemType === 2 ? '' :(item.purchaseUnitPrice * item.weight).toFixed(2), // 采购成本(采购总价)
             freightPrice: item.freightPrice, // 物流结算运价1
-            freightRate: (item.freightPrice * item.weight).toFixed(2), // 运价总金额1
-            totalPrice: (item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice).toFixed(2), // 销售参考利润单价1
-            totalPriceAll: ((item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight).toFixed(2), // 销售参考利润1
+            freightRate: itemType === 2 ? '' :(item.freightPrice * item.weight).toFixed(2), // 运价总金额1
+            totalPrice: itemType === 2 ? '' :(item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice).toFixed(2), // 销售参考利润单价1
+            totalPriceAll: itemType === 2 ? '' :((item.salesUnitPrice - item.purchaseUnitPrice - item.freightPrice) * item.weight).toFixed(2), // 销售参考利润1
             referenceRegionMill: item.referenceRegionMill, // 参考区域+钢厂
             dailyFourEPrice: item.dailyFourEPrice, // 每日400E网价
             priceGap: item.priceGap, // 极差
@@ -596,6 +606,7 @@ export default {
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.productList.forEach(item => {
+        if (item.itemType === 2) return
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(
