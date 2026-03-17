@@ -29,6 +29,15 @@
         </el-row>
         <el-row class="row-form">
           <el-col :span="6">
+            <el-form-item label="客户名称：" prop="customerId">
+              <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable
+                @change="onCustomerChange">
+                <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item prop="ownCompanyId" label="本方公司：">
               <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input" clearable filterable
                 @change="getDeptByCompanyId">
@@ -48,15 +57,6 @@
             <el-form-item label="部门：" prop="department">
               <el-select v-model="searchForm.department" placeholder="请选择" class="form-input" clearable filterable>
                 <el-option v-for="item in departmentOptions" :key="item.value" :label="item.label"
-                  :value="item.value" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="客户名称：" prop="customerId">
-              <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable
-                @change="onCustomerChange">
-                <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
             </el-form-item>
