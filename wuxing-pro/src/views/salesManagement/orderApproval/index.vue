@@ -5,7 +5,7 @@
     <!-- 当前订单状态：{{ auditStatusTest }}  未完成审核:{{ isFinish }}  权限：{{ checkPermission() }} {{  flowRecordList.length > 0 ? flowRecordList[0].candidateIds : '' }} -- {{ userId }} -->
     <div class="form-con">
       <div class="form-detail-title">
-         <el-row>
+        <el-row>
           <el-col :span="6" class="form-detail-left">
             {{ headerInfo.customerName }}
             <span v-if="headerInfo.orderStatus === 0" class="form-audit">草稿</span>
@@ -15,75 +15,60 @@
             <span v-if="headerInfo.orderStatus === 4" class="form-cancel">作废</span>
             <span v-if="headerInfo.orderStatus === 5" class="form-cancel">驳回</span>
           </el-col>
-         
-            <el-col :span="6" style="display: flex; align-items: center;padding: 0 5px;">
-              <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
-              <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
-                <span class="form-font-fray"
-                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                  {{ headerInfo.orderSerialNo }}
-                </span>
-              </el-tooltip>
-            </el-col>
-            <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
-              <span class="form-font-fray" style="padding-right:5px">开单人:</span>
-              <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
-                <span class="form-font-fray"
-                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                  {{ detailData.orderCreatorName }}
-                </span>
-              </el-tooltip>
-            </el-col>
-            <el-col :span="3">
-              <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
-            </el-col>
-            <el-col :span="3" > 
-              <span class="form-font-fray">单号：{{ detailData.orderNum || '无' }}</span>
-            </el-col>
-          </el-row>
+          <el-col :span="6" style="display: flex; align-items: center;padding: 0 5px;">
+            <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
+              <span class="form-font-fray"
+                style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                {{ headerInfo.orderSerialNo }}
+              </span>
+          </el-col>
+          <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
+            <span class="form-font-fray" style="padding-right:5px">开单人:</span>
+              <span class="form-font-fray"
+                style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                {{ detailData.orderCreatorName }}
+              </span>
+          </el-col>
+          <el-col :span="3">
+            <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
+          </el-col>
+          <el-col :span="3">
+            <span class="form-font-fray">单号：{{ detailData.orderNum || '无' }}</span>
+          </el-col>
+        </el-row>
       </div>
       <div class="mt-10 mb-10" style="font-size: 14px;">
         <el-row>
           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
-            <span class="font-desc-title">项目名称：</span>
-            <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.projectName || '无'}}
-              </span>
-            </el-tooltip>
-          </el-col>
-          <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
             <span class="font-desc-title">本方公司：</span>
-            <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
               <span
                 style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.deptName || '无'}}
+                {{ headerInfo.deptName || '无' }}
               </span>
-            </el-tooltip>
+          </el-col>
+          <el-col :span="6">
+            <span class="font-desc-title">业务员：</span>
+            <span>{{ detailData.empName || '无' }}</span>
           </el-col>
           <el-col :span="4">
-            <span class="font-desc-title">业务员：</span>
-            <span>{{ detailData.empName || '无'}}</span>
-          </el-col>
-          <el-col :span="3">
             <span class="font-desc-title">担保人：</span>
-            <span>{{ detailData.guarantorName || '无'}}</span>
+            <span>{{ detailData.guarantorName || '无' }}</span>
           </el-col>
           <el-col :span="3">
             <span class="font-desc-title">是否需要开票：</span>
             <span>{{ detailData.needInvoice }}</span>
           </el-col>
         </el-row>
-        <el-row>
-          <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
+        <el-row class="mt-10 mb-10">
+          <el-col :span="12" style="display: flex; align-items: center;padding:0 5px;">
+            <span class="font-desc-title">项目名称：</span>
+              <span>{{ headerInfo.projectName || '无' }}</span>
+          </el-col>
+          <el-col :span="12" style="display: flex; align-items: center;">
             <span class="font-desc-title">项目别称：</span>
-            <el-tooltip effect="dark" :content="detailData.projectAlias || headerInfo.projectAlias" placement="top">
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ detailData.projectAlias || headerInfo.projectAlias || '无'}}
+              <span>
+                {{ detailData.projectAlias || headerInfo.projectAlias || '无' }}
               </span>
-            </el-tooltip>
           </el-col>
         </el-row>
       </div>
@@ -120,7 +105,7 @@
         <el-descriptions-item label="收货信息">
           {{ detailData.receiveInfo || '--' }}
         </el-descriptions-item>
-        <el-descriptions-item label="发货要求" >
+        <el-descriptions-item label="发货要求">
           {{ detailData.deliveryRequirements || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="订单备注">
@@ -154,7 +139,7 @@
       <div class="table-container">
         <el-table :data="productList" stripe border show-summary :summary-method="getTableSummaries">
           <!-- :summary-method="getOwnSummaries" -->
-          <el-table-column type="index" label="序号" width="60" align="center"  />
+          <el-table-column type="index" label="序号" width="60" align="center" />
           <!-- <el-table-column prop="productType" align="center" label="品种" width="80" /> -->
           <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
           <el-table-column prop="contractMaterial" align="center" label="合同材质" />
@@ -169,25 +154,30 @@
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessQuantity }}</span>
             </template>
-          </el-table-column> 
+          </el-table-column>
           <el-table-column prop="excessWeight" align="center" label="超量重量">
             <template slot-scope="scope">
               <span style="color: red">{{ scope.row.excessWeight }}</span>
             </template>
-          </el-table-column>          
+          </el-table-column>
           <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价(元)" />
           <el-table-column prop="salesUnitPrice" align="center" label="销售单价" />
           <el-table-column prop="amount" align="center" label="总价(元)" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseUnitPrice" align="center" label="采购成本单价" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center" label="采购成本" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseUnitPrice" align="center"
+            label="采购成本单价" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center"
+            label="采购成本" />
           <el-table-column prop="freightPrice" align="center" label="物流结算运价" />
           <el-table-column prop="freightRate" align="center" label="运价总金额" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPrice" align="center" label="销售参考利润单价" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPriceAll" align="center" label="销售参考利润" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPrice" align="center"
+            label="销售参考利润单价" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="totalPriceAll" align="center"
+            label="销售参考利润" />
           <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" />
           <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" />
           <el-table-column prop="priceGap" align="center" label="极差" />
-          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" align="center" label="销售加价" />
+          <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesMarkup" align="center"
+            label="销售加价" />
           <el-table-column prop="salesShippingFee" align="center" label="销售发货运费" />
         </el-table>
       </div>
@@ -216,9 +206,9 @@
 </template>
 
 <script>
-import { listSalesOrder, updateSalesOrder,getSalesOrder } from '@/api/bus/salesOrder.js'
+import { listSalesOrder, updateSalesOrder, getSalesOrder } from '@/api/bus/salesOrder.js'
 import { listSalesOrderPrice } from '@/api/bus/salesOrderItem.js'
-import { getCustomerFinanceStatus,getCustomer,listSalesOrderProjectAlias } from '@/api/bus/customer.js'
+import { getCustomerFinanceStatus, getCustomer, listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 import { getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
 import { uiUtil } from '@/utils/uiUtil.js'
 import { flowRecord } from '@/api/flowable/finished'
@@ -250,7 +240,7 @@ export default {
       },
       financialRaw: {}, // 财务对象
       productList: [],
-      rowId:this.$route.query.id,
+      rowId: this.$route.query.id,
       rowData: this.$route.query.row ? JSON.parse(this.$route.query.row) : {},
       itemData: this.$route.query.item ? JSON.parse(this.$route.query.item) : {},
       auditStatusTest: null,
@@ -281,10 +271,10 @@ export default {
       this.getFlowRecordList(this.infoData.processInstanceId)
     }
     console.log('this.flowRecordList :>> ', this.flowRecordList)
-   
+
   },
   methods: {
-    getAliasName(id){
+    getAliasName(id) {
       listSalesOrderProjectAlias(id).then(res => {
         console.log(res, '=====res项目别称')
         if (res.code === 200) {
@@ -436,7 +426,7 @@ export default {
 
       columns.forEach((column, index) => {
         // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'specification'||column.property === 'length') {
+        if (column.property === 'specification' || column.property === 'length') {
           sums[index] = ''
           return
         }
@@ -486,11 +476,11 @@ export default {
     // 获取销售订单明细
     async getOrderDetail(salesOrderId) {
       const res = await getSalesOrder(salesOrderId)
-      if(res.code === 200) {
+      if (res.code === 200) {
         this.getAliasName(salesOrderId)
         // 处理返回的数据
-        const data = res.data||{}
-        console.log(data,'====dataaaaaaaa')
+        const data = res.data || {}
+        console.log(data, '====dataaaaaaaa')
         this.projectId = data.id
         // this.handlePictureSuccess(data)
         // 获取客户财务信息

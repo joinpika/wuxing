@@ -12,82 +12,61 @@
           <span v-if="headerInfo.orderStatus === 4" class="form-cancel">作废</span>
           <span v-if="headerInfo.orderStatus === 5" class="form-cancel">驳回</span>
         </el-col>
-            <el-col :span="6" style="display: flex; align-items: center;">
-              <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
-              <el-tooltip effect="dark" :content="headerInfo.orderSerialNo" placement="top">
-                <span
-                  class="form-font-fray"
-                  style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-                >
-                  {{ headerInfo.orderSerialNo }}
-                </span>
-              </el-tooltip>
-            </el-col>
-            <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
-              <span class="form-font-fray" style="padding-right:5px">开单人:</span>
-              <el-tooltip effect="dark" :content="detailData.orderCreatorName" placement="top">
-                <span
-                  class="form-font-fray"
-                  style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-                >
-                  {{ detailData.orderCreatorName }}
-                </span>
-              </el-tooltip>
-            </el-col>
-            <el-col :span="3">
-              <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
-            </el-col>
-            <el-col :span="3" > 
-              <span class="form-font-fray">单号：{{ detailData.orderNum || '无' }}</span>
-            </el-col>
+        <el-col :span="6" style="display: flex; align-items: center;padding: 0 5px;">
+          <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
+            <span class="form-font-fray"
+              style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+              {{ headerInfo.orderSerialNo }}
+            </span>
+        </el-col>
+        <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
+          <span class="form-font-fray" style="padding-right:5px">开单人:</span>
+            <span class="form-font-fray"
+              style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+              {{ detailData.orderCreatorName }}
+            </span>
+        </el-col>
+        <el-col :span="3">
+          <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
+        </el-col>
+        <el-col :span="3">
+          <span class="form-font-fray">单号：{{ detailData.orderNum || '无' }}</span>
+        </el-col>
       </el-row>
       <div class="mt-10 mb-10" style="font-size: 14px;">
         <el-row>
-           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
-            <span class="font-desc-title">项目名称：</span>
-            <el-tooltip effect="dark" :content="headerInfo.projectName" placement="top">
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-              >
-                {{ headerInfo.projectName || '无'}}
-              </span>
-            </el-tooltip>
-          </el-col>
           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
             <span class="font-desc-title">本方公司：</span>
-            <el-tooltip effect="dark" :content="headerInfo.deptName" placement="top">
               <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-              >
-                {{ headerInfo.deptName || '无'}}
+                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+                {{ headerInfo.deptName || '无' }}
               </span>
-            </el-tooltip>
+          </el-col>
+          <el-col :span="6">
+            <span class="font-desc-title">业务员：</span>
+            <span>{{ detailData.empName || '无' }}</span>
           </el-col>
           <el-col :span="4">
-            <span class="font-desc-title">业务员：</span>
-            <span>{{ detailData.empName || '无'}}</span>
-          </el-col>
-          <el-col :span="3">
             <span class="font-desc-title">担保人：</span>
-            <span>{{ detailData.guarantorName || '无'}}</span>
+            <span>{{ detailData.guarantorName || '无' }}</span>
           </el-col>
           <el-col :span="3">
             <span class="font-desc-title">是否需要开票：</span>
             <span>{{ detailData.needInvoice }}</span>
           </el-col>
         </el-row>
-         <el-row>
-            <el-col :span="24" style="display: flex; align-items: center;padding:0 5px;margin-top: 5px;">
+        <el-row class="mt-10 mb-10">
+          <el-col :span="12" style="display: flex; align-items: center;padding:0 5px;">
+            <span class="font-desc-title">项目名称：</span>
+              <span>{{ headerInfo.projectName || '无' }}</span>
+          </el-col>
+          <el-col :span="12" style="display: flex; align-items: center;">
             <span class="font-desc-title">项目别称：</span>
-            <el-tooltip effect="dark" :content="detailData.projectAlias || headerInfo.projectAlias" placement="top">
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;"
-              >
-                {{ detailData.projectAlias || headerInfo.projectAlias || '无'}}
+              <span>
+                {{ detailData.projectAlias || headerInfo.projectAlias || '无' }}
               </span>
-            </el-tooltip>
-           </el-col>
-          </el-row>
+          </el-col>
+        </el-row>
       </div>
       <div class="form-line">
         <div class="mb-10 mr-10">已下单未发货 ：{{ financialSummary.orderNoDeliveryAmount }}元</div>
