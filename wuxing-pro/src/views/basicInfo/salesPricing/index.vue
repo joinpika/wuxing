@@ -363,7 +363,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="cancelAdd">取 消</el-button>
-        <el-button type="primary" @click="submitAddForm">确 定</el-button>
+        <el-button type="primary" @click="submitAddForm" v-preventReClick>确 定</el-button>
       </div>
     </el-dialog>
 
