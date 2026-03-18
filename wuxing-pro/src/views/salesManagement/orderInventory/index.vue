@@ -217,9 +217,9 @@
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" />
+            <el-table-column prop="material" label="库存材质" align="center" fixed/>
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial">
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="130" fixed>
               <template slot-scope="scope">
                 <el-select v-if="scope.row.itemType === 1" v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
                   @change="handleContractMaterialChange($event, scope.row)">
@@ -228,10 +228,10 @@
                 <el-input v-else v-model="scope.row.contractMaterial" placeholder="请输入其他费用名称" />
               </template>
             </el-table-column>
-            <el-table-column prop="specification" label="规格" align="center" />
-            <el-table-column prop="length" label="米数" align="center" />
-            <el-table-column prop="steelMillName" label="钢厂" align="center" />
-            <el-table-column prop="warehouseName" label="仓库" align="center" />
+            <el-table-column prop="specification" label="规格" align="center" fixed/>
+            <el-table-column prop="length" label="米数" align="center" fixed/>
+            <el-table-column prop="steelMillName" label="钢厂" align="center" fixed/>
+            <el-table-column prop="warehouseName" label="仓库" align="center" fixed/>
             <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" />
             <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
@@ -1675,7 +1675,10 @@ export default {
       this.chooseCompanyName = this.companyOptions.find(item => item.deptId === companyId)?.deptName || ''
       listDeptByCompanyId(companyId).then(res => {
         if (res.code === 200) {
-          this.departmentOptions = res.data
+          this.departmentOptions = res.data.map(item => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
         }
       })
       if (this.searchForm.isFrameContract !== '') {

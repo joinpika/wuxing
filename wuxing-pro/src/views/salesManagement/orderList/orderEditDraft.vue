@@ -222,7 +222,7 @@
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" fixed />
             <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial" fixed>
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="130" fixed>
               <template slot-scope="scope">
                 <el-select v-if="scope.row.itemType !== 2" v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
                   @change="handleContractMaterialChange($event, scope.row)">
@@ -238,7 +238,7 @@
             <el-table-column prop="couldSaleWeight" align="center" label="可下单重量" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center">
+            <el-table-column label="件数" align="center" prop="lockQuantityOn">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数" :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
@@ -246,7 +246,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center">
+            <el-table-column label="重量" align="center" prop="pieceWeightOn">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.pieceWeightOn" type="number" placeholder="请输入重量" :min="0"
                   @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')" />
@@ -1737,7 +1737,10 @@ export default {
       this.chooseCompanyName = this.companyOptions.find(item => item.deptId === companyId)?.deptName || ''
       listDeptByCompanyId(companyId).then(res => {
         if (res.code === 200) {
-          this.departmentOptions = res.data
+          this.departmentOptions = res.data.map(item => ({
+            label: item.deptName,
+            value: item.deptId
+          }))
         }
       })
       if (this.searchForm.isFrameContract !== '') {

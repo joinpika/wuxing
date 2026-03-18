@@ -3,8 +3,9 @@
     <div class="padding-form">
       <div class="font-bold mb-20">{{ supplierInfo.supplierName }}</div>
       <el-row class="mb-10">
-        <el-col :span="8">
-          <span class="font-gray">全称：</span><span>{{ supplierInfo.supplierFullName || '--' }}</span>
+        <el-col :span="8" style="display: flex;">
+          <span class="font-gray" style="flex-shrink: 0;">全称：</span>
+          <span style="word-break: break-all;">{{ supplierInfo.supplierFullName || '--' }}</span>
         </el-col>
         <el-col :span="8">
           <span class="font-gray">联系人：</span><span>{{ supplierInfo.contactPerson }}</span>

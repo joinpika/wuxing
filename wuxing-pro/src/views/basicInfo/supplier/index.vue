@@ -73,7 +73,7 @@
       </div>
     </div>
     <!-- 新增 -->
-    <add-supplier ref="addSupplierRef" @success="getList" />
+    <add-supplier ref="addSupplierRef" @success="handleDialogSuccess" />
   </div>
 </template>
 
@@ -115,6 +115,13 @@ export default {
     this.autoFitColumns('mainTable')
   },
   methods: {
+    // 弹窗（新增/编辑）成功后的回调：先清空搜索条件，再刷新列表
+    handleDialogSuccess() {
+      if (this.searchForm.supplierName) {
+        this.searchForm.supplierName = ''
+      }
+      this.getList()
+    },
     // 搜索功能
     getList() {
       listSteelMill(this.searchForm).then(res => {
@@ -177,7 +184,7 @@ export default {
         return
       }
 
-      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 个供应商吗？` : '确定要删除该产品吗？'
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 个供应商吗？` : '确定要删除该供应商吗？'
 
       this.$confirm(confirmMsg, '删除', {
         confirmButtonText: '确定',

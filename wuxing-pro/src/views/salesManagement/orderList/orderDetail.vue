@@ -270,7 +270,7 @@
             <!-- 3. 按钮替换 -->
             <el-button class="mr-10" style="margin-left: 10px;" @click="exportProductList">生成产品清单</el-button>
             <el-button class="mr-10" @click="handleThaw">解冻库存</el-button>
-            <el-button class="mr-10" @click="handleBorrow">发起借调</el-button>
+            <el-button class="mr-10" :loading="borrowLoading" @click="handleBorrow">发起借调</el-button>
             <el-button v-if="$route.query.borrowItems" type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
           </div>
           <el-table
@@ -1140,6 +1140,7 @@ export default {
       id: '',
       projectId: '',
       dialogVisible: false,
+      borrowLoading: false, // 发起借调接口loading
       selectedOwnedRows: [], // 自有库存选中的行
       circleUrl: 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png',
       activeName: 'first',
@@ -2435,6 +2436,7 @@ export default {
           cancelButtonText: '取消',
           type: 'info'
         }).then(() => {
+          this.borrowLoading = true
           applyBorrow(this.id, this.selectedOwnedRows.map(item => item.id)).then(res => {
             if (res.code === 200) {
               this.$message.success('发起借调成功')
@@ -2445,12 +2447,14 @@ export default {
             } else {
               this.$message.error(res.msg)
             }
+          }).finally(() => {
+            this.borrowLoading = false
           })
         }).catch(() => {
           this.$message({
             type: 'info',
             message: '已取消借调'
-          });          
+          });
         });
     }
   }

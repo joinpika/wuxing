@@ -5,7 +5,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="供应商名称：" prop="supplierName">
-              <el-input v-model="formData.supplierName" placeholder="请输入" />
+              <el-input v-model="formData.supplierName" placeholder="请输入" maxlength="50" show-word-limit />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -24,7 +24,7 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="供应商全称：" prop="supplierFullName">
-              <el-input v-model="formData.supplierFullName" placeholder="请输入" />
+              <el-input v-model="formData.supplierFullName" placeholder="请输入" maxlength="100" show-word-limit />
             </el-form-item>
           </el-col>
         </el-row>
@@ -105,10 +105,12 @@ export default {
       },
       formRules: {
         supplierName: [
-          { required: true, message: '请输入供应商名称', trigger: 'blur' }
+          { required: true, message: '请输入供应商名称', trigger: 'blur' },
+          { max: 50, message: '供应商名称不能超过50个字符', trigger: 'blur' }
         ],
         supplierFullName: [
-          { required: true, message: '请输入供应商全称', trigger: 'blur' }
+          { required: true, message: '请输入供应商全称', trigger: 'blur' },
+          { max: 100, message: '供应商全称不能超过100个字符', trigger: 'blur' }
         ],
         companyIds: [
           { required: true, message: '请选择本方公司', trigger: 'change' }

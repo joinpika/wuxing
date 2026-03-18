@@ -343,7 +343,6 @@
                 v-model.number="addFormData.discountRate"
                 type="number"
                 placeholder="请输入下浮"
-                :min="0"
                 @input="countTotal"
                 @focus="clearZero(addFormData, 'discountRate')"
                 @blur="fillZero(addFormData, 'discountRate')"
@@ -615,7 +614,7 @@ export default {
         ],
         discountRate: [
           { required: false, message: '请输入下浮', trigger: 'blur' },
-          {  pattern: /^\d+(\.\d{1,2})?$/, message: '下浮必须为数字,最多保留两位小数', trigger: 'blur' }
+          {  pattern: /^-?\d+(\.\d{1,2})?$/, message: '下浮必须为数字,最多保留两位小数', trigger: 'blur' }
         ],
         priceGap: [
           { required: false, message: '请输入极差', trigger: 'blur' },
@@ -751,7 +750,7 @@ export default {
 
       // 2. 负数/0 拦截
       const val = Number(row[key])
-      if (val < 0 && key !== 'otherAllowance1' && key !== 'otherAllowance2') {
+      if (val < 0 && key !== 'otherAllowance1' && key !== 'otherAllowance2' && key !== 'discountRate') {
         row[key] = 0 // 静默重置
         this.countTotal()
       }
@@ -921,7 +920,7 @@ export default {
     handleInputLimit(row, field) {
       if (row[field] !== undefined && row[field] !== null && row[field] !== '') {
         let value = String(row[field])
-        if (field === 'otherAllowance1' || field === 'otherAllowance2') {
+        if (field === 'otherAllowance1' || field === 'otherAllowance2' || field === 'discountRate') {
           // 先把非数字的都替换掉，除了数字、. 和 - 号
           value = value.replace(/[^\d.-]/g, '')
           // 保证只有出现一个.
