@@ -382,7 +382,7 @@ export default {
               this.autoFitColumns('mainTable')
               // 初始化计算所有行的结算重量
               this.tableData.forEach(row => {
-                row.pieceWeight = parseFloat(row.pieceWeight).toFixed(3) || 0
+                row.pieceWeight =  row.itemType === 2 ?'':parseFloat(row.pieceWeight).toFixed(3) 
                 // 1. 提取数值，处理空值或非法值
                 const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
                 const settledQuantity = parseFloat(row.settledQuantity) || 0
@@ -401,14 +401,16 @@ export default {
                 weightDiff = weightDiff > 0 ? weightDiff : 0
 
                 // 4. 计算结算金额
-                let amount = weightDiff * settleUnitPrice
+                let amount =  weightDiff * settleUnitPrice
                 // 金额保留2位小数
                 amount = parseFloat(amount.toFixed(2))
 
                 // 5. 赋值
                 this.$set(row, 'settleQuantity', quantityDiff)
                 this.$set(row, 'settleWeight', weightDiff)
-                this.$set(row, 'settlementAmount', amount)
+
+                //其他费用--为2，使用settlementAmount
+                this.$set(row, 'settlementAmount', row.itemType === 2 ? row.settleAmount : amount)
 
                 // 6. 更新运费（依赖于 settleWeight）
                 this.updateFreightTotal(row)
@@ -569,29 +571,37 @@ export default {
               deliveryReceipt: this.settleForm.deliveryReceipt,
               settleType: 1 // 默认蓝字结算
             },
-            details: []
+            details: [],
+            otherDetails: []
           }
-          this.tableData.map(item => {
-            params.details.push({
-              deliveryDetailId: item.id,
-              productId: item.productId,
-              contractMaterial: item.contractMaterial,
-              // steelMill: item.steelMill,
-              steelMillId: item.steelMillId,
-              warehouse: item.warehouse,
-              warehouseId: item.warehouseId,
-              warehouseDeptId: item.warehouseDeptId,
-              // settleDate: this.settleForm.settleDate,   // 结算时间
-              settleQuantity: Number(item.settleQuantity),
-              settleWeight: Number(item.settleWeight),
-              // invoiceStatus: item.invoiceStatus,   // 开票状态
-              settleUnitPrice: Number(item.settleUnitPrice),
-              settlementWeight: Number(item.settleWeight),
-              settlementAmount: Number(item.freightTotal),
-              salesOrderItemId: Number(item.salesOrderItemId),
-              salesOrderId: item.salesOrderId
-            })
+          this.tableData.forEach(item => {
+            if (item.itemType === 2) {
+                params.otherDetails.push({
+                  //其他费用结算
+                })
+            }else{ 
+              params.details.push({
+                deliveryDetailId: item.id,
+                productId: item.productId,
+                contractMaterial: item.contractMaterial,
+                // steelMill: item.steelMill,
+                steelMillId: item.steelMillId,
+                warehouse: item.warehouse,
+                warehouseId: item.warehouseId,
+                warehouseDeptId: item.warehouseDeptId,
+                // settleDate: this.settleForm.settleDate,   // 结算时间
+                settleQuantity: Number(item.settleQuantity),
+                settleWeight: Number(item.settleWeight),
+                // invoiceStatus: item.invoiceStatus,   // 开票状态
+                settleUnitPrice: Number(item.settleUnitPrice),
+                settlementWeight: Number(item.settleWeight),
+                settlementAmount: Number(item.freightTotal),
+                salesOrderItemId: Number(item.salesOrderItemId),
+                salesOrderId: item.salesOrderId
+              })
+            }
           })
+
           console.log(params, '======params')
           this.$confirm('是否确认结算?', '结算', {
             confirmButtonText: '确定',
@@ -633,6 +643,7 @@ export default {
     },
     // 处理结算件数变化，实时计算结算重量
     handleSettleQuantityChange(row) {
+      if (row.itemType === 2) return
       const settleQuantity = parseFloat(row.settleQuantity) || 0
       const pieceWeight = parseFloat(row.pieceWeight) || 0
       row.settleWeight = (settleQuantity * pieceWeight).toFixed(3)
@@ -657,6 +668,9 @@ export default {
     onSettleWeightInput(value, row) {
       // 保持 settleWeight 的值（字符串或数字）
       this.$set(row, 'settleWeight', value)
+      if (row.itemType === 2) { 
+        return
+      }
       const weight = parseFloat(value) || 0
       const deliveryWeight = parseFloat(row.deliveryWeight) || 0
       if (weight > deliveryWeight) {
@@ -680,6 +694,7 @@ export default {
       this.$set(row, 'freightTotal', total ? total.toFixed(2) : '0.00')
     },
     updateSettleTotal(row) {
+      if (row.itemType === 2) return
       const weight = parseFloat(row.settleWeight) || 0
       const unit = parseFloat(row.settleUnitPrice) || 0
       const settlementAmount = (weight * unit) || 0
