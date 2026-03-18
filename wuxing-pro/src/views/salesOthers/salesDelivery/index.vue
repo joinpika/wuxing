@@ -229,6 +229,9 @@ export default {
     this.getCustomer()
     this.remoteMethod('')
   },
+  activated() {
+    this.getList()
+  },
   mounted() {
     this.autoFitColumns('mainTable')
   },

@@ -36,12 +36,12 @@
           <el-date-picker v-model="searchForm.estimatedArrivalDate" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
             placeholder="请选择" class="form-input" />
         </el-form-item>
-        <el-form-item label="是否合并发货：" prop="mergeDelivery">
+        <!-- <el-form-item label="是否合并发货：" prop="mergeDelivery">
           <el-radio-group v-model="searchForm.mergeDelivery" class="form-input" @change="handlePickByChange">
             <el-radio :label="0">分仓发货</el-radio>
             <el-radio :label="1">合并发货</el-radio>
           </el-radio-group>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="省市区：" prop="receiverProvince">
           <el-cascader ref="cascader" v-model="areaData" class="form-input-plus" :options="options" filterable
             :props="{ multiple: false, checkStrictly: true }" :show-all-levels="true" placeholder="请选择省市区"
