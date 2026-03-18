@@ -13,7 +13,7 @@
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form :model="searchForm" label-width="120px" class="demo-form-inline">
-        <el-row class="mb-20">
+        <el-row>
           <el-col :span="12">
             <el-form-item label="项目名称：" prop="projectName">
               <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
