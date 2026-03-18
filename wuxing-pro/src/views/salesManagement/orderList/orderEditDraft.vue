@@ -2676,6 +2676,8 @@ export default {
       if (!this.addedItems || this.addedItems.length === 0) return true;
 
       const invalidItem = this.addedItems.find(item => {
+        if (item.itemType === 2) return false
+
         if (isDraft) {
           // 草稿：允许为空或0，但不能小于0
           return Number(item.lockQuantityOn || 0) < 0 ||
