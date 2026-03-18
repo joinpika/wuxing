@@ -643,6 +643,7 @@ export default {
       if (!row.meterLength){ 
         row.warehousingWeight=0
         row.warehousingPieces=0
+        row.totalAmount = 0 
         return
       }
       const params = {
@@ -864,6 +865,8 @@ export default {
         row.totalMarkup = 0
         row.totalAmount = 0
         row.pieceWeight= 0 
+        row.warehousingPieces = 0
+        row.warehousingWeight = 0
         return
       }
 
@@ -898,6 +901,8 @@ export default {
         row.totalMarkup = 0
         row.totalAmount = 0
         row.pieceWeight= 0 
+        row.warehousingPieces = 0
+        row.warehousingWeight = 0
         return
       } 
 
