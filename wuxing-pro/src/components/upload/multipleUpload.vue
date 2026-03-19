@@ -13,16 +13,17 @@
           :auto-upload="false"
           multiple
           :file-list="fileList"
-          accept="*"
           :on-change="handleFileChange"
           :disabled="disabled"
+          :accept="accept"
         >
           <div style="text-align: left;">
             <el-button size="small" icon="el-icon-upload" type="primary" :disabled="disabled">选择文件</el-button>
           </div>
         </el-upload>
         <div class="el-upload__tip">
-          单个文件大小不超过10M，最多可上传{{ limit }}个文件
+          单个文件大小不超过{{ maxSize }}M，最多可上传{{ limit }}个文件
+          <template v-if="accept && accept !== '*'">，支持格式：{{ accept }}</template>
         </div>
       </div>
     </div>
@@ -39,6 +40,14 @@ export default {
     limit: {
       type: Number,
       default: 10
+    },
+    accept: {
+      type: String,
+      default: '*'
+    },
+    maxSize: {
+      type: Number,
+      default: 20  // 单位 MB
     },
     disabled: { type: Boolean, default: false }
   },
@@ -224,8 +233,9 @@ export default {
     },
 
     beforeAvatarUpload(file) {
-      if (file.size >= 21943040) {
-        this.$message.warning('文件大小不超过20M')
+      const maxBytes = this.maxSize * 1024 * 1024
+      if (file.size >= maxBytes) {
+        this.$message.warning(`文件大小不超过${this.maxSize}M`)
         return false
       }
       return true

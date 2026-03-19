@@ -127,7 +127,8 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item label="上传回单：" prop="deliveryReceipt">
-              <single-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf" />
+              <!-- <single-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf" /> -->
+              <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip" />
             </el-form-item>
           </div>
         </transition>
@@ -204,10 +205,12 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addSalesSettle, unSettleList, getDeliveryNo } from '@/api/bus/salesSettle.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 export default {
   name: 'AccountInfo',
   components: {
-    SingleUpload
+    SingleUpload,
+    MultipleUpload
   },
   mixins: [useColumnAutoWidth],
   data() {
@@ -222,7 +225,7 @@ export default {
         productType: null,
         specification: '',
         isBlueHidden: '1',
-        deliveryReceipt: '',
+        deliveryReceipt: [], // 上传回单（多文件，数组）,
         beginTime: '',
         endTime: '',
         pageNum: 1,
@@ -310,7 +313,8 @@ export default {
         deptId: data.deptId || '',
         projectId: data.projectId || '',
         customerId: data.customerId || '',
-        salesOrderId: data.id || ''
+        salesOrderId: data.id || '',
+        deliveryReceipt: [] // 重置为空数组
       }
       // 设置下拉选项的默认值
       this.setDefaultOptions(data)
