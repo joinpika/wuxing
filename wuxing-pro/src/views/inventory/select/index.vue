@@ -542,6 +542,7 @@
                     v-else
                     v-model="scope.row.weight"
                     placeholder="请输入"
+                    @input="handleChange(scope.row)"
                   />
                   <!-- <el-input v-model.number="scope.row.totalWeight" size="small" class="form-input" /> -->
                 </template>
@@ -594,9 +595,9 @@
                     v-else
                     v-model="scope.row.plannedDate"
                     type="date"
-                    class="form-input"
                     placeholder="请选择"
                     value-format="yyyy-MM-dd"
+                    @change="handleChange(scope.row)"
                   />
                 </template>
               </el-table-column>
@@ -616,6 +617,7 @@
                     size="small"
                     type="textarea"
                     class="form-input"
+                    @input="handleChange(scope.row)"
                   />
                 </template>
               </el-table-column>
@@ -634,6 +636,7 @@
                     v-if="isEdit"
                     type="text"
                     size="small"
+                    :loading="updateAllFlag"
                     @click="saveClick(scope.row)"
                   >保存</el-button>
                   <el-button
@@ -974,7 +977,6 @@ import {
   listStockWarehouseList
 } from '@/api/bus/stock.js'
 import {
-  listProductType,
   listProductMaterial,
   listProductSpec,
   listProductLength,
@@ -1161,7 +1163,8 @@ export default {
         计划生产日期: 'plannedDate',
         异常情况说明: 'abnormalDescription',
         导入消息: 'importMsg'
-      }
+      },
+      updateAllFlag: false,
     }
   },
   created() {
@@ -1244,10 +1247,15 @@ export default {
         })
       } 
     },
+    handleChange(row) {
+      row.needUpdate = true
+    },
     handlePlannedWeightChange(row) {
+      row.needUpdate = true
       row.Unproduced = (row.plannedWeight - row.actualWeight).toFixed(2)
     },
     handleQuantityChange(row) {
+      row.needUpdate = true
       row.weight = Number(row.quantity * row.pieceWeight).toFixed(3)
       // 在表格编辑模式下，如果使用了自定义校验，可能需要更新验证状态
       this.$nextTick(() => {
@@ -1975,24 +1983,32 @@ export default {
     },
 
     // 保存
-    saveClick(row) {
-      const params = {
-        id: row.id,
-        quantity: row.quantity ? Number(row.quantity) : null, // 件数
-        weight: row.weight ? Number(row.weight) : null, // 重量
-        plannedWeight: row.plannedWeight ? Number(row.plannedWeight) : null, // 计划生产量
-        actualWeight: row.actualWeight ? Number(row.actualWeight) : null, // 已生产量量
-        plannedDate: row.plannedDate, // 计划生产日期
-        abnormalDescription: row.abnormalDescription // 异常情况说明
-      }
-      updateStock(params).then((res) => {
-        if (res.code === 200) {
-          this.isEdit = false
-          this.$message.success('更新成功')
-          row.Unproduced = row.plannedWeight - row.actualWeight
-          this.getSteelList()
+    async saveClick() {
+      this.updateAllFlag = true
+      for (const index of this.steelWareHouseList) {
+        if (index.needUpdate) {
+          const params = {
+            id: index.id,
+            quantity: index.quantity ? Number(index.quantity) : null, // 件数
+            weight: index.weight ? Number(index.weight) : null, // 重量
+            plannedWeight: index.plannedWeight ? Number(index.plannedWeight) : null, // 计划生产量
+            actualWeight: index.actualWeight ? Number(index.actualWeight) : null, // 已生产量
+            plannedDate: index.plannedDate, // 计划生产日期
+            abnormalDescription: index.abnormalDescription // 异常情况说明
+          }
+          try {
+            const res = await updateStock(params)
+            if (res.code === 200) {
+              this.$message.success('更新成功')
+            }
+          } catch (e) {
+            this.$message.error('更新失败')
+          }
         }
-      })
+      }
+      this.updateAllFlag = false
+      this.isEdit = false
+      this.getSteelList()
     },
     // 编辑
     updateClick(row) {
