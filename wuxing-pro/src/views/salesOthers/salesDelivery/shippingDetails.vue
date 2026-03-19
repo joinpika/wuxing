@@ -286,6 +286,7 @@ export default {
         receiverAddress: '',
         receiverName: '',
         receiverContact: '',
+        receiverPhone: '', // 收货联系人电话
         shippingRequirement: '',
         settlementFreightAddress: '',
         settlementRoute: '' // 运费结算路线
