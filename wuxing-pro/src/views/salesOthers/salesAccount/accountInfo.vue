@@ -152,8 +152,8 @@
       </el-form>
     </div>
     <div class="form-function">
-      <el-button type="primary" class="form-btn" icon="el-icon-download" @click="handleExport">导出</el-button>
-      <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button>
+      <!-- <el-button type="primary" class="form-btn" icon="el-icon-download" @click="handleExport">导出</el-button> -->
+      <!-- <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button> -->
     </div>
     <div class="form-table table-bottom">
       <el-table
@@ -165,6 +165,7 @@
         :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
       >
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="70" align="center" />
         <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
         <el-table-column prop="material" align="center" label="库存材质" />

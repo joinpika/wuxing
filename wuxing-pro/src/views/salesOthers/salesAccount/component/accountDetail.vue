@@ -32,10 +32,19 @@
           <el-input v-model="settleForm.salesOrderNo" disabled placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="回单信息：">
-          <div class="text-line mainColor pointer">
-            {{ settleForm.deliveryReceipt || '暂无回单' }}
-            <!-- <single-upload disabled v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf" /> -->
+          <!-- {{ receiptList }} -->
+          <div v-if="receiptList.length">
+            <div
+              v-for="(url, idx) in receiptList"
+              :key="idx"
+              class="receipt-item"
+              @click="openReceipt(url)"
+            >
+              <i :class="isImageUrl(url) ? 'el-icon-picture-outline' : 'el-icon-document'" class="receipt-icon" />
+              <span class="receipt-name">{{ getFileName(url) }}</span>
+            </div>
           </div>
+          <span v-else class="text-placeholder">暂无回单</span>
         </el-form-item>
       </el-form>
     </div>
@@ -43,7 +52,7 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table border :data="tableData" show-summary style="width: 100%" :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table ref="mainTable" border :data="tableData" show-summary style="width: 100%" :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column type="index" label="序号" width="55" align="center" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" />
         <el-table-column prop="deliveryTime" align="center" label="发货时间" />
@@ -59,7 +68,7 @@
         <el-table-column prop="settleQuantity" align="center" label="本次结算件数" />
         <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" />
         <el-table-column prop="settleUnitPrice" align="center" label="结算单价" />
-        <el-table-column prop="settlementAmount" align="center" label="结算总价" />
+        <el-table-column prop="settlementAmount" align="center" label="结算总价" fixed="right"/>
         <el-table-column prop="abnormalSettleType" align="center" label="异常结算类型">
           <template slot-scope="{ row }">
             <span>{{ row.abnormalSettleType === 2 ? '损耗结算' : '正常结算' }}</span>
@@ -88,12 +97,14 @@ import { getSalesSettle } from '@/api/bus/salesSettle.js'
 import { listOurCompanyAll, listCustomerAll, listProjectAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue'
 import VueJsonExcel from 'vue-json-excel'
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
   components: {
     SingleUpload,
     VueJsonExcel
   },
+  mixins: [useColumnAutoWidth],
   props: {
     id: {
       type: Number,
@@ -136,18 +147,35 @@ export default {
       }
     }
   },
-  // 添加watch监听id属性的变化
+  computed: {
+    // 将 deliveryReceipt（字符串或数组）统一转为 url 数组
+    receiptList() {
+      const val = this.settleForm.deliveryReceipt
+      if (!val) return []
+      if (Array.isArray(val)) return val.filter(Boolean)
+      // 旧版：逗号分隔的字符串
+      return val.split(',').map(s => s.trim()).filter(Boolean)
+    }
+  },
   watch: {
     id: {
       handler(newId, oldId) {
-        // 当id变化时，重新加载数据
         if (newId) {
           this.getMainJs()
           this.getSubJs()
         }
       },
-      immediate: true // 立即执行，确保组件初始化时也会加载数据
+      immediate: true
+    },
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
     }
+  },
+  mounted() {
+    this.autoFitColumns('mainTable')
   },
   created() {
     this.getCompanyList()
@@ -227,6 +255,9 @@ export default {
         console.log(res, '========结算明细副详情')
         if (res.code === 200) {
           this.tableData = res.rows
+          this.$nextTick(() => {
+            this.autoFitColumns('mainTable')
+          })
         }
       })
     },
@@ -261,6 +292,22 @@ export default {
           this.exportData = []
         }, 1000)
       })
+    },
+    // 判断 url 是否为图片类型
+    isImageUrl(url) {
+      if (!url) return false
+      return /\.(jpg|jpeg|png|gif|bmp|webp)$/i.test(url.split('?')[0])
+    },
+    // 获取文件名
+    getFileName(url) {
+      if (!url) return ''
+      const parts = url.split('/')
+      return decodeURIComponent(parts[parts.length - 1].split('?')[0])
+    },
+    // 点击回单：新标签预览/打开
+    openReceipt(url) {
+      if (!url) return
+      window.open(url, '_blank')
     }
   }
 }
@@ -268,5 +315,41 @@ export default {
 <style scoped>
 .form-input {
   width: 220px;
+}
+
+/* 回单文件列表 */
+.receipt-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 8px 4px 0;
+  padding: 3px 10px;
+  border: 1px solid #d9ecff;
+  border-radius: 4px;
+  background: #ecf5ff;
+  color: #409eff;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+
+.receipt-item:hover {
+  background: #d9ecff;
+}
+
+.receipt-icon {
+  font-size: 15px;
+}
+
+.receipt-name {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-placeholder {
+  color: #909399;
+  font-size: 13px;
 }
 </style>
