@@ -6,8 +6,16 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="项目名称：" prop="projectName">
-              <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
-                class="form-input" readonly clearable @focus="openProjectDialog" />
+              <div class="project-input-wrapper">
+                <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
+                  class="form-input" readonly @focus="openProjectDialog" />
+                <i
+                  v-if="searchForm.projectName"
+                  class="el-icon-circle-close project-clear-icon"
+                  @mousedown.prevent
+                  @click="clearProject"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -1596,6 +1604,13 @@ export default {
       this.selectedProjectRow = null // 清空之前的选中状态
       this.getProject() // 拉最新数据
     },
+    // 清除项目选择
+    clearProject() {
+      this.searchForm.projectName = ''
+      this.searchForm.projectAlias = ''
+      this.searchForm.projectId = ''
+      this.selectedProjectRow = null
+    },
     handleChange(data) {
       this.$nextTick(() => {
         this.searchForm.settlementRoute = this.$refs['cascader'].getCheckedNodes()[0].pathLabels.join(',')
@@ -2817,5 +2832,28 @@ export default {
   .el-col {
     height: 50px;
   }
+}
+
+/* 项目名称输入框 wrapper + 清除图标 */
+.project-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.project-clear-icon {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 16px;
+  color: #c0c4cc;
+  cursor: pointer;
+  z-index: 9;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.project-clear-icon:hover {
+  color: #f56c6c;
 }
 </style>

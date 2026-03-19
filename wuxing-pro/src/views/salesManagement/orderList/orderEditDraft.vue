@@ -16,8 +16,16 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="项目名称：" prop="projectName">
-              <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
-                class="form-input" readonly clearable @focus="openProjectDialog" />
+              <div class="project-input-wrapper">
+                <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
+                  class="form-input" readonly @focus="openProjectDialog" />
+                <i
+                  v-if="searchForm.projectName"
+                  class="el-icon-circle-close project-clear-icon"
+                  @mousedown.prevent
+                  @click="clearProject"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -679,7 +687,6 @@ export default {
       projectList: [],
       // 自有库存筛选表单数据（用于 activeNameNew 区域的筛选）
       searchFormData: {
-        // destinationFullAddress: this.searchForm.settlementRoute || '', // 目的地地址
         // productType: '', // 品种（对应模板 productType）
         material: [], // 材质（对应模板 material）
         specification: [], // 规格（对应模板 guige）
@@ -1088,6 +1095,7 @@ export default {
     },
 
     initSearchForm(data) {
+      console.log(data,'=======dataaaaaaaa')
       // 根据详情页的数据结构映射字段
       const path = (data.files && data.files.length > 0) ? data.files.map(item => item.filePath) : [] // 附件
       const codes = this.pathToCodes(data.freightSettlementRoute)
@@ -1835,6 +1843,13 @@ export default {
       // 获取业务员列表
       this.getSalesmanOptions(project)
       this.getSendQuirement()
+    },
+    // 清除项目选择
+    clearProject() {
+      this.searchForm.projectName = ''
+      this.searchForm.projectAlias = ''
+      this.searchForm.projectId = ''
+      this.selectedProjectRow = null
     },
     // 表格行的class名称
     tableRowClassName({ row }) {
@@ -2907,5 +2922,27 @@ export default {
 :deep(.el-table__body tr.project-selected td) {
   font-weight: bold;
   color: #409eff;
+}
+/* 项目名称输入框 wrapper + 清除图标 */
+.project-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.project-clear-icon {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 16px;
+  color: #c0c4cc;
+  cursor: pointer;
+  z-index: 9;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.project-clear-icon:hover {
+  color: #f56c6c;
 }
 </style>

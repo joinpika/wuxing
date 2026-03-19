@@ -3,7 +3,38 @@
     <div class="form-head mb-10">
       <div class="font-bold mb-20">单位信息</div>
       <el-form :model="searchForm" label-width="120px" class="demo-form-inline">
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="项目名称：" prop="projectName">
+              <div class="project-input-wrapper">
+                <el-input v-model="searchForm.projectName" type="textarea" :rows="2" placeholder="请选择项目"
+                  class="form-input" readonly :disabled="!orderAllUnshipped" @focus="openProjectDialog" />
+                <i
+                  v-if="searchForm.projectName && orderAllUnshipped"
+                  class="el-icon-circle-close project-clear-icon"
+                  @mousedown.prevent
+                  @click="clearProject"
+                />
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="项目别称：" prop="projectAlias">
+              <el-input v-model="searchForm.projectAlias" type="textarea" :rows="2" placeholder="请选择项目"
+                class="form-input" readonly clearable />
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row class="row-form">
+          <el-col :span="6">
+            <el-form-item label="客户名称：" prop="customerId">
+              <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable
+                :disabled="!orderAllUnshipped" @change="onCustomerChange">
+                <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item prop="ownCompanyId" label="本方公司：">
               <el-select v-model="searchForm.ownCompanyId" placeholder="请选择" class="form-input" clearable filterable
@@ -11,13 +42,6 @@
                 <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
                   :value="item.deptId" />
               </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="项目名称：" prop="projectName">
-              <!-- 只读输入框，点击触发弹窗 -->
-              <el-input v-model="searchForm.projectName" placeholder="请选择项目" class="form-input" readonly clearable
-                :disabled="!orderAllUnshipped" @focus="openProjectDialog" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -39,15 +63,6 @@
           </el-col>
         </el-row>
         <el-row class="row-form">
-          <el-col :span="6">
-            <el-form-item label="客户名称：" prop="customerId">
-              <el-select v-model="searchForm.customerId" placeholder="请选择" class="form-input" clearable filterable
-                :disabled="!orderAllUnshipped" @change="onCustomerChange">
-                <el-option v-for="item in customerNameOptions" :key="item.value" :label="item.label"
-                  :value="item.value" />
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="开单人：" prop="invoicePerson">
               <el-select v-model="searchForm.invoicePerson" :disabled="!orderAllUnshipped" placeholder="请选择"
@@ -203,7 +218,8 @@
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-button @click="onAddOtherItem" class="mb-10" icon="el-icon-plus" type="primary" plain
             size="mini">其他费用</el-button>
-          <el-table border :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
+          <el-table border :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+            @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" />
             <!-- <el-table-column prop="id" width="200" label="id" align="center" /> -->
@@ -213,8 +229,8 @@
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="contractMaterial">
               <template slot-scope="scope">
-                <el-select v-if="scope.row.itemType === 1"  v-model="scope.row.contractMaterial" placeholder="请选择" filterable clearable
-                  :disabled="Number(scope.row.deliveryedWeight || 0) > 0"
+                <el-select v-if="scope.row.itemType === 1" v-model="scope.row.contractMaterial" placeholder="请选择"
+                  filterable clearable :disabled="Number(scope.row.deliveryedWeight || 0) > 0"
                   @change="handleContractMaterialChange($event, scope.row)">
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
                 </el-select>
@@ -261,7 +277,7 @@
             </el-table-column>
             <el-table-column prop="amount" label="总价/元" align="center">
               <template slot-scope="scope">
-               <el-input v-if="scope.row.itemType === 2" v-model.number="scope.row.amount" type="number" :min="0"
+                <el-input v-if="scope.row.itemType === 2" v-model.number="scope.row.amount" type="number" :min="0"
                   placeholder="请输入总价" />
                 <span v-else :class="{ 'amount-over': isOverMax(scope.row) }">
                   {{ getTotalAmount(scope.row) }}
@@ -302,8 +318,8 @@
             <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" />
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
-                <el-button v-if="scope.row.deliveryedWeight === 0 || scope.row.itemType === 2" size="small" type="text" style="color: #f56c6c;"
-                  @click="handleDelete(scope.row)">删除</el-button>
+                <el-button v-if="scope.row.deliveryedWeight === 0 || scope.row.itemType === 2" size="small" type="text"
+                  style="color: #f56c6c;" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -324,21 +340,21 @@
                   </el-select>
                 </el-form-item>
                 <el-form-item label="规格：">
-                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input-select" filterable
-                    clearable multiple>
+                  <el-select v-model="searchFormData.specification" placeholder="请选择" class="form-input-select"
+                    filterable clearable multiple>
                     <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label="钢厂：">
-                  <el-select v-model="searchFormData.steelMillIds" placeholder="请选择" class="form-input-select" filterable
-                    clearable multiple @change="onSteelMillChange">
+                  <el-select v-model="searchFormData.steelMillIds" placeholder="请选择" class="form-input-select"
+                    filterable clearable multiple @change="onSteelMillChange">
                     <el-option v-for="item in steelMillIdList" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
                 </el-form-item>
                 <el-form-item label="仓库：">
-                  <el-select v-model="searchFormData.warehouseIds" placeholder="请选择" class="form-input-select" filterable
-                    clearable multiple>
+                  <el-select v-model="searchFormData.warehouseIds" placeholder="请选择" class="form-input-select"
+                    filterable clearable multiple>
                     <el-option v-for="item in warehouseIdList" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
@@ -355,8 +371,9 @@
           </div>
           <!-- 目标表格001 -->
           <el-table ref="ownTable" border :data="ownInventory" style="width: 100%" class="mt-10"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary :summary-method="getTableSummaries"
-            @selection-change="handleOwnedSelectionChange" @row-click="handleRowClick">
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" show-summary
+            :summary-method="getTableSummaries" @selection-change="handleOwnedSelectionChange"
+            @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="50" :selectable="checkSelectable" />
             <el-table-column prop="deptName" label="本方公司" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -402,8 +419,8 @@
                   </el-select>
                 </el-form-item>
                 <el-form-item label="规格：">
-                  <el-select v-model="searchFormSub.specification" placeholder="请选择" class="form-input-select" filterable
-                    clearable multiple>
+                  <el-select v-model="searchFormSub.specification" placeholder="请选择" class="form-input-select"
+                    filterable clearable multiple>
                     <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
                   </el-select>
                 </el-form-item>
@@ -428,7 +445,8 @@
               </el-form>
             </el-col>
           </el-row>
-          <el-table ref="steelTable" border :data="steelWareHouseList" style="width: 100%" show-summary :summary-method="getTableSummaries">
+          <el-table ref="steelTable" border :data="steelWareHouseList" style="width: 100%" show-summary
+            :summary-method="getTableSummaries">
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column prop="warehouseName" label="仓库" align="center" />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
@@ -462,7 +480,8 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleCancelOrder">返回</el-button>
-        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading"
+          @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -509,7 +528,8 @@
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleSubmitReviewClose">返回</el-button>
         <el-button type="primary" @click="handleSaveDraft">保存为草稿</el-button>
-        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading" @click="handleConfirmOrder">确认下单</el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="confirmLoading"
+          @click="handleConfirmOrder">确认下单</el-button>
       </div>
     </el-dialog>
 
@@ -602,6 +622,7 @@ export default {
         companyName: '',
         ownCompanyId: '', // 本方公司
         projectName: '', // 项目名称
+        projectAlias: '', // 项目别称
         projectId: '', // 项目id
         salesman: '', // 业务员
         department: '', // 部门
@@ -800,7 +821,7 @@ export default {
     }
   },
   methods: {
-     // 处理新增库存物资信息的勾选
+    // 处理新增库存物资信息的勾选
     handleAddedItemsSelectionChange(val) {
       this.selectedAddedItems = val
     },
@@ -984,9 +1005,9 @@ export default {
       // 2. 处理当前所有行
       this.addedItems.forEach(currentRow => {
         const rowId = currentRow.id
-        if(currentRow.itemType === 2){
-           this.updateOtherSet.set(rowId, { ...currentRow })
-           return 
+        if (currentRow.itemType === 2) {
+          this.updateOtherSet.set(rowId, { ...currentRow })
+          return
         }
         // 查找这条数据是否在原始数据中
         const originalRow = this.originalAddedItems.find(item => item.id === rowId)
@@ -1123,7 +1144,7 @@ export default {
         const object = {
           ...item,
           material: item.inventoryMaterial, // 库存材质
-          contractMaterial: item.contractMaterial , // 合同材质
+          contractMaterial: item.contractMaterial, // 合同材质
           warehouseName: itemType === 2 ? '' : item.warehouse,
           quantityAfter: itemType === 2 ? '' : item.availableQuantity,
           weightAfter: itemType === 2 ? '' : item.availableWeight,
@@ -1161,6 +1182,7 @@ export default {
         ownCompanyId: data.deptId || '',
         projectId: data.projectId || '',
         projectName: data.projectName || '',
+        projectAlias: data.projectAlias || '',
         salesman: data.empId || data.salesmanId || '',
         department: data.departmentId || '',
         customerId: data.customerId || '',
@@ -1578,7 +1600,7 @@ export default {
         pieceWeightOn: 0,
         totalPriceChange: 0,
         amount: 0,
-        itemType: 2, 
+        itemType: 2,
         invoicedAmount: 0
       }
       return addSalesOrderItemOther(row).then(res => {
@@ -1607,24 +1629,24 @@ export default {
             return
           }
           delSalesOrderItemOther(ids).then(res => {
-            if (res.code === 200) { 
+            if (res.code === 200) {
               const index = this.addedItems.indexOf(row)
               if (index > -1) {
                 this.addedItems.splice(index, 1)
                 this.$message.success('删除成功')
               }
-            } 
+            }
           })
         } else {
           const index = this.addedItems.indexOf(row)
           if (index > -1) {
             const deletedItem = this.addedItems.splice(index, 1)[0]
             // 重新计算并刷新销售加价规则
-            this.applySaleRulesToItems() 
+            this.applySaleRulesToItems()
             this.$message.success('删除成功')
           }
         }
-        
+
       }).catch(() => {
         this.$message.info('已取消删除')
       })
@@ -1886,7 +1908,7 @@ export default {
     },
     // 获取仓库全部数据
     getWarehouse() {
-      listWarehouseAll({ warehouseType: 1, categoryType: 1}).then(res => {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {
           this.warehouseIdList = res.rows.map(item => ({
             label: item.warehouseName,
@@ -1998,11 +2020,19 @@ export default {
     // 选择项目逻辑
     selectProject(project) {
       this.searchForm.projectName = project.projectName
+      this.searchForm.projectAlias = project.projectAlias
       this.searchForm.projectId = project.id
       this.selectedProject = project
       // 获取业务员列表
       this.getSalesmanOptions(project)
       this.getSendQuirement()
+    },
+    // 清除项目选择
+    clearProject() {
+      this.searchForm.projectName = ''
+      this.searchForm.projectAlias = ''
+      this.searchForm.projectId = ''
+      this.selectedProjectRow = null
     },
     // 表格行的class名称
     tableRowClassName({ row }) {
@@ -2054,7 +2084,7 @@ export default {
               ...item
             }
           })
-        this.total = res.total
+          this.total = res.total
         }
       })
     },
@@ -2097,7 +2127,7 @@ export default {
           if (salesData) {
             const newRow = JSON.parse(JSON.stringify(row))
             // 深拷贝一份，避免引用同一对象
-            console.log(newRow,'=========pppppp')
+            console.log(newRow, '=========pppppp')
             newRow.contractMaterial = newRow.material // 合同材质
             newRow.lockQuantityOn = 0 // 件数
             newRow.pieceWeightOn = 0 // 重量
@@ -2184,7 +2214,7 @@ export default {
         `${s(rrm)}#${s(material)}#${n(markup)}#${n(dailyPrice)}#${n(shippingFee)}`
 
       this.addedItems.forEach(item => {
-        if (item.itemType === 2) return 
+        if (item.itemType === 2) return
         // 如果是无参考区域，强制将其键设为特殊值并清空数值部分以归并为一条
         const isNoRef = item.referenceRegionMill === '无参考区域'
         const key = isNoRef ? 'NO_REF_AREA' : toKey(
@@ -2614,7 +2644,7 @@ export default {
         })),
         'updateOtherList': this.updateOtherList.map(item => ({
           ...item,
-          deptId: this.searchForm.ownCompanyId, 
+          deptId: this.searchForm.ownCompanyId,
           quantity: item.lockQuantityOn ?? 0, // 订单件数
           weight: item.pieceWeightOn ?? 0, // 订单重量
           salesUnitPrice: item.totalPriceChange ?? 0, // 销售单价（手工改）
@@ -2762,13 +2792,13 @@ export default {
         if (isDraft) {
           // 草稿：允许为空或0，但不能小于0
           return Number(item.lockQuantityOn || 0) < 0 ||
-                 Number(item.pieceWeightOn || 0) < 0 ||
-                 Number(item.totalPriceChange || 0) < 0;
+            Number(item.pieceWeightOn || 0) < 0 ||
+            Number(item.totalPriceChange || 0) < 0;
         } else {
           // 提交：必须大于0
           return !item.lockQuantityOn || Number(item.lockQuantityOn) <= 0 ||
-                 !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
-                 !item.totalPriceChange || Number(item.totalPriceChange) <= 0;
+            !item.pieceWeightOn || Number(item.pieceWeightOn) <= 0 ||
+            !item.totalPriceChange || Number(item.totalPriceChange) <= 0;
         }
       });
 
@@ -2945,5 +2975,27 @@ export default {
 :deep(.el-table__body tr.project-selected td) {
   font-weight: bold;
   color: #409eff;
+}
+/* 项目名称输入框 wrapper + 清除图标 */
+.project-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.project-clear-icon {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 16px;
+  color: #c0c4cc;
+  cursor: pointer;
+  z-index: 9;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.project-clear-icon:hover {
+  color: #f56c6c;
 }
 </style>
