@@ -70,3 +70,11 @@ export function addStock(data) {
     data: data
   })
 }
+
+// 删除钢厂库存（支持批量，ids 为逗号拼接的字符串）
+export function delStock(ids) {
+  return request({
+    url: '/bus/stock/' + ids,
+    method: 'delete'
+  })
+}

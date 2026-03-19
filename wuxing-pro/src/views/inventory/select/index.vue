@@ -461,6 +461,14 @@
                     @click="handleImportTemplate"
                   >导入模板</el-button>
                 </el-col>
+                <el-col :span="1.5">
+                  <el-button
+                    type="danger"
+                    icon="el-icon-delete"
+                    plain
+                    @click="handleDeleteSteel"
+                  >批量删除</el-button>
+                </el-col>
               </el-row>
             </div>
             <!-- 表格区域 -->
@@ -473,7 +481,9 @@
               style="width: 100%"
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
               max-height="600"
+              @selection-change="handleSteelSelectionChange"
             >
+              <el-table-column type="selection" align="center" />
               <el-table-column
                 prop="steelMillName"
                 align="center"
@@ -617,6 +627,7 @@
               <el-table-column
                 align="center"
                 label="操作"
+                fixed="right"
               >
                 <template slot-scope="scope">
                   <el-button
@@ -637,6 +648,13 @@
                     size="small"
                     @click="handleCancel(scope.row)"
                   >取消</el-button>
+                  <el-button
+                    v-if="!isEdit"
+                    type="text"
+                    size="small"
+                    style="color: #f56c6c;"
+                    @click="handleDeleteSteel(scope.row)"
+                  >删除</el-button>
                 </template>
               </el-table-column>
               <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
@@ -934,29 +952,25 @@
 </template>
 
 <script>
-// import { listLedger } from '@/api/statistics/ledger'
 import { getToken } from '@/utils/auth'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listWarehouseAll, listGoods } from '@/api/bus/warehouse.js'
 import {
-  importBusWarehouseSnapshot,
-  importStock
-} from '@/api/bus/warehouseSnapshot.js'
-import {
   listWarehouseSnapshot,
   getBusWarehouseSnapshotExport,
-  listWarehouseStatistics,
-  listSnapshotWarehouseBySteelMill
+  listSnapshotWarehouseBySteelMill,
+  importBusWarehouseSnapshot,
+  importStock,
 } from '@/api/bus/warehouseSnapshot.js'
-import { listOurCompanyAll, getProductAll } from '@/api/bus/index.js'
+import { listOurCompanyAll } from '@/api/bus/index.js'
 import VueJsonExcel from 'vue-json-excel'
 import {
-  listStockStatistics,
   listStock,
   getStockExport,
   updateStock,
   addStock,
+  delStock,
   listStockWarehouseList
 } from '@/api/bus/stock.js'
 import {
@@ -1017,26 +1031,10 @@ export default {
       activeName: 'first',
       // 查询参数
       total: 0,
-
       // 日期范围
       // dateRange: [],
       // 自有库存数据
-      ownWareHouseList: [
-        {
-          id: 1,
-          ownCompany: '宝山钢铁集团有限公司',
-          steelMill: '宝山钢铁集团有限公司',
-          warehouse: '保税仓库A区',
-          variety: '热轧卷板',
-          material: 'Q235B',
-          specification: '3.0 * 1250*C',
-          meterCount: 1250.5,
-          pieceWeight: 2850.75,
-          pieceCount: 0,
-          totalWeight: 0,
-          plannedProductionQuantity: 0
-        }
-      ],
+      ownWareHouseList: [],
       // 用户导入参数
       upload: {
         // 是否显示弹出层（用户导入）
@@ -1068,6 +1066,7 @@ export default {
         productType: ''
       },
       totalSteel: 0,
+      selectedSteelIds: [], // 钢厂库存已选中的 ID
       optionsSteelMill: [], // 钢厂
       optionsWarehouse: [], // 仓库
       optionsWarehouseAll: [], // 钢厂新增的仓库
@@ -1169,15 +1168,12 @@ export default {
     this.getListOwn()
     this.getListSteelMill()
     this.getWarehouse(1)
-
     this.getCompanyList()
     this.getList()
     this.getSteelList()
     this.getSpecification()
     this.getMaterial()
     this.getLength()
-    // this.getOwnStatistics()
-    // this.getSteelStatistics()
   },
   activated() {
     if (this.cachedQueryParams) {
@@ -1536,6 +1532,41 @@ export default {
       this.getList()
       this.isEdit = false
     },
+    // 钢厂库存表格多选事件
+    handleSteelSelectionChange(selection) {
+      this.selectedSteelIds = selection.map(item => item.id)
+    },
+    // 删除钢厂库存（支持单个和批量）
+    handleDeleteSteel(row) {
+      const isBatch = !row || !row.id
+      const ids = isBatch ? this.selectedSteelIds.join(',') : row.id
+      const count = isBatch ? this.selectedSteelIds.length : 1
+
+      if (!ids) {
+        this.$message.warning('请先勾选需要删除的数据！')
+        return
+      }
+
+      const confirmMsg = isBatch ? `确定要删除选中的 ${count} 条数据吗？` : '确定要删除该数据吗？'
+
+      this.$confirm(confirmMsg, '删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        delStock(ids).then(res => {
+          if (res.code === 200) {
+            this.$message.success('删除成功')
+            this.getSteelList()
+            if (isBatch) {
+              this.selectedSteelIds = []
+            }
+          }
+        })
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
     /** 查询列表 */
     getList() {
       this.loading = true
@@ -1551,13 +1582,12 @@ export default {
       if (Array.isArray(queryMaterial) && queryMaterial.length) {
         params.material = queryMaterial.join(',')
       }
-      listWarehouseSnapshot(params).then((response) => {
-        this.ownWareHouseList = response.rows
-        this.total = response.total
+      listWarehouseSnapshot(params).then((res) => {
+        this.ownWareHouseList = res.rows
+        this.total = res.total
         this.loading = false
         this.autoFitColumns('ownTable')
       })
-      // this.getOwnStatistics()
     },
     /** 查询钢厂库存列表 */
     getSteelList() {
@@ -1570,16 +1600,15 @@ export default {
         material: Array.isArray(material) ? material.join(',') : material,
         specification: Array.isArray(specification) ? specification.join(',') : specification
       }
-      listStock(params).then((response) => {
-        this.steelWareHouseList = response.rows.map((item) => ({
+      listStock(params).then((res) => {
+        this.steelWareHouseList = res.rows.map((item) => ({
           ...item,
           Unproduced: item.plannedWeight - item.actualWeight
         }))
-        this.totalSteel = response.total
+        this.totalSteel = res.total
         this.loading = false
         this.autoFitColumns('steelTable')
       })
-      // this.getSteelStatistics()
     },
     getCompanyList() {
       listOurCompanyAll().then((res) => {
@@ -1627,9 +1656,9 @@ export default {
       console.log(this.queryParams)
     },
     getListSteel() {
-      listWarehouseSnapshot(this.queryParamsSteel).then((response) => {
-        this.steelWareHouseList = response.rows
-        this.totalSteel = response.total
+      listWarehouseSnapshot(this.queryParamsSteel).then((res) => {
+        this.steelWareHouseList = res.rows
+        this.totalSteel = res.total
       })
     },
     /** 搜索按钮操作 */
@@ -1987,13 +2016,13 @@ export default {
       this.upload.isUploading = true
     },
     // 文件上传成功处理
-    handleFileSuccess(response, file, fileList) {
+    handleFileSuccess(res, file, fileList) {
       this.upload.open = false
       this.upload.isUploading = false
       this.$refs.upload.clearFiles()
       this.$alert(
         "<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" +
-          response.msg +
+          res.msg +
           '</div>',
         '导入结果',
         { dangerouslyUseHTMLString: true }
