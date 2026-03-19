@@ -51,7 +51,7 @@
         <el-table-column prop="settleAmount" align="center" label="已结算金额" />
         <el-table-column prop="invoiceAmount" align="center" label="已开票金额" />
         <el-table-column prop="unInvoiceAmount" align="center" label="未开票金额" />
-        <el-table-column align="center" label="操作">
+        <el-table-column align="center" label="操作" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" class="font-color" @click="handleDetail(scope.row)">开票登记</el-button>
             <el-button type="text" @click="handleRecord(scope.row)">开票记录</el-button>

@@ -5,7 +5,7 @@
       <el-table-column prop="invoiceDate" label="登记时间" />
       <el-table-column prop="invoiceAmount" label="开票金额" />
       <el-table-column prop="createByName" label="登记人" />
-      <el-table-column label="操作">
+      <el-table-column label="操作" fixed="right">
         <template slot-scope="scope">
           <el-button type="text" @click="handleEdit(scope.row)">查看</el-button>
         </template>

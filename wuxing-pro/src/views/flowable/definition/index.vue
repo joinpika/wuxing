@@ -99,7 +99,7 @@
         </template>
       </el-table-column>
       <el-table-column label="部署时间" align="center" prop="deploymentTime" />
-      <el-table-column label="操作" align="center">
+      <el-table-column label="操作" align="center" fixed="right">
         <template slot-scope="scope">
           <el-button icon="el-icon-edit-outline" type="text" size="small" @click="handleLoadXml(scope.row)">设计</el-button>
           <el-button v-if="scope.row.formId == null" icon="el-icon-edit-el-icon-s-promotion" type="text" size="small" @click="handleAddForm(scope.row)">配置主表单</el-button>

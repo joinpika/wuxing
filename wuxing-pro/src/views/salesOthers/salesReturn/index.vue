@@ -112,7 +112,7 @@
             <el-table-column prop="settleNo" label="关联结算单号" align="center" />
             <el-table-column prop="createByName" label="发起人" align="center" />
             <el-table-column prop="createTime" label="发起时间" align="center" />
-            <el-table-column label="操作" align="center" width="180">
+            <el-table-column label="操作" align="center" width="180" fixed="right">
               <template slot-scope="scope">
                 <el-button type="text" size="mini" icon="el-icon-view" @click="handleView(scope.row)">查看</el-button>
                 <el-button

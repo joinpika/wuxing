@@ -81,7 +81,7 @@
         <el-table-column prop="initiatorName" align="center" label="结算发起人" />
         <el-table-column prop="createTime" align="center" label="发起时间" />
         <el-table-column prop="salesOrderNo" align="center" label="订单编号" />
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">查看</el-button>
             <!-- <el-button type="text" @click="handleChange(scope.row)">变更</el-button>

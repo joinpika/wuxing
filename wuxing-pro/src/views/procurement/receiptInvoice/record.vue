@@ -16,7 +16,7 @@
             </el-table-column>
             <el-table-column label="创建人" prop="createBy" align="center" />
             <el-table-column label="收票时间" prop="invoiceDate" align="center" />
-            <el-table-column label="操作" width="100" align="center">
+            <el-table-column label="操作" width="100" align="center" fixed="right">
               <template slot-scope="scope">
                 <el-button type="text" size="small" @click="handleDetail(scope.row)">明细</el-button>
               </template>

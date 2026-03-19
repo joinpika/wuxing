@@ -81,7 +81,7 @@
         <el-table-column prop="totalWeight" align="center" label="总重量" />
         <el-table-column prop="createBy" align="center" label="发起人" />
         <el-table-column prop="createTime" align="center" label="发起时间" />
-        <el-table-column align="center" label="操作">
+        <el-table-column align="center" label="操作" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" @click="handleView(scope.row)">查看</el-button>
             <el-button v-if="scope.row.storageStatus === 0 && scope.row.auditStatus === 2" type="text"

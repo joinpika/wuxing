@@ -75,7 +75,7 @@
             <el-table-column prop="pickQuantity" label="提单件数" align="center" />
             <el-table-column prop="pickupWeight" label="提单重量" align="center" />
             <el-table-column prop="pieceWeight" label="件重吨/件" align="center" />
-            <el-table-column label="操作" align="center">
+            <el-table-column label="操作" align="center" fixed="right">
               <template slot-scope="scope">
                 <el-button
                   type="text"

@@ -17,7 +17,7 @@
           <el-table-column prop="deliveryTime" align="center" label="发货时间" />
           <el-table-column prop="expectedArrivalTime" align="center" label="预计到货时间" />
           <el-table-column prop="pickUpPerson" align="center" label="提货人" />
-          <el-table-column align="center" label="操作">
+          <el-table-column align="center" label="操作" fixed="right">
             <template slot-scope="scope">
               <el-button type="text" size="mini">查看明细</el-button>
               <el-button type="text" size="mini">编辑</el-button>

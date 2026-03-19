@@ -10,7 +10,7 @@
             <el-table-column prop="invoiceDate" align="center" label="登记时间" />
             <el-table-column prop="invoiceAmount" align="center" label="开票金额" />
             <el-table-column prop="createByName" align="center" label="登记人" />
-            <el-table-column align="center" label="操作">
+            <el-table-column align="center" label="操作" fixed="right">
               <template slot-scope="scope">
                 <el-button type="text" @click="handleEdit(scope.row)">开票产品明细</el-button>
                 <el-button type="text" @click="handleEditDetail(scope.row)">票据明细记录</el-button>

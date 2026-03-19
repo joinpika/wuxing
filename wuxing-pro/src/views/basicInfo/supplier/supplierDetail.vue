@@ -92,7 +92,7 @@
               <el-table-column prop="totalAmount" label="入库总金额" align="center" />
               <el-table-column prop="createBy" label="创建人" align="center" width="150" />
               <el-table-column prop="createTime" label="入库时间" align="center" width="200" />
-              <el-table-column label="操作" align="center" width="150">
+              <el-table-column label="操作" align="center" width="150" fixed="right">
                 <template slot-scope="scope">
                   <el-button type="text" size="small" @click="handleView2(scope.row)">查看明细</el-button>
                 </template>

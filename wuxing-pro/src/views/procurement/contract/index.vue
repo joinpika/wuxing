@@ -103,7 +103,7 @@
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
-        <el-table-column label="操作" align="center">
+        <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
             <el-button size="small" type="text" @click="handleView(scope.row)" v-hasPermi="['procurement:contract:check']">查看</el-button>
             <el-button size="small" type="text" @click="handleEdit(scope.row)" v-hasPermi="['procurement:contract:edit']">编辑</el-button>
