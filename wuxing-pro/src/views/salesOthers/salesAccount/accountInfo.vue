@@ -30,7 +30,7 @@
             <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="项目名称：" prop="projectId">
+        <el-form-item label="项目名称：">
           <el-select
             v-model="settleForm.projectId"
             :disabled="isDisabled"
@@ -52,13 +52,23 @@
             />
           </el-select>
         </el-form-item>
+        <el-row v-if="settleForm.projectFullName">
+            <el-form-item label="项目全称：">
+              <el-input v-model="settleForm.projectFullName" type="textarea" :autosize="{ minRows: 2, maxRows: 4 }" readonly
+                class="form-input" />
+            </el-form-item>
+            <el-form-item label="项目别称：">
+              <el-input v-model="settleForm.projectAlias" type="textarea" :autosize="{ minRows: 2, maxRows: 4 }" readonly
+                class="form-input" />
+            </el-form-item>
+        </el-row>
         <transition name="collapse-fade">
           <div v-show="isCollapsed" key="collapse">
             <el-form-item label="销售订单编号：" prop="salesOrderId">
               <!-- :disabled="isDisabled" -->
               <el-select
                 v-model="settleForm.salesOrderId"
-                :disabled="!settleForm.deptId || !settleForm.customerId || !settleForm.projectId"
+                :disabled="!settleForm.deptId || !settleForm.customerId"
                 placeholder="请选择"
                 class="form-input"
                 filterable
@@ -186,9 +196,30 @@
         <el-table-column prop="settlementAmount" align="center" label="结算总金额" />
         <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" />
         <el-table-column prop="freightTotal" align="center" label="结算运费总价" />
+        <el-table-column prop="remark" align="center" label="损耗结算原因" width="220">
+          <template slot-scope="{ row }">
+            <el-input
+              v-model="row.remark"
+              type="textarea"
+              :autosize="{ minRows: 1, maxRows: 2 }"
+              placeholder="请输入"
+              :disabled="row.abnormalSettleType !== 2"
+            />
+          </template>
+        </el-table-column>
         <el-table-column prop="salesOrderNo" align="center" label="销售订单编号" />
         <el-table-column prop="deliveryDate" align="center" label="发货时间" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" fixed="right"/>
+        <el-table-column prop="deliveryNo" align="center" label="发货编号"/>
+        <el-table-column label="操作" fixed="right" width="120" align="center">
+          <template slot-scope="{ row, $index }">
+            <el-button
+              v-if="row.abnormalSettleType !== 2 && row.itemType !== 2"
+              type="text"
+              @click="handleLossSettle($index, row)"
+            >损耗结算</el-button>
+          </template>
+        </el-table-column>
+
       </el-table>
     </div>
     <div class="form-submit">
@@ -198,18 +229,16 @@
   </div>
 </template>
 <script>
-import SingleUpload from '@/components/upload/index.vue'
+import MultipleUpload from '@/components/upload/multipleUpload.vue'
 import { listSalesOrder } from '@/api/bus/salesOrder.js'
 import { listOurCompanyAll, listCustomerAll, listOrderNoAll } from '@/api/bus/index.js'
-import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listProjectLibrary, getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addSalesSettle, unSettleList, getDeliveryNo } from '@/api/bus/salesSettle.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
-import MultipleUpload from '@/components/upload/multipleUpload.vue'
 export default {
   name: 'AccountInfo',
   components: {
-    SingleUpload,
     MultipleUpload
   },
   mixins: [useColumnAutoWidth],
@@ -220,6 +249,8 @@ export default {
         deptId: null,
         customerId: null,
         projectId: null,
+        projectFullName: '',
+        projectAlias: '',
         salesOrderId: null,
         deliveryNo: '',
         productType: null,
@@ -237,7 +268,6 @@ export default {
       rules: {
         deptId: [{ required: true, message: '请选择本方公司', trigger: 'blur' }],
         customerId: [{ required: true, message: '请选择客户', trigger: 'blur' }],
-        projectId: [{ required: true, message: '请选择项目', trigger: 'blur' }],
         salesOrderId: [{ required: true, message: '请选择销售订单编号', trigger: 'blur' }],
         isBlueHidden: [{ required: true, message: '请选择是否审核', trigger: 'blur' }]
         // specification: [{ required: true, message: '请输入规格', trigger: 'blur' }],
@@ -296,6 +326,15 @@ export default {
         this.initSearchForm(data)
       }
     },
+    handleLossSettle(index, row) {
+      const copy = JSON.parse(JSON.stringify(row))
+      copy.abnormalSettleType = 2
+      copy.settleUnitPrice = 0
+      copy.settleQuantity = 0
+      copy.settleWeight = 0
+      copy.settlementAmount = 0
+      this.tableData.splice(index + 1, 0, copy)
+    },
     changeIsBlueHidden() {
       this.getList()
     },
@@ -312,12 +351,26 @@ export default {
       this.settleForm = {
         deptId: data.deptId || '',
         projectId: data.projectId || '',
+        projectFullName: data.projectName || '',
         customerId: data.customerId || '',
         salesOrderId: data.id || '',
         deliveryReceipt: [] // 重置为空数组
       }
       // 设置下拉选项的默认值
       this.setDefaultOptions(data)
+      this.getProjectAlias(data.projectId)
+    },
+    getProjectAlias(projectId) {
+      console.log('projectId', projectId)
+      if (!projectId) {
+        this.settleForm.projectAlias = ''
+        return
+      }
+      getProjectLibrary(projectId).then(res => {
+        if (res.code === 200 && res.data) {
+          this.settleForm.projectAlias = res.data.projectAlias
+        }
+      })
     },
     // 设置下拉选项的默认值
     setDefaultOptions(data) {
@@ -386,7 +439,8 @@ export default {
               this.autoFitColumns('mainTable')
               // 初始化计算所有行的结算重量
               this.tableData.forEach(row => {
-                row.pieceWeight =  row.itemType === 2 ?'':parseFloat(row.pieceWeight).toFixed(3) 
+                row.abnormalSettleType =1
+                row.pieceWeight =  row.itemType === 2 ?'':parseFloat(row.pieceWeight).toFixed(3)
                 // 1. 提取数值，处理空值或非法值
                 const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
                 const settledQuantity = parseFloat(row.settledQuantity) || 0
@@ -518,6 +572,9 @@ export default {
     // 本方公司/客户名称/项目名称change
     getProject($event) {
       this.settleForm.salesOrderId = null
+      const selected = this.projectOptions.find(item => item.id === this.settleForm.projectId)
+      this.settleForm.projectFullName = selected && selected.projectName ? selected.projectName : ''
+      this.settleForm.projectAlias = ''
       this.getSalenum()
     },
     // 查询销售订单编号
@@ -538,7 +595,9 @@ export default {
       this.settleForm = {
         deptId: null,
         customerId: null,
-        projectName: '',
+        projectId: null,
+        projectFullName: '',
+        projectAlias: '',
         salesOrderId: null,
         deliveryTime: '',
         deliveryNo: '',
@@ -549,6 +608,7 @@ export default {
         beginTime: '',
         endTime: '',
         isBlueHidden: '1',
+        deliveryReceipt: [],
         pageNum: 1,
         pageSize: 100
       }
@@ -572,7 +632,7 @@ export default {
               salesOrderId: this.settleForm.salesOrderId,
               salesOrderNo: this.salesOrderOptions.find(item => item.id == this.settleForm.salesOrderId)?.orderSerialNo || '',
               isBlueHidden: Number(this.settleForm.isBlueHidden),
-              deliveryReceipt: this.settleForm.deliveryReceipt,
+              deliveryReceipt: Array.isArray(this.settleForm.deliveryReceipt) ? this.settleForm.deliveryReceipt.filter(Boolean).join(',') : (this.settleForm.deliveryReceipt || ''),
               settleType: 1 // 默认蓝字结算
             },
             details: [],
@@ -582,8 +642,25 @@ export default {
             if (item.itemType === 2) {
                 params.otherDetails.push({
                   //其他费用结算
+                  deliveryDetailId: item.id,
+                  productId: item.productId,
+                  contractMaterial: item.contractMaterial,
+                  // steelMill: item.steelMill,
+                  steelMillId: item.steelMillId,
+                  warehouse: item.warehouse,
+                  warehouseId: item.warehouseId,
+                  warehouseDeptId: item.warehouseDeptId,
+                  // settleDate: this.settleForm.settleDate,   // 结算时间
+                  settleQuantity: Number(item.settleQuantity),
+                  settleWeight: Number(item.settleWeight),
+                  // invoiceStatus: item.invoiceStatus,   // 开票状态
+                  settleUnitPrice: Number(item.settleUnitPrice),
+                  settlementWeight: Number(item.settleWeight),
+                  settlementAmount: Number(item.freightTotal),
+                  salesOrderItemId: Number(item.salesOrderItemId),
+                  salesOrderId: item.salesOrderId
                 })
-            }else{ 
+            }else{
               params.details.push({
                 deliveryDetailId: item.id,
                 productId: item.productId,
@@ -601,6 +678,8 @@ export default {
                 settlementWeight: Number(item.settleWeight),
                 settlementAmount: Number(item.freightTotal),
                 salesOrderItemId: Number(item.salesOrderItemId),
+                abnormalSettleType: item.abnormalSettleType,//异常结算类型
+                remark: item.remark || '',//损耗结算原因
                 salesOrderId: item.salesOrderId
               })
             }
@@ -672,7 +751,7 @@ export default {
     onSettleWeightInput(value, row) {
       // 保持 settleWeight 的值（字符串或数字）
       this.$set(row, 'settleWeight', value)
-      if (row.itemType === 2) { 
+      if (row.itemType === 2) {
         return
       }
       const weight = parseFloat(value) || 0

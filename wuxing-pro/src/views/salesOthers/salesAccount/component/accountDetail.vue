@@ -60,6 +60,12 @@
         <el-table-column prop="settleWeight" align="center" label="本次结算重量/T" />
         <el-table-column prop="settleUnitPrice" align="center" label="结算单价" />
         <el-table-column prop="settlementAmount" align="center" label="结算总价" />
+        <el-table-column prop="abnormalSettleType" align="center" label="异常结算类型">
+          <template slot-scope="{ row }">
+            <span>{{ row.abnormalSettleType === 2 ? '损耗结算' : '正常结算' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="remark" align="center" label="损耗结算原因" />
         <!-- <el-table-column prop="salesUnitPrice" align="center" fixed="right" label="销售单价" width="120" /> -->
       </el-table>
     </div>

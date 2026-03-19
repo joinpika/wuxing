@@ -177,6 +177,9 @@ export default {
     })
     this.getList()
   },
+  activated() {
+    this.getList()
+  },
   mounted() {
     this.autoFitColumns('ownTable')
   },

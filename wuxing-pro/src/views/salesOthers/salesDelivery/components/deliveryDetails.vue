@@ -16,8 +16,8 @@
         <span class="font-gray font-label">收货单位：</span>{{ infoData.receiverName || '--' }}
       </el-col>
       <el-col :span="8">
-        <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact ? 
-        (infoData.receiverPhone ? infoData.receiverContact + ' / ' + infoData.receiverPhone : infoData.receiverContact) 
+        <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact ?
+        (infoData.receiverPhone ? infoData.receiverContact + ' / ' + infoData.receiverPhone : infoData.receiverContact)
         : (infoData.receiverPhone || '--') }}
       </el-col>
       <el-col :span="8">
@@ -37,13 +37,13 @@
         <span class="font-label">已委托胖猫，第三方物流单号：</span>
         <el-span v-for="item in thirdDeliveryNo" :key="item.id">
           {{ item.goodsSourceCode }}
-        </el-span> 
+        </el-span>
       </el-col>
     </el-row>
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
-      <el-button type="danger" v-if="deliveryStatus !== 4" icon="el-icon-refresh-left" class="form-btn"  @click="handleRecall">召回</el-button>
-      <el-button type="danger" v-if="deliveryStatus !== 4" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
+      <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left" class="form-btn"  @click="handleRecall">召回</el-button>
+      <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
     </div>
     <div class="form-table">
       <el-table ref="mainTable" border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
@@ -51,17 +51,17 @@
         <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
         <el-table-column prop="material" align="center" label="库存材质" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" />
-        <el-table-column prop="specification" align="center" label="规格" /> 
+        <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="length" align="center" label="米数" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" />
         <el-table-column prop="warehouse" align="center" label="仓库" />
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数"> 
+        <el-table-column prop="deliveryQuantity" align="center" label="发货件数">
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T"> 
+        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T">
         </el-table-column>
-        <el-table-column prop="freightUnitPrice" align="center" label="运费单价"> 
+        <el-table-column prop="freightUnitPrice" align="center" label="运费单价">
         </el-table-column>
-        <el-table-column prop="freightTotal" align="center" label="运费总额" /> 
+        <el-table-column prop="freightTotal" align="center" label="运费总额" />
         <el-table-column prop="originalWarehouse" align="center" label="原始仓库" />
         <el-table-column prop="deliveryNo" align="center" label="发货编号" />
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
@@ -153,11 +153,11 @@
               </el-row>
 
               <!-- Options Table -->
-              <el-table 
+              <el-table
                 ref="childTable"
-                :data="item.warehouseOptions" 
-                border 
-                size="mini" 
+                :data="item.warehouseOptions"
+                border
+                size="mini"
                 @select="(selection, row) => handleChildSelect(item, selection, row, index)"
                 @selection-change="(val) => handleChildSelectionChange(item, val)"
               >
@@ -320,7 +320,7 @@ export default {
         row.originDeliveryWeight = row.deliveryWeight
         row.pickedQuantity = row.pickedQuantity || 0
         row.pickedWeight = row.pickedWeight || 0
-        
+
         // Initial query params
         row.queryMaterial = row.material
         row.queryWarehouseId = row.warehouseId // Default to item's warehouse
@@ -331,10 +331,10 @@ export default {
         if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
           row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
         }
-        
+
         // Auto query options
         // this.queryChangeWarehouseOptions(row) // Remove auto query
-        
+
         // Add expand state
         row.isExpanded = false
 
@@ -394,7 +394,7 @@ export default {
               pickedQuantity: row.pickedQuantity,
               pickedWeight: row.pickedWeight,
               // Default to full quantity move
-              deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity, 
+              deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity,
               deliveryWeight: row.originDeliveryWeight - row.pickedWeight,
               pieceWeight: item.pieceWeight || row.pieceWeight
             }
@@ -507,7 +507,7 @@ export default {
     confirmChangeWarehouse() {
       // Collect all selected children
       const allSelectedChildren = []
-      
+
       for (const parentRow of this.changeWarehouseTableData) {
          if (parentRow.selectedChildren && parentRow.selectedChildren.length > 0) {
              if (parentRow.selectedChildren.length > 1) {
@@ -522,7 +522,7 @@ export default {
         this.$message.warning('请选择要更换库位的发货明细（请在卡片中勾选新的仓库）')
         return
       }
-      
+
       const selectedChildren = allSelectedChildren
 
       // 校验必填项
@@ -542,7 +542,7 @@ export default {
       }
       this.$confirm('确认变更选中发货明细的仓库吗？', '提示', {
         type: 'warning'
-      }).then(() => { 
+      }).then(() => {
         // 构造请求体
         const body = selectedChildren.map(row => {
           const parent = this.changeWarehouseTableData.find(p => p.id === row.parentId)
