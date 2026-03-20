@@ -127,7 +127,7 @@
           </el-table-column>
           <el-table-column label="退货重量" align="center" prop="returnWeight">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.returnWeight" placeholder="请输入" @input="onReturnWeightChange(scope.row)" />
+              <el-input v-model="scope.row.returnWeight" placeholder="请输入" @input="onReturnWeightInput(scope.row)" @blur="onReturnWeightBlur(scope.row)" />
             </template>
           </el-table-column>
           <el-table-column label="退货仓库" align="center" prop="returnWarehouse">
@@ -667,7 +667,13 @@ export default {
       }
       this.recalcRowFreightAmount(row)
     },
-    onReturnWeightChange(row) {
+    onReturnWeightInput(row) {
+      // 只过滤非法字符，允许输入过程中保留小数点
+      row.returnWeight = String(row.returnWeight).replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')
+      this.recalcRowFreightAmount(row)
+    },
+    onReturnWeightBlur(row) {
+      // 失焦后格式化为最多3位小数的数字
       row.returnWeight = Number((Number(row.returnWeight) || 0).toFixed(3))
       this.recalcRowFreightAmount(row)
     },
