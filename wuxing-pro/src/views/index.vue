@@ -38,11 +38,10 @@
                       已处理：{{ item.variables.saleOrder.processSuccessCount }}次
                     </span>
                   </span>
-                  
                 </el-tooltip>
                 <!--  'purchase' 采购申请 -->
                 <el-tooltip v-if="item.variables.processType === 'purchase'" effect="dark"
-                  :content="`合计吨位：${item.variables.saleOrder.purchaseWeight}，采购金额：${item.variables.saleOrder.purchaseTotalAmount} 元`"
+                  :content="`合计吨位：${item.variables.saleOrder.totalWeight}，采购金额：${item.variables.saleOrder.totalAmount} 元`"
                   placement="top">
                   <span>
                     合计吨位：{{ item.variables.saleOrder.totalWeight }}，
@@ -82,8 +81,13 @@
                     }}件，订单重量：{{ item.variables.saleOrder.salesWeight }}
                   </span>
                 </el-tooltip>
-                <el-tooltip v-else-if="item.variables.processType === 'salesReturn'">
-                    <span style="text-align: left;">销售退货</span>
+                <!-- salesReturn -- 销售退货 -->
+                <el-tooltip v-else-if="item.variables.processType === 'salesReturn'" effect="dark"
+                  :content="`客户名称：${item.variables.saleOrder.customerName}，退回吨位：${item.variables.saleOrder.totalWeight}`"
+                  placement="top">
+                    <span style="text-align: left;">
+                      客户名称：{{ item.variables.saleOrder.customerName }}， 退回吨位：{{ item.variables.saleOrder.totalWeight }}
+                    </span>
                 </el-tooltip>
                 <el-tooltip v-else-if="item.variables.processType === 'acceptanceDiscount'">
                     <span style="text-align: left;">承兑贴息审批</span>
@@ -252,12 +256,13 @@ export default {
         // })
       } else if (processType === 'salesReturn') { // 销售退货
         console.log('销售退货 :>> ')
-        // this.$router.push({
-        //   path: '/salesManagement/review',
-        //   query: {
-        //     item: JSON.stringify(item)
-        //   }
-        // })
+        this.$router.push({
+          path: '/salesOthers/returnApproval',
+          query: {
+            item: JSON.stringify(item),
+            id:item.variables.id
+          }
+        })
       }
       // this.$router.push({
       //   path: '/salesManagement/review',

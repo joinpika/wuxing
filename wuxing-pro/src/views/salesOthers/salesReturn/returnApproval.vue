@@ -56,7 +56,8 @@
     </div>
     <div class="form-function">
       <h4>退货明细</h4>
-      <el-table border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
+      <el-table border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries"
+        :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="material" />
@@ -77,8 +78,7 @@
         <el-table-column label="运费结算总价" align="center" prop="deliveryFreightTotal" />
       </el-table>
     </div>
-    <div class="form-submit"
-      v-if="basicInfo.auditStatus == 1 && isFinish && checkPermission()">
+    <div class="form-submit" v-if="basicInfo.auditStatus == 1 && isFinish && checkPermission()">
       <el-button type="primary" icon="el-icon-document-checked" class="form-btn" mini
         @click="onReview('approve')">通过</el-button>
       <el-button type="danger" icon="el-icon-document-delete" class="form-btn" mini
@@ -95,8 +95,10 @@ import { flowRecord } from "@/api/flowable/finished";
 export default {
   data() {
     return {
+      rowData: this.$route.query.row ? JSON.parse(this.$route.query.row) : {},
+      itemData: this.$route.query.item ? JSON.parse(this.$route.query.item) : {},
       queryId: this.$route.query.id,
-      customerId:  null,
+      customerId: null,
       tableData: [],
       basicInfo: {},
       infoStatic: {},
@@ -111,16 +113,26 @@ export default {
     }
   },
   async created() {
-    console.log(this.queryId, '=====queryId')
     await this.getBasic()
-    this.infoData.processInstanceId = this.basicInfo.processInstanceId || ''
-    this.infoData.id = this.basicInfo.id 
-    this.customerId = this.basicInfo.customerId
-    this.getFlowRecordList(this.infoData.processInstanceId)
-    
     this.getDetailTable()
-    this.getDetail()
-    this.getCustomerFinance()
+
+    console.log(this.queryId, '=====queryId')
+    if (Object.keys(this.itemData).length > 0) {   // 首页跳转
+      console.log('this.$route.query.item :>> ', this.itemData)
+      this.infoData.processInstanceId = this.itemData?.procInsId || ''
+      this.infoData.id = this.itemData?.variables?.id || null
+      this.customerId = this.itemData?.variables?.saleOrder?.customerId
+      this.getFlowRecordList(this.infoData.processInstanceId)
+    } else {
+      this.infoData.processInstanceId = this.basicInfo.processInstanceId || ''
+      this.infoData.id = this.basicInfo.id
+      this.customerId = this.basicInfo.customerId
+      console.log(this.basicInfo.customerId, '===hkkhkhkhk===customerId')
+      this.getFlowRecordList(this.infoData.processInstanceId)
+    }
+    
+    this.getDetail() // 帐期
+    this.getCustomerFinance() // 未开票金额
   },
   methods: {
     async getBasic() {
@@ -138,45 +150,6 @@ export default {
           this.tableData = res.rows || []
         }
       })
-    },
-    // 合计
-    getTableSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-      columns.forEach((column, index) => {
-        if (index === 0) {
-          sums[index] = '合计'
-          return
-        }
-        const prop = column.property
-        // 只统计结算件数 结算重量 退货件数 退货重量 结算总金额
-        const targetProps = ['settleQuantity', 'settleWeight', 'returnQuantity', 'returnWeight', 'settlementAmount']
-
-        if (targetProps.includes(prop)) {
-          const values = data.map(item => Number(item[column.property]))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 处理精度问题
-            if (['settleWeight', 'returnWeight'].includes(prop)) {
-              sums[index] = parseFloat(sums[index].toFixed(3))
-            } else if (['settlementAmount'].includes(prop)) {
-              sums[index] = parseFloat(sums[index].toFixed(2))
-            }
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-      return sums
     },
     // 账期
     getDetail() {
