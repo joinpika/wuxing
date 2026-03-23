@@ -56,7 +56,7 @@
     </div>
     <div class="form-function">
       <h4>退货明细</h4>
-      <el-table border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries"
+      <el-table ref="mainTable" border :data="tableData" style="width: 100%" show-summary :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column label="序号" width="60" align="center" type="index" />
         <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
@@ -92,7 +92,9 @@ import { getSalesReturn } from '@/api/bus/salesReturn.js'
 import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
 import { passTask, rejectTask } from '@/api/bus/index.js'
 import { flowRecord } from "@/api/flowable/finished";
+import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
+  mixins: [useColumnAutoWidth],
   data() {
     return {
       rowData: this.$route.query.row ? JSON.parse(this.$route.query.row) : {},
@@ -110,6 +112,14 @@ export default {
       flowRecordList: [],
       userId: JSON.parse(localStorage.getItem('userInfo'))?.userId || null,
       isFinish: false,
+    }
+  },
+  watch: {
+    tableData: {
+      handler() {
+        this.autoFitColumns('mainTable')
+      },
+      deep: true
     }
   },
   async created() {
@@ -134,6 +144,9 @@ export default {
     this.getDetail() // 帐期
     this.getCustomerFinance() // 未开票金额
   },
+  mounted() {
+    this.autoFitColumns('mainTable')
+  },
   methods: {
     async getBasic() {
       const res = await getSalesReturn(this.queryId)
@@ -148,6 +161,9 @@ export default {
         console.log(res, '========退货明细')
         if (res.code === 200) {
           this.tableData = res.rows || []
+          this.$nextTick(() => {
+            this.autoFitColumns('mainTable')
+          })
         }
       })
     },
