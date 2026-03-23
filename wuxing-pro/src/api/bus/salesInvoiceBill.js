@@ -26,6 +26,14 @@ export function addSalesInvoiceBill(data) {
   })
 }
 
+export function batchSalesInvoiceBill(data) {
+  return request({
+    url: '/bus/salesInvoiceBill/batch',
+    method: 'post',
+    data: data
+  })
+}
+
 // 修改发票票据明细
 export function updateSalesInvoiceBill(data) {
   return request({

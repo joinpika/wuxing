@@ -4,7 +4,8 @@
     <div class="form-table">
       <h4 class="mb-10">本次开票信息</h4>
       <el-form ref="billsFormRef" :inline="true" :rules="rules" :model="billsForm" :label-width="labelWidth">
-        <el-form-item label="本方公司：">
+        <el-row>
+         <el-col :span="6"> <el-form-item label="本方公司：">
           <el-select v-model="billsForm.deptId" placeholder="请选择" disabled class="form-input" clearable>
             <el-option
               v-for="item in companyOptions"
@@ -13,7 +14,8 @@
               :value="item.deptId"
             />
           </el-select>
-        </el-form-item>
+        </el-form-item></el-col>
+        <el-col :span="6">
         <el-form-item label="客户名称：">
           <el-select v-model="billsForm.companyId" placeholder="请选择" disabled class="form-input">
             <el-option
@@ -23,19 +25,37 @@
               :value="item.id"
             />
           </el-select>
-        </el-form-item>
+        </el-form-item></el-col>
+        <el-col :span="6">
         <el-form-item label="发票抬头：" prop="invoiceTitle">
-          <el-input v-model="billsForm.invoiceTitle" placeholder="请输入" class="form-input" />
-        </el-form-item>
+          <el-input v-model="billsForm.invoiceTitle" :disabled="financeOperation" placeholder="请输入" class="form-input" />
+        </el-form-item></el-col>
+        <el-col :span="6">
         <el-form-item label="税号：" prop="taxNumber">
-          <el-input v-model="billsForm.taxNumber" placeholder="请输入" class="form-input" />
-        </el-form-item>
-        <el-form-item label="开户行：" prop="bankName">
-          <el-input v-model="billsForm.bankName" placeholder="请输入" class="form-input" />
-        </el-form-item>
+          <el-input v-model="billsForm.taxNumber" :disabled="financeOperation" placeholder="请输入" class="form-input" />
+        </el-form-item></el-col>
+        </el-row>
+       <el-row>
+         <el-col :span="6">
+          <el-form-item label="开户行：" prop="bankName">
+          <el-input v-model="billsForm.bankName" :disabled="financeOperation" placeholder="请输入" class="form-input" />
+        </el-form-item></el-col>
+        <el-col :span="6">
         <el-form-item label="银行账户：" prop="bankAccount">
-          <el-input v-model="billsForm.bankAccount" placeholder="请输入" class="form-input" />
+          <el-input v-model="billsForm.bankAccount" :disabled="financeOperation" placeholder="请输入" class="form-input" />
         </el-form-item>
+         </el-col>
+          <el-col :span="12">
+        <el-form-item label="开票备注：">
+          <el-input
+            v-model="billsForm.remark"
+            :disabled="financeOperation"
+            type="textarea"
+            :autosize="{ minRows: 1, maxRows: 3 }"
+            placeholder="请输入"
+          />
+        </el-form-item> </el-col>
+       </el-row>
       </el-form>
       <div class="form-desc">
         <el-row class="mb-10">
@@ -102,15 +122,24 @@
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right">
           <template slot-scope="scope">
+            <el-button type="text" icon="el-icon-view" :disabled="!scope.row.attachmentId" @click="handlePreviewBill(scope.row)">预览</el-button>
             <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
+      <el-dialog title="附件预览" :visible.sync="previewVisible" width="60%">
+        <div v-if="previewIsImage" style="text-align: center;">
+          <img :src="previewUrl" style="max-width: 100%;" />
+        </div>
+        <div v-else style="text-align: center;">
+          <el-link :href="previewUrl" target="_blank" type="primary">打开附件</el-link>
+        </div>
+      </el-dialog>
     </div>
     <div class="form-function" style="margin-bottom: 100px;">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="产品明细" name="first">
-          <el-form :inline="true" :model="productsForm" class="demo-form-inline" :label-width="labelWidth">
+          <el-form v-if="!financeOperation" :inline="true" :model="productsForm" class="demo-form-inline" :label-width="labelWidth">
             <!-- <el-form-item label="销售订单：">
                             <el-input v-model="productsForm.orderNo" placeholder="请输入" class="form-input" />
                         </el-form-item> -->
@@ -170,7 +199,23 @@
                 <el-option v-for="item in materialList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
-            <el-form-item label="规格：">
+            <el-form-item label="钢厂：">
+              <el-select
+                v-model="productsForm.steelMillId"
+                placeholder="请选择"
+                class="form-input"
+                filterable
+                clearable
+              >
+                <el-option
+                  v-for="item in steelMillList"
+                  :key="item.id"
+                  :label="item.supplierName"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+            <!-- <el-form-item label="规格：">
               <el-select
                 v-model="productsForm.specification"
                 placeholder="请选择"
@@ -180,11 +225,12 @@
               >
                 <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
               </el-select>
-            </el-form-item>
+            </el-form-item> -->
           </el-form>
-          <div class="mt-10 mb-10">
-            <el-button type="primary" icon="el-icon-download" plain @click="handleExport">导出</el-button>
-            <el-button type="primary" icon="el-icon-upload" plain @click="handleImport">导入开票</el-button>
+          <div v-if="!financeOperation" class="mt-10 mb-10">
+            <el-button type="primary"  plain @click="getBillsDataList">搜索</el-button>
+            <!-- <el-button type="primary" icon="el-icon-download" plain @click="handleExport">导出</el-button>
+            <el-button type="primary" icon="el-icon-upload" plain @click="handleImport">导入开票</el-button> -->
           </div>
           <div class="form-table">
             <!-- 不开票状态不让选择，不让编辑 -->
@@ -213,7 +259,7 @@
                 <template slot-scope="scope">
                   <el-input
                     v-model="scope.row.settleUnitPrice"
-                    :disabled="scope.row.needInvoice != 1"
+                    :disabled="financeOperation || scope.row.needInvoice != 1"
                     placeholder="请输入"
                     @input="handleInvoiceUnitPriceChange(scope.row)"
                   />
@@ -232,12 +278,17 @@
                   {{ ((parseFloat(scope.row.freightUnitPrice) || 0) * (parseFloat(scope.row.settleWeight) || 0)).toFixed(2) }}
                 </template>
               </el-table-column>
-              <el-table-column label="是否开票" align="center" prop="needInvoice" fixed="right">
+              <el-table-column label="结算备注" align="center" prop="remark" />
+              <el-table-column label="结算类型" align="center" prop="abnormalSettleType" fixed="right">
                 <template slot-scope="scope">
-                  <span>{{ scope.row.needInvoice == 1 ? '是' : '否' }}</span>
+                  <span>{{ scope.row.abnormalSettleType == 1 ? '正常结算' : '损耗结算' }}</span>
                 </template>
               </el-table-column>
-
+              <el-table-column label="结算时间" align="center" prop="settleDate" fixed="right">
+                <template slot-scope="scope">
+                  <span>{{ scope.row.settleDate}}</span>
+                </template>
+              </el-table-column> 
             </el-table>
             <div class="text-right mt-10">
               <el-pagination
@@ -262,7 +313,7 @@
             @selection-change="handleFlChange"
             @row-click="handleRowClickRebate"
           >
-            <el-table-column width="60" align="center" type="selection" />
+            <el-table-column :selectable="judgeSelectableOther" width="60" align="center" type="selection" />
             <el-table-column label="返利单据编号" align="center" prop="rebateNo" />
             <el-table-column label="客户名称" align="center" prop="companyName" />
             <el-table-column label="开票状态" align="center" prop="invoiceStatus">
@@ -279,7 +330,7 @@
             </el-table-column>
             <el-table-column label="本次开票金额" align="center" prop="invoiceNowAmount">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.invoiceNowAmount" placeholder="请输入" />
+                <el-input v-model="scope.row.invoiceNowAmount" :disabled="financeOperation" placeholder="请输入" />
               </template>
             </el-table-column>
           </el-table>
@@ -293,7 +344,7 @@
             @selection-change="handleCtxChange"
             @row-click="handleRowClickAccept"
           >
-            <el-table-column width="60" align="center" type="selection" />
+            <el-table-column :selectable="judgeSelectableOther" width="60" align="center" type="selection" />
             <el-table-column label="承兑贴息单据编号" align="center" prop="discountNo" />
             <el-table-column label="客户名称" align="center" prop="companyName" />
             <el-table-column label="开票状态" align="center" prop="invoiceStatus">
@@ -310,7 +361,7 @@
             </el-table-column>
             <el-table-column label="本次开票金额" align="center" prop="invoiceNowAmount">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.invoiceNowAmount" placeholder="请输入" />
+                <el-input v-model="scope.row.invoiceNowAmount" :disabled="financeOperation" placeholder="请输入" />
               </template>
             </el-table-column>
           </el-table>
@@ -324,7 +375,7 @@
             @selection-change="handleBreakChange"
             @row-click="handleRowClickBreak"
           >
-            <el-table-column width="60" align="center" type="selection" />
+            <el-table-column :selectable="judgeSelectableOther" width="60" align="center" type="selection" />
             <el-table-column label="违约金单据编号" align="center" prop="lateFeeNo" />
             <el-table-column label="客户名称" align="center" prop="companyName" />
             <el-table-column label="开票状态" align="center" prop="invoiceStatus">
@@ -341,7 +392,7 @@
             </el-table-column>
             <el-table-column label="本次开票金额" align="center" prop="invoiceNowAmount">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.invoiceNowAmount" placeholder="请输入" />
+                <el-input v-model="scope.row.invoiceNowAmount" :disabled="financeOperation" placeholder="请输入" />
               </template>
             </el-table-column>
           </el-table>
@@ -350,7 +401,8 @@
     </div>
     <div class="form-submit">
       <el-button class="mb-10 mr-10 form-btn" @click="goBack">返回</el-button>
-      <el-button type="primary" class="mb-10" @click="handleSubmit">确认开票</el-button>
+      <el-button type="primary" class="mb-10" v-if="!financeOperation" @click="handleSubmit">确认开票</el-button>
+      <el-button type="primary" class="mb-10" v-if="financeOperation" @click="handleUpdate">确认上传</el-button>
     </div>
   </div>
 </template>
@@ -359,9 +411,10 @@ import { listSteelMillAll, listCustomerAll, listOurCompanyAll, listOrderNoAll } 
 import { listBusLogisticsCompany } from '@/api/bus/busLogisticsCompany.js'
 import SingleUpload from '@/components/upload/index.vue'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
-import { unInvoiceList, addSalesInvoice, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList, uninvoicedSummary } from '@/api/bus/salesInvoiceBill.js'
+import { unInvoiceList, addSalesInvoice, batchSalesInvoiceBill, listSalesInvoiceBill, uninvoicedList, discountUninvoicedList, penaltyUninvoicedList, uninvoicedSummary } from '@/api/bus/salesInvoiceBill.js'
 import { getCustomerFinanceStatus, getCustomer } from '@/api/bus/customer.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject } from '@/api/bus/salesOrder.js'
+import { getSalesInvoice, listSalesInvoiceDetail } from '@/api/bus/salesInvoice.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 export default {
   mixins: [useColumnAutoWidth],
@@ -377,10 +430,15 @@ export default {
         invoiceTitle: '',
         taxNumber: '',
         bankName: '',
-        bankAccount: ''
+        bankAccount: '',
+        remark: ''
       },
       productsForm: {
-        settleDate: []
+        salesOrderId: null,
+        settleDate: [],
+        settleNo: '',
+        inventoryMaterial: null,
+        steelMillId: null
       },
       unshippedForm: {
         pageNum: 1,
@@ -412,6 +470,12 @@ export default {
       productTypeList: [],
       // queryData: JSON.parse(this.$route.query.row) || {},
       queryData: JSON.parse(this.$route.query.row || '{}'),
+      invoiceId: 0,
+      settleDetailIds: '',
+      financeOperation: false,
+      previewVisible: false,
+      previewUrl: '',
+      previewIsImage: false,
       salesOrderOptions: [],
       infoStatic: {},
       info: {},
@@ -444,11 +508,13 @@ export default {
     this.getlistProductSpec()
     this.getlistProductType()
     this.getlistProductMaterial()
+    //订单页面跳转
     if (this.$route.query.id) {
       this.idOnly = this.$route.query.id
       this.getOpenData(this.idOnly)
       return
     }
+    // 页面跳转
     if (this.$route.query.row) {
       this.queryData = JSON.parse(this.$route.query.row || '{}')
       this.billsForm.deptId = this.queryData.deptId
@@ -456,6 +522,17 @@ export default {
       console.log('this.billsForm.companyId11', this.billsForm.companyId)
       this.setInvoiceTitle()
       this.continueFetch() // 用 row 里的客户 id
+      return
+    }
+    //财务消息跳转
+    if (this.$route.query.invoiceId && this.$route.query.settleDetailIds) {
+      this.invoiceId = this.$route.query.invoiceId
+      this.settleDetailIds = this.$route.query.settleDetailIds
+      //财务操作，只能上传
+      this.financeOperation = true
+      
+      //根据invoiceId 查询对应详情 和 开票产品列表详情
+      await this.initFinanceInvoiceData()
       return
     }
     //
@@ -470,19 +547,76 @@ export default {
     this.autoFitColumns(['billsTable', 'productsTable', 'rebateTable', 'acceptTable', 'breakTable'])
   },
   methods: {
+    async initFinanceInvoiceData() {
+      const invoiceId = this.invoiceId
+      if (!invoiceId) return
+
+      const [invoiceRes, productRes, billRes] = await Promise.all([
+        getSalesInvoice(invoiceId),
+        listSalesInvoiceDetail({ invoiceId }),
+        listSalesInvoiceBill({ invoiceId, pageNum: 1, pageSize: 20 })
+      ])
+
+      if (invoiceRes && invoiceRes.code === 200 && invoiceRes.data) {
+        const data = invoiceRes.data
+        this.billsForm.deptId = data.deptId || this.billsForm.deptId
+        this.billsForm.companyId = data.companyId || this.billsForm.companyId
+        this.billsForm.invoiceTitle = data.invoiceTitle || this.billsForm.invoiceTitle
+        this.billsForm.taxNumber = data.taxNumber || this.billsForm.taxNumber
+        this.billsForm.bankName = data.bankName || this.billsForm.bankName
+        this.billsForm.bankAccount = data.bankAccount || this.billsForm.bankAccount
+        this.billsForm.remark = data.remark || this.billsForm.remark
+      }
+
+      if (productRes && productRes.code === 200) {
+        const rows = productRes.rows || productRes.data || []
+        this.productsData = rows.map(item => {
+          const settleWeight = item.invoiceWeight != null ? item.invoiceWeight : item.settleWeight
+          const settleQuantity = item.invoiceQuantity != null ? item.invoiceQuantity : item.settleQuantity
+          const settleUnitPrice = item.invoiceUnitPrice != null ? item.invoiceUnitPrice : item.settleUnitPrice
+          const invoiceAmount = item.invoiceTotalAmount != null ? item.invoiceTotalAmount : item.invoiceAmount
+          return {
+            ...item,
+            material: item.inventoryMaterial != null ? item.inventoryMaterial : item.material,
+            steelMill: item.steelMill != null ? item.steelMill : item.steelMillName,
+            warehouse: item.warehouseName != null ? item.warehouseName : item.warehouse,
+            settleWeight,
+            settleQuantity,
+            settleUnitPrice,
+            invoiceAmount
+          }
+        })
+        this.autoFitColumns('productsTable')
+      }
+
+      if (billRes && billRes.code === 200) {
+        const rows = billRes.rows || billRes.data || []
+        this.billsData = rows.map(item => ({
+          ...item,
+          invoiceNumber: item.invoiceNumber,
+          invoiceAmount: item.invoiceAmount,
+          attachmentId: item.attachmentId
+        }))
+        this.autoFitColumns('billsTable')
+      }
+    },
     handleRowClickProducts(row, column, event) {
+      if (this.financeOperation) return
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.productsTable.toggleRowSelection(row)
     },
     handleRowClickRebate(row, column, event) {
+      if (this.financeOperation) return
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.rebateTable.toggleRowSelection(row)
     },
     handleRowClickAccept(row, column, event) {
+      if (this.financeOperation) return
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.acceptTable.toggleRowSelection(row)
     },
     handleRowClickBreak(row, column, event) {
+      if (this.financeOperation) return
       // 通过ref获取表格实例，切换当前行的选中状态
       this.$refs.breakTable.toggleRowSelection(row)
     },
@@ -580,7 +714,7 @@ export default {
     getMill() {
       listSteelMillAll().then(res => {
         if (res.code === 200) {
-          this.steelMillList = res.rows.items
+          this.steelMillList = (res.rows && res.rows.items) ? res.rows.items : (res.rows || [])
         }
       })
     },
@@ -670,10 +804,18 @@ export default {
     },
     // 产品明细
     getBillsDataList() {
+      const settleDate = this.productsForm.settleDate || []
+      const beginTime = settleDate[0] || ''
+      const endTime = settleDate[1] || ''
       const params = {
         deptId: this.billsForm.deptId,
         customerId: this.billsForm.companyId,
-        salesOrderId: this.billsForm.salesOrderId
+        salesOrderId: this.productsForm.salesOrderId,
+        beginTime,
+        endTime,
+        settleNo: this.productsForm.settleNo,
+        steelMillId: this.productsForm.steelMillId,
+        material: this.productsForm.inventoryMaterial
       }
       unInvoiceList(params).then(res => {
         if (res.code === 200) {
@@ -689,7 +831,7 @@ export default {
     getSalenum() {
       const params = {
         deptId: this.billsForm.deptId,
-        customerId: this.billsForm.customerId
+        customerId: this.billsForm.companyId
       }
       listOrderNoAll(params).then(res => {
         if (res.code === 200) {
@@ -727,6 +869,23 @@ export default {
     },
     handleClick(tab, event) {
       console.log(tab, event)
+    },
+    handlePreviewBill(row) {
+      const value = row ? row.attachmentId : ''
+      const url = typeof value === 'object' && value && value.fileUrl ? value.fileUrl : value
+      if (!url) {
+        this.$message({
+          type: 'warning',
+          message: '暂无可预览的附件'
+        })
+        return
+      }
+
+      const extension = String(url).split('?')[0].split('.').pop().toLowerCase()
+      const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
+      this.previewUrl = url
+      this.previewIsImage = imageExtensions.includes(extension)
+      this.previewVisible = true
     },
     handleDelete(row) {
       this.$confirm('确定删除该条发票信息吗?', '删除', {
@@ -805,13 +964,15 @@ export default {
           invoiceTitle: this.billsForm.invoiceTitle,
           taxNumber: this.billsForm.taxNumber,
           bankName: this.billsForm.bankName,
-          bankAccount: this.billsForm.bankAccount
+          bankAccount: this.billsForm.bankAccount,
+          remark: this.billsForm.remark
         },
         bills: this.billsData,
         products: this.productsData
       }
       params.products.forEach(item => {
         item.settleDetailId = item.id
+        item.invoiceQuantity = item.settleQuantity || 0
         item.invoiceWeight = item.settleWeight || 0
         // item.productType = item.productType
         // item.material = item.material
@@ -830,7 +991,7 @@ export default {
         // item.freightTotal = item.freightTotal
         // item.needInvoice = item.needInvoice
         item.orderId = item.salesOrderId
-        item.orderItemId = item.salesOrderItemId
+        item.orderItemId = item.salesOrderItemId 
       })
       params.rebates = this.selectFlList.map(item => {
         return {
@@ -871,6 +1032,47 @@ export default {
         }
       })
     },
+    handleUpdate() {
+      const invoiceId = this.invoiceId
+      if (!invoiceId) {
+        this.$message({
+          type: 'warning',
+          message: '缺少开票号，无法确认上传'
+        })
+        return
+      }
+
+      const bills = (this.billsData || [])
+        .map(item => ({ ...item, invoiceId }))
+        .filter(item => item.invoiceNumber || item.invoiceAmount || item.attachmentId)
+
+      if (!bills.length) {
+        this.$message({
+          type: 'warning',
+          message: '请先新增并填写发票票据信息'
+        })
+        return
+      }
+
+      const hasInvalid = bills.some(item => !item.invoiceNumber || !item.invoiceAmount || !item.attachmentId)
+      if (hasInvalid) {
+        this.$message({
+          type: 'warning',
+          message: '请完善发票号、发票金额、附件后再提交'
+        })
+        return
+      }
+
+      batchSalesInvoiceBill(bills).then(res => {
+        if (res.code === 200) {
+          this.$message({
+            type: 'success',
+            message: '上传成功！'
+          })
+          this.$router.push('/salesManagement/orderInvoicing')
+        }
+      })
+    },
     handleSizeChange(val) {
       this.unshippedForm.pageSize = val
       this.getUnshippedList()
@@ -881,7 +1083,10 @@ export default {
     },
     // 判断是否可选
     judgeSelectable(row) {
-      return row.needInvoice === 1
+      return !this.financeOperation && row.needInvoice === 1
+    },
+    judgeSelectableOther() {
+      return !this.financeOperation
     },
     getSummaries(param) {
       const { columns, data } = param
@@ -929,13 +1134,8 @@ export default {
 }
 </script>
 <style scoped>
-.form-input-plus {
-    width: 300px;
-}
 
-.form-input {
-    width: 220px;
-}
+ 
 
 .num-color {
     color: #DC1716;
