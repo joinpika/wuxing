@@ -89,6 +89,7 @@
       worksheet="sheet1"
       class="hidden"
     />
+
   </div>
 </template>
 <script>
@@ -304,10 +305,22 @@ export default {
       const parts = url.split('/')
       return decodeURIComponent(parts[parts.length - 1].split('?')[0])
     },
-    // 点击回单：新标签预览/打开
+    // 点击回单：图片新开标签预览 / 压缩包下载
     openReceipt(url) {
       if (!url) return
-      window.open(url, '_blank')
+      if (this.isImageUrl(url)) {
+        // 图片：新开浏览器标签预览
+        window.open(url, '_blank')
+      } else {
+        // 压缩包等：触发下载
+        const a = document.createElement('a')
+        a.href = url
+        a.download = this.getFileName(url)
+        a.target = '_blank'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+      }
     }
   }
 }
