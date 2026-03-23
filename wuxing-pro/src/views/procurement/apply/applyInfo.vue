@@ -1,35 +1,5 @@
 <template>
   <div class="apply-info">
-    <!-- 第一部分：详情信息 -->
-    <!-- <div class="detail-section">
-      <h3>基本信息</h3>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="本方公司">{{
-          detailData.deptName
-        }}</el-descriptions-item>
-        <el-descriptions-item label="客户名称">{{
-          detailData.customerName
-        }}</el-descriptions-item>
-        <el-descriptions-item label="销售订单编号">{{
-          detailData.salesOrderNo
-        }}</el-descriptions-item>
-        <el-descriptions-item label="项目名称">{{
-          detailData.projectName
-        }}</el-descriptions-item>
-        <el-descriptions-item label="创建人">{{
-          detailData.createBy
-        }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{
-          parseTime(detailData.createTime)
-        }}</el-descriptions-item>
-      </el-descriptions>
-    </div> -->
-
-    <!-- 上传采购合同 -->
-    <!-- <div class="contract-section" style="margin-top: 20px">
-      <h3>采购合同</h3>
-      <multiple-upload v-model="fileContract" accept=".jpg,.jpeg,.png,.pdf" />
-    </div> -->
 
     <!-- 第二部分：待采明细 -->
     <div class="pending-section" style="margin-top: 30px">
@@ -256,7 +226,7 @@ export default {
   created() {
     console.log('detailData :>>', this.detailData)
     this.getSupplierOptions()
-    this.pendingList = this.detailData.items
+    this.pendingList = (this.detailData.items || []).map((item, index) => ({ ...item, _originIndex: index }))
     console.log('=======:>> ', this.pendingList)
   },
   methods: {
@@ -573,6 +543,12 @@ export default {
     },
     // 删除已采明细表格
     removeCompletedItem(index) {
+      const table = this.completedList[index]
+      if (table && table.items) {
+        this.pendingList.push(...table.items)
+        // 按照原始索引排序，确保释放回原位置
+        this.pendingList.sort((a, b) => a._originIndex - b._originIndex)
+      }
       this.completedList.splice(index, 1)
     },
     // 处理待采明细选择变化
