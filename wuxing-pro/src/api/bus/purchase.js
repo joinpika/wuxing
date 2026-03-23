@@ -51,3 +51,10 @@ export function saleChangePurchase(data) {
     data: data
   })
 }
+
+export function pushInbound(id) {
+  return request({
+    url: '/bus/purchase/pushInbound/' + id,
+    method: 'post'
+  })
+}

@@ -20,3 +20,10 @@ export function importData(steelMillId, data) {
     }
   })
 }
+
+export function getInbound(id) {
+  return request({
+    url: '/system/inbound/' + id,
+    method: 'get'
+  })
+}

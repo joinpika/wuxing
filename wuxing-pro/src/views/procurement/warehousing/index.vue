@@ -52,7 +52,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="入库时间" prop="warehousingTime">
+        <el-form-item label="创建时间" prop="warehousingTime">
           <el-date-picker
             v-model="dateRange"
             size="small"
@@ -120,8 +120,13 @@
           prop="totalWeight"
         />
         <el-table-column label="入库总金额" align="center" prop="totalAmount" />
-        <el-table-column label="创建人" align="center" prop="createBy" />
-        <el-table-column label="入库时间" align="center" prop="inboundDate">
+        <el-table-column label="是否入库" align="center" prop="status" > 
+          <template slot-scope="scope">
+            <span>{{ scope.row.status === 1 ? '已入库' : '未入库' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建人" align="center" prop="createByName" />
+        <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
           </template>
@@ -130,10 +135,19 @@
         <el-table-column
           label="操作"
           align="center"
-          class-name="small-padding fixed-width"
+          class-name="small-padding"
+          width="200"
           fixed="right"
         >
           <template slot-scope="scope">
+            <el-button
+              v-if="scope.row.status !== 1"
+              v-hasPermi="['procurement:warehousing:add']"
+              size="mini"
+              type="text"
+              icon="el-icon-plus"
+              @click="handleInbound(scope.row)"
+            >入库</el-button>
             <el-button
               v-hasPermi="['procurement:warehousing:query']"
               size="mini"
@@ -385,6 +399,12 @@ export default {
     handleAdd() {
       this.$router.push({
         path: '/procurement/addWarehousing/index/' + this.generateRandomTwoDigit()
+      })
+    },
+    handleInbound(row) {
+      this.$router.push({
+        path: '/procurement/addWarehousing/index/' + row.id,
+        query: { id: row.id }
       })
     },
     // 查询采购入库详情

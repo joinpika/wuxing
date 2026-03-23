@@ -150,7 +150,7 @@
 <script>
 import ApplyInfo from './applyInfo.vue'
 // import ApplyInfoDetail from './applyInfoDetail.vue'
-import { listPurchase, updatePurchase } from '@/api/bus/purchase.js'
+import { listPurchase, updatePurchase, pushInbound } from '@/api/bus/purchase.js'
 import { getPurchaseDetailEcho, getPurchaseDetailEchoPush } from '@/api/bus/purchaseDetail.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
@@ -546,20 +546,21 @@ export default {
     /** 下推入库按钮操作 */
     async handlePushView2(row) {
       console.log('查看入库明细 :>> ', row)
-      // 查询待采明细
-      const details = await this.getPurchasePushDetail(row.id)
-      console.log('details :>> ', details)
-      // 模拟获取详情数据
-      this.currentDetailPush2 = {
-        ...row,
-        items: details
-      }
-      this.$router.push({
-        path: '/procurement/applyInfoWare/index/' + this.randomCount,
-        query: {
-          row: JSON.stringify(this.currentDetailPush2)
+      this.$confirm(
+        '是否确认下推采购入库?', 
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
         }
-      })
+      ).then(() => {
+        return pushInbound(row.id)
+      }).then(res => {
+        if (res.code === 200) {
+          this.$message.success('下推入库成功')
+          this.getList()
+        }
+      }).catch(() => {})
     },
     /** 下推付款按钮操作 */
     async handlePushView(row) {

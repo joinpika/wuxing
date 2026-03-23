@@ -36,6 +36,18 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row>
+            <el-col :span="8">
+              <el-form-item label="钢厂编号" prop="supplier_no">
+                 <el-input v-model="form.supplier_no"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="订单收件地址" prop="orderAddress">
+                 <el-input v-model="form.orderAddress"></el-input>
+              </el-form-item>
+            </el-col>
+        </el-row>
 
         <div class="form-line mt-10 margin-form">
           <div class="mb-10 mr-10">账户余额： {{ finaData.accountBalance }}元</div>
@@ -77,7 +89,7 @@
 
     <!-- 产品明细表格 -->
     <el-card header="产品明细">
-      <div style="margin-bottom: 15px">
+      <div style="margin-bottom: 15px" >
         <el-button type="primary" size="small" @click="addProductItem">
           <i class="el-icon-plus" /> 新增产品
         </el-button>
@@ -284,7 +296,8 @@
 
     <!-- 操作按钮 -->
     <div class="form-submit">
-      <el-button type="primary" class="form-btn" @click="submitForm">提交</el-button>
+      <el-button type="primary" v-if="!queryId" class="form-btn" @click="submitForm">提交</el-button>
+      <el-button type="primary" v-if="queryId"  class="form-btn" @click="submitForm">入库</el-button>
       <el-button class="form-btn" @click="cancel">取消</el-button>
     </div>
 
@@ -333,7 +346,8 @@ import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listDeptByIds } from '@/api/system/dept.js'
-import { importTemplate, importData } from '@/api/system/inbound.js'
+import { importTemplate, importData, getInbound } from '@/api/system/inbound.js'
+import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
 import { saveAs } from 'file-saver'
 import JsonExcel from 'vue-json-excel'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
@@ -441,7 +455,9 @@ export default {
       supplierOptions: [],
       // 缓存变量
       cachedFormData: null,
-      cachedProductList: null
+      cachedProductList: null,
+      //采购入库单id
+      queryId:this.$route.query.id
     }
   },
   watch: {
@@ -507,6 +523,11 @@ export default {
     // this.getInfo()
     this.getWarehouse()
     // this.getContractTemplate()
+    if(this.queryId){
+      this.loadInboundInfo()
+      // 初始化 表格数据 productList 
+      
+    }
   },
   mounted() {
     this.autoFitColumns('productTable')
@@ -531,6 +552,96 @@ export default {
     this.cachedProductList = [...this.productList]
   },
   methods: {
+    async loadInboundInfo() {
+      try {
+        const res = await getInbound(this.queryId)
+        if (res.code !== 200) return
+
+        const data = res.data || {}
+        this.form.id=this.queryId
+        this.form.warehousingNo = data.inboundNo || ''
+        this.form.deptId = data.deptId || ''
+        this.ourCompanyOptions=[{value:data.deptId,label:data.deptName}]
+        this.form.supplierName = data.supplierId || ''
+
+      
+        this.$set(this.form, 'purchaseNo', data.purchaseNo || '')
+        this.$set(this.form, 'orderAddress', data.orderAddress || '')
+        this.$set(this.form, 'supplierNo', data.supplierNo || '')
+        this.$set(this.form, 'status', data.status)
+        this.$set(this.form, 'totalQuantity', data.totalQuantity || '')
+        this.$set(this.form, 'totalWeight', data.totalWeight || '')
+        this.$set(this.form, 'totalAmount', data.totalAmount || '')
+        this.$set(this.form, 'contractName', data.contractName || '')
+        this.$set(this.form, 'isFrameworkContract', data.isFrameworkContract)
+        this.$set(this.form, 'contractUrl', data.contractUrl || '')
+        this.$set(this.form, 'deptName', data.deptName || '') 
+        this.$set(this.form, 'purchaseId', data.purchaseId || '')
+
+        if (data.purchaseId) {
+          await this.loadPurchaseDetailList(data.purchaseId)
+        }
+
+        if (data.isFrameworkContract === 1) {
+          this.form.relatedContract = 'yes'
+          this.form.contractId = data.contractId || ''
+          this.form.fileContract = ''
+          this.getContractTemplate()
+        } else {
+          this.form.relatedContract = 'no'
+          this.form.contractId = ''
+          this.form.fileContract = data.contractUrl || ''
+        }
+      } catch (e) {
+
+      }
+    },
+    async loadPurchaseDetailList(purchaseId) {
+      try {
+        const res = await getPurchaseDetailEcho(purchaseId)
+        if (res.code !== 200) return
+
+        const rows = res.data || []
+        this.productList = rows.map((item) => {
+          const warehousingPieces = Number(item.requiredPurchasePieces ?? item.purchasePieces ?? 0)
+          const warehousingWeight = Number(item.requiredPurchaseWeight ?? item.purchaseWeight ?? 0)
+          const unitPrice = Number(item.purchaseCostUnitPrice ?? item.purchaseUnitPrice ?? item.unitPrice ?? 0)
+          const totalAmount = (warehousingWeight * unitPrice).toFixed(2)
+
+          const material = item.material || ''
+          const specification = item.specification || ''
+          const meterLength = item.length != null ? String(item.length) : ''
+
+          return { 
+            infoId: item.productId || item.infoId || '',
+            variety: item.productType || '',
+            material,
+            specification,
+            meterLength,
+            steelMill: item.steelMillName || '',
+            pieceWeight: item.pieceWeight || 0,
+            warehousingPieces,
+            warehousingWeight,
+            totalAmount,
+            referenceCostPrice: item.purchaseCostUnitPrice ?? '',
+            unitPrice,
+            warehouse: item.warehouseId || '', 
+            totalWeightSupplier: item.totalWeightSupplier || 0,
+            // warehouseSupplierOptions: [],
+            // specificationOptions: specification ? [{ label: specification, value: specification }] : [],
+            // meterLengthOptions: meterLength ? [{ label: meterLength, value: meterLength }] : [],
+            // steelMillOptions: []
+          }
+        })
+
+        this.$nextTick(() => {
+          this.productList.forEach((row) => {
+            this.fetchMarkupForRow(row)
+            if (row.infoId) this.getWarehouseSupplier(row)
+          })
+        })
+      } catch (e) {}
+    },
     // 合计方法
     getSummaries(param) {
       const { columns, data } = param
@@ -1141,12 +1252,16 @@ export default {
           yearlyRebate: m.yearlyRebate ?? '', // 年返
           otherAllowance1: m.otherAllowance1 ?? '' // 其他
         })
-        row.unitPrice = m.totalMarkup ?? 0
+        if(!this.queryId){
+          row.unitPrice = m.totalMarkup ?? 0
+        }
         // 2. 自动算重量、总价（根据你们规则来）
         // this.calcWeightAndTotal(row)
       } catch (e) {
-        row.totalMarkup= 0.00, 
-        row.unitPrice = 0.00
+        if(!this.queryId){
+          row.totalMarkup= 0.00, 
+          row.unitPrice = 0.00
+        }
         console.error('查询加价失败:', e)
       }
     },
@@ -1357,7 +1472,10 @@ export default {
             }
           })
           const params = {
-            'details': items,
+            'details': items, 
+            'id': this.queryId,
+            'purchaseId': this.form.purchaseId, // 采购订单id
+            'supplierNo': this.form.supplierNo, // 供应商编号
             'inboundNo': this.form.warehousingNo, // 采购入库单号
             'deptId': this.form.deptId, // 本方公司id
             'supplierId': this.form.supplierName, // 供应商

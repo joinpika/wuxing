@@ -15,14 +15,20 @@
                 <el-descriptions-item label="销售订单编号">{{
                     detailData.salesOrderNo
                 }}</el-descriptions-item>
-                <el-descriptions-item label="项目名称">{{
-                    detailData.projectName
+                <el-descriptions-item label="销售订单地址">{{
+                    detailData.orderAddress
                 }}</el-descriptions-item>
                 <el-descriptions-item label="创建人">{{
                     detailData.createBy
                 }}</el-descriptions-item>
+                <el-descriptions-item label="项目名称">{{
+                    detailData.projectName
+                }}</el-descriptions-item>
                 <el-descriptions-item label="创建时间">{{
                     parseTime(detailData.createTime)
+                }}</el-descriptions-item>
+                <el-descriptions-item label="项目别称">{{
+                    detailData.projectAlias
                 }}</el-descriptions-item>
             </el-descriptions>
         </div>
@@ -67,6 +73,8 @@ import { flowRecord } from '@/api/flowable/finished'
 import { passTask, rejectTask } from '@/api/bus/index.js'
 import { getPurchaseDetailEcho } from '@/api/bus/purchaseDetail.js'
 import { getPurchase } from '@/api/bus/purchase.js'
+import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 
 
 export default {
@@ -95,6 +103,7 @@ export default {
             this.auditStatusTest = this.itemData.variables.saleOrder.auditStatus
             this.infoData.processInstanceId = this.itemData?.procInsId || ''
             this.infoData.id = this.itemData?.variables?.id || null
+            await this.loadProjectAlias()
             this.getIndexData(this.infoData.id)
             this.getFlowRecordList(this.infoData.processInstanceId)
         } else{    // 列表跳转
@@ -114,11 +123,43 @@ export default {
             this.auditStatusTest = this.detailData.auditStatus
             this.infoData.processInstanceId = this.detailData?.processInstanceId || ''
             this.infoData.id = this.detailData?.id || this.id
+            await this.loadProjectAlias()
             this.getIndexData(this.infoData.id)
             this.getFlowRecordList(this.infoData.processInstanceId)
         }
     },
     methods: {
+        async loadProjectAlias() {
+            let alias = ''
+
+            const projectLibraryId = this.detailData?.projectLibraryId || this.detailData?.projectId
+            if (projectLibraryId) {
+                try {
+                    const res = await getProjectLibrary(projectLibraryId)
+                    if (res.code === 200) {
+                        alias = res.data?.projectAlias || ''
+                    }
+                } catch (e) {
+                    alias = ''
+                }
+            }
+
+            if (!alias) {
+                const orderId = this.detailData?.salesOrderId || this.detailData?.orderId
+                if (orderId) {
+                    try {
+                        const res = await listSalesOrderProjectAlias(orderId)
+                        if (res.code === 200) {
+                            alias = res.rows?.[0]?.projectAlias || ''
+                        }
+                    } catch (e) {
+                        alias = ''
+                    }
+                }
+            }
+
+            this.$set(this.detailData, 'projectAlias', alias || '无')
+        },
         checkPermission() {
             if (this.flowRecordList && this.flowRecordList.length > 0) {
                 const candidateIds = this.flowRecordList[0].candidateIds
