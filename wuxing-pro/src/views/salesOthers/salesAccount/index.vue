@@ -49,7 +49,7 @@
     </div>
     <div class="form-function">
       <el-button type="primary" icon="el-icon-plus" @click="handleSettlement">发起结算</el-button>
-      <el-button type="primary" @click="handleRedSettlement">登记红字结算单</el-button>
+      <el-button type="primary" :disabled="selectList.length !== 1" @click="handleRedSettlement">登记红字结算单</el-button>
       <el-button type="primary" :disabled="selectList.length !== 1" @click="handleReturn">发起退货</el-button>
     </div>
     <div class="form-table">
@@ -117,7 +117,7 @@
     </el-drawer>
 
     <!-- 登记红字结算单 -->
-    <red-sheet ref="redSheetRef" />
+    <red-sheet ref="redSheetRef" @success="getList" />
   </div>
 </template>
 <script>
@@ -292,7 +292,8 @@ export default {
         })
         return
       }
-      this.$refs.redSheetRef.openDialog()
+      const ids = this.selectList.map(item => item.id).filter(Boolean)
+      this.$refs.redSheetRef.openDialog(ids)
     },
     // 发起退货逻辑
     handleReturn() {
