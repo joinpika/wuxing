@@ -93,7 +93,7 @@
         </el-table-column>
         <el-table-column label="入库状态" align="center" prop="storageStatus">
           <template slot-scope="scope">
-            <span v-if="scope.row.storageStatus == 1">未入库</span>
+            <span v-if="scope.row.storageStatus == 1" style="color: #F56C6C">未入库</span>
             <span v-else-if="scope.row.storageStatus == 2">入库中</span>
             <span v-else-if="scope.row.storageStatus == 3">已入库</span>
           </template>

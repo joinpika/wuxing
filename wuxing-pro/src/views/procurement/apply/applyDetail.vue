@@ -174,7 +174,7 @@ export default {
             getPurchaseDetailEcho(id).then(res => {
                 console.log(res, '=====采购明细详情999')
                 if (res.code === 200) {
-                    this.detailData.items = res.data
+                    this.$set(this.detailData, 'items', res.data)
                 }
             }).catch((res) => {
                 this.$message.error(res.msg)
