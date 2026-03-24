@@ -226,12 +226,13 @@
                 <el-option v-for="item in guigeList" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item> -->
+            <el-form-item label=" " v-if="!financeOperation">
+              <el-button type="primary" icon="el-icon-search"  plain @click="getBillsDataList">搜索</el-button>
+              <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+              <!-- <el-button type="primary" icon="el-icon-download" plain @click="handleExport">导出</el-button>
+              <el-button type="primary" icon="el-icon-upload" plain @click="handleImport">导入开票</el-button> -->
+            </el-form-item>
           </el-form>
-          <div v-if="!financeOperation" class="mt-10 mb-10">
-            <el-button type="primary"  plain @click="getBillsDataList">搜索</el-button>
-            <!-- <el-button type="primary" icon="el-icon-download" plain @click="handleExport">导出</el-button>
-            <el-button type="primary" icon="el-icon-upload" plain @click="handleImport">导入开票</el-button> -->
-          </div>
           <div class="form-table">
             <!-- 不开票状态不让选择，不让编辑 -->
             <el-table
@@ -294,8 +295,8 @@
               <el-pagination
                 layout="total, sizes, prev, pager, next, jumper"
                 :total="total"
-                :page-size.sync="unshippedForm.pageSize"
-                :current-page.sync="unshippedForm.pageNum"
+                :page-size.sync="productsForm.pageSize"
+                :current-page.sync="productsForm.pageNum"
                 @size-change="handleSizeChange"
                 @current-change="handleCurrentChange"
               />
@@ -438,9 +439,7 @@ export default {
         settleDate: [],
         settleNo: '',
         inventoryMaterial: null,
-        steelMillId: null
-      },
-      unshippedForm: {
+        steelMillId: null,
         pageNum: 1,
         pageSize: 100
       },
@@ -828,6 +827,19 @@ export default {
         }
       })
     },
+    handleReset() {
+      this.productsForm = {
+        deptId: '',
+        customerId: '',
+        salesOrderId: '',
+        settleNo: '',
+        steelMillId: '',
+        inventoryMaterial: '',
+        pageNum: 1,
+        pageSize: 100
+      }
+      this.getBillsDataList()
+    },
     getSalenum() {
       const params = {
         deptId: this.billsForm.deptId,
@@ -919,19 +931,6 @@ export default {
       this.billsData.push(newBill)
       this.autoFitColumns('billsTable')
     },
-    // handleReset() {
-    //     this.unshippedForm = {
-    //         productType: null,
-    //         inventoryMaterial: null,
-    //         specifications: null,
-    //         steelMillId: null,
-    //         warehouseId: null,
-    //         deliveryStatus: 0,  // 默认查询未发货
-    //         pageNum: 1,
-    //         pageSize: 10,
-    //     }
-    //     this.getUnshippedList()
-    // },
     handleSelectionChange(val) {
       this.selectingList = val
     },
@@ -1074,11 +1073,11 @@ export default {
       })
     },
     handleSizeChange(val) {
-      this.unshippedForm.pageSize = val
+      this.productsForm.pageSize = val
       this.getUnshippedList()
     },
     handleCurrentChange(val) {
-      this.unshippedForm.pageNum = val
+      this.productsForm.pageNum = val
       this.getUnshippedList()
     },
     // 判断是否可选

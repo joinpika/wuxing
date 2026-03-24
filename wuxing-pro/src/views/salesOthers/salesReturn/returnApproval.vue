@@ -64,7 +64,7 @@
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification" />
         <el-table-column label="米数" align="center" prop="length" />
-        <el-table-column label="钢厂" align="center" prop="steelMill" />
+        <el-table-column label="钢厂" align="center" prop="steelMillName" />
         <el-table-column label="仓库" align="center" prop="warehouseName" />
         <el-table-column label="结算件数" align="center" prop="settleQuantity" />
         <el-table-column label="结算重量/T" align="center" prop="settleWeight" />
