@@ -175,7 +175,7 @@
           accept=".xlsx,.xls"
         >
           <el-button type="success" icon="el-icon-upload2">导入收票信息</el-button>
-          <el-button type="warning" icon="el-icon-download" @click="handleImportTemplate">导入模板</el-button>
+          <!-- <el-button type="warning" icon="el-icon-download" @click="handleImportTemplate">导入模板</el-button> -->
         </el-upload></div>
 
       <!-- 待收票明细表格 -->
@@ -190,6 +190,8 @@
       >
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column label="入库单编号" prop="purchaseOrderNo" align="center" />
+        <el-table-column label="钢厂编号" prop="supplierNo" align="center" />
+        <el-table-column label="订单地址" prop="orderAddress" align="center" />
         <el-table-column
           label="入库时间"
           align="center"
@@ -205,10 +207,11 @@
         <el-table-column label="米数" prop="length" align="center" />
         <el-table-column label="钢厂" prop="steelMillName" align="center" />
         <el-table-column label="仓库" prop="warehouseName" align="center" />
-        <el-table-column label="开票件数" prop="quantity" align="center">
+        <el-table-column label="入库件数" prop="quantity" align="center" />
+        <el-table-column label="开票件数" prop="invoicePieces" align="center">
           <template slot-scope="scope">
             <el-input
-              v-model.number="scope.row.quantity"
+              v-model.number="scope.row.invoicePieces"
               type="number"
               placeholder="请输入件数"
               :min="0"
@@ -216,10 +219,11 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="开票重量" prop="weight" align="center">
+        <el-table-column label="入库重量" prop="weight" align="center" />
+        <el-table-column label="开票重量" prop="invoiceWeight" align="center">
           <template slot-scope="scope">
             <el-input
-              v-model.number="scope.row.weight"
+              v-model.number="scope.row.invoiceWeight"
               type="number"
               placeholder="请输入重量"
               :min="0"
@@ -232,14 +236,12 @@
             <el-input v-model.number="scope.row.invoiceUnitPrice" placeholder="请输入开票单价" @input="onUnitPriceChange(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="开票总金额" prop="amount" align="center">
+        <el-table-column label="开票总金额" prop="invoiceAmount" align="center">
           <template slot-scope="scope">
             {{ calculateInvoiceTotalAmount(scope.row) }}
           </template>
         </el-table-column>
         <el-table-column label="件重" prop="pieceWeight" align="center" />
-        <el-table-column label="入库件数" prop="quantity" align="center" />
-        <el-table-column label="入库重量" prop="weight" align="center" />
         <el-table-column label="入库单价" prop="unitPrice" align="center" fixed="right" />
       </el-table>
 
@@ -382,58 +384,22 @@ export default {
     this.autoFitColumns('pendingReceiptTable')
   },
   methods: {
-    upLoadExcel(file) {
+    async upLoadExcel(file) {
       console.log('upLoadExcel 方法被调用', file)
-      const that = this
       const formData = new FormData()
       formData.append('file', file.file)
       formData.append('deptId', this.info.deptId) // ⬅额外参数
       if (file.file) {
         console.log('formData', formData)
-        const uploadPromise = importBusWarehouseTransaction(formData)
-        const timeoutPromise = new Promise(
-          (_, reject) => setTimeout(() => reject(new Error('请求超时')), 180000) // 180000 毫秒 = 3 分钟
-        )
-        Promise.race([uploadPromise, timeoutPromise])
-          .then((res) => {
-            if (res !== undefined) {
-              this.getPendingReceiptListTwo()
-              this.$message.success('导入数据成功！')
-
-              // 导入成功后将返回的数据导出到Excel
-              if (res.data && Array.isArray(res.data)) {
-                this.exportData = res.data
-                this.showExcelExport = true
-                this.$nextTick(() => {
-                  // 触发导出按钮的点击事件
-                  if (this.$refs.excelExport) {
-                    this.$refs.excelExport.$el.click()
-                  }
-                  // 重置导出状态
-                  setTimeout(() => {
-                    this.showExcelExport = false
-                    this.exportData = []
-                  }, 1000)
-                })
-              }
-
-              that.$nextTick(function() {
-                that.uploadLoading = false
-              })
-            }
-          })
-          .catch((error) => {
-            that.$nextTick(function() {
-              that.uploadLoading = false
-            })
-            if (error.message === '请求超时') {
-              this.$message.error('导入数据超时，请稍后重试。')
-            } else {
-              this.$message.error('导入失败')
-            }
-          })
+        const res = await importBusWarehouseTransaction(formData)
+        this.pendingReceiptList = res.data
+        this.$message.success('导入成功')
+        this.$nextTick(function() {
+          this.uploadLoading = false
+        })
       } else {
         this.$message.error('导入失败')
+        this.uploadLoading = true
       }
     },
     beforeUpload(file) {
@@ -566,16 +532,16 @@ export default {
       }
       this.getPendingReceiptListTwo()
     },
-    /** 导出 */
-    async handleImportTemplate() {
-      try {
-        const res = await getImportTemplate()
-        this.downloadFile2(res) // 复用上面的通用下载方法
-      } catch (e) {
-        console.error(e)
-        this.$message.error('导出模板失败')
-      }
-    },
+    // /** 导出 */
+    // async handleImportTemplate() {
+    //   try {
+    //     const res = await getImportTemplate()
+    //     this.downloadFile2(res) // 复用上面的通用下载方法
+    //   } catch (e) {
+    //     console.error(e)
+    //     this.$message.error('导出模板失败')
+    //   }
+    // },
     /** 导出 */
     async handleExport() {
       try {
@@ -637,14 +603,14 @@ export default {
     },
     /** 行内联动：件数变更 -> 重量 = 件数 * 件重(3位) -> 金额(2位) */
     onPiecesChange(row) {
-      const qty = Number(row.quantity) || 0
+      const qty = Number(row.invoicePieces) || 0
       const pieceWeight = Number(row.pieceWeight) || 0
-      row.weight = Number((qty * pieceWeight).toFixed(3))
+      row.invoiceWeight = Number((qty * pieceWeight).toFixed(3))
       this.recalcRowAmount(row)
     },
     /** 行内联动：重量变更 -> 规范为3位 -> 金额(2位) */
     onWeightChange(row) {
-      row.weight = Number((Number(row.weight) || 0).toFixed(3))
+      row.invoiceWeight = Number((Number(row.invoiceWeight) || 0).toFixed(3))
       this.recalcRowAmount(row)
     },
     /** 行内联动：单价变更 -> 金额(2位) */
@@ -653,13 +619,13 @@ export default {
     },
     /** 统一行金额重算：金额 = 重量 * 单价，保留2位 */
     recalcRowAmount(row) {
-      const w = Number(row.weight) || 0
+      const w = Number(row.invoiceWeight) || 0
       const p = Number(row.invoiceUnitPrice) || 0
       row.amount = Number((w * p).toFixed(2))
     },
     /** 计算开票总金额：开票重量(row.weight) * 开票单价(row.invoiceUnitPrice) */
     calculateInvoiceTotalAmount(row) {
-      const weight = parseFloat(row.weight) || 0
+      const weight = parseFloat(row.invoiceWeight) || 0
       const unitPrice = parseFloat(row.invoiceUnitPrice) || 0
       return (weight * unitPrice).toFixed(2) || 0
     },
@@ -702,11 +668,12 @@ export default {
         return {
           warehouseTransactionId: item.id, // 入库单id
           warehouseTransactionNo: item.purchaseOrderNo, // 入库单编号
-          invoicePieces: item.quantity, // 开票件数
+          invoicePieces: item.invoicePieces, // 开票件数
           invoiceUnitPrice: item.invoiceUnitPrice, // 开票单价
+          invoiceWeight: item.invoiceWeight, // 开票重量
           // 开票金额 = 开票重量 * 开票单价（以用户修改后的实时值计算）
           invoiceAmount: Number(((Number(item.weight) || 0) * (Number(item.invoiceUnitPrice) || 0)).toFixed(2)),
-          invoiceWeight: item.weight // 开票重量
+          
         }
       })
       const params = {
@@ -724,11 +691,7 @@ export default {
           this.$modal.msgSuccess('收票登记成功')
           this.handleClose()
         }
-      })
-
-      // 新增发票明细
-      this.$modal.msgSuccess('收票登记成功')
-      this.handleClose()
+      })  
     },
 
     // 专门格式化为 YYYY-MM 的方法

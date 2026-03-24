@@ -38,8 +38,8 @@
         </el-row>
         <el-row>
             <el-col :span="8">
-              <el-form-item label="钢厂编号" prop="supplier_no">
-                 <el-input v-model="form.supplier_no"></el-input>
+              <el-form-item label="钢厂编号" prop="supplierNo">
+                 <el-input v-model="form.supplierNo"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -567,7 +567,6 @@ export default {
       
         this.$set(this.form, 'purchaseNo', data.purchaseNo || '')
         this.$set(this.form, 'orderAddress', data.orderAddress || '')
-        this.$set(this.form, 'supplierNo', data.supplierNo || '')
         this.$set(this.form, 'status', data.status)
         this.$set(this.form, 'totalQuantity', data.totalQuantity || '')
         this.$set(this.form, 'totalWeight', data.totalWeight || '')
@@ -1476,6 +1475,7 @@ export default {
             'id': this.queryId,
             'purchaseId': this.form.purchaseId, // 采购订单id
             'supplierNo': this.form.supplierNo, // 供应商编号
+            'orderAddress': this.form.orderAddress, // 订单地址
             'inboundNo': this.form.warehousingNo, // 采购入库单号
             'deptId': this.form.deptId, // 本方公司id
             'supplierId': this.form.supplierName, // 供应商
