@@ -128,7 +128,7 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column label="材质" align="center" min-width="130">
+        <el-table-column label="材质" align="center" width="140">
           <template #default="scope">
             <el-select
               v-model="scope.row.material"
@@ -207,7 +207,7 @@
             </el-select>
           </template>
         </el-table-column> -->
-        <el-table-column label="仓库" align="center">
+        <el-table-column label="仓库" align="center" width="130">
           <template #default="scope">
             <el-select v-model="scope.row.warehouse" placeholder="请选择仓库" size="small" filterable clearable>
               <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id" />

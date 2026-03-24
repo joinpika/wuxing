@@ -59,6 +59,12 @@
         <el-descriptions-item label="入库时间">{{
           info.inboundDate || "-"
         }}</el-descriptions-item>
+        <el-descriptions-item label="钢厂编号">{{
+          info.supplierNo || "-"
+        }}</el-descriptions-item>
+         <el-descriptions-item label="销售订单地址">{{
+          info.orderAddress || "-"
+        }}</el-descriptions-item>
       </el-descriptions>
     </el-card>
 
