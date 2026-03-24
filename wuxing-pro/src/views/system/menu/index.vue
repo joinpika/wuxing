@@ -452,12 +452,14 @@ export default {
               this.$modal.msgSuccess('修改成功')
               this.open = false
               this.getList()
+              this.refreshMenu()
             })
           } else {
             addMenu(this.form).then(response => {
               this.$modal.msgSuccess('新增成功')
               this.open = false
               this.getList()
+              this.refreshMenu()
             })
           }
         }
@@ -469,8 +471,15 @@ export default {
         return delMenu(row.menuId)
       }).then(() => {
         this.getList()
+        this.refreshMenu()
         this.$modal.msgSuccess('删除成功')
       }).catch(() => {})
+    },
+    /** 无刷新更新侧边栏路由 */
+    refreshMenu() {
+      this.$store.dispatch('GenerateRoutes').then(accessRoutes => {
+        this.$router.addRoutes(accessRoutes)
+      })
     }
   }
 }
