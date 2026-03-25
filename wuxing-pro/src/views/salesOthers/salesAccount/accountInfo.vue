@@ -1,86 +1,111 @@
 <!-- 订单结算-发起结算 -->
 <template>
   <div class="container">
-    <h4>结算信息</h4>
-    <div class="form-head">
-      <el-form ref="settleFormRef" :model="settleForm" :inline="true" :rules="rules" :label-width="labelWidth">
-        <el-form-item label="本方公司：" prop="deptId">
-          <el-select v-model="settleForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input" clearable
-            filterable @change="getProject($event)">
-            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="客户名称：" prop="customerId">
-          <el-select v-model="settleForm.customerId" :disabled="isDisabled" placeholder="请选择" clearable filterable
-            class="form-input" @change="getProject($event)">
-            <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="项目名称：">
-          <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请输入查询" class="form-input"
-            clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-            @change="getProject($event)">
-            <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
-              style="width:270px;" />
-          </el-select>
-        </el-form-item>
+    <div class="form-head mb-10">
+      <div class="font-bold mb-20">结算信息</div>
+      <el-form ref="settleFormRef" :model="settleForm" :rules="rules" :label-width="labelWidth"
+        class="demo-form-inline">
+        <el-row>
+          <el-col :span="6">
+            <el-form-item label="本方公司：" prop="deptId">
+              <el-select v-model="settleForm.deptId" :disabled="isDisabled" placeholder="请选择" class="form-input"
+                clearable filterable @change="getProject($event)">
+                <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName"
+                  :value="item.deptId" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="客户名称：" prop="customerId">
+              <el-select v-model="settleForm.customerId" :disabled="isDisabled" placeholder="请选择" clearable filterable
+                class="form-input" @change="getProject($event)">
+                <el-option v-for="item in customerOptions" :key="item.id" :label="item.customerName" :value="item.id" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="项目名称：">
+              <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请输入查询" class="form-input"
+                clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
+                @change="getProject($event)">
+                <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
+                  style="width:100%;" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row v-if="settleForm.projectFullName">
-          <el-form-item label="项目全称：">
-            <el-input v-model="settleForm.projectFullName" type="textarea" :autosize="{ minRows: 2, maxRows: 4 }"
-              readonly class="form-input" />
-          </el-form-item>
-          <el-form-item label="项目别称：">
-            <el-input v-model="settleForm.projectAlias" type="textarea" :autosize="{ minRows: 2, maxRows: 4 }" readonly
-              class="form-input" />
-          </el-form-item>
+          <el-col :span="12">
+            <el-form-item label="项目全称：">
+              <el-input v-model="settleForm.projectFullName" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }"
+                readonly class="form-input" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="项目别称：">
+              <el-input v-model="settleForm.projectAlias" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }"
+                readonly class="form-input" />
+            </el-form-item>
+          </el-col>
         </el-row>
         <transition name="collapse-fade">
           <div v-show="isCollapsed" key="collapse">
-            <el-form-item label="销售订单编号：" prop="salesOrderId">
-              <!-- :disabled="isDisabled" -->
-              <el-select v-model="settleForm.salesOrderId" :disabled="!settleForm.deptId || !settleForm.customerId"
-                placeholder="请选择" class="form-input" filterable clearable @change="changeOrder($event)">
-                <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
-                  style="width:270px;" :value="item.id" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="发货时间：" prop="deliveryDate">
-              <el-date-picker v-model="deliveryDate" type="daterange" range-separator="-" value-format="yyyy-MM-dd"
-                placeholder="请选择" start-placeholder="开始日期" end-placeholder="结束日期" class="form-input"
-                @change="handleDateChange" />
-            </el-form-item>
-            <el-form-item label="发货单号：" prop="deliveryNo">
-              <el-select v-model="settleForm.deliveryNo" placeholder="请选择" class="form-input" filterable clearable
-                @change="changeDeliveryNo($event)">
-                <el-option v-for="item in deliveryNoOptions" :key="item.id" :label="item.deliveryNo" :value="item.id" />
-              </el-select>
-            </el-form-item>
-            <!-- <el-form-item label="品种：">
-              <el-select v-model="settleForm.productType" filterable clearable placeholder="请选择" class="form-input">
-                <el-option v-for="item in productTypeList" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item> -->
-            <el-form-item label="材质：">
-              <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
-                class="form-input">
-                <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="规格：">
-              <el-select v-model="settleForm.specification" filterable clearable placeholder="请选择" class="form-input">
-                <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="是否审核：" prop="isBlueHidden">
-              <el-radio-group v-model="settleForm.isBlueHidden" @change="changeIsBlueHidden" class="form-input">
-                <el-radio label="1">是</el-radio>
-                <el-radio label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="上传回单：" prop="deliveryReceipt">
-              <!-- <single-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf" /> -->
-              <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip" />
-            </el-form-item>
+            <el-row>
+              <el-col :span="6">
+                <el-form-item label="销售订单编号：" prop="salesOrderId">
+                  <el-select v-model="settleForm.salesOrderId" :disabled="!settleForm.deptId || !settleForm.customerId"
+                    placeholder="请选择" class="form-input" filterable clearable @change="changeOrder($event)">
+                    <el-option v-for="item in salesOrderOptions" :key="item.id" :label="item.orderSerialNo"
+                      style="width:270px;" :value="item.id" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="发货时间：" prop="deliveryDate">
+                  <el-date-picker v-model="deliveryDate" type="daterange" range-separator="-" value-format="yyyy-MM-dd"
+                    placeholder="请选择" start-placeholder="开始日期" end-placeholder="结束日期" class="form-input"
+                    @change="handleDateChange" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="发货单号：" prop="deliveryNo">
+                  <el-select v-model="settleForm.deliveryNo" placeholder="请选择" class="form-input" filterable clearable
+                    @change="changeDeliveryNo($event)">
+                    <el-option v-for="item in deliveryNoOptions" :key="item.id" :label="item.deliveryNo"
+                      :value="item.id" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="材质：">
+                  <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
+                    class="form-input">
+                    <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="规格：">
+                  <el-select v-model="settleForm.specification" filterable clearable placeholder="请选择"
+                    class="form-input">
+                    <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="是否审核：" prop="isBlueHidden">
+                  <el-radio-group v-model="settleForm.isBlueHidden" @change="changeIsBlueHidden" class="form-input">
+                    <el-radio label="1">是</el-radio>
+                    <el-radio label="0">否</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="上传回单：" prop="deliveryReceipt">
+                  <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip" />
+                </el-form-item>
+              </el-col>
+            </el-row>
           </div>
         </transition>
         <el-form-item label=" ">
@@ -771,8 +796,25 @@ export default {
 }
 </script>
 <style scoped>
+
+.container {
+  padding: 10px 15px;
+  background-color: #F3F3F3;
+}
+
+.form-head {
+  border-radius: 10px;
+  background-color: #fff;
+  padding: 10px;
+}
+
+.font-bold {
+  font-weight: bold;
+  font-size: 16px;
+}
+
 .form-input {
-  width: 220px;
+  width: 100% !important;
 }
 
 .collapse-fade-enter-active,
