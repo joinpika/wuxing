@@ -597,7 +597,11 @@ export default {
     },
     async loadPurchaseDetailList(purchaseId) {
       try {
-        const res = await getPurchaseDetailEcho(purchaseId)
+        const query = {
+          steelMillId: this.form.supplierName,
+          warehouseDeptId: this.form.deptId
+        }
+        const res = await getPurchaseDetailEcho(purchaseId,query)
         if (res.code !== 200) return
 
         const rows = res.data || []

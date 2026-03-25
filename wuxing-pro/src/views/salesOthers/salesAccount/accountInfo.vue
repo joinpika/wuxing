@@ -270,6 +270,7 @@ export default {
       copy.settleQuantity = 0
       copy.settleWeight = 0
       copy.settlementAmount = 0
+      copy.freightTotal = 0
       this.tableData.splice(index + 1, 0, copy)
     },
     changeIsBlueHidden() {
