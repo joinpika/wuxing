@@ -652,32 +652,32 @@ export default {
           })
 
           console.log(params, '======params')
-          // this.$confirm('是否确认结算?', '结算', {
-          //   confirmButtonText: '确定',
-          //   cancelButtonText: '取消',
-          //   type: 'warning'
-          // }).then(() => {
-          //   this.dataLoading = true
-          //   addSalesSettle(params).then(res => {
-          //     console.log(res, '======res结算')
-          //     if (res.code == 200) {
-          //       this.dataLoading = false
-          //       this.$message.success('结算成功！')
-          //       this.$router.push({
-          //         path: '/salesManagement/salesAccount'
-          //         // query: {
-          //         //     id: res.data.salesSettleId,
-          //         // }
-          //       })
-          //       this.$store.dispatch('tagsView/delView', this.$route)
-          //     }
-          //   })
-          // }).catch(() => {
-          //   this.$message({
-          //     type: 'info',
-          //     message: '已取消操作'
-          //   })
-          // })
+          this.$confirm('是否确认结算?', '结算', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            this.dataLoading = true
+            addSalesSettle(params).then(res => {
+              console.log(res, '======res结算')
+              if (res.code == 200) {
+                this.dataLoading = false
+                this.$message.success('结算成功！')
+                this.$router.push({
+                  path: '/salesManagement/salesAccount'
+                  // query: {
+                  //     id: res.data.salesSettleId,
+                  // }
+                })
+                this.$store.dispatch('tagsView/delView', this.$route)
+              }
+            })
+          }).catch(() => {
+            this.$message({
+              type: 'info',
+              message: '已取消操作'
+            })
+          })
         }
       })
     },
