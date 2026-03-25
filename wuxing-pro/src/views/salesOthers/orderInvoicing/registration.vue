@@ -956,6 +956,10 @@ export default {
     },
     // 确认发货
     handleSubmit() {
+      if (this.selectingList.length === 0 ) {
+        this.$message.warning('请选择要开票的数据！')
+        return
+      }
       const params = {
         invoice: {
           deptId: this.billsForm.deptId,
@@ -967,31 +971,17 @@ export default {
           remark: this.billsForm.remark
         },
         bills: this.billsData,
-        products: this.productsData
+        products: this.selectingList.map(item => {
+          return {
+            ...item,
+            settleDetailId: item.id,
+            invoiceQuantity: item.settleQuantity || 0,
+            invoiceWeight: item.settleWeight || 0,
+            orderId: item.salesOrderId,
+            orderItemId: item.salesOrderItemId
+          }
+        })
       }
-      params.products.forEach(item => {
-        item.settleDetailId = item.id
-        item.invoiceQuantity = item.settleQuantity || 0
-        item.invoiceWeight = item.settleWeight || 0
-        // item.productType = item.productType
-        // item.material = item.material
-        // item.contractMaterial = item.contractMaterial
-        // item.specification = item.specification
-        // item.length = item.length
-        // item.steelMill = item.steelMill
-        // item.warehouse = item.warehouse
-        // item.settleQuantity = item.settleQuantity
-        // item.settleWeight = item.settleWeight
-        // item.invoiceUnitPrice = item.invoiceUnitPrice
-        // item.invoiceAmount = item.invoiceAmount
-        // item.saleUnitPrice = item.saleUnitPrice
-        // item.settlementAmount = item.settlementAmount
-        // item.freightUnitPrice = item.freightUnitPrice
-        // item.freightTotal = item.freightTotal
-        // item.needInvoice = item.needInvoice
-        item.orderId = item.salesOrderId
-        item.orderItemId = item.salesOrderItemId 
-      })
       params.rebates = this.selectFlList.map(item => {
         return {
           documentId: item.id,
