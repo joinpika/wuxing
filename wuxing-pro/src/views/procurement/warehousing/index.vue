@@ -109,6 +109,12 @@
         <el-table-column type="selection" align="center" />
         <el-table-column label="供应商" align="center" prop="supplierName" />
         <el-table-column label="本方公司" align="center" prop="deptName" />
+        <el-table-column label="是否入库" align="center" prop="status" > 
+          <template slot-scope="scope">
+            <span v-if="scope.row.status === 1">已入库</span>
+            <span v-else style="color: #F56C6C">待入库</span>
+          </template>
+        </el-table-column>
         <el-table-column
           label="入库件数"
           align="center"
@@ -120,11 +126,6 @@
           prop="totalWeight"
         />
         <el-table-column label="入库总金额" align="center" prop="totalAmount" />
-        <el-table-column label="是否入库" align="center" prop="status" > 
-          <template slot-scope="scope">
-            <span>{{ scope.row.status === 1 ? '已入库' : '未入库' }}</span>
-          </template>
-        </el-table-column>
         <el-table-column label="创建人" align="center" prop="createByName" />
         <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">

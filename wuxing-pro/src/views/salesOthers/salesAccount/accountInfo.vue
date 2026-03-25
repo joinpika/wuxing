@@ -164,6 +164,7 @@
         show-summary
         :summary-method="getTableSummaries"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
+        @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="70" align="center" />
@@ -286,7 +287,8 @@ export default {
       total: 0,
       loading: false,
       isDisabled: false,
-      queryType: ''
+      queryType: '',
+      selectList: [],
     }
   },
   watch: {
@@ -617,13 +619,16 @@ export default {
     goBack() {
       this.$router.go(-1)
     },
+    handleSelectionChange(selection) {
+      this.selectList = selection || []
+    },
     confirmSettlement() {
       this.$refs.settleFormRef.validate((valid) => {
         if (valid) {
-          // 发货件数/发货重量/
-          if (!this.tableData.length) {
-            this.$message.error('请选择要结算的数据！')
-            return
+          // 检查是否选中了表格数据
+          if (!this.selectList || this.selectList.length === 0) {
+              this.$message.warning('请选择要结算的数据！')
+              return
           }
           const params = {
             settle: {
