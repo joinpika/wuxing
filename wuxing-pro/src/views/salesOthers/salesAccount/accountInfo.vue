@@ -191,11 +191,15 @@
             <el-input v-model="row.settleWeight" type="number" placeholder="请输入" :min="0" @input="onSettleWeightInput($event, row)" />
           </template>
         </el-table-column>
+        <el-table-column prop="settlementAmount" align="center" label="结算总金额">
+          <template #default="{ row }">
+            <el-input v-model="row.settlementAmount" type="number" placeholder="请输入" :min="0" @change="updateSettleAllTotal(row)" />
+          </template>
+        </el-table-column>
         <el-table-column prop="deliveryQuantity" align="center" label="发货件数" />
         <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="salesUnitPrice" align="center" label="销售单价" />
-        <el-table-column prop="settlementAmount" align="center" label="结算总金额" />
         <el-table-column prop="freightUnitPrice" align="center" label="结算运费单价" />
         <el-table-column prop="freightTotal" align="center" label="结算运费总价" />
         <el-table-column prop="remark" align="center" label="损耗结算原因" width="220">
@@ -692,32 +696,32 @@ export default {
           })
 
           console.log(params, '======params')
-          this.$confirm('是否确认结算?', '结算', {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }).then(() => {
-            this.dataLoading = true
-            addSalesSettle(params).then(res => {
-              console.log(res, '======res结算')
-              if (res.code == 200) {
-                this.dataLoading = false
-                this.$message.success('结算成功！')
-                this.$router.push({
-                  path: '/salesManagement/salesAccount'
-                  // query: {
-                  //     id: res.data.salesSettleId,
-                  // }
-                })
-                this.$store.dispatch('tagsView/delView', this.$route)
-              }
-            })
-          }).catch(() => {
-            this.$message({
-              type: 'info',
-              message: '已取消操作'
-            })
-          })
+          // this.$confirm('是否确认结算?', '结算', {
+          //   confirmButtonText: '确定',
+          //   cancelButtonText: '取消',
+          //   type: 'warning'
+          // }).then(() => {
+          //   this.dataLoading = true
+          //   addSalesSettle(params).then(res => {
+          //     console.log(res, '======res结算')
+          //     if (res.code == 200) {
+          //       this.dataLoading = false
+          //       this.$message.success('结算成功！')
+          //       this.$router.push({
+          //         path: '/salesManagement/salesAccount'
+          //         // query: {
+          //         //     id: res.data.salesSettleId,
+          //         // }
+          //       })
+          //       this.$store.dispatch('tagsView/delView', this.$route)
+          //     }
+          //   })
+          // }).catch(() => {
+          //   this.$message({
+          //     type: 'info',
+          //     message: '已取消操作'
+          //   })
+          // })
         }
       })
     },
@@ -788,6 +792,17 @@ export default {
       const unit = parseFloat(row.settleUnitPrice) || 0
       const settlementAmount = (weight * unit) || 0
       this.$set(row, 'settlementAmount', settlementAmount ? settlementAmount.toFixed(2) : '0.00')
+    },
+    updateSettleAllTotal(row) {
+      // 确保 settlementAmount 大于 0
+      let amount = parseFloat(row.settlementAmount)
+      if (isNaN(amount) || amount <= 0) {
+        this.$message.warning('结算总金额必须大于 0')
+        row.settlementAmount = ''
+        return
+      }
+      // 保留两位小数
+      row.settlementAmount = amount.toFixed(2)
     },
     getSummaries(param) {
       const { columns, data } = param
