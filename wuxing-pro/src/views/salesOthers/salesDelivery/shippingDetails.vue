@@ -183,7 +183,7 @@
         </el-table-column>
         <el-table-column label="钢厂" align="center" prop="steelMill" />
         <el-table-column label="仓库" align="center" prop="warehouse" />
-        <el-table-column label="本次发货件数" align="center" prop="deliveryQuantityOnce" width="100">
+        <!-- <el-table-column label="本次发货件数" align="center" prop="deliveryQuantityOnce" width="100">
           <template slot-scope="scope">
             {{ scope.row.deliveryQuantityOnce }}
           </template>
@@ -192,9 +192,11 @@
           <template slot-scope="scope">
             {{ scope.row.deliveryWeightOnce }}
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="可发货件数" align="center" prop="couldDeliveryQuantity" />
         <el-table-column label="可发货重量/T" align="center" prop="couldDeliveryWeight" />
+        <el-table-column label="订单件数" align="center" prop="quantity" />
+        <el-table-column label="订单重量/T" align="center" prop="weight" />
         <el-table-column label="超重件数" align="center" prop="excessQuantity" />
         <el-table-column label="超量重量/T" align="center" prop="excessWeight">
           <template slot-scope="scope">
@@ -639,7 +641,6 @@ export default {
             type: 'success',
             message: '删除成功!'
           })
-          this.syncUnshippedData() // 同步恢复未发货明细中的可用数量
         }
       }).catch(() => {
         this.$message({
@@ -745,39 +746,6 @@ export default {
 
       return codes
     },
-    // 同步计算未发货明细的可发货量（扣减已被加入发货明细的数量）
-    syncUnshippedData() {
-      if (!this.unshipData || !this.unshipData.length) return
-      
-      this.unshipData.forEach(item => {
-        let addedQuantity = 0
-        let addedWeight = 0
-        
-        // 遍历所有发货明细分组，统计该行数据已被加入的总量
-        this.shipData.forEach(group => {
-          group.items.forEach(shipItem => {
-            if (shipItem.id === item.id) {
-              addedQuantity += Number(shipItem.deliveryQuantity || 0)
-              addedWeight += Number(shipItem.deliveryWeight || 0)
-            }
-          })
-        })
-        
-        // 基于原始的可发货量进行扣除
-        const originQty = Number(item.originalCouldDeliveryQuantity || 0)
-        const originWgt = Number(item.originalCouldDeliveryWeight || 0)
-        
-        const newCouldQty = Math.max(0, originQty - addedQuantity)
-        const newCouldWgt = Math.max(0, originWgt - addedWeight)
-        
-        this.$set(item, 'couldDeliveryQuantity', newCouldQty)
-        this.$set(item, 'couldDeliveryWeight', newCouldWgt.toFixed(3))
-        
-        // 同步更新用户能看到的上限及默认输入值 (设置为剩余可发货量)
-        this.$set(item, 'deliveryQuantityOnce', newCouldQty)
-        this.$set(item, 'deliveryWeightOnce', newCouldWgt.toFixed(3))
-      })
-    },
     // 未发货明细查询
     getUnshippedList() {
       if (!this.searchForm.salesOrderNo) {
@@ -806,7 +774,6 @@ export default {
               deliveryWeightOnce: item.couldDeliveryWeight
             }
           })
-          this.syncUnshippedData()
           this.total = res.total
         }
       })
@@ -986,7 +953,6 @@ export default {
         this.$refs.unshipTable.clearSelection()
       }
       this.selectingList = []
-      this.syncUnshippedData() // 同步扣减未发货明细中的可用数量
     },
 
     // 混仓发货
@@ -1092,7 +1058,6 @@ export default {
             this.$refs.unshipTable.clearSelection()
           }
           this.selectingList = []
-          this.syncUnshippedData() // 同步扣减未发货明细中的可用数量
           this.dialogVisibleMixed = false
           this.$refs.searchMixedFormRef.resetFields()
         }
@@ -1244,7 +1209,6 @@ export default {
         // 过滤掉没有任何 items 的分组
         this.shipData = this.shipData.filter(group => group.items.length > 0)
         this.$message.success('批量删除成功')
-        this.syncUnshippedData() // 同步恢复未发货明细中的可用数量
       })
     },
 
