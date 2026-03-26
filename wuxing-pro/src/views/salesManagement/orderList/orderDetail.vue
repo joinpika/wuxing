@@ -1176,18 +1176,18 @@ export default {
     }
   },
   watch: {
-    // 监听路由 params 变化（因为 id 在 params 中）
-    '$route.params.id': {
-      immediate: true,
-      handler(newId, oldId) {
-        if (newId) {
-          this.id = newId
-          this.searchFormContract.orderId = newId
-          this.resetData()
-          this.getOrderDetail(newId)
-        }
-      }
-    },
+    // // 监听路由 params 变化（因为 id 在 params 中）
+    // '$route.params.id': {
+    //   immediate: true,
+    //   handler(newId, oldId) {
+    //     if (newId) {
+    //       this.id = newId
+    //       this.searchFormContract.orderId = newId
+    //       this.resetData()
+    //       this.getOrderDetail(newId)
+    //     }
+    //   }
+    // },
     tableData: {
       handler() {
         this.autoFitColumns('mainTable')
@@ -2342,6 +2342,7 @@ export default {
       ruleMap.forEach((rule, key) => {
         this.saleDatas.push(rule)
       })
+      console.info(this.saleDatas, 'saleDatas')
     },
     handleClick(tab, event) {
       // 当切换到合同信息标签页时，加载合同数据

@@ -44,10 +44,11 @@ export function delPurchaseDetail(id) {
 }
 
 // 查询采购申请单明细列表
-export function getPurchaseDetailEcho(id) {
+export function getPurchaseDetailEcho(id,query) {
   return request({
     url: '/bus/purchaseDetail/echo/' + id,
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

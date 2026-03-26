@@ -30,7 +30,7 @@
               :value="dict.value" />
           </el-select> 
         </el-form-item>
-        <el-form-item label="收货地址：">
+        <el-form-item label="收货区域：">
           <el-input
             v-model="searchForm.deliveryAddress"
             class="form-input"
@@ -164,25 +164,7 @@
           label="收货区域"
           align="center"
           fixed
-        >
-          <template slot-scope="scope">
-            <span v-if="!isEdit">{{ scope.row.deliveryAddress }}</span>
-            <el-select
-              v-else
-              v-model="scope.row.deliveryAddress"
-              placeholder="请选择"
-              filterable
-              clearable
-              @change="handleChange(scope.row)"
-            >
-              <el-option
-                v-for="dict in dict.type.bus_receive_region"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </template>
+        > 
         </el-table-column>
         <el-table-column
           prop="totalMarkup"
@@ -248,7 +230,7 @@
         >
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.salesShippingFee }}</span> -->
-            <span v-if="!isEdit">{{ scope.row.salesShippingFee }}</span>
+            <span v-if="!isEdit || scope.row.isOneTicket===0">{{ scope.row.salesShippingFee }}</span>
             <el-input
               v-else
               v-model="scope.row.salesShippingFee"
@@ -296,7 +278,7 @@
           label="创建时间"
           align="center"
         />
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button
               v-if="!isEdit"

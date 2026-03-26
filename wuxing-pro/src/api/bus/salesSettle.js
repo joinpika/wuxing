@@ -69,3 +69,10 @@ export function getDeliveryNo(query) {
     params: query
   })
 }
+
+export function redSalesSettle(id) {
+  return request({
+    url: '/bus/salesSettle/red/' + id,
+    method: 'post'
+  })
+}

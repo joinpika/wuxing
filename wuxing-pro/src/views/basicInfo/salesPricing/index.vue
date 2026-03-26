@@ -1,71 +1,80 @@
 <template>
   <div class="container">
     <!-- 搜索区域 -->
-    <div class="form-head mb-10">
-      <el-form :inline="true" :model="searchForm">
-        <!-- :label-width="labelWith" -->
-        <el-form-item label="材质：" label-width="70px">
-          <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input-mini">
-            <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="发货省份：" label-width="90px">
-          <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input-mini">
-            <!-- <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" /> -->
-            <el-option
-              v-for="dict in dict.type.bus_ship_province"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="参考区域+钢厂：" label-width="120px">
-          <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input-mini">
-            <el-option
-              v-for="dict in dict.type.bus_reference_region_mill"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label= " " label-width="40px">
-          <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
-          <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </div>
-
-    <!-- 操作按钮区域 -->
-    <div class="form-function btn-group">
+    <div style="text-align: right;">
       <el-button
-        type="success"
-        icon="el-icon-plus"
-        plain
-        mini
-        style="margin-left: -1px;"
-        @click="handleAddRule"
-      >新增</el-button>
-      <el-upload
-        v-loading="uploadLoading"
-        action="none"
-        :before-upload="beforeUpload"
-        :auto-upload="true"
-        :show-file-list="false"
-        :http-request="upLoadExcel"
-        class="inline-block"
-        :file-list="fileList"
-        :headers="headersObj"
-        accept=".xlsx,.xls"
-      >
-        <el-button icon="el-icon-upload" class="form-btn" type="primary" plain>
-          导入
-        </el-button>
-      </el-upload>
-      <el-button type="primary" icon="el-icon-download" class="form-btn" plain @click="handleExport">导出</el-button>
-      <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
-      <el-button type="danger" icon="el-icon-delete" plain @click="handleDelete('batch', '')">批量删除</el-button>
+        type="text"
+        :icon="showTop ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"
+        @click="showTop = !showTop"
+      >{{ showTop ? '收起' : '展开' }}</el-button>
+    </div>
+    <div v-show="showTop">
+          <div class="form-head ">
+            <el-form :inline="true" :model="searchForm">
+              <!-- :label-width="labelWith" -->
+              <el-form-item label="材质：" label-width="70px">
+                <el-select v-model="searchForm.material" placeholder="请选择" filterable clearable class="form-input-mini">
+                  <el-option v-for="item in optionsMaterial" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="发货省份：" label-width="90px">
+                <el-select v-model="searchForm.receiveRegion" placeholder="请选择" filterable clearable class="form-input-mini">
+                  <!-- <el-option v-for="item in optionsSteelMill" :key="item.value" :label="item.label" :value="item.value" /> -->
+                  <el-option
+                    v-for="dict in dict.type.bus_ship_province"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="参考区域+钢厂：" label-width="120px">
+                <el-select v-model="searchForm.referenceRegionMill" placeholder="请选择" filterable clearable class="form-input-mini">
+                  <el-option
+                    v-for="dict in dict.type.bus_reference_region_mill"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  />
+                </el-select>
+              </el-form-item>
+              <el-form-item label= " " label-width="40px">
+                <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
+                <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+              </el-form-item>
+            </el-form>
+          </div>
+
+          <!-- 操作按钮区域 -->
+          <div class="form-function btn-group">
+            <el-button
+              type="success"
+              icon="el-icon-plus"
+              plain
+              mini
+              style="margin-left: -1px;"
+              @click="handleAddRule"
+            >新增</el-button>
+            <el-upload
+              v-loading="uploadLoading"
+              action="none"
+              :before-upload="beforeUpload"
+              :auto-upload="true"
+              :show-file-list="false"
+              :http-request="upLoadExcel"
+              class="inline-block"
+              :file-list="fileList"
+              :headers="headersObj"
+              accept=".xlsx,.xls"
+            >
+              <el-button icon="el-icon-upload" class="form-btn" type="primary" plain>
+                导入
+              </el-button>
+            </el-upload>
+            <el-button type="primary" icon="el-icon-download" class="form-btn" plain @click="handleExport">导出</el-button>
+            <el-button type="warning" icon="el-icon-download" plain @click="handleImportTemplate">导入模板</el-button>
+            <el-button type="danger" icon="el-icon-delete" plain @click="handleDelete('batch', '')">批量删除</el-button>
+          </div>
     </div>
 
     <!-- 产品信息表格 -->
@@ -75,7 +84,8 @@
         border
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
-        max-height="600"
+        :cell-style="tableCellStyle"
+        max-height="900"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
@@ -107,7 +117,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="specification" label="规格" align="center" fixed />
-        <el-table-column prop="dailyReferencePrice" label="当日参考价" align="center" fixed />
+        <el-table-column prop="dailyReferencePrice"  label="当日参考价" align="center" fixed />
         <el-table-column prop="referenceRegionMill" min-width="110" label="参考区域+钢厂" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
@@ -143,7 +153,7 @@
         <el-table-column prop="priceGap" label="极差" align="center">
           <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.priceGap }}</span>
-            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" @input="handleChange(scope.row)" />
+            <el-input v-else v-model="scope.row.priceGap" placeholder="请输入" @input="handleInputLimit(scope.row, 'priceGap')" />
           </template>
         </el-table-column>
         <el-table-column prop="freightCost" label="运费" align="center">
@@ -157,7 +167,7 @@
         <el-table-column prop="createTime" label="创建时间"  align="center" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
         <el-table-column prop="updateTime" label="更新时间" align="center" />
-        <el-table-column label="操作" width="180" fixed="right" align="center">
+        <el-table-column label="操作" width="240" fixed="right" align="center">
           <!-- <el-table-column label="操作" width="300" align="center"> -->
           <template slot-scope="scope">
             <el-button
@@ -399,6 +409,7 @@ export default {
   mixins: [useColumnAutoWidth],
   data() {
     return {
+      showTop: true,
       specificationOptions: [],
       currentHistoryId: null, // 1. 多存一个 id
       labelWith: '120px',
@@ -535,6 +546,20 @@ export default {
       deep: true
     }
   },
+  computed: {
+    tableGroupMap() {
+      const map = {}
+      let groupCount = 0
+      this.tableData.forEach(row => {
+        const key = `${row.material}_${row.receiveRegion}`
+        if (!(key in map)) {
+          map[key] = groupCount % 2
+          groupCount++
+        }
+      })
+      return map
+    }
+  },
   created() {
     this.getMaterialList()
     this.getArea()
@@ -545,6 +570,24 @@ export default {
     this.autoFitColumns('ownTable')
   },
   methods: {
+    tableCellStyle({ row, column, rowIndex, columnIndex }) {
+      if ([1, 2, 3].includes(columnIndex)) {
+        const key = `${row.material}_${row.receiveRegion}`
+        const groupIndex = this.tableGroupMap[key]
+        if (groupIndex === 0) {
+          return { backgroundColor: '#faecd8' } // 深黄
+        } else if (groupIndex === 1) {
+          return { backgroundColor: '#fdf6ec' } // 浅黄
+        }
+      }
+      if (columnIndex === 4) {
+        return { backgroundColor: '#ecf5ff' } // 浅蓝
+      }
+      if (columnIndex === 6) {
+        return { backgroundColor: '#f4f4f5' } // 浅灰
+      }
+      return {}
+    },
     // 聚焦时清掉 0
     clearZero(row, key) {
       console.log('row', row)
@@ -666,7 +709,60 @@ export default {
         value = value.replace(/^(\-)*(\d+)\.(\d\d).*$/, '$1$2.$3')
         row[field] = value
       }
+      this.applyLinkedEdit(row, field)
       this.handleChange(row)
+    },
+    applyLinkedEdit(sourceRow, field) {
+      if (!Array.isArray(this.tableData) || this.tableData.length === 0) return
+
+      if (field === 'dailyFourEPrice') {
+        const key = sourceRow.referenceRegionMill
+        if (!key) {
+          this.updateRowDailyReferencePrice(sourceRow)
+          return
+        }
+
+        const nextValue = sourceRow.dailyFourEPrice
+        this.tableData.forEach(row => {
+          if (row.referenceRegionMill === key) {
+            row.dailyFourEPrice = nextValue
+            this.updateRowDailyReferencePrice(row)
+          }
+        })
+        return
+      }
+
+      if (field === 'basePremium' || field === 'freightCost') {
+        const material = sourceRow.material
+        const receiveRegion = sourceRow.receiveRegion
+        if (!material || !receiveRegion) {
+          this.updateRowDailyReferencePrice(sourceRow)
+          return
+        }
+
+        const nextValue = sourceRow[field]
+        this.tableData.forEach(row => {
+          if (row.material === material && row.receiveRegion === receiveRegion) {
+            row[field] = nextValue
+            this.updateRowDailyReferencePrice(row)
+          }
+        })
+        return
+      }
+
+      this.updateRowDailyReferencePrice(sourceRow)
+    },
+    updateRowDailyReferencePrice(row) {
+      const toNumberOrZero = (value) => {
+        if (value === null || value === undefined || value === '') return 0
+        const num = Number(value)
+        return Number.isFinite(num) ? num : 0
+      }
+      const dailyReferencePrice = toNumberOrZero(row.dailyFourEPrice) +
+        toNumberOrZero(row.basePremium) +
+        toNumberOrZero(row.freightCost) +
+        toNumberOrZero(row.priceGap)
+      row.dailyReferencePrice = Number(dailyReferencePrice.toFixed(2))
     },
     // 处理输入框变化
     handleChange(row) {
@@ -988,4 +1084,20 @@ export default {
 .hidden {
   display: none;
 }
+
+.form-table .el-input__inner {
+  height: 28px;
+  line-height: 28px;
+}
+
+.form-table .el-input__icon {
+  line-height: 28px;
+}
+
+/* 使表格内输入框/下拉框背景透明，以便单元格底色显示 */
+.form-table .el-table__row td .el-input__inner,
+.form-table .el-table__row td .el-select .el-input__inner {
+  background-color: transparent !important;
+}
+ 
 </style>

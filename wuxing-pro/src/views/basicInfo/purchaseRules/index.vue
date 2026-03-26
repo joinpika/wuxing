@@ -192,7 +192,7 @@
         </el-table-column>
         <el-table-column prop="createByName" label="创建人" align="center" />
         <el-table-column prop="createTime" label="创建时间" align="center" />
-        <el-table-column label="操作" width="150" fixed="right" align="center">
+        <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button
               v-if="isEdit"
@@ -950,10 +950,59 @@ export default {
         row[field] = value
       }
       this.handleChange(row)
+      this.applyLinkedEdit(row, field)
+    },
+    applyLinkedEdit(sourceRow, field) {
+      const fieldsToSync = [
+        'purchaseMarkupAmount',
+        'discountRate',
+        'shippingSubsidy',
+        'tenDaySubsidy',
+        'monthlyRebate',
+        'quarterlyRebate',
+        'yearlyRebate'
+      ]
+
+      if (fieldsToSync.includes(field)) {
+        const { steelMillName, material } = sourceRow
+        const newValue = sourceRow[field]
+
+        this.tableData.forEach(targetRow => {
+          if (targetRow.steelMillName === steelMillName && targetRow.material === material) {
+            if (targetRow !== sourceRow) {
+              targetRow[field] = newValue
+            }
+            this.updateTotalMarkup(targetRow)
+            targetRow.needUpdate = true
+          }
+        })
+      }
+    },
+    updateTotalMarkup(row) {
+      const toNumber = (val) => {
+        const num = parseFloat(val)
+        return isNaN(num) ? 0 : num
+      }
+
+      const total =
+            toNumber(row.dailyFourEPrice) +
+            toNumber(row.purchaseMarkupAmount) -
+            toNumber(row.discountRate) +
+            toNumber(row.priceGap) +
+            toNumber(row.shippingSubsidy) +
+            toNumber(row.tenDaySubsidy) +
+            toNumber(row.monthlyRebate) +
+            toNumber(row.quarterlyRebate) +
+            toNumber(row.yearlyRebate) +
+            toNumber(row.otherAllowance1)+
+            toNumber(row.otherAllowance2)
+
+      row.totalMarkup = parseFloat(total.toFixed(2))
     },
     // 处理输入框变化
     handleChange(row) {
       row.needUpdate = true
+      this.updateTotalMarkup(row)
     },
     // 保存
     async handleSubmit() {
@@ -1247,5 +1296,5 @@ export default {
   font-weight: bold;
   color: #000;
   margin-bottom: 10px;
-}
+} 
 </style>
