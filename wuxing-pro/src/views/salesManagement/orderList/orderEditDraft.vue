@@ -819,6 +819,7 @@ export default {
     this.getGuarantor()
     this.getSteel()
     this.getWarehouse()
+    this.getSteelMillWarehouse()
     this.getlistProductSpec()
     this.getlistProductMaterial()
     this.getList()
@@ -1696,10 +1697,16 @@ export default {
       if (type === 'sub') {
         this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
-        if (!val || val.length === 0) return
-        listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
-          if (res.code === 200) {
-            this.warehouseIdListSub = res.data || res.rows || []
+        if (!val || val.length === 0) {
+          this.getSteelMillWarehouse()
+          return
+        }
+        listWarehouseAll({ warehouseType: 2, categoryType: 1, steelMillIds: val }).then(res => {
+          if (res.code === 200 && res.rows.length > 0) {
+            this.warehouseIdListSub = res.rows.map(item => ({
+              warehouseId: item.id,
+              warehouseName: item.warehouseName
+            }))
           }
         })
       } else {
@@ -1709,7 +1716,7 @@ export default {
           return
         }
         // 良品库：categoryType=1
-        listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
+        listSnapshotWarehouseBySteelMill(val, { categoryType: 1 }).then(res => {
           console.log(res.rows, '=======根据钢厂查仓库所查出来的仓库')
           const list = res.rows || res.data || []
           this.warehouseIdList = list.map(item => ({
@@ -1718,6 +1725,16 @@ export default {
           }))
         })
       }
+    },
+    getSteelMillWarehouse(){
+      listWarehouseAll({ warehouseType: 2, categoryType: 1 }).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+            this.warehouseIdListSub = res.rows.map(item => ({
+              warehouseId: item.id,
+              warehouseName: item.warehouseName
+            }))
+        }
+      })
     },
     // 获取仓库全部数据
     getWarehouse() {

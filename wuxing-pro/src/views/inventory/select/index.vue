@@ -117,14 +117,20 @@
             <div class="mb-20">
               <el-row :gutter="10">
                 <el-col :span="1.5">
-                  <el-button
+                  <vue-json-excel
                     v-hasPermi="['system:user:export']"
-                    class="form-btn"
-                    type="primary"
-                    plain
-                    icon="el-icon-download"
-                    @click="handleExport"
-                  >导出</el-button>
+                    :data="ownWareHouseList"
+                    :fields="ownExcelFields"
+                    :name="'自有库存_' + new Date().getTime()+'.xlsx'"
+                    worksheet="自有库存"
+                  >
+                    <el-button
+                      class="form-btn"
+                      type="primary"
+                      plain
+                      icon="el-icon-download"
+                    >导出</el-button>
+                  </vue-json-excel>
                 </el-col>
                 <!-- <el-col :span="1.5">
                   <el-upload v-loading="uploadLoading" action="none" :before-upload="beforeUpload" :auto-upload="true"
@@ -1210,6 +1216,47 @@ export default {
     this.cachedSteelWareHouseList = [...this.steelWareHouseList]
     this.cachedTotal = this.total
     this.cachedTotalSteel = this.totalSteel
+  }, 
+  computed: {
+    ownExcelFields() {
+      const isAdmin = this.checkPermi(['bus:BusWarehouseSnapshot:admin'])
+      const fields = {
+        '钢厂': 'steelMillName',
+        '库存材质': 'material',
+        '规格': 'specification',
+        '米数': 'length',
+        '仓库': 'warehouseName',
+        '仓库种类': {
+          field: 'categoryType',
+          callback: value => {
+            if (value === 1) return '良品库'
+            if (value === 2) return '不良品库'
+            return ''
+          }
+        },
+        '可下单件数': 'couldSaleQuantity',
+        '可下单重量': 'couldSaleWeight'
+      }
+
+      if (isAdmin) {
+        Object.assign(fields, {
+          '可发货件数': 'couldDeliveryQuantity',
+          '可发货重量': 'couldDeliveryWeight',
+          '库存件数': 'quantity',
+          '库存总量': 'weight',
+          '库存成本单价': 'unitPriceAfter',
+          '库存成本总金额': 'costTotalAmount',
+          '已发货件数': 'lockQuantity',
+          '已发货重量': 'lockWeight'
+        })
+      }
+
+      Object.assign(fields, {
+        '本方公司': 'deptName',
+        '件重': 'pieceWeight'
+      }) 
+      return fields
+    }
   },
   methods: {
     checkPermi,
@@ -1221,7 +1268,7 @@ export default {
       if (!steelMillId) {
         this.getWarehouse(1)
       }else{
-        listSnapshotWarehouseBySteelMill(steelMillId).then(res => {
+        listSnapshotWarehouseBySteelMill(this.queryParams.steelMillIds).then(res => {
           const list = res.rows || res.data || []
           this.optionsWarehouse = list.map(item => ({
             label: item.warehouseName,
@@ -1237,13 +1284,15 @@ export default {
       const steelMillId = Array.isArray(val) ? val[0] : val
       if (!steelMillId) {
         this.getWarehouse(2)
-      }else{
-        listStockWarehouseList({ steelMillId }).then(res => {
-          const list = res.rows || res.data || []
-          this.optionsWarehouse = list.map(item => ({
-            label: item.warehouseName,
-            value: item.id || item.warehouseId
-          }))
+      }else{ 
+        listWarehouseAll({ warehouseType: 2, steelMillIds: this.queryParamsSteel.steelMillIds }).then((res) => {
+          this.optionsWarehouse = []
+          if (res.code === 200 && res.rows.length > 0) {
+            this.optionsWarehouse = res.rows.map((item) => ({
+              label: item.warehouseName,
+              value: item.id
+            }))
+          }
         })
       } 
     },
@@ -1837,25 +1886,7 @@ export default {
     },
     /** 导出按钮操作 */
     async handleExport() {
-      const { steelMillIds, warehouseIds, material, specification } = this.queryParams
-      const queryMaterial = this.queryMaterial
-      const params = {
-        ...this.queryParams,
-        steelMillIds: Array.isArray(steelMillIds) ? steelMillIds.join(',') : steelMillIds,
-        warehouseIds: Array.isArray(warehouseIds) ? warehouseIds.join(',') : warehouseIds,
-        material: Array.isArray(material) ? material.join(',') : material,
-        specification: Array.isArray(specification) ? specification.join(',') : specification
-      }
-      if (Array.isArray(queryMaterial) && queryMaterial.length) {
-        params.material = queryMaterial.join(',')
-      }
-      try {
-        const res = await getBusWarehouseSnapshotExport(params)
-        this.downloadFile(res, 2) // 复用上面的通用下载方法
-      } catch (e) {
-        console.error(e)
-        this.$message.error('导出失败')
-      }
+      // 已改用 vue-json-excel 纯前端导出，详见模板及 ownExcelFields 计算属性
     },
     downloadFile(axiosRes, type) {
       const blob = axiosRes.data || axiosRes // 兼容只传 Blob

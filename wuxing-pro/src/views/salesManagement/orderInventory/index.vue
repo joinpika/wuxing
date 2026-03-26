@@ -830,6 +830,7 @@ export default {
     this.getGuarantor()
     this.getSteel()
     this.getWarehouse()
+    this.getSteelMillWarehouse()
     this.getlistProductSpec()
     this.getlistProductMaterial()
     this.getContractMaterialList()
@@ -887,8 +888,19 @@ export default {
       if (type === 'sub') {
         this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
-        if (!val || val.length === 0) return
-        listWarehouseAll({ warehouseType: 2, categoryType: 1, steelMillId: val[0] }).then(res => {
+        if (!val || val.length === 0) {
+          listWarehouseAll({ warehouseType: 2, categoryType: 1 }).then(res => {
+            if (res.code === 200 && res.rows.length > 0) {
+              console.log(res.rows, '======初始化的仓库')
+              this.warehouseIdListSub = res.rows.map(item => ({
+                warehouseId: item.id,
+                warehouseName: item.warehouseName
+              }))
+            }
+          })
+          return
+        }
+        listWarehouseAll({ warehouseType: 2, categoryType: 1, steelMillIds: val }).then(res => {
           if (res.code === 200 && res.rows.length > 0) {
             this.warehouseIdListSub = res.rows.map(item => ({
               warehouseId: item.id,
@@ -903,7 +915,7 @@ export default {
           return
         }
         // 良品库：categoryType=1
-        listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
+        listSnapshotWarehouseBySteelMill(this.searchFormData.steelMillIds, { categoryType: 1 }).then(res => {
           const list = res.rows || res.data || []
           console.log(list, '=======根据钢厂查仓库所查出来的仓库')
           this.warehouseIdList = list.map(item => ({
@@ -1674,6 +1686,16 @@ export default {
             value: item.id,
             label: item.warehouseName
           }))
+        }
+      })
+    },
+    getSteelMillWarehouse(){
+      listWarehouseAll({ warehouseType: 2, categoryType: 1 }).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+            this.warehouseIdListSub = res.rows.map(item => ({
+              warehouseId: item.id,
+              warehouseName: item.warehouseName
+            }))
         }
       })
     },

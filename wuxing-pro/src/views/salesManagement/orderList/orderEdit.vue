@@ -797,6 +797,7 @@ export default {
     this.getGuarantor()
     this.getSteel()
     this.getWarehouse()
+    this.getSteelMillWarehouse()
     this.getlistProductSpec()
     this.getlistProductMaterial()
     // this.getlistProductType()
@@ -1883,10 +1884,16 @@ export default {
       if (type === 'sub') {
         this.searchFormSub.warehouseIds = []
         this.warehouseIdListSub = []
-        if (!val || val.length === 0) return
-        listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
-          if (res.code === 200) {
-            this.warehouseIdListSub = res.data || res.rows || []
+        if (!val || val.length === 0) {
+          this.getSteelMillWarehouse()
+          return
+        }
+        listWarehouseAll({ warehouseType: 2, categoryType: 1, steelMillIds: val }).then(res => {
+          if (res.code === 200 && res.rows.length > 0) {
+            this.warehouseIdListSub = res.rows.map(item => ({
+              warehouseId: item.id,
+              warehouseName: item.warehouseName
+            }))
           }
         })
       } else {
@@ -1897,7 +1904,7 @@ export default {
           return
         }
         // 良品库：categoryType=1
-        listSnapshotWarehouseBySteelMill(val[0], { categoryType: 1 }).then(res => {
+        listSnapshotWarehouseBySteelMill(this.searchFormData.steelMillIds, { categoryType: 1 }).then(res => {
           const list = res.rows || res.data || []
           this.warehouseIdList = list.map(item => ({
             label: item.warehouseName,
@@ -1905,6 +1912,16 @@ export default {
           }))
         })
       }
+    },
+    getSteelMillWarehouse(){
+      listWarehouseAll({ warehouseType: 2, categoryType: 1 }).then(res => {
+        if (res.code === 200 && res.rows.length > 0) {
+            this.warehouseIdListSub = res.rows.map(item => ({
+              warehouseId: item.id,
+              warehouseName: item.warehouseName
+            }))
+        }
+      })
     },
     // 获取仓库全部数据
     getWarehouse() {
