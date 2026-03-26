@@ -676,8 +676,8 @@
       </el-tabs>
     </div>
     <div v-if="detailData.orderStatus !== 4" class="action-buttons form-submit">
-      <el-button
-        :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0)"
+      <el-button 
+        :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0) || financialOrder.unDeliveryWeight == 0"
         type="primary"
         @click="sendGo"
       >发货</el-button>
