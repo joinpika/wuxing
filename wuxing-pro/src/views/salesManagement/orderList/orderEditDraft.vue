@@ -136,7 +136,7 @@
           <el-col :span="12">
             <el-form-item label="收货信息：" prop="receiveInfo">
               <el-input v-model="searchForm.receiveInfo" type="textarea" :rows="2"
-                placeholder="请输入收货人和手机号，例如：张三 18911112222" class="form-input" @change="handleReceiveInfoChange" />
+                placeholder="请输入收货人和手机号，例如：张三18911112222/李四15311112222" class="form-input" @change="handleReceiveInfoChange" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -2535,12 +2535,23 @@ export default {
       if (!val) return
       parseNamePhone(val).then(res => {
         if (res.code === 200) {
-          const { name, phone, warning } = res.data
-          if (name && phone) {
-            this.searchForm.receiveInfo = `${name}-${phone}`
-          }
-          if (warning) {
-            this.$message.warning(warning)
+          if (Array.isArray(res.data) && res.data.length > 0) {
+            this.searchForm.receiveInfo = res.data
+              .map(item => `${item.name}-${item.phone}`)
+              .join('/')
+            
+            const warnings = res.data.filter(i => i.warning).map(i => i.warning)
+            if (warnings.length > 0) {
+              this.$message.warning(warnings.join('; '))
+            }
+          } else if (res.data && typeof res.data === 'object') {
+            const { name, phone, warning } = res.data
+            if (name && phone) {
+              this.searchForm.receiveInfo = `${name}-${phone}`
+            }
+            if (warning) {
+              this.$message.warning(warning)
+            }
           }
         }
       })

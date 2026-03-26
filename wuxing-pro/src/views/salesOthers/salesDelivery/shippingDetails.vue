@@ -58,7 +58,14 @@
           <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
         <el-form-item label="收货联系人：" prop="receiverContact">
-          <el-input v-model="searchForm.receiverContact" placeholder="请输入" class="form-input-plus" />
+          <el-autocomplete
+            v-model="searchForm.receiverContact"
+            :fetch-suggestions="querySearchContact"
+            placeholder="请输入或从下拉列表中选择"
+            class="form-input-plus"
+            :trigger-on-focus="true"
+            @select="handleContactSelect"
+          />
         </el-form-item>
         <el-form-item label="收货联系人电话：" prop="receiverPhone">
           <el-input v-model="searchForm.receiverPhone" placeholder="请输入" class="form-input-plus" />
@@ -278,6 +285,7 @@ export default {
         settlementFreightAddress: '',
         settlementRoute: '' // 运费结算路线
       },
+      contactOptions: [], // 联系人选项
       rules: {
         receiverProvince: [
           { required: false, message: '请选择省市区', trigger: 'change' }
@@ -416,6 +424,42 @@ export default {
     }
   },
   methods: {
+    parseReceiveInfo(info) {
+      if (!info) return
+      const contacts = info.split('/').map(item => {
+        // 尝试匹配 姓名+电话 格式，例如 "张三18911112222" 或 "张三-18911112222"
+        const match = item.match(/([^0-9\s-]+)[-\s]?([0-9-]+)/)
+        if (match) {
+          return {
+            value: match[1].trim(), // el-autocomplete 建议项必须包含 value 字段
+            name: match[1].trim(),
+            phone: match[2].trim()
+          }
+        }
+        return null
+      }).filter(Boolean)
+
+      this.contactOptions = contacts
+      // 如果只有一个联系人，自动填入；如果有多个，则不设置默认值，由用户自行选择或输入
+      if (contacts.length === 1) {
+        this.searchForm.receiverContact = contacts[0].name
+        this.searchForm.receiverPhone = contacts[0].phone
+      } else {
+        this.searchForm.receiverContact = ''
+        this.searchForm.receiverPhone = ''
+      }
+    },
+    querySearchContact(queryString, cb) {
+      const results = queryString
+        ? this.contactOptions.filter(i => i.name.toLowerCase().includes(queryString.toLowerCase()))
+        : this.contactOptions
+      cb(results)
+    },
+    handleContactSelect(item) {
+      if (item) {
+        this.searchForm.receiverPhone = item.phone
+      }
+    },
     handleCloseMixed() {
       this.dialogVisibleMixed = false
     },
@@ -441,8 +485,7 @@ export default {
         salesOrderNo: data.id || ''
       }
       if (data.receiveInfo) {
-        this.searchForm.receiverContact = data.receiveInfo.split('-')[0]
-        this.searchForm.receiverPhone = data.receiveInfo.split('-')[1]
+        this.parseReceiveInfo(data.receiveInfo)
       }
       // 设置下拉选项的默认值
       this.setDefaultOptions(data)
@@ -703,9 +746,8 @@ export default {
           this.getAreaData(this.searchForm.settlementRoute)
         }
         if (res.data.receiveInfo) {
-          this.searchForm.receiverContact = res.data.receiveInfo.split('-')[0]
-          this.searchForm.receiverPhone = res.data.receiveInfo.split('-')[1]
-        }
+        this.parseReceiveInfo(res.data.receiveInfo)
+      }
         console.log('this.searchForm :>> ', this.searchForm)
       })
     },
