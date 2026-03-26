@@ -103,28 +103,21 @@
           <el-table-column label="钢厂" align="center" prop="steelMill" />
           <el-table-column label="仓库" align="center" prop="warehouse" />
           <el-table-column label="发货件数" align="center" prop="deliveryQuantity">
-            <!-- <template slot-scope="scope">
+            <template slot-scope="scope">
               <el-input v-model="scope.row.deliveryQuantity" placeholder="请输入" type="number" :min="0"
                 @input="onChangeQuantity($event, scope.row)" @focus="clearZero(scope.row, 'deliveryQuantity')"
                 @blur="fillZero(scope.row, 'deliveryQuantity')" />
-            </template> -->
+            </template>
           </el-table-column>
           <el-table-column label="发货重量" align="center" prop="deliveryWeight">
-            <!-- <template slot-scope="scope">
+            <template slot-scope="scope">
               <el-input v-model="scope.row.deliveryWeight" placeholder="0" type="number" :min="0"
                 @input="onChangeWeight($event, scope.row)" @focus="clearZero(scope.row, 'deliveryWeight')"
                 @blur="fillZero(scope.row, 'deliveryWeight')" />
-            </template> -->
+            </template>
           </el-table-column>
           <el-table-column label="运费单价" align="center" prop="freightUnitPrice" />
           <el-table-column label="运费总额" align="center" prop="freightTotal" />
-          <!-- <el-table-column label="可发货重量" align="center" prop="couldDeliveryWeight" width="120" /> -->
-          <!-- <el-table-column label="超量重量/T" align="center" prop="excessWeight" width="120">
-            <template slot-scope="scope">
-              <span style="color: red">{{ scope.row.excessWeight }}</span>
-            </template>
-          </el-table-column> -->
-          <!-- <el-table-column label="未发货重量" align="center" prop="unDeliveredWeight" width="120" /> -->
           <el-table-column label="操作" align="center" fixed="right">
             <template slot-scope="scope">
               <el-button type="text" style="color: #f56c6c;" icon="el-icon-delete"
@@ -176,7 +169,6 @@
         :header-cell-style="{ background: '#f5f7fa' }" @selection-change="handleSelectionChange"
         @row-click="handleRowClick">
         <el-table-column width="60" align="center" type="selection" />
-        <!-- <el-table-column label="品种" align="center" prop="productType" /> -->
         <el-table-column label="库存材质" align="center" prop="inventoryMaterial" />
         <el-table-column label="合同材质" align="center" prop="contractMaterial" />
         <el-table-column label="规格" align="center" prop="specification">
@@ -191,16 +183,14 @@
         </el-table-column>
         <el-table-column label="钢厂" align="center" prop="steelMill" />
         <el-table-column label="仓库" align="center" prop="warehouse" />
-        <el-table-column label="本次发货件数" align="center" prop="" width="100">
+        <el-table-column label="本次发货件数" align="center" prop="deliveryQuantityOnce" width="100">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryQuantityOnce" placeholder="请输入" type="number" :min="0"
-              @input="onChangeQuantityOnce($event, scope.row)" @click.native.stop />
+            {{ scope.row.deliveryQuantityOnce }}
           </template>
         </el-table-column>
-        <el-table-column label="本次发货重量" align="center" prop="" width="120">
+        <el-table-column label="本次发货重量" align="center" prop="deliveryWeightOnce" width="120">
           <template slot-scope="scope">
-            <el-input v-model="scope.row.deliveryWeightOnce" placeholder="请输入" type="number" :min="0"
-              @input="onChangeWeightOnce($event, scope.row)" @click.native.stop />
+            {{ scope.row.deliveryWeightOnce }}
           </template>
         </el-table-column>
         <el-table-column label="可发货件数" align="center" prop="couldDeliveryQuantity" />
@@ -215,11 +205,6 @@
         <el-table-column label="已发货重量/T" align="center" prop="deliveryedWeight" />
         <el-table-column label="未发货件数" align="center" prop="unDeliveredQuantity" />
         <el-table-column label="未发货重量/T" align="center" prop="unDeliveredWeight" fixed="right"/>
-        <!-- <el-table-column label="库存冻结件数" align="center" prop="lockQuantity" width="130" />
-        <el-table-column label="库存冻结重量" align="center" prop="lockWeight" width="130" />
-        <el-table-column label="库存可用重量" align="center" prop="availableWeight" width="130" />
-        <el-table-column label="订单件数" align="center" prop="quantity" />
-        <el-table-column label="订单总重量/T" align="center" prop="weight" width="130" fixed="right" /> -->
       </el-table>
       <div class="text-right mt-10">
         <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
@@ -870,28 +855,6 @@ export default {
         return
       }
 
-      // // 计算结算明细单价并赋值
-      // const params = {
-      //   logisticsCompanyId: this.searchForm.logisticsCompany, // 物流公司id
-      //   steelMillId: this.selectingList[0].steelMillId, // 钢厂id
-      //   warehouseId: this.selectingList[0].warehouseId, // 仓库id
-      //   destinationFullAddress: this.searchForm.settlementRoute // 运费结算路线
-      // }
-      // // 请求一个默认的结算单价（用于没有单价的条目），注意不同钢厂/仓库可能单价不同，
-      // // 这里先用第一条的查询结果作为默认单价
-      // let defaultUnitPrice = 0
-      // await settleUnitPrice(params).then(res => {
-      //   console.log(res, '======结算运费单价')
-      //   if (res.code === 200) {
-      //     defaultUnitPrice = res.data
-      //     // 也设置到第一条（保持原逻辑兼容）
-      //     // this.selectingList[0].freightUnitPrice = res.data
-      //     this.selectingList.map(item => {
-      //       item.freightUnitPrice = res.data
-      //     })
-      //   }
-      // })
-
       // 校验选中数据的发货重量是否超过未发货重量
       let hasWeightValidationError = false
       const weightErrorMessages = []
@@ -1204,37 +1167,27 @@ export default {
       await Promise.all(promises)
     },
     onChangeQuantity(value, row) {
-      const quantity = Number(value || 0)
+      let quantity = Number(value || 0)
       this.$set(row, 'deliveryQuantity', value)
+      
+      // 联动计算本次发货重量
       const pieceWeight = Number(row.pieceWeight || 0)
-      // 发货重量 = 发货件数 * 件重
-      const weight = Number((quantity * pieceWeight).toFixed(3))
-      if (weight > Number(row.couldDeliveryWeight || 0)) {
-        this.$message.error('发货重量不能超过可发货重量')
-        this.$set(row, 'deliveryQuantity', Math.ceil(row.couldDeliveryWeight / pieceWeight))
-        this.$set(row, 'deliveryWeight', row.couldDeliveryWeight)
-        return
-      }
-      this.$set(row, 'deliveryWeight', weight)
+      const calculatedWeight = Number((quantity * pieceWeight).toFixed(3))
+      
+      this.$set(row, 'deliveryWeight', calculatedWeight)
+
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
       const unitPrice = Number(row.freightUnitPrice || 0)
-      this.$set(row, 'freightTotal', Number((unitPrice * weight).toFixed(3)))
+      this.$set(row, 'freightTotal', Number((unitPrice * calculatedWeight).toFixed(3)))
     },
     // 编辑发货重量（实时）
     onChangeWeight(value, row) {
-      // value 为输入的新值（字符串或数字）
-      const weight = Number(value || 0)
-      if (weight > Number(row.couldDeliveryWeight || 0)) {
-        this.$message.error('发货重量不能超过可发货重量')
-        this.$set(row, 'deliveryWeight', row.couldDeliveryWeight)
-        return
-      }
-      // 保证 row 的 deliveryWeight 为数值或字符串一致
+      let weight = Number(value || 0)
       this.$set(row, 'deliveryWeight', value)
+
       // 实时计算结算运费总价 = 结算运费单价 * 发货重量（保持现有规则）
       const unitPrice = Number(row.freightUnitPrice || 0)
       this.$set(row, 'freightTotal', Number((unitPrice * weight).toFixed(3)))
-      // 可选：打印调试信息
     },
     // 处理未发货明细：本次发货件数变更
     onChangeQuantityOnce(value, row) {
