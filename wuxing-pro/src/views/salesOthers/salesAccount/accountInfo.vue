@@ -36,14 +36,14 @@
         </el-row>
         <el-row v-if="settleForm.projectFullName">
           <el-col :span="12">
-            <el-form-item label="项目全称：">
-              <el-input v-model="settleForm.projectFullName" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }"
+            <el-form-item label="项目别称：">
+              <el-input v-model="settleForm.projectAlias" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }"
                 readonly class="form-input" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="项目别称：">
-              <el-input v-model="settleForm.projectAlias" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }"
+            <el-form-item label="业务员：">
+              <el-input v-model="settleForm.empName" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }"
                 readonly class="form-input" />
             </el-form-item>
           </el-col>
@@ -67,7 +67,7 @@
                     @change="handleDateChange" />
                 </el-form-item>
               </el-col>
-              <el-col :span="6">
+              <!-- <el-col :span="6">
                 <el-form-item label="发货单号：" prop="deliveryNo">
                   <el-select v-model="settleForm.deliveryNo" placeholder="请选择" class="form-input" filterable clearable
                     @change="changeDeliveryNo($event)">
@@ -91,7 +91,7 @@
                     <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
                 </el-form-item>
-              </el-col>
+              </el-col> -->
               <el-col :span="6">
                 <el-form-item label="是否审核：" prop="isBlueHidden">
                   <el-radio-group v-model="settleForm.isBlueHidden" @change="changeIsBlueHidden" class="form-input">
@@ -212,6 +212,7 @@ export default {
         projectId: null,
         projectFullName: '',
         projectAlias: '',
+        empName:'',
         salesOrderId: null,
         deliveryNo: '',
         productType: null,
@@ -331,7 +332,9 @@ export default {
       }
       getProjectLibrary(projectId).then(res => {
         if (res.code === 200 && res.data) {
+          console.log('res.data', res.data)
           this.settleForm.projectAlias = res.data.projectAlias
+          this.settleForm.empName = res.data && res.data.projectMainEmp?res.data.projectMainEmp:'' + res.data.deputyEmp1? '/' + res.data.deputyEmp1:'' + res.data.deputyEmp2? '/' + res.data.deputyEmp2:'' + res.data.deputyEmp3? '/' + res.data.deputyEmp3:'' || ''
         }
       })
     },
@@ -361,12 +364,13 @@ export default {
 
       // 客户
       if (data.customerId && data.customerName) {
-        const exists = this.customerOptions.some(item => item.value === data.customerId)
+        const exists = this.customerOptions.some(item => item.id === data.customerId)
         if (!exists) {
           this.customerOptions.unshift({
-            label: data.customerName,
-            value: data.customerId
+            customerName: data.customerName,
+            id: data.customerId,
           })
+          console.log(this.customerOptions,'=====客户名称jhjfsjfsdj')
         }
       }
 
@@ -451,7 +455,7 @@ export default {
     },
     getCustomerList() {
       listCustomerAll().then(res => {
-        // console.log(res, '========所有客户')
+        console.log(res, '========所有客户')
         if (res.code === 200) {
           this.customerOptions = res.rows
         }
@@ -537,7 +541,8 @@ export default {
       this.settleForm.salesOrderId = null
       const selected = this.projectOptions.find(item => item.id === this.settleForm.projectId)
       this.settleForm.projectFullName = selected && selected.projectName ? selected.projectName : ''
-      this.settleForm.projectAlias = ''
+      this.settleForm.projectAlias = selected && selected.projectAlias ? selected.projectAlias : '',
+      this.settleForm.empName = selected && selected.projectMainEmp?selected.projectMainEmp:'' + selected.deputyEmp1? selected.deputyEmp1:'' + selected.deputyEmp2? selected.deputyEmp2:'' + selected.deputyEmp3? selected.deputyEmp3:'' || ''
       this.getSalenum()
     },
     // 查询销售订单编号
@@ -760,38 +765,6 @@ export default {
       // 保留两位小数
       row.settlementAmount = amount.toFixed(2)
     },
-    getSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-      columns.forEach((column, index) => {
-        if (index === 0) {
-          sums[index] = '合计'
-          return
-        }
-        // 剔除无需合计的字段: 结算运费单价
-        if (index === 3 || index === 4 || index === 5 || index === 6 || index === 7 || index === 12 || index === 13 || index === 15) {
-          sums[index] = ''
-          return
-        }
-        const values = data.map(item => Number(item[column.property]))
-        if (!values.every(value => isNaN(value))) {
-          sums[index] = values.reduce((prev, curr) => {
-            const value = Number(curr)
-            if (!isNaN(value)) {
-              // 解决精度丢失
-              return Number((prev + curr).toFixed(3))
-            } else {
-              return prev
-            }
-          }, 0)
-          // sums[index]++
-        } else {
-          sums[index] = ''
-        }
-      })
-      return sums
-    }
-
   }
 }
 </script>
