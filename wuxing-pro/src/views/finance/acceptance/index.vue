@@ -205,7 +205,7 @@
             </div>
             <div class="info-row">
               <span class="info-label">额度：</span>
-              <span class="info-value">{{ customerInfo.financingLimit || "0.00" }}元</span>
+              <span class="info-value">{{ customerInfo.financingLimit || "0.00" }} 万元</span>
             </div>
           </div>
         </div>

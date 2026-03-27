@@ -80,7 +80,7 @@
             账期：{{ info.accountPeriod || 0 }}天
           </el-col>
           <el-col :span="6">
-            额度：{{ info.financingLimit || 0 }}元
+            额度：{{ info.financingLimit || 0 }} 万元
           </el-col>
         </el-row>
       </div>
@@ -400,7 +400,7 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div class="form-submit">
+    <div class="form-submit" v-if="result != 'success'">
       <el-button class="mb-10 mr-10 form-btn" @click="goBack">返回</el-button>
       <el-button type="primary" class="mb-10" v-if="!financeOperation" @click="handleSubmit">确认开票</el-button>
       <el-button type="primary" class="mb-10" v-if="financeOperation" @click="handleUpdate">确认上传</el-button>
@@ -471,6 +471,7 @@ export default {
       queryData: JSON.parse(this.$route.query.row || '{}'),
       invoiceId: 0,
       settleDetailIds: '',
+      result: 'error',
       financeOperation: false,
       previewVisible: false,
       previewUrl: '',
@@ -524,14 +525,17 @@ export default {
       return
     }
     //财务消息跳转
-    if (this.$route.query.invoiceId && this.$route.query.settleDetailIds) {
-      this.invoiceId = this.$route.query.invoiceId
-      this.settleDetailIds = this.$route.query.settleDetailIds
+    if (this.$route.query.invoiceId) {
+      this.invoiceId = this.$route.query.invoiceId 
+      this.result = this.$route.query.result
       //财务操作，只能上传
       this.financeOperation = true
-      
+     
       //根据invoiceId 查询对应详情 和 开票产品列表详情
       await this.initFinanceInvoiceData()
+      this.getCustomerFinance()
+      this.getOtherSituation()
+      this.getDetail()
       return
     }
     //
