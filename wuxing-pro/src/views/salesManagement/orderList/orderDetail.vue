@@ -295,7 +295,7 @@
             <el-table-column prop="weight" align="center" label="重量" />
             <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" />
             <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" />
-            
+
             <el-table-column prop="excessQuantity" align="center" label="超量件数">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessQuantity }}</span>
@@ -359,7 +359,7 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="合同信息" name="second">
-          
+
           <el-row class="mt-10 mb-10 file-form">
             <el-col :span="3">
               <el-button @click="handleGenerateContract">生成合同模板</el-button>
@@ -425,8 +425,10 @@
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" />
             <el-table-column prop="projectName" align="center" label="项目名称" />
-            <el-table-column prop="totalWeight" align="center" label="发货总重量/T" />
-            <el-table-column prop="pickupWeight" align="center" label="已提货重量" />
+            <el-table-column prop="deliveryQuantity" align="center" label="发货件数/T" />
+            <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" />
+            <el-table-column prop="pieceWeight" align="center" label="件重" />
+            <!-- <el-table-column prop="pickupWeight" align="center" label="已提货重量" />
             <el-table-column prop="unPickupWeight" align="center" label="未提货重量" />
             <el-table-column prop="pickStatus" align="center" label="提货状态">
               <template slot-scope="scope">
@@ -434,7 +436,7 @@
                 <span v-if="scope.row.pickStatus === 1">部分提货</span>
                 <span v-if="scope.row.pickStatus === 2">全部提货</span>
               </template>
-            </el-table-column>
+            </el-table-column> -->
             <el-table-column prop="deliveryDate" align="center" label="发货时间" />
             <el-table-column prop="createByName" align="center" label="发货人" />
             <el-table-column label="操作" align="center" width="200" fixed="right">
@@ -676,7 +678,7 @@
       </el-tabs>
     </div>
     <div v-if="detailData.orderStatus !== 4" class="action-buttons form-submit">
-      <el-button 
+      <el-button
         :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0) || financialOrder.unDeliveryWeight == 0"
         type="primary"
         @click="sendGo"
@@ -786,7 +788,7 @@
         <el-form-item label="项目名称" prop="projectName">
           <!-- 只读输入框，点击触发弹窗 -->
           <el-input v-model="formDialog.projectName" placeholder="请选择项目" readonly @focus="openProjectDialog" />
-        </el-form-item> 
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogFirstVisible = false">返回</el-button>
@@ -813,14 +815,14 @@
         <el-table-column prop="createTime" label="创建时间" align="center" width="170"/>
       </el-table>
       <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 10px;">
-            <single-upload 
+            <single-upload
               class="project-alias-upload"
               v-model="formDialog.attachmentUrl"
               :limit="10"
               :file-size="100"
               :file-type="['doc','docx','xls','xlsx','ppt','pptx','txt','pdf','jpg','jpeg','png','gif','bmp','zip','rar']"
             />
-      </el-row> 
+      </el-row>
       <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 5px;">
           <el-button type="primary" @click="confirmNoProject">确认无项目</el-button>
       </el-row>
@@ -1051,11 +1053,12 @@ import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
+import { listSalesDeliveryByOrderId } from '@/api/bus/salesDeliveryDetail.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderItemOther, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder, applyBorrow, queryNeedBorrowOrder } from '@/api/bus/salesOrder.js'
-import SingleUpload from '@/components/upload/index.vue' 
+import SingleUpload from '@/components/upload/index.vue'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
@@ -1306,7 +1309,7 @@ export default {
     // 借调审核
     handleSecondmentAudit(){
       console.log(this.selectedOwnedRows,'======wiriewureiwruio')
-      this.$router.push({ 
+      this.$router.push({
         path: '/salesManagement/secondment',
         query: {
           id:this.id,
@@ -1932,9 +1935,9 @@ export default {
     },
     // 获取发货记录
     getDeliveryRecord() {
-      listSalesDeliveryTwo(this.id).then(res => {
+      listSalesDeliveryByOrderId(this.id).then(res => {
         if (res.code === 200) {
-          this.tableContractData = res.rows
+          this.tableContractData = res.data || res.rows
         }
       })
     },
@@ -2186,8 +2189,8 @@ export default {
         totalCustomerLateFeeAmount: saleData.totalCustomerLateFeeAmount || 0, // 客户违约金金额
         totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金额
         totalWeight: data.totalOrderWeight || 0, // 订单总重量
-        deliveryWeight: data.deliveryWeight || 0, // 已发货重量
-        unDeliveryWeight: data.unDeliveryWeight || 0 // 未发货重量
+        deliveryWeight: data.totalDeliveryWeight || 0, // 已发货重量
+        unDeliveryWeight: Number(data.totalOrderWeight - data.totalDeliveryWeight ) || 0 // 未发货重量
       }
       this.detailData = {
         ...data,

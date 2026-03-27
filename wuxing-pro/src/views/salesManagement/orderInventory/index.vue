@@ -220,12 +220,12 @@
           <el-button @click="onAddOtherItem" class="mb-10" icon="el-icon-plus" type="primary" plain
             size="mini">其他费用</el-button>
           <el-table ref="addedItemsTable" border show-summary :data="addedItems" style="width: 100%"
-            :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getTableSummaries"
+            :header-cell-style="{ backgroundColor: '#f5f7fa' }" :summary-method="getAddedItemsSummaries"
             @selection-change="handleAddedItemsSelectionChange">
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
-            <el-table-column prop="material" label="库存材质" align="center" fixed/>
+            <el-table-column prop="material" sortable label="库存材质" align="center" fixed/>
             <!-- 合同材质（可编辑） -->
             <el-table-column label="合同材质" align="center" prop="contractMaterial" width="130" fixed>
               <template slot-scope="scope">
@@ -236,9 +236,9 @@
                 <el-input v-else v-model="scope.row.contractMaterial" placeholder="请输入其他费用名称" />
               </template>
             </el-table-column>
-            <el-table-column prop="specification" label="规格" align="center" fixed/>
-            <el-table-column prop="length" label="米数" align="center" fixed/>
-            <el-table-column prop="steelMillName" label="钢厂" align="center" fixed/>
+            <el-table-column prop="specification" sortable label="规格" align="center" fixed/>
+            <el-table-column prop="length" sortable label="米数" align="center" fixed/>
+            <el-table-column prop="steelMillName" sortable label="钢厂" align="center" fixed/>
             <el-table-column prop="warehouseName" label="仓库" align="center" fixed/>
             <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" />
             <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" />
@@ -642,8 +642,7 @@ export default {
         material: '', // 合同附件
         contractNo: '', // 合同号
         deliveryProvince: '' // 发货省份
-      },
-      selectedAddedItems: [], // 被勾选的已加入发货明细
+      }, 
       // 新增表单引用
       searchFormRef: null,
       // 新增校验规则
@@ -885,6 +884,17 @@ export default {
     this.clearScrollRestoreTimers()
   },
   methods: {
+    // 动态合计方法：如果有选中行，则只合计选中行；否则合计全部行
+    getAddedItemsSummaries(param) {
+      const { columns, data } = param
+      // 如果有选中的行，则使用选中的行数据进行合计，否则使用全部数据
+      const summaryData = this.selectedAddedItems && this.selectedAddedItems.length > 0
+        ? this.selectedAddedItems
+        : data
+
+      // 复用全局的 getTableSummaries 逻辑，但传入动态的数据源
+      return this.getTableSummaries({ columns, data: summaryData })
+    },
     getScrollStorageKey() {
       const routeKey = this.$route && this.$route.fullPath ? this.$route.fullPath : 'default'
       return `orderInventory:scrollTop:${routeKey}`
@@ -2435,7 +2445,7 @@ export default {
             this.searchForm.receiveInfo = res.data
               .map(item => `${item.name}-${item.phone}`)
               .join('/')
-            
+
             const warnings = res.data.filter(i => i.warning).map(i => i.warning)
             if (warnings.length > 0) {
               this.$message.warning(warnings.join('; '))

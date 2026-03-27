@@ -9,6 +9,14 @@ export function listSalesDeliveryDetail(query) {
   })
 }
 
+// 查询销售发货明细列表 (按订单 ID)
+export function listSalesDeliveryByOrderId(salesOrderId) {
+  return request({
+    url: '/bus/salesDeliveryDetail/list/' + salesOrderId,
+    method: 'get'
+  })
+}
+
 // 查询销售发货明细详细
 export function getSalesDeliveryDetail(id) {
   return request({
