@@ -249,6 +249,8 @@ export default {
       isDisabled: false,
       queryType: '',
       selectList: [],
+      scrollTopMap: {},
+      scrollRestoreTimers: []
     }
   },
   watch: {
@@ -276,8 +278,77 @@ export default {
   },
   mounted() {
     this.autoFitColumns('mainTable')
+    this.$nextTick(() => {
+      this.restorePageScrollPosition()
+    })
+  },
+  activated() {
+    this.$nextTick(() => {
+      this.restorePageScrollPosition()
+    })
+  },
+  deactivated() {
+    this.savePageScrollPosition()
+  },
+  beforeRouteLeave(to, from, next) {
+    this.savePageScrollPosition()
+    next()
+  },
+  beforeDestroy() {
+    this.savePageScrollPosition()
+    this.clearScrollRestoreTimers()
   },
   methods: {
+    getScrollMemoryKey() {
+      return this.$route && this.$route.fullPath ? this.$route.fullPath : 'salesAccount:accountInfo'
+    },
+    clearScrollRestoreTimers() {
+      this.scrollRestoreTimers.forEach(timer => clearTimeout(timer))
+      this.scrollRestoreTimers = []
+    },
+    getScrollContainer() {
+      let node = this.$el
+      while (node && node !== document.body) {
+        const style = window.getComputedStyle(node)
+        const overflowY = style.overflowY || style.overflow
+        const isScrollable = /(auto|scroll)/.test(overflowY)
+        if (isScrollable && node.scrollHeight > node.clientHeight) {
+          return node
+        }
+        node = node.parentElement
+      }
+      return window
+    },
+    getCurrentScrollTop() {
+      const container = this.getScrollContainer()
+      if (container === window) {
+        return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0
+      }
+      return container.scrollTop || 0
+    },
+    setCurrentScrollTop(top) {
+      const container = this.getScrollContainer()
+      if (container === window) {
+        window.scrollTo(0, top)
+      } else {
+        container.scrollTop = top
+      }
+    },
+    savePageScrollPosition() {
+      const key = this.getScrollMemoryKey()
+      this.scrollTopMap[key] = this.getCurrentScrollTop()
+    },
+    restorePageScrollPosition() {
+      const key = this.getScrollMemoryKey()
+      const top = Number(this.scrollTopMap[key] || 0)
+      if (!Number.isFinite(top) || top <= 0) return
+      this.clearScrollRestoreTimers()
+      const delays = [0, 40, 100, 220]
+      delays.forEach(delay => {
+        const timer = setTimeout(() => this.setCurrentScrollTop(top), delay)
+        this.scrollRestoreTimers.push(timer)
+      })
+    },
     async getOpenData(id) {
       const params = { id: id }
       this.dataLoading = true

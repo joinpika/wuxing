@@ -9,6 +9,7 @@
           :http-request="httpRequest"
           :before-upload="beforeAvatarUpload"
           :before-remove="confirmRemoveFile"
+          :on-preview="handlePreview"
           :on-remove="onRemove"
           :auto-upload="false"
           multiple
@@ -27,6 +28,35 @@
         </div>
       </div>
     </div>
+
+    <!-- 预览弹窗：图片直接预览；非图片用 iframe（如 pdf） -->
+    <el-dialog title="附件预览" :visible.sync="dialogVisible" width="80%" append-to-body>
+      <div v-if="previewImageUrl" class="preview-wrapper">
+        <div
+          class="image-preview-panel"
+          @wheel.prevent="onImageWheel"
+          @mousedown.prevent="startDrag"
+          @mousemove.prevent="onDrag"
+          @mouseup="stopDrag"
+          @mouseleave="stopDrag"
+        >
+          <img
+            :src="previewImageUrl"
+            alt="preview"
+            :style="{ transform: `translate(${imageOffsetX}px, ${imageOffsetY}px) scale(${imageScale})` }"
+            class="preview-image"
+          />
+        </div>
+      </div>
+      <div v-else-if="previewFileUrl" class="preview-wrapper">
+        <iframe :src="previewFileUrl" frameborder="0" style="width: 100%; height: 70vh;"></iframe>
+        <div style="margin-top: 12px; text-align: right;">
+          <el-button size="small" @click="openInNewTab(previewFileUrl)">新窗口打开</el-button>
+          <el-button size="small" type="primary" @click="downloadFile(previewFileUrl)">下载</el-button>
+        </div>
+      </div>
+      <div v-else class="preview-wrapper">暂无可预览内容</div>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -57,6 +87,12 @@ export default {
       dialogVisible: false,
       previewImageUrl: '',
       previewFileUrl: '',
+      imageScale: 1,
+      imageOffsetX: 0,
+      imageOffsetY: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
       uploading: false,
       // 标记是否正在上传过程中
       isUploading: false,
@@ -113,11 +149,57 @@ export default {
       if (this.isImageFile(file.name)) {
         this.previewImageUrl = fileUrl
         this.previewFileUrl = ''
+        this.imageScale = 1
+        this.imageOffsetX = 0
+        this.imageOffsetY = 0
       } else {
         this.previewImageUrl = ''
         this.previewFileUrl = fileUrl
       }
       this.dialogVisible = true
+    },
+
+    zoomIn() {
+      this.imageScale = Math.min(5, Number((this.imageScale + 0.2).toFixed(2)))
+    },
+
+    zoomOut() {
+      this.imageScale = Math.max(0.2, Number((this.imageScale - 0.2).toFixed(2)))
+    },
+
+    resetZoom() {
+      this.imageScale = 1
+      this.imageOffsetX = 0
+      this.imageOffsetY = 0
+    },
+
+    onImageWheel(e) {
+      if (e.deltaY < 0) {
+        this.zoomIn()
+      } else {
+        this.zoomOut()
+      }
+    },
+
+    startDrag(e) {
+      if (!this.previewImageUrl) return
+      this.isDragging = true
+      this.dragStartX = e.clientX
+      this.dragStartY = e.clientY
+    },
+
+    onDrag(e) {
+      if (!this.isDragging) return
+      const deltaX = e.clientX - this.dragStartX
+      const deltaY = e.clientY - this.dragStartY
+      this.imageOffsetX += deltaX
+      this.imageOffsetY += deltaY
+      this.dragStartX = e.clientX
+      this.dragStartY = e.clientY
+    },
+
+    stopDrag() {
+      this.isDragging = false
     },
 
     downloadFile(url) {
@@ -330,5 +412,27 @@ export default {
 
 .el-upload-list--text .el-upload-list__item {
   margin-top: 10px;
+}
+
+.image-preview-panel {
+  width: 100%;
+  height: 70vh;
+  overflow: auto;
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.preview-image {
+  max-width: 100%;
+  transform-origin: center center;
+  transition: transform 0.1s ease;
+}
+
+.image-preview-panel:active {
+  cursor: grabbing;
 }
 </style>

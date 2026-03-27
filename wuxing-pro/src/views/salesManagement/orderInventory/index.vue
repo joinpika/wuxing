@@ -789,7 +789,8 @@ export default {
       confirmLoading: false, // 控制「确认下单」按钮的 loading
       draftLoading: false, // 保存草稿按钮专用
       copyData: {},
-      currentTime: this.$moment().format('YYYYMMDDHHmmss') // 当前时间
+      currentTime: this.$moment().format('YYYYMMDDHHmmss'), // 当前时间
+      scrollRestoreTimers: []
     }
   },
   watch: {
@@ -844,8 +845,97 @@ export default {
   mounted() {
     this.autoFitColumns('addedItemsTable', 'addedItems')
     this.autoFitColumns('ownTable', 'ownInventory')
+    this.$nextTick(() => {
+      if (typeof this.restorePageScrollPosition === 'function') {
+        this.restorePageScrollPosition()
+      }
+    })
+  },
+  activated() {
+    this.$nextTick(() => {
+      if (typeof this.restorePageScrollPosition === 'function') {
+        this.restorePageScrollPosition()
+      }
+    })
+  },
+  deactivated() {
+    if (typeof this.savePageScrollPosition === 'function') {
+      this.savePageScrollPosition()
+    } else {
+      const top = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0
+      sessionStorage.setItem(this.getScrollStorageKey(), String(top))
+    }
+  },
+  beforeRouteLeave(to, from, next) {
+    if (typeof this.savePageScrollPosition === 'function') {
+      this.savePageScrollPosition()
+    } else {
+      const top = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0
+      sessionStorage.setItem(this.getScrollStorageKey(), String(top))
+    }
+    next()
+  },
+  beforeDestroy() {
+    if (typeof this.savePageScrollPosition === 'function') {
+      this.savePageScrollPosition()
+    } else {
+      const top = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0
+      sessionStorage.setItem(this.getScrollStorageKey(), String(top))
+    }
+    this.clearScrollRestoreTimers()
   },
   methods: {
+    getScrollStorageKey() {
+      const routeKey = this.$route && this.$route.fullPath ? this.$route.fullPath : 'default'
+      return `orderInventory:scrollTop:${routeKey}`
+    },
+    clearScrollRestoreTimers() {
+      this.scrollRestoreTimers.forEach(timer => clearTimeout(timer))
+      this.scrollRestoreTimers = []
+    },
+    getScrollContainer() {
+      let node = this.$el
+      while (node && node !== document.body) {
+        const style = window.getComputedStyle(node)
+        const overflowY = style.overflowY || style.overflow
+        const isScrollable = /(auto|scroll)/.test(overflowY)
+        if (isScrollable && node.scrollHeight > node.clientHeight) {
+          return node
+        }
+        node = node.parentElement
+      }
+      return window
+    },
+    getCurrentScrollTop() {
+      const container = this.getScrollContainer()
+      if (container === window) {
+        return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0
+      }
+      return container.scrollTop || 0
+    },
+    setCurrentScrollTop(top) {
+      const container = this.getScrollContainer()
+      if (container === window) {
+        window.scrollTo(0, top)
+      } else {
+        container.scrollTop = top
+      }
+    },
+    savePageScrollPosition() {
+      const top = this.getCurrentScrollTop()
+      sessionStorage.setItem(this.getScrollStorageKey(), String(top))
+    },
+    restorePageScrollPosition() {
+      const top = Number(sessionStorage.getItem(this.getScrollStorageKey()) || 0)
+      if (!Number.isFinite(top) || top <= 0) return
+      // 多次延迟恢复，覆盖全局 scrollBehavior 回顶与异步渲染造成的位置重置
+      this.clearScrollRestoreTimers()
+      const delays = [0, 30, 80, 160, 320, 600]
+      delays.forEach(delay => {
+        const timer = setTimeout(() => this.setCurrentScrollTop(top), delay)
+        this.scrollRestoreTimers.push(timer)
+      })
+    },
     // 批量删除
     onBatchDelete() {
       if (!this.selectedAddedItems || this.selectedAddedItems.length === 0) {
@@ -1780,7 +1870,7 @@ export default {
         if (res.code === 200) {
           this.projectList = res.rows.map(item => ({
             ...item,
-            projectMainEmp: item.projectMainEmp.replace(/[\[\]]/g, '') // 去掉中括号
+            projectMainEmp: (item.projectMainEmp == null ? '' : String(item.projectMainEmp)).replace(/[\[\]]/g, '') // 去掉中括号
           }))
           this.projectTotal = res.total
         }

@@ -18,7 +18,7 @@
       <!-- 已上传文件的显示区域 -->
       <div v-if="getFileUrl(imageUrl)" class="file-display">
         <div class="file-info">
-          <span class="file-name">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName
+          <span class="file-name file-preview-link" @click="handlePreview">{{ fileName || (typeof imageUrl === 'object' && imageUrl.fileName ? imageUrl.fileName
             : getFileName(imageUrl)) }}</span>
           <el-button-group>
             <el-button size="mini" type="text" @click="beforeRemove">
@@ -30,15 +30,33 @@
     </div>
 
     <!-- 预览对话框 -->
-    <!-- <el-dialog :visible.sync="dialogVisible" title="文件预览" :modal="false" :close-on-click-modal="true"
-            :close-on-press-escape="true" custom-class="preview-dialog">
-            <img v-if="isImageFile(imageUrl)" width="100%" :src="getFileUrl(dialogImageUrl)" alt="">
-            <div v-else class="non-image-file">
-                <p>文件名：{{ fileName || getFileName(imageUrl) }}</p>
-                <p>类型：{{ getFileType(imageUrl) }}</p>
-                <el-button type="primary" @click="downloadFile">下载文件</el-button>
-            </div>
-        </el-dialog> -->
+    <el-dialog title="附件预览" :visible.sync="dialogVisible" width="80%" append-to-body>
+      <div v-if="previewImageUrl" class="preview-wrapper">
+        <div
+          class="image-preview-panel"
+          @wheel.prevent="onImageWheel"
+          @mousedown.prevent="startDrag"
+          @mousemove.prevent="onDrag"
+          @mouseup="stopDrag"
+          @mouseleave="stopDrag"
+        >
+          <img
+            :src="previewImageUrl"
+            alt="preview"
+            :style="{ transform: `translate(${imageOffsetX}px, ${imageOffsetY}px) scale(${imageScale})` }"
+            class="preview-image"
+          />
+        </div>
+      </div>
+      <div v-else-if="previewFileUrl" class="preview-wrapper">
+        <iframe :src="previewFileUrl" frameborder="0" style="width: 100%; height: 70vh;"></iframe>
+        <div style="margin-top: 12px; text-align: right;">
+          <el-button size="small" @click="openInNewTab(previewRawUrl || previewFileUrl)">新窗口打开</el-button>
+          <el-button size="small" type="primary" @click="downloadFile(previewRawUrl || previewFileUrl)">下载</el-button>
+        </div>
+      </div>
+      <div v-else class="preview-wrapper">暂无可预览内容</div>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -56,11 +74,19 @@ export default {
   },
   data() {
     return {
-      dialogImageUrl: '',
       dialogVisible: false,
       disabled: false,
       fileName: '', // 保存原始文件名
-      localImageUrl: null
+      localImageUrl: null,
+      previewImageUrl: '',
+      previewFileUrl: '',
+      previewRawUrl: '',
+      imageScale: 1,
+      imageOffsetX: 0,
+      imageOffsetY: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0
     }
   },
   computed: {
@@ -136,22 +162,81 @@ export default {
       return imageExtensions.includes(extension)
     },
 
-    // 预览文件
-    // handlePreview() {
-    //     this.dialogImageUrl = this.getFileUrl(this.imageUrl);
-    //     this.dialogVisible = true;
-    // },
+    isOfficeFile(url) {
+      const fileUrl = this.getFileUrl(url)
+      if (!fileUrl) return false
+      const officeExtensions = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx']
+      const extension = fileUrl.split('.').pop().toLowerCase()
+      return officeExtensions.includes(extension)
+    },
 
-    // 下载文件
-    // downloadFile() {
-    //     // 创建一个临时链接来下载文件
-    //     const link = document.createElement('a');
-    //     link.href = this.getFileUrl(this.imageUrl);
-    //     link.download = this.getFileName(this.imageUrl);
-    //     document.body.appendChild(link);
-    //     link.click();
-    //     document.body.removeChild(link);
-    // },
+    getPreviewUrl(fileUrl) {
+      if (!fileUrl) return ''
+      if (this.isOfficeFile(fileUrl)) {
+        return `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(fileUrl)}`
+      }
+      return fileUrl
+    },
+
+    handlePreview() {
+      const fileUrl = this.getFileUrl(this.imageUrl)
+      if (!fileUrl) return
+      this.previewRawUrl = fileUrl
+      if (this.isImageFile(fileUrl)) {
+        this.previewImageUrl = fileUrl
+        this.previewFileUrl = ''
+        this.imageScale = 1
+        this.imageOffsetX = 0
+        this.imageOffsetY = 0
+      } else {
+        this.previewImageUrl = ''
+        this.previewFileUrl = this.getPreviewUrl(fileUrl)
+      }
+      this.dialogVisible = true
+    },
+
+    downloadFile(url) {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = this.getFileName(url)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    },
+
+    openInNewTab(url) {
+      if (!url) return
+      window.open(url, '_blank')
+    },
+
+    onImageWheel(e) {
+      if (e.deltaY < 0) {
+        this.imageScale = Math.min(5, Number((this.imageScale + 0.2).toFixed(2)))
+      } else {
+        this.imageScale = Math.max(0.2, Number((this.imageScale - 0.2).toFixed(2)))
+      }
+    },
+
+    startDrag(e) {
+      if (!this.previewImageUrl) return
+      this.isDragging = true
+      this.dragStartX = e.clientX
+      this.dragStartY = e.clientY
+    },
+
+    onDrag(e) {
+      if (!this.isDragging) return
+      const deltaX = e.clientX - this.dragStartX
+      const deltaY = e.clientY - this.dragStartY
+      this.imageOffsetX += deltaX
+      this.imageOffsetY += deltaY
+      this.dragStartX = e.clientX
+      this.dragStartY = e.clientY
+    },
+
+    stopDrag() {
+      this.isDragging = false
+    },
     async httpRequest({ file }) {
       try {
         const result = await upload(file)
@@ -246,13 +331,6 @@ export default {
   display: inline-block;
 }
 
-.file-display {
-  /* padding: 10px;
-    border: 1px solid #ebeef5;
-    border-radius: 4px;
-    background-color: #f8f9fa;*/
-}
-
 .file-info {
   display: flex;
   align-items: center;
@@ -266,6 +344,15 @@ export default {
   white-space: nowrap;
   color: #606266;
   margin-right: 10px;
+}
+
+.file-preview-link {
+  cursor: pointer;
+}
+
+.file-preview-link:hover {
+  color: #409eff;
+  text-decoration: underline;
 }
 
 .non-image-file {
@@ -283,17 +370,25 @@ export default {
   display: inline-block;
 }
 
-/* 预览对话框样式优化 */
-.preview-dialog .el-dialog__body {
-  padding: 0;
-  overflow: hidden;
+.image-preview-panel {
+  width: 100%;
+  height: 70vh;
+  overflow: auto;
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
 }
 
-/* 优化图片预览体验 */
-.preview-dialog img {
-  display: block;
-  max-height: 80vh;
-  margin: 0 auto;
-  object-fit: contain;
+.preview-image {
+  max-width: 100%;
+  transform-origin: center center;
+  transition: transform 0.1s ease;
+}
+
+.image-preview-panel:active {
+  cursor: grabbing;
 }
 </style>
