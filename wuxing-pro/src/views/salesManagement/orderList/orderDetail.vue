@@ -2191,7 +2191,7 @@ export default {
         totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金额
         totalWeight: data.totalOrderWeight || 0, // 订单总重量
         deliveryWeight: data.totalDeliveryWeight || 0, // 已发货重量
-        unDeliveryWeight: Number(data.totalOrderWeight - data.totalDeliveryWeight ) || 0 // 未发货重量
+        unDeliveryWeight: Number((data.totalOrderWeight - data.totalDeliveryWeight ).toFixed(3)) || 0 // 未发货重量
       }
       this.detailData = {
         ...data,
