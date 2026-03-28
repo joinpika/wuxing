@@ -119,7 +119,7 @@
         <el-table-column prop="specification" label="规格" align="center" fixed />
         <el-table-column prop="dailyReferencePrice"  label="当日参考价" align="center" fixed />
         <el-table-column prop="referenceRegionMill" min-width="110" label="参考区域+钢厂" align="center">
-          <template slot-scope="scope">
+          <!-- <template slot-scope="scope">
             <span v-if="!isEdit">{{ scope.row.referenceRegionMill }}</span>
             <el-select
               v-else
@@ -136,7 +136,8 @@
                 :value="dict.value"
               />
             </el-select>
-          </template></el-table-column>
+          </template> -->
+          </el-table-column>
         <el-table-column prop="dailyFourEPrice" label="每日400E网价" width="110" align="center">
           <template slot-scope="scope">
             <!-- <span>{{ scope.row.dailyFourEPrice }}</span> -->
@@ -577,7 +578,7 @@ export default {
         if (groupIndex === 0) {
           return { backgroundColor: '#faecd8' } // 深黄
         } else if (groupIndex === 1) {
-          return { backgroundColor: '#fdf6ec' } // 浅黄
+          return { backgroundColor: '#ffffff' } // 浅黄
         }
       }
       if (columnIndex === 4) {
