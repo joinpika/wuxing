@@ -106,14 +106,9 @@ export default {
     VueJsonExcel
   },
   mixins: [useColumnAutoWidth],
-  props: {
-    id: {
-      type: Number,
-      default: null
-    }
-  },
   data() {
     return {
+      id: Number(this.$route.query.id) || null,
       labelWidth: '120px',
       settleForm: {
         deptId: null,

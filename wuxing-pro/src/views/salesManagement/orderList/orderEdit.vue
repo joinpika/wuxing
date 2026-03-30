@@ -222,12 +222,9 @@
             @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
             <el-table-column align="center" type="selection" width="55" fixed />
             <el-table-column label="序号" align="center" type="index" />
-            <!-- <el-table-column prop="id" width="200" label="id" align="center" /> -->
             <el-table-column prop="deptName" label="本方公司" align="center" />
-            <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" />
-            <!-- 合同材质（可编辑） -->
-            <el-table-column label="合同材质" align="center" prop="contractMaterial">
+            <el-table-column label="合同材质" align="center" prop="contractMaterial" width="120">
               <template slot-scope="scope">
                 <el-select v-if="scope.row.itemType === 1" v-model="scope.row.contractMaterial" placeholder="请选择"
                   filterable clearable :disabled="Number(scope.row.deliveryedWeight || 0) > 0"
@@ -241,11 +238,11 @@
             <el-table-column prop="length" label="米数" align="center" />
             <el-table-column prop="steelMillName" label="钢厂" align="center" />
             <el-table-column prop="warehouseName" label="仓库" align="center" />
-            <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" />
-            <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" />
+            <el-table-column prop="couldSaleQuantity" label="可下单件数" align="center" width="90"/>
+            <el-table-column prop="couldSaleWeight" label="可下单重量" align="center" width="90" />
             <el-table-column prop="pieceWeight" label="件重" align="center" />
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center">
+            <el-table-column label="件数" align="center" width="90">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数" :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
@@ -253,7 +250,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center">
+            <el-table-column label="重量" align="center" width="120">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.pieceWeightOn" type="number" placeholder="请输入重量" :min="0"
                   @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')"
@@ -265,17 +262,17 @@
               </template>
               <!-- @blur="validateWeight(scope.row)" -->
             </el-table-column>
-            <el-table-column prop="deliveryedWeight" label="已发货重量" align="center" />
-            <el-table-column prop="unDeliveredWeight" label="未发货重量" align="center" />
-            <el-table-column prop="totalPrice" label="销售参考单价/元" align="center" />
+            <el-table-column prop="deliveryedWeight" label="已发货重量" align="center"  width="90"/>
+            <el-table-column prop="unDeliveredWeight" label="未发货重量" align="center" width="90" />
+            <el-table-column prop="totalPrice" label="销售参考单价/元" align="center"  width="120"/>
             <!-- 销售单价（可编辑） -->
-            <el-table-column label="销售单价/元" align="center">
+            <el-table-column label="销售单价/元" align="center" width="100">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.totalPriceChange" type="number" placeholder="请输入销售单价"
                   :disabled="scope.row.invoicedAmount !== 0 && scope.row.itemType === 1" />
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="总价/元" align="center">
+            <el-table-column prop="amount" label="总价/元" align="center" width="100">
               <template slot-scope="scope">
                 <el-input v-if="scope.row.itemType === 2" v-model.number="scope.row.amount" type="number" :min="0"
                   placeholder="请输入总价" />
@@ -288,14 +285,14 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="unitPriceAfter" label="库存成本单价" align="center" />
-            <el-table-column prop="unitPriceAfterAmount" label="库存成本总价" align="center">
+            <el-table-column prop="unitPriceAfter" label="库存成本单价" align="center" width="100"/>
+            <el-table-column prop="unitPriceAfterAmount" label="库存成本总价" align="center" width="100">
               <template slot-scope="scope">
                 {{ getUnitPriceAfterAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column prop="purchaseCostPrice" label="采购成本单价" align="center" />
-            <el-table-column prop="purchaseCostAmount" label="采购成本总价" align="center">
+            <el-table-column prop="purchaseCostPrice" label="采购成本单价" align="center" width="100"/>
+            <el-table-column prop="purchaseCostAmount" label="采购成本总价" align="center" width="110">
               <template slot-scope="scope">
                 <span :class="{ 'amount-over': isOverMax(scope.row) }">
                   {{ getTotalSaleAmount(scope.row) }}
@@ -306,16 +303,16 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="wlsjfjdj" label="物流结算运价单价" align="center" />
-            <el-table-column prop="wlsjfzj" label="运价总金额" align="center" />
-            <el-table-column prop="xsckj" label="销售参考利润单价" align="center" />
-            <el-table-column prop="xscklr" label="销售参考利润" align="center" />
-            <el-table-column prop="ml" label="毛利" align="center" />
-            <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" />
-            <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" />
+            <el-table-column prop="wlsjfjdj" label="物流结算运价单价" align="center" width="130"/>
+            <el-table-column prop="wlsjfzj" label="运价总金额" align="center" width="90"/>
+            <el-table-column prop="xsckj" label="销售参考利润单价" align="center" width="130"/>
+            <el-table-column prop="xscklr" label="销售参考利润" align="center" width="100"/>
+            <el-table-column prop="ml" label="毛利" align="center"/>
+            <el-table-column prop="referenceRegionMill" label="参考区域+钢厂" align="center" width="110"/>
+            <el-table-column prop="dailyFourEPrice" label="每日400E网价" align="center" width="110"/>
             <el-table-column prop="priceGap" label="极差" align="center" />
             <el-table-column prop="salesMarkup" label="销售加价" align="center" />
-            <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" />
+            <el-table-column prop="salesShippingFee" label="销售发货运费" align="center" width="100"/>
             <el-table-column label="操作" width="150" fixed="right" align="center">
               <template slot-scope="scope">
                 <el-button v-if="scope.row.deliveryedWeight === 0 || scope.row.itemType === 2" size="small" type="text"

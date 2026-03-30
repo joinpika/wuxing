@@ -102,10 +102,6 @@
       </div>
     </div>
 
-    <el-drawer title="结算明细" :visible.sync="drawer" :direction="direction" :before-close="handleClose" size="91%">
-      <account-detail :id="detailId" />
-    </el-drawer>
-
     <el-drawer
       title="结算编辑"
       :visible.sync="drawerEdit"
@@ -121,7 +117,7 @@
   </div>
 </template>
 <script>
-import accountDetail from './component/accountDetail.vue'
+// import accountDetail from './component/accountDetail.vue'
 import accountEdit from './component/accountEdit.vue'
 import redSheet from './component/redSheet.vue'
 import { listCustomerAll } from '@/api/bus/index.js'
@@ -133,7 +129,7 @@ export default {
   name:'SalesAccount',
   mixins: [useColumnAutoWidth],
   components: {
-    accountDetail,
+    // accountDetail,
     accountEdit,
     redSheet
   },
@@ -154,7 +150,6 @@ export default {
       tableData: [],
       total: 0,
       selectList: [],
-      drawer: false,
       drawerEdit: false,
       direction: 'rtl' // 从右往左开
     }
@@ -277,9 +272,6 @@ export default {
         query: { type: 'add' }
       })
     },
-    handleClose(done) {
-      this.drawer = false
-    },
     handleCloseEdit(done) {
       this.drawerEdit = false
     },
@@ -313,9 +305,12 @@ export default {
     },
     // 查看详情逻辑
     handleDetail(row) {
-      console.log(row)
-      this.detailId = row.id
-      this.drawer = true
+      this.$router.push({
+        path:"/salesManagement/accountDetail",
+        query:{
+          id:row.id
+        }
+      })
     },
     // 变更逻辑
     handleChange(row) {
