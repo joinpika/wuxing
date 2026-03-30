@@ -38,7 +38,12 @@
         <el-table-column prop="customerName" label="客户名称" align="center" />
         <el-table-column prop="frameContract" label="是否框架合同" align="center">
           <template slot-scope="scope">
-            {{ scope.row.frameContract === 1 ? '是' : '否' }}
+            {{ scope.row.frameContract === 2 ? '锁价合同' : (scope.row.frameContract === 1 ? '是' : '否') }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="lockDate" label="锁定日期" align="center" > 
+          <template slot-scope="scope">
+            {{ scope.row.lockDate ? scope.row.lockDate : '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="effectiveStatus" label="是否在有效期内" align="center">
@@ -139,10 +144,20 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="是否是框架合同：" prop="frameContract">
-              <el-radio-group v-model="dialogForm.frameContract">
+              <el-radio-group v-model="dialogForm.frameContract" @change="onFrameContractChange">
                 <el-radio label="1">是</el-radio>
                 <el-radio label="0">否</el-radio>
+                <el-radio label="2">锁价合同</el-radio>
               </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="dialogForm.frameContract === '2'">
+          <el-col :span="12">
+            <el-form-item label="锁定日期：" prop="lockDate">
+              <el-select v-model="dialogForm.lockDate" placeholder="请选择" class="form-input" filterable clearable>
+                <el-option v-for="d in lockDateOptions" :key="d" :label="d" :value="d" />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -178,6 +193,7 @@ import { listBusSalesOrderContract, addBusSalesOrderContract, updateBusSalesOrde
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import SingleUpload from '@/components/upload/index.vue'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import { listBackupDateList } from '@/api/bus/dayPricing.js'
 // import SingleUpload from '@/components/upload/multipleUpload.vue';
 
 export default {
@@ -225,6 +241,9 @@ export default {
         ],
         frameContract: [
           { required: true, message: '请选择是否是框架合同', trigger: 'blur' }
+        ],
+        lockDate: [
+          { required: true, message: '请选择锁定日期', trigger: 'change' }
         ]
       },
       dialogForm: {
@@ -236,13 +255,15 @@ export default {
         effectiveDate: '',
         expirationDate: '',
         introduction: '',
-        frameContract: '1'
+        frameContract: '1',
+        lockDate: ''
       },
       dialogTitle: '',
       dialogVisible: false,
       currentProduct: null,
       drawer: false,
-      direction: 'rtl'
+      direction: 'rtl',
+      lockDateOptions: []
     }
   },
   watch: {
@@ -314,7 +335,8 @@ export default {
             expirationDate: this.dialogForm.expirationDate,
             introduction: this.dialogForm.introduction,
             frameContract: Number(this.dialogForm.frameContract),
-            fileName: this.dialogForm.fileName
+            fileName: this.dialogForm.fileName,
+            lockDate: this.dialogForm.frameContract === '2' ? this.dialogForm.lockDate : ''
           }
           if (this.dialogTitle === '新增') {
             addBusSalesOrderContract(params).then(res => {
@@ -344,7 +366,7 @@ export default {
       this.drawer = true
       this.dialogTitle = type === 'add' ? '新增' : '编辑'
       this.$refs.dialogFormRef && this.$refs.dialogFormRef.resetFields()
-
+       this.fetchLockDateOptions()
       // 新增时重置为默认表单，但保留默认值
       if (type === 'add') {
         this.dialogForm = {
@@ -356,12 +378,13 @@ export default {
           effectiveDate: '',
           expirationDate: '',
           introduction: '',
-          frameContract: '1' // 默认选中"是"
+          frameContract: '1',
+          lockDate: ''
         }
       } else {
         console.log('编辑row :>> ', row)
         this.dialogForm = { ...row }
-        this.dialogForm.frameContract = String(row.frameContract)
+        this.dialogForm.frameContract = String(row.frameContract) 
         console.log('this.dialogForm :>> ', this.dialogForm)
       }
     },
@@ -376,8 +399,10 @@ export default {
         effectiveDate: '',
         expirationDate: '',
         introduction: '',
-        frameContract: '1'
+        frameContract: '1',
+        lockDate: ''
       }
+      this.lockDateOptions = []
     },
     handleUpload() {
       this.$message.info('上传功能待实现')
@@ -389,6 +414,23 @@ export default {
     handleCurrentChange(val) {
       this.searchForm.pageNum = Number(val)
       this.getList()
+    },
+    onFrameContractChange(val) {
+      if (val === '2') {
+        this.dialogForm.lockDate = ''
+        this.fetchLockDateOptions()
+      } else {
+        this.dialogForm.lockDate = ''
+        this.lockDateOptions = []
+      }
+    },
+    fetchLockDateOptions() {
+      listBackupDateList().then(res => {
+        if (res.code === 200) {
+          const list = Array.isArray(res.data) ? res.data : (Array.isArray(res.rows) ? res.rows : [])
+          this.lockDateOptions = list
+        }
+      })
     }
   }
 }

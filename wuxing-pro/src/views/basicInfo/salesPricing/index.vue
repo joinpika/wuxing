@@ -206,7 +206,7 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogHistoryVisible" width="70%" :before-close="handleClose">
       <el-table :data="historyData" border style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }">
         <el-table-column prop="material" label="材质" align="center" />
-        <el-table-column prop="receiveRegion" label="收货区域" align="center" />
+        <el-table-column prop="receiveRegion" label="发货省份" align="center" />
         <el-table-column prop="specification" label="规格" align="center" />
         <el-table-column prop="dailyReferencePrice" align="center" label="当日参考价" />
         <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" />
@@ -479,9 +479,8 @@ export default {
       exportData: [],
       excelFields: {
         '材质': 'material',
-        '收货区域': 'receiveRegion',
+        '发货省份': 'receiveRegion',
         '规格': 'specification',
-        '当日参考价': 'dailyReferencePrice',
         '参考区域+钢厂': 'referenceRegionMill',
         '每日400E网价': 'dailyFourEPrice',
         '基础加价': 'basePremium',
@@ -619,8 +618,6 @@ export default {
               this.addDialogVisible = false
               this.getList()
               this.autoFitColumns('ownTable')
-            } else {
-              this.$message.error(res.msg || '新增失败')
             }
           }).catch(err => {
             this.$message.error('新增失败')

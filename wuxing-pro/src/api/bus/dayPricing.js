@@ -67,3 +67,10 @@ export function listReceiveMaterials(query) {
     params: query
   })
 }
+
+export function listBackupDateList() {
+  return request({
+    url: '/bus/dayPricing/backup/dateList',
+    method: 'get'
+  })
+}
