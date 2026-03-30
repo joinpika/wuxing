@@ -754,12 +754,12 @@ export default {
     handleProductList(row) {
       row.infoId = ''
       row.pieceWeight = 0
-      if (!row.meterLength){ 
-        row.warehousingWeight=0
-        row.warehousingPieces=0
-        row.totalAmount = 0 
-        return
-      }
+      // if (!row.meterLength){ 
+      //   row.warehousingWeight=0
+      //   row.warehousingPieces=0
+      //   row.totalAmount = 0 
+      //   return
+      // }
       const params = {
         material: row.material,
         specification: row.specification,

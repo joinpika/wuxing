@@ -151,7 +151,10 @@
               :header-cell-style="{ backgroundColor: '#f5f7fa' }"
               :summary-method="getTableSummaries"
               max-height="600"
+              :row-class-name="ownRowClassName"
+              @selection-change="handleOwnSelectionChange"
             >
+              <el-table-column type="selection" align="center" fixed />
               <el-table-column
                 prop="steelMillName"
                 align="center"
@@ -1043,6 +1046,8 @@ export default {
       // dateRange: [],
       // 自有库存数据
       ownWareHouseList: [],
+      // 自有库存：当前选中的行
+      selectedOwnRows: [],
       // 用户导入参数
       upload: {
         // 是否显示弹出层（用户导入）
@@ -1592,6 +1597,32 @@ export default {
     // 钢厂库存表格多选事件
     handleSteelSelectionChange(selection) {
       this.selectedSteelIds = selection.map(item => item.id)
+    },
+    // 自有库存表格多选事件
+    handleOwnSelectionChange(selection) {
+      this.selectedOwnRows = selection
+    },
+    // 自有库存行高亮（选中行整行高亮）
+    ownRowClassName({ row }) {
+      const rowKey = this.getOwnRowKey(row)
+      const selected = this.selectedOwnRows.some(item => this.getOwnRowKey(item) === rowKey)
+      return selected ? 'row--selected' : ''
+    },
+    // 自有库存唯一键：优先 row.id，不存在则用业务字段拼接
+    getOwnRowKey(row) {
+      if (!row) return ''
+      const id = row.id
+      if (id !== undefined && id !== null) return String(id)
+      return [
+        row.steelMillName,
+        row.warehouseName,
+        row.material,
+        row.specification,
+        row.length,
+        row.categoryType
+      ]
+        .map(v => (v === undefined || v === null ? '' : String(v)))
+        .join('|')
     },
     // 删除钢厂库存（支持单个和批量）
     handleDeleteSteel(row) {
@@ -2185,5 +2216,9 @@ export default {
 
 .steelCell .value {
   margin-bottom: 10px;
+}
+
+::v-deep .el-table .row--selected td {
+  background-color: #fdf1d7 !important;
 }
 </style>
