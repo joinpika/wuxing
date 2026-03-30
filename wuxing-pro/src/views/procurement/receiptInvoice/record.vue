@@ -115,13 +115,21 @@
             <el-table-column label="材质" prop="material" align="center" />
             <el-table-column label="规格" prop="specification" align="center" />
             <el-table-column label="米数" prop="length" align="center" />
+            <el-table-column label="件重" prop="pieceWeight" align="center" />
             <el-table-column label="钢厂" prop="steelMillName" align="center" />
             <el-table-column label="仓库" prop="warehouseName" align="center" />
+            <el-table-column label="入库数量" prop="quantity" align="center" />
+            <el-table-column label="入库重量" prop="weight" align="center" />
+            <el-table-column label="入库单价" prop="unitPrice" align="center">
+              <template slot-scope="scope">
+                <span>{{ scope.row.unitPrice || '0' }} 元</span>
+              </template>
+            </el-table-column>
             <el-table-column label="开票件数" prop="invoicePieces" align="center" />
             <el-table-column label="开票重量" prop="invoiceWeight" align="center" />
             <el-table-column label="开票单价" prop="invoiceUnitPrice" align="center">
               <template slot-scope="scope">
-                <span>{{ scope.row.unitPrice || '0' }} 元</span>
+                <span>{{ scope.row.invoiceUnitPrice || '0' }} 元</span>
               </template>
             </el-table-column>
             <el-table-column label="开票总金额" prop="invoiceAmount" align="center" fixed="right">

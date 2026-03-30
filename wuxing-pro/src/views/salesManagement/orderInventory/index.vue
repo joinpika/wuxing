@@ -1713,7 +1713,6 @@ export default {
     },
     // 收货区域改变时触发
     onReceiveRegionChange() {
-      console.log(this.searchForm.receiveRegion, '=====djadjksadj')
       // 查询发货省份
       listReceiveRegion(this.searchForm.receiveRegion).then(res => {
         if (res.code === 200 && res.data.length === 1) {

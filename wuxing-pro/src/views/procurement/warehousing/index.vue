@@ -18,6 +18,33 @@
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
+        <el-form-item label="钢厂名称" prop="supplierId">
+          <el-select
+            v-model="queryParams.supplierId"
+            placeholder="请选择钢厂"
+            filterable
+            clearable
+            size="small"
+            class="form-input"
+          >
+            <el-option
+              v-for="item in supplierOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="钢厂编号" prop="supplierNo">
+          <el-input
+            v-model="queryParams.supplierNo"
+            placeholder="请输入钢厂编号"
+            clearable
+            size="small"
+            class="form-input"
+            @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
         <el-form-item label="本方公司" prop="deptId">
           <el-select
             v-model="queryParams.deptId"
@@ -35,23 +62,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="供应商名称" prop="supplierId">
-          <el-select
-            v-model="queryParams.supplierId"
-            placeholder="请选择供应商"
-            filterable
-            clearable
-            size="small"
-            class="form-input"
-          >
-            <el-option
-              v-for="item in supplierOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+
         <el-form-item label="创建时间" prop="warehousingTime">
           <el-date-picker
             v-model="dateRange"
@@ -107,7 +118,7 @@
         @row-click="handleRowClick"
       >
         <el-table-column type="selection" align="center" />
-        <el-table-column label="供应商" align="center" prop="supplierName" />
+        <el-table-column label="钢厂" align="center" prop="supplierName" />
         <el-table-column label="本方公司" align="center" prop="deptName" />
         <el-table-column label="是否入库" align="center" prop="status" > 
           <template slot-scope="scope">

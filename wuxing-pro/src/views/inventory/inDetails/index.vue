@@ -88,8 +88,20 @@
         <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="length" align="center" label="米数" />
         <el-table-column prop="warehouseName" align="center" label="仓库" />
-        <el-table-column prop="quantity" align="center" label="入库件数" />
-        <el-table-column prop="weight" align="center" label="入库重量" />
+        <el-table-column prop="quantity" align="center" label="入库件数">
+          <template slot-scope="scope">
+            <span :style="{ color: Number(scope.row.quantity) < 0 ? '#f56c6c' : '' }">
+              {{ scope.row.quantity == null || scope.row.quantity === '' ? '-' : scope.row.quantity }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="weight" align="center" label="入库重量">
+          <template slot-scope="scope">
+            <span :style="{ color: Number(scope.row.weight) < 0 ? '#f56c6c' : '' }">
+              {{ scope.row.weight == null || scope.row.weight === '' ? '-' : scope.row.weight }}
+            </span>
+          </template>
+        </el-table-column>
         <el-table-column prop="unitPrice" align="center" label="入库单价" />
         <el-table-column prop="amount" align="center" label="总金额" />
          <el-table-column prop="pieceWeight" align="center" label="件重" />

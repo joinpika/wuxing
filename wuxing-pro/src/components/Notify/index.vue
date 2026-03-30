@@ -303,7 +303,7 @@ export default {
           return
         }
         console.log(firstId,'=======this.visible',this.lastPolledFirstMessageId)
-        if (firstId !== this.lastPolledFirstMessageId) {
+        if (firstId > this.lastPolledFirstMessageId) {
           this.tableData = rows
           this.lastPolledFirstMessageId = firstId
           
