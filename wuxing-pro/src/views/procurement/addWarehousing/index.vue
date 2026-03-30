@@ -773,7 +773,7 @@ export default {
           // 在 infoId 设置完成后调用仓库查询
           this.getWarehouseSupplier(row)
         } else {
-          console.log('未找到对应的产品信息')
+          this.$message.error('未找到对应的产品信息')
         }
       })
     },

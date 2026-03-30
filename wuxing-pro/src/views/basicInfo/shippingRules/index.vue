@@ -274,7 +274,7 @@ export default {
     // }
     productData: {
       handler() {
-        this.autoFitColumns('mainTable',productData)
+        this.autoFitColumns('mainTable',this.productData)
       },
       deep: true
     }
@@ -287,7 +287,7 @@ export default {
     this.getSteel()
   },
   mounted() {
-    this.autoFitColumns('mainTable',productData)
+    this.autoFitColumns('mainTable',this.productData)
   },
   methods: {
     // 根据 element-china-area-data 生成 文字→code 映射
@@ -433,7 +433,7 @@ export default {
         if (res.code === 200) {
           this.productData = res.rows
           this.total = res.total
-          this.autoFitColumns('mainTable',productData)
+          this.autoFitColumns('mainTable',this.productData)
         }
       })
     },
@@ -585,7 +585,20 @@ export default {
             updateBusSalesShippingFeeRule(params).then(res => {
               if (res.code === 200) {
                 this.$message.success('编辑成功')
-                this.getList()
+                const id = this.currentProduct.id
+                const idx = this.productData.findIndex(i => i.id === id)
+                if (idx !== -1) {
+                  const wh = this.optionsWarehouse.find(w => w.value === this.formData.warehouseId)
+                  const warehouseName = wh ? wh.label : (this.currentProduct.warehouseName || '')
+                  const updatedRow = {
+                    ...this.currentProduct,
+                    warehouseId: this.formData.warehouseId,
+                    warehouseName,
+                    receiveRegion: this.formData.settlementRoute,
+                    shippingFee: this.formData.shippingFee
+                  }
+                  this.$set(this.productData, idx, updatedRow) 
+                }
               }
             })
           } else {
