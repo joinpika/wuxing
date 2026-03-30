@@ -104,7 +104,7 @@
         </el-table-column>
         <el-table-column
           prop="destinationFullAddress"
-          label="结算运费地址（目的地）"
+          label="收货区域"
           align="center"
           width="170"
         >

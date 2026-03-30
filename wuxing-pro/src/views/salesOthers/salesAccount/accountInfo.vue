@@ -67,31 +67,6 @@
                     @change="handleDateChange" />
                 </el-form-item>
               </el-col>
-              <!-- <el-col :span="6">
-                <el-form-item label="发货单号：" prop="deliveryNo">
-                  <el-select v-model="settleForm.deliveryNo" placeholder="请选择" class="form-input" filterable clearable
-                    @change="changeDeliveryNo($event)">
-                    <el-option v-for="item in deliveryNoOptions" :key="item.id" :label="item.deliveryNo"
-                      :value="item.id" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="材质：">
-                  <el-select v-model="settleForm.inventoryMaterial" filterable clearable placeholder="请选择"
-                    class="form-input">
-                    <el-option v-for="item in materialList" :key="item.value" :label="item.label" :value="item.value" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="规格：">
-                  <el-select v-model="settleForm.specification" filterable clearable placeholder="请选择"
-                    class="form-input">
-                    <el-option v-for="item in guigeList" :key="item.value" :label="item.label" :value="item.value" />
-                  </el-select>
-                </el-form-item>
-              </el-col> -->
               <el-col :span="6">
                 <el-form-item label="是否审核：" prop="isBlueHidden">
                   <el-radio-group v-model="settleForm.isBlueHidden" @change="changeIsBlueHidden" class="form-input">
@@ -102,7 +77,7 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="上传回单：" prop="deliveryReceipt">
-                  <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip" />
+                  <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip" :limit="10"/>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -127,7 +102,6 @@
         @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column type="index" label="序号" width="70" align="center" />
-        <!-- <el-table-column prop="productType" align="center" label="品种" width="120" /> -->
         <el-table-column prop="material" align="center" label="库存材质" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" />
         <el-table-column prop="specification" align="center" label="规格" />

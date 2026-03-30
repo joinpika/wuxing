@@ -15,12 +15,14 @@
           multiple
           :file-list="fileList"
           :on-change="handleFileChange"
+          :on-exceed="handleExceed"
           :disabled="disabled"
           :accept="accept"
+          :limit="limit"
+          drag
         >
-          <div style="text-align: left;">
-            <el-button size="small" icon="el-icon-upload" type="primary" :disabled="disabled">选择文件</el-button>
-          </div>
+          <i class="el-icon-upload"></i>
+          <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         </el-upload>
         <div class="el-upload__tip">
           单个文件大小不超过{{ maxSize }}M，最多可上传{{ limit }}个文件
@@ -144,6 +146,10 @@ export default {
       return imageExtensions.includes(extension)
     },
 
+    handleExceed(files, fileList) {
+      this.$message.warning(`当前限制选择 ${this.limit} 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`)
+    },
+
     handlePreview(file) {
       const fileUrl = file.url
       if (this.isImageFile(file.name)) {
@@ -213,6 +219,16 @@ export default {
 
     // 处理文件选择，收集所有文件后自动批量上传
     handleFileChange(file, fileList) {
+      if (file.status === 'ready' && file.name.length > 100) {
+        this.$message.error(`文件名 "${file.name}" 长度超过 100 个字符，无法上传`)
+        const index = fileList.findIndex(f => f.uid === file.uid)
+        if (index !== -1) {
+          fileList.splice(index, 1)
+        }
+        this.fileList = fileList
+        return
+      }
+
       this.fileList = fileList
 
       // 收集所有新选择的待上传文件
@@ -434,5 +450,27 @@ export default {
 
 .image-preview-panel:active {
   cursor: grabbing;
+}
+
+/* 调整拖拽上传区域大小 */
+::v-deep .el-upload-dragger {
+  width: 260px;
+  height: 100px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+::v-deep .el-upload-dragger .el-icon-upload {
+  margin: 0;
+  font-size: 40px;
+  line-height: 50px;
+}
+
+::v-deep .el-upload-dragger .el-upload__text {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 20px;
 }
 </style>
