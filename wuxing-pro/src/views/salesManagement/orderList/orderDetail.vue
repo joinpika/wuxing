@@ -93,8 +93,8 @@
           <!-- 发货省份：{{ detailData.deliveryProvince || '--' }} -->
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
-          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : '无框架合同' }}
-          <span v-if="detailData.isFrameworkContract == 1 && frameworkContractInfo">
+          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : detailData.isFrameworkContract == 2 ?'锁价合同':'--' }}
+          <span v-if="(detailData.isFrameworkContract == 1 || detailData.isFrameworkContract == 2) && frameworkContractInfo">
             ：{{ frameworkContractInfo.contractName }}
             <el-button type="text" @click="previewContract(frameworkContractInfo)">预览</el-button>
           </span>

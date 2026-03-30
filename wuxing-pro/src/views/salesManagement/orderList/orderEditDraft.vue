@@ -174,12 +174,13 @@
               <el-radio-group v-model="searchForm.isFrameContract" @change="onFrameContractChange">
                 <el-radio label="1">是</el-radio>
                 <el-radio label="0">否</el-radio>
+                <el-radio label="2">锁价合同</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item v-if="searchForm.isFrameContract == '1'" label="选择合同：" prop="contractId">
-              <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input" clearable filterable>
+            <el-form-item v-if="searchForm.isFrameContract == '1' || searchForm.isFrameContract == '2'" label="选择合同：" prop="contractId">
+              <el-select v-model="searchForm.contractId" placeholder="请选择" class="form-input" clearable filterable @change="onContractChange">
                 <el-option v-for="item in contractOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -223,9 +224,12 @@
         <el-tab-pane label="新增库存物资信息" name="first">
           <el-button @click="handleDelete" class="mb-10" icon="el-icon-delete" type="danger" plain size="mini">批量删除</el-button>
           <el-button @click="onAddOtherItem" class="mb-10" icon="el-icon-plus" type="primary" plain size="mini">其他费用</el-button>
+          <el-select v-model="searchForm.lockDate" placeholder="请选择询价日期" filterable clearable @change="refreshAddedItemsPrices">
+            <el-option v-for="item in lockDateList" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+
           <el-table ref="addedItemsTable" border :data="addedItems" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
             @selection-change="handleAddedItemsSelectionChange" show-summary :summary-method="getTableSummaries">
-            <el-table-column align="center" type="selection" width="55" fixed :selectable="checkSelectableAdded" />
             <el-table-column label="序号" align="center" type="index" fixed />
             <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
             <el-table-column prop="material" label="库存材质" align="center" fixed />
@@ -612,6 +616,7 @@ import { parseNamePhone } from '@/api/system/address.js'
 import { checkPermi } from '@/utils/permission'
 import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import { listBackupDateList } from '@/api/bus/dayPricing.js'
 
 
 export default {
@@ -653,6 +658,7 @@ export default {
         orderRemark: '', // 订单备注
         isFrameContract: '', // 是否框架合同 1-是 0-否
         contractId: '', // 选择合同
+        lockDate: '',
         isInvoice: '', // 是否需要开票 1-是 0-否
         fileContract: [] // 合同附件
       },
@@ -669,6 +675,9 @@ export default {
         { value: 2, label: '担保人2' }
       ],
       contractOptions: [],
+      lockDateList: [
+        { value: '', label: '询价日期：当天' }
+      ],
       // 自有库查询
       productTypeList: [],
       materialList: [],
@@ -830,6 +839,7 @@ export default {
     this.getDeliveryProvince('')
     this.getReceiveRegionList('')
     this.getContractMaterialList()
+    this.fetchLockDateOptions()
   },
   mounted() {
     console.log('新增库存物资信息 :>> ', this.addedItems)
@@ -1036,7 +1046,8 @@ export default {
         'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
         'steelMillId': row.steelMillId, // 钢厂id
         'warehouseId': row.warehouseId, // 仓库id
-        'freightSettlementRoute': this.searchForm.settlementRoute // 运费结算路线
+        'freightSettlementRoute': this.searchForm.settlementRoute, // 运费结算路线
+        'lockDate': this.searchForm.lockDate // 询价日期
       }
       this.getProductSales(params).then(res => {
         if (res) {
@@ -1144,7 +1155,7 @@ export default {
           ...item,
           material: item.inventoryMaterial, // 库存材质
           contractMaterial: item.contractMaterial, // 合同材质
-          warehouseName: itemType === 2 ? '' : item.warehouse, 
+          warehouseName: itemType === 2 ? '' : item.warehouse,
           // quantityAfter: item.availableQuantity,
           // weightAfter: item.availableWeight,
           lockQuantityOn: item.quantity, // 件数
@@ -1191,6 +1202,7 @@ export default {
         isFrameContract: String(data.isFrameworkContract || 0),
         isInvoice: String(data.needInvoice || 0),
         contractId: data.contractId || '',
+        lockDate: data.lockDate || '',
         settlementRoute: data.freightSettlementRoute || '',
         deliveryProvince: data.deliveryProvince || '',
         fileContract: path
@@ -1273,7 +1285,8 @@ export default {
         if (!exists) {
           this.contractOptions.unshift({
             value: data.contractId,
-            label: data.contractName
+            label: data.contractName,
+            lockDate: data.lockDate || ''
           })
         }
       }
@@ -1460,7 +1473,7 @@ export default {
     // 实时计算总价
     getTotalAmount(row) {
       if (row.itemType === 2) {
-        return 
+        return
       }
       const w = Number(row.pieceWeightOn) || 0
       const p = Number(row.totalPriceChange) || 0
@@ -1673,6 +1686,7 @@ export default {
           isFrameworkContract: Number(this.searchForm.isFrameContract), // 是否框架合同 0|1
           contractId: this.searchForm.contractId || null, // 合同ID（可选）
           contractNo: this.contractOptions.map(item => item.value).join(',') || null, // 合同编号
+          lockDate: this.searchForm.isFrameContract === '2' ? (this.searchForm.lockDate || null) : null,
           needInvoice: Number(this.searchForm.isInvoice), // 是否需要开票 0|1
           guarantorId: this.searchForm.guarantor || null, // 担保人ID（可选）
           guarantorName: this.guarantorOptions.find(item => item.value === this.searchForm.guarantor)?.label || '', // 担保人姓名
@@ -2011,6 +2025,7 @@ export default {
           'warehouseId': row.warehouseId, // 仓库id
           'freightSettlementRoute': this.searchForm.settlementRoute, // 运费结算路线
           'deptId': this.searchForm.ownCompanyId, // 部门id
+          'lockDate': this.searchForm.lockDate // 询价日期
         }
 
         try {
@@ -2316,6 +2331,16 @@ export default {
     openConfirmDialog() {
       this.confirmDialogVisible = true
     },
+    fetchLockDateOptions() {
+      listBackupDateList().then(res => {
+        const list = Array.isArray(res.data) ? res.data : (Array.isArray(res.rows) ? res.rows : [])
+        const extra = list.map(d => ({ value: d, label: d }))
+        this.lockDateList = [{ value: '', label: '询价日期：当天' }, ...extra]
+        if (this.searchForm.lockDate === undefined || this.searchForm.lockDate === null) {
+          this.searchForm.lockDate = ''
+        }
+      })
+    },
     /* 1. 客户变化也要重新拉合同 */
     onCustomerChange(customerId) {
       this.searchForm.contractId = '' // 先清空已选合同
@@ -2346,14 +2371,16 @@ export default {
       const { customerId, ownCompanyId, isFrameContract } = this.searchForm
 
       this.searchForm.contractId = '' // 先清空已选
+      this.searchForm.lockDate = ''
       this.contractOptions = [] // 清空下拉
 
-      if (isFrameContract === '1') {
+      if (isFrameContract === '1' || isFrameContract === '2') {
         const params = {
           customerId: customerId,
-          deptId: ownCompanyId
+          deptId: ownCompanyId,
+          frameContract: isFrameContract === '2' ? 2 : 1
         }
-        // 框架合同
+        // 框架/锁价合同
         this.loadFrameContract(params)
       } else if (isFrameContract === '0') {
         // 普通/专属合同
@@ -2368,7 +2395,8 @@ export default {
         if (res.code === 200) {
           this.contractOptions = res.data.map(item => ({
             label: item.contractName,
-            value: item.id
+            value: item.id,
+            lockDate: item.lockDate || ''
           }))
 
           // const contractOptions2 = res.data.filter(item => item.frameContract === 1).map(item => ({
@@ -2377,6 +2405,18 @@ export default {
           // }))
         }
       })
+    },
+
+    onContractChange(contractId) {
+      if (this.searchForm.isFrameContract !== '2') {
+        this.searchForm.lockDate = ''
+        return
+      }
+      const selected = this.contractOptions.find(i => i.value === contractId)
+      this.searchForm.lockDate = selected?.lockDate || ''
+      if (this.searchForm.lockDate) {
+        this.refreshAddedItemsPrices()
+      }
     },
     // 根据客户id，查询通用合同 和 专属合同
     loadNormalContract(customerId) {
@@ -2462,21 +2502,23 @@ export default {
       this.loading = true
       try {
         const promises = this.addedItems.map(item => {
-          const params = [{
-            'customerId': this.searchForm.customerId,
-            'material': item.material,
-            'specification': item.specification,
-            'receiveRegion': this.searchForm.receiveRegion,
-            'deliveryProvince': this.searchForm.deliveryProvince,
-            'steelMillId': item.steelMillId,
-            'warehouseId': item.warehouseId,
-            'freightSettlementRoute': this.searchForm.settlementRoute,
-            'index': item.index
-          }]
 
-          return getProductNewPrice(params).then(res => {
-            if (res.code === 200 && res.data && res.data.length > 0) {
-              const data = res.data[0]
+          const params = {
+            'customerId': this.searchForm.customerId, // 客户id
+            'material': item.contractMaterial, // 材质
+            'specification': item.specification, // 规格
+            'receiveRegion': this.searchForm.receiveRegion, // 收货区域
+            'deliveryProvince': this.searchForm.deliveryProvince, // 发货省份
+            'steelMillId': item.steelMillId, // 钢厂id
+            'warehouseId': item.warehouseId, // 仓库id
+            'freightSettlementRoute': this.searchForm.settlementRoute, // 运费结算路线
+            'lockDate': this.searchForm.lockDate // 询价日期
+          }
+
+          return getProductSalesPrice(params).then(res => {
+            if (res.code === 200 && res.data) {
+              // 处理返回的数据
+              const data = res.data
               item.totalPrice = data.totalPrice
               item.totalPriceChange = data.totalPrice
               item.salesMarkup = data.salesMarkup
@@ -2486,9 +2528,8 @@ export default {
               item.referenceRegionMill = data.referenceRegionMill
               item.freightPrice = data.freightPrice
               item.purchaseCostPrice = data.purchaseCostPrice
-              item.index = data.index
-
-              // 重新计算利润
+              // 计算销售参考利润单价= 销售单价-采购成本单价-物流结算运价单价
+               // 重新计算利润
               item.xsckj = Number((item.totalPriceChange - item.purchaseCostPrice - item.freightPrice).toFixed(2))
               this.calcCostTotal(item)
             }
@@ -2608,7 +2649,7 @@ export default {
             this.searchForm.receiveInfo = res.data
               .map(item => `${item.name}-${item.phone}`)
               .join('/')
-            
+
             const warnings = res.data.filter(i => i.warning).map(i => i.warning)
             if (warnings.length > 0) {
               this.$message.warning(warnings.join('; '))
