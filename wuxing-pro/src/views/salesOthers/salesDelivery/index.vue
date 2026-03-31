@@ -41,6 +41,20 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="地址：">
+          <el-input v-model="searchForm.receiverAddress" placeholder="请输入" class="form-input" />
+        </el-form-item>
+        <el-form-item label="创建人：">
+          <el-select
+            v-model="searchForm.createBy"
+            placeholder="请选择"
+            class="form-input"
+            clearable
+            filterable
+          >
+            <el-option v-for="item in userOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="发货日期：">
           <!-- :default-time="['00:00:00', '23:59:59']" -->
           <el-date-picker
@@ -70,7 +84,6 @@
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
         <el-table-column prop="totalWeight" align="center" label="发货重量/T" />
         <el-table-column prop="customerName" align="center" label="客户名称" />
-        <el-table-column prop="deptName" align="center" label="本方单位" />
         <el-table-column prop="projectName" align="center" label="项目名称" />
         <el-table-column prop="deliveryStatus" align="center" label="发货状态">
           <template slot-scope="scope">
@@ -85,6 +98,8 @@
         <el-table-column prop="totalOrderAmount" align="center" label="订单销售总金额" />
         <el-table-column prop="salesOrderNo" align="center" label="销售单号" />
         <el-table-column prop="deliveryNo" align="center" label="发货单号" />
+        <el-table-column prop="receiverAddress" align="center" label="地址" />
+        <el-table-column prop="deptName" align="center" label="本方单位" />
         <el-table-column prop="departmentName" align="center" label="业务部门" />
         <el-table-column prop="orderCreatorName" align="center" label="业务员" />
         <el-table-column prop="createByName" align="center" label="操作人" />
@@ -179,6 +194,7 @@
 import { listSalesDelivery, generateDeliveryPDF, generateDelivery, listShippingTemplate, cancelSalesDelivery } from '@/api/bus/salesDelivery'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index'
 import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listUser } from '@/api/system/user.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
@@ -192,6 +208,7 @@ export default {
         customerName: '',
         ourCompany: null,
         projectName: null,
+        createBy: null,
         pageSize: 100,
         pageNum: 1
       },
@@ -207,6 +224,7 @@ export default {
       projectId: this.$route.query.projectId || null,
       customerId: this.$route.query.customerId || null,
       customerNameList: [],
+      userOptions: [],
       visible: false,
       // salesOrderId: this.$route.query.salesOrderId || null,
       randomCount: this.generateRandomTwoDigit()
@@ -228,6 +246,7 @@ export default {
     this.getList()
     this.getCustomer()
     this.remoteMethod('')
+    this.getUserOptions()
   },
   activated() {
     this.getList()
@@ -246,6 +265,21 @@ export default {
             value: item.id
           }))
         }
+      })
+    },
+    // 获取创建人下拉（一次性拉取，本地 filter）
+    getUserOptions() {
+      listUser({ pageNum: 1, pageSize: 1000 }).then(res => {
+        if (res && res.code === 200) {
+          this.userOptions = (res.rows || []).map(u => ({
+            label: u.nickName || u.userName,
+            value: u.userId
+          }))
+        } else {
+          this.userOptions = []
+        }
+      }).catch(() => {
+        this.userOptions = []
       })
     },
     // 预览
@@ -339,6 +373,7 @@ export default {
         customerName: '',
         ourCompany: null,
         projectName: null,
+        createBy: null,
         pageSize: 100,
         pageNum: 1
       }

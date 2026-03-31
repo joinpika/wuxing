@@ -243,6 +243,16 @@
         </el-table-column>
         <el-table-column label="件重" prop="pieceWeight" align="center" />
         <el-table-column label="入库单价" prop="unitPrice" align="center" fixed="right" />
+        <el-table-column label="操作" align="center" width="80" fixed="right">
+          <template slot-scope="scope">
+            <el-button
+              type="text"
+              icon="el-icon-delete"
+              style="color: #f56c6c;"
+              @click="handleDeletePendingReceipt(scope.$index)"
+            />
+          </template>
+        </el-table-column>
       </el-table>
 
       <pagination
@@ -504,6 +514,12 @@ export default {
       } else {
         this.$modal.msgWarning('至少保留一条票据记录')
       }
+    },
+    /** 删除待收票明细(本地删除，不调用接口) */
+    handleDeletePendingReceipt(index) {
+      if (index === undefined || index === null) return
+      if (index < 0 || index >= this.pendingReceiptList.length) return
+      this.pendingReceiptList.splice(index, 1)
     },
     /** 处理附件删除 */
     handleRemoveAttachment(row, file) {

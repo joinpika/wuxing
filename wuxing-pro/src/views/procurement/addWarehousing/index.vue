@@ -975,6 +975,8 @@ export default {
       if (!row.material) {
         row.specification = ''
         row.meterLength = ''
+        row.warehouse = ''
+        row.warehouseSupplier = ''
         row.unitPrice =  0
         row.totalMarkup = 0
         row.totalAmount = 0

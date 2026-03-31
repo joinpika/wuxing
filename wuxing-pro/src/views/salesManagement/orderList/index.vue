@@ -206,7 +206,7 @@
           mini
           plain
           class="form-btn"
-          @click="handleExport"
+          @click="ExportExcel"
         >导出</el-button>
         <el-button
           type="primary"
@@ -846,6 +846,16 @@
         <el-button type="primary" @click="submitFormChange">确定</el-button>
       </div>
     </el-dialog>
+    <!-- 用于Excel导出的组件（纯前端，导出勾选行） -->
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'订单列表_' + new Date().getTime() + '.xlsx'"
+      worksheet="订单列表"
+      class="hidden"
+    />
   </div>
 </template>
 
@@ -878,10 +888,14 @@ import {
 import { purchaseAudit } from '@/api/bus/purchaseDetail.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import VueJsonExcel from 'vue-json-excel'
 
 
 export default {
   name: 'OrderList',
+  components: {
+    VueJsonExcel
+  },
   mixins: [useColumnAutoWidth],
   data() {
     return {
@@ -889,6 +903,53 @@ export default {
       saleOrderItems: [],
       dialogSaleOrderVisible: false,
       selectedRows: [], // 当前勾选的行
+      // 纯前端导出相关
+      showExcelExport: false,
+      exportData: [],
+      // 字段顺序严格按页面表格列顺序（除“勾选”列外）
+      excelFields: {
+        '开单日期': 'orderDate',
+        '订单状态': {
+          field: 'orderStatus',
+          callback: (value) => {
+            const v = Number(value)
+            if (v === 0) return '草稿'
+            if (v === 1) return '待审核'
+            if (v === 2) return '发货中'
+            if (v === 3) return '已完成'
+            if (v === 4) return '作废'
+            if (v === 5) return '驳回'
+            return ''
+          }
+        },
+        '客户名称': 'customerName',
+        '本方单位': 'deptName',
+        '项目名称': 'projectName',
+        '订单件数': 'totalOrderQuantity',
+        '订单总重量/T': 'totalOrderWeight',
+        '超量件数': 'totalExcessQuantity',
+        '超量重量/T': 'totalExcessWeight',
+        '销售订单总金额': 'totalOrderAmount',
+        '发货重量/T': 'deliveryWeight',
+        '未发货重量/T': 'unDeliveryWeight',
+        '结算总重量/T': 'totalSettledWeight',
+        '结算总金额': 'totalSettledAmount',
+        '已开票金额': 'totalInvoicedAmount',
+        '未开票金额': 'unInvoiceAmount',
+        '业务部门': 'departmentName',
+        '业务员': 'empName',
+        '是否关联框架合同': {
+          field: 'isFrameworkContract',
+          callback: (value) => {
+            const v = Number(value)
+            return v === 1 ? '是' : '否'
+          }
+        },
+        '销售单号': 'orderSerialNo',
+        '关联框架合同号': 'contractNo',
+        '创建人': 'orderCreatorName',
+        '创建时间': 'createTime',
+      },
       // 当前激活的tab
       activeTab: 'all',
       projectDialogVisible: false,
@@ -1838,6 +1899,25 @@ export default {
     handleCurrentChangeAll(val) {
       this.searchForm.pageNum = val
       this.getList()
+    },
+    // 纯前端导出：导出当前勾选行（不调用后端导出接口）
+    ExportExcel() {
+      if (!this.selectedRows || this.selectedRows.length === 0) {
+        this.$message.warning('请先勾选要导出的行')
+        return
+      }
+      this.exportData = this.selectedRows
+      this.showExcelExport = true
+      this.$nextTick(() => {
+        if (this.$refs.excelExport && this.$refs.excelExport.$el) {
+          this.$refs.excelExport.$el.click()
+        }
+      })
+      // 重置导出状态，避免重复触发/影响后续导出
+      setTimeout(() => {
+        this.showExcelExport = false
+        this.exportData = []
+      }, 1000)
     },
     // 标记功能
     handleExport() {

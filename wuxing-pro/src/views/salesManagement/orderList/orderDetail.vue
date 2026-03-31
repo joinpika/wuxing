@@ -731,7 +731,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择产品转采购申请" :visible.sync="dialogVisible" width="75%" :before-close="handleClose">
-      <el-table show-summary :data="addedItems" style="width: 100%" border :summary-method="getTableSummaries">
+      <el-table show-summary :data="addedItems" style="width: 100%" border :summary-method="getTableSummariesGlobal">
 
         <!-- <el-table-column prop="productType" label="品种" align="center" /> -->
         <el-table-column prop="inventoryMaterial" label="库存材质" align="center" />
@@ -1068,6 +1068,7 @@ import { checkPermi } from '@/utils/permission'
 import { download } from '@/utils/request'
 import { getDictValueRelatedMaterial } from '@/api/system/dict/data'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import { getTableSummaries as globalGetTableSummaries } from '@/utils/tableSummary'
 
 
 export default {
@@ -1222,6 +1223,10 @@ export default {
     checkPermi,
     exportProductList() {
       download('/bus/contractTemplate/export/jiesuan/' + this.id, {}, this.headerInfo.orderSerialNo+'产品清单.docx')
+    },
+    // 弹窗“选择产品转采购申请”使用全局合计逻辑（重量3位、件数整数、金额2位等）
+    getTableSummariesGlobal(param) {
+      return globalGetTableSummaries(param)
     },
     getTableSummaries(param) {
       const { columns, data } = param
