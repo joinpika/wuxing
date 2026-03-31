@@ -4,37 +4,37 @@
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane name="first">
           <span slot="label" class="custom-tab-label">
-            全部<span class="tab-count">{{ statusCounts.first }}</span>
+            全部<span class="tab-count" v-if='statusCounts.first'>{{ statusCounts.first }}</span>
           </span>
         </el-tab-pane>
         <el-tab-pane name="second">
           <span slot="label" class="custom-tab-label">
-            草稿<span class="tab-count">{{ statusCounts.second }}</span>
+            草稿<span class="tab-count" v-if='statusCounts.second'>{{ statusCounts.second }}</span>
           </span>
         </el-tab-pane>
         <el-tab-pane name="third">
           <span slot="label" class="custom-tab-label">
-            待审核<span class="tab-count">{{ statusCounts.third }}</span>
+            待审核<span class="tab-count" v-if="statusCounts.third">{{ statusCounts.third }}</span>
           </span>
         </el-tab-pane>
         <el-tab-pane name="fourth">
           <span slot="label" class="custom-tab-label">
-            执行中<span class="tab-count">{{ statusCounts.fourth }}</span>
+            执行中<span class="tab-count" v-if="statusCounts.fourth">{{ statusCounts.fourth }}</span>
           </span>
         </el-tab-pane>
         <el-tab-pane name="five">
           <span slot="label" class="custom-tab-label">
-            已完结<span class="tab-count">{{ statusCounts.five }}</span>
+            已完结<span class="tab-count" v-if="statusCounts.five">{{ statusCounts.five }}</span>
           </span>
         </el-tab-pane>
         <el-tab-pane name="six">
           <span slot="label" class="custom-tab-label">
-            审核驳回<span class="tab-count">{{ statusCounts.six }}</span>
+            审核驳回<span class="tab-count" v-if="statusCounts.six">{{ statusCounts.six }}</span>
           </span>
         </el-tab-pane>
         <el-tab-pane name="seven">
           <span slot="label" class="custom-tab-label">
-            作废<span class="tab-count">{{ statusCounts.seven }}</span>
+            作废<span class="tab-count" v-if="statusCounts.seven">{{ statusCounts.seven }}</span>
           </span>
         </el-tab-pane>
       </el-tabs>
@@ -159,6 +159,30 @@
               @keyup.enter.native="getList"
             />
           </el-form-item>
+          <el-form-item label="单号：">
+            <el-input
+              v-model="searchForm.orderNum"
+              placeholder="请输入"
+              class="form-input"
+              @keyup.enter.native="getList"
+            />
+          </el-form-item>
+          <el-form-item label="收货地址：" v-hasPermi="['system:user:admin']">
+            <el-input
+              v-model="searchForm.shippingAddress"
+              placeholder="请输入"
+              class="form-input"
+              @keyup.enter.native="getList"
+            />
+          </el-form-item>
+          <el-form-item label="创建人：">
+            <el-input
+              v-model="searchForm.orderCreatorName"
+              placeholder="请输入"
+              class="form-input"
+              @keyup.enter.native="getList"
+            />
+          </el-form-item>
           <el-form-item label=" ">
             <el-button
               type="primary"
@@ -244,6 +268,61 @@
           prop="orderDate"
           label="开单日期"
           align="center"
+        /> 
+         <el-table-column
+          prop="contractNo"
+          label="关联框架合同号"
+          align="center"
+        />
+         <el-table-column
+          prop="customerName"
+          label="客户名称"
+          align="center"
+        />
+        <el-table-column
+          prop="deptName"
+          label="本方单位"
+          align="center"
+        />
+        <el-table-column
+          prop="orderSerialNo"
+          label="销售单号"
+          align="center"
+        />
+         <el-table-column
+          prop="projectName"
+          label="项目名称"
+          align="center"
+        />
+         <el-table-column
+          prop="empName"
+          label="业务员"
+          align="center"
+        />
+         <el-table-column
+          prop="isFrameworkContract"
+          label="是否关联框架合同"
+          align="center"
+        >
+          <template slot-scope="scope">
+            <span v-if="scope.row.isFrameworkContract === 1">是</span>
+            <span v-else>否</span>
+          </template>
+        </el-table-column>
+           <el-table-column
+          prop="totalOrderWeight"
+          label="订单总重量/T"
+          align="center"
+        />
+        <el-table-column
+          prop="totalExcessQuantity"
+          label="超量件数"
+          align="center"
+        />
+        <el-table-column
+          prop="totalOrderAmount"
+          label="销售订单总金额"
+          align="center"
         />
         <el-table-column
           prop="orderStatus"
@@ -260,46 +339,18 @@
           </template>
         </el-table-column>
         <el-table-column
-          prop="customerName"
-          label="客户名称"
-          align="center"
-        />
-        <el-table-column
-          prop="deptName"
-          label="本方单位"
-          align="center"
-        />
-        <el-table-column
-          prop="projectName"
-          label="项目名称"
-          align="center"
-        />
-        <el-table-column
           prop="totalOrderQuantity"
           label="订单件数"
           align="center"
         />
-        <el-table-column
-          prop="totalOrderWeight"
-          label="订单总重量/T"
-          align="center"
-        />
-        <el-table-column
-          prop="totalExcessQuantity"
-          label="超量件数"
-          align="center"
-        />
+     
         <el-table-column
           prop="totalExcessWeight"
           label="超量重量/T"
           align="center"
         />
 
-        <el-table-column
-          prop="totalOrderAmount"
-          label="销售订单总金额"
-          align="center"
-        />
+        
         <el-table-column
           prop="deliveryWeight"
           label="发货重量/T"
@@ -336,32 +387,21 @@
           label="业务部门"
           align="center"
         />
+       
         <el-table-column
-          prop="empName"
-          label="业务员"
+          prop="orderNum"
+          label="单号"
           align="center"
         />
         <el-table-column
-          prop="isFrameworkContract"
-          label="是否关联框架合同"
+          prop="shippingAddress"
+          label="收货地址"
           align="center"
-        >
-          <template slot-scope="scope">
-            <span v-if="scope.row.isFrameworkContract === 1">是</span>
-            <span v-else>否</span>
-          </template>
-        </el-table-column>
+        />
+       
 
-        <el-table-column
-          prop="orderSerialNo"
-          label="销售单号"
-          align="center"
-        />
-        <el-table-column
-          prop="contractNo"
-          label="关联框架合同号"
-          align="center"
-        />
+      
+       
         <el-table-column
           prop="orderCreatorName"
           label="创建人"
@@ -384,6 +424,11 @@
               type="text"
               @click="handleView(scope.row)"
             >查看</el-button>
+            <el-button
+              type="text"
+              v-if='scope.row.orderStatus === 0'
+              @click="handleDeleteDraft(scope.row)"
+            >删除</el-button>
             <el-button
               v-if="scope.row.orderStatus === 1"
               type="text"
@@ -869,6 +914,7 @@ import { getContractTemplateQuery } from '@/api/bus/contractTemplate.js'
 import { listContractTemplate } from '@/api/bus/contractTemplate.js'
 import {
   listSalesOrder,
+  delSalesOrder,
   updateSalesOrder,
   addSalesOrder,
   finance,
@@ -995,6 +1041,9 @@ export default {
         projectName: '',
         orderDateList: [], // 日期区间清空为数组
         empName: '',
+        orderNum: '',
+        shippingAddress: '',
+        orderCreatorName: '',
         orderStatus: null, // ← 新增
         auditStatus: null, // ← 新增
         pageSize: 100,
@@ -1138,119 +1187,6 @@ export default {
         path: '/salesManagement/orderInventory/index/' + this.randomCount,
         query: { copyRow: JSON.stringify(row) }
       })
-    },
-    getOwnSummaries1(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (column.property === 'specification' ||
-            column.property === 'length' ||
-            column.property === 'unitPriceAfter' ||
-            column.property === 'costUnitPrice' ||
-            column.property === 'logisticsFee' ||
-            column.property === 'pieceWeight') {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (column.property === 'weight' ||
-            column.property === 'quantity' ||
-            column.property === 'excessWeight' ||
-            column.property === 'deliveryedWeight' ||
-            column.property === 'unDeliveredWeight' ||
-            column.property === 'settledWeight' ||
-            column.property === 'settledAmount' ||
-            column.property === 'invoicedWeight' ||
-            column.property === 'invoicedAmount' ||
-            column.property === 'remainingInvoicedWeight' ||
-            column.property === 'remainingInvoicedAmount' ||
-            column.property === 'amount' ||
-            column.property === 'unitPriceAfterAmount' ||
-            column.property === 'purchaseAmount' ||
-            column.property === 'logisticsTotalAmount' ||
-            column.property === 'unpurchasedQuantity' ||
-            column.property === 'unpurchasedWeight' ||
-            column.property === 'lockQuantity' ||
-            column.property === 'lockWeight' ||
-            column.property === 'salesRefProfit') {
-          const values = data.map(item => Number(item[column.property] || 0))
-          if (!values.every(value => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
-    },
-    getOwnSummaries(param) {
-      const { columns, data } = param
-      const sums = []
-
-      columns.forEach((column, index) => {
-        // 类型、品种、库存材质、规格不参与合计
-        if (
-          column.property === 'orderStatus' ||
-          column.property === 'projectName' ||
-          column.property === 'empName' ||
-          column.property === 'isFrameworkContract' ||
-          column.property === 'departmentName' ||
-          column.property === 'contractNo'
-        ) {
-          sums[index] = ''
-          return
-        }
-        // 数值类型的列进行求和
-        if (
-          column.property === 'totalOrderQuantity' ||
-          column.property === 'totalOrderWeight' ||
-          column.property === 'totalOrderAmount' ||
-          column.property === 'deliveryWeight' ||
-          column.property === 'unDeliveryWeight' ||
-          column.property === 'totalSettledWeight' ||
-          column.property === 'totalSettledAmount' ||
-          column.property === 'totalInvoicedAmount' ||
-          column.property === 'unInvoiceAmount'
-        ) {
-          const values = data.map((item) => Number(item[column.property] || 0))
-          if (!values.every((value) => isNaN(value))) {
-            sums[index] = values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0)
-            // 保留两位小数
-            sums[index] = sums[index].toFixed(2)
-          } else {
-            sums[index] = ''
-          }
-        } else {
-          sums[index] = ''
-        }
-      })
-
-      // 设置合计行的标题
-      sums[0] = '合计'
-      return sums
     },
     handlePageChange(newPage) {
       console.log(newPage, '=====newPage')
@@ -1518,6 +1454,22 @@ export default {
         })
       }
     },
+    // 删除草稿订单
+    handleDeleteDraft(row) {
+      this.$confirm('此操作将永久删除该草稿, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        delSalesOrder(row.id).then(res => {
+          this.$message({
+            type: 'success',
+            message: '删除成功!'
+          })
+          this.getList()
+        })
+      })
+    },
     // 获取项目
     remoteMethod(query) {
       // 如果查询条件为空，清空选项
@@ -1747,6 +1699,9 @@ export default {
         projectName: '',
         orderDateList: [], // 日期区间清空为数组
         empName: '',
+        orderNum: '',
+        shippingAddress: '',
+        orderCreatorName: '',
         orderStatus: null,
         auditStatus: null,
         pageSize: 100, // 每页条数
@@ -1870,27 +1825,6 @@ export default {
     },
     handleDownload(row) {
       this.$message.info('下载模板功能待实现')
-    },
-    // 删除产品
-    handleDelete(row) {
-      this.$confirm('确定要删除该产品吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
-        .then(() => {
-          // 在实际应用中，这里应该调用API删除数据
-          const index = this.productData.findIndex(
-            (item) => item.productCode === row.productCode
-          )
-          if (index > -1) {
-            this.productData.splice(index, 1)
-          }
-          this.$message.success('删除成功')
-        })
-        .catch(() => {
-          this.$message.info('已取消删除')
-        })
     },
     handleSizeChangeAll(val) {
       this.searchForm.pageSize = val
