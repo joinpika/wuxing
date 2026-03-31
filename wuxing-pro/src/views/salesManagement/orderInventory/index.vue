@@ -188,24 +188,25 @@
           <el-col :span="18">
             <div style="display:flex; font-size: 14px;">
               <div class="mb-10 mt-10  m-flex" style="display: flex; gap:20px; align-items: flex-start;">
-                销售加价规则：
-                <div style="display: flex; flex-direction: column; gap: 4px;">
-                  <div v-for="item in saleDatas" :key="item.id" style="display: flex;">
-                    <template v-if="item.referenceRegionMill === '无参考区域'">
-                      <div>无参考区域；</div>
-                    </template>
-                    <template v-else>
-                      <div>
-                        {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
-                        {{ item.material }}（{{ item.salesMarkupAmount }}元）
-                        运费{{ item.salesShippingFee }}元；
+                 <el-form-item label="销售加价规则：">
+                   <div style="display: flex; flex-direction: column; gap: 4px;">
+                      <div v-for="item in saleDatas" :key="item.id" style="display: flex;">
+                        <template v-if="item.referenceRegionMill === '无参考区域'">
+                          <div>无参考区域；</div>
+                        </template>
+                        <template v-else>
+                          <div>
+                            {{ item.referenceRegionMill }}{{ item.dailyFourEPrice }}元，
+                            {{ item.material }}（{{ item.salesMarkupAmount }}元）
+                            运费{{ item.salesShippingFee }}元；
+                          </div>
+                          <el-button style="height:30px"
+                            v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
+                            type="info" size="mini" @click="onCurrent(item)">同步</el-button>
+                        </template>
                       </div>
-                      <el-button style="height:30px"
-                        v-if="item.dailyFourEPrice !== 0 || item.salesMarkupAmount !== 0 || item.salesShippingFee !== 0"
-                        type="info" size="mini" @click="onCurrent(item)">同步</el-button>
-                    </template>
-                  </div>
-                </div>
+                    </div>
+                 </el-form-item>
               </div>
             </div>
           </el-col>
@@ -374,9 +375,6 @@
               </el-form>
             </el-col>
           </el-row>
-          <div>
-            <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
-          </div>
           <!-- 目标表格001 -->
           <el-table ref="ownTable" border show-summary :data="ownInventory" style="width: 100%" class="mt-10"
             :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600" :summary-method="getTableSummaries"
@@ -408,7 +406,8 @@
             <!-- <el-table-column prop="createTime" label="创建时间" align="center" width="190" fixed="right" /> -->
             <!-- <el-table-column prop="zpx" label="总排序" align="center" fixed="right" width="200" /> -->
           </el-table>
-          <div class="text-right mt-10">
+          <div class="mt-10" style="display: flex;justify-content: space-between;">
+            <el-button icon="el-icon-plus" type="primary" @click="handleAddToOrder">加入订单</el-button>
             <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="total"
               :page-size.sync="searchFormData.pageSize" :current-page.sync="searchFormData.pageNum"
               @size-change="handleSizeChangeOwn" @current-change="handleCurrentChangeOwn" />
