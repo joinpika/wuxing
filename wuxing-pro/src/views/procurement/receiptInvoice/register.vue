@@ -4,7 +4,7 @@
     <el-card header="基本信息" style="margin-bottom: 20px;">
       <el-form ref="baseInfoRef" :model="baseInfo" label-width="120px">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="8">
             <el-form-item label="本方公司：" prop="deptName">{{ baseInfo.deptName }}
               <!-- <el-input v-model="baseInfo.deptName" readonly /> -->
             </el-form-item>
@@ -16,13 +16,22 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="开票日期" prop="invoiceDate">
+          <el-col :span="8">
+            <el-form-item label="开票日期：" prop="invoiceDate">
               <el-date-picker
                 v-model="baseInfo.invoiceDate"
                 type="date"
                 placeholder="选择开票日期"
                 style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="票号：" prop="invoiceNo">
+              <el-input
+                v-model="baseInfo.invoiceNo"
+                placeholder="请输入票号"
+                controls-position="right"
               />
             </el-form-item>
           </el-col>
@@ -239,6 +248,11 @@
         <el-table-column label="开票总金额" prop="invoiceAmount" align="center">
           <template slot-scope="scope">
             {{ calculateInvoiceTotalAmount(scope.row) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" prop="remark" align="center" >
+          <template slot-scope="scope">
+            <el-input v-model="scope.row.remark" placeholder="请输入备注" />
           </template>
         </el-table-column>
         <el-table-column label="件重" prop="pieceWeight" align="center" />
@@ -689,7 +703,7 @@ export default {
           invoiceWeight: item.invoiceWeight, // 开票重量
           // 开票金额 = 开票重量 * 开票单价（以用户修改后的实时值计算）
           invoiceAmount: Number(((Number(item.weight) || 0) * (Number(item.invoiceUnitPrice) || 0)).toFixed(2)),
-          
+          remark: item.remark, // 备注
         }
       })
       const params = {
@@ -697,8 +711,9 @@ export default {
         deptName: this.info.deptName, // 本方公司名称
         supplierId: this.info.supplierId, // 供应商ID
         supplierName: this.info.supplierName, // 供应商名称
+        invoiceNo: this.baseInfo.invoiceNo, // 发票号
         invoiceDate: this.formatToYearMonth(this.baseInfo.invoiceDate), // 开票日期
-        // busPurchaseInvoiceBills: items, 
+        // busPurchaseInvoiceBills: items,
         busPurchaseInvoiceDetails: items2
       }
       console.log('params', params)
@@ -707,7 +722,7 @@ export default {
           this.$modal.msgSuccess('收票登记成功')
           this.handleClose()
         }
-      })  
+      })
     },
 
     // 专门格式化为 YYYY-MM 的方法

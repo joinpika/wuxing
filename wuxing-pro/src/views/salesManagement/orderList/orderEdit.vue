@@ -2693,7 +2693,6 @@ export default {
               // 计算销售参考利润单价= 销售单价-采购成本单价-物流结算运价单价
                // 重新计算利润
               item.xsckj = Number((item.totalPriceChange - item.purchaseCostPrice - item.freightPrice).toFixed(2))
-              this.calcCostTotal(item)
             }
           })
         })
