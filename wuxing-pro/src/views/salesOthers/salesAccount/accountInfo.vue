@@ -25,9 +25,9 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="项目名称：">
-              <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请输入查询" class="form-input"
-                clearable filterable :remote="true" :remote-method="remoteMethod" :loading="loading"
-                @change="getProject($event)">
+              <el-select v-model="settleForm.projectId" :disabled="isDisabled" placeholder="请选择" class="form-input"
+                clearable filterable :remote="true" :remote-method="changeProject" :loading="loading"
+                @change="handleProjectChange($event)">
                 <el-option v-for="item in projectOptions" :key="item.id" :label="item.projectName" :value="item.id"
                   style="width:100%;" />
               </el-select>
@@ -165,9 +165,9 @@
 </template>
 <script>
 import MultipleUpload from '@/components/upload/multipleUpload.vue'
-import { listSalesOrder } from '@/api/bus/salesOrder.js'
-import { listOurCompanyAll, listCustomerAll, listOrderNoAll } from '@/api/bus/index.js'
-import { listProjectLibrary, getProjectLibrary } from '@/api/bus/projectLibrary.js'
+import { listSalesOrder, listSalesOrderProjectList } from '@/api/bus/salesOrder.js'
+import { listOurCompanyAll, listCustomerAll, listUnSettleOrderNoAll } from '@/api/bus/index.js'
+import { getProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { addSalesSettle, unSettleList, getDeliveryNo } from '@/api/bus/salesSettle.js'
 import { listProductType, listProductSpec, listProductMaterial } from '@/api/bus/product.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
@@ -366,8 +366,8 @@ export default {
         deliveryReceipt: [] // 重置为空数组
       }
       // 设置下拉选项的默认值
-      this.setDefaultOptions(data)
       this.getProjectAlias(data.projectId)
+      this.setDefaultOptions(data)
     },
     getProjectAlias(projectId) {
       console.log('projectId', projectId)
@@ -408,6 +408,7 @@ export default {
         if (!exists) {
           this.projectOptions.unshift({
             id: data.projectId,
+            projectAlias: data.projectAlias,
             projectName: data.projectName
           })
         }
@@ -546,23 +547,37 @@ export default {
         }
       })
     },
-    remoteMethod(query) {
+    changeProject(query) {
       // 如果查询条件为空，清空选项
       if (!query) {
+        this.projectOptions = []
+        return
+      }
+
+      if (!this.settleForm.deptId && !this.settleForm.customerId) {
         this.projectOptions = []
         return
       }
       // 设置加载状态
       this.loading = true
       // 调用项目库接口查询数据
-      listProjectLibrary({
+      this.getCustomerProjectList(query)
+    },
+    getCustomerProjectList(query) {
+      listSalesOrderProjectList({
         pageNum: 1,
         pageSize: 100,
-        projectName: query
+        projectName: query || '',
+        deptId: this.settleForm.deptId,
+        customerId: this.settleForm.customerId
       }).then(res => {
         console.log(res, '========查询项目结果')
         if (res.code === 200) {
-          this.projectOptions = res.rows || []
+          this.projectOptions = (res.rows || res.data || []).map(item => ({
+            id: item.id,
+            projectName: item.projectName,
+            projectAlias: item.projectAlias
+          }))
         } else {
           this.projectOptions = []
         }
@@ -574,32 +589,31 @@ export default {
     },
     // 销售订单编号
     changeOrder($event) {
-      console.log($event, '======$event')
-      getDeliveryNo({ salesOrderId: $event }).then(res => {
-        console.log(res, '======res发货单号')
-        if (res.code === 200) {
-          this.deliveryNoOptions = res.data
-        }
-      })
+      this.getList()
     },
     // 发货单号change
     changeDeliveryNo($event) {
       console.log($event, '======$event')
       this.getList()
     },
-    // 本方公司/客户名称/项目名称change
+    // 本方公司/客户名称 change
     getProject($event) {
+      // 清空项目名称
+      this.settleForm.projectId = null
+      this.settleForm.projectFullName = ''
+      this.settleForm.projectAlias = ''
+      this.settleForm.empName = ''
+      // 清空销售订单编号
       this.settleForm.salesOrderId = null
-      const selected = this.projectOptions.find(item => item.id === this.settleForm.projectId)
-      this.settleForm.projectFullName = selected && selected.projectName ? selected.projectName : ''
-      this.settleForm.projectAlias = selected && selected.projectAlias ? selected.projectAlias : '';
-      const emps = selected ? [
-        selected.projectMainEmp,
-        selected.deputyEmp1,
-        selected.deputyEmp2,
-        selected.deputyEmp3
-      ].filter(Boolean) : [];
-      this.settleForm.empName = emps.join('/');
+      //查询客户已下单项目
+      this.getCustomerProjectList()
+      this.getSalenum()
+    },
+    // 项目名称change
+    handleProjectChange() {
+      //获取项目的 别称赋值给项目名称
+      this.getProjectAlias(this.settleForm.projectId)
+      this.settleForm.projectFullName = '1'
       this.getSalenum()
     },
     // 查询销售订单编号
@@ -609,7 +623,7 @@ export default {
         customerId: this.settleForm.customerId,
         projectId: this.settleForm.projectId
       }
-      listOrderNoAll(params).then(res => {
+      listUnSettleOrderNoAll(params).then(res => {
         console.log(res, '======res销售单号')
         if (res.code === 200) {
           this.salesOrderOptions = res.data

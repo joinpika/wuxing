@@ -96,3 +96,11 @@ export function queryNeedBorrowOrder(data) {
     data
   })
 }
+
+export function listSalesOrderProjectList(query) {
+  return request({
+    url: '/bus/salesOrder/project/list',
+    method: 'get',
+    params: query
+  })
+}

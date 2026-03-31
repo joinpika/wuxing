@@ -61,7 +61,7 @@ export function unSettleList(query) {
   })
 }
 
-// 获取发货单号
+// 获取未结算发货单号
 export function getDeliveryNo(query) {
   return request({
     url: '/bus/salesDelivery/no/all',

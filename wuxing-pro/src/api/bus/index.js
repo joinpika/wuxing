@@ -144,6 +144,14 @@ export function listOrderNoAll(query) {
   })
 }
 
+export function listUnSettleOrderNoAll(query) {
+  return request({
+    url: '/bus/salesOrder/no/unsettle/all',
+    method: 'get',
+    params: query
+  })
+}
+
 // 订单列表页的财务统计
 export function listOrderFinance(query) {
   return request({
