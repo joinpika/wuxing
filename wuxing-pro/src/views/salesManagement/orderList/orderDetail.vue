@@ -291,11 +291,12 @@
             <el-table-column prop="length" align="center" label="米数" />
             <el-table-column prop="steelMill" align="center" label="钢厂" />
             <el-table-column prop="warehouse" align="center" label="仓库" />
-            <el-table-column prop="quantity" align="center" label="件数" />
-            <el-table-column prop="weight" align="center" label="重量" />
+            <el-table-column prop="quantity" align="center" label="订单件数" />
+            <el-table-column prop="weight" align="center" label="订单重量" />
             <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" />
-            <el-table-column prop="unDeliveredWeight" align="center" label="剩余发货重量" />
-
+            <el-table-column prop="unDeliveredWeight" align="center" label="未发货重量" />
+            <el-table-column prop="unDeliveredQuantity" align="center" label="未发货件数" />
+            <el-table-column prop="deliveryedQuantity" align="center" label="已发货件数" />
             <el-table-column prop="excessQuantity" align="center" label="超量件数">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessQuantity }}</span>
@@ -2277,7 +2278,7 @@ export default {
         result.push(object)
       })
       this.tableData = result
-      console.info(this.tableData, 'tableData')
+      console.info(this.tableData, 'tableData=======')
       this.applySaleRulesToItems()
     },
     async applySaleRulesToItems() {
