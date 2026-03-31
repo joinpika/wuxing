@@ -78,3 +78,27 @@ export function delStock(ids) {
     method: 'delete'
   })
 }
+
+export function listSpecificationList(query) {
+  return request({
+    url: '/bus/stock/specificationList',
+    method: 'get',
+    params: query
+  })
+}
+
+export function listLengthList(query) {
+  return request({
+    url: '/bus/stock/lengthList',
+    method: 'get',
+    params: query
+  })
+}
+
+export function listMaterialList(query) {
+  return request({
+    url: '/bus/stock/materialList',
+    method: 'get',
+    params: query
+  })
+}

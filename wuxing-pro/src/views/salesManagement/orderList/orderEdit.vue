@@ -231,7 +231,7 @@
             <el-table-column label="合同材质" align="center" prop="contractMaterial" width="120">
               <template slot-scope="scope">
                 <el-select v-if="scope.row.itemType === 1" v-model="scope.row.contractMaterial" placeholder="请选择"
-                  filterable clearable :disabled="Number(scope.row.deliveryedWeight || 0) > 0"
+                  filterable clearable :disabled="Number(scope.row.settleWeight || 0) > 0"
                   @change="handleContractMaterialChange($event, scope.row)">
                   <el-option v-for="item in contractMaterialList" :key="item" :label="item" :value="item" />
                 </el-select>
@@ -1097,8 +1097,9 @@ export default {
           const isQuantityChanged = currentRow.lockQuantityOn !== originalRow.lockQuantityOn
           const isWeightChanged = currentRow.pieceWeightOn !== originalRow.pieceWeightOn
 
-          // 检查单价是否有变化
-          const isPriceChanged = currentRow.totalPriceChange !== originalRow.totalPriceChange
+          // 检查单价--合同材质是否有变化
+          const isPriceChanged = currentRow.totalPriceChange !== originalRow.totalPriceChange || currentRow.contractMaterial !== originalRow.contractMaterial
+
 
           if (isQuantityChanged || isWeightChanged) {
             this.updateSet.set(rowId, { ...currentRow })
@@ -1922,8 +1923,7 @@ export default {
         steelMillId: row.steelMillId,
         warehouseId: row.warehouseId,
         freightSettlementRoute: this.searchForm.settlementRoute,
-        'lockDate': this.searchForm.lockDate // 询价日期
-
+        'lockDate': this.searchForm.lockDate // 询价日期 
       }
       try {
         const res = await this.getProductSales(params)

@@ -344,6 +344,7 @@ import SingleUpload from '@/components/upload/index.vue'
 import { listSteelMill, getSteelMillFinance } from '@/api/bus/steelMill.js'
 import { listGetStock, listStockWarehouseList } from '@/api/bus/stock.js'
 import { listProduct, listSupplierList, listProductMaterial, listProductType, listProductSpec, listProductLength, listProductMaterList, listProductMaterials, listSpecificationsBySupplierMaterial, listLengthsBySupplierMaterialSpec } from '@/api/bus/product.js'
+import { listSpecificationList, listLengthList, listMaterialList } from '@/api/bus/stock.js'
 import { listOurCompanyAll } from '@/api/bus/index.js'
 import { listDeptByIds } from '@/api/system/dept.js'
 import { importTemplate, importData, getInbound } from '@/api/system/inbound.js'
@@ -999,7 +1000,7 @@ export default {
         material: row.material,
         steelMillId: this.form.supplierName
       }
-      listSpecificationsBySupplierMaterial(params).then(res => {
+      listSpecificationList(params).then(res => {
         if (res.code === 200) {
           row.specificationOptions = res.data.map(item => ({
             label: item,
@@ -1034,7 +1035,7 @@ export default {
         specification: row.specification,
         steelMillId: this.form.supplierName
       }
-      listLengthsBySupplierMaterialSpec(params).then(res => {
+      listLengthList(params).then(res => {
         if (res.code === 200) {
           row.meterLengthOptions = res.data.map(item => ({
             label: item,
@@ -1329,7 +1330,7 @@ export default {
       const params = {
         steelMillId: this.form.supplierName
       }
-      listProductMaterials(params).then(res => {
+      listMaterialList(params).then(res => {
         if (res.code === 200) {
           this.materialOptions = res.data.map(item => ({
             label: item,
