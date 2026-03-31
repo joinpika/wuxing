@@ -77,7 +77,7 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="上传回单：" prop="deliveryReceipt">
-                  <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip" :limit="10"/>
+                  <multiple-upload v-model="settleForm.deliveryReceipt" accept=".jpg,.jpeg,.png,.pdf,.zip,.rar" :limit="10"/>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -92,10 +92,10 @@
         </el-form-item>
       </el-form>
     </div>
-    <div class="form-function">
-      <!-- <el-button type="primary" class="form-btn" icon="el-icon-download" @click="handleExport">导出</el-button> -->
-      <!-- <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button> -->
-    </div>
+    <!-- <div class="form-function">
+      <el-button type="primary" class="form-btn" icon="el-icon-download" @click="handleExport">导出</el-button>
+      <el-button type="primary" class="form-btn" icon="el-icon-upload" @click="handleImport">导入</el-button>
+    </div> -->
     <div class="form-table table-bottom">
       <el-table v-loading="dataLoading" ref="mainTable" border :data="tableData" show-summary
         :summary-method="getTableSummaries" :header-cell-style="{ backgroundColor: '#f5f7fa' }"
@@ -378,8 +378,14 @@ export default {
       getProjectLibrary(projectId).then(res => {
         if (res.code === 200 && res.data) {
           console.log('res.data', res.data)
-          this.settleForm.projectAlias = res.data.projectAlias
-          this.settleForm.empName = res.data && res.data.projectMainEmp?res.data.projectMainEmp:'' + res.data.deputyEmp1? '/' + res.data.deputyEmp1:'' + res.data.deputyEmp2? '/' + res.data.deputyEmp2:'' + res.data.deputyEmp3? '/' + res.data.deputyEmp3:'' || ''
+          this.settleForm.projectAlias = res.data.projectAlias;
+          const emps = [
+            res.data.projectMainEmp,
+            res.data.deputyEmp1,
+            res.data.deputyEmp2,
+            res.data.deputyEmp3
+          ].filter(Boolean);
+          this.settleForm.empName = emps.join('/');
         }
       })
     },
@@ -586,8 +592,14 @@ export default {
       this.settleForm.salesOrderId = null
       const selected = this.projectOptions.find(item => item.id === this.settleForm.projectId)
       this.settleForm.projectFullName = selected && selected.projectName ? selected.projectName : ''
-      this.settleForm.projectAlias = selected && selected.projectAlias ? selected.projectAlias : '',
-      this.settleForm.empName = selected && selected.projectMainEmp?selected.projectMainEmp:'' + selected.deputyEmp1? selected.deputyEmp1:'' + selected.deputyEmp2? selected.deputyEmp2:'' + selected.deputyEmp3? selected.deputyEmp3:'' || ''
+      this.settleForm.projectAlias = selected && selected.projectAlias ? selected.projectAlias : '';
+      const emps = selected ? [
+        selected.projectMainEmp,
+        selected.deputyEmp1,
+        selected.deputyEmp2,
+        selected.deputyEmp3
+      ].filter(Boolean) : [];
+      this.settleForm.empName = emps.join('/');
       this.getSalenum()
     },
     // 查询销售订单编号

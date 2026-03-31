@@ -53,6 +53,7 @@
             type="textarea"
             :autosize="{ minRows: 1, maxRows: 3 }"
             placeholder="请输入"
+            class="form-input"
           />
         </el-form-item> </el-col>
        </el-row>
@@ -530,7 +531,6 @@ export default {
       this.result = this.$route.query.result
       //财务操作，只能上传
       this.financeOperation = true
-     
       //根据invoiceId 查询对应详情 和 开票产品列表详情
       await this.initFinanceInvoiceData()
       this.getCustomerFinance()
@@ -538,13 +538,6 @@ export default {
       this.getDetail()
       return
     }
-    //
-    // this.getSalenum()
-    // this.getBillsDataList()
-    // this.getUninvoicedList()
-    // this.getCustomerFinance()
-    // this.getDetail()
-    // this.getOtherSituation()
   },
   mounted() {
     this.autoFitColumns(['billsTable', 'productsTable', 'rebateTable', 'acceptTable', 'breakTable'])
