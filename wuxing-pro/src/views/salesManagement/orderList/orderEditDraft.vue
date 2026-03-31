@@ -248,9 +248,9 @@
             <el-table-column prop="warehouseName" label="仓库" align="center" fixed />
             <el-table-column prop="couldSaleQuantity" align="center" label="可下单件数" />
             <el-table-column prop="couldSaleWeight" align="center" label="可下单重量" />
-            <el-table-column prop="pieceWeight" label="件重" align="center" />
+            <el-table-column prop="pieceWeight" label="件重" align="center" width="120"/>
             <!-- 件数（可编辑） -->
-            <el-table-column label="件数" align="center" prop="lockQuantityOn">
+            <el-table-column label="件数" align="center" prop="lockQuantityOn" width="120">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.lockQuantityOn" type="number" placeholder="请输入件数" :min="0"
                   @focus="clearZero(scope.row, 'lockQuantityOn')" @blur="fillZero(scope.row, 'lockQuantityOn')"
@@ -258,7 +258,7 @@
               </template>
             </el-table-column>
             <!-- 重量（可编辑） -->
-            <el-table-column label="重量" align="center" prop="pieceWeightOn">
+            <el-table-column label="重量" align="center" prop="pieceWeightOn" width="120">
               <template slot-scope="scope">
                 <el-input v-model.number="scope.row.pieceWeightOn" type="number" placeholder="请输入重量" :min="0"
                   @focus="clearZero(scope.row, 'pieceWeightOn')" @blur="fillZero(scope.row, 'pieceWeightOn')" />
