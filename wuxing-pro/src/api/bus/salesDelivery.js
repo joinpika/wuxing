@@ -102,6 +102,15 @@ export function voidSalesDelivery(deliveryId, data) {
   })
 }
 
+// 销售订单详情召回
+export function recallSalesOrder(deliveryId, data) {
+  return request({
+    url: '/bus/salesDelivery/recall/' + deliveryId,
+    method: 'post',
+    data: data
+  })
+}
+
 // 取消发货
 export function cancelSalesDelivery(deliveryId) {
   return request({

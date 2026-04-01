@@ -1098,7 +1098,7 @@ import { getCustomerFinanceStatus,getCustomer,listSalesOrderProjectAlias } from 
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
-import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo } from '@/api/bus/salesDelivery.js'
+import { listSalesDelivery, getSalesDelivery, listSalesDeliveryTwo, recallSalesOrder } from '@/api/bus/salesDelivery.js'
 import { listSalesDeliveryByOrderId } from '@/api/bus/salesDeliveryDetail.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
@@ -1223,6 +1223,9 @@ export default {
       materialOptions: [],
       borrowItems: [],
       deliverySelection: [],
+      recallVisible: false,
+      recallTableData: [],
+      selectedRecallRows: [],
 
     }
   },
@@ -1751,12 +1754,169 @@ export default {
       })
     },
     // 召回
-    handleRecall(){
-      if(!this.deliverySelection.length){
+    handleRecall() {
+      if (!this.deliverySelection.length) {
         this.$message.warning('请选择要召回的发货单！')
         return
       }
-
+      // if (this.deliverySelection.length > 1) {
+      //   this.$message.warning('每次只能选择一个发货单进行召回')
+      //   return
+      // }
+      const deliveryId = this.deliverySelection[0].id
+      this.recallVisible = true
+      
+      listSalesDeliveryTwo(deliveryId).then(res => {
+        if (res.code === 200) {
+          const tableData = res.rows || []
+          // const tableData =  [
+          //   {
+          //     id: 1,
+          //     material: 'Q235',
+          //     contractMaterial: 'Q235-合同',
+          //     specification: '20mm',
+          //     length: 12,
+          //     warehouse: '仓库A',
+          //     deliveryQuantity: 100,
+          //     deliveryWeight: 200,
+          //     pieceWeight: 2,
+          //     steelMillName: '钢厂A',
+          //     productId: 101,
+          //     steelMillId: 201,
+          //     warehouseId: 301,
+          //     warehouseDeptId: 401,
+          //     warehouseDeptName: '部门A'
+          //   },
+          //   {
+          //     id: 2,
+          //     material: 'Q345',
+          //     contractMaterial: 'Q345-合同',
+          //     specification: '25mm',
+          //     length: 8,
+          //     warehouse: '仓库B',
+          //     deliveryQuantity: 50,
+          //     deliveryWeight: 120,
+          //     pieceWeight: 2.4,
+          //     steelMillName: '钢厂B',
+          //     productId: 102,
+          //     steelMillId: 202,
+          //     warehouseId: 302,
+          //     warehouseDeptId: 402,
+          //     warehouseDeptName: '部门B'
+          //   }
+          // ]
+          this.recallTableData = JSON.parse(JSON.stringify(tableData))
+          this.recallTableData.forEach(row => {
+            row.originDeliveryQuantity = row.deliveryQuantity
+            row.originDeliveryWeight = row.deliveryWeight
+            if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
+              row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
+            }
+            this.$set(row, 'warehouseOptions', [])
+            if (row.productId && row.steelMillId) {
+              listWarehouseAll({warehouseType: 1, categoryType: 1}).then(wRes => {
+                if (wRes.code === 200) {
+                  row.warehouseOptions = wRes.rows || []
+                }
+              })
+            }
+          })
+        }
+      })
+    },
+    handleRecallSelectionChange(val) {
+      this.selectedRecallRows = val
+    },
+    confirmRecall() {
+      if (this.selectedRecallRows.length === 0) {
+        this.$message.warning('请选择要召回的发货明细')
+        return
+      }
+      // 校验必填项
+      for (const row of this.selectedRecallRows) {
+        if (!row.steelMillId) {
+          this.$message.warning(`未选择钢厂`)
+          return
+        }
+        if (!row.warehouseId) {
+          this.$message.warning(`未选择仓库`)
+          return
+        }
+        if (!row.warehouseDeptId) {
+          this.$message.warning(`对应仓库缺少部门信息，请重新选择仓库`)
+          return
+        }
+      }
+      this.$confirm('确认召回选中的发货明细吗？', '提示', {
+        type: 'warning'
+      }).then(() => {
+        const recallDtos = this.selectedRecallRows.map(row => ({
+          deliveryDetailId: row.id,
+          warehouseId: row.warehouseId,
+          warehouseDeptId: row.warehouseDeptId,
+          steelMillId: row.steelMillId,
+          productId: row.productId,
+          quantity: row.deliveryQuantity,
+          weight: row.deliveryWeight,
+          steelMillName: row.steelMillName,
+          warehouse: row.warehouse
+        }))
+        const deliveryId = this.deliverySelection[0].id
+        recallSalesOrder(deliveryId, recallDtos).then(res => {
+          if (res.code === 200) {
+            this.$message.success('召回成功')
+            this.recallVisible = false
+            this.getDeliveryRecord() // 刷新发货记录
+          }
+        })
+      })
+    },
+    handleRecallQuantityChange(row) {
+      if (row.deliveryQuantity > row.originDeliveryQuantity) {
+        this.$message.warning(`召回件数不能超过原发货件数 ${row.originDeliveryQuantity}`)
+        row.deliveryQuantity = row.originDeliveryQuantity
+      }
+      if (row.pieceWeight) {
+        if (row.deliveryQuantity === row.originDeliveryQuantity) {
+          row.deliveryWeight = row.originDeliveryWeight
+        } else {
+          row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+        }
+      }
+    },
+    handleRecallWeightChange(row) {
+      if (row.deliveryWeight > row.originDeliveryWeight) {
+        this.$message.warning(`召回重量不能超过原发货重量 ${row.originDeliveryWeight}`)
+        row.deliveryWeight = row.originDeliveryWeight
+      }
+    },
+    handleWarehouseChange(val, row) {
+      let option = row.warehouseOptions.find(item => item.warehouseId === val)
+      if (!option) {
+        option = row.warehouseOptions.find(item => item.id === val)
+      }
+      if (option) {
+        row.warehouse = option.warehouseName
+        // 获取对应的原始仓库部门信息
+        if (option.deptId !== undefined) row.warehouseDeptId = option.deptId
+        if (option.deptName !== undefined) row.warehouseDeptName = option.deptName
+        
+        // 更新快照相关信息
+        if (option.id) row.snapshotId = option.id
+        if (option.version) row.version = option.version
+        if (option.material !== undefined) row.material = option.material
+        if (option.specification !== undefined) row.specification = option.specification
+        if (option.length !== undefined) row.length = option.length
+        
+        if (option.pieceWeight !== undefined) {
+          row.pieceWeight = option.pieceWeight
+          if (row.deliveryQuantity) {
+            row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+          }
+        }
+        if (option.couldDeliveryQuantity !== undefined) row.couldDeliveryQuantity = option.couldDeliveryQuantity
+        if (option.couldDeliveryWeight !== undefined) row.couldDeliveryWeight = option.couldDeliveryWeight
+      }
     },
     // 更换库位
     handleChangeWarehouse(){
