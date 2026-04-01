@@ -16,6 +16,14 @@ export function listSalesDeliveryTwo(id) {
   })
 }
 
+// 查询订单发货明细
+export function listSalesDeliveryDetail(salesOrderId) {
+  return request({
+    url: '/bus/salesDeliveryDetail/delivery/list/' + salesOrderId,
+    method: 'post'
+  })
+}
+
 // 查询销售发货主详细     top
 export function getSalesDelivery(id) {
   return request({
