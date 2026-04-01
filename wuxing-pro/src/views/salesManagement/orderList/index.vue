@@ -993,6 +993,8 @@ export default {
         },
         '销售单号': 'orderSerialNo',
         '关联框架合同号': 'contractNo',
+        '单号': 'orderNum',
+        '收货地址': 'shippingAddress',
         '创建人': 'orderCreatorName',
         '创建时间': 'createTime',
       },
