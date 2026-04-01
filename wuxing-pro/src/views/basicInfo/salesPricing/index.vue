@@ -534,7 +534,12 @@ export default {
           { required: false, message: '请输入运费', trigger: 'blur' },
           { pattern: /^\d+(\.\d{1,2})?$/, message: '运费必须为数字,限制两位小数', trigger: 'blur' }
         ]
-      }
+      },
+      dragScrollBodyWrapper: null,
+      dragScrolling: false,
+      dragScrollStartX: 0,
+      dragScrollStartLeft: 0,
+      dragScrollMoved: false
     }
   },
   watch: {
@@ -568,17 +573,83 @@ export default {
   mounted() {
     this.autoFitColumns('ownTable')
     window.addEventListener('scroll', this.handleScroll, true)
+    this.$nextTick(() => {
+      this.initHorizontalDragScroll()
+    })
   },
   activated() {
     window.addEventListener('scroll', this.handleScroll, true)
+    this.$nextTick(() => {
+      this.initHorizontalDragScroll()
+    })
   },
   deactivated() {
     window.removeEventListener('scroll', this.handleScroll, true)
+    this.destroyHorizontalDragScroll()
   },
   beforeDestroy() {
     window.removeEventListener('scroll', this.handleScroll, true)
+    this.destroyHorizontalDragScroll()
   },
   methods: {
+    initHorizontalDragScroll() {
+      if (!this.$refs.ownTable || !this.$refs.ownTable.$el) return
+      const bodyWrapper = this.$refs.ownTable.$el.querySelector('.el-table__body-wrapper')
+      if (!bodyWrapper || this.dragScrollBodyWrapper === bodyWrapper) return
+      this.destroyHorizontalDragScroll()
+      this.dragScrollBodyWrapper = bodyWrapper
+      bodyWrapper.addEventListener('mousedown', this.handleTableDragMouseDown)
+      bodyWrapper.addEventListener('click', this.handleTableDragClick, true)
+    },
+    destroyHorizontalDragScroll() {
+      if (this.dragScrollBodyWrapper) {
+        this.dragScrollBodyWrapper.removeEventListener('mousedown', this.handleTableDragMouseDown)
+        this.dragScrollBodyWrapper.removeEventListener('click', this.handleTableDragClick, true)
+      }
+      document.removeEventListener('mousemove', this.handleTableDragMouseMove)
+      document.removeEventListener('mouseup', this.handleTableDragMouseUp)
+      this.dragScrollBodyWrapper = null
+      this.dragScrolling = false
+      this.dragScrollMoved = false
+    },
+    handleTableDragMouseDown(event) {
+      if (event.button !== 0 || !this.dragScrollBodyWrapper) return
+      // 输入控件、按钮、链接等元素交互时不拦截
+      if (event.target.closest('input, textarea, button, a, .el-input, .el-select, .el-button, .el-checkbox')) return
+      this.dragScrolling = true
+      this.dragScrollMoved = false
+      this.dragScrollStartX = event.clientX
+      this.dragScrollStartLeft = this.dragScrollBodyWrapper.scrollLeft
+      this.dragScrollBodyWrapper.classList.add('drag-scroll-active')
+      document.addEventListener('mousemove', this.handleTableDragMouseMove)
+      document.addEventListener('mouseup', this.handleTableDragMouseUp)
+    },
+    handleTableDragMouseMove(event) {
+      if (!this.dragScrolling || !this.dragScrollBodyWrapper) return
+      const deltaX = event.clientX - this.dragScrollStartX
+      if (Math.abs(deltaX) > 3) {
+        this.dragScrollMoved = true
+      }
+      this.dragScrollBodyWrapper.scrollLeft = this.dragScrollStartLeft - deltaX
+      event.preventDefault()
+    },
+    handleTableDragMouseUp() {
+      if (!this.dragScrolling) return
+      this.dragScrolling = false
+      if (this.dragScrollBodyWrapper) {
+        this.dragScrollBodyWrapper.classList.remove('drag-scroll-active')
+      }
+      document.removeEventListener('mousemove', this.handleTableDragMouseMove)
+      document.removeEventListener('mouseup', this.handleTableDragMouseUp)
+      window.setTimeout(() => {
+        this.dragScrollMoved = false
+      }, 0)
+    },
+    handleTableDragClick(event) {
+      if (!this.dragScrollMoved) return
+      event.preventDefault()
+      event.stopPropagation()
+    },
     handleScroll() {
       if (this.scrollTicking) return
       this.scrollTicking = true
@@ -1169,6 +1240,16 @@ export default {
 ::v-deep .el-table__fixed-right .el-table__fixed-header-wrapper {
   position: relative;
   z-index: 4 !important; /* 确保自身内容永远盖住自身的滚动数据行 */
+}
+
+/* 支持左键按住拖拽横向滚动 */
+::v-deep .el-table__body-wrapper {
+  cursor: grab;
+}
+
+::v-deep .el-table__body-wrapper.drag-scroll-active {
+  cursor: grabbing;
+  user-select: none;
 }
  
 </style>
