@@ -14,17 +14,17 @@
         </el-col>
         <el-col :span="6" style="display: flex; align-items: center;padding: 0 5px;">
           <span class="form-font-fray" style="white-space: nowrap;">销售单号：</span>
-            <span class="form-font-fray"
-              style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-              {{ headerInfo.orderSerialNo }}
-            </span>
+          <span class="form-font-fray"
+            style="width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+            {{ headerInfo.orderSerialNo }}
+          </span>
         </el-col>
         <el-col :span="4" style="text-align: left;display: flex; align-items: center;">
           <span class="form-font-fray" style="padding-right:5px">开单人:</span>
-            <span class="form-font-fray"
-              style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-              {{ detailData.orderCreatorName }}
-            </span>
+          <span class="form-font-fray"
+            style="width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+            {{ detailData.orderCreatorName }}
+          </span>
         </el-col>
         <el-col :span="3">
           <span class="form-font-fray">开单时间：{{ detailData.orderDate }}</span>
@@ -37,10 +37,10 @@
         <el-row>
           <el-col :span="6" style="display: flex; align-items: center;padding:0 5px;">
             <span class="font-desc-title">本方公司：</span>
-              <span
-                style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
-                {{ headerInfo.deptName || '无' }}
-              </span>
+            <span
+              style="width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">
+              {{ headerInfo.deptName || '无' }}
+            </span>
           </el-col>
           <el-col :span="6">
             <span class="font-desc-title">业务员：</span>
@@ -58,13 +58,13 @@
         <el-row class="mt-10 mb-10">
           <el-col :span="12" style="display: flex; align-items: center;padding:0 5px;">
             <span class="font-desc-title">项目名称：</span>
-              <span>{{ headerInfo.projectName || '无' }}</span>
+            <span>{{ headerInfo.projectName || '无' }}</span>
           </el-col>
           <el-col :span="12" style="display: flex; align-items: center;">
             <span class="font-desc-title">项目别称：</span>
-              <span>
-                {{ detailData.projectAlias || headerInfo.projectAlias || '无' }}
-              </span>
+            <span>
+              {{ detailData.projectAlias || headerInfo.projectAlias || '无' }}
+            </span>
           </el-col>
         </el-row>
       </div>
@@ -81,24 +81,21 @@
       </div>
     </div>
     <div class="form-con">
-      <el-descriptions
-        border
-        :column="2"
-        :content-style="{ 'width': '35%' }"
-        :label-style="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }"
-      >
+      <el-descriptions border :column="2" :content-style="{ 'width': '35%' }"
+        :label-style="{ 'width': '15%', 'background': '#f5f7fa', 'font-weight': 'bold', 'color': '#606266' }">
         <el-descriptions-item label="区域信息">
           <!-- 运费结算路线：{{ detailData.freightSettlementRoute || '--' }}， -->
           收货区域：{{ detailData.receiveRegion || '--' }}
           <!-- 发货省份：{{ detailData.deliveryProvince || '--' }} -->
         </el-descriptions-item>
         <el-descriptions-item label="合同信息">
-          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : detailData.isFrameworkContract == 2 ?'锁价合同':'--' }}
-          <span v-if="(detailData.isFrameworkContract == 1 || detailData.isFrameworkContract == 2) && frameworkContractInfo">
+          {{ detailData.isFrameworkContract == 1 ? '有框架合同' : detailData.isFrameworkContract == 2 ? '锁价合同' : '--' }}
+          <span
+            v-if="(detailData.isFrameworkContract == 1 || detailData.isFrameworkContract == 2) && frameworkContractInfo">
             ：{{ frameworkContractInfo.contractName }}
             <el-button type="text" @click="previewContract(frameworkContractInfo)">预览</el-button>
           </span>
-         <!-- <span v-if="detailData.isFrameworkContract == 1"> 合同附件：{{ detailData.contractNo || '--' }} </span>  -->
+          <!-- <span v-if="detailData.isFrameworkContract == 1"> 合同附件：{{ detailData.contractNo || '--' }} </span>  -->
         </el-descriptions-item>
         <el-descriptions-item label="收货地址">
           {{ detailData.shippingAddress || '--' }}
@@ -106,7 +103,7 @@
         <el-descriptions-item label="收货信息">
           {{ detailData.receiveInfo || '--' }}
         </el-descriptions-item>
-        <el-descriptions-item label="发货要求" >
+        <el-descriptions-item label="发货要求">
           {{ detailData.deliveryRequirements || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="订单备注">
@@ -271,18 +268,12 @@
             <el-button class="mr-10" style="margin-left: 10px;" @click="exportProductList">生成产品清单</el-button>
             <el-button class="mr-10" @click="handleThaw">解冻库存</el-button>
             <el-button class="mr-10" :loading="borrowLoading" @click="handleBorrow">发起借调</el-button>
-            <el-button v-if="$route.query.borrowItems" type="danger" class="mr-10" @click="handleSecondmentAudit">借调审核</el-button>
+            <el-button v-if="$route.query.borrowItems" type="danger" class="mr-10"
+              @click="handleSecondmentAudit">借调审核</el-button>
           </div>
-          <el-table
-            ref="mainTable"
-            border
-            show-summary
-            :data="tableData"
-            style="margin-bottom: 100px;"
-            :summary-method="getTableSummaries"
-            @selection-change="handleOwnedSelectionChange"
-            @row-click="handleRowClick"
-          >
+          <el-table ref="mainTable" border show-summary :data="tableData" style="margin-bottom: 100px;"
+            :summary-method="getTableSummaries" @selection-change="handleOwnedSelectionChange"
+            @row-click="handleRowClick">
             <el-table-column type="selection" align="center" width="60" />
             <!-- <el-table-column prop="productType" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
@@ -302,7 +293,7 @@
                 <span style="color: red">{{ scope.row.excessQuantity }}</span>
               </template>
             </el-table-column>
-             <el-table-column prop="excessWeight" align="center" label="超量重量">
+            <el-table-column prop="excessWeight" align="center" label="超量重量">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessWeight }}</span>
               </template>
@@ -324,32 +315,40 @@
               </template>
             </el-table-column>
             <el-table-column prop="salesUnitPrice" align="center" label="销售单价/元" />
-             <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" />
+            <el-table-column prop="salesReferencePrice" align="center" label="销售参考单价/元" />
             <el-table-column prop="amount" align="center" label="总价/元" />
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter" align="center" label="库存成本单价" />
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfterAmount" align="center" label="库存成本总价">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfter" align="center"
+              label="库存成本单价" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="unitPriceAfterAmount"
+              align="center" label="库存成本总价">
               <template slot-scope="scope">
                 {{ getUnitPriceAfterAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseCostPrice" align="center" label="采购成本单价(参考)" />
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center" label="采购成本总价(参考)">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseCostPrice"
+              align="center" label="采购成本单价(参考)" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="purchaseAmount" align="center"
+              label="采购成本总价(参考)">
               <template slot-scope="scope">
                 {{ getPurchaseTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="freightPrice" align="center" label="物流结算运价(参考)" />
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="logisticsTotalAmount" align="center" label="运价总金额">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="freightPrice" align="center"
+              label="物流结算运价(参考)" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="logisticsTotalAmount"
+              align="center" label="运价总金额">
               <template slot-scope="scope">
                 {{ getFreightTotalAmount(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesRefProfitUnit" align="center" label="销售参考利润单价">
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesRefProfitUnit"
+              align="center" label="销售参考利润单价">
               <template slot-scope="scope">
                 {{ getSalesRefProfitUnit(scope.row) }}
               </template>
             </el-table-column>
-            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesRefProfit" align="center" label="销售参考利润" />
+            <el-table-column v-if="checkPermi(['bus:BusWarehouseSnapshot:admin'])" prop="salesRefProfit" align="center"
+              label="销售参考利润" />
             <el-table-column prop="referenceRegionMill" align="center" label="参考区域+钢厂" />
             <el-table-column prop="dailyFourEPrice" align="center" label="每日400E网价" />
             <el-table-column prop="priceGap" align="center" label="极差" />
@@ -408,23 +407,19 @@
           </el-table>
           <div class="text-right mt-10">
             <!-- 1234 -->
-            <el-pagination
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="totalContract"
-              :page-size.sync="searchFormContract.pageSize"
-              :current-page.sync="searchFormContract.pageNum"
-              @size-change="handleSizeChangeContract"
-              @current-change="handleCurrentChangeContract"
-            />
+            <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="totalContract"
+              :page-size.sync="searchFormContract.pageSize" :current-page.sync="searchFormContract.pageNum"
+              @size-change="handleSizeChangeContract" @current-change="handleCurrentChangeContract" />
           </div>
         </el-tab-pane>
         <el-tab-pane label="发货记录" name="third">
           <div class="detail-form mt-10 mb-10">
             <el-button type="primary" class="mr-10 form-btn" @click="sendGo">发货</el-button>
-            <el-button type="danger" icon="el-icon-refresh-left" class="form-btn"  @click="handleRecall">召回</el-button>
-            <el-button type="danger" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
+            <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
+            <el-button type="danger" icon="el-icon-refresh-left" @click="handleChangeWarehouse">更换库位</el-button>
           </div>
-          <el-table show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;" :summary-method="getTableSummaries" @selection-change="handleDeliverySelection">
+          <el-table show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;"
+            :summary-method="getTableSummaries" @selection-change="handleDeliverySelection">
             <el-table-column type="selection" align="center" width="55" />
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" />
@@ -437,7 +432,8 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="结算记录" name="fourth">
-          <el-table show-summary border :data="settlementData" style="width: 100%;margin-bottom: 100px;" :summary-method="getTableSummaries">
+          <el-table show-summary border :data="settlementData" style="width: 100%;margin-bottom: 100px;"
+            :summary-method="getTableSummaries">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleNo" align="center" label="结算单编号" />
             <el-table-column prop="settleDate" align="center" label="结算时间" />
@@ -456,7 +452,8 @@
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="开票记录" name="five">
-          <el-table show-summary border :data="recordData" style="width: 100%;margin-bottom: 100px;" :summary-method="getTableSummaries">
+          <el-table show-summary border :data="recordData" style="width: 100%;margin-bottom: 100px;"
+            :summary-method="getTableSummaries">
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleId" align="center" label="结算单编号" />
             <el-table-column prop="settleDate" align="center" label="结算时间" />
@@ -479,25 +476,16 @@
         </el-tab-pane>
         <el-tab-pane label="订单变更记录" name="six">
           <el-timeline>
-            <el-timeline-item
-              v-for="(group, index) in updataDetails"
-              :key="index"
-              style="margin-bottom: 20px;"
-              :timestamp="group.createTime"
-              placement="top"
-            >
+            <el-timeline-item v-for="(group, index) in updataDetails" :key="index" style="margin-bottom: 20px;"
+              :timestamp="group.createTime" placement="top">
               <div style="margin-bottom: 8px;">{{ group.createByName }}</div>
               <el-card>
                 <div>
                   <div v-if="group.deleteList.length > 0" class="flex">
                     <div class="flex-label">删除产品：</div>
                     <div class="flex-value">
-                      <div
-                        v-for="(item, index) in group.deleteList"
-                        :key="index"
-                        class="color-li"
-                        style="margin-bottom: 5px;"
-                      >
+                      <div v-for="(item, index) in group.deleteList" :key="index" class="color-li"
+                        style="margin-bottom: 5px;">
                         {{ item.productType }}，{{ item.steelMill }}，{{ item.specification }}，件数{{ item.quantity }}，重量{{
                           item.weight }}</div>
                     </div>
@@ -508,16 +496,12 @@
                     <div v-if="group.updateList.length > 0" class="flex">
                       <div class="flex-label">修改产品：</div>
                       <div class="flex-value">
-                        <div
-                          v-for="(item, index) in group.updateList"
-                          :key="index"
-                          class="color-li"
-                          style="margin-bottom: 5px;"
-                        >{{ item.productTypeOld }}，{{ item.steelMillOld }}，{{
-                          item.specificationOld
-                        }}，件数{{ item.quantityOld }}，重量{{ item.weightOld }},改为{{ item.productTypeNew }}，{{
-                          item.steelMillNew
-                        }}，{{ item.specificationNew }}，件数{{ item.quantityNew }}，重量{{ item.weightNew }}</div>
+                        <div v-for="(item, index) in group.updateList" :key="index" class="color-li"
+                          style="margin-bottom: 5px;">{{ item.productTypeOld }}，{{ item.steelMillOld }}，{{
+                            item.specificationOld
+                          }}，件数{{ item.quantityOld }}，重量{{ item.weightOld }},改为{{ item.productTypeNew }}，{{
+                            item.steelMillNew
+                          }}，{{ item.specificationNew }}，件数{{ item.quantityNew }}，重量{{ item.weightNew }}</div>
                       </div>
                     </div>
                   </div>
@@ -531,7 +515,7 @@
             <div class="top-bar">
               <span class="rule-txt">客户计息规则：{{ interestRuleText(interest.interestRuleType) }}计息，利率 {{
                 interest.interestRuleType
-              }}%</span>
+                }}%</span>
             </div>
             <div class="top-bar2">
               <span class="rule-txt">剩余未结算滞纳金：</span>
@@ -542,7 +526,8 @@
             </div>
             <span class="amount-value">{{ customerFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table show-summary :data="customerLateFee" style="width: 100%;margin-bottom: 100px;" border :summary-method="getTableSummaries">
+            <el-table show-summary :data="customerLateFee" style="width: 100%;margin-bottom: 100px;" border
+              :summary-method="getTableSummaries">
               <el-table-column prop="companyName" align="center" label="客户名称" />
               <el-table-column prop="deptName" align="center" label="本方公司" />
               <el-table-column prop="penaltyStatus" align="center" label="审核状态">
@@ -573,7 +558,8 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table show-summary :data="customerLateFeeDetail" style="width: 100%" border :summary-method="getTableSummaries">
+            <el-table show-summary :data="customerLateFeeDetail" style="width: 100%" border
+              :summary-method="getTableSummaries">
               <el-table-column prop="salesOrderTime" align="center" label="日期" />
               <el-table-column prop="unpayOrderAmount" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
@@ -598,7 +584,8 @@
             </div>
             <span class="amount-value">{{ saleFee }}</span>
             <div class="rule-txt2">已结算违约金记录</div>
-            <el-table show-summary :data="salespersonLateFeeDetail" style="width: 100%;margin-bottom: 100px;" border :summary-method="getTableSummaries">
+            <el-table show-summary :data="salespersonLateFeeDetail" style="width: 100%;margin-bottom: 100px;" border
+              :summary-method="getTableSummaries">
               <el-table-column prop="orderDetail" align="center" label="业务员名称" />
               <el-table-column prop="auditStatus" align="center" label="审核状态">
                 <template slot-scope="scope">
@@ -628,7 +615,8 @@
             </el-table>
             <div class="rule-txt2">滞纳金生成明细</div>
             <el-button type="primary" size="small" style="margin-bottom: 5px;">导出</el-button>
-            <el-table show-summary :data="salespersonLateFee" style="width: 100%" border :summary-method="getTableSummaries">
+            <el-table show-summary :data="salespersonLateFee" style="width: 100%" border
+              :summary-method="getTableSummaries">
               <el-table-column prop="deductionDate" align="center" label="日期" />
               <el-table-column prop="unpayOrderFee" align="center" label="逾期金额" />
               <el-table-column prop="settleId" align="center" label="数量" />
@@ -639,7 +627,8 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="销售退货" name="nine">
-          <el-table show-summary border :data="rejectData" style="width: 100%;margin-bottom: 100px;" :summary-method="getTableSummaries">
+          <el-table show-summary border :data="rejectData" style="width: 100%;margin-bottom: 100px;"
+            :summary-method="getTableSummaries">
             <el-table-column prop="returnNo" align="center" label="退货申请单号" />
             <el-table-column prop="settleId" align="center" label="关联结算单号" />
             <el-table-column prop="customerName" align="center" label="客户名称" />
@@ -668,45 +657,28 @@
     <div v-if="detailData.orderStatus !== 4" class="action-buttons form-submit">
       <el-button
         :disabled="Number(detailData.deliveryWeight || 0) >= Number(detailData.totalOrderWeight || 0) || financialOrder.unDeliveryWeight == 0"
-        type="primary"
-        @click="sendGo"
-        v-if="headerInfo.orderStatus != 3"
-      >发货</el-button>
+        type="primary" @click="sendGo" v-if="headerInfo.orderStatus != 3">发货</el-button>
       <!-- 先确认值是否正确 -->
-      <el-button
-        :disabled="Number(detailData.totalSettledWeight || 0) >= Number(detailData.totalOrderWeight || 0)"
-        type="primary"
-        @click="settleGo"
-      >结算</el-button>
-      <el-button
-        type="primary"
+      <el-button :disabled="Number(detailData.totalSettledWeight || 0) >= Number(detailData.totalOrderWeight || 0)"
+        type="primary" @click="settleGo">结算</el-button>
+      <el-button type="primary"
         :disabled="Number(detailData.totalInvoicedWeight || 0) >= Number(detailData.totalOrderWeight || 0)"
-        @click="openGo"
-      >开票</el-button>
-      <el-button v-if="type = 'second'" :disabled = "headerInfo.orderStatus == 3" @click="orderEdit">订单编辑</el-button>
-      <el-button v-hasPermi="['bus:order:projectEdit']" :disabled = "headerInfo.orderStatus == 3" @click="projectEdit">项目编辑</el-button>
+        @click="openGo">开票</el-button>
+      <el-button v-if="type = 'second'" :disabled="headerInfo.orderStatus == 3" @click="orderEdit">订单编辑</el-button>
+      <el-button v-hasPermi="['bus:order:projectEdit']" :disabled="headerInfo.orderStatus == 3"
+        @click="projectEdit">项目编辑</el-button>
     </div>
 
     <!-- 新增合同 -->
     <el-dialog title="新增合同" :visible.sync="drawer" :before-close="handleCloseDrawer" width="500px">
-      <el-form
-        ref="dialogFormContacRef"
-        :inline="true"
-        :model="dialogFormContact"
-        label-width="120px"
-        label-position="left"
-        :rules="dialogFormContactRules"
-      >
+      <el-form ref="dialogFormContacRef" :inline="true" :model="dialogFormContact" label-width="120px"
+        label-position="left" :rules="dialogFormContactRules">
         <el-form-item label="合同编号：" prop="contractNo">
           <el-input v-model="dialogFormContact.contractNo" placeholder="请输入" class="form-input" />
         </el-form-item>
         <el-form-item label="有效截止日期：" prop="effectiveDate">
-          <el-date-picker
-            v-model="dialogFormContact.effectiveDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择日期"
-          />
+          <el-date-picker v-model="dialogFormContact.effectiveDate" type="date" value-format="yyyy-MM-dd"
+            placeholder="请选择日期" />
         </el-form-item>
         <el-form-item label="合同附件：" prop="fileContract">
           <single-upload v-model="dialogFormContact.fileContract" />
@@ -730,38 +702,22 @@
         <el-table-column prop="pieceWeight" label="件重" align="center" />
         <el-table-column prop="quantity" label="件数" align="center" />
         <el-table-column prop="weight" label="重量" align="center" />
-        <el-table-column
-          prop="excessQuantity"
-          label="超量件数"
-          align="center"
-        />
-        <el-table-column
-          prop="excessWeight"
-          label="超量重量"
-          align="center"
-        />
+        <el-table-column prop="excessQuantity" label="超量件数" align="center" />
+        <el-table-column prop="excessWeight" label="超量重量" align="center" />
         <!-- <el-table-column prop="unpurchasedQuantity" label="未采购件数" width="120" align="center" />
         <el-table-column prop="unpurchasedWeight" label="未采购重量" width="120" align="center" /> -->
         <!-- 件数（可编辑） -->
         <el-table-column label="需采购件数" align="center" prop="lockQuantity">
           <template slot-scope="scope">
-            <el-input
-              v-model.number="scope.row.lockQuantity"
-              type="number"
-              placeholder="请输入件数"
-              @input="calcWeight(scope.row)"
-            />
+            <el-input v-model.number="scope.row.lockQuantity" type="number" placeholder="请输入件数"
+              @input="calcWeight(scope.row)" />
           </template>
         </el-table-column>
         <!-- 重量（可编辑） -->
         <el-table-column label="需采购重量" align="center" prop="lockWeight">
           <template slot-scope="scope">
-            <el-input
-              v-model.number="scope.row.lockWeight"
-              type="number"
-              placeholder="请输入重量"
-              @input="validateWeight(scope.row)"
-            />
+            <el-input v-model.number="scope.row.lockWeight" type="number" placeholder="请输入重量"
+              @input="validateWeight(scope.row)" />
           </template>
         </el-table-column>
 
@@ -788,42 +744,28 @@
     <el-dialog title="选择项目" :visible.sync="projectDialogVisible" width="65%" @submit.native.prevent>
       <el-form :model="projectForm" label-width="80px">
         <el-form-item label="选择项目" prop="projectName">
-          <el-input
-            v-model="projectForm.projectName"
-            class="form-input"
-            placeholder="请输入项目名称进行搜索"
-            @keyup.enter.native="handleSearch"
-          />
+          <el-input v-model="projectForm.projectName" class="form-input" placeholder="请输入项目名称进行搜索"
+            @keyup.enter.native="handleSearch" />
         </el-form-item>
       </el-form>
       <el-table ref="projectTable" border :data="projectList" style="width: 100%" @row-click="handleProjectRowClick">
         <el-table-column type="selection" align="center" width="50" />
         <el-table-column prop="projectName" label="项目名称" align="center" :show-overflow-tooltip="true" />
         <el-table-column prop="projectAlias" label="项目别称" align="center" :show-overflow-tooltip="true" />
-        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" width="110"/>
-        <el-table-column prop="createTime" label="创建时间" align="center" width="170"/>
+        <el-table-column prop="projectMainEmp" label="项目主负责人" align="center" width="110" />
+        <el-table-column prop="createTime" label="创建时间" align="center" width="170" />
       </el-table>
-      <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 10px;">
-            <single-upload
-              class="project-alias-upload"
-              v-model="formDialog.attachmentUrl"
-              :limit="10"
-              :file-size="100"
-              :file-type="['doc','docx','xls','xlsx','ppt','pptx','txt','pdf','jpg','jpeg','png','gif','bmp','zip','rar']"
-            />
+      <el-row v-if="projectList.length === 0" type="flex" justify="center" style="margin-top: 10px;">
+        <single-upload class="project-alias-upload" v-model="formDialog.attachmentUrl" :limit="10" :file-size="100"
+          :file-type="['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'zip', 'rar']" />
       </el-row>
-      <el-row v-if="projectList.length===0" type="flex" justify="center" style="margin-top: 5px;">
-          <el-button type="primary" @click="confirmNoProject">确认无项目</el-button>
+      <el-row v-if="projectList.length === 0" type="flex" justify="center" style="margin-top: 5px;">
+        <el-button type="primary" @click="confirmNoProject">确认无项目</el-button>
       </el-row>
       <div class="text-right mt-10">
-        <el-pagination
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="projectTotal"
-          :page-size.sync="projectForm.pageSize"
-          :current-page.sync="projectForm.pageNum"
-          @size-change="handleSizeChangePro"
-          @current-change="handleCurrentChangePro"
-        />
+        <el-pagination layout="total, sizes, prev, pager, next, jumper" :total="projectTotal"
+          :page-size.sync="projectForm.pageSize" :current-page.sync="projectForm.pageNum"
+          @size-change="handleSizeChangePro" @current-change="handleCurrentChangePro" />
       </div>
       <!-- <div slot="footer" class="dialog-footer">
         <el-button @click="projectDialogVisible = false">取消</el-button>
@@ -837,13 +779,8 @@
       <div class="section">
         <div class="section-title">基础合同模板</div>
         <div class="picAll">
-          <div
-            v-for="item in templateList"
-            :key="item.id"
-            class="tem-item"
-            @mouseenter="item.hover = true"
-            @mouseleave="item.hover = false"
-          >
+          <div v-for="item in templateList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false">
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -866,13 +803,8 @@
       <div class="section">
         <div class="section-title">特定合同模板</div>
         <div class="picAll">
-          <div
-            v-for="item in specialList"
-            :key="item.id"
-            class="tem-item"
-            @mouseenter="item.hover = true"
-            @mouseleave="item.hover = false"
-          >
+          <div v-for="item in specialList" :key="item.id" class="tem-item" @mouseenter="item.hover = true"
+            @mouseleave="item.hover = false">
             <!-- 图片盒子（纯图+罩层） -->
             <div class="img-box">
               <img src="@/assets/fileImg2.png" alt="模板图片" class="tem-pic">
@@ -928,7 +860,7 @@
               </el-row>
               <el-row :gutter="24">
                 <el-col :span="12"><span class="font-gray" style="color: red">超量重量：{{ item.excessWeight
-                }}</span></el-col>
+                    }}</span></el-col>
               </el-row>
               <div class="ship-title mt-10">
                 <div class="title-line" />
@@ -937,48 +869,24 @@
               <el-row :gutter="24" class="mt-10">
                 <el-col :span="12">
                   <span class="font-gray">切换材质：</span>
-                  <el-select
-                    v-model="item.queryMaterial"
-                    placeholder="请选择材质"
-                    size="mini"
-                    filterable
-                    style="width: 150px;"
-                    @change="queryBorrowable(item)"
-                  >
-                    <el-option
-                      v-for="dict in dict.type.bus_product_material"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    />
+                  <el-select v-model="item.queryMaterial" placeholder="请选择材质" size="mini" filterable
+                    style="width: 150px;" @change="queryBorrowable(item)">
+                    <el-option v-for="dict in dict.type.bus_product_material" :key="dict.value" :label="dict.label"
+                      :value="dict.value" />
                   </el-select>
                 </el-col>
                 <el-col :span="12">
                   <span class="font-gray">切换仓库：</span>
-                  <el-select
-                    v-model="item.queryWarehouseId"
-                    placeholder="请选择仓库"
-                    size="mini"
-                    filterable
-                    style="width: 150px;"
-                    @change="queryBorrowable(item)"
-                  >
-                    <el-option
-                      v-for="option in warehouseOptions"
-                      :key="option.id"
-                      :label="option.warehouseName"
-                      :value="option.id"
-                    />
+                  <el-select v-model="item.queryWarehouseId" placeholder="请选择仓库" size="mini" filterable
+                    style="width: 150px;" @change="queryBorrowable(item)">
+                    <el-option v-for="option in warehouseOptions" :key="option.id" :label="option.warehouseName"
+                      :value="option.id" />
                   </el-select>
                 </el-col>
               </el-row>
               <div v-if="item.borrowableList && item.borrowableList.length > 0" class="mt-10">
-                <el-table
-                  :data="item.borrowableList"
-                  border
-                  style="margin-top: 10px;"
-                  @selection-change="(val) => handleSelectionChange(item, val)"
-                >
+                <el-table :data="item.borrowableList" border style="margin-top: 10px;"
+                  @selection-change="(val) => handleSelectionChange(item, val)">
                   <el-table-column type="selection" width="55" />
                   <el-table-column prop="customerName" label="客户" width="100" show-overflow-tooltip />
                   <el-table-column prop="projectName" label="项目" width="200" show-overflow-tooltip />
@@ -987,24 +895,14 @@
                   <el-table-column prop="length" label="米数" width="80" />
                   <el-table-column label="借调件数" width="120">
                     <template slot-scope="scope">
-                      <el-input
-                        v-model="scope.row.borrowQuantity"
-                        placeholder="请输入"
-                        size="mini"
-                        type="number"
-                        @input="handleBorrowQuantityChange(scope.row)"
-                      />
+                      <el-input v-model="scope.row.borrowQuantity" placeholder="请输入" size="mini" type="number"
+                        @input="handleBorrowQuantityChange(scope.row)" />
                     </template>
                   </el-table-column>
                   <el-table-column label="借调重量" width="120">
                     <template slot-scope="scope">
-                      <el-input
-                        v-model="scope.row.borrowWeight"
-                        placeholder="请输入"
-                        size="mini"
-                        type="number"
-                        @input="handleBorrowWeightChange(scope.row)"
-                      />
+                      <el-input v-model="scope.row.borrowWeight" placeholder="请输入" size="mini" type="number"
+                        @input="handleBorrowWeightChange(scope.row)" />
                     </template>
                   </el-table-column>
                   <el-table-column prop="availableWeight" label="可借调量" width="90" />
@@ -1028,34 +926,50 @@
       </div>
     </el-dialog>
 
-      <!-- 召回弹窗 -->
     <el-dialog title="发货召回" :visible.sync="recallVisible" width="70%" append-to-body>
-      <el-table border :data="recallTableData" @selection-change="handleRecallSelectionChange">
+      <el-table border :data="recallTableData" @selection-change="handleRecallSelectionChange" row-key="id"
+        :tree-props="{ children: 'detailList' }">
         <el-table-column type="selection" width="55" align="center" />
-         <el-table-column type="index" align="center" label="序号" width="55" />
-         <el-table-column prop="deliveryNo" align="center" label="发货单号" />
-            <el-table-column prop="deliveryDate" align="center" label="发货时间" />
-            <el-table-column prop="receiverName" align="center" label="收货单位" />
-            <el-table-column prop="receiverAddress" align="center" label="收货地址" />
-            <el-table-column prop="receiverContact" align="center" label="收货联系人/电话" />
-            <el-table-column prop="logisticsCompanyName" align="center" label="物流公司" />
-            <el-table-column prop="settlementFreightAddress" align="center" label="结算运费地址" />
+        <el-table-column type="index" align="center" label="序号" width="55" />
+        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200"/>
+        <el-table-column prop="deliveryDate" align="center" label="发货时间" width="180"/>
+        <el-table-column prop="receiverName" align="center" label="收货单位" />
+        <el-table-column prop="receiverAddress" align="center" label="收货地址" />
+        <el-table-column prop="receiverContact" align="center" label="收货联系人/电话" width="130"/>
+        <el-table-column prop="logisticsCompanyName" align="center" label="物流公司" />
+        <el-table-column prop="settlementFreightAddress" align="center" label="结算运费地址" width="140"/>
         <el-table-column prop="material" align="center" label="库存材质" />
         <el-table-column prop="contractMaterial" align="center" label="合同材质" />
         <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="length" align="center" label="米数" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" />
-        <el-table-column prop="warehouse" align="center" label="仓库" />
-        <el-table-column prop="deliveryQuantity" align="center" label="发货件数">
+        <el-table-column prop="warehouse" align="center" label="仓库">
+          <template slot-scope="scope">
+            <el-select v-if="scope.row.productId" v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small"
+              filterable @change="(val) => handleWarehouseChange(val, scope.row)">
+              <el-option v-for="item in scope.row.warehouseOptions" :key="item.id" :label="item.warehouseName"
+                :value="item.id" />
+            </el-select>
+          </template>
         </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="发货重量/T">
+        <el-table-column prop="deliveryQuantity" align="center" label="召回件数">
+          <template slot-scope="scope">
+            <el-input v-if="scope.row.productId" v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数"
+              size="small" type="number" @input="handleRecallQuantityChange(scope.row)" />
+            <span v-else>{{ scope.row.totalQuantity }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T" width="120">
+          <template slot-scope="scope">
+            <el-input v-if="scope.row.productId" v-model.number="scope.row.deliveryWeight" placeholder="请输入重量"
+              size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
+            <span v-else>{{ scope.row.totalWeight }}</span>
+          </template>
         </el-table-column>
         <el-table-column prop="pieceWeight" align="center" label="件重" />
-        <el-table-column prop="freightUnitPrice" align="center" label="运费单价">
-        </el-table-column>
+        <el-table-column prop="freightUnitPrice" align="center" label="运费单价" />
         <el-table-column prop="freightTotal" align="center" label="运费总额" />
         <el-table-column prop="originalWarehouse" align="center" label="原始仓库" />
-        <el-table-column prop="deliveryNo" align="center" label="发货编号" />
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="recallVisible = false">取消</el-button>
@@ -1072,14 +986,14 @@ import { saleChangePurchase } from '@/api/bus/purchase.js'
 import { listUninvoiced, getCustomerLateFeeUnSettled } from '@/api/bus/customerLateFee.js'
 import { listCustomerLateFeeDetails } from '@/api/bus/customerLateFeeDetail.js'
 import { addBusSalesOrderContract, listBusSalesOrderContract, getBusSalesOrderContract } from '@/api/bus/busSalesOrderContract.js'
-import { getCustomerFinanceStatus,getCustomer,listSalesOrderProjectAlias } from '@/api/bus/customer.js'
+import { getCustomerFinanceStatus, getCustomer, listSalesOrderProjectAlias } from '@/api/bus/customer.js'
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
 import { listSalesDelivery, getSalesDelivery, listSalesDeliveryDetail, recallSalesOrder } from '@/api/bus/salesDelivery.js'
 import { listSalesDeliveryByOrderId } from '@/api/bus/salesDeliveryDetail.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
-import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory,listFrameContract } from '@/api/bus/index.js'
+import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory, listFrameContract } from '@/api/bus/index.js'
 import { listSalesOrderItem, listSalesOrderItemOther, listSalesOrderPrice, queryBorrowableSalesOrderItem } from '@/api/bus/salesOrderItem.js'
 import { listSalesOrder, updateSalesOrder, updateSalesOrderProject, borrowSalesOrder, getSalesOrder, applyBorrow, queryNeedBorrowOrder } from '@/api/bus/salesOrder.js'
 import SingleUpload from '@/components/upload/index.vue'
@@ -1240,7 +1154,7 @@ export default {
     this.autoFitColumns('mainTable')
   },
   methods: {
-    getAliasName(id){
+    getAliasName(id) {
       listSalesOrderProjectAlias(id).then(res => {
         if (res.code === 200) {
           this.headerInfo.projectAlias = res.rows[0]?.projectAlias || ''
@@ -1249,7 +1163,7 @@ export default {
     },
     checkPermi,
     exportProductList() {
-      download('/bus/contractTemplate/export/jiesuan/' + this.id, {}, this.headerInfo.orderSerialNo+'产品清单.docx')
+      download('/bus/contractTemplate/export/jiesuan/' + this.id, {}, this.headerInfo.orderSerialNo + '产品清单.docx')
     },
     // 弹窗“选择产品转采购申请”使用全局合计逻辑（重量3位、件数整数、金额2位等）
     getTableSummariesGlobal(param) {
@@ -1273,7 +1187,7 @@ export default {
           'salesUnitPrice', 'purchaseUnitPrice', 'unitPriceAfter', 'costUnitPrice',
           'freightPrice', 'salesReferencePrice', 'invoiceUnitPrice', 'settleUnitPrice',
           'interestRate', 'salesRefProfitUnit', 'dailyFourEPrice', 'priceGap',
-          'salesMarkup', 'salesShippingFee','specification','length',
+          'salesMarkup', 'salesShippingFee', 'specification', 'length',
           'pickStatus', 'auditStatus', 'penaltyStatus', 'settleStatus',
           'deliveryDetailId', 'settleId',
           'interestRuleType', 'empInterestRuleType'
@@ -1340,13 +1254,13 @@ export default {
     //   this.secondmentAuditVisible = true
     // },
     // 借调审核
-    handleSecondmentAudit(){
-      console.log(this.selectedOwnedRows,'======wiriewureiwruio')
+    handleSecondmentAudit() {
+      console.log(this.selectedOwnedRows, '======wiriewureiwruio')
       this.$router.push({
         path: '/salesManagement/secondment',
         query: {
-          id:this.id,
-          borrowItems: this.$route.query.borrowItems?this.$route.query.borrowItems:null,
+          id: this.id,
+          borrowItems: this.$route.query.borrowItems ? this.$route.query.borrowItems : null,
         }
       })
     },
@@ -1733,67 +1647,28 @@ export default {
     },
     // 召回
     handleRecall() {
-      // if (!this.deliverySelection.length) {
-      //   this.$message.warning('请选择要召回的发货单！')
-      //   return
-      // }
-      // if (this.deliverySelection.length > 1) {
-      //   this.$message.warning('每次只能选择一个发货单进行召回')
-      //   return
-      // }
       const salesOrderId = this.id
       this.recallVisible = true
       listSalesDeliveryDetail(salesOrderId).then(res => {
         if (res.code === 200) {
-          const tableData = res.data || []
-          // const tableData =  [
-          //   {
-          //     id: 1,
-          //     material: 'Q235',
-          //     contractMaterial: 'Q235-合同',
-          //     specification: '20mm',
-          //     length: 12,
-          //     warehouse: '仓库A',
-          //     deliveryQuantity: 100,
-          //     deliveryWeight: 200,
-          //     pieceWeight: 2,
-          //     steelMillName: '钢厂A',
-          //     productId: 101,
-          //     steelMillId: 201,
-          //     warehouseId: 301,
-          //     warehouseDeptId: 401,
-          //     warehouseDeptName: '部门A'
-          //   },
-          //   {
-          //     id: 2,
-          //     material: 'Q345',
-          //     contractMaterial: 'Q345-合同',
-          //     specification: '25mm',
-          //     length: 8,
-          //     warehouse: '仓库B',
-          //     deliveryQuantity: 50,
-          //     deliveryWeight: 120,
-          //     pieceWeight: 2.4,
-          //     steelMillName: '钢厂B',
-          //     productId: 102,
-          //     steelMillId: 202,
-          //     warehouseId: 302,
-          //     warehouseDeptId: 402,
-          //     warehouseDeptName: '部门B'
-          //   }
-          // ]
-          // this.recallTableData = JSON.parse(JSON.stringify(tableData))
-          this.recallTableData.forEach(row => {
-            row.originDeliveryQuantity = row.deliveryQuantity
-            row.originDeliveryWeight = row.deliveryWeight
-            if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
-              row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
-            }
-            this.$set(row, 'warehouseOptions', [])
-            if (row.productId && row.steelMillId) {
-              listWarehouseAll({warehouseType: 1, categoryType: 1}).then(wRes => {
-                if (wRes.code === 200) {
-                  row.warehouseOptions = wRes.rows || []
+          const data = res.data || (res.rows || [])
+          this.recallTableData = Array.isArray(data) ? data : [data]
+
+          this.recallTableData.forEach(delivery => {
+            if (delivery.detailList) {
+              delivery.detailList.forEach(row => {
+                row.originDeliveryQuantity = row.deliveryQuantity
+                row.originDeliveryWeight = row.deliveryWeight
+                if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
+                  row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
+                }
+                this.$set(row, 'warehouseOptions', [])
+                if (row.productId && row.steelMillId) {
+                  listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(wRes => {
+                    if (wRes.code === 200) {
+                      row.warehouseOptions = wRes.rows || []
+                    }
+                  })
                 }
               })
             }
@@ -1805,12 +1680,23 @@ export default {
       this.selectedRecallRows = val
     },
     confirmRecall() {
-      if (this.selectedRecallRows.length === 0) {
+      // 1. 过滤出仅包含产品信息的底层明细行（剔除树形结构的父行）
+      const detailRows = this.selectedRecallRows.filter(r => r.productId || r.deliveryDetailId)
+
+      if (detailRows.length === 0) {
         this.$message.warning('请选择要召回的发货明细')
         return
       }
+
+      // 提取所有选中的明细行归属的原始发货单ID
+      const deliveryIds = [...new Set(detailRows.map(r => r.deliveryId))]
+      if (deliveryIds.length > 1) {
+        this.$message.warning('每次只能选择同一个发货单上的明细进行召回')
+        return
+      }
+
       // 校验必填项
-      for (const row of this.selectedRecallRows) {
+      for (const row of detailRows) {
         if (!row.steelMillId) {
           this.$message.warning(`未选择钢厂`)
           return
@@ -1824,11 +1710,12 @@ export default {
           return
         }
       }
+
       this.$confirm('确认召回选中的发货明细吗？', '提示', {
         type: 'warning'
       }).then(() => {
-        const recallDtos = this.selectedRecallRows.map(row => ({
-          deliveryDetailId: row.id,
+        const recallDtos = detailRows.map(row => ({
+          deliveryDetailId: row.id, // 用取到的明细 id
           warehouseId: row.warehouseId,
           warehouseDeptId: row.warehouseDeptId,
           steelMillId: row.steelMillId,
@@ -1838,7 +1725,7 @@ export default {
           steelMillName: row.steelMillName,
           warehouse: row.warehouse
         }))
-        const deliveryId = this.deliverySelection[0].id
+        const deliveryId = deliveryIds[0] // 提取出对应后端接口的 path variable `deliveryId`
         recallSalesOrder(deliveryId, recallDtos).then(res => {
           if (res.code === 200) {
             this.$message.success('召回成功')
@@ -1877,14 +1764,14 @@ export default {
         // 获取对应的原始仓库部门信息
         if (option.deptId !== undefined) row.warehouseDeptId = option.deptId
         if (option.deptName !== undefined) row.warehouseDeptName = option.deptName
-        
+
         // 更新快照相关信息
         if (option.id) row.snapshotId = option.id
         if (option.version) row.version = option.version
         if (option.material !== undefined) row.material = option.material
         if (option.specification !== undefined) row.specification = option.specification
         if (option.length !== undefined) row.length = option.length
-        
+
         if (option.pieceWeight !== undefined) {
           row.pieceWeight = option.pieceWeight
           if (row.deliveryQuantity) {
@@ -1896,7 +1783,7 @@ export default {
       }
     },
     // 更换库位
-    handleChangeWarehouse(){
+    handleChangeWarehouse() {
 
     },
     // 结算跳转
@@ -2343,7 +2230,7 @@ export default {
         // orderSerialNo: data.orderSerialNo
 
       }
-      console.log(this.headerInfo,'===sdhdskjhdfkjs')
+      console.log(this.headerInfo, '===sdhdskjhdfkjs')
       this.projectId = data.id
       // 获取客户财务信息
       const finance = await this.getCustomerFinance(data.customerId)
@@ -2394,7 +2281,7 @@ export default {
         totalEmpLateFeeAmount: saleData.totalEmpLateFeeAmount, // 业务员滞纳金额
         totalWeight: data.totalOrderWeight || 0, // 订单总重量
         deliveryWeight: data.totalDeliveryWeight || 0, // 已发货重量
-        unDeliveryWeight: Number((data.totalOrderWeight - data.totalDeliveryWeight ).toFixed(3)) || 0 // 未发货重量
+        unDeliveryWeight: Number((data.totalOrderWeight - data.totalDeliveryWeight).toFixed(3)) || 0 // 未发货重量
       }
       this.detailData = {
         ...data,
@@ -2617,7 +2504,7 @@ export default {
       this.addedItems = this.selectedOwnedRows.map(row => ({
         ...JSON.parse(JSON.stringify(row)), // 先完整复制
         lockQuantity: row.excessQuantity || 0, // 需采购件数默认=件数
-        lockWeight:  row.excessWeight || 0, // 需采购重量默认=重量
+        lockWeight: row.excessWeight || 0, // 需采购重量默认=重量
         unpurchasedQuantity: row.quantity - row.purchasedQuantity || 0,
         unpurchasedWeight: row.weight - row.purchasedWeight || 0
       }))
@@ -2634,36 +2521,36 @@ export default {
     },
     // 发起借调
     handleBorrow() {
-      console.log(this.selectedOwnedRows,'=====hsfhsdjkfhksjfh')
+      console.log(this.selectedOwnedRows, '=====hsfhsdjkfhksjfh')
       if (!this.selectedOwnedRows || this.selectedOwnedRows.length === 0) {
         this.$message.warning('请先选择需要借调的产品！')
         return
       }
       this.$confirm('是否确认进行借调?', '发起借调', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'info'
-        }).then(() => {
-          this.borrowLoading = true
-          applyBorrow(this.id, this.selectedOwnedRows.map(item => item.id)).then(res => {
-            if (res.code === 200) {
-              this.$message.success('发起借调成功')
-              this.selectedOwnedRows = []
-              if (this.$refs.mainTable) {
-                this.$refs.mainTable.clearSelection()
-              }
-            } else {
-              this.$message.error(res.msg)
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'info'
+      }).then(() => {
+        this.borrowLoading = true
+        applyBorrow(this.id, this.selectedOwnedRows.map(item => item.id)).then(res => {
+          if (res.code === 200) {
+            this.$message.success('发起借调成功')
+            this.selectedOwnedRows = []
+            if (this.$refs.mainTable) {
+              this.$refs.mainTable.clearSelection()
             }
-          }).finally(() => {
-            this.borrowLoading = false
-          })
-        }).catch(() => {
-          this.$message({
-            type: 'info',
-            message: '已取消借调'
-          });
+          } else {
+            this.$message.error(res.msg)
+          }
+        }).finally(() => {
+          this.borrowLoading = false
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消借调'
         });
+      });
     }
   }
 }
