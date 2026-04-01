@@ -421,8 +421,11 @@
         <el-tab-pane label="发货记录" name="third">
           <div class="detail-form mt-10 mb-10">
             <el-button type="primary" class="mr-10 form-btn" @click="sendGo">发货</el-button>
+            <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left" class="form-btn"  @click="handleRecall">召回</el-button>
+            <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left"  @click="handleChangeWarehouse">更换库位</el-button>
           </div>
-          <el-table show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;" :summary-method="getTableSummaries">
+          <el-table show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;" :summary-method="getTableSummaries" @selection-change="handleDeliverySelection">
+            <el-table-column type="selection" align="center" width="55" />
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" />
             <el-table-column prop="projectName" align="center" label="项目名称" />
@@ -440,13 +443,13 @@
             </el-table-column> -->
             <el-table-column prop="deliveryDate" align="center" label="发货时间" />
             <el-table-column prop="createByName" align="center" label="发货人" />
-            <el-table-column label="操作" align="center" width="200" fixed="right">
+            <!-- <el-table-column label="操作" align="center" width="200" fixed="right">
               <template slot-scope="scope">
                 <el-button type="text" @click="handleDetail(scope.row)">发货明细</el-button>
                 <el-button type="text" @click="handleDetailGo(scope.row)">提货记录</el-button>
                 <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
               </template>
-            </el-table-column>
+            </el-table-column> -->
           </el-table>
         </el-tab-pane>
         <el-tab-pane label="结算记录" name="fourth">
@@ -1040,6 +1043,47 @@
         <el-button type="primary" @click="handleSecondmentConfirm">确 认</el-button>
       </div>
     </el-dialog>
+
+      <!-- 召回弹窗 -->
+    <el-dialog title="发货召回" :visible.sync="recallVisible" width="70%" append-to-body>
+      <el-table border :data="recallTableData" @selection-change="handleRecallSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column prop="material" align="center" label="库存材质" />
+        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+        <el-table-column prop="specification" align="center" label="规格" />
+        <el-table-column prop="length" align="center" label="米数"  />
+        <el-table-column prop="warehouse" align="center" label="仓库">
+          <template slot-scope="scope">
+            <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
+              <el-option v-for="item in scope.row.warehouseOptions" :key="item.id" :label="item.warehouseName" :value="item.id" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryQuantity" align="center" label="召回件数">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数" size="small" type="number" @input="handleRecallQuantityChange(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T">
+          <template slot-scope="scope">
+            <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
+          </template>
+        </el-table-column>
+        <el-table-column prop="pieceWeight" align="center" label="件重" />
+        <el-table-column prop="steelMillName" align="center" label="钢厂" :fit="true" >
+          <!-- <template slot-scope="scope">
+            <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
+              <el-option v-for="item in steelMillOptions" :key="item.id" :label="item.supplierName" :value="item.id" />
+            </el-select>
+          </template> -->
+        </el-table-column>
+        <el-table-column prop="warehouseDeptName" align="center" label="采购方" :fit="true" />
+      </el-table>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="recallVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmRecall">确认召回</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -1178,6 +1222,7 @@ export default {
       warehouseOptions: [],
       materialOptions: [],
       borrowItems: [],
+      deliverySelection: [],
 
     }
   },
@@ -1383,6 +1428,9 @@ export default {
     // 处理表格选择变化
     handleSelectionChange(item, val) {
       this.$set(item, 'selectedBorrowItems', val)
+    },
+    handleDeliverySelection(val) {
+      this.deliverySelection = val
     },
     // 查询借调明细
     async queryBorrowable(item) {
@@ -1701,6 +1749,18 @@ export default {
           // orderSerialNo: this.headerInfo.orderSerialNo
         }
       })
+    },
+    // 召回
+    handleRecall(){
+      if(!this.deliverySelection.length){
+        this.$message.warning('请选择要召回的发货单！')
+        return
+      }
+
+    },
+    // 更换库位
+    handleChangeWarehouse(){
+
     },
     // 结算跳转
     settleGo() {
