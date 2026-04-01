@@ -85,7 +85,6 @@
         :data="tableData"
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         :cell-style="tableCellStyle"
-        max-height="900"
         @selection-change="handleSelectionChange"
         @row-click="handleRowClick"
       >
@@ -568,8 +567,57 @@ export default {
   },
   mounted() {
     this.autoFitColumns('ownTable')
+    window.addEventListener('scroll', this.handleScroll, true)
+  },
+  activated() {
+    window.addEventListener('scroll', this.handleScroll, true)
+  },
+  deactivated() {
+    window.removeEventListener('scroll', this.handleScroll, true)
+  },
+  beforeDestroy() {
+    window.removeEventListener('scroll', this.handleScroll, true)
   },
   methods: {
+    handleScroll() {
+      if (this.scrollTicking) return
+      this.scrollTicking = true
+      requestAnimationFrame(() => {
+        this.updateHeaderPosition()
+        this.scrollTicking = false
+      })
+    },
+    updateHeaderPosition() {
+      if (!this.$refs.ownTable) return
+      const tableEl = this.$refs.ownTable.$el
+      if (!tableEl) return
+      
+      const rect = tableEl.getBoundingClientRect()
+      const topOffset = 85 
+      
+      // 注意: Element UI 中右侧固定列的内部表头类名同样是 .el-table__fixed-header-wrapper
+      const headerWrappers = tableEl.querySelectorAll(
+        '.el-table__header-wrapper, .el-table__fixed > .el-table__fixed-header-wrapper, .el-table__fixed-right > .el-table__fixed-header-wrapper'
+      )
+      
+      if (rect.top < topOffset && rect.bottom > topOffset) {
+        let translateY = topOffset - rect.top
+        
+        const headerHeight = headerWrappers[0] ? headerWrappers[0].offsetHeight : 44
+        const maxTranslate = rect.height - headerHeight
+        if (translateY > maxTranslate) {
+          translateY = maxTranslate
+        }
+        
+        headerWrappers.forEach(h => {
+          h.style.transform = `translateY(${translateY}px)`
+        })
+      } else {
+        headerWrappers.forEach(h => {
+          h.style.transform = `translateY(0)`
+        })
+      }
+    },
     tableCellStyle({ row, column, rowIndex, columnIndex }) {
       if ([1, 2, 3].includes(columnIndex)) {
         const key = `${row.material}_${row.receiveRegion}`
@@ -1096,6 +1144,31 @@ export default {
 .form-table .el-table__row td .el-input__inner,
 .form-table .el-table__row td .el-select .el-input__inner {
   background-color: transparent !important;
+}
+
+/* 确保使用 JS 平移时表头不透明，遮挡底下的滚动数据 */
+::v-deep .el-table th.el-table__cell,
+::v-deep .el-table__header-wrapper th,
+::v-deep .el-table__fixed-header-wrapper th,
+::v-deep .el-table__fixed-right-header-wrapper th {
+  background-color: #f5f7fa !important;
+}
+
+/* 彻底解决核心表头错层问题 */
+::v-deep .el-table__header-wrapper {
+  position: relative;
+  z-index: 1 !important; /* 基础层 */
+}
+
+::v-deep .el-table__fixed,
+::v-deep .el-table__fixed-right {
+  z-index: 3 !important; /* 盖章主表头，但不至于高过网页顶部的全局导航栏 */
+}
+
+::v-deep .el-table__fixed .el-table__fixed-header-wrapper,
+::v-deep .el-table__fixed-right .el-table__fixed-header-wrapper {
+  position: relative;
+  z-index: 4 !important; /* 确保自身内容永远盖住自身的滚动数据行 */
 }
  
 </style>
