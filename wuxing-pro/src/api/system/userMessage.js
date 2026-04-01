@@ -29,3 +29,10 @@ export function getUnreadCount() {
     method: 'get'
   })
 }
+
+export function getUserMessage(messageId) {
+  return request({
+    url: '/system/userMessage/' + messageId,
+    method: 'get'
+  })
+}

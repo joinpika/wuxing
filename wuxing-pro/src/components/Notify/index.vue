@@ -294,16 +294,20 @@ export default {
       console.log(item,'=======item')
       if (item && item.messageId && Number(item.status) === 0) {
         readMessage(item.messageId).then((res) => {
-          console.log(res,'=======res消息已读')
           if(res.code == 200){
              this.$set(item, '_isRead', true)
              this.$set(item, 'status', 1)
-          } 
+          }
           this.getList()
         })
-      } 
+      }
+      var routeUrl=item.routeUrl
+      //记录消息id 跳转页面查询参数
+      if(item.msgParams){
+        routeUrl=item.routeUrl+"&messageId="+item.messageId
+      }
       this.$router.push({
-        path:item.routeUrl ? item.routeUrl : ''
+        path:routeUrl ? routeUrl : ''
       })
       // else {
       //   this.detailMessage = item
@@ -339,9 +343,11 @@ export default {
         let extra = null
         if (typeof msgParams === 'object') {
           extra = msgParams
+          console.log('object')
         } else {
           try {
             extra = JSON.parse(String(msgParams))
+             console.log('extra')
           } catch (e) {
             try {
               const sp = new URLSearchParams(String(msgParams))
@@ -356,6 +362,7 @@ export default {
           })
         }
       }
+
       this.detailMessage = null
       this.visible = false
       this.$router.push({ path, query }).catch(() => {})
@@ -381,17 +388,15 @@ export default {
           this.lastPolledFirstMessageId = firstId
           return
         }
-        console.log(firstId,'=======this.visible',this.lastPolledFirstMessageId)
         if (firstId > this.lastPolledFirstMessageId) {
           this.tableData = rows
           this.lastPolledFirstMessageId = firstId
-          
+
           this.activeTab = 'unread'
           this.selectForm.pageNum = 1
-          if (!this.visible) {  
+          if (!this.visible) {
             this.visible = true
           }
-          console.log(this.visible,'=======this.visible')
         }
       }).catch(() => {})
     },

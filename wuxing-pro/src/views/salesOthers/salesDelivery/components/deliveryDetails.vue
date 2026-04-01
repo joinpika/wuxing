@@ -59,6 +59,7 @@
         </el-table-column>
         <el-table-column prop="deliveryWeight" align="center" label="发货重量/T">
         </el-table-column>
+        <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="freightUnitPrice" align="center" label="运费单价">
         </el-table-column>
         <el-table-column prop="freightTotal" align="center" label="运费总额" />
@@ -94,6 +95,7 @@
             <el-input v-model.number="scope.row.deliveryWeight" placeholder="请输入重量" size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
           </template>
         </el-table-column>
+        <el-table-column prop="pieceWeight" align="center" label="件重" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" :fit="true" >
           <!-- <template slot-scope="scope">
             <el-select v-model="scope.row.steelMillId" placeholder="请选择钢厂" size="small" filterable @change="(val) => handleSteelMillChange(val, scope.row)">
@@ -198,6 +200,7 @@ import { queryWarehouseByProductAndSteelMill, queryChangeWarehouse } from '@/api
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listProductMaterial } from '@/api/bus/product.js'
+import { getUserMessage } from '@/api/system/userMessage.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
@@ -228,7 +231,8 @@ export default {
       changeWarehouseVisible: false,
       changeWarehouseTableData: [],
       selectedChangeWarehouseRows: [],
-      thirdDeliveryNo: []
+      thirdDeliveryNo: [],
+      userMessageId: null
     }
   },
   watch: {
@@ -241,14 +245,75 @@ export default {
   },
   created() {
     console.log(this.id, '========pppppppid')
+    //取消息里的参数
+    this.userMessageId = this.$route.query.messageId || null
     this.getDetaiMain()
-    this.getDetailSub()
+    const detailSubPromise = this.getDetailSub()
+    if (this.userMessageId) {
+      Promise.resolve(detailSubPromise).then(() => {
+        this.initRecallByMessageId(this.userMessageId)
+      })
+    }
     this.getWarehouseList()
   },
   mounted() {
     this.autoFitColumns('mainTable')
   },
   methods: {
+    parseUserMessageParams(val) {
+      if (!val) return []
+      if (Array.isArray(val)) return val
+      if (typeof val === 'string') {
+        try {
+          const parsed = JSON.parse(val)
+          return Array.isArray(parsed) ? parsed : []
+        } catch (e) {
+          return []
+        }
+      }
+      return []
+    },
+    initRecallByMessageId(messageId) {
+      if (!messageId) return
+      getUserMessage(messageId).then(res => {
+        if (res.code !== 200) return
+        const raw = res?.data?.messageParams ?? res?.data?.messageparams ?? res?.data?.params ?? res?.data
+        const messageParams = this.parseUserMessageParams(raw.msgParams)
+        if (!messageParams.length) return
+
+        const matchedRows = messageParams.map(p => {
+          const detailId = Number(p?.deliveryDetailId)
+          const fromTable = this.tableData.find(r => Number(r?.id) === detailId)
+          const row = fromTable ? JSON.parse(JSON.stringify(fromTable)) : { id: detailId }
+          if (p?.warehouseId !== undefined) row.warehouseId = p.warehouseId
+          if (p?.warehouseDeptId !== undefined) row.warehouseDeptId = p.warehouseDeptId
+          if (p?.steelMillId !== undefined) row.steelMillId = p.steelMillId
+          if (p?.productId !== undefined) row.productId = p.productId
+          if (p?.quantity !== undefined) row.deliveryQuantity = p.quantity
+          if (p?.weight !== undefined) row.deliveryWeight = p.weight
+          if (p?.steelMillName !== undefined) row.steelMillName = p.steelMillName
+          if (p?.warehouse !== undefined) row.warehouse = p.warehouse
+          return row
+        }).filter(r => r && r.id)
+
+        if (!matchedRows.length) return
+
+        this.recallVisible = true
+        this.recallTableData = matchedRows
+        this.recallTableData.forEach(row => {
+          row.originDeliveryQuantity = row.deliveryQuantity
+          row.originDeliveryWeight = row.deliveryWeight
+          this.$set(row, 'warehouseOptions', [])
+          if (row.productId && row.steelMillId) {
+            listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(listRes => {
+              if (listRes.code === 200) {
+                row.warehouseOptions = listRes.rows || []
+              }
+            })
+          }
+        })
+      })
+    },
     getStockSummaries(param) {
       const { columns, data } = param
       const sums = []
@@ -657,7 +722,7 @@ export default {
       })
     },
     getDetailSub() {
-      listSalesDeliveryDetail({ deliveryId: this.id }).then(res => {
+      return listSalesDeliveryDetail({ deliveryId: this.id }).then(res => {
         console.log(res, '========销售发货详情')
         if (res.code == 200) {
           this.tableData = res.rows || []
