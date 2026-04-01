@@ -3,23 +3,24 @@
     <div
       v-show="visible"
       class="notify-panel"
-      :style="{ top: panelTop + 'px', left: panelLeft + 'px', width: panelWidth + 'px' }"
+      :class="{ 'is-dragging': dragging, 'is-resizing': resizing }"
+      :style="panelStyle"
     >
-      <!-- <div class="notify-header" @mousedown="onDragStart">
-        <span>消息</span>
-        <div class="notify-actions">
+      <div class="notify-header" @mousedown="onDragStart">
+        <span class="notify-header-title">消息</span>
+        <div class="notify-actions" @mousedown.stop>
           <i class="el-icon-close" @click="onClose" />
         </div>
-      </div> -->
+      </div>
       <div class="notify-body">
-        <div v-if="!detailMessage">
+        <div v-if="!detailMessage" class="notify-body-inner">
           <div class="notify-tabs">
             <el-tabs v-model="activeTab" @tab-click="onTabChange">
               <el-tab-pane label="未读消息" name="unread" />
               <el-tab-pane label="全部消息" name="all" />
             </el-tabs>
           </div>
-          <div class="message-list" style="overflow-y: auto;" @scroll="onListScroll">
+          <div class="message-list" @scroll="onListScroll">
             <div
               v-for="(item, index) in tableData"
               :key="index"
@@ -39,7 +40,7 @@
             <div v-else class="empty-text">暂无消息</div>
           </div>
         </div>
-        <div v-else class="message-detail">
+        <div v-else class="message-detail notify-body-inner">
           <div class="detail-title">{{ detailMessage.title || '消息详情' }}</div>
           <div class="detail-content">{{ detailMessage.content || '-' }}</div>
           <div class="detail-actions">
@@ -48,7 +49,16 @@
           </div>
         </div>
       </div>
-      <div class="notify-resize" @mousedown="onResizeStart" />
+      <div class="notify-resize-handles" aria-hidden="true">
+        <div class="notify-resize-handle notify-resize-n" title="上下拖动调整高度" @mousedown.stop="onResizeStart($event, 'n')" />
+        <div class="notify-resize-handle notify-resize-s" title="上下拖动调整高度" @mousedown.stop="onResizeStart($event, 's')" />
+        <div class="notify-resize-handle notify-resize-w" title="左右拖动调整宽度" @mousedown.stop="onResizeStart($event, 'w')" />
+        <div class="notify-resize-handle notify-resize-e" title="左右拖动调整宽度" @mousedown.stop="onResizeStart($event, 'e')" />
+        <div class="notify-resize-handle notify-resize-nw" title="拖动调整大小" @mousedown.stop="onResizeStart($event, 'nw')" />
+        <div class="notify-resize-handle notify-resize-ne" title="拖动调整大小" @mousedown.stop="onResizeStart($event, 'ne')" />
+        <div class="notify-resize-handle notify-resize-sw" title="拖动调整大小" @mousedown.stop="onResizeStart($event, 'sw')" />
+        <div class="notify-resize-handle notify-resize-se" title="拖动调整大小" @mousedown.stop="onResizeStart($event, 'se')" />
+      </div>
     </div>
 
     <div class="bell-con" @click="onClick">
@@ -63,6 +73,11 @@
 
 <script>
 import { listUnreadMessages, listMyMessages, readMessage, getUnreadCount } from '@/api/system/userMessage.js'
+
+const NOTIFY_PANEL_LAYOUT_KEY = 'wuxing-pc-notify-panel-layout'
+const PANEL_MIN_W = 240
+const PANEL_MIN_H = 180
+
 export default {
   data() {
     return {
@@ -95,6 +110,9 @@ export default {
       lastPolledFirstMessageId: null,
       dragging: false,
       resizing: false,
+      resizeDir: null,
+      resizeOriginLeft: 0,
+      resizeOriginTop: 0,
       dragOffsetX: 0,
       dragOffsetY: 0,
       startWidth: 0,
@@ -103,12 +121,25 @@ export default {
       startY: 0
     };
   },
+  computed: {
+    panelStyle() {
+      return {
+        top: this.panelTop + 'px',
+        left: this.panelLeft + 'px',
+        width: this.panelWidth + 'px',
+        height: this.panelHeight + 'px'
+      }
+    }
+  },
   created() {
+    const restored = this.loadPanelLayout()
     setTimeout(() => {
       this.getList();
     }, 1000);
     this.$nextTick(() => {
-      this.repositionRight()
+      if (!restored) {
+        this.repositionRight()
+      }
       this.activeTab = 'unread'
       this.getList()
       this.fetchUnreadCount()
@@ -124,12 +155,60 @@ export default {
       clearInterval(this.countTimer)
       this.countTimer = null
     }
+    if (this.dragging) {
+      window.removeEventListener('mousemove', this.onDragging)
+      window.removeEventListener('mouseup', this.onDragEnd)
+    }
+    if (this.resizing) {
+      window.removeEventListener('mousemove', this.onResizing)
+      window.removeEventListener('mouseup', this.onResizeEnd)
+    }
+    this.savePanelLayout()
   },
   methods: {
+    loadPanelLayout() {
+      try {
+        const raw = localStorage.getItem(NOTIFY_PANEL_LAYOUT_KEY)
+        if (!raw) return false
+        const o = JSON.parse(raw)
+        const top = Number(o.top)
+        const left = Number(o.left)
+        const width = Number(o.width)
+        const height = Number(o.height)
+        if (![top, left, width, height].every(n => Number.isFinite(n))) return false
+        const { w: vw, h: vh } = this.viewportSize()
+        this.panelWidth = Math.min(Math.max(PANEL_MIN_W, width), Math.max(PANEL_MIN_W, vw))
+        this.panelHeight = Math.min(Math.max(PANEL_MIN_H, height), Math.max(PANEL_MIN_H, vh))
+        const peek = 80
+        const minL = -Math.max(0, this.panelWidth - peek)
+        const minT = -Math.max(0, this.panelHeight - peek)
+        const maxL = vw - Math.min(peek, this.panelWidth)
+        const maxT = vh - Math.min(peek, this.panelHeight)
+        this.panelLeft = Math.min(Math.max(minL, left), maxL)
+        this.panelTop = Math.min(Math.max(minT, top), maxT)
+        return true
+      } catch (e) {
+        return false
+      }
+    },
+    savePanelLayout() {
+      try {
+        localStorage.setItem(
+          NOTIFY_PANEL_LAYOUT_KEY,
+          JSON.stringify({
+            top: this.panelTop,
+            left: this.panelLeft,
+            width: this.panelWidth,
+            height: this.panelHeight
+          })
+        )
+      } catch (e) {
+        /* ignore quota / private mode */
+      }
+    },
     onClick() {
       this.visible = !this.visible;
       if (this.visible) {
-        this.repositionRight()
         this.selectForm.pageNum = 1
         this.getList()
         this.fetchUnreadCount()
@@ -330,24 +409,44 @@ export default {
       this.panelLeft = Math.max(0, w - this.panelWidth - 20)
     },
     onDragStart(e) {
+      if (e.button !== 0) return
       this.dragging = true
       this.dragOffsetX = e.clientX - this.panelLeft
       this.dragOffsetY = e.clientY - this.panelTop
       window.addEventListener('mousemove', this.onDragging)
       window.addEventListener('mouseup', this.onDragEnd)
     },
+    viewportSize() {
+      return {
+        w: document.documentElement.clientWidth || window.innerWidth || 1200,
+        h: document.documentElement.clientHeight || window.innerHeight || 800
+      }
+    },
     onDragging(e) {
       if (!this.dragging) return
-      this.panelLeft = Math.max(0, e.clientX - this.dragOffsetX)
-      this.panelTop = Math.max(0, e.clientY - this.dragOffsetY)
+      const { w: vw, h: vh } = this.viewportSize()
+      const peek = 80
+      const nextLeft = e.clientX - this.dragOffsetX
+      const nextTop = e.clientY - this.dragOffsetY
+      const minL = -Math.max(0, this.panelWidth - peek)
+      const minT = -Math.max(0, this.panelHeight - peek)
+      const maxL = vw - Math.min(peek, this.panelWidth)
+      const maxT = vh - Math.min(peek, this.panelHeight)
+      this.panelLeft = Math.min(Math.max(minL, nextLeft), maxL)
+      this.panelTop = Math.min(Math.max(minT, nextTop), maxT)
     },
     onDragEnd() {
       this.dragging = false
       window.removeEventListener('mousemove', this.onDragging)
       window.removeEventListener('mouseup', this.onDragEnd)
+      this.savePanelLayout()
     },
-    onResizeStart(e) {
+    onResizeStart(e, dir) {
+      if (e.button !== 0) return
       this.resizing = true
+      this.resizeDir = dir
+      this.resizeOriginLeft = this.panelLeft
+      this.resizeOriginTop = this.panelTop
       this.startWidth = this.panelWidth
       this.startHeight = this.panelHeight
       this.startX = e.clientX
@@ -356,16 +455,121 @@ export default {
       window.addEventListener('mouseup', this.onResizeEnd)
     },
     onResizing(e) {
-      if (!this.resizing) return
+      if (!this.resizing || !this.resizeDir) return
       const dx = e.clientX - this.startX
       const dy = e.clientY - this.startY
-      this.panelWidth = Math.max(240, this.startWidth + dx)
-      this.panelHeight = Math.max(180, this.startHeight + dy)
+      const L0 = this.resizeOriginLeft
+      const T0 = this.resizeOriginTop
+      const W0 = this.startWidth
+      const H0 = this.startHeight
+      const R0 = L0 + W0
+      const B0 = T0 + H0
+      const { w: vw, h: vh } = this.viewportSize()
+
+      let L = L0
+      let T = T0
+      let W = W0
+      let H = H0
+      const d = this.resizeDir
+
+      if (d === 'e') {
+        L = L0
+        T = T0
+        H = H0
+        W = W0 + dx
+      } else if (d === 's') {
+        L = L0
+        T = T0
+        W = W0
+        H = H0 + dy
+      } else if (d === 'w') {
+        T = T0
+        H = H0
+        W = W0 - dx
+        L = R0 - W
+        if (W < PANEL_MIN_W) {
+          W = PANEL_MIN_W
+          L = R0 - W
+        }
+      } else if (d === 'n') {
+        L = L0
+        W = W0
+        H = H0 - dy
+        T = B0 - H
+        if (H < PANEL_MIN_H) {
+          H = PANEL_MIN_H
+          T = B0 - H
+        }
+      } else if (d === 'se') {
+        L = L0
+        T = T0
+        W = W0 + dx
+        H = H0 + dy
+      } else if (d === 'sw') {
+        T = T0
+        W = W0 - dx
+        L = R0 - W
+        H = H0 + dy
+        if (W < PANEL_MIN_W) {
+          W = PANEL_MIN_W
+          L = R0 - W
+        }
+      } else if (d === 'ne') {
+        L = L0
+        W = W0 + dx
+        H = H0 - dy
+        T = B0 - H
+        if (H < PANEL_MIN_H) {
+          H = PANEL_MIN_H
+          T = B0 - H
+        }
+      } else if (d === 'nw') {
+        W = W0 - dx
+        L = R0 - W
+        H = H0 - dy
+        T = B0 - H
+        if (W < PANEL_MIN_W) {
+          W = PANEL_MIN_W
+          L = R0 - W
+        }
+        if (H < PANEL_MIN_H) {
+          H = PANEL_MIN_H
+          T = B0 - H
+        }
+      } else {
+        return
+      }
+
+      W = Math.max(PANEL_MIN_W, W)
+      H = Math.max(PANEL_MIN_H, H)
+      if (d === 'w' || d === 'sw' || d === 'nw') {
+        L = R0 - W
+      }
+      if (d === 'n' || d === 'ne' || d === 'nw') {
+        T = B0 - H
+      }
+
+      W = Math.max(PANEL_MIN_W, Math.min(W, Math.max(PANEL_MIN_W, vw - L)))
+      H = Math.max(PANEL_MIN_H, Math.min(H, Math.max(PANEL_MIN_H, vh - T)))
+
+      if (d === 'w' || d === 'sw' || d === 'nw') {
+        L = R0 - W
+      }
+      if (d === 'n' || d === 'ne' || d === 'nw') {
+        T = B0 - H
+      }
+
+      this.panelLeft = L
+      this.panelTop = T
+      this.panelWidth = W
+      this.panelHeight = H
     },
     onResizeEnd() {
       this.resizing = false
+      this.resizeDir = null
       window.removeEventListener('mousemove', this.onResizing)
       window.removeEventListener('mouseup', this.onResizeEnd)
+      this.savePanelLayout()
     },
   },
 };
@@ -387,8 +591,17 @@ export default {
   border-radius: 6px;
   display: flex;
   flex-direction: column;
+  min-width: 240px;
+  min-height: 180px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.notify-panel.is-dragging,
+.notify-panel.is-resizing {
+  user-select: none;
 }
 .notify-header {
+  flex-shrink: 0;
   height: 36px;
   display: flex;
   align-items: center;
@@ -397,16 +610,33 @@ export default {
   border-bottom: 1px solid #ebeef5;
   cursor: move;
 }
+.notify-header-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+.notify-actions {
+  cursor: default;
+}
 .notify-actions i {
   cursor: pointer;
   font-size: 16px;
 }
 .notify-body {
   flex: 1;
+  min-height: 0;
   padding: 8px 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+.notify-body-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .notify-tabs {
   padding: 8px 12px;
@@ -417,7 +647,7 @@ export default {
   padding: 8px 12px;
   overflow-y: auto;
   flex: 1;
-  max-height: 60vh;
+  min-height: 0;
 }
 .message-item {
   padding: 12px;
@@ -473,9 +703,8 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  height: auto;
-  max-height: 60vh;
-  overflow-y: auto;
+  min-height: 0;
+  overflow: hidden;
 }
 .detail-title {
   font-size: 14px;
@@ -488,22 +717,80 @@ export default {
   white-space: pre-wrap;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
 }
 .detail-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
-.notify-resize {
+.notify-resize-handles {
   position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.notify-resize-handle {
+  position: absolute;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+/* 边：中间条避开四角，便于点后侧、角 */
+.notify-resize-n {
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: n-resize;
+}
+.notify-resize-s {
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: s-resize;
+}
+.notify-resize-w {
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 6px;
+  cursor: w-resize;
+}
+.notify-resize-e {
+  right: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 6px;
+  cursor: e-resize;
+}
+.notify-resize-nw {
+  top: 0;
+  left: 0;
   width: 12px;
   height: 12px;
-  right: 2px;
-  bottom: 2px;
+  cursor: nw-resize;
+}
+.notify-resize-ne {
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  cursor: ne-resize;
+}
+.notify-resize-sw {
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  cursor: sw-resize;
+}
+.notify-resize-se {
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
   cursor: se-resize;
-  border-right: 2px solid #ccc;
-  border-bottom: 2px solid #ccc;
-  border-top-left-radius: 2px;
 }
 
 .pover-notify {
