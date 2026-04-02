@@ -926,10 +926,10 @@
     </el-dialog>
 
     <el-dialog title="发货召回" :visible.sync="recallVisible" width="70%" append-to-body>
-      <el-table border :data="recallTableData" @selection-change="handleRecallSelectionChange" row-key="id"
-        :tree-props="{ children: 'detailList' }">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column type="index" align="center" label="序号" width="55" />
+      <el-table ref="recallTable" border :data="recallTableData" @selection-change="handleRecallSelectionChange" @select="handleRecallSelect" @select-all="handleRecallSelectAll" row-key="id"
+        :tree-props="{ children: 'detailList' }" :row-class-name="recallTableRowClassName">
+        <el-table-column type="selection" :selectable="checkRecallSelectable" width="55" align="center" />
+        <!-- <el-table-column type="index" align="center" label="序号" width="55" /> -->
         <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200"/>
         <el-table-column prop="deliveryDate" align="center" label="发货时间" width="180"/>
         <el-table-column prop="receiverName" align="center" label="收货单位" />
@@ -942,7 +942,7 @@
         <el-table-column prop="specification" align="center" label="规格" />
         <el-table-column prop="length" align="center" label="米数" />
         <el-table-column prop="steelMillName" align="center" label="钢厂" />
-        <el-table-column prop="warehouse" align="center" label="仓库">
+        <el-table-column prop="warehouse" align="center" label="仓库" width="120">
           <template slot-scope="scope">
             <el-select v-if="scope.row.productId" v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small"
               filterable @change="(val) => handleWarehouseChange(val, scope.row)">
@@ -1215,6 +1215,12 @@ export default {
     tableContractData: {
       handler() {
         this.autoFitColumns('deliveryTable')
+      },
+      deep: true
+    },
+    recallTableData: {
+      handler() {
+        this.autoFitColumns('recallTable')
       },
       deep: true
     }
@@ -1705,6 +1711,7 @@ export default {
           this.recallTableData.forEach(delivery => {
             if (delivery.detailList) {
               delivery.detailList.forEach(row => {
+                row.deliveryId = delivery.id // 绑定父级发货单 ID
                 row.originDeliveryQuantity = row.deliveryQuantity
                 row.originDeliveryWeight = row.deliveryWeight
                 if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
@@ -1723,6 +1730,49 @@ export default {
           })
         }
       })
+    },
+    recallTableRowClassName({ row }) {
+      if (!row.productId) {
+        return 'hide-selection'
+      }
+      return ''
+    },
+    checkRecallSelectable(row) {
+      return !!row.productId
+    },
+    handleRecallSelect(selection, row) {
+      // 如果已选择的数据超过 1 条（当前操作是勾选）
+      if (selection.length > 0) {
+        // 找到第一个选中的产品明细归属的发货单 ID
+        const firstRow = selection.find(r => r.productId || r.deliveryDetailId)
+        if (firstRow) {
+          const firstDeliveryId = firstRow.deliveryId || firstRow.id // 父节点用 id，子节点用 deliveryId
+          // 判断当前勾选的行是否属于同一个发货单
+          const currentDeliveryId = row.productId ? row.deliveryId : row.id
+          
+          if (firstDeliveryId !== currentDeliveryId) {
+            this.$message.warning('每次只能选择同一个发货编号下的明细进行召回')
+            this.$refs.recallTable.toggleRowSelection(row, false)
+          }
+        }
+      }
+    },
+    handleRecallSelectAll(selection) {
+      if (selection.length > 0) {
+        // 如果全选操作导致跨单
+        const deliveryIds = [...new Set(selection.map(r => r.productId ? r.deliveryId : r.id))]
+        if (deliveryIds.length > 1) {
+          this.$message.warning('每次只能选择同一个发货编号下的明细进行召回')
+          // 仅保留第一个发货单的明细，其余清除
+          const firstId = deliveryIds[0]
+          selection.forEach(row => {
+            const currentId = row.productId ? row.deliveryId : row.id
+            if (currentId !== firstId) {
+              this.$refs.recallTable.toggleRowSelection(row, false)
+            }
+          })
+        }
+      }
     },
     handleRecallSelectionChange(val) {
       this.selectedRecallRows = val
@@ -2844,6 +2894,10 @@ export default {
 </script>
 
 <style scoped>
+::v-deep .hide-selection .el-checkbox {
+  display: none;
+}
+
 ::v-deep .el-tabs__nav-wrap::after {
   height: 1px;
 }
