@@ -262,7 +262,12 @@ export default {
     const detailSubPromise = this.getDetailSub()
     if (this.userMessageId) {
       Promise.resolve(detailSubPromise).then(() => {
-        this.initRecallByMessageId(this.userMessageId)
+        if(this.$route.query.messageType === 'DELIVERY_CALLBACK'){
+          this.initRecallByMessageId(this.userMessageId)
+        }
+        if(this.$route.query.messageType === 'DELIVERY_CHANGE_WAREHOUSE'){
+          this.initChangeWarehouseByMessageId(this.userMessageId)
+        }
       })
     }
     this.getWarehouseList()
@@ -322,6 +327,111 @@ export default {
               }
             })
           }
+        })
+      })
+    },
+    initChangeWarehouseByMessageId(messageId) {
+      if (!messageId) return
+      getUserMessage(messageId).then(res => {
+        if (res.code !== 200) return
+        const raw = res?.data?.messageParams ?? res?.data?.messageparams ?? res?.data?.params ?? res?.data?.msgParams ?? res?.data
+        const messageParams = this.parseUserMessageParams(raw?.msgParams ?? raw)
+        if (!messageParams.length) return
+
+        this.changeWarehouseVisible = true
+        const rowParamsMap = new Map()
+        messageParams.forEach(p => {
+          if (p && p.id !== undefined && p.id !== null) {
+            rowParamsMap.set(Number(p.id), p)
+          }
+        })
+
+        const matchedRows = Array.from(rowParamsMap.entries()).map(([detailId, p]) => {
+          const fromTable = this.tableData.find(r => Number(r?.id) === detailId)
+          const row = fromTable ? JSON.parse(JSON.stringify(fromTable)) : { id: detailId }
+          row.uniqueId = 'parent_' + row.id
+          row.originDeliveryQuantity = fromTable ? fromTable.deliveryQuantity : (p.deliveryQuantity || 0)
+          row.originDeliveryWeight = fromTable ? fromTable.deliveryWeight : (p.deliveryWeight || 0)
+          row.pickedQuantity = row.pickedQuantity || 0
+          row.pickedWeight = row.pickedWeight || 0
+          row.deliveryQuantity = row.deliveryQuantity
+          row.deliveryWeight = row.deliveryWeight
+          row.freightUnitPrice = row.freightUnitPrice
+          row.itemType = row.itemType
+          row.material = row.material
+          row.specification = row.specification
+          row.length = row.length
+          row.productId = row.productId
+          row.steelMillId = row.steelMillId
+          row.steelMillName = row.steelMillName
+          row.warehouseDeptId = row.warehouseDeptId
+          row.warehouseId = row.warehouseId
+          row.warehouse = row.warehouse
+          row.queryMaterial = p.material
+          row.queryWarehouseId = p.warehouseId
+          row.materialOptions = []
+          row.warehouseOptions = []
+          row.selectedChildren = []
+          row.isExpanded = true
+          row._messageWarehouseSnapshotId = p.warehouseSnapshotId
+          row._deliveryQuantity = p.deliveryQuantity
+          row._deliveryWeight = p.deliveryWeight
+          return row
+        }).filter(r => r && r.id)
+
+        this.changeWarehouseTableData = matchedRows
+
+        this.$nextTick(() => {
+          this.changeWarehouseTableData.forEach((row, index) => {
+            this.getMaterialOptions(row)
+            const params = {
+              material: row.queryMaterial,
+              specification: row.specification,
+              length: row.length,
+              steelMillId: row.steelMillId,
+              warehouseId: row.queryWarehouseId
+            }
+            queryChangeWarehouse(params).then(listRes => {
+              if (listRes.code !== 200) {
+                row.warehouseOptions = []
+                return
+              }
+              const list = listRes.rows || listRes.data || []
+              row.warehouseOptions = list.map(item => {
+                return {
+                  ...item,
+                  uniqueId: 'child_' + row.id + '_' + item.id,
+                  parentId: row.id,
+                  isChild: true,
+                  originDeliveryQuantity: row.originDeliveryQuantity,
+                  originDeliveryWeight: row.originDeliveryWeight,
+                  pickedQuantity: row.pickedQuantity,
+                  pickedWeight: row.pickedWeight,
+                  deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity,
+                  deliveryWeight: row.originDeliveryWeight - row.pickedWeight,
+                  pieceWeight: item.pieceWeight || row.pieceWeight
+                }
+              })
+
+              const snapshotId = row._messageWarehouseSnapshotId 
+
+              if (!snapshotId) return
+              const selected = row.warehouseOptions.find(o => Number(o.id) === Number(snapshotId) || Number(o.snapshotId) === Number(snapshotId))
+              if (!selected) return
+              selected.deliveryQuantity = row._deliveryQuantity
+              selected.deliveryWeight = row._deliveryWeight
+              row.selectedChildren = [selected]
+
+              this.$nextTick(() => {
+                const tableRefs = this.$refs.childTable
+                const table = Array.isArray(tableRefs) ? tableRefs[index] : tableRefs
+                if (table && typeof table.clearSelection === 'function' && typeof table.toggleRowSelection === 'function') {
+                  table.clearSelection()
+                  table.toggleRowSelection(selected, true)
+                }
+              })
+            })
+          })
         })
       })
     },
@@ -518,9 +628,9 @@ export default {
       this.selectedChangeWarehouseRows = val
     },
     handleRecallQuantityChange(row) {
-      const maxQuantity = row.originDeliveryQuantity
+      const maxQuantity = row.originDeliveryQuantity-row.settleQuantity
       if (row.deliveryQuantity > maxQuantity) {
-        this.$message.warning(`召回件数不能超过原发货件数: ${maxQuantity}`)
+        this.$message.warning(`召回件数不能超过发货件数-已结算件数: ${maxQuantity}`)
         row.deliveryQuantity = maxQuantity
       }
       if (row.pieceWeight) {
@@ -532,9 +642,9 @@ export default {
       }
     },
     handleRecallWeightChange(row) {
-      const maxWeight = row.originDeliveryWeight
+      const maxWeight = row.originDeliveryWeight-row.settleWeight
       if (row.deliveryWeight > maxWeight) {
-        this.$message.warning(`召回重量不能超过原发货重量: ${maxWeight}`)
+        this.$message.warning(`召回重量不能超过发货重量-已结算重量: ${maxWeight}`)
         row.deliveryWeight = maxWeight
       }
     },
@@ -621,7 +731,6 @@ export default {
             version: row.version
           }
         })
-
         changeWarehouse(body, this.id).then(res => {
           if (res.code === 200) {
             this.$message.success('更换库位成功')
@@ -637,9 +746,6 @@ export default {
       this.recallTableData.forEach(row => {
         row.originDeliveryQuantity = row.deliveryQuantity
         row.originDeliveryWeight = row.deliveryWeight
-        if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
-          row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
-        }
         this.$set(row, 'warehouseOptions', [])
         if (row.productId && row.steelMillId) {
           listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
@@ -775,25 +881,6 @@ export default {
         if (option.couldDeliveryWeight !== undefined) row.couldDeliveryWeight = option.couldDeliveryWeight
       }
     },
-    handleRecallQuantityChange(row) {
-      if (row.deliveryQuantity > row.originDeliveryQuantity) {
-        this.$message.warning(`召回件数不能超过原发货件数 ${row.originDeliveryQuantity}`)
-        row.deliveryQuantity = row.originDeliveryQuantity
-      }
-      if (row.pieceWeight) {
-        if (row.deliveryQuantity === row.originDeliveryQuantity) {
-          row.deliveryWeight = row.originDeliveryWeight
-        } else {
-          row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
-        }
-      }
-    },
-    handleRecallWeightChange(row) {
-      if (row.deliveryWeight > row.originDeliveryWeight) {
-        this.$message.warning(`召回重量不能超过原发货重量 ${row.originDeliveryWeight}`)
-        row.deliveryWeight = row.originDeliveryWeight
-      }
-    }
   }
 }
 
