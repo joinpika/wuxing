@@ -930,7 +930,7 @@
         :tree-props="{ children: 'detailList' }" :row-class-name="recallTableRowClassName">
         <el-table-column type="selection" :selectable="checkRecallSelectable" width="55" align="center" />
         <!-- <el-table-column type="index" align="center" label="序号" width="55" /> -->
-        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="200"/>
+        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="250"/>
         <el-table-column prop="deliveryDate" align="center" label="发货时间" width="180"/>
         <el-table-column prop="receiverName" align="center" label="收货单位" />
         <el-table-column prop="receiverAddress" align="center" label="收货地址" />
