@@ -1836,6 +1836,7 @@ export default {
       }
 
       const selectedRow = this.deliverySelection[0]
+      console.log(selectedRow,'selectedRow=====')
       const params = {
         material: selectedRow.material,
         specification: selectedRow.specification,
@@ -1855,6 +1856,7 @@ export default {
         pickedWeight: selectedRow.pickedWeight || 0,
         queryMaterial: selectedRow.material,
         queryWarehouseId: selectedRow.warehouseId,
+        deliveryId:selectedRow.deliveryId,
         materialOptions: [],
         warehouseOptions: [],
         selectedChildren: [],
@@ -1895,7 +1897,8 @@ export default {
               pickedWeight: rowData.pickedWeight,
               deliveryQuantity: rowData.originDeliveryQuantity - rowData.pickedQuantity,
               deliveryWeight: rowData.originDeliveryWeight - rowData.pickedWeight,
-              pieceWeight: item.pieceWeight || rowData.pieceWeight
+              pieceWeight: item.pieceWeight || rowData.pieceWeight,
+              deliveryId:rowData.deliveryId,
             }
           })
           // 为了确保响应式更新
@@ -1957,7 +1960,8 @@ export default {
               pickedWeight: row.pickedWeight,
               deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity,
               deliveryWeight: row.originDeliveryWeight - row.pickedWeight,
-              pieceWeight: item.pieceWeight || row.pieceWeight
+              pieceWeight: item.pieceWeight || row.pieceWeight,
+              deliveryId:row.deliveryId,
             }
           })
         } else {
@@ -2015,9 +2019,11 @@ export default {
       }
 
       if (allSelectedChildren.length === 0) {
-        this.$message.warning('请选择要更换库位的发货明细（请在卡片中勾选新的仓库）')
+        this.$message.warning('请选择要更换库位的发货明细（请在表格中勾选新的仓库）')
         return
       }
+
+      console.log(allSelectedChildren,'====opopopo')
 
       const selectedChildren = allSelectedChildren
 
@@ -2051,8 +2057,7 @@ export default {
           newWarehouse: row.warehouseName
         }))
 
-        const deliveryId = this.deliverySelection[0].id
-        changeWarehouseOrder(changeDtos, deliveryId).then(res => {
+        changeWarehouseOrder(changeDtos,allSelectedChildren[0].deliveryId).then(res => {
           if (res.code === 200) {
             this.$message.success('更换库位成功')
             this.changeWarehouseVisible = false

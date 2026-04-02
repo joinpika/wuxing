@@ -576,7 +576,7 @@ export default {
       }
 
       if (allSelectedChildren.length === 0) {
-        this.$message.warning('请选择要更换库位的发货明细（请在卡片中勾选新的仓库）')
+        this.$message.warning('请选择要更换库位的发货明细（请在表格中勾选新的仓库）')
         return
       }
 

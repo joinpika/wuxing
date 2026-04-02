@@ -147,7 +147,7 @@ export function changeWarehouse(data, deliveryId) {
 // 变更发货仓库 - 订单详情
 export function changeWarehouseOrder(data, originalDeliveryId) {
   return request({
-    url: '/changeWarehouse/apply/' + originalDeliveryId,
+    url: '/bus/salesDelivery/changeWarehouse/apply/' + originalDeliveryId,
     method: 'post',
     data: data
   })
