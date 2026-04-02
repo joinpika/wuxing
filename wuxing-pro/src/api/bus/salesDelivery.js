@@ -144,6 +144,15 @@ export function changeWarehouse(data, deliveryId) {
   })
 }
 
+// 变更发货仓库 - 订单详情
+export function changeWarehouseOrder(data, originalDeliveryId) {
+  return request({
+    url: '/changeWarehouse/apply/' + originalDeliveryId,
+    method: 'post',
+    data: data
+  })
+}
+
 // 查询发货单模板
 export function listShippingTemplate(query) {
   return request({

@@ -367,6 +367,7 @@ export default {
       sums[0] = '合计'
       return sums
     },
+    // 仓库
     getWarehouseList() {
       listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
         if (res.code === 200) {
@@ -396,6 +397,7 @@ export default {
         return row
       })
     },
+    // 可选库存资源展开事件
     toggleExpand(row) {
       row.isExpanded = !row.isExpanded
       if (row.isExpanded) {
@@ -424,6 +426,7 @@ export default {
         }
       })
     },
+    // 库存/材质 changge事件
     queryChangeWarehouseOptions(row) {
       if (!row.queryWarehouseId) {
         row.queryWarehouseId = row.warehouseId
@@ -448,7 +451,6 @@ export default {
               originDeliveryWeight: row.originDeliveryWeight,
               pickedQuantity: row.pickedQuantity,
               pickedWeight: row.pickedWeight,
-              // Default to full quantity move
               deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity,
               deliveryWeight: row.originDeliveryWeight - row.pickedWeight,
               pieceWeight: item.pieceWeight || row.pieceWeight

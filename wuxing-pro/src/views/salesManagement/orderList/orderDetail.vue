@@ -421,12 +421,13 @@
           <el-table show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;"
             :summary-method="getTableSummaries" @selection-change="handleDeliverySelection">
             <el-table-column type="selection" align="center" width="55" />
-            <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" />
-            <el-table-column prop="projectName" align="center" label="项目名称" />
+            <el-table-column prop="logisticsCompanyName" align="center" label="物流公司" />
+            <el-table-column prop="receiverAddress" align="center" label="收货地址" />
             <el-table-column prop="deliveryQuantity" align="center" label="发货件数/T" />
             <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" />
             <el-table-column prop="pieceWeight" align="center" label="件重" />
+            <el-table-column prop="projectName" align="center" label="项目名称" />
             <el-table-column prop="deliveryDate" align="center" label="发货时间" />
             <el-table-column prop="createByName" align="center" label="发货人" />
           </el-table>
@@ -446,7 +447,6 @@
             <el-table-column prop="warehouse" align="center" label="仓库" />
             <el-table-column prop="settleQuantity" align="center" label="结算件数" />
             <el-table-column prop="settleWeight" align="center" label="结算重量/T" />
-            <!-- <el-table-column prop="saleUnitPrice" align="center" label="销售单价" /> -->
             <el-table-column prop="deliveryDetailId" align="center" label="发货编号" />
             <el-table-column prop="deliveryTime" align="center" label="发货时间" />
           </el-table>
@@ -457,7 +457,6 @@
             <el-table-column type="index" align="center" label="序号" width="55" />
             <el-table-column prop="settleId" align="center" label="结算单编号" />
             <el-table-column prop="settleDate" align="center" label="结算时间" />
-            <!-- <el-table-column prop="productCategory" align="center" label="品种" /> -->
             <el-table-column prop="inventoryMaterial" align="center" label="库存材质" />
             <el-table-column prop="contractMaterial" align="center" label="合同材质" />
             <el-table-column prop="specification" align="center" label="规格" />
@@ -976,6 +975,85 @@
         <el-button type="primary" @click="confirmRecall">确认召回</el-button>
       </div>
     </el-dialog>
+
+    <!-- 变更仓库弹窗 -->
+    <el-dialog title="更换库位" :visible.sync="changeWarehouseVisible" width="90%" append-to-body>
+      <div class="change-warehouse-container" style="margin-top: 10px; overflow-y: auto;">
+        <div v-for="(item, index) in changeWarehouseTableData" :key="item.uniqueId" class="mb-10">
+          <el-card shadow="never">
+            <!-- Header Info -->
+            <el-row :gutter="24" class="mb-10">
+              <el-col :span="6"><span class="font-gray">合同材质：</span>{{ item.contractMaterial }}</el-col>
+              <el-col :span="3"><span class="font-gray">规格：</span>{{ item.specification }}</el-col>
+              <el-col :span="3"><span class="font-gray">米数：</span>{{ item.length }}</el-col>
+              <el-col :span="6"><span class="font-gray">原仓库：</span>{{ item.warehouse }}</el-col>
+            </el-row>
+            <el-row :gutter="24" class="mb-10">
+              <el-col :span="6"><span class="font-gray">库存材质：</span><span class="font-highlight">{{ item.material }}</span></el-col>
+              <el-col :span="3"><span class="font-gray">发货件数：</span><span class="font-highlight">{{ item.deliveryQuantity }}</span></el-col>
+              <el-col :span="3"><span class="font-gray">发货重量：</span><span class="font-highlight">{{ item.deliveryWeight }}</span></el-col>
+              <el-col :span="6"><span class="font-gray">原钢厂：</span>{{ item.steelMillName }}</el-col>
+            </el-row>
+
+            <!-- Divider / Title -->
+            <div class="ship-title mt-10 mb-10" @click="toggleExpand(item)" style="cursor: pointer">
+              <div class="title-line"></div>
+              <i :class="item.isExpanded ? 'el-icon-arrow-down' : 'el-icon-arrow-right'" style="margin-right: 5px; font-weight: bold"></i>
+              <div>可选库存资源</div>
+            </div>
+
+            <!-- Filter -->
+            <div v-show="item.isExpanded">
+              <el-row :gutter="24" class="mb-10">
+                <el-col :span="8">
+                  <span class="font-gray">库存材质：</span>
+                  <el-select v-model="item.queryMaterial" placeholder="请选择材质" size="small" style="width: 150px"
+                    @change="queryChangeWarehouseOptions(item)" filterable>
+                    <el-option v-for="mat in item.materialOptions" :key="mat" :label="mat" :value="mat" />
+                  </el-select>
+                </el-col>
+                <el-col :span="8">
+                  <span class="font-gray">仓库：</span>
+                  <el-select v-model="item.queryWarehouseId" placeholder="请选择仓库" size="small" style="width: 150px"
+                    @change="queryChangeWarehouseOptions(item)" filterable clearable>
+                    <el-option v-for="w in warehouseOptions" :key="w.id" :label="w.warehouseName" :value="w.id" />
+                  </el-select>
+                </el-col>
+              </el-row>
+
+              <el-table ref="childTable" :data="item.warehouseOptions" border size="mini"
+                @select="(selection, row) => handleChildSelect(item, selection, row, index)"
+                @selection-change="(val) => handleChildSelectionChange(item, val)">
+                <el-table-column type="selection" width="55" align="center" />
+                <el-table-column prop="warehouseName" label="仓库" align="center" />
+                <el-table-column prop="material" label="材质" align="center" />
+                <el-table-column prop="specification" label="规格" align="center" />
+                <el-table-column prop="length" label="米数" align="center" />
+                <el-table-column prop="couldDeliveryQuantity" label="可发件数" align="center" />
+                <el-table-column prop="couldDeliveryWeight" label="可发重量" align="center" />
+                <el-table-column label="发货件数" align="center">
+                  <template slot-scope="scope">
+                    <el-input v-model.number="scope.row.deliveryQuantity" size="mini" type="number"
+                      @input="handleChangeWarehouseQuantityChange(scope.row)" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="发货重量" align="center">
+                  <template slot-scope="scope">
+                    <el-input v-model.number="scope.row.deliveryWeight" size="mini" type="number"
+                      @input="handleChangeWarehouseWeightChange(scope.row)" />
+                  </template>
+                </el-table-column>
+                <el-table-column prop="deptName" label="采购方" align="center" />
+              </el-table>
+            </div>
+          </el-card>
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="changeWarehouseVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmChangeWarehouse">确 定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -990,7 +1068,9 @@ import { getCustomerFinanceStatus, getCustomer, listSalesOrderProjectAlias } fro
 import { listSalesReturn } from '@/api/bus/salesReturn.js'
 import { listSalesSettleDetail, listDetailBySettleId } from '@/api/bus/salesSettleDetail.js'
 import { getSalesmanLateFeeNo, listLateFeeDetail, listSalesmanLateFee } from '@/api/bus/salesmanLateFee.js'
-import { listSalesDelivery, getSalesDelivery, listSalesDeliveryDetail, recallSalesOrder } from '@/api/bus/salesDelivery.js'
+import { listSalesDelivery, getSalesDelivery, listSalesDeliveryDetail, recallSalesOrder, listSalesDeliveryTwo, changeWarehouseOrder } from '@/api/bus/salesDelivery.js'
+import { queryChangeWarehouse } from '@/api/bus/warehouseSnapshot.js'
+import { listProductMaterial } from '@/api/bus/product.js'
 import { listSalesDeliveryByOrderId } from '@/api/bus/salesDeliveryDetail.js'
 import { listSalesInvoiceProductTwo } from '@/api/bus/salesInvoiceProduct.js'
 import { listOrderFinance, getSalesOrderFinance, listSalesOrderItemHistory, listFrameContract } from '@/api/bus/index.js'
@@ -1047,7 +1127,11 @@ export default {
       totalContract: 0,
       rejectData: [],
       drawer: false,
+      changeWarehouseVisible: false,
+      changeWarehouseTableData: [],
       dialogFormContact: {
+        contractRowId: null,
+        selectedChangeWarehouseRows: [],
         contractNo: '',
         effectiveDate: '',
         fileContract: ''
@@ -1118,22 +1202,10 @@ export default {
       recallVisible: false,
       recallTableData: [],
       selectedRecallRows: [],
-
+      sourceOnly:[],
     }
   },
   watch: {
-    // // 监听路由 params 变化（因为 id 在 params 中）
-    // '$route.params.id': {
-    //   immediate: true,
-    //   handler(newId, oldId) {
-    //     if (newId) {
-    //       this.id = newId
-    //       this.searchFormContract.orderId = newId
-    //       this.resetData()
-    //       this.getOrderDetail(newId)
-    //     }
-    //   }
-    // },
     tableData: {
       handler() {
         this.autoFitColumns('mainTable')
@@ -1149,11 +1221,20 @@ export default {
     this.searchFormContract.orderId = this.id
     this.type = this.$route.query.type
     this.getOrderDetail(this.id)
+    this.getWarehouseList()
   },
   mounted() {
     this.autoFitColumns('mainTable')
   },
   methods: {
+    // 仓库
+    getWarehouseList() {
+      listWarehouseAll({ warehouseType: 1, categoryType: 1 }).then(res => {
+        if (res.code === 200) {
+          this.warehouseOptions = res.rows || []
+        }
+      })
+    },
     getAliasName(id) {
       listSalesOrderProjectAlias(id).then(res => {
         if (res.code === 200) {
@@ -1214,45 +1295,6 @@ export default {
       })
       return sums
     },
-
-    // 借调审核
-    // async handleSecondmentAudit() {
-    //   // 获取当前订单的客户、开单人、项目信息
-    //   this.secondmentAuditData.customerName = this.detailData.customerName
-    //   this.secondmentAuditData.orderCreatorId = this.detailData.orderCreatorId
-    //   this.secondmentAuditData.orderCreatorName = this.detailData.orderCreatorName
-    //   this.secondmentAuditData.projectName = this.detailData.projectName
-    //   this.secondmentAuditData.deptName = this.detailData.deptName
-
-    //   // 筛选出超量的订单明细 (excessWeight > 0)
-    //   this.secondmentAuditData.excessDetails = this.tableData.filter(item => item.excessWeight && parseFloat(item.excessWeight) > 0)
-
-    //   // 获取仓库列表
-    //   if (this.warehouseOptions.length === 0) {
-    //     try {
-    //       const res = await listWarehouseAll({ warehouseType: 1, categoryType: 1 })
-    //       if (res.code === 200) {
-    //         this.warehouseOptions = res.rows || []
-    //       }
-    //     } catch (error) {
-    //       console.error('获取仓库列表失败:', error)
-    //     }
-    //   }
-
-    //   // 查询可借调明细
-    //   if (this.secondmentAuditData.excessDetails.length > 0) {
-    //     for (const item of this.secondmentAuditData.excessDetails) {
-    //       this.$set(item, 'borrowableList', [])
-    //       // 初始化筛选条件
-    //       this.$set(item, 'queryMaterial', item.inventoryMaterial || item.contractMaterial)
-    //       this.$set(item, 'queryWarehouseId', item.warehouseId)
-
-    //       this.queryBorrowable(item)
-    //     }
-    //   }
-
-    //   this.secondmentAuditVisible = true
-    // },
     // 借调审核
     handleSecondmentAudit() {
       console.log(this.selectedOwnedRows, '======wiriewureiwruio')
@@ -1784,7 +1826,240 @@ export default {
     },
     // 更换库位
     handleChangeWarehouse() {
+      if (!this.deliverySelection.length) {
+        this.$message.warning('请选择要更换库位的发货明细！')
+        return
+      }
+      if (this.deliverySelection.length > 1) {
+        this.$message.warning('只能选择一条要更换库位的发货明细！')
+        return
+      }
 
+      const selectedRow = this.deliverySelection[0]
+      const params = {
+        material: selectedRow.material,
+        specification: selectedRow.specification,
+        length: selectedRow.length,
+        steelMillId: selectedRow.steelMillId,
+        warehouseId: selectedRow.warehouseId
+      }
+
+      this.changeWarehouseVisible = true
+
+      const rowData = {
+        ...JSON.parse(JSON.stringify(selectedRow)),
+        uniqueId: 'parent_' + selectedRow.id,
+        originDeliveryQuantity: selectedRow.deliveryQuantity, // 如果字段是发货数量
+        originDeliveryWeight: selectedRow.deliveryWeight,
+        pickedQuantity: selectedRow.pickedQuantity || 0,
+        pickedWeight: selectedRow.pickedWeight || 0,
+        queryMaterial: selectedRow.material,
+        queryWarehouseId: selectedRow.warehouseId,
+        materialOptions: [],
+        warehouseOptions: [],
+        selectedChildren: [],
+        isExpanded: true // 自动展开以显示子表格
+      }
+
+      if (!rowData.pieceWeight && rowData.deliveryQuantity && rowData.deliveryQuantity !== 0) {
+        rowData.pieceWeight = rowData.deliveryWeight / rowData.deliveryQuantity
+      }
+
+      // 获取材质选项
+      listProductMaterial({
+        steelMillId: selectedRow.steelMillId,
+        specification: selectedRow.specification,
+        length: selectedRow.length
+      }).then(res => {
+        if (res.code === 200) {
+          rowData.materialOptions = res.rows || []
+          if (rowData.queryMaterial && !rowData.materialOptions.includes(rowData.queryMaterial)) {
+            rowData.materialOptions.unshift(rowData.queryMaterial)
+          }
+        }
+      })
+
+      // 请求新库位列表
+      queryChangeWarehouse(params).then(res => {
+        if (res.code === 200) {
+          const list = res.rows || res.data || []
+          rowData.warehouseOptions = list.map(item => {
+            return {
+              ...item,
+              uniqueId: 'child_' + rowData.id + '_' + item.id,
+              parentId: rowData.id, // 父级记录的 ID
+              isChild: true,
+              originDeliveryQuantity: rowData.originDeliveryQuantity,
+              originDeliveryWeight: rowData.originDeliveryWeight,
+              pickedQuantity: rowData.pickedQuantity,
+              pickedWeight: rowData.pickedWeight,
+              deliveryQuantity: rowData.originDeliveryQuantity - rowData.pickedQuantity,
+              deliveryWeight: rowData.originDeliveryWeight - rowData.pickedWeight,
+              pieceWeight: item.pieceWeight || rowData.pieceWeight
+            }
+          })
+          // 为了确保响应式更新
+          this.changeWarehouseTableData = [rowData]
+        }
+      })
+
+      this.changeWarehouseTableData = [rowData]
+    },
+    toggleExpand(row) {
+      row.isExpanded = !row.isExpanded
+      if (row.isExpanded) {
+        if (!row.warehouseOptions || row.warehouseOptions.length === 0) {
+          this.queryChangeWarehouseOptions(row)
+        }
+        if (!row.materialOptions || row.materialOptions.length === 0) {
+          this.getMaterialOptions(row)
+        }
+      }
+    },
+    getMaterialOptions(row) {
+      const params = {
+        steelMillId: row.steelMillId,
+        specification: row.specification,
+        length: row.length
+      }
+      listProductMaterial(params).then(res => {
+        if (res.code === 200) {
+          row.materialOptions = res.rows || []
+          if (row.queryMaterial && !row.materialOptions.includes(row.queryMaterial)) {
+            row.materialOptions.unshift(row.queryMaterial)
+          }
+        }
+      })
+    },
+    queryChangeWarehouseOptions(row) {
+      if (!row.queryWarehouseId) {
+        row.queryWarehouseId = row.warehouseId
+      }
+      const params = {
+        material: row.queryMaterial,
+        specification: row.specification,
+        length: row.length,
+        steelMillId: row.steelMillId,
+        warehouseId: row.queryWarehouseId
+      }
+      queryChangeWarehouse(params).then(res => {
+        if (res.code === 200) {
+          const list = res.rows || res.data || []
+          row.warehouseOptions = list.map(item => {
+            return {
+              ...item,
+              uniqueId: 'child_' + row.id + '_' + item.id,
+              parentId: row.id,
+              isChild: true,
+              originDeliveryQuantity: row.originDeliveryQuantity,
+              originDeliveryWeight: row.originDeliveryWeight,
+              pickedQuantity: row.pickedQuantity,
+              pickedWeight: row.pickedWeight,
+              deliveryQuantity: row.originDeliveryQuantity - row.pickedQuantity,
+              deliveryWeight: row.originDeliveryWeight - row.pickedWeight,
+              pieceWeight: item.pieceWeight || row.pieceWeight
+            }
+          })
+        } else {
+          row.warehouseOptions = []
+        }
+      })
+    },
+    handleChildSelectionChange(parentRow, val) {
+      parentRow.selectedChildren = val
+    },
+    handleChildSelect(parentRow, selection, row, index) {
+      const table = this.$refs.childTable[index]
+      if (selection.includes(row)) {
+        table.clearSelection()
+        table.toggleRowSelection(row, true)
+        parentRow.selectedChildren = [row]
+      } else {
+        parentRow.selectedChildren = []
+      }
+    },
+    handleChangeWarehouseQuantityChange(row) {
+      const maxQuantity = row.originDeliveryQuantity - row.pickedQuantity
+      if (row.deliveryQuantity > maxQuantity) {
+        this.$message.warning(`变更件数不能超过(原发货件数 - 已提货件数): ${maxQuantity}`)
+        row.deliveryQuantity = maxQuantity
+      }
+      if (row.pieceWeight) {
+        if (row.deliveryQuantity === maxQuantity) {
+          const maxWeight = row.originDeliveryWeight - row.pickedWeight
+          row.deliveryWeight = parseFloat(maxWeight.toFixed(3))
+        } else {
+          row.deliveryWeight = parseFloat((row.deliveryQuantity * row.pieceWeight).toFixed(3))
+        }
+      }
+    },
+    handleChangeWarehouseWeightChange(row) {
+      const maxWeight = row.originDeliveryWeight - row.pickedWeight
+      if (row.deliveryWeight > maxWeight) {
+        this.$message.warning(`变更重量不能超过(原发货重量 - 已提货重量): ${maxWeight}`)
+        row.deliveryWeight = maxWeight
+      }
+    },
+    // 更换库位提交事件
+    confirmChangeWarehouse() {
+      const allSelectedChildren = []
+
+      for (const parentRow of this.changeWarehouseTableData) {
+        if (parentRow.selectedChildren && parentRow.selectedChildren.length > 0) {
+          if (parentRow.selectedChildren.length > 1) {
+            this.$message.warning(`每个发货明细只能选择一个新仓库 (合同材质: ${parentRow.contractMaterial})`)
+            return
+          }
+          allSelectedChildren.push(...parentRow.selectedChildren)
+        }
+      }
+
+      if (allSelectedChildren.length === 0) {
+        this.$message.warning('请选择要更换库位的发货明细（请在卡片中勾选新的仓库）')
+        return
+      }
+
+      const selectedChildren = allSelectedChildren
+
+      for (const row of selectedChildren) {
+        if (!row.steelMillId) {
+          this.$message.warning(`未选择钢厂`)
+          return
+        }
+        if (!row.warehouseId && !row.id) {
+          this.$message.warning(`未选择仓库`)
+          return
+        }
+        if (!row.deptId) {
+          this.$message.warning(`对应仓库缺少部门信息，请重新选择仓库`)
+          return
+        }
+      }
+      
+      this.$confirm('确认变更选中发货明细的仓库吗？', '提示', {
+        type: 'warning'
+      }).then(() => {
+        const changeDtos = selectedChildren.map(row => ({
+          deliveryDetailId: row.parentId,
+          newWarehouseId: row.warehouseId || row.id,
+          newWarehouseDeptId: row.deptId,
+          newSteelMillId: row.steelMillId,
+          newProductId: row.productId,
+          quantity: row.deliveryQuantity,
+          weight: row.deliveryWeight,
+          newSteelMillName: row.steelMillName,
+          newWarehouse: row.warehouseName
+        }))
+
+        const deliveryId = this.deliverySelection[0].id
+        changeWarehouseOrder(changeDtos, deliveryId).then(res => {
+          if (res.code === 200) {
+            this.$message.success('更换库位成功')
+            this.changeWarehouseVisible = false
+            this.getDeliveryRecord() // 刷新发货记录
+          }
+        })
+      })
     },
     // 结算跳转
     settleGo() {
@@ -2028,7 +2303,8 @@ export default {
     getDeliveryRecord() {
       listSalesDeliveryByOrderId(this.id).then(res => {
         if (res.code === 200) {
-          this.tableContractData = res.data || res.rows
+          console.log(res.rows,'=======this.发货记录')
+          this.tableContractData = res.rows || []
         }
       })
     },
