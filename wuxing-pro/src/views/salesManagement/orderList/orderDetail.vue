@@ -418,7 +418,7 @@
             <el-button type="danger" icon="el-icon-refresh-left" class="form-btn" @click="handleRecall">召回</el-button>
             <el-button type="danger" icon="el-icon-refresh-left" @click="handleChangeWarehouse">更换库位</el-button>
           </div>
-          <el-table show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;"
+          <el-table ref="deliveryTable" show-summary border :data="tableContractData" style="width: 100%;margin-bottom: 100px;"
             :summary-method="getTableSummaries" @selection-change="handleDeliverySelection">
             <el-table-column type="selection" align="center" width="55" />
             <el-table-column prop="deliveryNo" align="center" label="发货单编号" />
@@ -1209,6 +1209,12 @@ export default {
     tableData: {
       handler() {
         this.autoFitColumns('mainTable')
+      },
+      deep: true
+    },
+    tableContractData: {
+      handler() {
+        this.autoFitColumns('deliveryTable')
       },
       deep: true
     }
