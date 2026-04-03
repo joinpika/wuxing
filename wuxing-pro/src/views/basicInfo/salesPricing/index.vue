@@ -86,7 +86,6 @@
         :header-cell-style="{ backgroundColor: '#f5f7fa' }"
         :cell-style="tableCellStyle"
         @selection-change="handleSelectionChange"
-        @row-click="handleRowClick"
       >
         <el-table-column type="selection" align="center" fixed />
         <el-table-column prop="material" label="材质" align="center" fixed />
