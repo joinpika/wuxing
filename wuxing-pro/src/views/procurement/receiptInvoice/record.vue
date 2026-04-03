@@ -4,7 +4,7 @@
       <!-- 收票记录 -->
       <el-tab-pane label="收票记录" name="receiptList">
         <el-card> 
-          <el-table :data="receiptList" border stripe show-summary :summary-method="getTableSummaries">
+          <el-table :data="receiptList" border stripe show-summary :summary-method="getTableSummaries" height="600">
             <el-table-column type="index" label="序号" width="60" align="center" />
             <el-table-column label="收票登记编号" prop="invoiceReceiptNo" align="center" />
             <el-table-column label="本方公司" prop="deptName" align="center" />
@@ -103,7 +103,7 @@
             <el-button type="primary" icon="el-icon-download" @click="handleExport">导出</el-button>
           </div>
           <!-- 表格 -->
-          <el-table :data="pendingReceiptList" border stripe show-summary :summary-method="getTableSummaries">
+          <el-table :data="pendingReceiptList" border stripe show-summary :summary-method="getTableSummaries" height="600">
             <el-table-column type="index" label="序号" width="60" align="center" />
             <el-table-column label="入库单编号" prop="warehouseTransactionNo" align="center" width="200px" />
             <el-table-column label="入库时间" prop="createTime" align="center" width="200px">
