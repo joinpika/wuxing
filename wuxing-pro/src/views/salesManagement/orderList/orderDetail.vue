@@ -936,51 +936,77 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="发货召回" :visible.sync="recallVisible" width="70%" append-to-body>
-      <el-table ref="recallTable" border :data="recallTableData" @selection-change="handleRecallSelectionChange" @select="handleRecallSelect" @select-all="handleRecallSelectAll" row-key="id"
-        :tree-props="{ children: 'detailList' }" :row-class-name="recallTableRowClassName">
-        <el-table-column type="selection" :selectable="checkRecallSelectable" width="55" align="center" />
-        <!-- <el-table-column type="index" align="center" label="序号" width="55" /> -->
-        <el-table-column prop="deliveryNo" align="center" label="发货单号" width="250"/>
-        <el-table-column prop="deliveryDate" align="center" label="发货时间" width="180"/>
-        <el-table-column prop="receiverName" align="center" label="收货单位" />
-        <el-table-column prop="receiverAddress" align="center" label="收货地址" />
-        <el-table-column prop="receiverContact" align="center" label="收货联系人/电话" width="130"/>
-        <el-table-column prop="logisticsCompanyName" align="center" label="物流公司" />
-        <el-table-column prop="settlementFreightAddress" align="center" label="结算运费地址" width="140"/>
-        <el-table-column prop="material" align="center" label="库存材质" />
-        <el-table-column prop="contractMaterial" align="center" label="合同材质" />
-        <el-table-column prop="specification" align="center" label="规格" />
-        <el-table-column prop="length" align="center" label="米数" />
-        <el-table-column prop="steelMillName" align="center" label="钢厂" />
-        <el-table-column prop="warehouse" align="center" label="仓库" width="120">
-          <template slot-scope="scope">
-            <el-select v-if="scope.row.productId" v-model="scope.row.warehouseId" placeholder="请选择仓库" size="small"
-              filterable @change="(val) => handleWarehouseChange(val, scope.row)">
-              <el-option v-for="item in scope.row.warehouseOptions" :key="item.id" :label="item.warehouseName"
-                :value="item.id" />
-            </el-select>
-          </template>
-        </el-table-column>
-        <el-table-column prop="deliveryQuantity" align="center" label="召回件数">
-          <template slot-scope="scope">
-            <el-input v-if="scope.row.productId" v-model.number="scope.row.deliveryQuantity" placeholder="请输入件数"
-              size="small" type="number" @input="handleRecallQuantityChange(scope.row)" />
-            <span v-else>{{ scope.row.totalQuantity }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="deliveryWeight" align="center" label="召回重量/T" width="120">
-          <template slot-scope="scope">
-            <el-input v-if="scope.row.productId" v-model.number="scope.row.deliveryWeight" placeholder="请输入重量"
-              size="small" type="number" @input="handleRecallWeightChange(scope.row)" />
-            <span v-else>{{ scope.row.totalWeight }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="pieceWeight" align="center" label="件重" />
-        <el-table-column prop="freightUnitPrice" align="center" label="运费单价" />
-        <el-table-column prop="freightTotal" align="center" label="运费总额" />
-        <el-table-column prop="originalWarehouse" align="center" label="原始仓库" />
-      </el-table>
+    <el-dialog title="发货单召回" :visible.sync="recallVisible" width="90%" append-to-body>
+      <div class="recall-container" style="margin-top: 10px; overflow-y: auto; max-height: 600px;">
+        <div v-for="(item, index) in recallTableData" :key="item.id" class="mb-10">
+          <el-card shadow="never" :body-style="{ padding: '10px 20px' }">
+            <!-- Header Info -->
+            <el-row :gutter="24" style="cursor: pointer;" @click.native="toggleRecallExpand(item)">
+              <el-col :span="1" style="display: flex; align-items: center; height: 40px; width: 40px;">
+                <i :class="item.isExpanded ? 'el-icon-arrow-down' : 'el-icon-arrow-right'" style="font-weight: bold; font-size: 16px;"></i>
+              </el-col>
+              <el-col :span="4">
+                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">发货时间</div>
+                <div>{{ (item.deliveryDate && item.deliveryDate !== 'null') ? item.deliveryDate : '--' }}</div>
+              </el-col>
+              <el-col :span="4">
+                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">物流公司</div>
+                <div>{{ (item.logisticsCompanyName && item.logisticsCompanyName !== 'null') ? item.logisticsCompanyName : '--' }}</div>
+              </el-col>
+              <el-col :span="5">
+                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">收货单位</div>
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.receiverName && item.receiverName !== 'null') ? item.receiverName : '--'">{{ (item.receiverName && item.receiverName !== 'null') ? item.receiverName : '--' }}</div>
+              </el-col>
+              <el-col :span="5">
+                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">收货联系人/电话</div>
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.receiverContact && item.receiverContact !== 'null') ? item.receiverContact : '--'">{{ (item.receiverContact && item.receiverContact !== 'null') ? item.receiverContact : '--' }}</div>
+              </el-col>
+              <el-col :span="5">
+                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">结算运费地址</div>
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.settlementFreightAddress && item.settlementFreightAddress !== 'null') ? item.settlementFreightAddress : '--'">{{ (item.settlementFreightAddress && item.settlementFreightAddress !== 'null') ? item.settlementFreightAddress : '--' }}</div>
+              </el-col>
+            </el-row>
+
+            <!-- Table -->
+            <el-collapse-transition>
+              <div v-show="item.isExpanded" style="margin-top: 15px;">
+                <el-table ref="recallChildTable" :data="item.detailList" border size="mini"
+                  @selection-change="(val) => handleRecallChildSelectionChange(item, val)">
+                  <el-table-column type="selection" :selectable="checkRecallChildSelectable" width="45" align="center" />
+                  <el-table-column prop="material" align="center" label="库存材质" />
+                  <el-table-column prop="contractMaterial" align="center" label="合同材质" />
+                  <el-table-column prop="specification" align="center" label="规格" />
+                  <el-table-column prop="length" align="center" label="米数" />
+                  <el-table-column prop="steelMillName" align="center" label="钢厂" />
+                  <el-table-column prop="warehouse" align="center" label="召回仓库" width="120">
+                    <template slot-scope="scope">
+                      <el-select v-model="scope.row.warehouseId" placeholder="请选择仓库" size="mini" filterable @change="(val) => handleWarehouseChange(val, scope.row)">
+                        <el-option v-for="w in scope.row.warehouseOptions" :key="w.id" :label="w.warehouseName" :value="w.id" />
+                      </el-select>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="deliveryQuantity" align="center" label="召回件数" width="100">
+                    <template slot-scope="scope">
+                      <el-input v-model.number="scope.row.deliveryQuantity" placeholder="件数" size="mini" type="number" @input="handleRecallQuantityChange(scope.row)" />
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="deliveryWeight" align="center" label="召回重量" width="100">
+                    <template slot-scope="scope">
+                      <el-input v-model.number="scope.row.deliveryWeight" placeholder="重量" size="mini" type="number" @input="handleRecallWeightChange(scope.row)" />
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="pieceWeight" align="center" label="件重" />
+                  <el-table-column prop="originDeliveryQuantity" align="center" label="发货件数" />
+                  <el-table-column prop="originDeliveryWeight" align="center" label="发货件重" />
+                  <el-table-column prop="freightUnitPrice" align="center" label="运费单价" />
+                  <el-table-column prop="freightTotal" align="center" label="运费总额" />
+                  <el-table-column prop="originalWarehouse" align="center" label="原始仓库" />
+                </el-table>
+              </div>
+            </el-collapse-transition>
+          </el-card>
+        </div>
+      </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="recallVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmRecall">确认召回</el-button>
@@ -1712,6 +1738,7 @@ export default {
     },
     // 召回
     handleRecall() {
+      this.selectedRecallRows = []
       const salesOrderId = this.id
       this.recallVisible = true
       listSalesDeliveryDetail(salesOrderId).then(res => {
@@ -1720,6 +1747,8 @@ export default {
           this.recallTableData = Array.isArray(data) ? data : [data]
 
           this.recallTableData.forEach(delivery => {
+            this.$set(delivery, 'isExpanded', true)
+            this.$set(delivery, 'selectedRecallRows', [])
             if (delivery.detailList) {
               delivery.detailList.forEach(row => {
                 row.deliveryId = delivery.id // 绑定父级发货单 ID
@@ -1742,51 +1771,29 @@ export default {
         }
       })
     },
-    recallTableRowClassName({ row }) {
-      if (!row.productId) {
-        return 'hide-selection'
-      }
-      return ''
+    toggleRecallExpand(item) {
+      this.$set(item, 'isExpanded', !item.isExpanded)
     },
-    checkRecallSelectable(row) {
-      return !!row.productId
-    },
-    handleRecallSelect(selection, row) {
-      // 如果已选择的数据超过 1 条（当前操作是勾选）
-      if (selection.length > 0) {
-        // 找到第一个选中的产品明细归属的发货单 ID
-        const firstRow = selection.find(r => r.productId || r.deliveryDetailId)
-        if (firstRow) {
-          const firstDeliveryId = firstRow.deliveryId || firstRow.id // 父节点用 id，子节点用 deliveryId
-          // 判断当前勾选的行是否属于同一个发货单
-          const currentDeliveryId = row.productId ? row.deliveryId : row.id
-          
-          if (firstDeliveryId !== currentDeliveryId) {
-            this.$message.warning('每次只能选择同一个发货编号下的明细进行召回')
-            this.$refs.recallTable.toggleRowSelection(row, false)
-          }
+    checkRecallChildSelectable(row) {
+      if (!row.productId && !row.deliveryDetailId) return false
+      if (this.selectedRecallRows.length > 0) {
+        const firstDeliveryId = this.selectedRecallRows[0].deliveryId
+        if (firstDeliveryId !== row.deliveryId) {
+          return false
         }
       }
+      return true
     },
-    handleRecallSelectAll(selection) {
-      if (selection.length > 0) {
-        // 如果全选操作导致跨单
-        const deliveryIds = [...new Set(selection.map(r => r.productId ? r.deliveryId : r.id))]
-        if (deliveryIds.length > 1) {
-          this.$message.warning('每次只能选择同一个发货编号下的明细进行召回')
-          // 仅保留第一个发货单的明细，其余清除
-          const firstId = deliveryIds[0]
-          selection.forEach(row => {
-            const currentId = row.productId ? row.deliveryId : row.id
-            if (currentId !== firstId) {
-              this.$refs.recallTable.toggleRowSelection(row, false)
-            }
-          })
+    handleRecallChildSelectionChange(parentItem, val) {
+      parentItem.selectedRecallRows = val
+      
+      let allSelected = []
+      this.recallTableData.forEach(item => {
+        if (item.selectedRecallRows && item.selectedRecallRows.length > 0) {
+          allSelected = allSelected.concat(item.selectedRecallRows)
         }
-      }
-    },
-    handleRecallSelectionChange(val) {
-      this.selectedRecallRows = val
+      })
+      this.selectedRecallRows = allSelected
     },
     confirmRecall() {
       // 1. 过滤出仅包含产品信息的底层明细行（剔除树形结构的父行）
