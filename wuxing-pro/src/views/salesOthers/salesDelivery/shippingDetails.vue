@@ -1153,6 +1153,7 @@ export default {
             newRow.freightTotal = 0
             newRow.deliveryQuantity = Number(item.deliveryQuantityOnce)
             newRow.deliveryWeight = Number(item.deliveryWeightOnce)
+            newRow.mergeDelivery = 1
 
             targetGroup.items.push(newRow)
             addedCount++
@@ -1394,7 +1395,7 @@ export default {
               deptId: this.salesOrderOptions.find(item => item.id === this.searchForm.salesOrderNo).deptId,
               customerId: this.searchForm.customerId,
               projectId: this.searchForm.projectId,
-              mergeDelivery: this.searchForm.mergeDelivery,
+              mergeDelivery: details[0].mergeDelivery,
               deliveryDate: this.searchForm.deliveryDate,
               estimatedArrivalDate: this.searchForm.estimatedArrivalDate,
               receiverName: this.searchForm.receiverName,

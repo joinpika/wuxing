@@ -959,11 +959,13 @@
               </el-col>
               <el-col :span="5">
                 <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">收货联系人/电话</div>
-                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.receiverContact && item.receiverContact !== 'null') ? item.receiverContact : '--'">{{ (item.receiverContact && item.receiverContact !== 'null') ? item.receiverContact : '--' }}</div>
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.receiverContact && item.receiverContact !== 'null') ? item.receiverContact : '--'">{{ (item.receiverContact && item.receiverContact !== 'null') ? item.receiverContact : '--' }}
+                  /{{ (item.receiverPhone && item.receiverPhone !== 'null') ? item.receiverPhone : '--' }}
+                </div> 
               </el-col>
               <el-col :span="5">
-                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">结算运费地址</div>
-                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.settlementFreightAddress && item.settlementFreightAddress !== 'null') ? item.settlementFreightAddress : '--'">{{ (item.settlementFreightAddress && item.settlementFreightAddress !== 'null') ? item.settlementFreightAddress : '--' }}</div>
+                <div class="font-gray" style="font-size: 12px; margin-bottom: 4px;">收货地址</div>
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="(item.receiverAddress && item.receiverAddress !== 'null') ? item.receiverAddress : '--'">{{ (item.receiverAddress && item.receiverAddress !== 'null') ? item.receiverAddress : '--' }}</div>
               </el-col>
             </el-row>
 
@@ -1844,7 +1846,7 @@ export default {
         const deliveryId = deliveryIds[0] // 提取出对应后端接口的 path variable `deliveryId`
         recallSalesOrder(deliveryId, recallDtos).then(res => {
           if (res.code === 200) {
-            this.$message.success('已发起申请，等待审核！')
+            this.$message.success('已发起召回申请，等待审核！')
             this.recallVisible = false
             this.getDeliveryRecord() // 刷新发货记录
           }
@@ -2142,7 +2144,7 @@ export default {
 
         changeWarehouseOrder(changeDtos,allSelectedChildren[0].deliveryId).then(res => {
           if (res.code === 200) {
-            this.$message.success('更换库位成功')
+            this.$message.success('已发起更换库位申请，等待审核！')
             this.changeWarehouseVisible = false
             this.getDeliveryRecord() // 刷新发货记录
           }

@@ -137,6 +137,7 @@
           prop="totalWeight"
         />
         <el-table-column label="入库总金额" align="center" prop="totalAmount" />
+        <el-table-column label="钢厂编号" align="center" prop="supplierNo" />
         <el-table-column label="创建人" align="center" prop="createByName" />
         <el-table-column label="创建时间" align="center" prop="createTime">
           <template slot-scope="scope">

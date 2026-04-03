@@ -380,8 +380,8 @@ export default {
           return row
         }).filter(r => r && r.id)
 
-        this.changeWarehouseTableData = matchedRows
-
+        this.changeWarehouseTableData = matchedRows 
+        
         this.$nextTick(() => {
           this.changeWarehouseTableData.forEach((row, index) => {
             this.getMaterialOptions(row)
