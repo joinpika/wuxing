@@ -285,9 +285,17 @@
             <el-table-column prop="quantity" align="center" label="订单件数" />
             <el-table-column prop="weight" align="center" label="订单重量" />
             <el-table-column prop="deliveryedWeight" align="center" label="已发货重量" />
-            <el-table-column prop="unDeliveredWeight" align="center" label="未发货重量" />
-            <el-table-column prop="unDeliveredQuantity" align="center" label="未发货件数" />
+            <el-table-column prop="unDeliveredWeight" align="center" label="未发货重量">
+              <template slot-scope="scope">
+                <span style="color: red">{{ scope.row.unDeliveredWeight }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="deliveryedQuantity" align="center" label="已发货件数" />
+            <el-table-column prop="unDeliveredQuantity" align="center" label="未发货件数">
+              <template slot-scope="scope">
+                <span style="color: red">{{ scope.row.unDeliveredQuantity }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="excessQuantity" align="center" label="超量件数">
               <template slot-scope="scope">
                 <span style="color: red">{{ scope.row.excessQuantity }}</span>
@@ -427,6 +435,9 @@
             <el-table-column prop="deliveryQuantity" align="center" label="发货件数/T" />
             <el-table-column prop="deliveryWeight" align="center" label="发货重量/T" />
             <el-table-column prop="pieceWeight" align="center" label="件重" />
+            <el-table-column prop="warehouse" align="center" label="仓库" />
+            <el-table-column prop="settledQuantity" align="center" label="结算件数" />
+            <el-table-column prop="settledWeight" align="center" label="结算重量/T" />
             <el-table-column prop="projectName" align="center" label="项目名称" />
             <el-table-column prop="deliveryDate" align="center" label="发货时间" />
             <el-table-column prop="createByName" align="center" label="发货人" />
@@ -1826,7 +1837,7 @@ export default {
         const deliveryId = deliveryIds[0] // 提取出对应后端接口的 path variable `deliveryId`
         recallSalesOrder(deliveryId, recallDtos).then(res => {
           if (res.code === 200) {
-            this.$message.success('召回成功')
+            this.$message.success('已发起申请，等待审核！')
             this.recallVisible = false
             this.getDeliveryRecord() // 刷新发货记录
           }
@@ -2101,17 +2112,26 @@ export default {
       this.$confirm('确认变更选中发货明细的仓库吗？', '提示', {
         type: 'warning'
       }).then(() => {
-        const changeDtos = selectedChildren.map(row => ({
-          deliveryDetailId: row.parentId,
-          newWarehouseId: row.warehouseId || row.id,
-          newWarehouseDeptId: row.deptId,
-          newSteelMillId: row.steelMillId,
-          newProductId: row.productId,
-          quantity: row.deliveryQuantity,
-          weight: row.deliveryWeight,
-          newSteelMillName: row.steelMillName,
-          newWarehouse: row.warehouseName
-        }))
+        const changeDtos = selectedChildren.map(row => {
+          const parent = this.changeWarehouseTableData.find(p => p.id === row.parentId)
+          return {
+            id: row.parentId,
+            warehouseId: row.warehouseId,
+            warehouseDeptId: row.deptId,
+            steelMillId: parent ? parent.steelMillId : row.steelMillId,
+            steelMillName: parent ? parent.steelMillName : row.steelMillName,
+            freightUnitPrice: parent ? parent.freightUnitPrice : row.freightUnitPrice,
+            productId: row.productId,
+            warehouse: row.warehouseName,
+            material: row.material,
+            specification: row.specification,
+            length: row.length,
+            deliveryQuantity: row.deliveryQuantity,
+            deliveryWeight: row.deliveryWeight,
+            warehouseSnapshotId: row.id,
+            version: row.version
+          }
+        })
 
         changeWarehouseOrder(changeDtos,allSelectedChildren[0].deliveryId).then(res => {
           if (res.code === 200) {

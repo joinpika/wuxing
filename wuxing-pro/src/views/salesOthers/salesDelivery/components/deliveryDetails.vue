@@ -42,10 +42,11 @@
     </el-row>
     <div class="form-bg-gray">
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
-      <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left"
+      <!-- <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left"
         class="form-btn" @click="handleRecall">召回</el-button>
       <el-button type="danger" v-if="deliveryStatus !== 4 && deliveryStatus !== 3" icon="el-icon-refresh-left"
-        @click="handleChangeWarehouse">更换库位</el-button>
+        @click="handleChangeWarehouse">更换库位</el-button> -->
+
     </div>
     <div class="form-table">
       <el-table ref="mainTable" border :data="tableData" style="width: 100%" show-summary
@@ -499,13 +500,10 @@ export default {
         row.queryWarehouseId = row.warehouseId // Default to item's warehouse
         row.materialOptions = [] // Store material options
         row.warehouseOptions = []
-        row.selectedChildren = [] // Store selected options for this item
-        if (!row.pieceWeight && row.deliveryQuantity && row.deliveryQuantity !== 0) {
-          row.pieceWeight = row.deliveryWeight / row.deliveryQuantity
-        }
+        row.selectedChildren = [] // Store selected options for this item 
         row.isExpanded = false
         return row
-      })
+      }) 
     },
     // 可选库存资源展开事件
     toggleExpand(row) {
@@ -716,7 +714,7 @@ export default {
           return {
             id: row.parentId, // 发货明细ID
             warehouseId: row.warehouseId,
-            warehouseDeptId: parent ? parent.warehouseDeptId : row.deptId, // 保持原采购方
+            warehouseDeptId: row.deptId, 
             steelMillId: parent ? parent.steelMillId : row.steelMillId,   // 保持原钢厂
             steelMillName: parent ? parent.steelMillName : row.steelMillName,
             freightUnitPrice: parent ? parent.freightUnitPrice : row.freightUnitPrice,
@@ -727,7 +725,7 @@ export default {
             length: row.length,
             deliveryQuantity: row.deliveryQuantity, // 使用行上编辑的数量
             deliveryWeight: row.deliveryWeight,
-            snapshotId: row.id, // 快照ID
+            warehouseSnapshotId: row.id, // 仓库快照ID
             version: row.version
           }
         })
