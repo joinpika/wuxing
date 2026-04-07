@@ -233,7 +233,7 @@
           <el-select v-model="searchMixedForm.logisticsCompany" placeholder="请选择" class="form-input" clearable
             filterable>
             <!-- @change="handleParamsChange" -->
-            <el-option v-for="item in logisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
+            <el-option v-for="item in mixedLogisticsOptions" :key="item.id" :label="item.companyName" :value="item.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -407,6 +407,9 @@ export default {
     // 当任意分组物流公司=115时，预计到货时间/省市区/收货单位必填
     needLogistics115() {
       return this.shipData.some(g => Number(g.logisticsCompanyId) === 115)
+    },
+    mixedLogisticsOptions() {
+      return this.logisticsOptions.filter(item => !this.isPangmaoLogistics(item))
     }
   },
   created() {
@@ -1112,11 +1115,15 @@ export default {
         })
         return
       }
+      const selectedLogistics = this.logisticsOptions.find(item => item.id === this.searchMixedForm.logisticsCompany) || { id: this.searchMixedForm.logisticsCompany }
+      if (this.isPangmaoLogistics(selectedLogistics)) {
+        this.searchMixedForm.logisticsCompany = null
+      }
       this.dialogVisibleMixed = true
     },
 
-    handleCloseMixed(){
-      this.dialogVisibleMixed = false
+    isPangmaoLogistics(item) {
+      return Number(item?.id) === 115 || String(item?.companyName || '').includes('胖猫')
     },
     onSubmitMixed() {
       this.$refs.searchMixedFormRef.validate((valid) => {

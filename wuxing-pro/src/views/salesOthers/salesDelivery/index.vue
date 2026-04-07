@@ -189,6 +189,15 @@
         <el-button @click="visible = false">关闭</el-button>
       </span>
     </el-dialog>
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="exportFileName"
+      worksheet="销售发货"
+      class="hidden"
+    />
   </div>
 </template>
 <script>
@@ -198,9 +207,13 @@ import { listProjectLibrary } from '@/api/bus/projectLibrary.js'
 import { listUser } from '@/api/system/user.js'
 import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
   name: 'SalesDelivery',
+  components: {
+    VueJsonExcel
+  },
   mixins: [useColumnAutoWidth],
   data() {
     return {
@@ -227,6 +240,36 @@ export default {
       customerNameList: [],
       userOptions: [],
       multipleSelection: [],
+      showExcelExport: false,
+      exportData: [],
+      exportFileName: '',
+      excelFields: {
+        '发货日期': 'deliveryDate',
+        '发货件数': 'totalQuantity',
+        '发货重量/T': 'totalWeight',
+        '客户名称': 'customerName',
+        '项目名称': 'projectName',
+        '发货状态': {
+          field: 'deliveryStatus',
+          callback: value => {
+            const status = Number(value)
+            if (status === 1 || status === 2) return '发货中'
+            if (status === 3) return '已完成'
+            if (status === 4) return '已取消'
+            return '未知状态'
+          }
+        },
+        '订单件数': 'totalOrderQuantity',
+        '销售订单重量': 'totalOrderWeight',
+        '订单销售总金额': 'totalOrderAmount',
+        '销售单号': 'salesOrderNo',
+        '发货单号': 'deliveryNo',
+        '地址': 'receiverAddress',
+        '本方单位': 'deptName',
+        '业务部门': 'departmentName',
+        '业务员': 'orderCreatorName',
+        '操作人': 'createByName'
+      },
       visible: false,
       // salesOrderId: this.$route.query.salesOrderId || null,
       randomCount: this.generateRandomTwoDigit()
@@ -395,18 +438,27 @@ export default {
       this.multipleSelection = val
     },
     handleExport() {
-      const ids = this.multipleSelection.map(item => item.id).filter(Boolean).join(',')
-      const params = {
-        ...this.searchForm,
-        beginTime: this.deliveryDate?.[0] || '',
-        endTime: this.deliveryDate?.[1] || ''
+      if (!this.multipleSelection.length) {
+        this.$message.warning('请先勾选要导出的数据')
+        return
       }
-      if (ids) {
-        params.ids = ids
-      }
-      this.download('bus/salesDelivery/export', {
-        ...params
-      }, `salesDelivery_${new Date().getTime()}.xlsx`)
+      this.exportData = this.multipleSelection
+      this.exportFileName = `销售发货_${this.formatExportDate(new Date())}.xlsx`
+      this.showExcelExport = true
+      this.$nextTick(() => {
+        if (this.$refs.excelExport && this.$refs.excelExport.$el) {
+          this.$refs.excelExport.$el.click()
+        }
+      })
+      setTimeout(() => {
+        this.showExcelExport = false
+        this.exportData = []
+        this.exportFileName = ''
+      }, 1000)
+    },
+    formatExportDate(date) {
+      const pad = value => String(value).padStart(2, '0')
+      return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`
     },
     remoteMethod(query) {
       // 设置加载状态

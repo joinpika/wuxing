@@ -100,7 +100,7 @@
         </el-row>
       </div>
     </div>
-    <div class="form-table">
+    <!-- <div class="form-table">
       <h4>发票票据</h4>
       <div class="mt-10 mb-10">
         <el-button type="primary" icon="el-icon-plus" @click="onAdd">新增一项</el-button>
@@ -136,7 +136,7 @@
           <el-link :href="previewUrl" target="_blank" type="primary">打开附件</el-link>
         </div>
       </el-dialog>
-    </div>
+    </div> -->
     <div class="form-function" style="margin-bottom: 100px;">
       <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="产品明细" name="first">

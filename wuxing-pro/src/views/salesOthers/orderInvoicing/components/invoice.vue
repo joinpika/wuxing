@@ -12,7 +12,13 @@
             <el-table-column prop="createByName" align="center" label="登记人" />
             <el-table-column align="center" label="开票单据">
               <template slot-scope="scope">
-                <span>{{ getBillAttachmentId(scope.row) || '-' }}</span>
+                <el-button
+                  v-if="getBillAttachmentId(scope.row)"
+                  type="text"
+                  icon="el-icon-view"
+                  @click="handlePreviewBill(scope.row)"
+                >查看</el-button>
+                <span v-else>-</span>
               </template>
             </el-table-column>
             <el-table-column align="center" label="操作" fixed="right">
@@ -403,7 +409,16 @@ export default {
       this.getList()
     },
     getBillAttachmentId(row) {
-      return row?.bills?.[0]?.attachmentId || ''
+      const value = row?.bills?.[0]?.attachmentId || ''
+      return typeof value === 'object' && value && value.fileUrl ? value.fileUrl : value
+    },
+    handlePreviewBill(row) {
+      const url = this.getBillAttachmentId(row)
+      if (!url) {
+        this.$message.warning('暂无可查看的开票单据')
+        return
+      }
+      window.open(url, '_blank')
     },
     handleExport() {
       this.download('bus/salesInvoiceProduct/export', {
