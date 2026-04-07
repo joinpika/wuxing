@@ -38,6 +38,9 @@
                   />
                 </el-select>
               </el-form-item>
+              <el-select v-model="searchForm.backupDate" style="margin: 0 10px;" placeholder="请选择询价日期" filterable clearable @change="refreshAddedItemsPrices">
+                <el-option v-for="item in backupDateList" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
               <el-form-item label= " " label-width="40px">
                 <el-button type="primary" icon="el-icon-search" @click="getList">搜索</el-button>
                 <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
@@ -46,7 +49,7 @@
           </div>
 
           <!-- 操作按钮区域 -->
-          <div class="form-function btn-group">
+          <div class="form-function btn-group" v-if="!searchForm.backupDate">
             <el-button
               type="success"
               icon="el-icon-plus"
@@ -166,7 +169,7 @@
         <el-table-column prop="createTime" label="创建时间"  align="center" />
         <el-table-column prop="updateByName" label="更新人" align="center" />
         <el-table-column prop="updateTime" label="更新时间" align="center" />
-        <el-table-column label="操作" width="240" fixed="right" align="center">
+        <el-table-column label="操作" width="240" fixed="right" align="center" v-if="!searchForm.backupDate">
           <!-- <el-table-column label="操作" width="300" align="center"> -->
           <template slot-scope="scope">
             <el-button
@@ -392,7 +395,7 @@
 <script>
 import { getToken } from '@/utils/auth'
 import { listSalesPricing, listSalesPricingArea, listBusDayPricingHistory, importBusDayPricing } from '@/api/bus/salesPricing'
-import { listDayPricing, updateDayPricing, delDayPricing, addDayPricing } from '@/api/bus/dayPricing.js'
+import { listDayPricing, updateDayPricing, delDayPricing, addDayPricing, listBackupDateList } from '@/api/bus/dayPricing.js'
 import VueJsonExcel from 'vue-json-excel'
 import { listProductSpec } from '@/api/bus/product.js'
 import { getDayPricingByReceiveRegion } from '@/api/bus/dayPricing.js'
@@ -408,6 +411,9 @@ export default {
   mixins: [useColumnAutoWidth],
   data() {
     return {
+      backupDateList: [
+        { value: '', label: '日期：当天' }
+      ],
       showTop: true,
       specificationOptions: [],
       currentHistoryId: null, // 1. 多存一个 id
@@ -416,6 +422,7 @@ export default {
         material: null,
         receiveRegion: null,
         referenceRegionMill: null,
+        backupDate: '',
         pageNum: 1,
         pageSize: 100 // 每页条数
       },
@@ -566,6 +573,7 @@ export default {
   created() {
     this.getMaterialList()
     this.getArea()
+    this.fetchLockDateOptions()
     this.getList()
     this.getSpecification()
   },
@@ -661,24 +669,24 @@ export default {
       if (!this.$refs.ownTable) return
       const tableEl = this.$refs.ownTable.$el
       if (!tableEl) return
-      
+
       const rect = tableEl.getBoundingClientRect()
-      const topOffset = 85 
-      
+      const topOffset = 85
+
       // 注意: Element UI 中右侧固定列的内部表头类名同样是 .el-table__fixed-header-wrapper
       const headerWrappers = tableEl.querySelectorAll(
         '.el-table__header-wrapper, .el-table__fixed > .el-table__fixed-header-wrapper, .el-table__fixed-right > .el-table__fixed-header-wrapper'
       )
-      
+
       if (rect.top < topOffset && rect.bottom > topOffset) {
         let translateY = topOffset - rect.top
-        
+
         const headerHeight = headerWrappers[0] ? headerWrappers[0].offsetHeight : 44
         const maxTranslate = rect.height - headerHeight
         if (translateY > maxTranslate) {
           translateY = maxTranslate
         }
-        
+
         headerWrappers.forEach(h => {
           h.style.transform = `translateY(${translateY}px)`
         })
@@ -927,14 +935,29 @@ export default {
         }
       })
     },
+    fetchLockDateOptions() {
+      listBackupDateList().then(res => {
+        const list = Array.isArray(res.data) ? res.data : (Array.isArray(res.rows) ? res.rows : [])
+        const extra = list.map(d => ({ value: d, label: d }))
+        this.backupDateList = [{ value: '', label: '询价日期：当天' }, ...extra]
+        if (this.searchForm.backupDate === undefined || this.searchForm.backupDate === null) {
+          this.searchForm.backupDate = ''
+        }
+      })
+    },
+    refreshAddedItemsPrices() {
+      this.searchForm.pageNum = 1
+      this.getList()
+    },
     // 重置搜索条件
     handleReset() {
       this.searchForm = {
         material: null,
         receiveRegion: null,
         referenceRegionMill: null,
+        backupDate: '',
         pageNum: 1,
-        pageSize: 10 // 每页条数
+        pageSize: 100 // 每页条数
       }
       this.getList()
     },
@@ -1250,5 +1273,5 @@ export default {
   cursor: grabbing;
   user-select: none;
 }
- 
+
 </style>
