@@ -61,6 +61,7 @@
 </template>
 <script>
 import { upload } from '@/api/tool/upload'
+import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 export default {
   props: {
     value: {
@@ -188,6 +189,9 @@ export default {
         this.imageScale = 1
         this.imageOffsetX = 0
         this.imageOffsetY = 0
+      } else if (this.isOfficeFile(fileUrl)) {
+        previewFileWithKKFileView(fileUrl)
+        return
       } else {
         this.previewImageUrl = ''
         this.previewFileUrl = this.getPreviewUrl(fileUrl)
