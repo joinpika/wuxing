@@ -16,7 +16,7 @@
         <span class="font-gray font-label">收货单位：</span>{{ infoData.receiverName || '--' }}
       </el-col>
       <el-col :span="8">
-        <span class="font-gray font-label">收货联系人/电话：</span>{{ infoData.receiverContact ?
+        <span class="font-gray font-label">：</span>{{ infoData.receiverContact ?
           (infoData.receiverPhone ? infoData.receiverContact + ' / ' + infoData.receiverPhone : infoData.receiverContact)
           : (infoData.receiverPhone || '--') }}
       </el-col>
@@ -35,9 +35,9 @@
     <el-row class="mb-14" v-if="infoData.pickBy === 1">
       <el-col :span="8">
         <span class="font-label">已委托胖猫，第三方物流单号：</span>
-        <el-span v-for="item in thirdDeliveryNo" :key="item.id">
+        <span v-for="item in thirdDeliveryNo" :key="item.id">
           {{ item.goodsSourceCode }}
-        </el-span>
+        </span>
       </el-col>
     </el-row>
     <div class="form-bg-gray">
@@ -72,6 +72,16 @@
         <!-- <el-table-column prop="createTime" align="center" label="发货时间" width="180" fixed="right" /> -->
       </el-table>
     </div>
+
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="tableData"
+      :fields="excelFields"
+      :name="excelFileName"
+      worksheet="发货明细"
+      class="hidden"
+    />
 
 
     <!-- 召回弹窗 -->
@@ -214,8 +224,12 @@ import { listSteelMill } from '@/api/bus/steelMill.js'
 import { listProductMaterial } from '@/api/bus/product.js'
 import { getUserMessage } from '@/api/system/userMessage.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
+  components: {
+    VueJsonExcel
+  },
   props: {
     id: {
       type: Number,
@@ -244,7 +258,24 @@ export default {
       changeWarehouseTableData: [],
       selectedChangeWarehouseRows: [],
       thirdDeliveryNo: [],
-      userMessageId: null
+      userMessageId: null,
+      showExcelExport: false,
+      excelFileName: '发货明细.xlsx',
+      excelFields: {
+        '物资': 'material',
+        '合同材质': 'contractMaterial',
+        '规格': 'specification',
+        '米数': 'length',
+        '钢厂': 'steelMillName',
+        '仓库': 'warehouse',
+        '发货件数': 'deliveryQuantity',
+        '发货重量/T': 'deliveryWeight',
+        '件重': 'pieceWeight',
+        '运费单价': 'freightUnitPrice',
+        '运费总额': 'freightTotal',
+        '原始仓库': 'originalWarehouse',
+        '发货编号': 'deliveryNo'
+      }
     }
   },
   watch: {
@@ -826,6 +857,24 @@ export default {
       })
     },
     handleExport() {
+      if (!this.tableData.length) {
+        this.$message.warning('暂无数据导出')
+        return
+      }
+      this.excelFileName = `发货明细_${this.formatExportDate(new Date())}.xlsx`
+      this.showExcelExport = true
+      this.$nextTick(() => {
+        if (this.$refs.excelExport && this.$refs.excelExport.$el) {
+          this.$refs.excelExport.$el.click()
+        }
+        setTimeout(() => {
+          this.showExcelExport = false
+        }, 1000)
+      })
+    },
+    formatExportDate(date) {
+      const pad = value => String(value).padStart(2, '0')
+      return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`
     },
     getSteelMills() {
       listSteelMill().then(res => {

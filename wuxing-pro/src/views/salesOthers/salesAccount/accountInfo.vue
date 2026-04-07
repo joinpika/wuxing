@@ -335,8 +335,20 @@ export default {
       }
     },
     handleLossSettle(index, row) {
+      if (row._lossSettleKey && this.tableData.some(item => item._lossParentKey === row._lossSettleKey)) {
+        this.$message.warning('该明细已添加损耗结算')
+        return
+      }
+      if (!row._lossSettleKey) {
+        this.$set(row, '_lossSettleKey', `${Date.now()}_${Math.random()}`)
+        this.$set(row, '_originSettleQuantity', parseFloat(row.settleQuantity) || 0)
+        this.$set(row, '_originSettleWeight', parseFloat(row.settleWeight) || 0)
+      }
       const copy = JSON.parse(JSON.stringify(row))
       copy.abnormalSettleType = 2
+      copy._lossParentKey = row._lossSettleKey
+      copy._originSettleQuantity = 0
+      copy._originSettleWeight = 0
       copy.settleUnitPrice = 0
       copy.settleQuantity = 0
       copy.settleWeight = 0
@@ -781,6 +793,12 @@ export default {
       const settleQuantity = parseFloat(row.settleQuantity) || 0
       const pieceWeight = parseFloat(row.pieceWeight) || 0
       row.settleWeight = (settleQuantity * pieceWeight).toFixed(3)
+      if (row.abnormalSettleType === 2 && row._lossParentKey) {
+        this.syncLossSettleParent(row)
+        this.updateFreightTotal(row)
+        this.updateSettleTotal(row)
+        return
+      }
 
       const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
       const deliveryWeight = parseFloat(row.deliveryWeight) || 0
@@ -802,10 +820,14 @@ export default {
     onSettleWeightInput(value, row) {
       // 保持 settleWeight 的值（字符串或数字）
       this.$set(row, 'settleWeight', value)
+      console.log('9999',row)
       if (row.itemType === 2) {
         return
       }
-      const weight = parseFloat(value) || 0
+      if (row.abnormalSettleType === 2 && row._lossParentKey) {
+        this.syncLossSettleParent(row)
+      }
+      const weight = parseFloat(row.settleWeight) || 0
       const deliveryWeight = parseFloat(row.deliveryWeight) || 0
       if (weight > deliveryWeight) {
         this.$message.error('结算重量不能大于发货重量')
@@ -819,7 +841,39 @@ export default {
       this.updateSettleTotal(row)
     },
 
-    // 计算并设置 freightTotal = freightUnitPrice * settledWeight
+    // 损耗行改变时，同步父行结算件数和结算重量
+    syncLossSettleParent(row) {
+      const parent = this.tableData.find(item => item._lossSettleKey === row._lossParentKey && item.abnormalSettleType !== 2)
+      if (!parent) return
+
+      const originQuantity = parseFloat(parent._originSettleQuantity) || 0
+      const originWeight = parseFloat(parent._originSettleWeight) || 0
+      const maxQuantity = originQuantity
+      const maxWeight = originWeight
+      let currentQuantity = parseFloat(row.settleQuantity) || 0
+      let currentWeight = parseFloat(row.settleWeight) || 0
+
+      if (currentQuantity > maxQuantity) {
+        currentQuantity = maxQuantity
+        this.$set(row, 'settleQuantity', currentQuantity)
+        const pieceWeight = parseFloat(row.pieceWeight) || 0
+        if (pieceWeight) {
+          currentWeight = currentQuantity * pieceWeight
+          this.$set(row, 'settleWeight', currentWeight.toFixed(3))
+        }
+        this.$message.warning('损耗结算件数不能大于原本次结算件数')
+      }
+      if (currentWeight > maxWeight) {
+        currentWeight = maxWeight
+        this.$set(row, 'settleWeight', currentWeight.toFixed(3))
+        this.$message.warning('损耗结算重量不能大于原本次结算重量')
+      }
+
+      this.$set(parent, 'settleQuantity', Math.max(originQuantity - currentQuantity, 0))
+      this.$set(parent, 'settleWeight', Math.max(originWeight - currentWeight, 0).toFixed(3))
+      this.updateFreightTotal(parent)
+      this.updateSettleTotal(parent)
+    },
     updateFreightTotal(row) {
       const unit = parseFloat(row.freightUnitPrice) || 0
       const weight = parseFloat(row.settleWeight) || 0
