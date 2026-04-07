@@ -78,7 +78,8 @@
       <el-button type="primary" icon="el-icon-download" class="form-btn" @click="handleExport">导出</el-button>
     </div>
     <div class="form-table">
-      <el-table ref="mainTable" border :data="tableData" show-summary :summary-method="getTableSummaries" max-height="600">
+      <el-table ref="mainTable" border :data="tableData" show-summary :summary-method="getTableSummaries" max-height="600" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column prop="deliveryDate" align="center" label="发货日期" />
         <!-- <el-table-column prop="warehouseName" align="center" label="仓库名称" width="130" :show-overflow-tooltip="true" /> -->
         <el-table-column prop="totalQuantity" align="center" label="发货件数" />
@@ -87,7 +88,7 @@
         <el-table-column prop="projectName" align="center" label="项目名称" />
         <el-table-column prop="deliveryStatus" align="center" label="发货状态">
           <template slot-scope="scope">
-            <span v-if="scope.row.deliveryStatus === 1||scope.row.deliveryStatus === 2" >发货中</span>
+            <span v-if="scope.row.deliveryStatus === 1||scope.row.deliveryStatus === 2">发货中</span>
             <span v-else-if="scope.row.deliveryStatus === 3">已完成</span>
             <span v-else-if="scope.row.deliveryStatus === 4" style="color: red;">已取消</span>
             <span v-else>未知状态</span>
@@ -106,7 +107,7 @@
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button type="text" @click="handleDetail(scope.row)">发货详情</el-button>
-            <el-button type="text" v-if="scope.row.deliveryStatus !== 4 && scope.row.deliveryStatus !== 3" @click="handleCancel(scope.row)">取消</el-button>
+            <el-button v-if="scope.row.deliveryStatus !== 4 && scope.row.deliveryStatus !== 3" type="text" @click="handleCancel(scope.row)">取消</el-button>
             <el-button type="text" @click="handlePrint(scope.row)">打印</el-button>
             <el-button type="text" @click="onDetail(scope.row)">订单详情</el-button>
           </template>
@@ -199,7 +200,7 @@ import { previewFileWithKKFileView } from '@/utils/filePreview.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
 
 export default {
-  name:'SalesDelivery',
+  name: 'SalesDelivery',
   mixins: [useColumnAutoWidth],
   data() {
     return {
@@ -225,6 +226,7 @@ export default {
       customerId: this.$route.query.customerId || null,
       customerNameList: [],
       userOptions: [],
+      multipleSelection: [],
       visible: false,
       // salesOrderId: this.$route.query.salesOrderId || null,
       randomCount: this.generateRandomTwoDigit()
@@ -348,6 +350,7 @@ export default {
       listSalesDelivery(params).then(res => {
         console.log(res, '========销售发货主列表')
         if (res.code === 200) {
+          this.multipleSelection = []
           this.tableData = res.rows
           this.total = res.total
           this.autoFitColumns('mainTable')
@@ -392,8 +395,17 @@ export default {
       this.multipleSelection = val
     },
     handleExport() {
+      const ids = this.multipleSelection.map(item => item.id).filter(Boolean).join(',')
+      const params = {
+        ...this.searchForm,
+        beginTime: this.deliveryDate?.[0] || '',
+        endTime: this.deliveryDate?.[1] || ''
+      }
+      if (ids) {
+        params.ids = ids
+      }
       this.download('bus/salesDelivery/export', {
-        ...this.searchForm
+        ...params
       }, `salesDelivery_${new Date().getTime()}.xlsx`)
     },
     remoteMethod(query) {

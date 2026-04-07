@@ -54,7 +54,7 @@
               :value="dict.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="收货单位：">
+        <el-form-item label="收货单位：" prop="receiverName">
           <el-input v-model="searchForm.receiverName" placeholder="请输入" class="form-input-plus" />
         </el-form-item>
         <el-form-item label="收货联系人：" prop="receiverContact">
@@ -288,7 +288,16 @@ export default {
       contactOptions: [], // 联系人选项
       rules: {
         receiverProvince: [
-          { required: false, message: '请选择省市区', trigger: 'change' }
+          {
+            trigger: 'change',
+            validator: (rule, value, callback) => {
+              if (this.needLogistics115 && !(value || (this.areaData && this.areaData.length))) {
+                callback(new Error('请选择省市区'))
+                return
+              }
+              callback()
+            }
+          }
         ],
         customerId: [
           { required: true, message: '请选择客户名称', trigger: 'blur' }
@@ -303,7 +312,16 @@ export default {
           { required: true, message: '请选择发货时间', trigger: 'blur' }
         ],
         estimatedArrivalDate: [
-          { required: false, message: '请选择预计到货时间', trigger: 'change' }
+          {
+            trigger: 'change',
+            validator: (rule, value, callback) => {
+              if (this.needLogistics115 && !value) {
+                callback(new Error('请选择预计到货时间'))
+                return
+              }
+              callback()
+            }
+          }
         ],
         // logisticsCompany: [
         //   { required: true, message: '请选择物流公司', trigger: 'blur' }
@@ -311,9 +329,18 @@ export default {
         receiverAddress: [
           { required: true, message: '请输入收货地址', trigger: 'blur' }
         ],
-        // receiverName: [
-        //   { required: true, message: '请输入收货单位', trigger: 'blur' }
-        // ],
+        receiverName: [
+          {
+            trigger: 'blur',
+            validator: (rule, value, callback) => {
+              if (this.needLogistics115 && !String(value || '').trim()) {
+                callback(new Error('请输入收货单位'))
+                return
+              }
+              callback()
+            }
+          }
+        ],
         receiverContact: [
           { required: true, message: '请输入收货联系人/电话', trigger: 'blur' }
         ],
@@ -376,6 +403,10 @@ export default {
       return this.shipData
         .map(group => group.logisticsCompanyId)
         .filter(id => id !== null && id !== undefined && id !== '')
+    },
+    // 当任意分组物流公司=115时，预计到货时间/省市区/收货单位必填
+    needLogistics115() {
+      return this.shipData.some(g => Number(g.logisticsCompanyId) === 115)
     }
   },
   created() {
@@ -767,6 +798,10 @@ export default {
     // 物流公司切换
     updateLogisticsCompany(group, groupIndex) {
       this.updateShipDataFreightPrices(groupIndex)
+      // 物流公司变更后，动态必填项需要及时刷新校验状态
+      this.$nextTick(() => {
+        this.$refs.searchFormRef?.validateField?.(['estimatedArrivalDate', 'receiverProvince', 'receiverName'])
+      })
     },
 
     // 先选择销售单号再查询未发货明细
@@ -1373,6 +1408,7 @@ export default {
                 salesOrderItemId: item.id,
                 productId: item.productId,
                 contractMaterial: item.contractMaterial,
+                material: item.inventoryMaterial,
                 steelMillId: item.steelMillId,
                 warehouseId: item.warehouseId,
                 warehouseDeptId: item.warehouseDeptId,

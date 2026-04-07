@@ -42,6 +42,14 @@ export default {
           return item
         })
         this.getMatched(pathList, this.$store.getters.defaultRoutes, matched)
+        // 兼容：隐藏路由不在 defaultRoutes 菜单树里，但仍需要显示当前页标题
+        const currentTitle = router.meta && router.meta.title
+        if (currentTitle) {
+          const hasCurrent = matched.some(item => (item && item.meta && item.meta.title) === currentTitle)
+          if (!hasCurrent) {
+            matched.push({ path: router.path, meta: { title: currentTitle } })
+          }
+        }
       } else {
         matched = router.matched.filter(item => item.meta && item.meta.title)
       }

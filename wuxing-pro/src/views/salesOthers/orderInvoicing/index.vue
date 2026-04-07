@@ -201,13 +201,11 @@ export default {
       })
     },
     handleRecord(row) {
-      // 设置新数据，触发子组件watch
-      this.rowData = row
-      this.drawerRecord = true
-      // 使用$nextTick确保子组件更新后重置activeName
-      this.$nextTick(() => {
-        if (this.$refs.invoiceRef) {
-          this.$refs.invoiceRef.activeName = 'first'
+      // 打开到 tab 标签页
+      this.$router.push({
+        path: '/salesManagement/orderInvoicingRecord/index',
+        query: {
+          row: JSON.stringify(row || {})
         }
       })
     },

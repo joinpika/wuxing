@@ -45,7 +45,7 @@
           <el-input v-model="billsForm.bankAccount" :disabled="financeOperation" placeholder="请输入" class="form-input" />
         </el-form-item>
          </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
         <el-form-item label="开票备注：">
           <el-input
             v-model="billsForm.remark"
@@ -957,6 +957,9 @@ export default {
         this.$message.warning('请选择要开票的数据！')
         return
       }
+      // 确认开票前先校验表单必填项（发票抬头/税号/开户行/银行账户）
+      this.$refs.billsFormRef.validate(valid => {
+        if (!valid) return
       const params = {
         invoice: {
           deptId: this.billsForm.deptId,
@@ -1016,6 +1019,7 @@ export default {
           })
           this.$router.push('/salesManagement/orderInvoicing')
         }
+      })
       })
     },
     handleUpdate() {

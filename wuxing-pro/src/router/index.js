@@ -206,6 +206,20 @@ export const constantRoutes = [
       }
     ]
   },
+  // 订单开票-开票记录（作为Tab页打开）
+  {
+    path: '/salesManagement/orderInvoicingRecord',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/salesOthers/orderInvoicing/invoiceRecord'),
+        name: 'OrderInvoicingRecordTab',
+        meta: { title: '开票记录', activeMenu: '/salesManagement/orderInvoicing' }
+      }
+    ]
+  },
   {
     path: '/salesManagement/orderDetail',
     component: Layout,

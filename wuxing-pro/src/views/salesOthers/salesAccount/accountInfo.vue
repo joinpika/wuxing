@@ -345,7 +345,8 @@ export default {
       this.tableData.splice(index + 1, 0, copy)
     },
     changeIsBlueHidden() {
-      this.getList()
+      // 内部联动不走整表 validate，避免进页 radio 误触或未选全表单项时出现红字
+      this.getList(false)
     },
     handleDateChange(val) {
       if (val && val.length === 2) {
@@ -438,63 +439,71 @@ export default {
         this.changeOrder(data.id)
       }
     },
-    getList() {
-      console.log('this.settleForm', this.settleForm)
-      this.$refs.settleFormRef.validate((valid) => {
-        if (valid) {
-          const params = {
-            salesOrderId: this.settleForm.salesOrderId,
-            deliveryId: this.settleForm.deliveryNo,
-            beginTime: this.settleForm.beginTime,
-            endTime: this.settleForm.endTime,
-            pageNum: this.settleForm.pageNum,
-            pageSize: this.settleForm.pageSize
-          }
-          unSettleList(params).then(res => {
-            console.log(res, '====res待结算表数据')
-            if (res.code === 200) {
-              this.tableData = res.rows || []
-              this.total = res.total || 0
-              this.autoFitColumns('mainTable')
-              // 初始化计算所有行的结算重量
-              this.tableData.forEach(row => {
-                row.abnormalSettleType = 1
-                row.pieceWeight = row.itemType === 2 ? '' : parseFloat(row.pieceWeight).toFixed(3)
-                // 1. 提取数值，处理空值或非法值
-                const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
-                const settledQuantity = parseFloat(row.settledQuantity) || 0
-                const deliveryWeight = parseFloat(row.deliveryWeight) || 0
-                const settledWeight = parseFloat(row.settledWeight) || 0
-                const settleUnitPrice = parseFloat(row.settleUnitPrice) || 0
-
-                // 2. 计算剩余数量（本次结算数量），防止负数
-                let quantityDiff = deliveryQuantity - settledQuantity
-                quantityDiff = quantityDiff > 0 ? quantityDiff : 0
-
-                // 3. 计算剩余重量（本次结算重量），防止精度问题和负数
-                // 使用 toFixed(3) 解决浮点数减法精度问题，再转回数字
-                let weightDiff = deliveryWeight - settledWeight
-                weightDiff = parseFloat(weightDiff.toFixed(3))
-                weightDiff = weightDiff > 0 ? weightDiff : 0
-
-                // 4. 计算结算金额
-                let amount = weightDiff * settleUnitPrice
-                // 金额保留2位小数
-                amount = parseFloat(amount.toFixed(2))
-
-                // 5. 赋值
-                this.$set(row, 'settleQuantity', quantityDiff)
-                this.$set(row, 'settleWeight', weightDiff)
-
-                //其他费用--为2，使用settlementAmount
-                this.$set(row, 'settlementAmount', row.itemType === 2 ? row.settleAmount : amount)
-
-                // 6. 更新运费（依赖于 settleWeight）
-                this.updateFreightTotal(row)
-              })
-            }
-          })
+    // shouldValidate !== false：用户点「查询」或默认调用，整表校验；false：仅在有 salesOrderId 时拉表
+    getList(shouldValidate) {
+      const runFetch = () => {
+        const params = {
+          salesOrderId: this.settleForm.salesOrderId,
+          deliveryId: this.settleForm.deliveryNo,
+          beginTime: this.settleForm.beginTime,
+          endTime: this.settleForm.endTime,
+          pageNum: this.settleForm.pageNum,
+          pageSize: this.settleForm.pageSize
         }
+        unSettleList(params).then(res => {
+          console.log(res, '====res待结算表数据')
+          if (res.code === 200) {
+            this.tableData = res.rows || []
+            this.total = res.total || 0
+            this.autoFitColumns('mainTable')
+            // 初始化计算所有行的结算重量
+            this.tableData.forEach(row => {
+              row.abnormalSettleType = 1
+              row.pieceWeight = row.itemType === 2 ? '' : parseFloat(row.pieceWeight).toFixed(3)
+              // 1. 提取数值，处理空值或非法值
+              const deliveryQuantity = parseFloat(row.deliveryQuantity) || 0
+              const settledQuantity = parseFloat(row.settledQuantity) || 0
+              const deliveryWeight = parseFloat(row.deliveryWeight) || 0
+              const settledWeight = parseFloat(row.settledWeight) || 0
+              const settleUnitPrice = parseFloat(row.settleUnitPrice) || 0
+
+              // 2. 计算剩余数量（本次结算数量），防止负数
+              let quantityDiff = deliveryQuantity - settledQuantity
+              quantityDiff = quantityDiff > 0 ? quantityDiff : 0
+
+              // 3. 计算剩余重量（本次结算重量），防止精度问题和负数
+              // 使用 toFixed(3) 解决浮点数减法精度问题，再转回数字
+              let weightDiff = deliveryWeight - settledWeight
+              weightDiff = parseFloat(weightDiff.toFixed(3))
+              weightDiff = weightDiff > 0 ? weightDiff : 0
+
+              // 4. 计算结算金额
+              let amount = weightDiff * settleUnitPrice
+              // 金额保留2位小数
+              amount = parseFloat(amount.toFixed(2))
+
+              // 5. 赋值
+              this.$set(row, 'settleQuantity', quantityDiff)
+              this.$set(row, 'settleWeight', weightDiff)
+
+              //其他费用--为2，使用settlementAmount
+              this.$set(row, 'settlementAmount', row.itemType === 2 ? row.settleAmount : amount)
+
+              // 6. 更新运费（依赖于 settleWeight）
+              this.updateFreightTotal(row)
+            })
+          }
+        })
+      }
+
+      console.log('this.settleForm', this.settleForm)
+      if (shouldValidate === false) {
+        if (!this.settleForm.salesOrderId) return
+        runFetch()
+        return
+      }
+      this.$refs.settleFormRef.validate((valid) => {
+        if (valid) runFetch()
       })
     },
     getCompanyList() {
@@ -589,12 +598,12 @@ export default {
     },
     // 销售订单编号
     changeOrder($event) {
-      this.getList()
+      this.getList(false)
     },
     // 发货单号change
     changeDeliveryNo($event) {
       console.log($event, '======$event')
-      this.getList()
+      this.getList(false)
     },
     // 本方公司/客户名称 change
     getProject($event) {

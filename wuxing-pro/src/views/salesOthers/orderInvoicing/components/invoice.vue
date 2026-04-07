@@ -10,6 +10,11 @@
             <el-table-column prop="invoiceDate" align="center" label="登记时间" />
             <el-table-column prop="invoiceAmount" align="center" label="开票金额" />
             <el-table-column prop="createByName" align="center" label="登记人" />
+            <el-table-column align="center" label="开票单据">
+              <template slot-scope="scope">
+                <span>{{ getBillAttachmentId(scope.row) || '-' }}</span>
+              </template>
+            </el-table-column>
             <el-table-column align="center" label="操作" fixed="right">
               <template slot-scope="scope">
                 <el-button type="text" @click="handleEdit(scope.row)">开票产品明细</el-button>
@@ -396,6 +401,9 @@ export default {
     handleCurrentChange(val) {
       this.invoiceForm.pageNum = val
       this.getList()
+    },
+    getBillAttachmentId(row) {
+      return row?.bills?.[0]?.attachmentId || ''
     },
     handleExport() {
       this.download('bus/salesInvoiceProduct/export', {
