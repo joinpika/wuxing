@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="container">
     <!-- 搜索区域 -->
     <div class="form-head mb-10">
@@ -172,6 +172,7 @@
                 class="form-input"
                 clearable
                 filterable
+                @clear="handleClear"
                 :remote="true"
                 :remote-method="remoteMethod"
                 :loading="loading"
@@ -430,6 +431,11 @@ export default {
       }).finally(() => {
         this.loading = false
       })
+    },
+
+    handleClear() {
+      this.options = []
+      this.remoteMethod('') // 可选：如果你希望清空后拉一次默认数据
     },
     getSupplierOptions() {
       listSteelMill({

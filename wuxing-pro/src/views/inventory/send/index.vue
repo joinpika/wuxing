@@ -92,27 +92,38 @@
     </div>
 
     <!-- 用于Excel导出的组件，默认隐藏 -->
-    <vue-json-excel v-if="showExcelExport" ref="excelExport" :data="exportData" :fields="excelFields"
-      :filename="'import_result_' + new Date().getTime()" worksheet="导入结果" class="hidden" />
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="'发货明细_' + getExportDate() + '.xlsx'"
+      worksheet="发货明细"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import { listSalesDeliveryDetail, getSalesDeliveryDetailExport } from '@/api/bus/salesDeliveryDetail.js'
-import { listWarehouse } from '@/api/bus/warehouse.js'
-import { listOurCompanyAll, listCustomerAll, getProductAll } from '@/api/bus/index.js'
+import { listSalesDeliveryDetail } from '@/api/bus/salesDeliveryDetail.js'
+import { importWarehouse, listWarehouse } from '@/api/bus/warehouse.js'
+import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listProductType, listProductMaterial, listProductSpec } from '@/api/bus/product.js'
 import { listProjectLibrary } from '@/api/bus/projectLibrary'
 import { getToken } from '@/utils/auth'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
   // 发库明细
   name: 'Send',
+  components: {
+    VueJsonExcel
+  },
   mixins: [useColumnAutoWidth],
   dicts: [
-    'bus_product_material',
+    'bus_product_material'
   ],
   data() {
     return {
@@ -172,17 +183,20 @@ export default {
       showExcelExport: false,
       exportData: [],
       excelFields: {
-        '客户编码': 'customerCode',
+        '本方公司': 'deptName',
         '客户': 'customerName',
+        '项目': 'projectName',
+        '发货时间': 'createTime',
         '库存材质': 'material',
         '合同材质': 'contractMaterial',
-        '收货地址': 'deliveryAddress',
-        '参考区域+钢厂': 'referenceRegionMill',
-        '销售加价总和': 'salesMarkupAmount',
-        '每日400E网价': 'dailyFourEPrice',
-        '销售加价': 'salesMarkupAmount',
-        '销售发货运费': 'salesShippingFee',
-        '钢厂': 'steelMillName'
+        '规格': 'specification',
+        '米数': 'length',
+        '钢厂': 'steelMillName',
+        '仓库': 'warehouse',
+        '发货件数': 'deliveryQuantity',
+        '发货重量/T': 'deliveryWeight',
+        '发货编号': 'deliveryNo',
+        '创建时间': 'createTime'
       }
     }
   },
@@ -407,36 +421,40 @@ export default {
     async handleExport() {
       const params = {
         ...this.queryParams,
+        pageNum: 1,
+        pageSize: this.total || this.queryParams.pageSize,
         beginTime: this.dateRange[0],
         endTime: this.dateRange[1]
       }
       try {
-        const res = await getSalesDeliveryDetailExport(params)
-        this.downloadFile(res) // 复用上面的通用下载方法
+        const res = await listSalesDeliveryDetail(params)
+        const rows = res.rows || []
+        if (!rows.length) {
+          this.$message.warning('暂无可导出的数据')
+          return
+        }
+        this.exportData = rows
+        this.showExcelExport = true
+        this.$nextTick(() => {
+          if (this.$refs.excelExport && this.$refs.excelExport.$el) {
+            this.$refs.excelExport.$el.click()
+          }
+          setTimeout(() => {
+            this.showExcelExport = false
+            this.exportData = []
+          }, 1000)
+        })
       } catch (e) {
         console.error(e)
         this.$message.error('导出失败')
       }
     },
-    downloadFile(axiosRes) {
-      const blob = axiosRes.data || axiosRes // 兼容只传 Blob
-      const fileName = `发货明细_${new Date().getTime()}.xlsx` // 后端没给文件名时默认
-
-      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-        // IE/Edge
-        window.navigator.msSaveOrOpenBlob(blob, fileName)
-      } else {
-        const url = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.style.display = 'none'
-        link.href = url
-        link.download = fileName
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(url)
-      }
-      this.$message.success('导出成功')
+    getExportDate() {
+      const date = new Date()
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      return `${year}${month}${day}`
     }
 
   }

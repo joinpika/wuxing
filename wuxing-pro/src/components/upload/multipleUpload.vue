@@ -20,6 +20,9 @@
           :accept="accept"
           :limit="limit"
           drag
+          @drop.native.prevent.stop="handleDropUpload"
+          @dragover.native.prevent
+          @dragenter.native.prevent
         >
           <i class="el-icon-upload"></i>
           <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
@@ -79,7 +82,7 @@ export default {
     },
     maxSize: {
       type: Number,
-      default: 20  // 单位 MB
+      default: 20 // 单位 MB
     },
     disabled: { type: Boolean, default: false }
   },
@@ -99,7 +102,8 @@ export default {
       // 标记是否正在上传过程中
       isUploading: false,
       // 存储待上传的文件队列
-      pendingFiles: []
+      pendingFiles: [],
+      uploadTimer: null
     }
   },
   computed: {
@@ -121,6 +125,12 @@ export default {
         }
       },
       immediate: true
+    }
+  },
+  beforeDestroy() {
+    if (this.uploadTimer) {
+      clearTimeout(this.uploadTimer)
+      this.uploadTimer = null
     }
   },
   methods: {
@@ -239,16 +249,72 @@ export default {
           const readyFiles = this.fileList.filter(f => f.status === 'ready' && f.raw)
           if (readyFiles.length > 0) {
             // 延迟一小段时间确保所有文件都被添加到列表中
-            setTimeout(() => {
-              this.performBatchUpload()
-            }, 100)
+            this.scheduleBatchUpload()
           }
         }
       }
     },
 
-    // 执行批量上传
+    // 延迟触发批量上传，等待多文件一次性加入列表
+    scheduleBatchUpload() {
+      if (this.uploadTimer) {
+        clearTimeout(this.uploadTimer)
+      }
+      this.uploadTimer = setTimeout(() => {
+        this.uploadTimer = null
+        this.performBatchUpload()
+      }, 100)
+    },
+
+    getFileSignature(file) {
+      if (!file) return ''
+      return [file.name, file.size, file.lastModified].join('_')
+    },
+
+    handleDropUpload(event) {
+      if (this.disabled) return
+      const droppedFiles = Array.from((event.dataTransfer && event.dataTransfer.files) || [])
+      if (!droppedFiles.length) return
+
+      const existingSignatures = new Set(
+        this.fileList
+          .filter(file => file.raw)
+          .map(file => this.getFileSignature(file.raw))
+      )
+      const files = droppedFiles.filter(file => !existingSignatures.has(this.getFileSignature(file)))
+      if (!files.length) {
+        this.scheduleBatchUpload()
+        return
+      }
+
+      const remaining = this.limit - this.fileList.length
+      if (remaining <= 0 || files.length > remaining) {
+        this.handleExceed(files, this.fileList)
+      }
+
+      const filesToAdd = files.slice(0, Math.max(remaining, 0)).filter(file => this.beforeAvatarUpload(file) !== false)
+      if (!filesToAdd.length) return
+
+      const now = Date.now()
+      const uploadFiles = filesToAdd.map((file, index) => {
+        const uid = file.uid || now + index
+        file.uid = uid
+        return {
+          name: file.name,
+          size: file.size,
+          status: 'ready',
+          uid,
+          raw: file
+        }
+      })
+
+      this.fileList = this.fileList.concat(uploadFiles)
+      this.scheduleBatchUpload()
+    },
+
     async performBatchUpload() {
+      if (this.isUploading) return
+
       // 收集所有待上传的文件
       const filesToUpload = this.fileList.filter(file => file.status === 'ready' && file.raw)
 
