@@ -1011,7 +1011,7 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="recallVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmRecall">确认召回</el-button>
+        <el-button type="primary" @click="confirmRecall">发起召回申请</el-button>
       </div>
     </el-dialog>
 
