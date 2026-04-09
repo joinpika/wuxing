@@ -70,7 +70,7 @@
     <!-- 表格区域 -->
     <div class="form-table">
       <el-table ref="mainTable" border show-summary :summary-method="getTableSummaries" :data="outDetailsList" style="width: 100%" :header-cell-style="{ backgroundColor: '#f5f7fa' }" max-height="600">
-       
+
         <!-- <el-table-column prop="settleDate" align="center" label="结算时间" width="130" /> -->
         <!-- <el-table-column label="结算时间" align="center" prop="settleDate" width="160">
           <template slot-scope="scope">
@@ -89,7 +89,7 @@
         <el-table-column prop="unitPrice" align="center" label="结算单价" />
         <el-table-column prop="amount" align="center" label="结算总价" />
         <el-table-column prop="pieceWeight" align="center" label="件重" />
-         <el-table-column prop="deptName" align="center" label="本方公司" />
+        <el-table-column prop="deptName" align="center" label="本方公司" />
         <el-table-column prop="customerName" align="center" label="客户名称" />
         <el-table-column prop="projectName" align="center" label="项目名称" />
         <el-table-column prop="salesOrderNo" align="center" label="订单编号" />
@@ -104,26 +104,60 @@
         @pagination="getList"
       />
     </div>
+    <vue-json-excel
+      v-if="showExcelExport"
+      ref="excelExport"
+      :data="exportData"
+      :fields="excelFields"
+      :name="exportFileName"
+      worksheet="outDetails"
+      class="hidden"
+    />
   </div>
 </template>
 
 <script>
 // import { listLedger } from '@/api/statistics/ledger'
-import { listOutboundDetailIn, getInboundDetailOutExport } from '@/api/bus/warehouseTransaction.js'
+import { listOutboundDetailIn } from '@/api/bus/warehouseTransaction.js'
 import { listWarehouseAll } from '@/api/bus/warehouse.js'
 import { listOurCompanyAll, listCustomerAll } from '@/api/bus/index.js'
 import { listProductMaterial, listProductSpec, listProductLength } from '@/api/bus/product.js'
 import useColumnAutoWidth from '@/utils/useColumnAutoWidth.js'
+import VueJsonExcel from 'vue-json-excel'
 
 export default {
   // 出库明细
   name: 'OutDetails',
+  components: {
+    VueJsonExcel
+  },
   mixins: [useColumnAutoWidth],
   data() {
     return {
       labelWidth: '120px',
       loading2: false,
       loading: false,
+      showExcelExport: false,
+      exportData: [],
+      exportFileName: '',
+      excelFields: {
+        '出库类型': 'sourceTypeLabel',
+        '材质': 'material',
+        '规格': 'specification',
+        '米数': 'length',
+        '仓库': 'warehouseName',
+        '结算件数': 'quantity',
+        '结算重量/T': 'weight',
+        '结算单价': 'unitPrice',
+        '结算总价': 'amount',
+        '件重': 'pieceWeight',
+        '本方公司': 'deptName',
+        '客户名称': 'customerName',
+        '项目名称': 'projectName',
+        '订单编号': 'salesOrderNo',
+        '结算编号': 'settleNo',
+        '创建时间': 'createTime'
+      },
       sourceTypeOptions: [
         { label: '销售出库', value: 3 },
         { label: '采购收票调整', value: 6 }
@@ -181,11 +215,9 @@ export default {
     this.getSpecification()
     this.getLength()
   },
-  mounted() {
-
-  },
+  
   methods: {
-     formatSourceType(row, column, cellValue) {
+    formatSourceType(row, column, cellValue) {
       const val = Number(cellValue)
       const typeMap = {
         3: '销售出库',
@@ -327,15 +359,44 @@ export default {
       this.getList()
     },
     /** 导出按钮操作 */
+    buildExportData(list = []) {
+      return list.map(item => ({
+        ...item,
+        sourceTypeLabel: this.formatSourceType(null, null, item.sourceType)
+      }))
+    },
+    formatExportDate(date) {
+      const pad = value => String(value).padStart(2, '0')
+      return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`
+    },
     async handleExport() {
       const params = {
         ...this.queryParams,
+        pageNum: 1,
+        pageSize: this.total || this.queryParams.pageSize,
         beginCreateTime: this.dateRange[0],
         endCreateTime: this.dateRange[1]
       }
       try {
-        const res = await getInboundDetailOutExport(params)
-        this.downloadFile(res) // 复用上面的通用下载方法
+        const res = await listOutboundDetailIn(params)
+        const rows = res.rows || []
+        if (!rows.length) {
+          this.$message.warning('暂无数据导出')
+          return
+        }
+        this.exportData = this.buildExportData(rows)
+        this.exportFileName = `出库明细_${this.formatExportDate(new Date())}.xls`
+        this.showExcelExport = true
+        this.$nextTick(() => {
+          if (this.$refs.excelExport && this.$refs.excelExport.$el) {
+            this.$refs.excelExport.$el.click()
+          }
+          setTimeout(() => {
+            this.showExcelExport = false
+            this.exportData = []
+            this.exportFileName = ''
+          }, 1000)
+        })
       } catch (e) {
         console.error(e)
         this.$message.error('导出失败')

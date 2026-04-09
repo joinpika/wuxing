@@ -484,6 +484,9 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm('queryForm')
+      // 清空项目名称选项
+      this.queryParams.projectId = null
+      this.projectOptions = []
       this.handleQuery()
     },
     // 多选框选中数据

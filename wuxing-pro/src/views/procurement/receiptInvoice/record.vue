@@ -132,7 +132,7 @@
                 <span>{{ scope.row.invoiceUnitPrice || '0' }} 元</span>
               </template>
             </el-table-column>
-            <el-table-column label="开票总金额" prop="invoiceAmount" align="center" fixed="right">
+            <el-table-column label="开票总金额" prop="invoiceAmount" align="center">
               <template slot-scope="scope">
                 <span>{{ scope.row.invoiceAmount || '0' }} 元</span>
               </template>
