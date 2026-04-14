@@ -986,7 +986,7 @@ export default {
 
       const total =
             toNumber(row.dailyFourEPrice) +
-            toNumber(row.purchaseMarkupAmount) -
+            toNumber(row.purchaseMarkupAmount) +
             toNumber(row.discountRate) +
             toNumber(row.priceGap) +
             toNumber(row.shippingSubsidy) +
@@ -998,6 +998,11 @@ export default {
             toNumber(row.otherAllowance2)
 
       row.totalMarkup = parseFloat(total.toFixed(2))
+    },
+    toNumberOrNull(value) {
+      if (value === null || value === undefined || value === '') return null
+      const num = Number(value)
+      return Number.isFinite(num) ? num : null
     },
     // 处理输入框变化
     handleChange(row) {
@@ -1014,20 +1019,20 @@ export default {
             brand: row.brand, // 材质
             material: row.material, // 规格
             referenceRegionMill: row.referenceRegionMill, // 区域+钢厂
-            dailyFourEPrice: row.dailyFourEPrice ? Number(row.dailyFourEPrice) : null, // 每日400E网价（元/吨）
-            discountRate: row.discountRate ? Number(row.discountRate) : null, // 下浮（元/吨）
-            purchaseMarkupAmount: row.purchaseMarkupAmount ? Number(row.purchaseMarkupAmount) : null, // 采购加价（元/吨）
-            priceGap: row.priceGap ? Number(row.priceGap) : null, // 极差（元/吨）
-            shippingSubsidy: row.shippingSubsidy ? Number(row.shippingSubsidy) : null, // 运补（元/吨）
-            tenDaySubsidy: row.tenDaySubsidy ? Number(row.tenDaySubsidy) : null, // 旬补差（元/吨）
-            monthlyRebate: row.monthlyRebate ? Number(row.monthlyRebate) : null, // 月返（元/吨）
-            quarterlyRebate: row.quarterlyRebate ? Number(row.quarterlyRebate) : null, // 季度返（元/吨）
-            yearlyRebate: row.yearlyRebate ? Number(row.yearlyRebate) : null, // 年返（元/吨）
-            otherAllowance1: row.otherAllowance1 ? Number(row.otherAllowance1) : null, // 其他（元/吨）
-            otherAllowance2: row.otherAllowance2 ? Number(row.otherAllowance2) : null, // 其他1（元/吨）
+            dailyFourEPrice: this.toNumberOrNull(row.dailyFourEPrice), // 每日400E网价（元/吨）
+            discountRate: this.toNumberOrNull(row.discountRate), // 下浮（元/吨）
+            purchaseMarkupAmount: this.toNumberOrNull(row.purchaseMarkupAmount), // 采购加价（元/吨）
+            priceGap: this.toNumberOrNull(row.priceGap), // 极差（元/吨）
+            shippingSubsidy: this.toNumberOrNull(row.shippingSubsidy), // 运补（元/吨）
+            tenDaySubsidy: this.toNumberOrNull(row.tenDaySubsidy), // 旬补差（元/吨）
+            monthlyRebate: this.toNumberOrNull(row.monthlyRebate), // 月返（元/吨）
+            quarterlyRebate: this.toNumberOrNull(row.quarterlyRebate), // 季度返（元/吨）
+            yearlyRebate: this.toNumberOrNull(row.yearlyRebate), // 年返（元/吨）
+            otherAllowance1: this.toNumberOrNull(row.otherAllowance1), // 其他（元/吨）
+            otherAllowance2: this.toNumberOrNull(row.otherAllowance2), // 其他1（元/吨）
             remark1: row.remark1, // 备注1
             remark2: row.remark2, // 备注2
-            totalMarkup: row.totalMarkup ? Number(row.totalMarkup) : null, // 采购参考价（元/吨）
+            totalMarkup: this.toNumberOrNull(row.totalMarkup), // 采购参考价（元/吨）
             id: row.id
           }
           const res = await updateSteelMillMarkup(params)
