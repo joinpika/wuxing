@@ -957,6 +957,15 @@ export default {
         this.$message.warning('请选择要开票的数据！')
         return
       }
+
+      //开票必须要进行项目名称补全
+      if(this.selectingList.length==1){
+        if(this.selectingList[0].projectId==null){
+          this.$message.warning('无项目名称订单需项目补全才能开票')
+          return
+        }
+      }
+
       // 确认开票前先校验表单必填项（发票抬头/税号/开户行/银行账户）
       this.$refs.billsFormRef.validate(valid => {
         if (!valid) return
