@@ -374,8 +374,8 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="cancelAdd">取 消</el-button>
-        <el-button type="primary" @click="submitAddForm" v-preventReClick>确 定</el-button>
+        <el-button :disabled="addSubmitLoading" @click="cancelAdd">取 消</el-button>
+        <el-button type="primary" :loading="addSubmitLoading" :disabled="addSubmitLoading" @click="submitAddForm" v-preventReClick>确 定</el-button>
       </div>
     </el-dialog>
 
@@ -495,6 +495,7 @@ export default {
       },
       selectedRows: [],
       addDialogVisible: false,
+      addSubmitLoading: false,
       addDialogTitle: '新增采购加价规则',
       addFormData: {
         material: '',
@@ -733,26 +734,31 @@ export default {
     },
     // 取消新增
     cancelAdd() {
+      if (this.addSubmitLoading) return
       this.addDialogVisible = false
     },
     submitAddForm() {
+      if (this.addSubmitLoading || !this.$refs.addFormRef) return
+      this.addSubmitLoading = true
       this.$refs.addFormRef.validate((valid) => {
-        if (valid) {
-          addDayPricing(this.addFormData).then(res => {
-            if (res.code === 200) {
-              this.$message.success('新增成功')
-              this.addDialogVisible = false
-              this.getList()
-              this.autoFitColumns('ownTable')
-            }
-          }).catch(err => {
-            this.$message.error('新增失败')
-            console.error(err)
-          })
-        } else {
+        if (!valid) {
+          this.addSubmitLoading = false
           console.log('表单验证失败')
           return false
         }
+        addDayPricing(this.addFormData).then(res => {
+          if (res.code === 200) {
+            this.$message.success('新增成功')
+            this.addDialogVisible = false
+            this.getList()
+            this.autoFitColumns('ownTable')
+          }
+        }).catch(err => {
+          this.$message.error('新增失败')
+          console.error(err)
+        }).finally(() => {
+          this.addSubmitLoading = false
+        })
       })
     },
     onReferenceRegionMillChange(value) {
@@ -787,6 +793,7 @@ export default {
     },
     // 新增规则按钮操作
     handleAddRule() {
+      if (this.addDialogVisible) return
       this.resetAddFormData()
       this.addDialogVisible = true
       this.addDialogTitle = '新增每日销售定价'
