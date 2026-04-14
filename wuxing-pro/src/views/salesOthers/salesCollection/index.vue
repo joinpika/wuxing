@@ -195,7 +195,7 @@ export default {
       searchForm: {
         deptId: null,
         companyId: null,
-        startTime: '',
+        beginTime: '',
         endTime: '',
         pageNum: 1,
         pageSize: 100 // 每页条数
@@ -305,7 +305,7 @@ export default {
       const params = {
         deptId: this.searchForm.deptId,
         companyId: this.searchForm.companyId,
-        startTime: this.timePeriod ? this.timePeriod[0] : '',
+        beginTime: this.timePeriod ? this.timePeriod[0] : '',
         endTime: this.timePeriod ? this.timePeriod[1] : '',
         pageNum: this.searchForm.pageNum,
         pageSize: this.searchForm.pageSize
@@ -325,7 +325,7 @@ export default {
       this.searchForm = {
         deptId: null,
         companyId: null,
-        startTime: '',
+        beginTime: '',
         endTime: '',
         pageNum: 1,
         pageSize: 100 // 每页条数
