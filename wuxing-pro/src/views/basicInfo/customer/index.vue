@@ -226,8 +226,8 @@ export default {
       },
       optionsInterest: [
         { value: 0, label: '不计算利息' },
-        { value: 1, label: '按年（利率）' },
-        { value: 2, label: '按月（利率）' },
+        { value: 1, label: '按年' },
+        { value: 2, label: '按月' },
         { value: 3, label: '按日（利率）' },
         { value: 4, label: '按日（单价）' }
       ]

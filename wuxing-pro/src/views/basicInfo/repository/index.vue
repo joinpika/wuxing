@@ -40,6 +40,7 @@
             :remote="true"
             :remote-method="remoteMethod2"
             :loading="loading"
+            @visible-change="handleProjectAddressBlur"
           >
             <el-option
               v-for="(item,index) in projectAddressList"
@@ -339,7 +340,10 @@ export default {
       })
     },
 
-    // 搜索功能
+    //未选择时将下拉框的数据清除
+    handleProjectAddressBlur() {
+      this.projectAddressList = []
+    },
     getList() {
       // 这里可以添加搜索逻辑
       listProjectLibrary(this.searchForm).then(res => {
