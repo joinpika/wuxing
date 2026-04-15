@@ -821,8 +821,9 @@ export default {
     })
   },
 
-  created() {
+  async created() {
     if (this.$route.query.copyRow) {
+      await this.getProject()
       this.copyData = JSON.parse(this.$route.query.copyRow)
       this.getOrderDetail(this.copyData)
     }
@@ -1108,9 +1109,9 @@ export default {
 
       // 项目
       if (data.projectId && data.projectName) {
-        const exists = this.projectOptions.some(item => item.id === data.projectId)
+        const exists = this.projectList.some(item => item.id === data.projectId)
         if (!exists) {
-          this.projectOptions.unshift({
+          this.projectList.unshift({
             id: data.projectId,
             projectName: data.projectName
           })
@@ -1141,6 +1142,7 @@ export default {
 
       // 业务员
       if (data.empId && data.empName) {
+        this.salesmanNames = data.empName
         const exists = this.salesmanOptions.some(item => item.value === data.empId)
         if (!exists) {
           this.salesmanOptions.unshift({
@@ -1894,20 +1896,27 @@ export default {
       ]
     },
     // 获取项目名称
-    getProject() {
-      // 这里可以添加搜索逻辑
-      listProjectLibrary(this.projectForm).then(res => {
+    async getProject() {
+      try {
+        const res = await listProjectLibrary(this.projectForm)
         if (res.code === 200) {
           this.projectList = res.rows.map(item => ({
             ...item,
-            projectMainEmp: (item.projectMainEmp == null ? '' : String(item.projectMainEmp)).replace(/[\[\]]/g, '') // 去掉中括号
+            projectMainEmp: (item.projectMainEmp == null ? '' : String(item.projectMainEmp)).replace(/[\[\]]/g, '')
           }))
           this.projectTotal = res.total
+          console.log('项目列表:', this.projectList)
+        } else {
+          this.projectList = []
+          this.projectTotal = 0
         }
-      }).catch(error => {
+      } catch (error) {
         console.error('获取项目列表失败:', error)
-      })
+        this.projectList = []
+        this.projectTotal = 0
+      }
     },
+
     handleSearch() {
       this.projectForm.pageNum = 1
       this.getProject()

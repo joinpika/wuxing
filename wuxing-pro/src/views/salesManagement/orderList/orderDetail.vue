@@ -1155,7 +1155,9 @@ export default {
       formDialog: {
         projectName: '',
         projectId: '',
-        attachmentUrl: ''
+        attachmentUrl: '',
+        empName: '',
+        empId: ''
       },
       type: '',
       searchFormContract: {
@@ -1593,11 +1595,14 @@ export default {
     handleConfirmOrder() {
       this.$refs['projectFormRef'].validate(valid => {
         if (valid) {
+          console.log('this.formDialog', this.formDialog)
           const params = {
             id: this.id,
             projectName: this.formDialog.projectName,
             projectId: this.formDialog.projectId,
-            attachmentUrl: this.formDialog.attachmentUrl
+            attachmentUrl: this.formDialog.attachmentUrl,
+            empName: this.formDialog.empName,
+            empId: this.formDialog.empId,
           }
           updateSalesOrderProject(params).then(res => {
             console.log('res', res)
@@ -1636,6 +1641,8 @@ export default {
       }
       this.formDialog.projectName = this.projectForm.projectName
       this.formDialog.projectId = 0
+      this.formDialog.empName = ''
+      this.formDialog.empId = ''
       this.projectDialogVisible = false
     },
 
@@ -1649,6 +1656,8 @@ export default {
       // 只取第一条（单选场景）
       this.formDialog.projectName = selected[0].projectName
       this.formDialog.projectId = selected[0].id
+      this.formDialog.empName = selected[0].projectMainEmp
+      this.formDialog.empId = selected[0].projectMainEmpId
       this.projectDialogVisible = false
     },
     handleSearch() {
