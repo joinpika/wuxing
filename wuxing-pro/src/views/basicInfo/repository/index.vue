@@ -74,7 +74,7 @@
         <el-table-column prop="projectType" label="项目类型" align="center" />
         <el-table-column prop="projectStatus" label="项目状态" align="center" />
         <el-table-column prop="projectAddress" label="项目地址"  align="center" />
-        <el-table-column prop="projectAddress" label="详细地址"  align="center" />
+        <!-- <el-table-column prop="projectAddress" label="详细地址"  align="center" /> -->
         <!-- <el-table-column prop="createByName" label="创建人" align="center" /> -->
         <el-table-column prop="createTime" label="创建时间" align="center" />
         <el-table-column label="操作" align="center" fixed="right" width="150">
