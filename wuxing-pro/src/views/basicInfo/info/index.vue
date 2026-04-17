@@ -66,7 +66,11 @@
           <el-table-column prop="material" label="材质" align="center" />
           <el-table-column prop="specification" label="规格" align="center" />
           <el-table-column prop="length" label="米数" align="center" />
-          <el-table-column prop="pieceWeight" label="件重(吨/件)" align="center" />
+          <el-table-column prop="pieceWeight" label="件重(吨/件)" align="center">
+            <template slot-scope="scope">
+              {{ formatPieceWeight(scope.row.pieceWeight) }}
+            </template>
+          </el-table-column>
           <el-table-column prop="createByName" label="创建人" align="center" />
           <el-table-column prop="createTime" label="创建时间" align="center" />
           <el-table-column label="操作" fixed="right" align="center">
@@ -267,6 +271,13 @@ export default {
         materials: materials.length ? materials.join(',') : undefined
       }
     },
+
+    formatPieceWeight(value) {
+      if (value === '' || value === null || value === undefined) return ''
+      const num = Number(value)
+      return Number.isNaN(num) ? '' : num.toFixed(3)
+    },
+
  
     // 下拉单选数据转换
     getSteelMillLabel(value) {
